@@ -1,7 +1,7 @@
 {
   "name": "@tandem/components",
-  "version": "0.18.0",
-  "description": "Buttons, inputs, segmented, switch, tabs, tags, avatars, cards, tables, data grid, tree view, code field, sliders, colour swatches, meters, rings, steps.",
+  "version": "0.19.0",
+  "description": "Buttons, inputs, combobox, tags input, range slider, file drop, segmented, switch, tabs, pagination, breadcrumbs, tags, avatars, cards, tables, data grid, virtual list, tree view, calendar, line chart, code field, sliders, colour swatches, meters, rings, steps, wizard, skeleton, alerts.",
   "type": "module",
   "license": "UNLICENSED",
   "sideEffects": [
@@ -18,7 +18,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@tandem/icons": "^0.2.0",
+    "@tandem/icons": "^0.3.0",
     "@tandem/motion": "^0.7.0"
   },
   "peerDependencies": {

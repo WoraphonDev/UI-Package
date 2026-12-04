@@ -23,6 +23,24 @@ lightbox([{ src: 'big.jpg', caption: 'Front', from: thumbImg }, 'second.jpg'], {
 ```
 Swipe or ← →, double-tap or pinch to zoom, drag down or Esc to close. `words` for other languages.
 
+## Context menu
+A right-click menu (also a long-press on touch screens and Shift+F10 / the Menu key) that grows out of the
+point you clicked. Rows can have icons, shortcut hints, ticks, a red “danger” look and submenus; the menu stays
+inside the screen and submenus flip near the edges. Full ARIA menu keyboard; Esc closes the top submenu first.
+```js
+import { contextMenu } from '@tandem/overlays'
+
+const menu = contextMenu('#files', (event, row) => [
+  { label: 'Rename', icon: 'edit', kbd: 'F2', run: (row) => rename(row) },
+  { label: 'Move to', icon: 'folder', items: folders.map((f) => ({ label: f.name, run: (row) => move(row, f) })) },
+  { label: 'Star', checked: isStarred(row), run: (row, item) => star(row, item.checked) },
+  { sep: true },
+  { label: 'Delete', icon: 'trash', danger: true, run: (row) => remove(row) },
+], { selector: '.file', longPress: 500, words: { label: 'File actions' } })
+// menu.open(x, y, el) · menu.close() · menu.setItems(items) · menu.destroy()
+```
+Shift + right-click still shows the browser's own menu (`nativeOnShift: false` to change that).
+
 ## Dropdown
 Write a normal `<select>`. Once `@tandem/overlays` is imported, `bindAll(root)` from `@tandem/components`
 turns every `<select>` inside `root` into an animated dropdown. You can also upgrade by hand:

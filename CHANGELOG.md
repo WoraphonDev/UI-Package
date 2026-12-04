@@ -1,5 +1,92 @@
 # Changelog
 
+## 0.25.0 — 2026-12-04
+Thirteen new pieces. `@tandem/components` 0.19.0, `@tandem/overlays` 0.4.0, `@tandem/icons` 0.3.0 (new `upload` icon),
+`@tandem/shell` 0.1.3. Packages now ask for each other's current versions (`components ^0.19.0`, `overlays ^0.4.0`, `icons ^0.3.0`).
+- `@tandem/components`: new `pagination(el, { total, pageSize, page, siblings, boundaries, sizes, info, look, compact, compactAt, words, onChange })`.
+  Page numbers (or “Page 3 of 24”) with previous / next. The current-page highlight stretches from number to
+  number (the sidebar motion); when the “…” moves, the numbers that stay glide to their new place, new ones
+  slide in from the side you are heading and the “21–30 of 240” line rolls along. Optional page-size list that
+  keeps the first item on screen, `setTotal(n)` that pulls the page back into range, compact on its own at
+  narrow widths, Home / End, `aria-current="page"` and a live “Page 4 of 24” announcement.
+- `@tandem/components`: new `breadcrumbs(el, { items, max, separator, size, words, onNavigate })`.
+  The path to the current page in a `<nav>` + `<ol>`, the last step `aria-current="page"`. Long paths fold
+  their middle steps into a “…” button that grows them open in place; when space is tight more steps fold on
+  their own, and long labels are cut off with the full text on hover. `set(items)` moves like a route change:
+  the shared steps stay put, the old ones fade and slide away, the new ones slide in from the right.
+  Chevron, slash or dot separators; three sizes.
+- `@tandem/components`: new `rangeSlider(el, { min, max, step, value, minGap, format, parse, marks, histogram, inputs, name, label, disabled, words, onInput, onChange })`.
+  Two thumbs on one track. Drag a thumb, press the track to make the nearest one glide there, or drag the
+  filled middle to move both. The thumbs never cross and keep `minGap` apart; when they overlap, the drag
+  direction picks one. A grabbed thumb grows with a spring and shows its value in a bubble; histogram bars
+  light up as they come inside the range and grow in when it first shows; `set()` glides. Each thumb is an
+  ARIA slider with arrow, Page Up/Down and Home/End keys. Optional marks, number boxes and hidden inputs
+  (`name_min`, `name_max`).
+- `@tandem/components`: new `tagsInput(el, { value, placeholder, suggestions, max, unique, separators, validate, transform, name, disabled, words, onChange })`.
+  Type or paste words and each becomes a tag. New tags pop out of the caret (or the suggestion you picked);
+  a removed tag shrinks and the others slide over. A repeat makes the existing tag shake and glow, text that
+  fails `validate` shakes the field and shows the message (a live region), and at `max` the counter pulses.
+  Backspace twice removes the last tag, ← → walk along the tags, and the suggestion list works with ↑ ↓ Enter.
+-
+  delivery window in clock times) and Forms › Tags input (email recipients with a check; topics with
+  suggestions in Thai or English).
+- `@tandem/components`: new `combobox(el, { options | source, value, placeholder, clearable, allowCustom, minChars, debounce, maxResults, name, disabled, label, words, onChange, onInput })`.
+  Type to find one option. The list opens with a quick scale from the field and marks the matching letters
+  (accents and case ignored); the highlight stretches from row to row (the sidebar motion) and the pick travels
+  from its row into the field. Groups, icons, a second line, disabled rows, an × to clear, and `allowCustom` to
+  keep typed text. `source(query, { signal })` asks a server after a pause in typing, cancels older searches,
+  keeps the last answer dimmed while it waits and shows “Try again” when it fails. ARIA 1.2 combobox keyboard
+  (↓ ↑ Home End Enter, Escape closes then clears); flips above the field when there is no room below.
+- `@tandem/components`: new `fileDrop(el, { accept, multiple, maxSize, maxFiles, upload, auto, concurrent, compact, words, onChange, onError })`.
+  A drop zone for any files. Dragging files over the page lights it up; over the zone it lifts and glows (enter
+  and leave are counted, so it never flickers). The zone is a real button (Enter / Space browse) and takes pasted
+  files. Each file slides in as a row, one after another, with a type icon or an image preview, its size and a
+  progress bar that fills smoothly; a done upload pops a tick, a failed one offers Retry, × cancels through the
+  abort signal, and removed rows fold away. Too big, wrong type or too many: the row says why, the zone shakes and
+  a screen reader hears it. `auto: false` keeps files waiting until `upload()`.
+- `@tandem/components`: new `skeleton(el, { look, rows, avatar, media, lines, cols, shimmer, label, words })` and `skeletonHtml(look, opts)`.
+  Grey placeholders for a list, cards, text or a table — or your own markup, where everything marked `data-sk` becomes a
+  block of its own size (one bar per line of text). One soft light sweeps across every block at once. `reveal(content)`
+  fades the placeholders row by row while the real rows rise in, and the height moves from the skeleton’s to the real
+  one; `loading(true)` puts the placeholders back over the content at the same height. `aria-busy` and a “Loading…”
+  status for screen readers; still blocks with reduced motion.
+- `@tandem/components`: new `alert(el, { tone, title, body, icon, look, dismissible, actions, open, words, onClose })`.
+  A message in the page — info, good, warn or bad; soft, outline, solid or a full-width banner. It grows open while its
+  icon pops in. `update()` changes it in place: the colours cross-fade, the icon spins out and the new one pops in, the old
+  text slides away as the new text slides in, and the height follows. `close()` folds it away and empties the element,
+  `show()` grows it back, `shake()` nudges it. Action buttons wait while their `run()` Promise is pending. `role="status"`
+  or `role="alert"` by tone.
+- `@tandem/components`: new `wizard(el, { steps, start, linear, header, level, label, words, onStep, onFinish })`.
+  A form in steps. Panels slide sideways the way you go while the box grows or shrinks to the new panel; along the top the line fills and a finished step’s dot fills and draws its tick (or, with `header: 'bar'`, one bar fills and “Step 2 of 4” ticks over). Next runs the step’s `validate` (or the browser’s own checks): a problem shows a message in the panel, the field and the button shake and the field gets focus; a Promise shows a spinner on Next. `linear` keeps the header from jumping past unfinished steps. Finishing collects every named field into `values` and slides in a success panel whose circle and tick draw. Each panel is a region; focus moves to its heading and a live region says “Step 2 of 4: Delivery”. `next`, `back`, `go`, `reset`, `setBusy`.
+-
+- `@tandem/components`: new `lineChart(el, { labels, series, area, smooth, stacked, height, yMin, yMax, ticks, format, axisFormat, grid, dots, tooltip, legend, label, words, onPoint })`.
+  Line and area charts in SVG that follow the element's width. Each line draws itself in from left to right
+  and the area rises; a crosshair snaps to the nearest label while the dots grow and a card follows (flipping
+  at the edges). Legend keys hide a series: the line fades and the y-axis rescales smoothly. `update()` morphs
+  every point to its new value and fades series in and out. Monotone curves (no overshoot), gaps for `null`,
+  nice axis steps (1, 2, 5 × 10ⁿ), stacked areas with a total. Focusable with ← → read-out, a spoken summary
+  and the data as a hidden table.
+- `@tandem/components`: new `virtualList(el, { items, rowHeight, estimate, height, overscan, render, key, selectable, value, label, words, onSelect, onRange })`.
+  Thousands of rows with only the visible ones in the page; row elements are reused as you scroll. Fixed row
+  height, or `'auto'`: rows are measured as they show and the list keeps your view still while sizes settle.
+  The first screen of rows rises in, `scrollTo(index, { align, smooth })` glides to any row, and with
+  `selectable` (a listbox with ↑ ↓ PageUp PageDown Home End) the highlight slides to the active row.
+  `update(items)` keeps your place by key.
+- `@tandem/components`: new `calendar(el, { month, events, weekStart, locale, today, maxPerDay, selectable, draggable, size, value, label, words, onMonth, onDay, onEvent, onMove })`.
+  A month with its events: chips on each day, one bar per week for events that run over several days, and “+2 more” that opens a small list of the whole day. Changing month slides the weeks the way you go while the title ticks over and the grid grows or shrinks to the new number of weeks; chips drop in one after another and today’s ring pulses once. With `draggable`, an event lifts (on touch after a press and hold), the days it would cover light up, and it lands on its new day with a small squash; Alt + arrow keys move it from the keyboard. ARIA grid with arrow keys across months, Home / End, Page Up / Page Down. `size: 'sm'` (and any box under 520px) shows thin colour bars. `addEvent`, `removeEvent`, `setEvents`, `go`, `next`, `prev`, `today`, `select`.
+-
+- `@tandem/overlays` 0.4.0: new `contextMenu(target, items | (event, el) => items, { selector, longPress, nativeOnShift, icons, shortcuts, words, onOpen, onClose })`.
+  The right-click menu (also a long-press on touch and Shift+F10 / the Menu key). It grows out of the exact point
+  you clicked while its rows drop in; the highlight stretches from row to row, a submenu slides out of its row and
+  flips near the edge of the screen, and a “safe triangle” keeps it open while you move diagonally into it. The row
+  you pick blinks once before the menu closes. Icons, shortcut hints, ticks, danger rows, hints, disabled rows and
+  sections. ARIA menu keyboard with type-ahead; Esc closes the top submenu first (it joins the overlay stack);
+  focus goes back to the element. Returns `{ open(x, y, el), close, setItems, isOpen, el, destroy }`.
+-
+- Playground: Pickers & tabs › Pagination, Breadcrumbs · Forms › Combobox, Tags input, Range slider, File drop zone ·
+  Data display › Calendar, Line chart, Virtual list · Progress › Wizard, Skeleton, Alert & banner · Overlays › Context menu.
+  Each page has two examples, one of them in Thai or English.
+
 ## 0.24.0 — 2026-12-04
 - `@tandem/components` 0.18.0: new `tree(el, { items, select, checkable, lines, icons, openOnClick, indent, value, checked, load, label, words, onSelect, onCheck, onToggle, onActivate })`.
   Nested items that open and close. A branch grows open while its rows drop in, the chevron turns with a

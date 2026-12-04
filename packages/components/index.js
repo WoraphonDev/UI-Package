@@ -155,6 +155,30 @@ export { rating } from './src/rating.js';
 export { carousel } from './src/carousel.js';
 /** Tree view: nested items that open and close; stretchy selection, tri-state checkboxes, lazy branches, filter. See src/tree.js. */
 export { tree } from './src/tree.js';
+/** Range slider: two thumbs on one track; drag either, press the track or drag the middle; optional histogram, marks and number boxes. See src/rangeslider.js. */
+export { rangeSlider } from './src/rangeslider.js';
+/** Tags input: type or paste words and each becomes a tag; suggestions, max, no repeats, validate. See src/tagsinput.js. */
+export { tagsInput } from './src/tagsinput.js';
+/** Pagination: page numbers or “Page 3 of 24”, a stretchy current-page highlight, “21–30 of 240” and a page-size list. See src/pagination.js. */
+export { pagination, pageWindow } from './src/pagination.js';
+/** Breadcrumbs: the path to the current page; long paths fold into “…”, a new path slides in like a route change. See src/breadcrumbs.js. */
+export { breadcrumbs } from './src/breadcrumbs.js';
+/** combobox(el, { options | source, value, clearable, allowCustom, minChars, … }) — type to search, pick one; ARIA 1.2 combobox with a stretchy highlight. */
+export { combobox } from './src/combobox.js';
+/** fileDrop(el, { accept, multiple, maxSize, maxFiles, upload, auto, compact, … }) — a drop zone with a row per file, progress, retry and reasons. */
+export { fileDrop } from './src/filedrop.js';
+/** Skeleton: grey placeholders (list, cards, text, table or your own data-sk markup) with one shared shimmer; reveal() cross-fades into the content. See src/skeleton.js. */
+export { skeleton, skeletonHtml } from './src/skeleton.js';
+/** Alert / banner: a message in the page (info, good, warn, bad); grows open, update() changes it in place, close() folds it away. See src/alert.js. */
+export { alert } from './src/alert.js';
+/** Line / area chart: lines draw in, crosshair + tooltip snap to points, legend toggles rescale, update() morphs. See src/linechart.js. */
+export { lineChart } from './src/linechart.js';
+/** Virtual list: thousands of rows with only the visible ones in the page; fixed or measured rows, listbox keys, smooth scrollTo. See src/virtuallist.js. */
+export { virtualList } from './src/virtuallist.js';
+/** Month calendar: events as chips and bars across days, “+2 more”, drag to another day, sliding months. See src/calendar.js. */
+export { calendar } from './src/calendar.js';
+/** Wizard: a form in steps; panels slide, the progress line fills, Next checks each step (async too), a success panel draws its tick. See src/wizard.js. */
+export { wizard } from './src/wizard.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

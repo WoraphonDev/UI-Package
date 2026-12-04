@@ -304,6 +304,476 @@ const tvOrgLoad = (ms, failOnce) => {
   }, ms));
 };
 
+/* range slider page data */
+const RS_HIST = [3, 6, 11, 17, 22, 26, 23, 19, 15, 17, 20, 16, 12, 10, 8, 7, 6, 5, 4, 4, 3, 2, 2, 1, 2];   // stays in each ฿400 band, ฿0 – ฿10,000
+const RS_T = {
+  en: { label: 'Price per night', show: (n) => `Show ${n} stays`, words: {} },
+  th: { label: 'ราคาต่อคืน', show: (n) => `แสดงที่พัก ${n} แห่ง`, words: { min: 'ต่ำสุด', max: 'สูงสุด', to: 'ถึง' } },
+};
+const rsBaht = (v) => (v >= 10000 ? '฿10,000+' : `฿${v.toLocaleString('en-US')}`);
+/** How many stays fall inside the range (a band counts when its middle is inside, like the bars). */
+const rsCount = (lo, hi) => RS_HIST.reduce((n, k, i) => { const mid = (i + 0.5) * 400; return mid >= lo && mid <= hi ? n + k : n; }, 0);
+const RS_MARKS = { none: null, every: 2500, list: [0, 1000, 5000, 10000] };
+/** Minutes after midnight as a clock time: 540 → '09:00' (or '9:00 AM'). */
+const rsClock = (h12) => (m) => {
+  const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0');
+  return h12 ? `${h % 12 || 12}:${mm} ${h % 24 < 12 ? 'AM' : 'PM'}` : `${String(h).padStart(2, '0')}:${mm}`;
+};
+
+/* tags input page data */
+const TI_EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/;
+const TI_T = {
+  en: {
+    label: 'Topics', ph: 'Add a topic…', title: 'New article', name: 'Headline', head: 'Five small changes that make booking faster', save: 'Publish', saved: (n) => `Published with ${n} topics`,
+    topics: ['design', 'mobile'],
+    suggest: ['design', 'mobile', 'payments', 'bookings', 'onboarding', 'accessibility', 'performance', 'search', 'notifications', 'dark mode', 'reports', 'testing'],
+    words: {},
+  },
+  th: {
+    label: 'หัวข้อ', ph: 'เพิ่มหัวข้อ…', title: 'บทความใหม่', name: 'พาดหัว', head: 'ห้าเรื่องเล็ก ๆ ที่ทำให้จองได้เร็วขึ้น', save: 'เผยแพร่', saved: (n) => `เผยแพร่แล้ว มี ${n} หัวข้อ`,
+    topics: ['ออกแบบ', 'มือถือ'],
+    suggest: ['ออกแบบ', 'มือถือ', 'การชำระเงิน', 'การจอง', 'ผู้ใช้ใหม่', 'การเข้าถึง', 'ความเร็ว', 'การค้นหา', 'การแจ้งเตือน', 'โหมดมืด', 'รายงาน', 'การทดสอบ'],
+    words: {
+      label: 'หัวข้อ', hint: 'กด Enter หรือจุลภาคเพื่อเพิ่ม กด Backspace เพื่อลบอันล่าสุด', remove: (t) => `ลบ ${t}`, added: (t) => `เพิ่ม ${t} แล้ว`, removed: (t) => `ลบ ${t} แล้ว`,
+      duplicate: (t) => `มี ${t} อยู่แล้ว`, invalid: (t) => `เพิ่ม “${t}” ไม่ได้`, max: (n) => `เพิ่มได้สูงสุด ${n} หัวข้อ`, suggestions: 'หัวข้อแนะนำ',
+    },
+  },
+};
+
+/* pagination page data: 240 made-up orders, and a small shop for the Thai example */
+const PGN_NAMES = ['Ploy S.', 'Ken W.', 'Anna K.', 'Somchai P.', 'Mei L.', 'Tom R.', 'Nok J.', 'Lee W.', 'Sara M.', 'Jun T.', 'Yui H.', 'Max B.', 'Dao C.', 'Ben O.'];
+const PGN_STATUS = [['Paid', 'good'], ['Paid', 'good'], ['Paid', 'good'], ['Pending', 'warn'], ['Refunded', 'plain']];
+const PGN_ORDERS = Array.from({ length: 240 }, (_, i) => {
+  const r = (k) => ((i + 1) * 7919 * (k + 3)) % 1000 / 1000;   // the same “random” numbers every time
+  const d = new Date(2026, 11, 3); d.setDate(d.getDate() - Math.floor(i / 6));
+  return { id: `#${10480 - i}`, name: PGN_NAMES[Math.floor(r(1) * PGN_NAMES.length)], date: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+    amount: 180 + Math.round(r(2) * 46) * 50, status: PGN_STATUS[Math.floor(r(3) * PGN_STATUS.length)] };
+});
+const pgnRows = (page, size) => PGN_ORDERS.slice((page - 1) * size, page * size).map((o) => `<div class="cp-pagination-row"><span>${o.id}</span><b>${esc(o.name)}</b><span>${o.date}</span><span class="num">฿${o.amount.toLocaleString('en-US')}</span><span>${C.tag(o.status[0], o.status[1])}</span></div>`).join('');
+/** Swap the rows (or tiles) of a page: the old ones fade, the new ones slide in from the side you went. */
+const pgnSwap = (box, html, dir) => {
+  box.innerHTML = html;
+  if (M.RM() || !dir) return;
+  M.g.fromTo(box.children, { x: dir * 14, opacity: 0 }, { x: 0, opacity: 1, duration: 0.36, stagger: 0.025, ease: 'power3.out', clearProps: 'transform,opacity' });
+};
+const PGN_GOODS = [['Helmet', 'หมวกกันน็อก', 'moto', 890], ['Rain jacket', 'เสื้อกันฝน', 'droplet', 450], ['Phone holder', 'ที่วางมือถือ', 'phone', 290], ['Gloves', 'ถุงมือ', 'heart', 220],
+  ['Bike lock', 'กุญแจล็อกล้อ', 'lock', 390], ['Seat cover', 'ผ้าคลุมเบาะ', 'layers', 180], ['Tyre pump', 'ที่สูบลม', 'wrench', 520], ['Head light', 'ไฟหน้า', 'zap', 640], ['Backpack', 'กระเป๋าเป้', 'box', 990]];
+const PGN_T = {
+  th: { all: 'ทั้งหมด', fewer: 'ผลการค้นหา “หมวก”', none: 'ไม่พบสินค้า', model: (n) => `รุ่น ${n}`,
+    words: { label: 'เลขหน้า', prev: 'หน้าก่อน', next: 'หน้าถัดไป', perPage: 'ต่อหน้า', none: 'ไม่พบสินค้า', page: (n) => `หน้า ${n}`, pageOf: (n, p) => `หน้า ${n} จาก ${p}`, info: (a, b, t) => `${a}–${b} จาก ${t} ชิ้น` } },
+  en: { all: 'All', fewer: 'Results for “helmet”', none: 'Nothing found', model: (n) => `model ${n}`, words: null },
+};
+const pgnGood = (i, lang) => { const [en, th, ic, price] = PGN_GOODS[i % PGN_GOODS.length]; return { name: `${lang === 'th' ? th : en} ${PGN_T[lang].model(Math.floor(i / PGN_GOODS.length) + 1)}`, ic, price: price + (i % 4) * 40 }; };
+const pgnTiles = (page, size, total, lang) => {
+  if (!total) return `<p class="cp-pagination-empty">${esc(PGN_T[lang].none)}</p>`;
+  const out = [];
+  for (let i = (page - 1) * size; i < Math.min(page * size, total); i++) { const g = pgnGood(i, lang); out.push(`<div class="cp-pagination-tile"><span>${icon(g.ic)}</span><div><b>${esc(g.name)}</b><small>฿${g.price.toLocaleString('en-US')}</small></div></div>`); }
+  return out.join('');
+};
+
+/* breadcrumbs page data: a folder tree to click through, and shop categories in Thai or English */
+const bcFolder = (name, kids = []) => ({ name, kids });
+const bcTree = () => {
+  const t = bcFolder('Home', [
+    bcFolder('Projects', [
+      bcFolder('2026', [
+        bcFolder('Client work', [
+          bcFolder('Riverside café — spring menu and opening week', [
+            bcFolder('Menus', [bcFolder('Drafts', [bcFolder('Final v3')]), bcFolder('Printed')]),
+            bcFolder('Photos'), bcFolder('Invoices'),
+          ]),
+          bcFolder('Bike rental website'),
+        ]),
+        bcFolder('Team handbook'),
+      ]),
+      bcFolder('2025'),
+    ]),
+    bcFolder('Shared', [bcFolder('Templates'), bcFolder('Brand kit')]),
+    bcFolder('Archive'),
+  ]);
+  const ids = (f, pre) => { f.id = pre ? `${pre}/${f.name}` : 'home'; f.kids.forEach((k) => ids(k, f.id)); };
+  ids(t, '');
+  return t;
+};
+const bcCrumbs = (path) => path.map((f, i) => ({ id: f.id, label: f.name, ...(i ? {} : { icon: 'home' }) }));
+const bcFiles = (f) => (f.kids.length
+  ? f.kids.map((k, i) => `<button type="button" class="cp-breadcrumbs-file" data-i="${i}">${icon('folder')}<span>${esc(k.name)}</span><small>${k.kids.length ? `${k.kids.length} folder${k.kids.length > 1 ? 's' : ''}` : 'Empty'}</small></button>`).join('')
+  : `<p class="cp-breadcrumbs-empty">${icon('folderOpen')}<span>This folder is empty</span></p>`);
+/** Swap the folder list: going deeper it slides in from the right, going up from the left. */
+const bcSwap = (box, html, dir) => {
+  box.innerHTML = html;
+  if (M.RM() || !dir) return;
+  M.g.fromTo(box.children, { x: dir * 16, opacity: 0 }, { x: 0, opacity: 1, duration: 0.36, stagger: 0.03, ease: 'power3.out', clearProps: 'transform,opacity' });
+};
+const BC_SHOP = {
+  th: { home: 'หน้าแรก', shop: 'ร้านค้า', scooters: 'สกู๊ตเตอร์', s125: 'สกู๊ตเตอร์ 125', parts: 'อะไหล่', brakes: 'ผ้าเบรกหน้า–หลัง ชุดใหญ่สำหรับทุกรุ่น', gear: 'อุปกรณ์ขับขี่', helmets: 'หมวกกันน็อก',
+    go: 'ไปที่', words: { label: 'เส้นทางของหน้า', more: (n) => `แสดงอีก ${n} ระดับ` } },
+  en: { home: 'Home', shop: 'Shop', scooters: 'Scooters', s125: 'Scooter 125', parts: 'Parts', brakes: 'Front and rear brake pads, full set for every model', gear: 'Riding gear', helmets: 'Helmets',
+    go: 'Go to', words: null },
+};
+const BC_ROUTES = { brakes: ['home', 'shop', 'scooters', 's125', 'parts', 'brakes'], helmets: ['home', 'shop', 'gear', 'helmets'], s125: ['home', 'shop', 'scooters', 's125'], home: ['home'] };
+const BC_ICONS = { home: 'home', shop: 'store', scooters: 'moto', gear: 'shirt' };
+const bcRoute = (keys, lang, icons) => keys.map((k, i) => ({ id: k, label: BC_SHOP[lang][k], href: `#/${keys.slice(1, i + 1).join('/')}`, ...(icons && BC_ICONS[k] ? { icon: BC_ICONS[k] } : {}) }));
+
+/* Combobox demo data: countries and Thai provinces (grouped), and a pretend people search */
+const CB_COUNTRIES = [
+  ['th', 'Thailand', 'Bangkok', 'Asia'], ['jp', 'Japan', 'Tokyo', 'Asia'], ['kr', 'South Korea', 'Seoul', 'Asia'], ['sg', 'Singapore', 'Singapore', 'Asia'],
+  ['vn', 'Vietnam', 'Hanoi', 'Asia'], ['my', 'Malaysia', 'Kuala Lumpur', 'Asia'], ['id', 'Indonesia', 'Jakarta', 'Asia'], ['ph', 'Philippines', 'Manila', 'Asia'],
+  ['la', 'Laos', 'Vientiane', 'Asia'], ['kh', 'Cambodia', 'Phnom Penh', 'Asia'], ['in', 'India', 'New Delhi', 'Asia'],
+  ['de', 'Germany', 'Berlin', 'Europe'], ['fr', 'France', 'Paris', 'Europe'], ['gb', 'United Kingdom', 'London', 'Europe'], ['es', 'Spain', 'Madrid', 'Europe'],
+  ['it', 'Italy', 'Rome', 'Europe'], ['nl', 'Netherlands', 'Amsterdam', 'Europe'], ['se', 'Sweden', 'Stockholm', 'Europe'], ['pt', 'Portugal', 'Lisbon', 'Europe'], ['is', 'Iceland', 'Reykjavík', 'Europe'],
+  ['us', 'United States', 'Washington', 'Americas'], ['ca', 'Canada', 'Ottawa', 'Americas'], ['mx', 'Mexico', 'Mexico City', 'Americas'], ['br', 'Brazil', 'Brasília', 'Americas'], ['pe', 'Peru', 'Lima', 'Americas'],
+  ['au', 'Australia', 'Canberra', 'Oceania & Africa'], ['nz', 'New Zealand', 'Wellington', 'Oceania & Africa'], ['za', 'South Africa', 'Pretoria', 'Oceania & Africa'], ['ma', 'Morocco', 'Rabat', 'Oceania & Africa'], ['ke', 'Kenya', 'Nairobi', 'Oceania & Africa'],
+  ['aq', 'Antarctica', 'We don’t ship here yet', 'Oceania & Africa', true],
+];
+const CB_PROVINCES = [
+  ['cnx', 'Chiang Mai', 'เชียงใหม่', 'North'], ['cei', 'Chiang Rai', 'เชียงราย', 'North'], ['lpg', 'Lampang', 'ลำปาง', 'North'], ['nan', 'Nan', 'น่าน', 'North'], ['mhs', 'Mae Hong Son', 'แม่ฮ่องสอน', 'North'],
+  ['kkn', 'Khon Kaen', 'ขอนแก่น', 'Northeast'], ['udn', 'Udon Thani', 'อุดรธานี', 'Northeast'], ['nma', 'Nakhon Ratchasima', 'นครราชสีมา', 'Northeast'], ['ubn', 'Ubon Ratchathani', 'อุบลราชธานี', 'Northeast'], ['nkp', 'Nong Khai', 'หนองคาย', 'Northeast'],
+  ['bkk', 'Bangkok', 'กรุงเทพมหานคร', 'Central'], ['non', 'Nonthaburi', 'นนทบุรี', 'Central'], ['aya', 'Ayutthaya', 'พระนครศรีอยุธยา', 'Central'], ['lri', 'Lopburi', 'ลพบุรี', 'Central'], ['npt', 'Nakhon Pathom', 'นครปฐม', 'Central'],
+  ['cbi', 'Chonburi', 'ชลบุรี', 'East'], ['ryg', 'Rayong', 'ระยอง', 'East'], ['cti', 'Chanthaburi', 'จันทบุรี', 'East'], ['trt', 'Trat', 'ตราด', 'East'],
+  ['kri', 'Kanchanaburi', 'กาญจนบุรี', 'West'], ['rbr', 'Ratchaburi', 'ราชบุรี', 'West'], ['pbi', 'Phetchaburi', 'เพชรบุรี', 'West'], ['pkn', 'Prachuap Khiri Khan', 'ประจวบคีรีขันธ์', 'West'],
+  ['pkt', 'Phuket', 'ภูเก็ต', 'South'], ['kbi', 'Krabi', 'กระบี่', 'South'], ['sni', 'Surat Thani', 'สุราษฎร์ธานี', 'South'], ['ska', 'Songkhla', 'สงขลา', 'South'], ['pna', 'Phang Nga', 'พังงา', 'South'],
+];
+/** The list for the first example: countries or provinces, with or without groups. */
+const cbPlaces = (c) => (c.list === 'countries' ? CB_COUNTRIES : CB_PROVINCES).map(([value, label, sub, group, disabled]) => ({
+  value, label, sub, icon: c.list === 'countries' ? 'plane' : 'pin', ...(c.groups ? { group } : {}), ...(disabled ? { disabled: true } : {}),
+}));
+const CB_PEOPLE = [
+  ['p01', 'Somchai Jaidee', 'สมชาย ใจดี', 'Store manager', 'ผู้จัดการร้าน'], ['p02', 'Suda Rakthai', 'สุดา รักไทย', 'Barista', 'บาริสต้า'],
+  ['p03', 'Anan Chaiyo', 'อนันต์ ไชโย', 'Delivery', 'พนักงานส่งของ'], ['p04', 'Pimchanok Saelee', 'พิมพ์ชนก แซ่ลี้', 'Cashier', 'แคชเชียร์'],
+  ['p05', 'Kittisak Boonmee', 'กิตติศักดิ์ บุญมี', 'Mechanic', 'ช่างซ่อม'], ['p06', 'Nattaya Srisuk', 'ณัฐธยา ศรีสุข', 'Bookkeeper', 'ฝ่ายบัญชี'],
+  ['p07', 'Wichai Thongdee', 'วิชัย ทองดี', 'Delivery', 'พนักงานส่งของ'], ['p08', 'Ploy Kaewmanee', 'พลอย แก้วมณี', 'Barista', 'บาริสต้า'],
+  ['p09', 'Thanawat Inta', 'ธนวัฒน์ อินตา', 'Store manager', 'ผู้จัดการร้าน'], ['p10', 'Mali Chanthra', 'มะลิ จันทรา', 'Baker', 'คนทำขนม'],
+  ['p11', 'Sakda Phromma', 'ศักดา พรหมมา', 'Mechanic', 'ช่างซ่อม'], ['p12', 'Jintana Wongsa', 'จินตนา วงศ์ษา', 'Cashier', 'แคชเชียร์'],
+  ['p13', 'Pakorn Meesuk', 'ปกรณ์ มีสุข', 'Support', 'ฝ่ายบริการลูกค้า'], ['p14', 'Rattana Duangdee', 'รัตนา ดวงดี', 'Baker', 'คนทำขนม'],
+  ['p15', 'Chaiwat Somsri', 'ชัยวัฒน์ สมศรี', 'Support', 'ฝ่ายบริการลูกค้า'], ['p16', 'Orn Sukjai', 'อร สุขใจ', 'Bookkeeper', 'ฝ่ายบัญชี'],
+];
+const CB_T = {
+  en: { label: 'Assign to', ph: 'Search by name or role…', picked: 'Picked', none: 'nobody yet', words: undefined },
+  th: { label: 'มอบหมายให้', ph: 'ค้นหาชื่อหรือตำแหน่ง…', picked: 'เลือก', none: 'ยังไม่ได้เลือก',
+    words: { empty: 'ไม่พบรายชื่อ', loading: 'กำลังค้นหา…', error: 'ค้นหาไม่สำเร็จ', retry: 'ลองอีกครั้ง', clear: 'ล้าง', toggle: 'แสดงรายชื่อ',
+      custom: (t) => `ใช้ “${t}”`, min: (n) => `พิมพ์อย่างน้อย ${n} ตัวอักษร`, results: (n) => `พบ ${n} คน`, chosen: (l) => `เลือก ${l} แล้ว`, cleared: 'ล้างแล้ว' } },
+};
+/** A pretend server: answers in 400 ms, cancels when a newer search starts; with fail, every other call fails. */
+let cbCalls = 0;
+const cbServer = (lang, fail) => (query, { signal }) => new Promise((ok, no) => {
+  const bad = fail && ++cbCalls % 2 === 1;
+  const t = setTimeout(() => {
+    if (bad) { no(new Error('Server error')); return; }
+    const q = query.trim().toLowerCase();
+    ok(CB_PEOPLE.filter((p) => !q || p.slice(1).some((s) => s.toLowerCase().includes(q))).slice(0, 8)
+      .map(([value, en, th, roleEn, roleTh]) => ({ value, label: lang === 'th' ? th : en, sub: lang === 'th' ? roleTh : roleEn, icon: 'user' })));
+  }, 400);
+  signal.addEventListener('abort', () => { clearTimeout(t); no(new DOMException('Aborted', 'AbortError')); });
+});
+
+/* File drop demo: sample files made in the browser, and a pretend uploader */
+const FD_MB = 1024 * 1024;
+/** A file of about kb kilobytes (the bytes are just zeros). */
+const fdFile = (name, kb, type) => new File([new Uint8Array(Math.round(kb * 1024))], name, { type });
+/** A receipt drawn on a canvas, as a JPEG file (so the row shows a real preview). */
+const fdReceipt = (n = 1) => new Promise((res) => {
+  const c = document.createElement('canvas'); c.width = 240; c.height = 320; const x = c.getContext('2d');
+  x.fillStyle = ['#fdf6e3', '#eef6ff', '#f3fbef'][n % 3]; x.fillRect(0, 0, 240, 320);
+  x.fillStyle = '#2a2f3a'; x.font = 'bold 20px sans-serif'; x.fillText('RECEIPT', 24, 44);
+  x.fillStyle = '#9aa1ad';
+  for (let i = 0; i < 9; i++) { x.fillRect(24, 74 + i * 22, 110 + ((i * 37 + n * 13) % 60), 8); x.fillRect(176, 74 + i * 22, 40, 8); }
+  x.fillStyle = '#2a2f3a'; x.fillRect(24, 286, 192, 3);
+  c.toBlob((b) => res(new File([b], `receipt-${n}.jpg`, { type: 'image/jpeg' })), 'image/jpeg', 0.85);
+});
+let fdBatch = 0;
+const fdSamples = async () => {
+  const k = ++fdBatch;
+  return [fdFile(`invoice-2026-${String(k).padStart(2, '0')}.pdf`, 184 + k * 37, 'application/pdf'), await fdReceipt(k), fdFile(`statement-q${(k % 4) + 1}.pdf`, 1240, 'application/pdf')];
+};
+/** A pretend upload: a random speed per file; every fifth one fails part way (the third one first). */
+let fdCalls = 0;
+const fdFake = (file, { progress, signal }) => new Promise((ok, no) => {
+  const fail = ++fdCalls % 5 === 3, speed = 0.025 + Math.random() * 0.09, stop = 0.35 + Math.random() * 0.35;
+  let p = 0;
+  const t = setInterval(() => {
+    p = Math.min(1, p + speed * (0.5 + Math.random()));
+    progress(p);
+    if (fail && p > stop) { clearInterval(t); no(new Error('Network error')); }
+    else if (p >= 1) { clearInterval(t); ok({ id: `f${Math.random().toString(36).slice(2, 8)}`, name: file.name }); }
+  }, 110);
+  signal.addEventListener('abort', () => { clearInterval(t); no(new DOMException('Aborted', 'AbortError')); });
+});
+const FD_T = {
+  en: { title: 'Expense claim', what: 'What for', whatV: 'Team lunch with a client', amount: 'Amount', files: 'Receipts', send: 'Send claim', sending: 'Uploading receipts…', sent: (n) => `Claim sent with ${n} receipts`, samples: 'Add sample receipts', words: undefined },
+  th: { title: 'เบิกค่าใช้จ่าย', what: 'รายการ', whatV: 'เลี้ยงข้าวลูกค้ากับทีม', amount: 'จำนวนเงิน', files: 'ใบเสร็จ', send: 'ส่งเรื่องเบิก', sending: 'กำลังอัปโหลดใบเสร็จ…', sent: (n) => `ส่งเรื่องเบิกแล้ว แนบใบเสร็จ ${n} ไฟล์`, samples: 'เพิ่มใบเสร็จตัวอย่าง',
+    words: { label: 'ไฟล์แนบ', title: 'ลากไฟล์มาวางที่นี่', browse: 'หรือคลิกเพื่อเลือกไฟล์', compact: 'ลากไฟล์มาวาง หรือคลิกเพื่อเลือก', drop: 'ปล่อยเพื่อเพิ่มไฟล์',
+      hint: (x) => `PDF หรือรูปภาพ · ไม่เกิน ${x.size} ต่อไฟล์ · สูงสุด ${x.maxFiles} ไฟล์`,
+      queued: 'รอส่ง', done: 'อัปโหลดแล้ว', failed: 'อัปโหลดไม่สำเร็จ', cancelled: 'ยกเลิกแล้ว', retry: 'ลองใหม่', cancel: 'ยกเลิกการอัปโหลด', remove: 'ลบไฟล์',
+      tooBig: (max) => `ใหญ่เกินไป (ไม่เกิน ${max})`, wrongType: 'ไม่รองรับไฟล์ประเภทนี้', tooMany: (n) => `แนบได้สูงสุด ${n} ไฟล์`,
+      added: (n) => `เพิ่ม ${n} ไฟล์แล้ว`, removed: (name) => `ลบ ${name} แล้ว`, uploaded: (name) => `อัปโหลด ${name} แล้ว` } },
+};
+
+/* Skeleton demo data */
+const SK_STATUS = [['On shift', 'good'], ['Break', 'warn'], ['Off today', 'plain'], ['On shift', 'good'], ['On shift', 'good'], ['Off today', 'plain']];
+const SK_HOURS = [38, 24, 32, 40, 16, 30];
+const SK_COUNTS = [5, 3, 6];
+/** The team as the real content for each look (n people). */
+const skTeam = (look, avatar, n = 5) => {
+  const ps = people.slice(0, n), st = (i) => C.tag(...SK_STATUS[i]);
+  const who = (p) => (avatar ? C.cell(p, p.role) : `<span class="cell__text"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span>`);
+  if (look === 'table') {
+    return `<table class="table cp-sk-table"><thead><tr><th>Name</th><th>Status</th><th class="r">Hours</th></tr></thead><tbody>${ps.map((p, i) => `<tr><td>${who(p)}</td><td>${st(i)}</td><td class="r">${SK_HOURS[i]} h</td></tr>`).join('')}</tbody></table>`;
+  }
+  if (look === 'card') {
+    return `<div class="cp-sk-people">${ps.map((p, i) => `<div class="cp-sk-person">${avatar ? C.av(p, 'lg') : ''}<b>${esc(p.name)}</b><small>${esc(p.role)}</small>${st(i)}</div>`).join('')}</div>`;
+  }
+  return `<ul class="cp-sk-list">${ps.map((p, i) => `<li>${who(p)}${st(i)}</li>`).join('')}</ul>`;
+};
+/** The row template shown in the code tab, per look. */
+const SK_AV = 'const avatar = (p) => `<span class="av">${p.initials}</span>`\n';
+const skTeamCode = (look, avatar) => {
+  const av = avatar ? '${avatar(p)}' : '';
+  if (look === 'table') return { row: '(p) => `<tr><td>' + av + '${p.name}</td><td>${p.status}</td><td>${p.hours} h</td></tr>`', wrap: '`<table class="table"><tbody>${rows}</tbody></table>`' };
+  if (look === 'card') return { row: '(p) => `<div class="person">' + av + '<b>${p.name}</b><small>${p.role}</small></div>`', wrap: '`<div class="people">${rows}</div>`' };
+  return { row: '(p) => `<li>' + av + '<b>${p.name}</b> <small>${p.role}</small></li>`', wrap: '`<ul class="team">${rows}</ul>`' };
+};
+const SK_SHOP = {
+  en: { title: 'New in', add: 'Add', sample: 'Product name here', words: null, items: [['Canvas tote', 390, 'shirt', 'accent'], ['Ceramic mug', 250, 'coffee', 'warn'], ['Linen notebook', 180, 'book', 'good'], ['Scented candle', 320, 'sparkle', 'bad']] },
+  th: { title: 'สินค้าใหม่', add: 'ใส่ตะกร้า', sample: 'ชื่อสินค้าตัวอย่าง', words: { loading: 'กำลังโหลดสินค้า…', loaded: 'โหลดสินค้าแล้ว' },
+    items: [['กระเป๋าผ้าแคนวาส', 390, 'shirt', 'accent'], ['แก้วเซรามิก', 250, 'coffee', 'warn'], ['สมุดปกผ้าลินิน', 180, 'book', 'good'], ['เทียนหอม', 320, 'sparkle', 'bad']] },
+};
+/** One product card. With no item it is the template the custom skeleton reads (sample text keeps the shape). */
+const skProd = (T, it, media) => `<article class="cp-sk-prod">${media ? `<div class="cp-sk-prod__img${it ? ` cp-sk-prod__img--${it[3]}` : ''}" data-sk>${it ? icon(it[2]) : ''}</div>` : ''}`
+  + `<h4 data-sk>${esc(it ? it[0] : T.sample)}</h4><p data-sk>${it ? `฿${it[1]}` : '฿000'}</p>`
+  + `<button type="button" class="btn btn--sm">${icon('plus')}<span>${esc(T.add)}</span></button></article>`;
+/** The shop grid: a shuffled order each load so "Load again" shows a change. */
+const skShop = (T, media, k = 0, template = false) => `<div class="cp-sk-grid">${T.items.map((_, i) => skProd(T, template ? null : T.items[(i + k) % T.items.length], media)).join('')}</div>`;
+/** Put new products into the cards already on screen (the custom look keeps the markup). */
+const skFill = (box, T, k) => box.querySelectorAll('.cp-sk-prod').forEach((el, i) => {
+  const it = T.items[(i + k) % T.items.length], im = el.querySelector('.cp-sk-prod__img');
+  el.querySelector('h4').textContent = it[0];
+  el.querySelector('p').textContent = `฿${it[1]}`;
+  if (im) { im.className = `cp-sk-prod__img cp-sk-prod__img--${it[3]}`; im.innerHTML = icon(it[2]); }
+});
+
+/* Alert demo data */
+const AL_MSG = {
+  info: { title: 'Unsaved changes', body: 'Save to publish them on your shop page.' },
+  good: { title: 'Saved', body: 'Your changes are live.' },
+  warn: { title: 'Almost out of space', body: 'You have used 90% of your photo storage. <a href="#">See plans</a>' },
+  bad: { title: 'Couldn’t save', body: 'Check your connection and try again.' },
+};
+/** Buttons per tone: [label, primary] (the demo wires run). */
+const AL_ACTS = { info: [['Save now', true], ['Discard', false]], good: [['Undo', false]], warn: [['Free up space', true]], bad: [['Try again', true]] };
+/** Pretend server. */
+const alWait = (ms = 900) => new Promise((ok) => setTimeout(ok, ms));
+/** The actions for a tone, with demo run() handlers. */
+const alActions = (tone, on) => (on ? AL_ACTS[tone].map(([label, primary]) => ({ label, primary, run: (a) => {
+  if (label === 'Try again' || label === 'Save now') return alWait().then(() => a.update({ tone: 'good', ...AL_MSG.good, actions: alActions('good', true) }));
+  if (label === 'Undo') { a.update({ tone: 'info', ...AL_MSG.info, actions: alActions('info', true) }); return null; }
+  O.toast(label, { icon: 'info' }); return null;
+} })) : []);
+const AL_NET = {
+  en: { app: 'Bookings', off: { title: 'You’re offline.', body: 'Changes will sync when you’re back online.' }, on: { title: 'Back online.', body: 'All changes synced.' }, retry: 'Retry now', words: null, close: 'Close',
+    rows: ['Room 2 · 10:00 – 11:30', 'Studio · 13:00 – 14:00', 'Room 1 · 15:30 – 17:00'] },
+  th: { app: 'การจอง', off: { title: 'ออฟไลน์อยู่', body: 'การเปลี่ยนแปลงจะซิงก์เมื่อกลับมาออนไลน์' }, on: { title: 'กลับมาออนไลน์แล้ว', body: 'ซิงก์การเปลี่ยนแปลงครบแล้ว' }, retry: 'ลองเชื่อมต่อ', words: { close: 'ปิด' }, close: 'ปิด',
+    rows: ['ห้อง 2 · 10:00 – 11:30', 'สตูดิโอ · 13:00 – 14:00', 'ห้อง 1 · 15:30 – 17:00'] },
+};
+/** Demo buttons: show a tone (update in place, grow back if closed, a nudge if it is already showing). */
+const alSay = (stage, c, tone) => {
+  const a = stage.querySelector('.cp-al-slot').__al; if (!a) return;
+  const same = a.open && a.tone === tone;
+  a.update({ tone, ...AL_MSG[tone], ...(same ? {} : { actions: alActions(tone, c.acts) }) });
+  if (!a.open) a.show(); else if (same) a.shake();
+};
+/** The actions as code lines, per tone. */
+const AL_RUN = { 'Save now': 'save()', Discard: 'reset()', Undo: 'undo()', 'Free up space': "go('/storage')", 'Try again': 'save()' };
+const alActsCode = (tone, pad = '  ') => AL_ACTS[tone].map(([l, p]) => `${pad}  { label: '${l}',${p ? ' primary: true,' : ''} run: () => ${AL_RUN[l]} },`).join('\n');
+
+/* line chart page data */
+const LC_MONTHS = {
+  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  th: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
+};
+const LC_THIS = [42800, 47100, 45300, 53900, 61200, 58400, 66700, 72300, 69800, null, null, null];   // null: not yet
+const LC_LAST = [38200, 36900, 41500, 44100, 47800, 52600, 50300, 55900, 57400, 60200, 64800, 71500];
+const LC_GOAL = [45000, 47000, 49000, 51000, 53000, 55000, 57000, 59000, 61000, 63000, 65000, 67000];
+const lcJiggle = (data) => data.map((v) => (v == null ? null : Math.round((v * (0.7 + Math.random() * 0.6)) / 100) * 100));
+const lcUsd = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const lcUsdK = (v) => (v ? '$' + v / 1000 + 'k' : '$0');
+const lcSum = (a) => a.reduce((t, v) => t + (v ?? 0), 0);
+const LC_DOTS = { hover: 'hover', always: true, off: false };
+const LC_SHOP = {
+  shop: [86400, 79200, 91800, 104500, 98300, 72600, 68900, 70400, 75800, 96200, 118700, 142300],
+  online: [32100, 35800, 41200, 52600, 58900, 49300, 51800, 55200, 60400, 71900, 88300, 109600],
+};
+const LC_T = {
+  en: { title: 'Rental income by month', shop: 'Walk-in', online: 'Booked online', label: 'Rental income by month', locale: 'en-US',
+    words: { x: 'Month' } },
+  th: { title: 'รายได้ค่าเช่ารายเดือน', shop: 'หน้าร้าน', online: 'จองออนไลน์', label: 'รายได้ค่าเช่ารายเดือน', locale: 'th-TH',
+    words: {
+      label: 'กราฟ', keys: 'กดลูกศรซ้ายหรือขวาเพื่ออ่านค่าแต่ละเดือน', x: 'เดือน', total: 'รวม', none: 'ไม่มีข้อมูล',
+      shown: (name) => `แสดง${name}แล้ว`, hidden: (name) => `ซ่อน${name}แล้ว`,
+      point: (label, parts) => `${label}: ${parts.join(', ')}`,
+      range: (name, first, last, lo, hi) => `${name} เริ่มที่ ${first} จบที่ ${last} ต่ำสุด ${lo} สูงสุด ${hi}`,
+      summary: (label, n, parts) => `${label} ${n} เดือน ${parts.join(' · ')}`,
+    } },
+};
+const lcBaht = (locale) => (v) => '฿' + Math.round(v).toLocaleString(locale);
+const lcBahtK = (v) => (v ? '฿' + v / 1000 + 'K' : '฿0');
+
+/* virtual list page data: 10,000 made-up contacts (same every time) and 5,000 bookings */
+const VL_FIRST = ['Anan', 'Ben', 'Chloe', 'Dao', 'Ella', 'Finn', 'Grace', 'Hugo', 'Isla', 'Jira', 'Kai', 'Lamai', 'Mia', 'Nok', 'Omar', 'Pim', 'Quinn', 'Ravi', 'Suda', 'Tom', 'Uma', 'Vee', 'Will', 'Yui', 'Zoe'];
+const VL_LAST = ['Arun', 'Boon', 'Chan', 'Dee', 'Evans', 'Fong', 'Gray', 'Hale', 'Ito', 'Jaidee', 'Kim', 'Lee', 'Moss', 'Nair', 'Ong', 'Park', 'Reyes', 'Sae', 'Tan', 'Vale', 'Wong'];
+const VL_ROLES = ['Designer', 'Engineer', 'Product', 'Support', 'Marketing', 'Sales', 'Finance', 'Operations'];
+const VL_CITIES = ['Bangkok', 'Chiang Mai', 'Phuket', 'Khon Kaen', 'Hat Yai', 'London', 'Berlin', 'Tokyo', 'Sydney', 'Toronto'];
+const VL_NOTES = ['Prefers email.', 'Call after 2 pm — away on Fridays.', 'Looks after the spring campaign and the weekly numbers.', 'New this month.',
+  'Back from leave on Monday. Ask about the shop refit and the new opening hours before booking anything for next week.', 'Speaks Thai and English.'];
+const VL_TONES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
+let vlPeople = null;
+const vlContacts = () => (vlPeople ||= (() => {
+  let seed = 11;
+  const r = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296), pick = (a) => a[Math.floor(r() * a.length)];
+  return Array.from({ length: 10000 }, (_, i) => {
+    const f = pick(VL_FIRST), l = pick(VL_LAST);
+    return { id: i + 1, name: `${f} ${l}`, ini: f[0] + l[0], tone: pick(VL_TONES), role: pick(VL_ROLES), city: pick(VL_CITIES), note: r() < 0.35 ? pick(VL_NOTES) : '' };
+  });
+})());
+const vlRow = (p, notes) => `${C.av(p)}<span class="cp-vl-t"><b>${esc(p.name)}</b><small>${esc(p.role)} · ${esc(p.city)}</small>${notes && p.note ? `<em>${esc(p.note)}</em>` : ''}</span><span class="cp-vl-id">#${String(p.id).padStart(5, '0')}</span>`;
+
+const VL_BIKES = { en: ['Scooter 125', 'Scooter 160', 'City bike', 'E-bike', 'Big scooter'], th: ['สกู๊ตเตอร์ 125', 'สกู๊ตเตอร์ 160', 'จักรยาน', 'จักรยานไฟฟ้า', 'บิ๊กสกู๊ตเตอร์'] };
+const VL_PRICE = [350, 450, 150, 250, 600];
+let vlBook = null;
+const vlBookings = () => (vlBook ||= Array.from({ length: 5000 }, (_, i) => ({ id: 10001 + i, bike: (i * 7) % 5, days: 1 + ((i * 13) % 7) })));
+const VL_T = {
+  en: { label: 'Bookings', row: 'Row', of: 'of 5,000', go: 'Go', booking: 'Booking', locale: 'en-US', days: (d) => (d === 1 ? '1 day' : `${d} days`),
+    picked: (b) => `Booking #${b.id}`, words: { label: 'Bookings', empty: 'No bookings yet', count: (n) => `${n.toLocaleString('en-US')} bookings` } },
+  th: { label: 'รายการจอง', row: 'แถวที่', of: 'จาก 5,000', go: 'ไป', booking: 'การจอง', locale: 'th-TH', days: (d) => `${d} วัน`,
+    picked: (b) => `การจอง #${b.id}`, words: { label: 'รายการจอง', empty: 'ยังไม่มีการจอง', count: (n) => `${n.toLocaleString('th-TH')} รายการ` } },
+};
+const vlBookingRow = (b, i, T, lang) => `<span class="cp-vl-n">${(i + 1).toLocaleString(T.locale)}</span><span class="cp-vl-t"><b>${T.booking} #${b.id}</b><small>${esc(VL_BIKES[lang][b.bike])} · ${T.days(b.days)}</small></span><span class="cp-vl-id">฿${(VL_PRICE[b.bike] * b.days).toLocaleString(T.locale)}</span>`;
+
+/* Month calendar demo data (days relative to today, so the demo always looks current) */
+const calDay = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+// [id, first day (from today), days, tone, time ('' = all day), English, Thai]
+const CAL_TEAM = [
+  ['e1', -14, 1, 'slate', '', 'Budget review', 'ทบทวนงบประมาณ'],
+  ['e2', -9, 1, 'accent', '09:30', 'Sprint planning', 'วางแผนสปรินต์'],
+  ['e3', -6, 3, 'teal', '', 'Design sprint', 'ดีไซน์สปรินต์'],
+  ['e4', -2, 1, 'rose', '14:00', 'Customer call', 'โทรคุยกับลูกค้า'],
+  ['e5', 0, 1, 'accent', '10:00', 'Stand-up', 'ประชุมเช้า'],
+  ['e6', 0, 1, 'amber', '13:30', 'Interview: designer', 'สัมภาษณ์ดีไซเนอร์'],
+  ['e7', 0, 1, 'good', '16:00', 'Release 2.4', 'ปล่อยเวอร์ชัน 2.4'],
+  ['e8', 0, 1, 'violet', '18:00', 'Team dinner', 'กินข้าวทีม'],
+  ['e9', 2, 5, 'warn', '', 'Leave: Mali', 'ลาพักร้อน: มะลิ'],
+  ['e10', 3, 1, 'sky', '11:00', 'Workshop', 'เวิร์กช็อป'],
+  ['e11', 3, 1, 'rose', '15:30', '1:1 with Pim', 'คุยเดี่ยวกับพิม'],
+  ['e12', 9, 2, 'indigo', '', 'Team offsite', 'ทริปทีม'],
+  ['e13', 12, 1, 'bad', '', 'Payroll cut-off', 'ปิดรอบเงินเดือน'],
+  ['e14', 16, 1, 'green', '15:00', 'Demo day', 'วันโชว์ผลงาน'],
+];
+const calTeam = (lang) => CAL_TEAM.map(([id, a, len, tone, time, en, th]) => ({
+  id, title: lang === 'th' ? th : en, start: calDay(a), ...(len > 1 ? { end: calDay(a + len - 1) } : {}), tone, ...(time ? { allDay: false, time } : {}),
+}));
+const CAL_T = {
+  en: { locale: 'en-GB', label: 'Team schedule', added: 'Added “Coffee chat”', moved: (t, d) => `${t} → ${d}`, newOne: 'Coffee chat', words: {} },
+  th: { locale: 'th', label: 'ตารางงานทีม', added: 'เพิ่ม “นั่งคุยกาแฟ” แล้ว', moved: (t, d) => `${t} → ${d}`, newOne: 'นั่งคุยกาแฟ',
+    words: { label: 'ตารางงานทีม', prev: 'เดือนก่อน', next: 'เดือนถัดไป', today: 'วันนี้', todayMark: 'วันนี้',
+      count: (n) => (n ? `${n} รายการ` : 'ไม่มีนัด'), more: (n) => `อีก ${n} รายการ`, moreLabel: (n, day) => `ดูอีก ${n} รายการของ${day}`,
+      close: 'ปิด', moveHint: 'กด Alt + ลูกศร เพื่อย้ายไปวันอื่น', moved: (t, day) => `ย้าย ${t} ไป${day}แล้ว` } },
+};
+// a small studio: [first day (from today), time, room, person index, tone]
+const CAL_BOOK = [
+  [0, '09:00', 'Studio A', 0, 'teal'], [0, '13:00', 'Studio B', 2, 'rose'], [0, '17:30', 'Studio A', 4, 'teal'],
+  [1, '10:00', 'Studio B', 1, 'rose'], [3, '08:30', 'Studio A', 3, 'teal'], [3, '12:00', 'Studio A', 5, 'teal'],
+  [5, '15:00', 'Studio B', 0, 'rose'], [6, '', 'Closed for cleaning', -1, 'slate'], [8, '11:00', 'Studio A', 2, 'teal'],
+  [10, '09:30', 'Studio B', 4, 'rose'], [10, '14:00', 'Studio A', 1, 'teal'], [10, '18:00', 'Studio B', 3, 'rose'],
+  [-3, '10:00', 'Studio A', 5, 'teal'], [-5, '16:00', 'Studio B', 0, 'rose'],
+];
+const calBookings = () => CAL_BOOK.map(([k, time, room, who, tone], i) => ({
+  id: `b${i + 1}`, start: calDay(k), tone, title: who < 0 ? room : `${room} · ${people[who % people.length].name}`,
+  ...(time ? { allDay: false, time } : {}), room, who: who < 0 ? null : people[who % people.length],
+}));
+/** The list under the booking calendar. */
+const calBookList = (box, date, events) => {
+  const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
+  box.innerHTML = `<div class="cp-cal-list__h"><b>${esc(day)}</b><small>${events.length ? `${events.length} booking${events.length === 1 ? '' : 's'}` : 'Free all day'}</small></div>`
+    + (events.length ? `<ul>${events.map((e) => `<li class="cp-cal-list__row" style="--c: var(--hue-${e.tone})"><time>${esc(e.time || 'All day')}</time><span><b>${esc(e.room)}</b>${e.who ? `<small>${esc(e.who.name)}</small>` : ''}</span>${e.who ? C.av(e.who, 'sm') : ''}</li>`).join('')}</ul>`
+      : `<p class="cp-cal-list__empty">${icon('calendar')}Nothing booked — both studios are free.</p>`);
+  M.slide(box.querySelectorAll('.cp-cal-list__h, li, .cp-cal-list__empty'), { y: 8, stagger: 0.04 });
+};
+
+/* Wizard demo data */
+const WZ_CART = [['qty1', 'Linen shirt', 'Size M · Sand', 890, '1', 'shirt'], ['qty2', 'Canvas tote', 'One size · Natural', 350, '2', 'tag']];
+const WZ_PAY = [['transfer', 'wallet', 'Bank transfer', 'Pay from your banking app'], ['qr', 'phone', 'QR code', 'Scan it when you place the order'], ['cod', 'box', 'Pay on delivery', 'Cash or card at the door']];
+const wzBaht = (n) => `฿${n.toLocaleString('en-US')}`;
+/** Radio choice cards: a native radio group drawn as cards ([data-field] lets the wizard mark the group). */
+const wzChoices = (name, opts, label) => `<div class="cp-wizard-choices" data-field role="radiogroup" aria-label="${esc(label)}">${opts.map(([v, ic, t, s]) => `<label class="cp-wizard-choice"><input type="radio" name="${name}" value="${esc(v)}" required><span class="cp-wizard-choice__ic">${icon(ic)}</span><span class="cp-wizard-choice__t"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ''}</span><i class="cp-wizard-choice__dot" aria-hidden="true"></i></label>`).join('')}</div>`;
+const wzCheckoutSteps = (c, later) => [
+  { id: 'cart', title: 'Cart', sub: '2 items',
+    content: `<div class="cp-wizard-cart">${WZ_CART.map(([name, t, s, price, qty, ic]) => `<div class="cp-wizard-item"><span class="cp-wizard-item__ic">${icon(ic)}</span><span class="cp-wizard-item__t"><b>${t}</b><small>${s} · ${wzBaht(price)}</small></span>${C.select(['0', '1', '2', '3', '4'], qty, `name="${name}" aria-label="Quantity of ${t}"`)}</div>`).join('')}
+      <label class="cp-wizard-opt">${C.chk(false, 'Gift wrap', 'data-name="gift"')}<span>Gift wrap <small>+ ฿40</small></span></label></div>`,
+    validate: (p) => {
+      const qty = [...p.querySelectorAll('select')];
+      if (qty.some((s) => +s.value > 0)) return true;
+      qty[0].setAttribute('aria-invalid', 'true');
+      return 'Your cart is empty — pick at least one item.';
+    } },
+  { id: 'delivery', title: 'Delivery', sub: 'Where it goes',
+    content: C.field('Full name', C.input({ value: 'Pim Wong', a: 'name="name" autocomplete="name"' }))
+      + C.field('Phone', C.input({ type: 'tel', placeholder: '081 234 5678', a: 'name="phone" autocomplete="tel" inputmode="tel"' }), 'We text you when it ships.')
+      + `<div class="cp-wizard-row">${C.field('Address', C.input({ value: '12 Garden Road, Floor 3', a: 'name="address" autocomplete="street-address"' }))}${C.field('Postcode', C.input({ value: '10110', a: 'name="postcode" inputmode="numeric" maxlength="5" autocomplete="postal-code"' }))}</div>`,
+    validate: (p) => {
+      const rules = [['name', (v) => v.trim().length > 1, 'Enter the name for the parcel.'], ['phone', (v) => /^0\d{8,9}$/.test(v.replace(/\D/g, '')), 'Enter a phone number like 081 234 5678.'],
+        ['address', (v) => v.trim().length > 5, 'Enter the delivery address.'], ['postcode', (v) => /^\d{5}$/.test(v.trim()), 'A postcode has 5 digits.']];
+      for (const [name, ok, msg] of rules) { const f = p.querySelector(`[name="${name}"]`); if (!ok(f.value)) { f.setAttribute('aria-invalid', 'true'); return msg; } }
+      if (!c.fail) return true;
+      return new Promise((done) => later(() => { p.querySelector('[name="postcode"]').setAttribute('aria-invalid', 'true'); done('Sorry — we don’t deliver to this postcode yet.'); }, 1100));
+    } },
+  { id: 'payment', title: 'Payment', sub: 'How you pay', content: wzChoices('pay', WZ_PAY, 'Payment method') },   // no validate: the browser checks “required”
+  { id: 'review', title: 'Review', sub: 'Check and place', content: '<div class="cp-wizard-review"></div>' },
+];
+/** Fill the review step from what was typed. */
+const wzReview = (box, v) => {
+  const items = WZ_CART.map(([name, t, , price]) => [t, +v[name] || 0, price]).filter(([, q]) => q);
+  const total = items.reduce((a, [, q, p]) => a + q * p, 0) + (v.gift ? 40 : 0);
+  const pay = WZ_PAY.find(([id]) => id === v.pay);
+  box.innerHTML = `<dl><div><dt>Items</dt><dd>${items.map(([t, q]) => `${q} × ${esc(t)}`).join('<br>')}${v.gift ? '<br>Gift wrap' : ''}</dd></div>`
+    + `<div><dt>Deliver to</dt><dd>${esc(v.name)}<br>${esc(v.address)} ${esc(v.postcode)}<br>${esc(v.phone)}</dd></div>`
+    + `<div><dt>Pay by</dt><dd>${pay ? esc(pay[2]) : '—'}</dd></div>`
+    + `<div class="cp-wizard-total"><dt>Total</dt><dd>${wzBaht(total)}</dd></div></dl>`;
+};
+const WZ_T = {
+  en: { email: 'Email', emailHint: 'Try taken@example.com to see a server error.', display: 'Display name', displayPh: 'What should we call you?',
+    role: 'What do you do?', roles: [['owner', 'store', 'I run the place', ''], ['lead', 'people', 'I lead a team', ''], ['staff', 'user', 'I work shifts', '']],
+    weekly: 'Weekly summary by email', bookings: 'A message for every new booking',
+    badEmail: 'That email doesn’t look right.', noName: 'Pick a name to show to your team.', taken: 'That email already has an account.', noRole: 'Pick the one closest to you.',
+    steps: [['Account', 'Email and name'], ['About you', 'So we can set things up'], ['Updates', '']], words: { finish: 'Create account', done: 'You’re in', doneText: 'We sent a link to your email — open it to confirm.' } },
+  th: { email: 'อีเมล', emailHint: 'ลองพิมพ์ taken@example.com เพื่อดูข้อความจากเซิร์ฟเวอร์', display: 'ชื่อที่แสดง', displayPh: 'ให้ทีมเรียกคุณว่าอะไร',
+    role: 'คุณทำหน้าที่อะไร', roles: [['owner', 'store', 'เจ้าของร้าน', ''], ['lead', 'people', 'หัวหน้าทีม', ''], ['staff', 'user', 'พนักงานเข้ากะ', '']],
+    weekly: 'สรุปรายสัปดาห์ทางอีเมล', bookings: 'แจ้งเตือนทุกครั้งที่มีการจองใหม่',
+    badEmail: 'รูปแบบอีเมลยังไม่ถูกต้อง', noName: 'ตั้งชื่อที่จะให้ทีมเห็นก่อนนะ', taken: 'อีเมลนี้มีบัญชีอยู่แล้ว', noRole: 'เลือกข้อที่ใกล้เคียงกับคุณที่สุด',
+    steps: [['บัญชี', 'อีเมลและชื่อ'], ['เกี่ยวกับคุณ', 'เพื่อจัดหน้าให้เหมาะกับคุณ'], ['การแจ้งเตือน', '']],
+    words: { next: 'ถัดไป', back: 'ย้อนกลับ', finish: 'สมัครสมาชิก', step: (i, n) => `ขั้นที่ ${i} จาก ${n}`, done: 'สมัครเรียบร้อย', doneText: 'เราส่งลิงก์ยืนยันไปที่อีเมลของคุณแล้ว เปิดเพื่อยืนยันได้เลย',
+      optional: 'ไม่บังคับ', completed: 'เสร็จแล้ว', locked: 'ยังไปไม่ได้', busy: 'กำลังตรวจสอบ…', invalid: 'กรุณาตรวจสอบข้อมูลในขั้นนี้', label: 'ขั้นตอนการสมัคร' } },
+};
+const wzSignupSteps = (T, c, later) => [
+  { id: 'account', title: T.steps[0][0], sub: T.steps[0][1],
+    content: C.field(T.email, C.input({ type: 'email', placeholder: 'you@example.com', a: 'name="email" autocomplete="email"' }), T.emailHint)
+      + C.field(T.display, C.input({ placeholder: T.displayPh, a: 'name="display" autocomplete="nickname"' })),
+    validate: (p) => {
+      const email = p.querySelector('[name="email"]'), name = p.querySelector('[name="display"]');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { email.setAttribute('aria-invalid', 'true'); return T.badEmail; }
+      if (!name.value.trim()) { name.setAttribute('aria-invalid', 'true'); return T.noName; }
+      if (!c.check) return true;
+      return new Promise((done) => later(() => {
+        if (/^taken@/i.test(email.value.trim())) { email.setAttribute('aria-invalid', 'true'); done(T.taken); } else done(true);
+      }, 1000));
+    } },
+  { id: 'about', title: T.steps[1][0], sub: T.steps[1][1],
+    content: `<p class="cp-wizard-q">${esc(T.role)}</p>${wzChoices('role', T.roles, T.role)}`,
+    validate: (p) => { if (p.querySelector('[name="role"]:checked')) return true; p.querySelector('[name="role"]').setAttribute('aria-invalid', 'true'); return T.noRole; } },
+  { id: 'updates', title: T.steps[2][0], optional: true,
+    content: `<label class="cp-wizard-opt cp-wizard-opt--sw">${C.sw(true, T.weekly, 'data-name="weekly"')}<span>${esc(T.weekly)}</span></label>`
+      + `<label class="cp-wizard-opt cp-wizard-opt--sw">${C.sw(false, T.bookings, 'data-name="bookings"')}<span>${esc(T.bookings)}</span></label>` },
+];
+
 /* Accordion demo data */
 const AC_SETTINGS = [
   { id: 'account', icon: 'user', title: 'Account', sub: 'Name, email and sign-in', body: '<p>Change the name people see, the email you sign in with, and turn on two-step sign-in.</p><p><a href="#">Edit account →</a></p>' },
@@ -1750,6 +2220,1528 @@ const org = tree(document.querySelector('#org'), {
       ['--tv-indent · --tv-row', 'Step per level (18px) and row height (32px).'],
     ],
     notes: '<p>The list is an ARIA <code>tree</code>: items are <code>treeitem</code>s with <code>aria-expanded</code>, <code>aria-selected</code> or <code>aria-checked</code> (with “mixed” for part-ticked groups), and only one item is in the Tab order. ↑ ↓ Home End move, → opens or steps in, ← closes or steps out, Enter opens a file, Space picks or ticks, * opens the branches beside, typing jumps to a name, and with many Shift + ↑ ↓ extends and Ctrl/⌘ A picks all. With reduced motion branches open at once and the highlight jumps.</p>',
+  },
+  rangeslider: {
+    title: 'Range slider',
+    lead: 'Two thumbs on one track pick a low and a high value — a price filter, opening hours. A grabbed thumb <b>grows with a spring</b> and a bubble shows its value; press the track and the nearest thumb <b>glides there</b>, or drag the filled middle to move both. Bars of a histogram behind the track <b>light up as they come inside the range</b>.',
+    examples: [
+      {
+        title: 'Price filter',
+        desc: 'Drag a thumb, press the track, or drag the blue middle to slide the whole range. Type a price in a box and press Enter. Keyboard: ← → one step, Page Up/Down ten, Home/End to the ends.',
+        stage: { height: 480, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'hist', label: 'Histogram', value: true },
+          { type: 'switch', key: 'inputs', label: 'Number boxes', value: true },
+          { type: 'seg', key: 'marks', label: 'Marks', options: [['none', 'None'], ['every', 'Every ฿2,500'], ['list', 'Chosen values']], value: 'none' },
+          { type: 'seg', key: 'step', label: 'Step', options: [['1', '฿1'], ['100', '฿100'], ['500', '฿500']], value: '100' },
+          { type: 'button', key: 'set', label: 'Set ฿2,000 – ฿6,000', icon: 'zap', run: (stage) => stage.querySelector('.cp-rs').__rs?.set([2000, 6000]) },
+        ],
+        html: (c) => `<div class="card cp-rs-card"><div class="cp-rs"></div>${C.btn(RS_T[c.lang].show(rsCount(1200, 4800)), { variant: 'primary', icon: 'search', block: true, cls: 'cp-rs-go' })}<p class="cp-rs-out"></p></div>`,
+        mount: (stage, c) => {
+          const T = RS_T[c.lang], box = stage.querySelector('.cp-rs'), go = stage.querySelector('.cp-rs-go span'), out = stage.querySelector('.cp-rs-out');
+          const show = (v) => { go.textContent = T.show(rsCount(v[0], v[1])); out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code>`; };
+          const rs = box.__rs = C.rangeSlider(box, {
+            min: 0, max: 10000, step: +c.step, value: [1200, 4800], minGap: 500, format: rsBaht, label: T.label,
+            histogram: c.hist ? RS_HIST : null, inputs: c.inputs, marks: RS_MARKS[c.marks], name: 'price', words: T.words, onInput: show,
+          });
+          show(rs.value);
+          stage.querySelector('.cp-rs-go').addEventListener('click', () => O.toast(go.textContent, { icon: 'search' }));
+          return () => rs.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          const opts = [
+            `min: 0, max: 10000, step: ${c.step},`,
+            'value: [1200, 4800],',
+            'minGap: 500,                          // the thumbs stay at least ฿500 apart',
+            'format: baht,                         // ฿1,200 – ฿4,800 in the bubble, the heading and the boxes',
+            `label: '${RS_T[c.lang].label}',`,
+            c.hist ? 'histogram: stays,                     // how many stays in each ฿400 band: [3, 6, 11, …]' : '',
+            c.inputs ? 'inputs: true,                         // type a price; Enter or leaving the box applies it' : '',
+            c.marks === 'every' ? 'marks: 2500,                           // a tick every ฿2,500' : '',
+            c.marks === 'list' ? 'marks: [0, 1000, 5000, 10000],' : '',
+            "name: 'price',                        // a <form> sends price_min and price_max",
+            th ? "words: { min: 'ต่ำสุด', max: 'สูงสุด', to: 'ถึง' }," : '',
+            'onInput: ([lo, hi]) => showCount(lo, hi),   // while dragging',
+            'onChange: ([lo, hi]) => search(lo, hi),     // when the thumb is let go',
+          ].filter(Boolean);
+          return tabsOf(`import { rangeSlider } from '@tandem/components'
+
+const baht = (v) => (v >= 10000 ? '฿10,000+' : '฿' + v.toLocaleString('en-US'))
+
+const price = rangeSlider(document.querySelector('#price'), {
+  ${opts.join('\n  ')}
+})
+// price.value → [1200, 4800] · price.set([2000, 6000]) · price.set([0, 10000], { silent: true })`,
+          '<div id="price"></div>',
+          `/* it fills its box's width */
+#price { max-width: 420px; }
+#price .rs { --rs-hist: 56px; --rs-knob: 18px; }   /* histogram height, thumb size */`);
+        },
+      },
+      {
+        title: 'Time of day',
+        desc: 'The value is minutes after midnight; format writes it as a clock time. The window can’t get shorter than the gap you pick — push one thumb into the other and it stops.',
+        stage: { height: 300, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'step', label: 'Step', options: [['15', '15 min'], ['30', '30 min'], ['60', '1 hour']], value: '30' },
+          { type: 'seg', key: 'gap', label: 'Shortest window', options: [['0', 'Any'], ['60', '1 hour'], ['120', '2 hours']], value: '60' },
+          { type: 'seg', key: 'clock', label: 'Clock', options: [['24', '24-hour'], ['12', '12-hour']], value: '24' },
+          { type: 'switch', key: 'disabled', label: 'Disabled', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'set', label: 'Set 13:00 – 17:00', icon: 'clock', run: (stage) => stage.querySelector('.cp-rs-t').__rs?.set([780, 1020]) },
+        ],
+        html: () => '<div class="cp-rs-time"><div class="cp-rs-t"></div><p class="cp-rs-say"></p></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const box = stage.querySelector('.cp-rs-t'), say = stage.querySelector('.cp-rs-say'), fmt = rsClock(c.clock === '12');
+          const show = ([a, b]) => { say.innerHTML = `Delivered between <b>${fmt(a)}</b> and <b>${fmt(b)}</b> · <code>${esc(JSON.stringify([a, b]))}</code>`; };
+          const rs = box.__rs = C.rangeSlider(box, { min: 360, max: 1320, step: +c.step, value: [540, 1080], minGap: +c.gap, format: fmt, marks: 240, label: 'Delivery window', disabled: c.disabled, onInput: show });
+          show(rs.value);
+          return () => { rs.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const h12 = c.clock === '12';
+          const clock = h12
+            ? `const clock = (m) => {
+  const h = Math.floor(m / 60), mm = String(m % 60).padStart(2, '0')
+  return (h % 12 || 12) + ':' + mm + (h < 12 ? ' AM' : ' PM')   // 540 → '9:00 AM'
+}`
+            : `const clock = (m) => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0')   // 540 → '09:00'`;
+          const opts = [
+            `min: 6 * 60, max: 22 * 60, step: ${c.step},          // minutes after midnight: 06:00 – 22:00`,
+            'value: [9 * 60, 18 * 60],',
+            +c.gap ? `minGap: ${c.gap},                          // at least ${c.gap === '60' ? 'an hour' : 'two hours'}` : '',
+            'format: clock,',
+            'marks: 240,                             // 06:00, 10:00, 14:00, 18:00, 22:00',
+            "label: 'Delivery window',",
+            c.disabled ? 'disabled: true,' : '',
+            'onChange: ([from, to]) => saveWindow(clock(from), clock(to)),',
+          ].filter(Boolean);
+          return tabsOf(`import { rangeSlider } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the thumbs jump, no spring, no glide\n" : ''}
+${clock}
+
+const hours = rangeSlider(document.querySelector('#hours'), {
+  ${opts.join('\n  ')}
+})
+hours.set([13 * 60, 17 * 60])   // glides to 13:00 – 17:00`,
+          '<div id="hours"></div>',
+          `#hours { max-width: 460px; }${c.disabled ? '\n/* disabled: .rs.is-disabled fades it and turns the cursor to not-allowed */' : ''}`);
+        },
+      },
+    ],
+    api: [
+      ['rangeSlider(el, { min, max, step, value, minGap, format, parse, marks, histogram, inputs, name, label, disabled, words, onInput, onChange })', '<code>value</code> is <code>[low, high]</code> (default: the whole track). <code>marks</code> is a list of values or a number (a mark every n). <code>histogram</code> is a list of counts spread evenly from min to max; a bar lights up when its middle is inside the range. <code>inputs: true</code> adds two boxes under the track; <code>parse</code> reads them (default: the digits in the text). <code>name</code> adds two hidden inputs, <code>name_min</code> and <code>name_max</code>.'],
+      ['onInput(value, rs) · onChange(value, rs)', '<code>onInput</code> runs on every change while dragging; <code>onChange</code> when a drag ends, a key is pressed, a mark is clicked or a box is committed.'],
+      ['rs.value · rs.set([low, high], { silent }) · rs.destroy()', '<code>set</code> snaps to the step, keeps the thumbs <code>minGap</code> apart and glides them there; <code>silent</code> skips the callbacks.'],
+      ['words: { min, max, to, range }', 'The thumbs’ names for screen readers and the boxes (“Minimum”, “Maximum”), the word between the boxes, and <code>range: (a, b) => a + \' – \' + b</code> for the heading.'],
+      ['--rs-hist · --rs-knob', 'Histogram height (56px) and thumb size (18px).'],
+    ],
+    notes: '<p>Each thumb is a slider for screen readers, with its own name, limits that follow the other thumb (the low one can only go up to the high one minus <code>minGap</code>) and the formatted value read out. The thumbs never cross; when they sit on top of each other, dragging left takes the low one and dragging right the high one. Clicking inside the range moves the nearest thumb there; dragging there moves both. With reduced motion the thumbs jump, the spring and the bars’ grow-in are skipped, and the bubble appears without moving.</p>',
+  },
+  tags: {
+    title: 'Tags input',
+    lead: 'Type words — emails, topics, skills — and each one becomes a tag. A comma or Enter makes a tag, and pasting “a, b, c” makes three. New tags <b>pop out of the caret</b>; a removed tag shrinks away and <b>the others slide over</b>. Adding one that is already there makes that tag shake; text that fails the check shakes the field and says why.',
+    examples: [
+      {
+        title: 'Email recipients',
+        desc: 'Type an address and press Enter, comma or space — or paste a few at once (“a@shop.com, b@shop.com”). Try a wrong address, one that is already there, and Backspace twice. ← walks back along the tags; Delete removes the one in focus.',
+        stage: { height: 380, pad: true },
+        controls: [
+          { type: 'switch', key: 'validate', label: 'Check the address', value: true },
+          { type: 'seg', key: 'max', label: 'Most', options: [['0', 'No limit'], ['3', '3'], ['5', '5']], value: '5' },
+          { type: 'switch', key: 'unique', label: 'No repeats', value: true },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => stage.querySelector('.cp-ti').__ti?.clear() },
+        ],
+        html: () => '<div class="cp-ti-wrap"><span class="cp-ti-lab">To</span><div class="cp-ti"></div><p class="cp-ti-out"></p></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-ti'), out = stage.querySelector('.cp-ti-out');
+          const show = (v) => { out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code>`; };
+          const ti = box.__ti = C.tagsInput(box, {
+            value: ['nok@example.com', 'ops@example.com'], placeholder: 'Add people by email…',
+            separators: [',', ';', ' ', 'Enter', 'Tab'], max: +c.max, unique: c.unique, transform: (t) => t.toLowerCase(),
+            validate: c.validate ? (t) => TI_EMAIL.test(t) || 'That doesn’t look like an email address' : null,
+            name: 'to', words: { label: 'To', hint: 'Press Enter, a comma or a space to add. Backspace removes the last one.' }, onChange: show,
+          });
+          show(ti.value);
+          return () => ti.destroy();
+        },
+        code: (c) => {
+          const opts = [
+            "value: ['nok@example.com', 'ops@example.com'],",
+            "placeholder: 'Add people by email…',",
+            "separators: [',', ';', ' ', 'Enter', 'Tab'],   // Tab adds too (Shift+Tab still leaves)",
+            "transform: (t) => t.toLowerCase(),",
+            c.validate ? "validate: (t) => isEmail(t) || 'That doesn’t look like an email address',   // the message shows under the field" : '',
+            +c.max ? `max: ${c.max},                                    // a counter shows ${c.max === '3' ? '2/3' : '2/5'} and pulses at the limit` : '',
+            !c.unique ? 'unique: false,                              // the same address may go in twice' : '',
+            "name: 'to',                                   // a hidden input: 'nok@example.com,ops@example.com'",
+            "words: { label: 'To', hint: 'Press Enter, a comma or a space to add.' },",
+            'onChange: (emails) => saveDraft({ to: emails }),',
+          ].filter(Boolean);
+          return tabsOf(`import { tagsInput } from '@tandem/components'
+${c.validate ? '\nconst isEmail = (t) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(t)\n' : ''}
+const to = tagsInput(document.querySelector('#to'), {
+  ${opts.join('\n  ')}
+})
+// to.value · to.add('team@example.com') · to.remove(0) · to.remove('ops@example.com') · to.clear() · to.focus()`,
+          '<div id="to"></div>',
+          `/* it fills its box's width and grows a line at a time */
+#to { max-width: 460px; }`);
+        },
+      },
+      {
+        title: 'Topics with suggestions',
+        desc: 'Start typing and pick from the list under the field with ↑ ↓ and Enter (or a click); ↓ in an empty box shows them all. A topic already added drops out of the list.',
+        stage: { height: 460, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'sugg', label: 'Suggestions', value: true },
+          { type: 'switch', key: 'lower', label: 'Make lowercase', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'clear', label: 'Clear all', icon: 'refresh', run: (stage) => stage.querySelector('.cp-ti-topics').__ti?.clear() },
+        ],
+        html: (c) => { const T = TI_T[c.lang]; return `<form class="card cp-ti-form"><h3>${esc(T.title)}</h3><label class="cp-ti-field"><small>${esc(T.name)}</small><input class="input" name="headline" value="${esc(T.head)}"></label><div class="cp-ti-field"><small>${esc(T.label)}</small><div class="cp-ti-topics"></div></div>${C.btn(T.save, { variant: 'primary', icon: 'send', type: 'submit', block: true })}<p class="cp-ti-out"></p></form>`; },
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = TI_T[c.lang], form = stage.querySelector('.cp-ti-form'), out = form.querySelector('.cp-ti-out');
+          const show = () => { out.innerHTML = `topics: <code>${esc(new FormData(form).get('topics'))}</code>`; };
+          const ti = form.querySelector('.cp-ti-topics').__ti = C.tagsInput(form.querySelector('.cp-ti-topics'), {
+            value: T.topics, placeholder: T.ph, suggestions: c.sugg ? T.suggest : [], max: 6,
+            transform: c.lower ? (t) => t.toLowerCase() : null, name: 'topics', words: T.words, onChange: show,
+          });
+          form.addEventListener('submit', (e) => { e.preventDefault(); O.toast(T.saved(ti.value.length), { icon: 'check' }); });
+          show();
+          return () => { ti.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = TI_T[c.lang];
+          const opts = [
+            `value: ${lit(T.topics)},`,
+            `placeholder: '${T.ph}',`,
+            c.sugg ? `suggestions: [${T.suggest.slice(0, 4).map(q).join(', ')} /* … */],   // a short list under the field` : '',
+            'max: 6,',
+            c.lower ? 'transform: (t) => t.toLowerCase(),         // “Design” and “design” become one' : '',
+            "name: 'topics',                            // the form sends topics=" + T.topics.join(','),
+            th ? 'words,' : '',
+            'onChange: (topics) => saveDraft({ topics }),',
+          ].filter(Boolean);
+          return tabsOf(`import { tagsInput } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // tags appear and go without popping or sliding\n" : ''}${th ? `
+const words = {
+  label: 'หัวข้อ', hint: 'กด Enter หรือจุลภาคเพื่อเพิ่ม กด Backspace เพื่อลบอันล่าสุด',
+  remove: (t) => 'ลบ ' + t, added: (t) => 'เพิ่ม ' + t + ' แล้ว', removed: (t) => 'ลบ ' + t + ' แล้ว',
+  duplicate: (t) => 'มี ' + t + ' อยู่แล้ว', invalid: (t) => 'เพิ่ม “' + t + '” ไม่ได้',
+  max: (n) => 'เพิ่มได้สูงสุด ' + n + ' หัวข้อ', suggestions: 'หัวข้อแนะนำ',
+}
+` : ''}
+const topics = tagsInput(form.querySelector('.topics'), {
+  ${opts.join('\n  ')}
+})`,
+          `<form>
+  <input class="input" name="headline">
+  <div class="topics"></div>
+  <button type="submit" class="btn btn--primary">${esc(T.save)}</button>
+</form>`,
+          `/* the suggestion list is at most --ti-list-h tall */
+.topics { --ti-list-h: 220px; }`);
+        },
+      },
+    ],
+    api: [
+      ['tagsInput(el, { value, placeholder, suggestions, max, unique, separators, validate, transform, name, disabled, words, onChange })', '<code>separators</code> are single characters or the keys <code>\'Enter\'</code> and <code>\'Tab\'</code> (default <code>[\',\', \'Enter\']</code>); pasted text is also split on new lines. <code>transform</code> runs first, then the repeat check (<code>unique</code> ignores upper/lower case and accents), <code>max</code>, then <code>validate</code>, which returns <code>true</code> or a message to show. <code>name</code> adds one hidden input with the tags joined by commas.'],
+      ['ti.value · ti.add(text) · ti.remove(text | index) · ti.clear() · ti.focus() · ti.destroy()', '<code>add</code> goes through the same checks as typing and returns <code>true</code> when the tag went in. <code>onChange(tags, ti)</code> runs after every add and remove.'],
+      ['words: { label, placeholder, hint, remove, added, removed, duplicate, invalid, max, count, suggestions }', 'Every text it shows or reads out. <code>remove(t)</code> names each × button (“Remove design”); <code>hint</code> is read with the field, so change it if you change the separators.'],
+      ['--ti-list-h', 'Tallest the suggestion list gets (220px).'],
+    ],
+    notes: '<p>Keyboard: a separator or Enter adds, Backspace in an empty box marks the last tag and a second Backspace removes it, ← at the start of the box steps onto the tags, ← → walk along them, Delete or Backspace removes the one in focus, Escape goes back to the box. With suggestions the box is a combobox: ↑ ↓ move, Enter picks, Escape closes. A hidden status line reads out what was added or removed, and the message under the field (repeat, too many, not valid) is a live region. With reduced motion the tags appear and go at once and nothing shakes; the messages still show.</p>',
+  },
+  pagination: {
+    title: 'Pagination',
+    lead: 'Page numbers with previous and next. The highlight on the current page <b>stretches from number to number</b>, the same motion as the sidebar. When the “…” moves, the numbers that stay glide to their new place and new ones <b>slide in from the side you are heading</b>; the “21–30 of 240” line rolls along with them.',
+    examples: [
+      {
+        title: 'Orders',
+        desc: 'Click a number or the arrows; Home and End jump to the ends while a page button has focus. Try changing “Per page”: the first order you were looking at stays on screen. Make the window narrow and the bar turns compact on its own.',
+        stage: { height: 470, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'look', label: 'Look', options: [['numbers', 'Numbers'], ['simple', 'Simple']], value: 'numbers' },
+          { type: 'seg', key: 'sib', label: 'Numbers beside', options: [['0', '0'], ['1', '1'], ['2', '2']], value: '1' },
+          { type: 'switch', key: 'sizes', label: 'Page-size list', value: true },
+          { type: 'switch', key: 'info', label: '“1–5 of 240”', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: () => '<div class="cp-pagination-orders"><div class="cp-pagination-table"><div class="cp-pagination-head"><span>Order</span><span>Customer</span><span>Date</span><span class="num">Amount</span><span>Status</span></div>'
+          + '<div class="cp-pagination-body"></div></div><div class="cp-pagination-pager"></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const body = stage.querySelector('.cp-pagination-body'), box = stage.querySelector('.cp-pagination-pager');
+          let last = 1;
+          const show = (page, size) => { pgnSwap(body, pgnRows(page, size), Math.sign(page - last)); last = page; };
+          const p = C.pagination(box, {
+            total: PGN_ORDERS.length, pageSize: 5, look: c.look, siblings: +c.sib, sizes: c.sizes ? [5, 10, 20] : null, info: c.info,
+            onChange: (page, size) => show(page, size),
+          });
+          O.dropdowns(box);
+          show(1, 5);
+          return () => { p.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            'total: 240,                        // how many orders there are',
+            'pageSize: 5,',
+            c.look === 'simple' ? "look: 'simple',                    // arrows + “Page 3 of 48”" : '',
+            c.sib !== '1' ? `siblings: ${c.sib},                        // numbers either side of the current page` : '',
+            c.sizes ? 'sizes: [5, 10, 20],                // the page-size list' : 'sizes: null,                       // no page-size list',
+            !c.info ? 'info: false,                       // no “1–5 of 240”' : '',
+            'onChange: (page, pageSize) => loadOrders(page, pageSize),',
+          ].filter(Boolean);
+          return tabsOf(`import { pagination } from '@tandem/components'
+${c.sizes ? "import { dropdowns } from '@tandem/overlays'\n" : ''}${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the highlight jumps and the numbers change at once\n" : ''}
+const pager = pagination(document.querySelector('#pager'), {
+  ${opts.join('\n  ')}
+})${c.sizes ? '\ndropdowns(pager.root)   // optional: the page-size list as an animated dropdown' : ''}
+
+// pager.page · pager.pages · pager.go(3) · pager.next() · pager.prev() · pager.setTotal(180)`,
+          '<div id="orders"></div>\n<div id="pager"></div>',
+          `#pager .pgn { --pgn-size: 36px; }   /* button size (32px when it turns compact) */`);
+        },
+      },
+      {
+        title: 'Shop results',
+        desc: 'Thai or English through <code>words</code>. “Fewer results” calls <code>setTotal()</code>: if you were past the last page, it steps back into range and the numbers that are no longer needed slide away.',
+        stage: { height: 380, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'bnd', label: 'Numbers at each end', options: [['0', '0'], ['1', '1'], ['2', '2']], value: '1' },
+          { type: 'seg', key: 'compact', label: 'Compact', options: [['auto', 'When narrow'], ['on', 'Always']], value: 'auto' },
+          { type: 'button', key: 'fewer', label: 'Fewer results', icon: 'filter', run: (stage) => { const p = stage.__pgn; if (!p) return; const was = p.page; p.setTotal(14); if (p.page === was) stage.__pgnPaint(0); } },
+          { type: 'button', key: 'all', label: 'All results', icon: 'refresh', run: (stage) => { const p = stage.__pgn; if (!p) return; p.setTotal(96); stage.__pgnPaint(0); } },
+        ],
+        html: () => '<div class="cp-pagination-shop"><div class="cp-pagination-tiles"></div><div class="cp-pagination-pager"></div></div>',
+        mount: (stage, c) => {
+          const T = PGN_T[c.lang], tiles = stage.querySelector('.cp-pagination-tiles'), box = stage.querySelector('.cp-pagination-pager');
+          let last = 1;
+          const paint = (dir) => { pgnSwap(tiles, pgnTiles(p.page, p.pageSize, p.total, c.lang), dir); last = p.page; };
+          const p = stage.__pgn = C.pagination(box, {
+            total: 96, pageSize: 6, sizes: null, boundaries: +c.bnd, compact: c.compact === 'on' ? true : 'auto', words: T.words,
+            onChange: (page) => paint(Math.sign(page - last)),
+          });
+          stage.__pgnPaint = paint;
+          paint(0);
+          return () => { p.destroy(); stage.__pgn = null; };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { pagination } from '@tandem/components'
+
+const pager = pagination(document.querySelector('#pager'), {
+  total: results.length,
+  pageSize: 6,
+  sizes: null,${c.bnd !== '1' ? `\n  boundaries: ${c.bnd},                     // numbers always shown at each end` : ''}${c.compact === 'on' ? "\n  compact: true,                    // fewer numbers even on wide screens (default: 'auto')" : ''}${th ? `
+  words: {
+    label: 'เลขหน้า', prev: 'หน้าก่อน', next: 'หน้าถัดไป', none: 'ไม่พบสินค้า',
+    page: (n) => \`หน้า \${n}\`,
+    pageOf: (n, pages) => \`หน้า \${n} จาก \${pages}\`,
+    info: (from, to, total) => \`\${from}–\${to} จาก \${total} ชิ้น\`,
+  },` : ''}
+  onChange: (page, pageSize) => showProducts(page, pageSize),
+})
+
+// a new search: if the page is now past the end, it steps back and onChange runs
+pager.setTotal(newResults.length)`,
+          '<div id="products"></div>\n<div id="pager"></div>');
+        },
+      },
+    ],
+    api: [
+      ["pagination(el, { total, pageSize, page, siblings, boundaries, sizes, info, look, compact, compactAt, words, onChange })", "<code>siblings</code>: numbers either side of the current page (1). <code>boundaries</code>: numbers always shown at each end (1). <code>sizes</code>: a page-size list, a plain <code>&lt;select class=\"input\"&gt;</code> (<code>null</code> for none). <code>look: 'numbers' | 'simple'</code> (“Page 3 of 24” between the arrows). <code>compact: 'auto' | true | false</code>: below <code>compactAt</code> (480px) it drops the side numbers and uses smaller buttons. <code>onChange(page, pageSize, p)</code> runs on every change."],
+      ['p.page · p.pageSize · p.pages · p.total', 'Where it is now. <code>pages</code> is never less than 1.'],
+      ['p.go(n) · p.next() · p.prev() · p.setTotal(n) · p.destroy()', '<code>go</code> clamps to the range and returns <code>false</code> when nothing changed. <code>setTotal</code> pulls the page back into range when the list gets shorter.'],
+      ['words: { label, prev, next, perPage, none, page(n), pageOf(n, pages), info(from, to, total), num(n) }', 'Every word it shows or says. Numbers reach <code>pageOf</code> and <code>info</code> already formatted by <code>num</code> (1,234).'],
+      ['--pgn-size', 'Button size (36px; 32px when compact).'],
+    ],
+    notes: '<p>It is a <code>&lt;nav&gt;</code> with its own label. The numbers are buttons named “Page 4”; the current one has <code>aria-current="page"</code>, and a hidden live region says “Page 4 of 24” after each change. The arrows stay focusable at the ends (marked <code>aria-disabled</code>) so focus never gets lost. Home and End jump to the first and last page. With reduced motion the highlight jumps and the numbers change at once.</p>',
+  },
+  breadcrumbs: {
+    title: 'Breadcrumbs',
+    lead: 'The path to where you are, each step a way back up. A long path folds its middle steps into “…”, and pressing it <b>grows them open in place</b>. A new path moves like a route change: the steps both paths share <b>stay put</b>, the old ones fade away and the new ones <b>slide in from the right</b>.',
+    examples: [
+      {
+        title: 'Folders',
+        desc: 'Open a folder below to go deeper, or click a step in the path to go back up — the steps after it slide away. With more steps than “Fold after”, the middle ones fold into “…”. Make the window narrow and more steps fold on their own; a long name is cut off and shows in full on hover.',
+        stage: { height: 340, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'sep', label: 'Separator', options: [['chevron', 'Chevron'], ['slash', 'Slash'], ['dot', 'Dot']], value: 'chevron' },
+          { type: 'seg', key: 'max', label: 'Fold after', options: [['3', '3'], ['4', '4'], ['6', '6'], ['0', 'Only if tight']], value: '4' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium'], ['lg', 'Large']], value: '' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'deeper', label: 'Open deeper folder', icon: 'folderOpen', run: (stage) => stage.__bc?.deeper() },
+          { type: 'button', key: 'top', label: 'Back to Home', icon: 'home', run: (stage) => stage.__bc?.top() },
+        ],
+        html: () => '<div class="cp-breadcrumbs-browser"><div class="cp-breadcrumbs-bar"><div class="cp-breadcrumbs-bc"></div></div><div class="cp-breadcrumbs-files"></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const top = bcTree(), files = stage.querySelector('.cp-breadcrumbs-files');
+          let path = [top, top.kids[0], top.kids[0].kids[0], top.kids[0].kids[0].kids[0]], made = 0;
+          const bc = C.breadcrumbs(stage.querySelector('.cp-breadcrumbs-bc'), {
+            items: bcCrumbs(path), separator: c.sep, max: +c.max, size: c.size,
+            onNavigate: (item, i) => go(path.slice(0, i + 1), -1),
+          });
+          const go = (next, dir) => { path = next; bc.set(bcCrumbs(path)); bcSwap(files, bcFiles(path[path.length - 1]), dir); };
+          bcSwap(files, bcFiles(path[path.length - 1]), 0);
+          files.addEventListener('click', (e) => { const b = e.target.closest('[data-i]'); if (b) go([...path, path[path.length - 1].kids[+b.dataset.i]], 1); });
+          stage.__bc = {
+            deeper: () => {
+              const f = path[path.length - 1];
+              if (!f.kids.length) { const k = bcFolder(`New folder ${++made}`); k.id = `${f.id}/${k.name}`; f.kids.push(k); }
+              go([...path, f.kids[0]], 1);
+            },
+            top: () => { if (path.length > 1) go([top], -1); },
+          };
+          return () => { bc.destroy(); stage.__bc = null; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            'items: path,',
+            c.sep !== 'chevron' ? `separator: '${c.sep}',` : '',
+            c.max === '0' ? 'max: 0,                     // fold only when the row does not fit' : c.max !== '4' ? `max: ${c.max},                     // more steps than this → the middle ones fold into “…”` : '',
+            c.size ? `size: '${c.size}',` : '',
+            'onNavigate: (item, index) => {   // a click on a step: go back up to it',
+            '  path = path.slice(0, index + 1)',
+            '  crumbs.set(path)               // the steps after it slide away',
+            '  showFolder(item.id)',
+            '},',
+          ].filter(Boolean);
+          return tabsOf(`import { breadcrumbs } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // steps appear and go at once\n" : ''}
+let path = [
+  { id: 'home', label: 'Home', icon: 'home' },   // no href → each step is a button
+  { id: 'projects', label: 'Projects' },
+  { id: '2026', label: '2026' },
+  { id: 'client-work', label: 'Client work' },
+]
+const crumbs = breadcrumbs(document.querySelector('#path'), {
+  ${opts.join('\n  ')}
+})
+
+// opening a folder: the new step slides in from the right
+function openFolder(folder) {
+  path = [...path, { id: folder.id, label: folder.name }]
+  crumbs.set(path)
+  showFolder(folder.id)
+}`,
+          '<div id="path"></div>\n<div id="folder"></div>',
+          `#path .bc { --bc-max: 200px; }   /* longest label before it is cut off with “…” */`);
+        },
+      },
+      {
+        title: 'Shop pages',
+        desc: 'Steps with <code>href</code> are real links; here <code>onNavigate</code> calls <code>e.preventDefault()</code> so a router can take over. Jump between the pages below: the steps both pages share stay where they are. Thai or English through <code>words</code>.',
+        stage: { height: 300, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'icons', label: 'Icons', value: true },
+          { type: 'switch', key: 'narrow', label: 'Narrow space (300px)', value: false },
+        ],
+        html: (c) => {
+          const T = BC_SHOP[c.lang];
+          return `<div class="cp-breadcrumbs-shop${c.narrow ? ' is-narrow' : ''}"><div class="cp-breadcrumbs-crumbs"></div><h3 class="cp-breadcrumbs-page"></h3>`
+            + `<div class="cp-breadcrumbs-routes"><small>${esc(T.go)}</small>${['brakes', 'helmets', 's125', 'home'].map((k) => C.btn(esc(T[k].length > 22 ? `${T[k].slice(0, 20)}…` : T[k]), { size: 'sm', attrs: `data-route="${k}"` })).join('')}</div></div>`;
+        },
+        mount: (stage, c) => {
+          const T = BC_SHOP[c.lang], title = stage.querySelector('.cp-breadcrumbs-page');
+          let keys = BC_ROUTES.brakes;
+          const bc = C.breadcrumbs(stage.querySelector('.cp-breadcrumbs-crumbs'), {
+            items: bcRoute(keys, c.lang, c.icons), words: T.words,
+            onNavigate: (item, i, e) => { e.preventDefault(); go(keys.slice(0, i + 1)); },
+          });
+          const go = (next) => { keys = next; bc.set(bcRoute(keys, c.lang, c.icons)); title.textContent = T[keys[keys.length - 1]]; };
+          title.textContent = T[keys[keys.length - 1]];
+          stage.querySelector('.cp-breadcrumbs-routes').addEventListener('click', (e) => { const b = e.target.closest('[data-route]'); if (b) go(BC_ROUTES[b.dataset.route]); });
+          return () => bc.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = BC_SHOP[c.lang], keys = BC_ROUTES.brakes;
+          const items = keys.map((k, i) => `{ label: ${q(T[k])}, href: '/${keys.slice(1, i + 1).join('/')}'${c.icons && BC_ICONS[k] ? `, icon: '${BC_ICONS[k]}'` : ''} },`);
+          return tabsOf(`import { breadcrumbs } from '@tandem/components'
+
+const crumbs = breadcrumbs(document.querySelector('#crumbs'), {
+  items: [
+    ${items.join('\n    ')}
+  ],${th ? "\n  words: { label: 'เส้นทางของหน้า', more: (n) => `แสดงอีก ${n} ระดับ` }," : ''}
+  onNavigate: (item, index, e) => {
+    e.preventDefault()          // let the router change the page instead of a full reload
+    router.go(item.href)
+  },
+})
+
+// on every route change: shared steps stay, the old ones fade, the new ones slide in
+router.on('change', (route) => crumbs.set(route.crumbs))`,
+          '<div id="crumbs"></div>\n<h1 id="title"></h1>',
+          c.narrow ? '#crumbs { max-width: 300px; }   /* too narrow for every step: the middle ones fold into “…” on their own */'
+            : '#crumbs { min-width: 0; }   /* in a flex row, let it shrink so steps can fold */');
+        },
+      },
+    ],
+    api: [
+      ["breadcrumbs(el, { items, max, separator, size, words, onNavigate })", "An item is <code>{ label, href, icon, id }</code>. With <code>href</code> a step is a link, without it a button; the last item is the current page (<code>aria-current=\"page\"</code>, not a link). <code>max</code> (4): more steps than this fold the middle ones into “…” (<code>0</code>: only when the row does not fit). <code>separator: 'chevron' | 'slash' | 'dot'</code>. <code>size: '' | 'sm' | 'lg'</code>."],
+      ['onNavigate(item, index, e)', 'A click on a step that is not the current page. Links still follow their <code>href</code> unless you call <code>e.preventDefault()</code>.'],
+      ['bc.items · bc.set(items, { animate }) · bc.expand() · bc.destroy()', '<code>set</code> keeps the steps at the start that match (same <code>id</code>, or the same <code>href</code> and label), slides the rest out and the new ones in. <code>expand</code> opens the folded steps, like pressing “…”.'],
+      ['words: { label, more(n) }', 'The name of the <code>&lt;nav&gt;</code> (“Breadcrumb”) and the “…” button (“Show 3 more”).'],
+      ['--bc-max', 'Longest label before it is cut off with “…” (200px). The whole label shows on hover.'],
+    ],
+    notes: '<p>It is a <code>&lt;nav&gt;</code> with an ordered list, so screen readers hear how many steps there are. The separators are hidden from them. The current page is plain text with <code>aria-current="page"</code>. The “…” button says how many steps it hides; after pressing it, focus moves to the first step that appeared. When the row is too narrow, more middle steps fold until it fits (the first step goes last). With reduced motion steps appear and go at once.</p>',
+  },
+  combobox: {
+    title: 'Combobox',
+    lead: 'A text field you type into to find <b>one</b> option — a country, a province, a person. The list <b>opens with a quick scale from the field</b>, the matching letters are marked, the highlight <b>stretches from row to row</b> as you move, and the option you pick <b>settles from its row into the field</b>. The options can come from a list or from your server.',
+    examples: [
+      {
+        title: 'Ship to',
+        desc: 'Click the field or start typing (accents don’t matter: try “reykjavik”, or a Thai province name). ↓ ↑ move, Home / End jump, Enter picks, Escape closes and a second Escape clears.',
+        stage: { height: 470, pad: true },
+        controls: [
+          { type: 'seg', key: 'list', label: 'List', options: [['countries', 'Countries'], ['provinces', 'Thai provinces']], value: 'countries' },
+          { type: 'switch', key: 'groups', label: 'Groups', value: true },
+          { type: 'switch', key: 'clearable', label: 'Clear button', value: true },
+          { type: 'switch', key: 'custom', label: 'Allow your own text', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'set', label: 'Set from code', icon: 'edit', run: (stage, c) => stage.querySelector('.cp-cb').__cb?.set(c.list === 'countries' ? 'jp' : 'pkt') },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => stage.querySelector('.cp-cb').__cb?.clear() },
+        ],
+        html: () => '<div class="cp-cb-wrap"><div class="cp-cb"></div><p class="cp-cb-out"></p></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-cb'), out = stage.querySelector('.cp-cb-out');
+          M.reduceMotion(c.rm ? true : null);
+          const show = (v, x) => { out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code>${x?.custom ? ' <small>(typed)</small>' : ''}`; };
+          const cb = C.combobox(box, {
+            label: c.list === 'countries' ? 'Ship to' : 'Province',
+            options: cbPlaces(c), value: c.list === 'countries' ? 'th' : 'bkk',
+            placeholder: c.list === 'countries' ? 'Search countries…' : 'Search provinces…',
+            clearable: c.clearable, allowCustom: c.custom, onChange: show,
+          });
+          box.__cb = cb; show(cb.value);
+          return () => { cb.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const ctry = c.list === 'countries', grp = (g) => (c.groups ? `, group: '${g}'` : '');
+          const rows = ctry
+            ? `    { value: 'th', label: 'Thailand', sub: 'Bangkok', icon: 'plane'${grp('Asia')} },
+    { value: 'jp', label: 'Japan', sub: 'Tokyo', icon: 'plane'${grp('Asia')} },
+    { value: 'de', label: 'Germany', sub: 'Berlin', icon: 'plane'${grp('Europe')} },
+    // …
+    { value: 'aq', label: 'Antarctica', sub: 'We don’t ship here yet', icon: 'plane'${grp('Oceania & Africa')}, disabled: true },`
+            : `    { value: 'cnx', label: 'Chiang Mai', sub: 'เชียงใหม่', icon: 'pin'${grp('North')} },
+    { value: 'bkk', label: 'Bangkok', sub: 'กรุงเทพมหานคร', icon: 'pin'${grp('Central')} },
+    { value: 'pkt', label: 'Phuket', sub: 'ภูเก็ต', icon: 'pin'${grp('South')} },
+    // …   (sub is searched too)`;
+          const extra = [c.clearable ? '' : 'clearable: false,                 // no × and Escape won’t clear', c.custom ? 'allowCustom: true,                // Enter keeps what was typed (the option gets custom: true)' : ''].filter(Boolean);
+          return tabsOf(`import { combobox } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the list appears at once and the highlight jumps\n" : ''}
+const place = combobox(document.querySelector('#${ctry ? 'country' : 'province'}'), {
+  label: '${ctry ? 'Ship to' : 'Province'}',
+  options: [${c.groups ? '                                       // rows with the same group sit under one heading' : ''}
+${rows}
+  ],
+  value: '${ctry ? 'th' : 'bkk'}',
+  placeholder: '${ctry ? 'Search countries…' : 'Search provinces…'}',${extra.length ? `\n  ${extra.join('\n  ')}` : ''}
+  onChange: (value, option) => save({ ${ctry ? 'country' : 'province'}: value }),
+})
+// place.value · place.option · place.set('${ctry ? 'jp' : 'pkt'}') · place.clear() · place.open()`,
+          `<div id="${ctry ? 'country' : 'province'}"></div>`,
+          `/* it fills its box's width; the list is at most --cb-list-h tall */
+#${ctry ? 'country' : 'province'} { max-width: 420px; --cb-list-h: 300px; }`);
+        },
+      },
+      {
+        title: 'Search people (from a server)',
+        desc: 'Each search goes to a pretend server that answers in 400 ms. Type quickly: older searches are cancelled, and the list you see keeps showing (dimmed) until the new answer arrives.',
+        stage: { height: 470, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'min', label: 'Letters before searching', options: [['0', '0'], ['1', '1'], ['2', '2']], value: '1' },
+          { type: 'switch', key: 'fail', label: 'Server fails every other time', value: false },
+        ],
+        html: (c) => '<div class="cp-cb-wrap"><div class="cp-cb"></div><p class="cp-cb-out"></p></div>',
+        mount: (stage, c) => {
+          const T = CB_T[c.lang], box = stage.querySelector('.cp-cb'), out = stage.querySelector('.cp-cb-out');
+          const show = (v, x) => { out.innerHTML = `${esc(T.picked)}: ${x ? `<b>${esc(x.label)}</b> <code>${esc(v)}</code>` : esc(T.none)}`; };
+          const cb = C.combobox(box, { label: T.label, placeholder: T.ph, source: cbServer(c.lang, c.fail), minChars: +c.min, words: T.words, onChange: show });
+          show(null, null);
+          return () => cb.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { combobox } from '@tandem/components'
+${th ? `
+const words = { empty: 'ไม่พบรายชื่อ', loading: 'กำลังค้นหา…', error: 'ค้นหาไม่สำเร็จ', retry: 'ลองอีกครั้ง',
+  clear: 'ล้าง', min: (n) => \`พิมพ์อย่างน้อย \${n} ตัวอักษร\`, results: (n) => \`พบ \${n} คน\`,
+  chosen: (name) => \`เลือก \${name} แล้ว\`, custom: (t) => \`ใช้ “\${t}”\` }
+` : ''}
+const who = combobox(document.querySelector('#assignee'), {
+  label: '${th ? 'มอบหมายให้' : 'Assign to'}',
+  placeholder: '${th ? 'ค้นหาชื่อหรือตำแหน่ง…' : 'Search by name or role…'}',
+  source: async (query, { signal }) => {           // signal: a newer search cancels this one
+    const res = await fetch(\`/api/people?q=\${encodeURIComponent(query)}\`, { signal })
+    if (!res.ok) throw new Error(res.status)${c.fail ? '         // the list shows the error with “Try again”' : ''}
+    const people = await res.json()
+    return people.map((p) => ({ value: p.id, label: p.name, sub: p.role, icon: 'user' }))
+  },
+  minChars: ${c.min},${+c.min ? `                                      // ${c.min === '1' ? 'one letter' : 'two letters'} before the first search` : '                                      // empty text asks for everyone'}
+  debounce: 150,                                   // waits for a pause in typing${th ? '\n  words,' : ''}
+  onChange: (id, person) => assign(id),
+})`,
+          '<div id="assignee"></div>',
+          `#assignee { max-width: 420px; }`);
+        },
+      },
+    ],
+    api: [
+      ['combobox(el, { options | source, value, placeholder, clearable, allowCustom, minChars, debounce, maxResults, name, disabled, label, words, onChange, onInput })', 'Options are strings or <code>{ value, label, sub, icon, group, disabled }</code>; the label, sub and value are searched. <code>source(query, { signal })</code> returns (a promise of) options instead; pass <code>value</code> as <code>{ value, label }</code> then. <code>name</code> adds a hidden input for plain forms.'],
+      ['onChange(value, option, cb) · onInput(text, cb)', '<code>onChange</code> runs when the pick changes (<code>null</code> when cleared). Typed text kept with <code>allowCustom</code> comes as <code>{ value, label, custom: true }</code>.'],
+      ['cb.value · cb.option · cb.isOpen · cb.set(value) · cb.clear() · cb.open() · cb.close() · cb.focus() · cb.setOptions(list) · cb.destroy()', '<code>set</code> picks without calling <code>onChange</code>.'],
+      ['words: { placeholder, empty, loading, error, retry, clear, toggle, custom, min, results, chosen, cleared }', 'Every text it shows or reads out. <code>custom(text)</code>, <code>min(n)</code>, <code>results(n)</code> and <code>chosen(label)</code> are functions.'],
+      ['--cb-list-h', 'Tallest the list gets (300px). It opens upwards when there is no room below.'],
+    ],
+    notes: '<p>The field is an ARIA 1.2 <code>combobox</code> (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-autocomplete="list"</code>, <code>aria-activedescendant</code>) and the list a <code>listbox</code> of <code>option</code>s, with groups as labelled <code>group</code>s; focus never leaves the field. ↓ opens (Alt + ↓ opens without moving), ↑ ↓ move, Home / End jump to the first or last row, Enter picks, Escape closes and puts the pick back, a second Escape clears, Tab just closes. Leaving the field with empty text clears the pick (when <code>clearable</code>); with <code>allowCustom</code> the typed text is kept. Matching ignores accents and upper/lower case. A hidden status line reads out the number of results and the pick. With reduced motion the list appears at once, the highlight jumps and the pick doesn’t travel.</p>',
+  },
+  filedrop: {
+    title: 'File drop zone',
+    lead: 'Drop files on it, click it or paste. While files are dragged over the page the zone lights up, and right over it <b>it lifts and glows</b>. Each file <b>slides in as a row</b> with an icon for its type (a small preview for pictures), its size and a <b>progress bar that fills smoothly</b>; a tick pops when it is done. Too big, wrong type or too many: the row says why and the zone shakes. You bring the upload function; without one the files are just listed.',
+    examples: [
+      {
+        title: 'Upload invoices',
+        desc: 'Add the samples (or drop your own files). The pretend server takes a random time and every fifth upload fails — the third one first — so you can try Retry. The × cancels an upload; the bin removes a row.',
+        stage: { height: 560, pad: true },
+        controls: [
+          { type: 'switch', key: 'multiple', label: 'Several files', value: true },
+          { type: 'switch', key: 'images', label: 'Pictures only', value: false },
+          { type: 'switch', key: 'max', label: 'Limit 2 MB a file', value: true },
+          { type: 'switch', key: 'compact', label: 'Compact', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'samples', label: 'Add sample invoices', icon: 'file', primary: true, run: async (stage) => { const fd = stage.querySelector('.cp-fd').__fd; fd?.add(await fdSamples()); } },
+          { type: 'button', key: 'big', label: 'Add a 3.4 MB file', icon: 'alert', run: (stage) => stage.querySelector('.cp-fd').__fd?.add([fdFile('scan-full-year.pdf', 3.4 * 1024, 'application/pdf')]) },
+          { type: 'button', key: 'zip', label: 'Add a .zip', icon: 'box', run: (stage) => stage.querySelector('.cp-fd').__fd?.add([fdFile('all-invoices.zip', 920, 'application/zip')]) },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => stage.querySelector('.cp-fd').__fd?.clear() },
+        ],
+        html: () => '<div class="cp-fd"></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-fd');
+          M.reduceMotion(c.rm ? true : null);
+          const fd = C.fileDrop(box, { accept: c.images ? 'image/*' : '.pdf,image/*', multiple: c.multiple, maxSize: c.max ? 2 * FD_MB : 0, compact: c.compact, upload: fdFake });
+          box.__fd = fd;
+          return () => { fd.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [`accept: '${c.images ? 'image/*' : '.pdf,image/*'}',${c.images ? '                   // pictures only' : '              // PDFs and pictures'}`,
+            c.multiple ? '' : 'multiple: false,                    // one file: a new one replaces it',
+            c.max ? 'maxSize: 2 * 1024 * 1024,           // bytes: 2 MB a file' : '',
+            c.compact ? 'compact: true,                      // a slim one-line zone' : ''].filter(Boolean);
+          return tabsOf(`import { fileDrop } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows appear and leave at once; the bar still shows progress\n" : ''}
+const invoices = fileDrop(document.querySelector('#invoices'), {
+  ${opts.join('\n  ')}
+  upload: (file, { progress, signal }) => new Promise((ok, fail) => {
+    const xhr = new XMLHttpRequest()               // fetch can't report upload progress yet
+    xhr.open('POST', '/api/invoices')
+    xhr.upload.onprogress = (e) => progress(e.loaded / e.total)
+    xhr.onload = () => (xhr.status < 300 ? ok(JSON.parse(xhr.response)) : fail(new Error(xhr.status)))
+    xhr.onerror = () => fail(new Error('Network error'))
+    signal.onabort = () => xhr.abort()             // × on the row (or removing it) cancels
+    const body = new FormData(); body.append('file', file); xhr.send(body)
+  }),
+  onError: ({ name, reason }) => console.warn(name, reason),   // 'type' | 'size' | 'count' | 'upload'
+  onChange: (files) => save(invoices.value),       // the results of finished uploads
+})`,
+          '<div id="invoices"></div>',
+          `#invoices { max-width: 520px; }${c.compact ? '' : '\n#invoices .fd { --fd-zone-h: 160px; }   /* height of the drop zone */'}`);
+        },
+      },
+      {
+        title: 'Expense claim',
+        desc: 'A compact zone inside a form. With “Upload when sending”, the files wait in the list and go up when you press Send.',
+        stage: { height: 600, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'when', label: 'Upload', options: [['add', 'Straight away'], ['send', 'When sending']], value: 'add' },
+          { type: 'button', key: 'samples', label: 'Add sample receipts', icon: 'image', run: async (stage) => { const fd = stage.querySelector('.cp-fd-form').__fd; fd?.add([await fdReceipt(7), await fdReceipt(8)]); } },
+        ],
+        html: (c) => { const T = FD_T[c.lang]; return `<form class="card cp-fd-form"><h3>${esc(T.title)}</h3><label class="cp-fd-field"><small>${esc(T.what)}</small><input class="input" name="what" value="${esc(T.whatV)}"></label><label class="cp-fd-field"><small>${esc(T.amount)}</small><input class="input" name="amount" inputmode="decimal" value="1,280.00"></label><div class="cp-fd-field"><small>${esc(T.files)}</small><div class="cp-fd-box"></div></div>${C.btn(T.send, { variant: 'primary', icon: 'send', type: 'submit', block: true })}</form>`; },
+        mount: (stage, c) => {
+          const T = FD_T[c.lang], form = stage.querySelector('.cp-fd-form'), save = form.querySelector('button[type="submit"]');
+          const fd = C.fileDrop(form.querySelector('.cp-fd-box'), { accept: '.pdf,image/*', maxSize: 5 * FD_MB, maxFiles: 4, compact: true, auto: c.when === 'add', upload: fdFake, words: T.words });
+          form.__fd = fd;
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const label = save.querySelector('span');
+            label.textContent = T.sending; save.disabled = true;
+            const done = await fd.upload();
+            label.textContent = T.send; save.disabled = false;
+            O.toast(T.sent(done.length), { icon: 'check' });
+          });
+          return () => fd.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th', later = c.when === 'send';
+          return tabsOf(`import { fileDrop } from '@tandem/components'
+
+const receipts = fileDrop(form.querySelector('.receipts'), {
+  accept: '.pdf,image/*',
+  maxSize: 5 * 1024 * 1024,
+  maxFiles: 4,
+  compact: true,${later ? '\n  auto: false,                         // files wait in the list until receipts.upload()' : ''}
+  upload: sendReceipt,                 // (file, { progress, signal }) => Promise<{ id }>${th ? `
+  words: {
+    title: 'ลากไฟล์มาวางที่นี่', compact: 'ลากไฟล์มาวาง หรือคลิกเพื่อเลือก', drop: 'ปล่อยเพื่อเพิ่มไฟล์',
+    hint: (x) => \`PDF หรือรูปภาพ · ไม่เกิน \${x.size} ต่อไฟล์ · สูงสุด \${x.maxFiles} ไฟล์\`,
+    queued: 'รอส่ง', done: 'อัปโหลดแล้ว', failed: 'อัปโหลดไม่สำเร็จ', retry: 'ลองใหม่', remove: 'ลบไฟล์',
+    tooBig: (max) => \`ใหญ่เกินไป (ไม่เกิน \${max})\`, wrongType: 'ไม่รองรับไฟล์ประเภทนี้',
+    tooMany: (n) => \`แนบได้สูงสุด \${n} ไฟล์\`, added: (n) => \`เพิ่ม \${n} ไฟล์แล้ว\`,
+  },` : ''}
+})
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const files = await receipts.upload()   // ${later ? 'sends the waiting files, then resolves' : 'waits for uploads still running'}
+  await api.sendClaim({ what: form.what.value, amount: form.amount.value, receipts: files.map((f) => f.id) })
+})`,
+          `<form>
+  <input class="input" name="what">
+  <input class="input" name="amount" inputmode="decimal">
+  <div class="receipts"></div>
+  <button type="submit" class="btn btn--primary">${th ? 'ส่งเรื่องเบิก' : 'Send claim'}</button>
+</form>`,
+          `/* nothing to add: it fills the width of its box */`);
+        },
+      },
+    ],
+    api: [
+      ['fileDrop(el, { accept, multiple, maxSize, maxFiles, upload, auto, concurrent, compact, words, onChange, onError })', '<code>maxSize</code> is in bytes. <code>upload(file, { progress, signal, id })</code> returns a promise of anything; call <code>progress(0…1)</code> as it goes and stop when <code>signal</code> aborts. Without <code>upload</code> the files are only listed.'],
+      ['fd.files · fd.value · fd.busy', 'Each file is <code>{ id, file, name, size, type, status, progress, error, reason, result }</code>; <code>status</code> is <code>queued</code>, <code>uploading</code>, <code>done</code> or <code>error</code>. <code>value</code> is the results of finished uploads (or the <code>File</code>s when there is no upload).'],
+      ['fd.add(files) · fd.remove(id) · fd.retry(id) · fd.cancel(id) · fd.clear() · fd.browse() · fd.upload() · fd.destroy()', '<code>upload()</code> starts files that wait (with <code>auto: false</code>) and resolves with <code>value</code> once nothing is left to send.'],
+      ['onChange(files, fd) · onError({ id, file, name, reason, message, error }, fd)', '<code>reason</code> is <code>type</code>, <code>size</code>, <code>count</code> or <code>upload</code>. Rejected files get a row that says why; only failed uploads can be retried.'],
+      ['words: { title, browse, compact, drop, hint, kinds, queued, uploading, done, ready, failed, cancelled, retry, cancel, remove, tooBig, wrongType, tooMany, added, removed, uploaded, problem, size }', '<code>hint({ types, size, maxSize, maxFiles, multiple, accept })</code> writes the small line under the title; <code>size(bytes)</code> formats sizes (2.4 MB).'],
+      ['--fd-zone-h', 'Height of the drop zone (160px; 56px when compact).'],
+    ],
+    notes: '<p>The zone is a real <code>&lt;button&gt;</code>: Enter or Space opens the file picker, and pasting files works while it (or a row) has focus. Dragging over the page lights it up; the highlight over the zone counts enter and leave events so it never flickers over the text inside. A hidden status line reads out what was added, rejected, uploaded or removed, and each bar is a <code>progressbar</code>. Image previews use object URLs that are released when a row is removed or the zone is destroyed. With reduced motion rows appear and leave at once and the zone doesn’t lift; the bars still show progress.</p>',
+  },
+  skeleton: {
+    title: 'Skeleton',
+    lead: 'Grey placeholders in the shape of what is loading, with a soft light that sweeps across <b>all of them together</b>. When the data arrives the placeholders fade row by row while the <b>real rows rise into their place</b>, and the box grows or shrinks to the real height — nothing below it jumps.',
+    examples: [
+      {
+        title: 'Team list',
+        desc: 'The list “loads” for a moment, then the people rise in. “Load again” puts the placeholders back over the list at the same height and brings a different number of people, so you can see the height follow.',
+        stage: { height: 460, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'look', label: 'Look', options: [['list', 'List'], ['table', 'Table'], ['card', 'Cards']], value: 'list' },
+          { type: 'seg', key: 'rows', label: 'Rows', options: [['3', '3'], ['5', '5'], ['8', '8']], value: '5' },
+          { type: 'switch', key: 'avatar', label: 'Avatars', value: true },
+          { type: 'switch', key: 'shimmer', label: 'Shimmer', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'again', label: 'Load again', icon: 'refresh', run: (stage, c) => {
+            const sk = stage.querySelector('.cp-sk-box').__sk; if (!sk) return;
+            const n = SK_COUNTS[(stage.__skN = ((stage.__skN || 0) + 1) % SK_COUNTS.length)];
+            sk.loading(true);
+            clearTimeout(stage.__skT);
+            stage.__skT = setTimeout(() => sk.reveal(skTeam(c.look, c.avatar, n)), 1500);
+          } },
+        ],
+        html: () => '<div class="cp-sk-wrap"><div class="cp-sk-head"><b>Team</b><small>Who is working today</small></div><div class="cp-sk-box"></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const box = stage.querySelector('.cp-sk-box');
+          const sk = box.__sk = C.skeleton(box, { look: c.look, rows: +c.rows, avatar: c.avatar, shimmer: c.shimmer, label: 'Team' });
+          stage.__skN = 0;
+          stage.__skT = setTimeout(() => sk.reveal(skTeam(c.look, c.avatar, SK_COUNTS[0])), 1500);
+          return () => { clearTimeout(stage.__skT); sk.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = skTeamCode(c.look, c.avatar);
+          const opts = [
+            c.look !== 'list' ? `look: '${c.look}',${c.look === 'card' ? '                  // a grid of placeholder cards' : ''}` : '',
+            `rows: ${c.rows},                        // placeholders while it loads`,
+            !c.avatar ? 'avatar: false,                  // no round avatar in each row' : '',
+            !c.shimmer ? 'shimmer: false,                 // still blocks, no sweeping light' : '',
+            "label: 'Team',                   // screen readers hear “Team: Loading…”",
+          ].filter(Boolean);
+          return tabsOf(`import { skeleton } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // no sweep; the content swaps in at once\n" : ''}
+const team = skeleton(document.querySelector('#team'), {
+  ${opts.join('\n  ')}
+})
+${c.avatar ? SK_AV : ''}const row = ${T.row}
+
+async function load() {
+  const people = await fetch('/api/team').then((r) => r.json())
+  const rows = people.map(row).join('')
+  await team.reveal(${T.wrap})   // placeholders fade, rows rise in, the height follows
+}
+load()
+
+// “Load again”: placeholders over the list at the same height, then the new rows
+document.querySelector('#reload').addEventListener('click', () => { team.loading(true); load() })`,
+          '<button type="button" id="reload" class="btn btn--sm">Load again</button>\n<div id="team"></div>',
+          `#team { max-width: 560px; }
+#team .sk { --sk-gap: 14px; --sk-speed: 2s;${c.look === 'card' ? ' --sk-card: 150px;' : ''} }   /* space between rows, one sweep${c.look === 'card' ? ', smallest card' : ''} */`);
+        },
+      },
+      {
+        title: 'Product grid',
+        desc: '“Built-in cards” draws placeholder cards. “From my markup” uses the real cards with sample text: everything marked <code>data-sk</code> turns into a grey block of its own size — one bar per line of text — while the rest of the card (frame, button) stays. Then the real names fill in where the bars were.',
+        stage: { height: 500, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'mode', label: 'Placeholders', options: [['card', 'Built-in cards'], ['custom', 'From my markup']], value: 'card' },
+          { type: 'switch', key: 'media', label: 'Pictures', value: true },
+          { type: 'button', key: 'again', label: 'Load again', icon: 'refresh', run: (stage, c) => {
+            const box = stage.querySelector('.cp-sk-box'), sk = box.__sk; if (!sk) return;
+            const T = SK_SHOP[c.lang], k = (stage.__skK = (stage.__skK || 0) + 1);
+            sk.loading(true);
+            clearTimeout(stage.__skT);
+            stage.__skT = setTimeout(() => {
+              if (c.mode === 'custom') { skFill(sk.content, T, k); sk.reveal(); } else sk.reveal(skShop(T, c.media, k));
+            }, 1400);
+          } },
+        ],
+        html: (c) => `<div class="cp-sk-shop"><div class="cp-sk-head"><b>${esc(SK_SHOP[c.lang].title)}</b></div><div class="cp-sk-box"></div></div>`,
+        mount: (stage, c) => {
+          const T = SK_SHOP[c.lang], box = stage.querySelector('.cp-sk-box');
+          stage.__skK = 0;
+          let sk;
+          if (c.mode === 'custom') {
+            box.innerHTML = skShop(T, c.media, 0, true);          // the real cards, with sample text
+            sk = C.skeleton(box, { look: 'custom', words: T.words });
+            stage.__skT = setTimeout(() => { skFill(sk.content, T, 0); sk.reveal(); }, 1400);
+          } else {
+            sk = C.skeleton(box, { look: 'card', rows: 4, avatar: false, media: c.media, words: T.words });
+            stage.__skT = setTimeout(() => sk.reveal(skShop(T, c.media, 0)), 1400);
+          }
+          box.__sk = sk;
+          return () => { clearTimeout(stage.__skT); sk.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = SK_SHOP[c.lang];
+          const words = th ? "\n  words: { loading: 'กำลังโหลดสินค้า…', loaded: 'โหลดสินค้าแล้ว' },   // what screen readers hear" : '';
+          const css = `#shop .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+#shop .sk { --sk-card: 150px; }   /* placeholder cards as wide as the real ones */`;
+          if (c.mode === 'custom') {
+            return tabsOf(`import { skeleton } from '@tandem/components'
+
+// #shop already holds the cards with sample text; data-sk marks what turns grey
+const shop = skeleton(document.querySelector('#shop'), {
+  look: 'custom',${words}
+})
+
+const products = await fetch('/api/products').then((r) => r.json())
+shop.content.querySelectorAll('.product').forEach((card, i) => {
+  card.querySelector('h4').textContent = products[i].name
+  card.querySelector('p').textContent = \`฿\${products[i].price}\`
+})
+shop.reveal()   // the grey bars fade and the real text fades in where they were
+
+// later: shop.loading(true) draws the bars over whatever is there now`,
+            `<div id="shop">
+  <div class="grid">
+    <article class="product">
+${c.media ? '      <img data-sk src="product.jpg" alt="" width="300" height="188">\n' : ''}      <h4 data-sk>${T.sample}</h4>
+      <p data-sk>฿000</p>
+      <button type="button" class="btn btn--sm">${T.add}</button>
+    </article>
+    <!-- …more cards -->
+  </div>
+</div>`, css);
+          }
+          return tabsOf(`import { skeleton } from '@tandem/components'
+
+const shop = skeleton(document.querySelector('#shop'), {
+  look: 'card',
+  rows: 4,                 // four placeholder cards
+  avatar: false,           // no byline on product cards${c.media ? '' : '\n  media: false,            // no picture block'}${words}
+})
+
+const products = await fetch('/api/products').then((r) => r.json())
+shop.reveal(\`<div class="grid">\${products.map((p) => \`
+  <article class="product">${c.media ? '<img src="${p.photo}" alt="">' : ''}<h4>\${p.name}</h4><p>฿\${p.price}</p>
+    <button type="button" class="btn btn--sm">${T.add}</button></article>\`).join('')}</div>\`)`,
+          '<div id="shop"></div>', css);
+        },
+      },
+    ],
+    api: [
+      ["skeleton(el, { look, rows, avatar, media, lines, cols, shimmer, label, words })", "<code>look: 'list' | 'card' | 'text' | 'table' | 'custom'</code>. <code>rows</code> (3) is list rows, cards, paragraphs or table rows; <code>lines</code> (2) text lines in each; <code>cols</code> (4) table columns; <code>avatar</code> (true) a round avatar per row; <code>media</code> a picture block (on by default for cards). <code>label</code> is added to what screen readers hear; <code>words: { loading, loaded }</code>."],
+      ["look: 'custom' · data-sk", 'The content already inside <code>el</code> stays, and every element marked <code>data-sk</code> becomes a grey block of its own size and corners. Plain text gets one rounded bar per line, as long as the line. <code>data-sk="box"</code> or <code>"circle"</code> forces a shape. Give images a width and height so they keep their size while loading.'],
+      ['sk.reveal(content, { stagger }) → Promise', 'Content is an HTML string, a Node, or <code>(box) =&gt; …</code> that fills the box (it may return HTML). The placeholders fade row by row while the real rows rise in (<code>stagger: false</code> fades it in as one), and the height moves from the skeleton’s to the real one. With no content it shows what is already there (for <code>custom</code>: after you filled in the text). Called while content is showing, it swaps old for new.'],
+      ['sk.loading(true) → Promise · sk.loading(false)', 'Placeholders over the current content again, keeping its height (enough rows are drawn to fill it). <code>loading(false)</code> is the same as <code>reveal()</code>.'],
+      ['sk.busy · sk.content · sk.destroy({ keep })', '<code>content</code> is the element that holds the real content (inside <code>.sk</code>). <code>destroy({ keep: true })</code> leaves the content in <code>el</code> without the wrapper.'],
+      ["skeletonHtml(look, { rows, avatar, media, lines, cols, shimmer, label, words })", 'The same placeholder markup as an HTML string, for pages that render HTML themselves (not for <code>custom</code>). Swap it for the content when it arrives.'],
+      ['--sk-base · --sk-hi · --sk-speed · --sk-gap · --sk-card', 'Block colour, the sweeping light, one sweep (2s), space between rows (14px), smallest card width (180px).'],
+    ],
+    notes: '<p>While loading, <code>el</code> has <code>aria-busy="true"</code>, the content is <code>inert</code>, and a hidden status line says “Loading…” (then “Loaded”); the grey blocks are hidden from screen readers. The sweep is one light for the whole screen, so it crosses every block at the same moment. With reduced motion (or <code>shimmer: false</code>) the blocks stay still — no sweep and no pulsing — and the content swaps in at once.</p>',
+  },
+  alert: {
+    title: 'Alert & banner',
+    lead: 'A message that sits in the page — saved, couldn’t save, a warning, a notice across the top. It <b>grows open</b> while its icon pops in. When the news changes it changes <b>in place</b>: the colours cross-fade, the icon spins out and the new one pops in, and the old words slide away as the new ones slide in. Closing folds it away smoothly.',
+    examples: [
+      {
+        title: 'Save states',
+        desc: 'Press “Save ok”, “Save fails” or “Warning” to change the message in place. Pressing the same one again gives it a nudge. “Try again” and “Save now” wait for a pretend server (the button is disabled meanwhile). Close it, then press any of them to grow it back.',
+        stage: { height: 420, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Start as', options: [['info', 'Info'], ['good', 'Good'], ['warn', 'Warning'], ['bad', 'Error']], value: 'info' },
+          { type: 'seg', key: 'look', label: 'Look', options: [['soft', 'Soft'], ['outline', 'Outline'], ['solid', 'Solid'], ['banner', 'Banner']], value: 'soft' },
+          { type: 'switch', key: 'dismiss', label: 'Close button', value: true },
+          { type: 'switch', key: 'acts', label: 'Action buttons', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'ok', label: 'Save ok', icon: 'check', run: (stage, c) => alSay(stage, c, 'good') },
+          { type: 'button', key: 'fail', label: 'Save fails', icon: 'close', run: (stage, c) => alSay(stage, c, 'bad') },
+          { type: 'button', key: 'warn', label: 'Warning', icon: 'alert', run: (stage, c) => alSay(stage, c, 'warn') },
+        ],
+        html: (c) => `<div class="cp-al-form"><div class="cp-al-slot${c.look === 'banner' ? ' cp-al-slot--bar' : ''}"></div>`
+          + `${C.field('Shop name', C.input({ value: 'Corner Bakery' }))}${C.field('Contact email', C.input({ value: 'hello@example.com', type: 'email' }))}`
+          + `<div class="cp-al-foot">${C.btn('Save', { variant: 'primary', size: 'sm' })}</div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const slot = stage.querySelector('.cp-al-slot');
+          const a = slot.__al = C.alert(slot, { tone: c.tone, look: c.look, ...AL_MSG[c.tone], dismissible: c.dismiss, actions: alActions(c.tone, c.acts) });
+          const save = stage.querySelector('.cp-al-foot .btn');
+          save.addEventListener('click', () => alSay(stage, c, a.tone === 'good' ? 'bad' : 'good'));
+          return () => { a.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const m = AL_MSG[c.tone];
+          const opts = [
+            `tone: '${c.tone}',`,
+            c.look !== 'soft' ? `look: '${c.look}',${c.look === 'banner' ? '                // a full-width bar' : ''}` : '',
+            `title: '${m.title}',`,
+            `body: '${m.body}',   // HTML`,
+            c.dismiss ? 'dismissible: true,               // × button (and Esc)' : '',
+            c.acts ? `actions: [                       // a run() that returns a Promise makes its button wait\n${alActsCode(c.tone)}\n  ],` : '',
+          ].filter(Boolean);
+          return tabsOf(`import { alert } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // it changes, opens and closes at once\n" : ''}
+const note = alert(document.querySelector('#save-note'), {
+  ${opts.join('\n  ')}
+})
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  try {
+    await save()
+    note.update({ tone: 'good', title: '${AL_MSG.good.title}', body: '${AL_MSG.good.body}'${c.acts ? `,\n      actions: [\n${alActsCode('good', '      ')}\n      ]` : ''} })
+  } catch {
+    note.update({ tone: 'bad', title: '${AL_MSG.bad.title}', body: '${AL_MSG.bad.body}'${c.acts ? `,\n      actions: [\n${alActsCode('bad', '      ')}\n      ]` : ''} })
+  }
+  if (!note.open) note.show()   // grow it back if it was closed
+})
+// note.shake() — a nudge when the same message shows again · await note.close()`,
+            `<form id="shop-form" class="card">
+  <div id="save-note"></div>
+  <label class="field"><span>Shop name</span><input class="input" value="Corner Bakery"></label>
+  <label class="field"><span>Contact email</span><input class="input" type="email" value="hello@example.com"></label>
+  <button class="btn btn--primary btn--sm">Save</button>
+</form>`,
+            c.look === 'banner'
+              ? '#save-note { margin: -18px -18px 16px; }   /* the bar runs edge to edge of the card */\n#save-note .al__box { border-radius: var(--r-lg) var(--r-lg) 0 0; }'
+              : '#save-note { margin-bottom: 14px; }\n/* (optional) your own colours for a tone */\n#save-note .al--info { --al-c: #0e7c86; --al-soft: #e0f4f5; --al-on: #fff; }');
+        },
+      },
+      {
+        title: 'Offline banner',
+        desc: 'A bar across the top of the app. “Go offline” grows it open (or nudges it if it is already there); “Back online” turns it green with a new message, then it folds away by itself.',
+        stage: { height: 360, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'dismiss', label: 'Close button', value: true },
+          { type: 'switch', key: 'retry', label: 'Retry button', value: true },
+          { type: 'button', key: 'off', label: 'Go offline', icon: 'globe', run: (stage, c) => {
+            const a = stage.querySelector('.cp-al-net').__al, T = AL_NET[c.lang]; if (!a) return;
+            clearTimeout(stage.__alT);
+            const was = a.open && a.tone === 'warn';
+            a.update({ tone: 'warn', ...T.off, actions: c.retry ? [{ label: T.retry, run: (x) => alWait(1200).then(() => x.shake()) }] : [] });
+            if (!a.open) a.show(); else if (was) a.shake();
+          } },
+          { type: 'button', key: 'on', label: 'Back online', icon: 'check', run: (stage, c) => {
+            const a = stage.querySelector('.cp-al-net').__al, T = AL_NET[c.lang]; if (!a || !a.open) return;
+            a.update({ tone: 'good', ...T.on, actions: [] });
+            clearTimeout(stage.__alT);
+            stage.__alT = setTimeout(() => a.close(), 2200);
+          } },
+        ],
+        html: (c) => {
+          const T = AL_NET[c.lang];
+          return `<div class="cp-al-app"><div class="cp-al-top">${icon('calendar')}<b>${esc(T.app)}</b></div><div class="cp-al-net"></div>`
+            + `<div class="cp-al-page">${T.rows.map((r) => `<div class="cp-al-row"><i></i><b>${esc(r)}</b></div>`).join('')}</div></div>`;
+        },
+        mount: (stage, c) => {
+          const T = AL_NET[c.lang], slot = stage.querySelector('.cp-al-net');
+          const a = slot.__al = C.alert(slot, {
+            tone: 'warn', look: 'banner', ...T.off, dismissible: c.dismiss, words: T.words,
+            actions: c.retry ? [{ label: T.retry, run: (x) => alWait(1200).then(() => x.shake()) }] : [],
+          });
+          return () => { clearTimeout(stage.__alT); a.destroy(); };
+        },
+        code: (c) => {
+          const T = AL_NET[c.lang], th = c.lang === 'th';
+          const opts = [
+            "tone: 'warn',",
+            "look: 'banner',                  // a full-width bar",
+            'open: !navigator.onLine,         // hidden until the connection drops',
+            `title: '${T.off.title}',`,
+            `body: '${T.off.body}',`,
+            c.dismiss ? 'dismissible: true,' : '',
+            c.retry ? `actions: [{ label: '${T.retry}', run: () => sync() }],   // the button waits for sync()` : '',
+            th ? "words: { close: 'ปิด' },          // the close button’s name" : '',
+          ].filter(Boolean);
+          return tabsOf(`import { alert } from '@tandem/components'
+
+const net = alert(document.querySelector('#net'), {
+  ${opts.join('\n  ')}
+})
+
+addEventListener('offline', () => {
+  net.update({ tone: 'warn', title: '${T.off.title}', body: '${T.off.body}'${c.retry ? `, actions: [{ label: '${T.retry}', run: () => sync() }]` : ''} })
+  if (net.open) net.shake(); else net.show()   // grows open from nothing
+})
+addEventListener('online', () => {
+  net.update({ tone: 'good', title: '${T.on.title}', body: '${T.on.body}', actions: [] })   // colours cross-fade, text slides
+  setTimeout(() => net.close(), 2200)          // then it folds away
+})`,
+            '<header class="topbar">…</header>\n<div id="net"></div>\n<main>…</main>',
+            '#net { position: sticky; top: 0; z-index: 5; }   /* stays in view while the page scrolls */');
+        },
+      },
+    ],
+    api: [
+      ["alert(el, { tone, title, body, icon, look, dismissible, actions, open, words, onClose })", "<code>tone: 'info' | 'good' | 'warn' | 'bad'</code>. <code>body</code> is HTML (trusted). <code>icon</code> defaults per tone (info, check, alert, close); <code>false</code> for none. <code>look: 'soft' | 'outline' | 'solid' | 'banner'</code> (banner is a full-width bar). <code>actions: [{ label, primary, run(a, button) }]</code> — a <code>run</code> that returns a Promise keeps its button disabled until it settles. <code>open: false</code> starts closed. <code>words: { close }</code>."],
+      ['a.update({ tone, title, body, icon, actions })', 'Changes it in place: colours cross-fade, the icon spins out and the new one pops in, the old text slides up and away while the new text slides in, and the height follows. Only what you pass changes. While closed it just remembers the new message for <code>show()</code>.'],
+      ['a.close() → Promise · a.show() → Promise', '<code>close</code> folds it away (the height closes smoothly), then empties <code>el</code> and calls <code>onClose(a)</code>. <code>show</code> grows it back; called while it is closing, it opens again from where it is.'],
+      ['a.shake() · a.open · a.tone · a.destroy()', '<code>shake</code> nudges it (and wiggles the icon) — for “it’s still wrong”. Nothing happens with reduced motion.'],
+      ['--al-c · --al-soft · --al-on', 'The tone colour, the soft background (soft and banner), and the text on the solid look. Set them on <code>.al</code> or on <code>.al--good</code> etc. to use your own colours.'],
+    ],
+    notes: '<p>Screen readers: the text is a live region — <code>role="status"</code> (polite) for info and good, <code>role="alert"</code> (assertive) for warn and bad — so an <code>update()</code> is read out. The buttons sit outside it, so they are not read with every change. The close button is a real button named by <code>words.close</code>; Esc closes it while focus is inside. If focus was on the close button, move it somewhere useful in <code>onClose</code>. With reduced motion it opens, changes and closes at once, with no colour fade.</p>',
+  },
+  linechart: {
+    title: 'Line chart',
+    lead: 'Numbers over time — this year against last, income by channel. Each line <b>draws itself in</b> from left to right and the area under it rises. Move over it and a crosshair <b>snaps to the nearest month</b> while a small card follows. New data <b>morphs</b> every point to its new value, and hiding a series rescales the axis smoothly.',
+    examples: [
+      {
+        title: 'Revenue: this year and last year',
+        desc: 'Hover, drag a finger, or click the chart and use ← → to read each month (the number above follows). Click a legend key to hide that line — the y-axis rescales. “New data” morphs every point; “Target line” adds or removes a third series. This year stops at September: missing months are <code>null</code>.',
+        stage: { height: 390, pad: true, center: false },
+        controls: [
+          { type: 'switch', key: 'area', label: 'Area', value: true },
+          { type: 'switch', key: 'smooth', label: 'Smooth', value: true },
+          { type: 'switch', key: 'stacked', label: 'Stacked', value: false },
+          { type: 'seg', key: 'dots', label: 'Dots', options: [['hover', 'On hover'], ['always', 'Always'], ['off', 'Off']], value: 'hover' },
+          { type: 'switch', key: 'legend', label: 'Legend', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'new', label: 'New data', icon: 'refresh', primary: true, run: (stage) => stage.__lcNew?.() },
+          { type: 'button', key: 'goal', label: 'Target line', icon: 'flag', run: (stage) => stage.__lcGoal?.() },
+        ],
+        html: () => '<div class="cp-lc"><div class="cp-lc__head"><small>Revenue</small><b class="cp-lc__val">—</b><span class="cp-lc__sub"></span></div><div class="cp-lc__chart"></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const box = stage.querySelector('.cp-lc__chart'), val = stage.querySelector('.cp-lc__val'), sub = stage.querySelector('.cp-lc__sub');
+          let now = LC_THIS, last = LC_LAST;
+          const series = () => [
+            { name: 'This year', data: now, tone: 'accent' },
+            { name: 'Last year', data: last, tone: 'teal' },
+            ...(stage.__lcGoalOn ? [{ name: 'Target', data: LC_GOAL, tone: 'amber' }] : []),
+          ];
+          const idle = () => { val.textContent = lcUsd(lcSum(now)); sub.textContent = 'This year so far'; };
+          const chart = C.lineChart(box, {
+            labels: LC_MONTHS.en, series: series(), area: c.area, smooth: c.smooth, stacked: c.stacked, dots: LC_DOTS[c.dots], legend: c.legend,
+            height: 260, format: lcUsd, axisFormat: lcUsdK, label: 'Revenue this year and last year',
+            onPoint: (i, info) => {
+              if (i < 0) { idle(); return; }
+              const v = info.values['This year'];
+              val.textContent = v == null ? '—' : lcUsd(v);
+              sub.textContent = `This year · ${info.label}`;
+            },
+          });
+          stage.__lcNew = () => { now = lcJiggle(LC_THIS); last = lcJiggle(LC_LAST); chart.update({ series: series() }); idle(); M.flash(val); };
+          stage.__lcGoal = () => { stage.__lcGoalOn = !stage.__lcGoalOn; chart.update({ series: series() }); };
+          idle();
+          return () => { chart.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            !c.area ? 'area: false,                         // lines only' : '',
+            !c.smooth ? 'smooth: false,                       // straight lines between points' : '',
+            c.stacked ? 'stacked: true,                       // each series sits on top of the one before' : '',
+            c.dots === 'always' ? 'dots: true,                          // a dot on every point' : c.dots === 'off' ? 'dots: false,                         // no dots, even on hover' : '',
+            !c.legend ? "legend: false,                       // hide / show from code: chart.toggle('Last year')" : '',
+          ].filter(Boolean);
+          return tabsOf(`import { lineChart } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // lines appear at once, the crosshair jumps\n" : ''}
+const usd = (v) => '$' + v.toLocaleString('en-US')
+
+const chart = lineChart(document.querySelector('#revenue'), {
+  labels: ${lit(LC_MONTHS.en)},
+  series: [
+    { name: 'This year', tone: 'accent', data: ${lit(LC_THIS)} },   // null = no data yet
+    { name: 'Last year', tone: 'teal', data: ${lit(LC_LAST)} },
+  ],${opts.length ? '\n  ' + opts.join('\n  ') : ''}
+  height: 260,
+  format: usd,                                // tooltip, hidden table, screen readers
+  axisFormat: (v) => '$' + v / 1000 + 'k',    // y-axis labels
+  label: 'Revenue this year and last year',
+  onPoint: (i, info) => showMonth(info),      // i is -1 when the crosshair hides
+})
+
+// New data: every point morphs to its new value and the axis rescales
+chart.update({ series: [
+  { name: 'This year', data: thisYear },
+  { name: 'Last year', data: lastYear },
+  { name: 'Target', data: target, tone: 'amber' },   // a new series fades in; leave one out and it fades away
+] })
+// chart.toggle('Last year') · chart.highlight(3) · chart.destroy()`,
+          '<div id="revenue"></div>',
+          `#revenue { max-width: 760px; }
+#revenue .lc__line { stroke-width: 2.5; }      /* thicker lines */`);
+        },
+      },
+      {
+        title: 'Income by channel (Thai or English)',
+        desc: 'Every text comes from <code>words</code>, the months from <code>labels</code> and the money from <code>format</code>. Stacked areas add up: the card shows each channel and the total.',
+        stage: { height: 380, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'stacked', label: 'Stacked', value: true },
+          { type: 'range', key: 'ticks', label: 'Y-axis steps (about)', min: 2, max: 8, step: 1, value: 4 },
+          { type: 'switch', key: 'grid', label: 'Grid lines', value: true },
+        ],
+        html: (c) => `<div class="cp-lc"><h4 class="cp-lc__title">${esc(LC_T[c.lang].title)}</h4><div class="cp-lc__chart"></div></div>`,
+        mount: (stage, c) => {
+          const T = LC_T[c.lang];
+          const chart = C.lineChart(stage.querySelector('.cp-lc__chart'), {
+            labels: LC_MONTHS[c.lang],
+            series: [{ name: T.shop, data: LC_SHOP.shop, tone: 'accent' }, { name: T.online, data: LC_SHOP.online, tone: 'rose' }],
+            stacked: c.stacked, ticks: c.ticks, grid: c.grid, height: 250,
+            format: lcBaht(T.locale), axisFormat: lcBahtK, label: T.label, words: T.words,
+          });
+          return () => chart.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = LC_T[c.lang];
+          return tabsOf(`import { lineChart } from '@tandem/components'
+
+const income = lineChart(document.querySelector('#income'), {
+  labels: ${lit(LC_MONTHS[c.lang])},
+  series: [
+    { name: ${q(T.shop)}, tone: 'accent', data: shop },
+    { name: ${q(T.online)}, tone: 'rose', data: online },
+  ],${c.stacked ? '\n  stacked: true,                 // online sits on top of walk-in; the card adds a total' : ''}
+  ticks: ${c.ticks},                      // about ${c.ticks} steps, rounded to 1, 2 or 5 × 10ⁿ${c.grid ? '' : '\n  grid: false,                   // no horizontal guide lines'}
+  height: 250,
+  format: (v) => '฿' + v.toLocaleString(${q(T.locale)}),
+  axisFormat: (v) => '฿' + v / 1000 + 'K',
+  label: ${q(T.label)},${th ? `
+  words: {
+    label: 'กราฟ', keys: 'กดลูกศรซ้ายหรือขวาเพื่ออ่านค่าแต่ละเดือน', x: 'เดือน', total: 'รวม', none: 'ไม่มีข้อมูล',
+    shown: (name) => \`แสดง\${name}แล้ว\`, hidden: (name) => \`ซ่อน\${name}แล้ว\`,
+    range: (name, first, last, lo, hi) => \`\${name} เริ่มที่ \${first} จบที่ \${last} ต่ำสุด \${lo} สูงสุด \${hi}\`,
+    summary: (label, n, parts) => \`\${label} \${n} เดือน \${parts.join(' · ')}\`,
+  },` : `
+  words: { x: 'Month' },          // heading of the label column in the hidden data table`}
+})`,
+          '<div id="income"></div>',
+          `#income { max-width: 760px; }
+#income .lc__tip { min-width: 170px; }   /* a wider card for long names */`);
+        },
+      },
+    ],
+    api: [
+      ['lineChart(el, { labels, series, area, smooth, stacked, height, yMin, yMax, ticks, format, axisFormat, grid, dots, tooltip, legend, label, words, onPoint })', "A series is <code>{ name, data, tone, hidden }</code>: <code>data</code> lines up with <code>labels</code>, and <code>null</code> leaves a gap. <code>tone</code> is <code>'accent' | 'good' | 'warn' | 'bad'</code>, a palette name (<code>'teal'</code>, <code>'rose'</code>, <code>'amber'</code>, <code>'violet'</code>, <code>'sky'</code>, <code>'green'</code>, <code>'slate'</code>, <code>'indigo'</code>) or any CSS colour. <code>dots: 'hover' | true | false</code>. The width follows the element; <code>height</code> is in px."],
+      ['chart.update({ labels, series })', 'Points morph from the old values to the new ones and the axis rescales. Series are matched by <code>name</code>: a new one fades in, a missing one fades out.'],
+      ['chart.toggle(name, on?) → shown · chart.highlight(index | -1)', '<code>toggle</code> hides or shows a series like its legend key (the last one shown stays). <code>highlight</code> moves the crosshair from code.'],
+      ['onPoint(index, { label, values }, chart)', 'Runs when the crosshair moves to another label; <code>index</code> is <code>-1</code> when it hides. <code>values</code> is <code>{ [series name]: value }</code>.'],
+      ['words: { label, keys, x, total, none, shown, hidden, point, range, summary }', 'Every text a person can see or hear. <code>point(label, parts)</code>, <code>range(name, first, last, lo, hi)</code> and <code>summary(label, n, parts)</code> are functions.'],
+      ['.lc__line · .lc__area · .lc__tip · --c', 'Style the parts with CSS; each series sets <code>--c</code> to its colour.'],
+    ],
+    notes: '<p>The drawing is an <code>svg</code> with <code>role="img"</code> and a spoken summary (the first, last, lowest and highest value of each series), and the full data is in a visually hidden <code>&lt;table&gt;</code>. The chart can take focus: ← → (and Home / End) move the crosshair and each month is read out; Esc hides it. Legend keys are buttons with <code>aria-pressed</code>. Smooth lines use a monotone curve, so a line never bulges above or below the points it joins. With reduced motion the lines appear at once, changes jump to the new values and the crosshair jumps.</p>',
+  },
+  virtuallist: {
+    title: 'Virtual list',
+    lead: 'Thousands of rows, but only the ones you can see are in the page — row elements are <b>reused as you scroll</b>, so 10,000 rows feel as light as 20. The first screen of rows <b>rises in</b>, <code>scrollTo</code> <b>glides</b> to any row, and the active-row highlight <b>slides</b> from row to row.',
+    examples: [
+      {
+        title: '10,000 contacts',
+        desc: 'Scroll fast and watch the counter: the number of rows in the page stays small. Search filters all 10,000 as you type. With “Auto” row height, contacts with a note get taller rows; each row is measured the first time it shows. Turn on “Pick a row” and use ↑ ↓ PageUp PageDown Home End, then Enter.',
+        stage: { height: 470, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'rowh', label: 'Row height', options: [['fixed', 'Fixed 56px'], ['auto', 'Auto (measured)']], value: 'fixed' },
+          { type: 'switch', key: 'sel', label: 'Pick a row (listbox)', value: false },
+          { type: 'range', key: 'over', label: 'Extra rows above & below', min: 0, max: 20, step: 1, value: 6 },
+        ],
+        html: () => `<div class="cp-vl"><div class="cp-vl__bar">${C.searchbox('Search 10,000 contacts…')}<span class="cp-vl__count" aria-hidden="true"></span></div><div class="cp-vl__list"></div></div>`,
+        mount: (stage, c) => {
+          const all = vlContacts(), auto = c.rowh === 'auto';
+          const count = stage.querySelector('.cp-vl__count'), input = stage.querySelector('.searchbox input');
+          const list = C.virtualList(stage.querySelector('.cp-vl__list'), {
+            items: all, rowHeight: auto ? 'auto' : 56, estimate: 64, height: 380, overscan: c.over, selectable: c.sel,
+            label: 'Contacts', words: { empty: 'No contacts match' },
+            render: (p) => vlRow(p, auto), key: (p) => p.id,
+            onRange: ({ count: n, rendered }) => { count.innerHTML = `Showing <b>${n.toLocaleString('en-US')}</b> · <b>${rendered}</b> in the DOM`; },
+            onSelect: (p) => say(`Open ${p.name}`, { icon: 'user' }),
+          });
+          let tm = 0;
+          input.addEventListener('input', () => {
+            clearTimeout(tm);
+            tm = setTimeout(() => {
+              const q = input.value.trim().toLowerCase();
+              list.update(q ? all.filter((p) => p.name.toLowerCase().includes(q) || p.city.toLowerCase().includes(q)) : all);
+            }, 60);
+          });
+          return () => { clearTimeout(tm); list.destroy(); };
+        },
+        code: (c) => {
+          const auto = c.rowh === 'auto';
+          return tabsOf(`import { virtualList } from '@tandem/components'
+
+const row = (p) => \`<span class="av">\${p.ini}</span>
+  <span class="who"><b>\${p.name}</b><small>\${p.role} · \${p.city}</small>${auto ? "${p.note ? `<em>${p.note}</em>` : ''}" : ''}</span>\`
+
+const list = virtualList(document.querySelector('#contacts'), {
+  items: contacts,                      // 10,000 objects — only about ${auto ? 'a dozen' : 8 + 2 * c.over} rows are ever in the page
+  ${auto ? "rowHeight: 'auto',                    // each row is measured the first time it shows\n  estimate: 64,                         // the guess for rows not measured yet" : 'rowHeight: 56,'}
+  height: 380,
+  overscan: ${c.over},${c.over === 6 ? '                          // (the default)' : c.over < 3 ? '                          // fewer rows, but blank edges on a fast flick' : '                         // extra rows kept above and below the view'}${c.sel ? "\n  selectable: true,                     // a listbox: ↑ ↓ PageUp PageDown Home End, Enter picks" : ''}
+  label: 'Contacts',
+  words: { empty: 'No contacts match' },
+  render: (p) => row(p),
+  key: (p) => p.id,                     // keeps measured sizes and your place across update()
+  onRange: ({ count, rendered }) => {
+    counter.textContent = \`Showing \${count.toLocaleString()} · \${rendered} in the DOM\`
+  },${c.sel ? '\n  onSelect: (p) => openContact(p.id),' : ''}
+})
+
+search.addEventListener('input', () => {
+  const q = search.value.trim().toLowerCase()
+  list.update(contacts.filter((p) => p.name.toLowerCase().includes(q)))   // stays on the same row when it can
+})`,
+          '<input id="search" class="input" placeholder="Search 10,000 contacts…">\n<span id="counter"></span>\n<div id="contacts"></div>',
+          `#contacts { border: 1px solid var(--line); border-radius: 16px; }
+#contacts .vl__row { border-bottom: 1px solid var(--line); }${auto ? '\n#contacts .vl__row { padding-block: 10px; }   /* auto rows: padding counts in the measured height */' : ''}`);
+        },
+      },
+      {
+        title: 'Jump to a row',
+        desc: 'Type a row number and press Go: the list glides there (or jumps, with “Smooth” off) and the highlight slides onto the row. “Auto” only scrolls when the row is out of view. Text in Thai or English through <code>words</code>.',
+        stage: { height: 450, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'align', label: 'Line the row up', options: [['auto', 'Auto'], ['start', 'Top'], ['center', 'Middle'], ['end', 'Bottom']], value: 'center' },
+          { type: 'switch', key: 'smooth', label: 'Smooth', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'first', label: 'First row', icon: 'chevL', run: (stage, c) => stage.__vlGo?.(0) },
+          { type: 'button', key: 'last', label: 'Last row', icon: 'chevR', run: (stage, c) => stage.__vlGo?.(4999) },
+        ],
+        html: (c) => {
+          const T = VL_T[c.lang];
+          return `<div class="cp-vl"><form class="cp-vl__bar cp-vl__jump"><label>${esc(T.row)}<input class="input input--sm" type="number" min="1" max="5000" value="2500" inputmode="numeric"></label>`
+            + `<span class="cp-vl__of">${esc(T.of)}</span>${C.btn(esc(T.go), { variant: 'primary', size: 'sm', type: 'submit', iconRight: 'arrowR' })}</form><div class="cp-vl__list"></div></div>`;
+        },
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = VL_T[c.lang], form = stage.querySelector('form'), input = form.querySelector('input');
+          const list = C.virtualList(stage.querySelector('.cp-vl__list'), {
+            items: vlBookings(), rowHeight: 52, height: 340, selectable: true, label: T.label, words: T.words,
+            render: (b, i) => vlBookingRow(b, i, T, c.lang), key: (b) => b.id,
+            onSelect: (b) => say(T.picked(b), { icon: 'bike' }),
+          });
+          const go = stage.__vlGo = (i) => {
+            i = Math.max(0, Math.min(4999, i));
+            input.value = i + 1;
+            list.scrollTo(i, { align: c.align, smooth: c.smooth }).then((ok) => { if (ok) list.select(i, { scroll: false }); });
+          };
+          form.addEventListener('submit', (e) => { e.preventDefault(); const v = parseInt(input.value, 10); if (Number.isFinite(v)) go(v - 1); else M.shake(input); });
+          return () => { list.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = VL_T[c.lang];
+          return tabsOf(`import { virtualList } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // scrollTo jumps, the rows and the highlight appear at once\n" : ''}
+const list = virtualList(document.querySelector('#bookings'), {
+  items: bookings,                      // 5,000 rows
+  rowHeight: 52,
+  height: 340,
+  selectable: true,                     // the highlight slides to the active row
+  label: ${q(T.label)},${th ? `
+  words: { label: 'รายการจอง', empty: 'ยังไม่มีการจอง', count: (n) => n.toLocaleString('th-TH') + ' รายการ' },` : ''}
+  render: (b, i) => \`<span>\${i + 1}</span><b>${T.booking} #\${b.id}</b><small>\${b.bike}</small>\`,
+  key: (b) => b.id,
+})
+
+jumpForm.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const i = Number(rowInput.value) - 1
+  await list.scrollTo(i, { align: ${q(c.align)}${c.smooth ? ', smooth: true' : ''} })   // ${c.align === 'auto' ? 'only scrolls when the row is out of view' : c.align === 'start' ? 'the row lands at the top' : c.align === 'center' ? 'the row lands in the middle' : 'the row lands at the bottom'}${c.smooth ? ', gliding there' : ''}
+  list.select(i, { scroll: false })     // pick it: the highlight slides onto it
+})`,
+          `<form id="jumpForm">
+  <label>${esc(T.row)} <input id="rowInput" class="input" type="number" min="1" max="5000" value="2500"></label>
+  <button class="btn btn--primary">${esc(T.go)}</button>
+</form>
+<div id="bookings"></div>`);
+        },
+      },
+    ],
+    api: [
+      ["virtualList(el, { items, rowHeight, estimate, height, overscan, render, key, selectable, value, label, words, onSelect, onRange })", "<code>items</code> is an array, or a number (then <code>render</code> gets the index). <code>rowHeight</code> is px for every row, or <code>'auto'</code>: rows are measured the first time they show (<code>estimate</code> is the guess until then). Leave out <code>height</code> and the list fills <code>el</code>. <code>render(item, index)</code> returns HTML or a Node."],
+      ['list.update(items)', 'New items (after a search, a sort, new data). The row at the top of the view stays put if it is still there, matched by <code>key</code>; so do the picked row and measured heights.'],
+      ["list.scrollTo(index, { align, smooth }) → Promise", "<code>align: 'auto' | 'start' | 'center' | 'end'</code> — <code>'auto'</code> only scrolls when the row is out of view. <code>smooth</code> glides there. The promise resolves <code>true</code> when it arrives, <code>false</code> if a wheel or touch stopped it."],
+      ['list.select(index, { scroll }) · list.selected · list.active', 'Pick a row from code (selectable). <code>selected</code> is the picked row’s index (-1 when none), <code>active</code> the row with the highlight.'],
+      ['list.range → { start, end, rendered, count } · list.count · list.item(i) · list.refresh() · list.destroy()', '<code>start</code> / <code>end</code> are the first and last rows in view, <code>rendered</code> the rows in the page. <code>refresh()</code> draws the visible rows again (after you change an item in place).'],
+      ['words: { label, empty, count } · --vl-h · --vl-row', '<code>count(n)</code> is announced when <code>update</code> changes the number of rows. <code>--vl-h</code> and <code>--vl-row</code> are the viewport and row heights.'],
+    ],
+    notes: '<p>The rows carry <code>aria-setsize</code> and <code>aria-posinset</code>, so screen readers say “row 2,500 of 5,000” even though only a few rows exist. A plain list is a focusable <code>list</code> you can scroll with the keyboard. With <code>selectable</code> it is a <code>listbox</code>: focus stays on the list and <code>aria-activedescendant</code> points at the active <code>option</code>; ↑ ↓ PageUp PageDown Home End move it and keep it in view, Enter or Space picks it (<code>aria-selected</code>). Row elements are reused, so keep state in your items, not in the row elements. With reduced motion rows appear at once, <code>scrollTo</code> jumps and the highlight moves without sliding.</p>',
+  },
+  calendar: {
+    title: 'Calendar',
+    lead: 'A month with its events: chips on each day, and a bar across the days for anything that runs longer. Changing month <b>slides the weeks</b> the way you go while the title ticks over; the chips drop in one after another and today wears a ring. With dragging on, an event <b>lifts</b>, the days it would cover light up, and it <b>lands</b> on its new day with a small squash.',
+    examples: [
+      {
+        title: 'Team schedule',
+        desc: 'Drag an event to another day (on a phone: press and hold, then drag). A day with more than fit shows “+1 more” — click it for the full list. Keyboard: arrow keys move day by day (and into the next month), Page Up / Page Down change month, Enter picks a day, and Alt + arrow keys move a focused event.',
+        stage: { height: 820, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'week', label: 'Week starts', options: [['1', 'Monday'], ['0', 'Sunday']], value: '1' },
+          { type: 'seg', key: 'max', label: 'Events per day', options: [['2', '2'], ['3', '3'], ['4', '4']], value: '3' },
+          { type: 'switch', key: 'drag', label: 'Drag to move', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'add', label: 'Add event', icon: 'plus', run: (stage, c) => {
+            const cal = stage.querySelector('.cp-cal').__cal; if (!cal) return;
+            const n = (stage.__calN = (stage.__calN || 0) + 1);
+            cal.addEvent({ id: `new${n}`, title: CAL_T[c.lang].newOne, start: calDay(n % 5 + 1), tone: 'teal', allDay: false, time: '10:30' });
+            say(CAL_T[c.lang].added, { icon: 'calendar' });
+          } },
+          { type: 'button', key: 'today', label: 'Back to today', icon: 'today', run: (stage) => stage.querySelector('.cp-cal').__cal?.today() },
+        ],
+        html: () => '<div class="cp-cal"></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = CAL_T[c.lang], box = stage.querySelector('.cp-cal');
+          const fmtDay = (d) => new Intl.DateTimeFormat(T.locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(d);
+          box.__cal = C.calendar(box, {
+            events: calTeam(c.lang), locale: T.locale, weekStart: +c.week, maxPerDay: +c.max, draggable: c.drag,
+            label: T.label, words: T.words,
+            onEvent: (e) => say(`${e.title}${e.time ? ` · ${e.time}` : ''}`, { icon: 'calendar' }),
+            onMove: (e, start) => { say(T.moved(e.title, fmtDay(start)), { icon: 'move' }); },
+          });
+          return () => { box.__cal?.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          const opts = [
+            'events,',
+            th ? "locale: 'th',                      // Thai month and day names, Buddhist year" : "locale: 'en-GB',",
+            c.week === '0' ? 'weekStart: 0,                       // weeks start on Sunday' : 'weekStart: 1,                       // weeks start on Monday',
+            c.max !== '3' ? `maxPerDay: ${c.max},                       // a busier day shows ${c.max} and “+2 more”` : '',
+            c.drag ? 'draggable: true,                    // touch: press and hold, then drag' : '',
+            `label: '${CAL_T[c.lang].label}',`,
+            th ? `words: {
+    prev: 'เดือนก่อน', next: 'เดือนถัดไป', today: 'วันนี้', todayMark: 'วันนี้', close: 'ปิด',
+    count: (n) => (n ? n + ' รายการ' : 'ไม่มีนัด'),
+    more: (n) => 'อีก ' + n + ' รายการ',
+    moreLabel: (n, day) => 'ดูอีก ' + n + ' รายการของ' + day,
+    moveHint: 'กด Alt + ลูกศร เพื่อย้ายไปวันอื่น',
+    moved: (title, day) => 'ย้าย ' + title + ' ไป' + day + 'แล้ว',
+  },` : '',
+            'onEvent: (event) => openDetails(event.id),',
+            c.drag ? 'onMove: (event, start, end) => save(event.id, start, end),   // return false to put it back' : '',
+          ].filter(Boolean);
+          return tabsOf(`import { calendar } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // months swap at once, events land without the bounce\n" : ''}
+const events = [
+  { id: 'e3', title: '${th ? 'ดีไซน์สปรินต์' : 'Design sprint'}', start: '2026-12-01', end: '2026-12-03', tone: 'teal' },   // a bar across 3 days
+  { id: 'e5', title: '${th ? 'ประชุมเช้า' : 'Stand-up'}', start: '2026-12-07', allDay: false, time: '10:00' },          // a dot and the time
+  { id: 'e9', title: '${th ? 'ลาพักร้อน: มะลิ' : 'Leave: Mali'}', start: new Date(2026, 11, 9), end: new Date(2026, 11, 13), tone: 'warn' },
+]
+const team = calendar(document.querySelector('#team'), {
+  ${opts.join('\n  ')}
+})
+// team.next() · team.prev() · team.today() · team.go('2027-01-01')
+// team.addEvent({ id, title, start }) · team.removeEvent(id) · team.setEvents(list) · team.events`,
+          '<div id="team"></div>',
+          `#team { max-width: 900px; }
+#team .cal { --cal-lane: 23px; --cal-head: 32px; }   /* height of each event row, room for the date */`);
+        },
+      },
+      {
+        title: 'Bookings for a day',
+        desc: 'A small calendar for two studios: each booking is a thin bar under its date. Click a day (or move with the arrow keys and press Enter) and its bookings are listed below.',
+        stage: { height: 640, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['md', 'Regular']], value: 'sm' },
+          { type: 'seg', key: 'max', label: 'Bars per day', options: [['3', '3'], ['4', '4']], value: '3' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<div class="cp-cal-book${c.size === 'sm' ? '' : ' is-wide'}"><div class="cp-cal-book__cal"></div><div class="cp-cal-list" aria-live="polite"></div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const box = stage.querySelector('.cp-cal-book__cal'), list = stage.querySelector('.cp-cal-list');
+          const cal = C.calendar(box, {
+            events: calBookings(), locale: 'en-GB', size: c.size === 'sm' ? 'sm' : '', maxPerDay: +c.max, value: new Date(), label: 'Studio bookings',
+            onDay: (date, events) => calBookList(list, date, events),
+          });
+          const today = new Date(); today.setHours(0, 0, 0, 0);
+          calBookList(list, today, cal.events.filter((e) => e.start === calDay(0)).sort((x, y) => (x.time || '').localeCompare(y.time || '')));
+          return () => { cal.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => tabsOf(`import { calendar } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)\n" : ''}
+const studio = calendar(document.querySelector('#studio'), {
+  events: bookings,              // [{ id, title, start: '2026-12-04', allDay: false, time: '09:00', tone: 'teal' }, …]
+  locale: 'en-GB',${c.size === 'sm' ? "\n  size: 'sm',                    // short days with thin bars (also when the calendar is narrow)" : ''}${c.max !== '3' ? `\n  maxPerDay: ${c.max},` : ''}
+  value: new Date(),             // today starts picked
+  label: 'Studio bookings',
+  onDay: (date, events) => {     // a click, or Enter on a focused day
+    list.innerHTML = events.length
+      ? events.map((e) => \`<li><time>\${e.time}</time> \${e.title}</li>\`).join('')
+      : '<li>Free all day</li>'
+  },
+})`,
+        '<div id="studio"></div>\n<ul id="list" aria-live="polite"></ul>',
+        `#studio { max-width: ${c.size === 'sm' ? '360px' : '640px'}; }`),
+      },
+    ],
+    api: [
+      ['calendar(el, { month, events, weekStart, locale, today, maxPerDay, selectable, draggable, size, value, label, words, onMonth, onDay, onEvent, onMove })', "An event is <code>{ id, title, start, end, tone, allDay, time }</code>; <code>start</code> / <code>end</code> are Dates or <code>'YYYY-MM-DD'</code> (<code>end</code> is the last day, included). <code>tone</code>: <code>accent good warn bad indigo teal rose amber violet green slate sky</code> or any CSS colour. <code>allDay: false</code> draws a dot and the time instead of a filled chip. <code>size: 'sm'</code> gives short days with thin bars — the calendar does this on its own when it is narrower than 520px."],
+      ['onMonth(date) · onDay(date, events) · onEvent(event) · onMove(event, newStart, newEnd)', '<code>onDay</code> runs on a click or Enter on a day, with the events on it. <code>onMove</code> runs after a drag or Alt + arrow move; return <code>false</code> to put the event back. Dates come back as local <code>Date</code>s at midnight.'],
+      ['cal.month · cal.value · cal.events', 'The first day of the month on show, the picked day, and the events as they are now (a moved event keeps the shape of its dates: a string stays a string, a Date keeps its time).'],
+      ['cal.go(date) · cal.next() · cal.prev() · cal.today() · cal.select(date)', 'Change month (the weeks slide the way you go) or pick a day from code. <code>select(null)</code> clears.'],
+      ['cal.setEvents(events) · cal.addEvent(event) · cal.removeEvent(id) · cal.destroy()', 'New events pop in; removed ones shrink away.'],
+      ['--cal-lane · --cal-head · --cal-more', 'Height of each event row (23px), of the space for the date (32px) and of the “+2 more” row (20px).'],
+    ],
+    notes: '<p>The month is an ARIA <code>grid</code>: weeks are rows, days are <code>gridcell</code>s with a date button (only one day is in the Tab order, and Tab goes on into that day’s events). ← → ↑ ↓ move a day or a week and cross into the next or last month, Home / End go to the start or end of the week, Page Up / Page Down a month (with Shift a year), Enter picks the day. Events are buttons; with <code>draggable</code>, Alt + arrow keys move the focused one. “+2 more” opens a small dialog with every event of that day; Esc closes it. With reduced motion months swap at once and events land without the bounce.</p>',
+  },
+  wizard: {
+    title: 'Wizard',
+    lead: 'A long form split into steps. The panels <b>slide sideways</b> the way you go while the box grows or shrinks to fit, the line along the top fills and a finished step <b>draws its tick</b>. “Next” checks the step first: a problem shows a message, the field and the button <b>shake</b>, and a check that waits for a server shows a spinner. Finishing slides in a success panel whose circle and tick draw themselves.',
+    examples: [
+      {
+        title: 'Checkout',
+        desc: 'Cart → Delivery → Payment → Review. Clear the phone number and press Next to see a problem; “Fail validation” makes the delivery step ask a (pretend) server that says no. With “Only step forward in order” on, the steps along the top let you go back but not jump ahead. Enter in a field works like Next.',
+        stage: { height: 560, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'head', label: 'Header', options: [['steps', 'Steps'], ['bar', 'Bar'], ['none', 'None']], value: 'steps' },
+          { type: 'switch', key: 'linear', label: 'Only step forward in order', value: true },
+          { type: 'switch', key: 'fail', label: 'Fail validation', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'reset', label: 'Start again', icon: 'refresh', run: (stage) => stage.querySelector('.cp-wizard-box').__wz?.reset() },
+        ],
+        html: () => '<div class="cp-wizard-box"></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const timers = new Set(), later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+          const box = stage.querySelector('.cp-wizard-box');
+          const wz = box.__wz = C.wizard(box, {
+            steps: wzCheckoutSteps(c, later), header: c.head, linear: c.linear,
+            words: { finish: 'Place order', done: 'Order placed', doneText: 'Order #1048 is on its way — we’ll text you when it ships.' },
+            onStep: (i, w) => { if (i === 3) wzReview(box.querySelector('.cp-wizard-review'), w.values); },
+            onFinish: () => new Promise((done) => later(() => done(true), 900)),   // pretend to send the order
+          });
+          C.bindAll(box);   // the quantity dropdowns and the gift-wrap checkbox
+          return () => { timers.forEach(clearTimeout); wz?.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => tabsOf(`import { wizard, field, input } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // panels swap at once, ticks appear without drawing\n" : ''}
+const checkout = wizard(document.querySelector('#checkout'), {
+  steps: [
+    { id: 'cart', title: 'Cart', sub: '2 items', content: cartHtml },
+    { id: 'delivery', title: 'Delivery', sub: 'Where it goes',
+      content: field('Phone', input({ type: 'tel', a: 'name="phone"' })) + addressFields,
+      validate: ${c.fail ? 'async ' : ''}(panel) => {
+        const phone = panel.querySelector('[name="phone"]')
+        if (!/^0\\d{8,9}$/.test(phone.value.replace(/\\D/g, ''))) {
+          phone.setAttribute('aria-invalid', 'true')   // this field gets marked, shaken and focused
+          return 'Enter a phone number like 081 234 5678.'
+        }${c.fail ? `
+        const res = await fetch('/api/delivery-area?postcode=' + panel.querySelector('[name="postcode"]').value)
+        return res.ok ? true : 'Sorry — we don’t deliver to this postcode yet.'   // Next shows a spinner meanwhile` : `
+        return true`}
+      } },
+    { id: 'payment', title: 'Payment', sub: 'How you pay', content: payChoices },   // radios with required: the browser checks them
+    { id: 'review', title: 'Review', sub: 'Check and place', content: '<div id="review"></div>' },
+  ],${c.head !== 'steps' ? `\n  header: '${c.head}',${c.head === 'bar' ? '                  // one bar and “Step 2 of 4”' : '                 // no header: the live region still says where you are'}` : ''}${!c.linear ? '\n  linear: false,                   // the steps along the top jump anywhere; Finish checks what was skipped' : ''}
+  words: { finish: 'Place order', done: 'Order placed', doneText: 'Order #1048 is on its way.' },
+  onStep: (i, w) => { if (i === 3) showReview(w.values) },   // { qty1: '1', gift: false, phone: '…', pay: 'qr', … }
+  onFinish: (values) => fetch('/api/orders', { method: 'POST', body: JSON.stringify(values) }).then((r) => r.ok),
+})
+// checkout.next() · checkout.back() · checkout.go(2) · checkout.reset() · checkout.index`,
+        '<div id="checkout"></div>',
+        `#checkout { max-width: 560px; }
+/* a radio drawn as a card */
+.pay-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }`),
+      },
+      {
+        title: 'Sign up (Thai)',
+        desc: 'Three steps with one progress bar. The email is checked by a (pretend) server, so Next shows a spinner for a moment — type taken@example.com to get an answer back that it is in use. The last step is optional.',
+        stage: { height: 520, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'check', label: 'Check the email on the server', value: true },
+          { type: 'seg', key: 'head', label: 'Header', options: [['bar', 'Bar'], ['steps', 'Steps']], value: 'bar' },
+        ],
+        html: () => '<div class="cp-wizard-box cp-wizard-box--sm"></div>',
+        mount: (stage, c) => {
+          const timers = new Set(), later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
+          const T = WZ_T[c.lang], box = stage.querySelector('.cp-wizard-box');
+          const wz = C.wizard(box, {
+            steps: wzSignupSteps(T, c, later), header: c.head, words: T.words,
+            onFinish: (v) => { say(`${v.email} · ${v.role}${v.weekly ? ' · weekly' : ''}`, { icon: 'mail' }); return true; },
+          });
+          C.bindAll(box);   // the switches on the last step
+          return () => { timers.forEach(clearTimeout); wz?.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = WZ_T[c.lang];
+          return tabsOf(`import { wizard, field, input, sw } from '@tandem/components'
+
+const signup = wizard(document.querySelector('#signup'), {
+  steps: [
+    { id: 'account', title: '${T.steps[0][0]}', sub: '${T.steps[0][1]}',
+      content: field('${T.email}', input({ type: 'email', a: 'name="email"' })) + field('${T.display}', input({ a: 'name="display"' })),
+      validate: ${c.check ? 'async ' : ''}(panel) => {
+        const email = panel.querySelector('[name="email"]')
+        if (!email.value.includes('@')) { email.setAttribute('aria-invalid', 'true'); return '${T.badEmail}' }${c.check ? `
+        const res = await fetch('/api/email-free?email=' + encodeURIComponent(email.value))   // a spinner on ${th ? '“ถัดไป”' : 'Next'}
+        if (!res.ok) { email.setAttribute('aria-invalid', 'true'); return '${T.taken}' }` : ''}
+        return true
+      } },
+    { id: 'about', title: '${T.steps[1][0]}', sub: '${T.steps[1][1]}', content: roleCards },
+    { id: 'updates', title: '${T.steps[2][0]}', optional: true,
+      content: sw(true, '${T.weekly}', 'data-name="weekly"') },   // data-name: the switch shows up in values
+  ],
+  header: '${c.head}',${th ? `
+  words: {
+    next: 'ถัดไป', back: 'ย้อนกลับ', finish: 'สมัครสมาชิก',
+    step: (i, n) => 'ขั้นที่ ' + i + ' จาก ' + n,
+    done: 'สมัครเรียบร้อย', doneText: 'เราส่งลิงก์ยืนยันไปที่อีเมลของคุณแล้ว',
+    optional: 'ไม่บังคับ', completed: 'เสร็จแล้ว', locked: 'ยังไปไม่ได้',
+    busy: 'กำลังตรวจสอบ…', invalid: 'กรุณาตรวจสอบข้อมูลในขั้นนี้', label: 'ขั้นตอนการสมัคร',
+  },` : "\n  words: { finish: 'Create account', done: 'You’re in', doneText: 'We sent a link to your email.' },"}
+  onFinish: (values) => createAccount(values),   // { email, display, role, weekly, bookings }
+})`,
+          '<div id="signup"></div>',
+          '#signup { max-width: 460px; }');
+        },
+      },
+    ],
+    api: [
+      ['wizard(el, { steps, start, linear, header, level, label, words, onStep, onFinish })', "A step is <code>{ id, title, sub, content, validate, optional }</code>. <code>content</code> is HTML or a Node; fields stay in the page between steps. <code>header: 'steps' | 'bar' | 'none'</code>. <code>linear</code> (default true): the steps along the top can go back, but forward only past finished (or optional) steps. <code>level</code>: heading level of the panel titles (3)."],
+      ['validate(panel, wz) → true | \'message\' | Promise', "Runs on Next. A message is shown in the panel and read out; set <code>aria-invalid=\"true\"</code> on the field at fault and it is marked (its <code>.field</code> or <code>[data-field]</code> wrapper gets <code>.is-bad</code>), shaken and focused. A Promise shows a spinner on Next until it settles. Without <code>validate</code> the browser’s own checks run (<code>required</code>, <code>type=\"email\"</code>, <code>pattern</code>…)."],
+      ['onStep(index, wz) · onFinish(values, wz)', '<code>onFinish</code> gets every named field — <code>{ name: value }</code>, checkboxes as true / false (a list when several share a name), radios as the picked value, and library switches and checkboxes with <code>data-name</code>. It may return a Promise (spinner on the button); <code>false</code> or a message keeps the last step open.'],
+      ['wz.index · wz.values · wz.finished', '<code>index</code> counts from 0 and is <code>steps.length</code> once finished.'],
+      ['wz.next() → Promise&lt;boolean&gt; · wz.back() · wz.go(i) · wz.reset() · wz.setBusy(on) · wz.destroy()', '<code>go</code> moves without checking; <code>reset</code> puts the fields back as they started and goes to the first step.'],
+    ],
+    notes: '<p>Each panel is a <code>region</code> named by its heading. On every step change focus moves to the new heading and a live region says “Step 2 of 4: Delivery”. The steps along the top are buttons with <code>aria-current="step"</code> on the current one and “completed” / “not available yet” read after the name; the bar header is a <code>progressbar</code>. Enter in a text field works like Next (not while typing with an input method). With reduced motion panels swap at once and ticks appear without drawing.</p>',
   },
   carousel: {
     title: 'Carousel',

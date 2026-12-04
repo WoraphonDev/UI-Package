@@ -321,3 +321,5 @@ export function bindEscape() { addEventListener('keydown', (e) => { if (e.key ==
 /* ---------------- lightbox ---------------- */
 /** Full-screen images that grow out of their thumbnails; swipe, zoom, drag down to close. See src/lightbox.js. */
 export { lightbox, lightboxAll } from './src/lightbox.js';
+/** Right-click / long-press / Shift+F10 menu that grows from the pointer, with submenus, ticks and full keyboard. See src/contextmenu.js. */
+export { contextMenu } from './src/contextmenu.js';

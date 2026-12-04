@@ -321,3 +321,254 @@ bindOtp(box, async (code, el) => {                     // runs when every box is
 })
 ```
 Typing moves on, Backspace goes back, paste and the phone's code suggestion fill every box.
+
+## Pagination
+Page numbers with previous / next. The highlight on the current page stretches from number to number; when
+the “…” moves, the numbers glide and new ones slide in from the side you are heading. Optional “21–30 of 240”
+line and page-size list. It turns compact on its own at narrow widths.
+```js
+import { pagination } from '@tandem/components'
+
+const pager = pagination(document.querySelector('#pager'), {
+  total: 240,
+  pageSize: 10,
+  siblings: 1,                   // numbers either side of the current page
+  boundaries: 1,                 // numbers always shown at each end
+  sizes: [10, 20, 50],           // a page-size <select>; null for none
+  info: true,                    // “21–30 of 240”
+  look: 'numbers',               // or 'simple': arrows + “Page 3 of 24”
+  onChange: (page, pageSize) => load(page, pageSize),
+})
+pager.go(3); pager.next(); pager.prev(); pager.setTotal(180); pager.page; pager.pages
+```
+Every word comes from `words` (`label`, `prev`, `next`, `perPage`, `none`, `page(n)`, `pageOf(n, pages)`, `info(from, to, total)`, `num(n)`).
+`--pgn-size` sets the button size. Call `dropdowns(pager.root)` from `@tandem/overlays` for an animated page-size list.
+
+## Breadcrumbs
+The path to the current page, each step a way back up. A long path folds its middle steps into “…” (press it
+to open them in place), and more fold on their own when space is tight. `set(items)` moves like a route
+change: shared steps stay, old ones fade out, new ones slide in from the right.
+```js
+import { breadcrumbs } from '@tandem/components'
+
+const crumbs = breadcrumbs(document.querySelector('#crumbs'), {
+  items: [
+    { label: 'Home', href: '/', icon: 'home' },
+    { label: 'Shop', href: '/shop' },
+    { label: 'Helmets' },                 // the last one is the current page
+  ],
+  max: 4,                                 // more steps → the middle ones fold into “…”
+  separator: 'chevron',                   // 'slash' | 'dot'
+  onNavigate: (item, index, e) => { e.preventDefault(); router.go(item.href) },
+})
+crumbs.set(newItems); crumbs.expand(); crumbs.items
+```
+A step without `href` is a button. `words: { label, more(n) }`; `--bc-max` sets the longest label before it is cut off.
+
+## Range slider
+Two thumbs on one track pick a low and a high value: a price filter, opening hours. Drag a thumb, press the
+track to send the nearest thumb there, or drag the filled middle to move both. Optional histogram behind the
+track (bars inside the range light up), marks under it and two number boxes.
+```js
+import { rangeSlider } from '@tandem/components'
+
+const price = rangeSlider(document.querySelector('#price'), {
+  min: 0, max: 10000, step: 100,
+  value: [1200, 4800],
+  minGap: 500,                                  // the thumbs stay this far apart
+  format: (v) => '฿' + v.toLocaleString('en-US'),
+  label: 'Price per night',                     // heading with "฿1,200 – ฿4,800" next to it
+  histogram: [3, 6, 11, 17, 22],                // counts, spread evenly from min to max
+  marks: 2500,                                  // or [0, 1000, 5000]
+  inputs: true,                                 // two boxes under the track
+  name: 'price',                                // hidden inputs price_min and price_max
+  onInput: ([lo, hi]) => showCount(lo, hi),     // while dragging
+  onChange: ([lo, hi]) => search(lo, hi),       // when it is let go
+})
+price.value; price.set([2000, 6000]); price.set([0, 10000], { silent: true })
+```
+Pass `words: { min, max, to, range }` to translate it. Sizes: `--rs-hist` (histogram height), `--rs-knob` (thumb).
+
+## Tags input
+Type words (emails, topics, skills) and each one becomes a tag. A comma or Enter makes a tag; pasting
+"a, b, c" makes three. Backspace twice removes the last tag; ← → walk along them. Optional suggestions under
+the field, a limit, no repeats and a check of your own.
+```js
+import { tagsInput } from '@tandem/components'
+
+const to = tagsInput(document.querySelector('#to'), {
+  value: ['nok@example.com'],
+  placeholder: 'Add people by email…',
+  separators: [',', ' ', 'Enter', 'Tab'],         // characters, or the keys 'Enter' / 'Tab'
+  transform: (t) => t.toLowerCase(),               // runs before the checks
+  validate: (t) => /^\S+@\S+\.\S+$/.test(t) || 'Not an email address',
+  max: 5,                                          // a counter shows 1/5
+  suggestions: ['team@example.com'],               // optional list under the field
+  name: 'to',                                      // one hidden input, tags joined by commas
+  onChange: (tags) => save(tags),
+})
+to.value; to.add('ops@example.com'); to.remove(0); to.remove('ops@example.com'); to.clear(); to.focus()
+```
+`unique` (on by default) ignores upper/lower case. Pass `words` to translate every text. List height: `--ti-list-h`.
+
+## Combobox
+A text field you type into to find one option. The matching letters are marked, the highlight stretches from row to
+row, and the pick settles into the field. Options come from a list or from your server (`source`, with older
+searches cancelled). Full ARIA 1.2 combobox keyboard.
+```js
+import { combobox } from '@tandem/components'
+
+const where = combobox(document.querySelector('#country'), {
+  label: 'Ship to',
+  options: [{ value: 'th', label: 'Thailand', sub: 'Bangkok', icon: 'plane', group: 'Asia' }, /* … */],
+  value: 'th',
+  clearable: true, allowCustom: false,          // allowCustom: Enter keeps the typed text
+  name: 'country',                              // optional: hidden input for a plain <form>
+  onChange: (value, option) => save(value),
+})
+// or ask a server: source: async (query, { signal }) => (await fetch(`/api/people?q=${query}`, { signal })).json()
+```
+
+## File drop zone
+Drop files on it, click it (a real button) or paste. Each file becomes a row with a type icon or a small preview,
+its size and a progress bar; failed uploads can be retried, and files that are too big, of the wrong type or too
+many get a row that says why. Without an `upload` function the files are only listed.
+```js
+import { fileDrop } from '@tandem/components'
+
+const invoices = fileDrop(document.querySelector('#invoices'), {
+  accept: '.pdf,image/*',
+  maxSize: 2 * 1024 * 1024,                    // bytes per file
+  maxFiles: 10,
+  upload: (file, { progress, signal }) => sendWithProgress('/api/invoices', file, progress, signal),   // → anything
+  onChange: (files) => save(invoices.value),   // value: results of finished uploads
+})
+// invoices.files · invoices.retry(id) · invoices.remove(id) · invoices.clear() · await invoices.upload()
+```
+
+## Skeleton
+Grey placeholders in the shape of what is loading (`look: 'list' | 'card' | 'text' | 'table' | 'custom'`), with a
+soft light that sweeps across all blocks at once. `reveal()` fades the placeholders row by row while the real rows
+rise in, and the height moves from the skeleton's to the real one. With `look: 'custom'` every element marked
+`data-sk` in your own markup becomes a block of its own size (one bar per line of text).
+```js
+import { skeleton, skeletonHtml } from '@tandem/components'
+
+const team = skeleton(document.querySelector('#team'), { look: 'list', rows: 5, label: 'Team' })
+await team.reveal(html)      // an HTML string, a Node, or (box) => …
+team.loading(true)           // placeholders over the content again, same height
+box.innerHTML = skeletonHtml('table', { rows: 4 })   // the same markup, if you render HTML yourself
+```
+Sets `aria-busy` on the element and says “Loading…” to screen readers (`words: { loading, loaded }`).
+Colours and speed: `--sk-base`, `--sk-hi`, `--sk-speed`, `--sk-gap`, `--sk-card`. No sweep with reduced motion.
+
+## Alert / banner
+A message that sits in the page. It grows open while its icon pops in; `update()` changes it in place (colours
+cross-fade, the icon swaps with a pop, the text slides, the height follows); `close()` folds it away.
+```js
+import { alert } from '@tandem/components'
+
+const note = alert(document.querySelector('#save-note'), {
+  tone: 'info',                         // 'info' | 'good' | 'warn' | 'bad'
+  look: 'soft',                         // 'soft' | 'outline' | 'solid' | 'banner' (full-width bar)
+  title: 'Unsaved changes', body: 'Save to publish them.',   // body is HTML (trusted)
+  dismissible: true,
+  actions: [{ label: 'Save now', primary: true, run: () => save() }],   // a Promise makes the button wait
+})
+note.update({ tone: 'good', title: 'Saved', body: 'Your changes are live.', actions: [] })
+note.shake(); await note.close(); note.show()
+```
+`role="status"` for info / good, `role="alert"` for warn / bad. `words: { close }`, `onClose(a)`, `open: false`.
+Colours: `--al-c`, `--al-soft`, `--al-on`.
+
+## Wizard
+A long form split into steps. Panels slide the way you go while the box resizes; Next checks the step first
+(a message, a shake, a spinner while a server answers); finishing shows a success panel that draws its tick.
+```js
+import { wizard, field, input } from '@tandem/components'
+
+const checkout = wizard(document.querySelector('#checkout'), {
+  steps: [
+    { id: 'cart', title: 'Cart', content: cartHtml },
+    { id: 'delivery', title: 'Delivery', content: field('Phone', input({ type: 'tel', a: 'name="phone" required' })) },
+    { id: 'pay', title: 'Payment', content: payChoices,
+      validate: async (panel) => (await checkArea(panel)) ? true : 'We don’t deliver there yet.' },
+    { id: 'review', title: 'Review', content: '<div id="review"></div>' },
+  ],
+  header: 'steps',               // 'bar' | 'none'
+  linear: true,                  // the steps along the top can’t jump past unfinished ones
+  onStep: (i, w) => i === 3 && showReview(w.values),
+  onFinish: (values) => sendOrder(values),   // a Promise shows a spinner; false keeps the last step open
+})
+checkout.next(); checkout.back(); checkout.go(1); checkout.reset(); checkout.values
+```
+No `validate` → the browser’s own checks on the fields (`required`, `type="email"`, `pattern`…). Set `aria-invalid="true"` on the field at fault and it gets marked, shaken and focused.
+
+## Line chart
+Numbers over time, one or more series. Lines draw themselves in, a crosshair snaps to the nearest label
+with a card that follows, legend keys hide a series (the axis rescales smoothly) and `update()` morphs every
+point to its new value. Smooth lines never overshoot; `null` leaves a gap. Keyboard ← → reads each point.
+```js
+import { lineChart } from '@tandem/components'
+
+const chart = lineChart(document.querySelector('#revenue'), {
+  labels: ['Jan', 'Feb', 'Mar', 'Apr'],
+  series: [
+    { name: 'This year', data: [42800, 47100, 45300, null], tone: 'accent' },
+    { name: 'Last year', data: [38200, 36900, 41500, 44100], tone: 'teal' },
+  ],
+  area: true, smooth: true, stacked: false,
+  dots: 'hover',                       // true | false
+  format: (v) => '$' + v.toLocaleString('en-US'),
+  label: 'Revenue',
+  onPoint: (i, info) => {},            // i is -1 when the crosshair hides
+})
+chart.update({ series: [{ name: 'This year', data: [50000, 52000, 49000, 61000] }] })
+// chart.toggle('Last year') · chart.highlight(2) · chart.destroy()
+```
+
+## Virtual list
+Thousands of rows with only the visible ones (plus a few either side) in the page; row elements are reused
+as you scroll. Rows have one height or `'auto'` (measured as they show). `selectable` makes it a listbox
+with an active row you move with the keys; `scrollTo` glides to any row.
+```js
+import { virtualList } from '@tandem/components'
+
+const list = virtualList(document.querySelector('#contacts'), {
+  items: contacts,                     // or a count: 10000
+  rowHeight: 56,                       // or 'auto' (+ estimate: 64)
+  height: 400,                         // leave out to fill the element
+  render: (p) => `<b>${p.name}</b><small>${p.city}</small>`,
+  key: (p) => p.id,
+  selectable: true,
+  label: 'Contacts',
+  words: { empty: 'No contacts match' },
+  onSelect: (p, i) => {},
+  onRange: ({ start, end, rendered, count }) => {},
+})
+list.update(contacts.filter((p) => p.name.includes('Ann')))   // keeps your place when it can
+await list.scrollTo(2500, { align: 'center', smooth: true })
+list.select(2500)
+```
+
+## Calendar
+A month with its events: chips on each day, a bar across the days for anything longer, “+2 more” when a day is full.
+Months slide the way you go; with `draggable` an event lifts and lands on another day.
+```js
+import { calendar } from '@tandem/components'
+
+const team = calendar(document.querySelector('#team'), {
+  events: [
+    { id: 'a', title: 'Design sprint', start: '2026-12-01', end: '2026-12-03', tone: 'teal' },
+    { id: 'b', title: 'Stand-up', start: '2026-12-07', allDay: false, time: '10:00' },
+  ],
+  locale: 'en-GB', weekStart: 1, maxPerDay: 3,
+  draggable: true,                                   // touch: press and hold, then drag
+  onDay: (date, events) => showDay(date, events),
+  onEvent: (event) => openDetails(event.id),
+  onMove: (event, start, end) => save(event.id, start, end),   // return false to put it back
+})
+team.next(); team.prev(); team.today(); team.go('2027-01-01')
+team.addEvent({ id: 'c', title: 'Demo day', start: '2026-12-18' }); team.removeEvent('a'); team.events
+```
+`size: 'sm'` (or a box narrower than 520px) shows thin colour bars instead of titles. Keyboard follows the ARIA grid pattern; Alt + arrow keys move a focused event.

@@ -729,4 +729,372 @@ el.addEventListener('click', (e) => {
   notes: '<p>The viewer is a modal dialog: focus moves into it and back to the thumbnail when it closes, Tab stays inside, Esc closes (it joins the same layer stack as the other overlays). ← → move, + − 0 zoom. On phones: swipe, double-tap, pinch, and drag down to close. Images next to the one on screen load ahead. With reduced motion it opens and closes at once.</p>',
 };
 
-export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef };
+/* ======================================================================= */
+/* Context menu                                                            */
+/* ======================================================================= */
+const CTX_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const CTX_KEYS = CTX_MAC ? { dup: '⌘D', copy: '⌘C', paste: '⌘V', del: '⌫' } : { dup: 'Ctrl+D', copy: 'Ctrl+C', paste: 'Ctrl+V', del: 'Del' };
+const CTX_FILES = [
+  { id: 'f1', name: 'Spring menu.pdf', icon: 'file', size: '2.4 MB', folder: 'docs', starred: false },
+  { id: 'f2', name: 'Shop photos', icon: 'image', size: '48 photos', folder: 'photos', starred: true },
+  { id: 'f3', name: 'Budget 2027.xlsx', icon: 'table', size: '86 KB', folder: 'docs', starred: false },
+  { id: 'f4', name: 'Opening checklist.docx', icon: 'list', size: '24 KB', folder: 'team', starred: false },
+];
+const CTX_T = {
+  en: {
+    label: 'File actions', list: 'Files', more: 'More actions', name: 'File name',
+    open: 'Open', rename: 'Rename', duplicate: 'Duplicate', move: 'Move to', star: 'Star', del: 'Delete', here: 'It is here now', copy: 'copy',
+    folders: { docs: 'Documents', photos: 'Photos', archive: 'Archive', team: 'Shared with team' },
+    tip: 'Right-click a file. On a phone, press and hold. With the keyboard, Tab to a file and press Shift+F10.',
+    opened: (n) => `Opened “${n}”`, moved: (n, f) => `Moved “${n}” to ${f}`, made: (n) => `Made “${n}”`, deleted: (n) => `Deleted “${n}”`,
+    undo: 'Undo', undone: 'Back again',
+  },
+  th: {
+    label: 'เมนูไฟล์', list: 'ไฟล์', more: 'คำสั่งเพิ่มเติม', name: 'ชื่อไฟล์',
+    open: 'เปิด', rename: 'เปลี่ยนชื่อ', duplicate: 'ทำสำเนา', move: 'ย้ายไปที่', star: 'ติดดาว', del: 'ลบ', here: 'อยู่ที่นี่แล้ว', copy: 'สำเนา',
+    folders: { docs: 'เอกสาร', photos: 'รูปภาพ', archive: 'เก็บถาวร', team: 'แชร์กับทีม' },
+    tip: 'คลิกขวาที่ไฟล์ บนมือถือให้กดค้าง ถ้าใช้คีย์บอร์ด กด Tab ไปที่ไฟล์แล้วกด Shift+F10',
+    opened: (n) => `เปิด “${n}” แล้ว`, moved: (n, f) => `ย้าย “${n}” ไปที่ ${f} แล้ว`, made: (n) => `สร้าง “${n}” แล้ว`, deleted: (n) => `ลบ “${n}” แล้ว`,
+    undo: 'เลิกทำ', undone: 'กลับมาแล้ว',
+  },
+};
+const ctxCopyName = (name, word) => { const d = name.lastIndexOf('.'); return d > 0 ? `${name.slice(0, d)} (${word})${name.slice(d)}` : `${name} (${word})`; };
+const ctxFileRow = (f, T) => `<li class="cp-contextmenu-file${f.starred ? ' is-starred' : ''}" tabindex="0" data-id="${f.id}">`
+  + `<span class="ov-file__ico">${icon(f.icon)}</span>`
+  + `<span class="cell__text"><b class="cp-contextmenu-name">${esc(f.name)}</b><small>${esc(f.size)} · <span data-folder>${esc(T.folders[f.folder])}</span></small></span>`
+  + `<span class="cp-contextmenu-star" aria-hidden="true">${icon('star')}</span>`
+  + `<button type="button" class="iconbtn iconbtn--sm" data-more aria-label="${esc(T.more)}">${icon('dots')}</button></li>`;
+
+const CTX_TONES = [['yellow', 'Yellow'], ['blue', 'Blue'], ['green', 'Green'], ['pink', 'Pink']];
+const CTX_NOTES = [
+  { text: 'Call the flower supplier', tone: 'yellow', x: 6, y: 10 },
+  { text: 'New menu photos on Friday', tone: 'blue', x: 38, y: 42 },
+  { text: 'Team lunch at 12:30', tone: 'green', x: 66, y: 8 },
+];
+const ctxNote = (n) => `<div class="cp-contextmenu-note" data-tone="${n.tone}" tabindex="0" style="left:min(${n.x}%, calc(100% - 150px));top:${n.y}%"><p>${esc(n.text)}</p></div>`;
+
+const contextMenuDef = {
+  title: 'Context menu',
+  lead: 'The menu you get with a <b>right-click</b> — or a <b>long-press</b> on a phone, or <kbd>Shift</kbd> <kbd>F10</kbd> on a keyboard. It grows out of the exact point you clicked while its rows drop in; a soft highlight stretches from row to row, submenus slide out of their row, and the row you pick blinks once before the menu closes.',
+  examples: [
+    {
+      title: 'Files',
+      desc: 'Right-click a file (or press and hold on a phone). Open, Rename, Duplicate, Move to, Star and Delete really happen. The ⋯ button opens the same menu with <code>open()</code>. Try the arrow keys, typing a letter, and moving diagonally into the “Move to” submenu.',
+      stage: { height: 330, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'switch', key: 'icons', label: 'Icons', value: true },
+        { type: 'switch', key: 'kbd', label: 'Shortcut hints', value: true },
+        { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+      ],
+      html: (c) => {
+        const T = CTX_T[c.lang];
+        return `<div class="cp-contextmenu-demo"><p class="cp-contextmenu-tip">${icon('cursor')}<span>${esc(T.tip)}</span></p><ul class="cp-contextmenu-files" aria-label="${esc(T.list)}">${CTX_FILES.map((f) => ctxFileRow(f, T)).join('')}</ul></div>`;
+      },
+      mount: (stage, c) => {
+        const T = CTX_T[c.lang], list = stage.querySelector('.cp-contextmenu-files');
+        const files = new Map(CTX_FILES.map((f) => [f.id, { ...f }]));
+        let made = 0;
+        const fileOf = (row) => files.get(row.dataset.id);
+        const openFile = (row) => O.toast(esc(T.opened(fileOf(row).name)), { icon: 'external' });
+        const rename = (row) => {
+          const f = fileOf(row), b = row.querySelector('.cp-contextmenu-name');
+          if (!b) return;
+          const input = document.createElement('input');
+          input.className = 'input input--sm cp-contextmenu-edit'; input.value = f.name; input.setAttribute('aria-label', T.name);
+          b.replaceWith(input); input.focus();
+          const dot = f.name.lastIndexOf('.'); input.setSelectionRange(0, dot > 0 ? dot : f.name.length);
+          let done = false;
+          const finish = (keep) => {
+            if (done) return; done = true;
+            const v = input.value.trim(), changed = keep && v && v !== f.name;
+            if (changed) { f.name = v; b.textContent = v; }
+            input.replaceWith(b); row.focus({ preventScroll: true });
+            if (changed) M.flash(b);
+          };
+          input.addEventListener('keydown', (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); }
+          });
+          input.addEventListener('blur', () => finish(true));
+        };
+        const duplicate = (row) => {
+          const f = fileOf(row), copy = { ...f, id: `c${++made}`, name: ctxCopyName(f.name, T.copy), starred: false };
+          files.set(copy.id, copy);
+          row.insertAdjacentHTML('afterend', ctxFileRow(copy, T));
+          M.slide([row.nextElementSibling], { y: -8 });
+          O.toast(esc(T.made(copy.name)), { icon: 'copy' });
+        };
+        const moveTo = (row, k) => {
+          const f = fileOf(row), s = row.querySelector('[data-folder]');
+          f.folder = k; s.textContent = T.folders[k]; M.flash(s);
+          O.toast(esc(T.moved(f.name, T.folders[k])), { icon: 'folder' });
+        };
+        const star = (row, on) => {
+          fileOf(row).starred = on; row.classList.toggle('is-starred', on);
+          if (on) M.pop(row.querySelector('.cp-contextmenu-star'));
+        };
+        const remove = (row) => {
+          const f = fileOf(row), next = row.nextElementSibling;
+          (next || row.previousElementSibling)?.focus({ preventScroll: true });
+          const gone = () => { row.remove(); M.g.set(row, { clearProps: 'all' }); };
+          if (M.RM()) gone();
+          else M.g.to(row, { height: 0, opacity: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, x: 28, duration: 0.32, ease: 'power3.in', onComplete: gone });
+          O.toast(esc(T.deleted(f.name)), {
+            icon: 'trash', tone: 'bad', undoLabel: T.undo, undoneText: T.undone,
+            undo: () => { if (!list.isConnected) return; list.insertBefore(row, next?.parentNode === list ? next : null); M.slide([row], { y: 8 }); },
+          });
+        };
+        const cm = O.contextMenu(list, (event, row) => {
+          const f = fileOf(row);
+          return [
+            { label: T.open, icon: 'external', kbd: '↵', run: openFile },
+            { label: T.rename, icon: 'edit', kbd: 'F2', run: rename },
+            { label: T.duplicate, icon: 'copy', kbd: CTX_KEYS.dup, run: duplicate },
+            { label: T.move, icon: 'folder', items: Object.entries(T.folders).map(([k, name]) => ({
+              label: name, icon: k === f.folder ? 'folderOpen' : 'folder', disabled: k === f.folder, hint: k === f.folder ? T.here : '', run: (r) => moveTo(r, k),
+            })) },
+            { sep: true },
+            { label: T.star, icon: 'star', checked: f.starred, run: (r, item) => star(r, item.checked) },
+            { sep: true },
+            { label: T.del, icon: 'trash', kbd: CTX_KEYS.del, danger: true, run: remove },
+          ];
+        }, { selector: '.cp-contextmenu-file', icons: c.icons, shortcuts: c.kbd, words: { label: T.label } });
+        // the ⋯ button opens the same menu under itself
+        list.addEventListener('click', (e) => {
+          const b = e.target.closest('[data-more]'); if (!b) return;
+          const r = b.getBoundingClientRect();
+          cm.open(r.left, r.bottom + 4, b.closest('.cp-contextmenu-file'));
+        });
+        // the shortcut hints are only hints: the demo binds the real keys itself
+        list.addEventListener('keydown', (e) => {
+          const row = e.target.closest?.('.cp-contextmenu-file');
+          if (!row || e.target !== row) return;
+          const k = e.key, mod = e.metaKey || e.ctrlKey;
+          if (k === 'Enter') { e.preventDefault(); openFile(row); }
+          else if (k === 'F2') { e.preventDefault(); rename(row); }
+          else if (k === 'Delete' || k === 'Backspace') { e.preventDefault(); remove(row); }
+          else if (mod && k.toLowerCase() === 'd') { e.preventDefault(); duplicate(row); }
+        });
+        return () => cm.destroy();
+      },
+      code: (c) => {
+        const T = CTX_T[c.lang], th = c.lang === 'th', q = (s) => `'${s}'`;
+        return tabsOf(`import { contextMenu } from '@tandem/overlays'
+
+const list = document.querySelector('#files')
+
+// items can be a function: it runs each time the menu opens,
+// with the row that was right-clicked, so every file gets its own menu
+const menu = contextMenu(list, (event, row) => {
+  const file = files.get(row.dataset.id)
+  return [
+    { label: ${q(T.open)}, icon: 'external', kbd: '↵', run: openFile },
+    { label: ${q(T.rename)}, icon: 'edit', kbd: 'F2', run: startRename },
+    { label: ${q(T.duplicate)}, icon: 'copy', kbd: '⌘D', run: duplicateFile },
+    { label: ${q(T.move)}, icon: 'folder', items: folders.map((folder) => ({    // a submenu
+        label: folder.name, icon: 'folder',
+        disabled: folder.id === file.folder,
+        hint: folder.id === file.folder ? ${q(T.here)} : '',
+        run: (row) => moveFile(row, folder.id),
+      })) },
+    { sep: true },
+    { label: ${q(T.star)}, icon: 'star', checked: file.starred,          // a tick column
+      run: (row, item) => setStar(row, item.checked) },               // item.checked is already flipped
+    { sep: true },
+    { label: ${q(T.del)}, icon: 'trash', kbd: '⌫', danger: true, run: deleteFile },
+  ]
+}, {
+  selector: '.file',        // only rows open it; row = the one you clicked
+  longPress: 500,           // press and hold on touch screens${c.icons ? '' : `
+  icons: false,             // no icons in front of the labels`}${c.kbd ? '' : `
+  shortcuts: false,         // hide the kbd hints on the right`}${th ? `
+  words: { label: 'เมนูไฟล์' },   // read out by screen readers` : ''}
+})
+
+// open it from a ⋯ button too
+moreButton.addEventListener('click', () => {
+  const r = moreButton.getBoundingClientRect()
+  menu.open(r.left, r.bottom + 4, moreButton.closest('.file'))
+})
+// kbd is only a hint shown on the right — bind the real shortcut yourself`,
+        `<ul id="files" aria-label="${T.list}">
+  <li class="file" tabindex="0" data-id="f1">
+    <b>Spring menu.pdf</b>
+    <small>2.4 MB · ${T.folders.docs}</small>
+    <button class="iconbtn" aria-label="${T.more}">…</button>
+  </li>
+  …
+</ul>`,
+        `/* the row whose menu is open gets data-ctx-open */
+.file[data-ctx-open] { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }`);
+      },
+    },
+    {
+      title: 'Board',
+      desc: 'One board, two menus: right-click empty space for New note, Paste and Show grid, or right-click a note for Edit, Colour, Copy and Delete. The items come from a function that looks at what was clicked. A new note lands where you clicked.',
+      stage: { height: 400, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'seg', key: 'press', label: 'Long-press on touch', options: [['350', '0.35 s'], ['500', '0.5 s'], ['800', '0.8 s']], value: '500' },
+        { type: 'switch', key: 'shift', label: 'Shift + right-click shows the browser menu', value: true },
+        { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+      ],
+      html: () => `<div class="cp-contextmenu-demo"><p class="cp-contextmenu-tip">${icon('cursor')}<span>Right-click empty space or a note. Press <kbd>N</kbd> on the board for a new note.</span></p><div class="cp-contextmenu-board is-grid" tabindex="0" aria-label="Board">${CTX_NOTES.map(ctxNote).join('')}</div></div>`,
+      mount: (stage, c) => {
+        M.reduceMotion(c.rm ? true : null);
+        const board = stage.querySelector('.cp-contextmenu-board');
+        let clip = null, grid = true, z = 10;
+        const notes = () => [...board.querySelectorAll('.cp-contextmenu-note')];
+        const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+        const pointOn = (e) => {
+          const r = board.getBoundingClientRect();
+          return e && (e.clientX || e.clientY) ? { x: e.clientX - r.left, y: e.clientY - r.top } : { x: r.width / 2 - 60, y: r.height / 2 - 30 };
+        };
+        const read = (n) => ({ text: n.textContent.trim(), tone: n.dataset.tone });
+        const edit = (n) => {
+          const p = n.querySelector('p');
+          p.contentEditable = 'true'; p.focus();
+          const range = document.createRange(); range.selectNodeContents(p);
+          const sel = getSelection(); sel.removeAllRanges(); sel.addRange(range);
+          const stop = (keep = true) => {
+            p.removeEventListener('keydown', onKey); p.removeEventListener('blur', onBlur);
+            p.contentEditable = 'false';
+            if (!keep || !p.textContent.trim()) p.textContent = p.dataset.was || 'Note';
+            n.focus({ preventScroll: true });
+          };
+          const onKey = (e) => {
+            e.stopPropagation();
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); stop(); } else if (e.key === 'Escape') { e.preventDefault(); stop(false); }
+          };
+          const onBlur = () => stop();
+          p.dataset.was = p.textContent;
+          p.addEventListener('keydown', onKey); p.addEventListener('blur', onBlur);
+        };
+        const add = (at, d = null) => {
+          const n = document.createElement('div');
+          n.className = 'cp-contextmenu-note'; n.tabIndex = 0; n.dataset.tone = d?.tone || 'yellow';
+          n.innerHTML = `<p>${esc(d?.text || 'New note')}</p>`;
+          n.style.left = `${clamp(at.x - 12, 6, board.clientWidth - 146)}px`;
+          n.style.top = `${clamp(at.y - 12, 6, board.clientHeight - 86)}px`;
+          n.style.zIndex = ++z;
+          board.append(n);
+          if (!M.RM()) M.g.fromTo(n, { scale: 0.4, opacity: 0, rotation: -8 }, { scale: 1, opacity: 1, rotation: 0, duration: 0.5, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
+          if (d) n.focus({ preventScroll: true }); else edit(n);
+        };
+        const del = (n) => {
+          board.focus({ preventScroll: true });
+          if (M.RM()) n.remove(); else M.g.to(n, { scale: 0.6, opacity: 0, duration: 0.22, ease: 'power2.in', onComplete: () => n.remove() });
+        };
+        const front = (n) => { n.style.zIndex = ++z; if (!M.RM()) M.g.fromTo(n, { y: -8 }, { y: 0, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); };
+        const copy = (n) => { clip = read(n); O.toast('Note copied — right-click the board to paste it', { icon: 'copy' }); };
+        const tidy = () => {
+          const per = Math.max(1, Math.floor((board.clientWidth - 12) / 156));
+          notes().forEach((n, i) => {
+            const to = { left: 12 + (i % per) * 156, top: 12 + Math.floor(i / per) * 96 };
+            if (M.RM()) { n.style.left = `${to.left}px`; n.style.top = `${to.top}px`; } else M.g.to(n, { ...to, duration: 0.6, delay: i * 0.04, ease: 'power3.inOut' });
+          });
+        };
+        const clear = () => { const all = notes(); board.focus({ preventScroll: true }); if (M.RM()) all.forEach((n) => n.remove()); else M.g.to(all, { scale: 0.6, opacity: 0, duration: 0.22, stagger: 0.04, ease: 'power2.in', onComplete: () => all.forEach((n) => n.remove()) }); };
+        const cm = O.contextMenu(board, (event, el) => {
+          const note = event?.target?.closest?.('.cp-contextmenu-note');
+          if (note) return [
+            { label: 'Edit text', icon: 'edit', kbd: '↵', run: () => edit(note) },
+            { label: 'Colour', icon: 'droplet', items: CTX_TONES.map(([k, l]) => ({ label: l, checked: note.dataset.tone === k, run: () => { note.dataset.tone = k; } })) },
+            { label: 'Bring to front', icon: 'layers', run: () => front(note) },
+            { label: 'Copy', icon: 'copy', kbd: CTX_KEYS.copy, run: () => copy(note) },
+            { label: 'Duplicate', icon: 'plus', kbd: CTX_KEYS.dup, run: () => add({ x: note.offsetLeft + 36, y: note.offsetTop + 36 }, read(note)) },
+            { sep: true },
+            { label: 'Delete note', icon: 'trash', kbd: CTX_KEYS.del, danger: true, run: () => del(note) },
+          ];
+          const at = pointOn(event), count = notes().length;
+          return [
+            { label: 'New note here', icon: 'plus', kbd: 'N', run: () => add(at) },
+            { label: 'Paste', icon: 'copy', kbd: CTX_KEYS.paste, disabled: !clip, hint: clip ? '' : 'Copy a note first', run: () => add(at, clip) },
+            { sep: true },
+            { label: 'Show grid', checked: grid, run: (b, item) => { grid = item.checked; b.classList.toggle('is-grid', grid); } },
+            { label: 'Tidy up', icon: 'layers', disabled: count < 2, run: tidy },
+            { sep: true },
+            { label: 'Clear board', icon: 'trash', danger: true, disabled: !count, run: clear },
+          ];
+        }, { longPress: +c.press, nativeOnShift: c.shift });
+        board.addEventListener('keydown', (e) => {
+          const note = e.target.closest?.('.cp-contextmenu-note'), mod = e.metaKey || e.ctrlKey, k = e.key.toLowerCase();
+          if (note && e.target === note) {
+            if (k === 'enter') { e.preventDefault(); edit(note); }
+            else if (k === 'delete' || k === 'backspace') { e.preventDefault(); del(note); }
+            else if (mod && k === 'c') { e.preventDefault(); copy(note); }
+            else if (mod && k === 'd') { e.preventDefault(); add({ x: note.offsetLeft + 36, y: note.offsetTop + 36 }, read(note)); }
+          } else if (e.target === board) {
+            if (k === 'n' && !mod) { e.preventDefault(); add(pointOn(null)); }
+            else if (mod && k === 'v' && clip) { e.preventDefault(); add(pointOn(null), clip); }
+          }
+        });
+        return () => { cm.destroy(); M.reduceMotion(null); };
+      },
+      code: (c) => tabsOf(`import { contextMenu } from '@tandem/overlays'${c.rm ? `
+import { reduceMotion } from '@tandem/motion'
+
+reduceMotion(true)   // the menu appears and goes at once, no growing or sliding` : ''}
+
+let clipboard = null
+
+contextMenu(board, (event, board) => {
+  // right-click on a note: the note's menu
+  const note = event?.target.closest('.note')     // event is null when you call open() yourself
+  if (note) return [
+    { label: 'Edit text', icon: 'edit', run: () => editNote(note) },
+    { label: 'Colour', icon: 'droplet', items: colours.map((colour) => ({
+        label: colour.name,
+        checked: note.dataset.tone === colour.id,
+        run: () => { note.dataset.tone = colour.id },
+      })) },
+    { label: 'Bring to front', icon: 'layers', run: () => bringToFront(note) },
+    { label: 'Copy', icon: 'copy', kbd: '⌘C', run: () => { clipboard = readNote(note) } },
+    { sep: true },
+    { label: 'Delete note', icon: 'trash', danger: true, run: () => deleteNote(note) },
+  ]
+  // right-click on empty space: the board's menu
+  const at = pointOnBoard(event)                  // where you clicked (the middle for the keyboard)
+  return [
+    { label: 'New note here', icon: 'plus', run: () => addNote(at) },
+    { label: 'Paste', icon: 'copy', disabled: !clipboard, hint: clipboard ? '' : 'Copy a note first',
+      run: () => addNote(at, clipboard) },
+    { sep: true },
+    { label: 'Show grid', checked: board.classList.contains('grid'),
+      run: (board, item) => board.classList.toggle('grid', item.checked) },
+    { label: 'Clear board', icon: 'trash', danger: true, run: clearBoard },
+  ]
+}, {
+  longPress: ${c.press},            // ms to hold a finger still on a touch screen${c.shift ? `
+  // Shift + right-click still shows the browser's own menu (nativeOnShift: true)` : `
+  nativeOnShift: false,       // Shift + right-click opens this menu too`}
+})`,
+      `<div id="board" class="board grid" tabindex="0" aria-label="Board">
+  <div class="note" data-tone="yellow" tabindex="0"><p>Call the flower supplier</p></div>
+  …
+</div>`,
+      `.board { position: relative; height: 320px; }
+.board.grid { background-image: radial-gradient(var(--line-2) 1px, transparent 1.4px); background-size: 18px 18px; }
+.note { position: absolute; width: 140px; }
+.note[data-tone="yellow"] { background: var(--warn-soft); }`),
+    },
+  ],
+  api: [
+    ['contextMenu(target, items, opts)', '<code>target</code> is an element, a list or a selector. Returns <code>{ open, close, setItems, isOpen, el, destroy }</code>.'],
+    ['items', '<code>{ label, icon, kbd, hint, run(el, item), disabled, danger, checked, items }</code> · <code>{ sep: true }</code> divider · <code>{ section: \'Heading\' }</code> small heading. <code>kbd</code> is only a hint shown on the right. <code>hint</code> is a second, smaller line.'],
+    ['checked: true | false', 'Makes a tick column. Picking the item flips <code>item.checked</code> first, so <code>run(el, item)</code> gets the new value.'],
+    ['items: [...] (inside an item)', 'A submenu. It opens on hover after a short pause, with → or Enter, and flips to the other side near the edge of the screen. ← or Esc closes it.'],
+    ['items as (event, el) => items', 'Called on every open, so the menu can depend on what was clicked (<code>event.target</code>) and on your state. <code>event</code> is <code>null</code> when you call <code>open()</code>. Return nothing and the browser’s own menu shows instead.'],
+    ['opts.selector', 'Only elements inside <code>target</code> that match open the menu; <code>el</code> is the matching element. Without it, <code>el</code> is <code>target</code>.'],
+    ['opts.longPress', 'Milliseconds a finger or pen must rest to open it on a touch screen. Default <code>500</code>; <code>0</code> turns it off. Moving more than 8px cancels.'],
+    ['opts.nativeOnShift', 'Default <code>true</code>: Shift + right-click shows the browser’s own menu (handy for “Inspect” or copying a link). <code>false</code> opens this menu then too.'],
+    ['opts.icons / opts.shortcuts', '<code>false</code> hides the icons / the <code>kbd</code> hints.'],
+    ['opts.words: { label }', 'The menu’s name for screen readers (a string or <code>(el) => string</code>). Default “Actions”. A submenu is named after its row.'],
+    ['opts.onOpen(el) / onClose(el)', 'Called when the menu opens and after it closes.'],
+    ['menu.open(x, y, el) / menu.close()', 'Open it yourself at a point (e.g. under a ⋯ button) for <code>el</code>, or close it.'],
+    ['data-ctx-open', 'Set on the element while its menu is open, so you can style it.'],
+    ['Keys', '<kbd>↑</kbd> <kbd>↓</kbd> <kbd>Home</kbd> <kbd>End</kbd> move (and wrap) · <kbd>→</kbd> opens a submenu, <kbd>←</kbd> closes it · type a letter to jump · <kbd>↵</kbd> / <kbd>Space</kbd> run · <kbd>Esc</kbd> closes the top submenu first · <kbd>Tab</kbd> closes.'],
+  ],
+  notes: '<p>The menu is an ARIA <code>menu</code>: rows are <code>menuitem</code> (or <code>menuitemcheckbox</code> with <code>aria-checked</code>), submenu rows have <code>aria-haspopup</code> and <code>aria-expanded</code>. Focus moves to the first item that can be used and goes back to the element when the menu closes. Disabled rows are skipped. A click outside, scrolling, resizing the window or switching to another window closes it. Each menu and submenu joins the same layer stack as the other overlays, so <code>closeTop()</code> and Esc close the newest one first. On touch screens the finger that pressed can lift over the menu without choosing anything. Moving the pointer diagonally towards an open submenu keeps it open (a “safe triangle”). With reduced motion it appears and goes at once.</p>',
+};
+
+export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef };
