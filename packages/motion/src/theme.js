@@ -2,10 +2,14 @@
    Falls back to an instant switch where the API is missing or motion is reduced. */
 import { RM } from './core.js';
 
+/* Before 0.8.1 the default key was "tandem:theme": read it once as a fallback, so a saved choice is not lost. */
+const LEGACY = { 'gecko:theme': 'tandem:theme' };
+const readSaved = (key) => { const v = localStorage.getItem(key); return v ?? (LEGACY[key] ? localStorage.getItem(LEGACY[key]) : null); };
+
 export const getTheme = () => (document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
 
 /** theme('dark', buttonEl, { storageKey: 'theme', duration: 450 }) */
-export const theme = (next, from, { storageKey = 'tandem:theme', duration = 450, easing = 'cubic-bezier(.65,0,.35,1)' } = {}) => {
+export const theme = (next, from, { storageKey = 'gecko:theme', duration = 450, easing = 'cubic-bezier(.65,0,.35,1)' } = {}) => {
   const root = document.documentElement;
   if (getTheme() === next) return Promise.resolve();
   const apply = () => {
@@ -26,4 +30,4 @@ export const theme = (next, from, { storageKey = 'tandem:theme', duration = 450,
 };
 export const toggleTheme = (from, opts) => theme(getTheme() === 'dark' ? 'light' : 'dark', from, opts);
 /** Apply the saved theme on load (call early to avoid a flash). */
-export const restoreTheme = (storageKey = 'tandem:theme') => { try { const t = localStorage.getItem(storageKey); if (t) document.documentElement.dataset.theme = t; } catch {} };
+export const restoreTheme = (storageKey = 'gecko:theme') => { try { const t = readSaved(storageKey); if (t) document.documentElement.dataset.theme = t; } catch {} };

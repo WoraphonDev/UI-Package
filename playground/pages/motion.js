@@ -1267,7 +1267,7 @@ darkBtn.addEventListener('click', () => {
       },
     ],
     api: [
-      ['theme(name, fromEl, opts)', 'Switch to <code>"light"</code> or <code>"dark"</code> with a circle growing from <code>fromEl</code>. Options: <code>duration</code> (450 ms), <code>easing</code>, <code>storageKey</code> (<code>"tandem:theme"</code>; <code>null</code> = don’t save). Returns a promise. Does nothing if it is already that theme.'],
+      ['theme(name, fromEl, opts)', 'Switch to <code>"light"</code> or <code>"dark"</code> with a circle growing from <code>fromEl</code>. Options: <code>duration</code> (450 ms), <code>easing</code>, <code>storageKey</code> (<code>"gecko:theme"</code>; <code>null</code> = don’t save). Returns a promise. Does nothing if it is already that theme.'],
       ['toggleTheme(fromEl, opts)', 'The same, flipping to the other theme.'],
       ['getTheme()', 'The current theme, read from <code>&lt;html data-theme&gt;</code>.'],
       ['restoreTheme(storageKey)', 'Apply the saved theme on page load. Call it early.'],

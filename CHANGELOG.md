@@ -3,7 +3,10 @@
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
 ## 0.26.3 — 2026-12-04
-`@gecko-ui-kit/shell` 0.2.1 (fix, not on npm yet).
+`@gecko-ui-kit/motion` 0.8.1, `@gecko-ui-kit/shell` 0.2.1 (fixes, published to npm).
+- Saved choices now use the new name: `theme()` / `restoreTheme()` default to the key `gecko:theme` and `createShell()`
+  to the prefix `gecko` (`gecko:pinned`, `gecko:theme`). A theme or sidebar choice saved under the old `tandem:` keys
+  is still read, so nobody loses it.
 - Sidebar: clicking another page in the same section no longer rebuilds the sub-page list (it used to fade and unfold
   again, and could jump the scroll). Only the highlight moves; opening a different section still unfolds its list.
 - `check:smoke` checks this too.

@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/motion",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "Animation helpers: stretchy indicator, page swap, text reveal, count-up, odometer, confetti, burger morph, drag & drop, theme reveal and more.",
   "keywords": [
     "vanilla-js",

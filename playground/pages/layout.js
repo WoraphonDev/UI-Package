@@ -170,7 +170,7 @@ app.isRail()              // → ${c.rail ? 'true' : 'false'}
     ['app.setRail(true | false)', 'Collapse or expand with the motion. Saved when the window is at least <code>railBreakpoint</code> wide.'],
     ['app.isRail()', '<code>true</code> while collapsed.'],
     ['railBreakpoint', 'Default <code>1280</code>. With nothing saved, narrower windows start as a rail.'],
-    ['storageKey', 'Prefix for saved choices: <code>&lt;key&gt;:pinned</code> and <code>&lt;key&gt;:theme</code>.'],
+    ['storageKey', 'Prefix for saved choices: <code>&lt;key&gt;:pinned</code> and <code>&lt;key&gt;:theme</code>. Default <code>"gecko"</code>.'],
     ['html.is-rail', 'The class that switches the layout. Add it before first paint to avoid a jump.'],
     ['--rail-w', 'Rail width token (default <code>76px</code>).'],
   ],

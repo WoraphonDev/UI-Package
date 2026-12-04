@@ -32,6 +32,10 @@ MIT licence (`LICENSE` in the repo root and a copy in every package folder, sinc
    npm run release:dry
    npm run release
    ```
+   npm asks you to confirm **each package** in the browser ("Authenticate your account at …" → security key /
+   Touch ID). Do it straight away: the link expires after a few minutes, and then the publish stops with
+   `E404 … /-/v1/done` and nothing is sent (just run it again). Ticking "Do not challenge … for the next 5 minutes"
+   can save the second confirmation.
    `npm run release` publishes all six. npm refuses a version that is already published, so if a package
    did not change, publish only the ones that did: `npm publish -w packages/components`.
 4. Commit, tag (`git tag v0.27.0`, the next CHANGELOG version) and push the commit and the tag (`git push --follow-tags`).

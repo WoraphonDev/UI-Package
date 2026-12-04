@@ -21,7 +21,7 @@ const { g, D, RM, $$, esc } = M;
 
 export function createShell(cfg) {
   const opt = {
-    mount: '#app', home: null, tabs: true, intro: true, shortcuts: true, storageKey: 'tandem',
+    mount: '#app', home: null, tabs: true, intro: true, shortcuts: true, storageKey: 'gecko',
     railBreakpoint: 1280, mobile: 760, crumbsRoot: '', end: [], pages: {}, top: {}, user: null, tabbar: null,
     ...cfg,
   };
@@ -33,6 +33,8 @@ export function createShell(cfg) {
   const HOME = opt.home || ORDER[0];
   const TAB = opt.tabbar || ORDER.slice(0, 4);
   const KEY = (k) => `${opt.storageKey}:${k}`;
+  // before 0.2.1 the default prefix was "tandem": carry saved choices (rail, theme) over once
+  if (opt.storageKey === 'gecko') try { for (const k of ['pinned', 'theme']) { const old = localStorage.getItem(`tandem:${k}`); if (old !== null && localStorage.getItem(KEY(k)) === null) localStorage.setItem(KEY(k), old); } } catch {}
   const listeners = { route: [] };
   O.config.mobile = opt.mobile;
   const isMobile = () => innerWidth <= opt.mobile;
