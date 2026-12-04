@@ -231,3 +231,14 @@
 .mo-xsrow mark { background: var(--accent-soft); color: var(--accent); border-radius: 4px; padding: 0 1px; }
 .mo-xsempty { padding: 24px 0 16px; }
 @media (max-width: 480px) { .mo-xscard__head:has(.xs.is-open) .mo-xscount { display: none; } }
+/* Liquid tab bar */
+.mo-phone { position: relative; width: 300px; max-width: 100%; height: 480px; display: flex; flex-direction: column; padding: 22px 12px 14px; border-radius: 38px; background: var(--bg); border: 1px solid var(--line-2); box-shadow: var(--shadow-2), inset 0 0 0 6px var(--card); overflow: hidden; }
+.mo-phone__screen { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 8px 6px 0; }
+.mo-phone__screen h4 { margin: 4px 2px 6px; font-size: 22px; font-weight: 750; letter-spacing: -.02em; }
+.mo-phone__card { display: flex; align-items: center; gap: 12px; height: 58px; padding: 0 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); }
+.mo-phone__card i { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); }
+.mo-phone__card i svg { width: 17px; height: 17px; }
+.mo-phone__card span { flex: 1; display: flex; flex-direction: column; gap: 7px; }
+.mo-phone__card b { display: block; height: 7px; width: 34%; border-radius: 4px; background: var(--line-2); }
+.mo-phone .lq { flex: none; margin-top: 30px; }
+.mo-lqfloat { width: 100%; max-width: 320px; padding: 40px 0 10px; }

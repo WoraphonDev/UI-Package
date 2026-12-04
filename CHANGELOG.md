@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — 2026-12-04
+- `@tandem/motion` 0.6.0: new `liquidTabs(el, { mode, splash, onChange })` and `liquidBar(items, { active, labels, goo })`.
+  A phone tab bar where the bar and the bubble over the active tab are one liquid (an SVG goo filter). Picking a tab:
+  'dip' shrinks the bubble into the bar's top edge, runs it along as a small wave with a coloured bead and swells it
+  up at the new tab with a wobble and splashing droplets; 'glide' slides it across, stretching like a drop with
+  droplets trailing. The active icon rides up into the bubble. Arrow keys, Home/End, `aria-current`, icon-only mode
+  with labels kept for screen readers. Restyle with `--lq-*` variables on the bar or any parent.
+- Playground: Motion › Liquid tab bar page (a phone with five tabs, and a floating icon-only bar).
+
 ## 0.7.0 — 2026-12-04
 - `@tandem/motion` 0.5.0: new `expandSearch(el, { width, typing, autoClose, key, onInput, onSearch })` and
   `searchField({ placeholder, look, size })`. A round magnifier opens into a search field: it stretches out with a

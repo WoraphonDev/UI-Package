@@ -15,3 +15,4 @@ export { sendOff } from './src/fly.js';
 export { binEat, binIcon } from './src/bin.js';
 export { edgeProgress, downloadIcon } from './src/edge.js';
 export { expandSearch, searchField } from './src/search.js';
+export { liquidTabs, liquidBar } from './src/liquid.js';

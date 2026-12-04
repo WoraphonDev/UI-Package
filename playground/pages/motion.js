@@ -20,6 +20,11 @@ const scopedRM = (on, fn) => { M.reduceMotion(on ? true : null); try { return fn
 const MO_FILES = [['Menu photos.zip', '24 MB · yesterday', 'image'], ['Rota — week 49.pdf', '310 KB · Monday', 'calendar'], ['Supplier prices.xlsx', '88 KB · last week', 'table']];
 
 /* ---------------- download: a pretend download ---------------- */
+/* Liquid tab bar demo: the tabs, a fake phone screen per tab, and the colour variables. */
+const LQ_TABS = [['Home', 'home'], ['Rota', 'calendar'], ['Inbox', 'mail'], ['Team', 'people'], ['Settings', 'settings']];
+const LQ_ICONS = [['Search', 'search'], ['Home', 'home'], ['Saved', 'heart'], ['Profile', 'people']];
+const lqScreen = (i) => { const [t, ic] = LQ_TABS[i]; return `<h4>${t}</h4>${Array.from({ length: [3, 4, 2, 3, 4][i] }, (_, k) => `<div class="mo-phone__card"><i>${k ? '' : icon(ic)}</i><span><b style="width:${[70, 52, 64, 46][k % 4]}%"></b><b></b></span></div>`).join('')}`; };
+const lqVars = (c) => (c.skin === 'colour' ? `--lq-bg: ${c.color}; --lq-ink: rgba(255, 255, 255, .72); --lq-on: #fff; --lq-on-ink: ${c.color}; --lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--lq-on: ${c.color};` : '');
 /* Expanding search demo: a short menu to filter. */
 const MO_MENU = [['Green curry', 120], ['Pad thai', 90], ['Mango sticky rice', 80], ['Tom yum soup', 140], ['Som tam', 70], ['Khao soi', 110], ['Massaman curry', 130], ['Thai iced tea', 45]];
 const MO_DL = [['Menu photos.zip', 6.4, 'image'], ['Rota — week 49.pdf', 1.2, 'calendar'], ['Supplier prices.xlsx', 3.5, 'table']];
@@ -1705,5 +1710,113 @@ expandSearch(menu.querySelector('.xs'), {
       ['s.clear() · s.isOpen · s.input · s.destroy()', 'Empty the field, read whether it is open, reach the &lt;input&gt;, or remove every listener.'],
     ],
     notes: '<p>It is a real <code>&lt;form role="search"&gt;</code>, so Enter submits and the phone keyboard shows a Search key. The magnifier button says whether the field is open (<code>aria-expanded</code>); while closed the field cannot be reached with Tab. Escape clears the text first, then closes, and focus goes back to the magnifier. With reduced motion it just appears open or closed.</p>',
+  },
+  liquid: {
+    title: 'Liquid tab bar',
+    lead: 'A phone tab bar where the bar and the bubble over the active tab are one liquid. Pick a tab and the bubble sinks into the bar, flows under the surface and rises at the new tab with a splash, or glides across stretching like a drop.',
+    examples: [
+      {
+        title: 'Phone tab bar',
+        desc: 'Tap the tabs (or use the arrow keys). Turn off “Melt shapes together” to see the plain shapes the liquid is made from.',
+        stage: { height: 540 },
+        controls: [
+          { type: 'seg', key: 'mode', label: 'How it moves', options: [['dip', 'Dip & rise'], ['glide', 'Glide']], value: 'dip' },
+          { type: 'switch', key: 'splash', label: 'Droplets splash', value: true },
+          { type: 'range', key: 'n', label: 'Tabs', min: 3, max: 5, step: 1, value: 5 },
+          { type: 'switch', key: 'labels', label: 'Show labels', value: true },
+          { type: 'seg', key: 'skin', label: 'Bar', options: [['card', 'Card'], ['colour', 'Colour']], value: 'card' },
+          { type: 'color', key: 'color', label: 'Accent', value: '#5b4cf0' },
+          { type: 'switch', key: 'goo', label: 'Melt shapes together', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'next', label: 'Next tab', icon: 'refresh', primary: true, run: (stage, c) => { const b = stage.querySelector('.lq')?.__lq; if (b) scopedRM(c.rm, () => b.select((b.index + 1) % +c.n)); } },
+        ],
+        html: (c) => `<div class="mo-phone${c.skin === 'colour' ? ' mo-phone--colour' : ''}" style="${lqVars(c)}"><div class="mo-phone__screen">${lqScreen(0)}</div>${M.liquidBar(LQ_TABS.slice(0, +c.n).map(([label, ic]) => ({ label, icon: icon(ic) })), { label: 'Phone tabs', labels: c.labels, goo: c.goo })}</div>`,
+        mount: (stage, c) => {
+          const screen = stage.querySelector('.mo-phone__screen');
+          let at = 0;
+          const bar = M.liquidTabs(stage.querySelector('.lq'), {
+            mode: c.mode, splash: c.splash,
+            onChange: (i) => {
+              const dir = i > at ? 1 : -1; at = i;
+              if (M.RM()) { screen.innerHTML = lqScreen(i); return; }
+              M.g.timeline()
+                .to(screen, { x: -18 * dir, opacity: 0, duration: 0.16, ease: 'power2.in' })
+                .add(() => { screen.innerHTML = lqScreen(i); })
+                .fromTo(screen, { x: 18 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, ease: 'power3.out', clearProps: 'transform,opacity' });
+            },
+          });
+          // the Reduced motion switch: hold motion off just while the bar handles a tap or key
+          const nav = stage.querySelector('.lq');
+          const hold = () => { if (c.rm) { M.reduceMotion(true); setTimeout(() => M.reduceMotion(null)); } };
+          nav.addEventListener('click', hold, true); nav.addEventListener('keydown', hold, true);
+          return () => bar.destroy();
+        },
+        code: (c) => {
+          const bar = [c.labels ? '' : 'labels: false', c.goo ? '' : 'goo: false'].filter(Boolean);
+          const opts = [c.mode === 'glide' ? "mode: 'glide'" : '', c.splash ? '' : 'splash: false'].filter(Boolean);
+          const vars = [c.skin === 'colour' ? `--lq-bg: ${c.color}; --lq-ink: rgba(255, 255, 255, .72); --lq-on: #fff; --lq-on-ink: ${c.color}; --lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--lq-on: ${c.color};` : ''].filter(Boolean);
+          return [
+            JS(`import { icon } from '@tandem/icons'
+import { liquidBar, liquidTabs${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // the bubble just jumps to the new tab
+` : ''}
+const tabs = [
+${LQ_TABS.slice(0, +c.n).map(([l, ic]) => `  { label: '${l}', icon: icon('${ic}'), href: '#/${l.toLowerCase()}' },`).join('\n')}
+]
+phone.insertAdjacentHTML('beforeend', liquidBar(tabs, { active: 0${bar.length ? ', ' + bar.join(', ') : ''} }))
+
+liquidTabs(phone.querySelector('.lq'), {
+  ${opts.length ? opts.join(', ') + ',\n  ' : ''}onChange: (index, tab) => showPage(index),
+})`),
+            HTML(`<!-- what liquidBar() writes -->
+<nav class="lq${c.labels ? '' : ' lq--icons'}${c.goo ? '' : ' lq--plain'}" aria-label="Phone tabs">
+  <svg class="lq__defs">…the goo filter…</svg>
+  <span class="lq__goo"><span class="lq__body"></span><span class="lq__drop"></span><span class="lq__drop"></span><span class="lq__bub"></span></span>
+  <span class="lq__dot"></span>
+  <a class="lq__tab is-on" href="#/home" aria-current="page"><span class="lq__ic"><svg>…</svg></span><span class="lq__lb">Home</span></a>
+  …
+</nav>`),
+            CSS(`/* liquidTabs() uses the .lq classes from @tandem/motion/motion.css. Restyle it with these: */
+.lq {
+  --lq-h: 64px;      /* bar height */
+  --lq-bub: 56px;    /* bubble size */
+  --lq-lift: 22px;   /* how far the bubble sticks up */${vars.length ? `\n  ${vars[0].split('; ').join(';\n  ')}` : ''}
+}`),
+          ];
+        },
+      },
+      {
+        title: 'Floating, icons only',
+        desc: 'The same bar with icons only, floating over the page. Change the bubble size and how far it sticks up.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'range', key: 'bub', label: 'Bubble size', min: 46, max: 66, step: 2, value: 54, unit: ' px' },
+          { type: 'range', key: 'lift', label: 'Sticks up by', min: 10, max: 30, step: 2, value: 20, unit: ' px' },
+          { type: 'seg', key: 'mode', label: 'How it moves', options: [['glide', 'Glide'], ['dip', 'Dip & rise']], value: 'glide' },
+        ],
+        html: (c) => `<div class="mo-lqfloat" style="--lq-bub: ${c.bub}px; --lq-dot: ${c.bub - 14}px; --lq-lift: ${c.lift}px">${M.liquidBar(LQ_ICONS.map(([label, ic]) => ({ label, icon: icon(ic) })), { label: 'Quick tabs', labels: false, active: 1 })}</div>`,
+        mount: (stage, c) => { const bar = M.liquidTabs(stage.querySelector('.lq'), { mode: c.mode }); return () => bar.destroy(); },
+        code: (c) => [
+          JS(`import { liquidBar, liquidTabs } from '@tandem/motion'
+
+box.innerHTML = liquidBar(tabs, { labels: false, active: 1 })   // labels stay for screen readers
+liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' }"})`),
+          CSS(`.lq {
+  --lq-bub: ${c.bub}px;
+  --lq-dot: ${c.bub - 14}px;   /* the coloured circle inside the bubble */
+  --lq-lift: ${c.lift}px;
+}`),
+        ],
+      },
+    ],
+    api: [
+      ['liquidBar(items, options)', 'The markup as a string. <code>items</code>: <code>[{ label, icon, href? }]</code> (an <code>href</code> makes a link, otherwise a button). Options: <code>active</code>, <code>label</code> (the nav’s name for screen readers), <code>labels</code> (false = icons only), <code>goo</code> (false = plain shapes).'],
+      ['const bar = liquidTabs(el, options)', 'Wire it up. Options: <code>mode</code> (<code>dip</code> or <code>glide</code>), <code>splash</code> (droplets), <code>onChange(index, tab)</code>.'],
+      ['bar.select(i, { animate })', 'Make tab <code>i</code> active from your own code, e.g. when the page changes some other way.'],
+      ['bar.index · bar.place() · bar.destroy()', 'The active tab, put the bubble back in place without animation, remove the listeners.'],
+      ['--lq-h --lq-bub --lq-dot --lq-lift --lq-bg --lq-ink --lq-on --lq-on-ink', 'CSS variables for the bar height, bubble size, coloured circle, how far it sticks up and the colours.'],
+    ],
+    notes: '<p>The liquid look is an SVG “goo” filter: the bar, the bubble and the droplets are blurred together and then sharpened again, so shapes that touch melt into one surface. The active tab has <code>aria-current="page"</code>, the arrow keys and Home/End move between tabs, and icon-only bars keep their labels for screen readers. With reduced motion the bubble just jumps.</p>',
   },
 };

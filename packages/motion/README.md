@@ -24,6 +24,7 @@ import { indicator, rise, title, count, swap, drag, theme } from '@tandem/motion
 | `drag(el, e, opts)`, `landFrom(el, rect)`, `sortable(root)` | Drag & drop with elastic landing |
 | `theme(next, button)` / `toggleTheme` | Light/dark with a circle reveal from the button |
 | `popIn`, `popOut`, `zoomFrom`, `fadeIn` | Overlay motions |
+| `liquidTabs(el, opts)` / `liquidBar(items, opts)` | Liquid phone tab bar: the bubble over the active tab sinks and rises (or glides) to the new tab, melting into the bar |
 | `expandSearch(el, opts)` / `searchField(opts)` | Search icon that opens into a field: it stretches out, the magnifier swings, the hint types itself in and a close × draws itself |
 | `edgeProgress(button, opts)` | Download button: the outline fills round the edge as progress (or chases when the size is unknown), then the button fills and a tick draws |
 | `binEat(button, opts)` / `binEat.reset` | Delete button: the bin opens its lid and eats the word letter by letter, then “Deleted” rises in |
