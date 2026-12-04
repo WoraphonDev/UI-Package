@@ -2,6 +2,12 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.26.3 — 2026-12-04
+`@gecko-ui-kit/shell` 0.2.1 (fix, not on npm yet).
+- Sidebar: clicking another page in the same section no longer rebuilds the sub-page list (it used to fade and unfold
+  again, and could jump the scroll). Only the highlight moves; opening a different section still unfolds its list.
+- `check:smoke` checks this too.
+
 ## 0.26.2 — 2026-12-04
 The kit is now called **Gecko UI Kit** everywhere you can see it (no package changed, nothing new on npm).
 - Playground: name in the sidebar, tab titles and the demo app; "Hello, Gecko" on the Install page.

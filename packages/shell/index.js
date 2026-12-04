@@ -94,6 +94,11 @@ export function createShell(cfg) {
     M.indicator(pill, activeItem(), { animate: animatePill && !railTl, radius: 14 });
     bindSide();
   }
+  /** Same section, another sub-page: only move the highlight; the list stays as it is (no rebuild, no unfold). */
+  function markSub() {
+    const want = href(route.page, route.sub);
+    $$('.snav__subs a', snav).forEach((a) => (a.getAttribute('href') === want ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+  }
   function bindSide() {
     $$('.snav__item', snav).forEach((a) => {
       const item = itemOf(a.dataset.id);
@@ -277,7 +282,7 @@ export function createShell(cfg) {
     const dir = rank(next) >= rank(prev) ? 1 : -1;
     if (next.page !== prev.page) subsShut = false;
     route = next; closeFly(); O.closeAll('pop'); O.closeAll('tour');
-    renderSide(true);
+    if (next.page !== prev.page) renderSide(true); else markSub();
     const cr = document.querySelector('.crumbs'); cr.innerHTML = crumbs(); M.slide(cr.children, { x: -6, y: 0, stagger: 0.02 });
     updateTabbar();
     if (next.page === prev.page) renderSub(next, dir);

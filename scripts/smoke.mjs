@@ -125,9 +125,30 @@ async function runPass(browser, pass, ctxOpts, { controls }) {
   return checked;
 }
 
+/* The sidebar keeps its list when you move between pages of the same section (it must not rebuild and unfold again). */
+async function sidebarCheck(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('tandem-pg:pinned', '1'); } catch {} });
+  const page = await ctx.newPage();
+  await page.goto(BASE + '#/motion/count', { waitUntil: 'load' });
+  await page.waitForFunction(() => document.querySelector('.snav__subs a[aria-current]'), null, { timeout: 15000 });
+  await page.waitForTimeout(800);
+  const res = await page.evaluate(async () => {
+    const before = document.querySelector('.snav__subs');
+    before.querySelector('a[href="#/motion/odometer"]').click();
+    await new Promise((r) => setTimeout(r, 400));
+    const after = document.querySelector('.snav__subs');
+    return { same: before === after, current: after.querySelector('[aria-current]')?.textContent };
+  });
+  if (!res.same) bad('sidebar', '#/motion/odometer', 'the sub-page list was rebuilt on a click inside the same section (it flashes and unfolds again)');
+  if (res.current !== 'Odometer') bad('sidebar', '#/motion/odometer', `the highlighted sub-page is "${res.current}", should be "Odometer"`);
+  await ctx.close();
+}
+
 const t0 = Date.now();
 const browser = await chromium.launch();
 try {
+  if (!only) { const n = problems.length; await sidebarCheck(browser); console.log(`sidebar: ${problems.length === n ? 'keeps its list inside a section' : 'PROBLEM (see below)'}`); }
   const controls = await runPass(browser, 'desktop', { viewport: { width: 1280, height: 800 }, colorScheme: 'light' }, { controls: true });
   console.log(`desktop: ${routes.length} pages, ${controls} control changes checked`);
   await runPass(browser, 'phone', { viewport: { width: 375, height: 812 }, colorScheme: 'dark', reducedMotion: 'reduce', isMobile: true, hasTouch: true }, { controls: false });
