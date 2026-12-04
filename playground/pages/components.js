@@ -122,6 +122,41 @@ const SIG_T = {
     words: { label: 'ลายเซ็น', hint: 'เซ็นชื่อตรงนี้', undo: 'ย้อนเส้นล่าสุด', clear: 'ล้างลายเซ็น', signed: 'เซ็นแล้ว', empty: 'ยังไม่ได้เซ็น', cleared: 'ล้างลายเซ็นแล้ว' } },
 };
 
+/* Photo upload demo: sample pictures drawn on a canvas, and a pretend upload */
+const PU_SKIES = [['#ffb38a', '#ff6f91', '#845ec2'], ['#9ad0ec', '#5b8def', '#1f3a93'], ['#ffe29a', '#ffa45c', '#e8505b'], ['#b8f2e6', '#5fb49c', '#2a6f62'], ['#d4c1ec', '#9f7aea', '#4c3d8f'], ['#fde2e4', '#f4978e', '#c45b5b']];
+const puArt = (seed, w = 640, h = 640) => {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  let r = seed * 9301 + 49297; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const [a, b, d] = PU_SKIES[seed % PU_SKIES.length];
+  const sky = x.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, a); sky.addColorStop(0.65, b); x.fillStyle = sky; x.fillRect(0, 0, w, h);
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(w * (0.2 + rnd() * 0.6), h * (0.22 + rnd() * 0.2), w * (0.07 + rnd() * 0.05), 0, 7); x.fill();
+  [0.55, 0.68, 0.8].forEach((y0, i) => {                     // three rows of hills, darker towards the front
+    x.fillStyle = d; x.globalAlpha = 0.35 + i * 0.3; x.beginPath(); x.moveTo(0, h);
+    const k = 2 + Math.floor(rnd() * 3), ph = rnd() * 6;
+    for (let px = 0; px <= w; px += 8) x.lineTo(px, h * y0 + Math.sin(px / w * Math.PI * k + ph) * h * 0.05);
+    x.lineTo(w, h); x.fill();
+  });
+  x.globalAlpha = 1; return c;
+};
+const puFiles = (n, from = 0) => Promise.all(Array.from({ length: n }, (_, i) => new Promise((res) => puArt(from + i).toBlob((b) => res(new File([b], `photo-${from + i + 1}.jpg`, { type: 'image/jpeg' })), 'image/jpeg', 0.86))));
+/** A pretend upload: progress in uneven steps; with `fail`, every third one fails. */
+let puCount = 0;
+const puFake = (fail) => (file, { progress, signal }) => new Promise((ok, no) => {
+  const bad = fail && ++puCount % 3 === 0; let p = 0;
+  const t = setInterval(() => {
+    p += 0.04 + Math.random() * 0.12; progress(Math.min(p, 1));
+    if (bad && p > 0.55) { clearInterval(t); no(new Error('Network error')); }
+    else if (p >= 1) { clearInterval(t); ok({ url: URL.createObjectURL(file), name: file.name }); }
+  }, 140 + Math.random() * 160);
+  signal.addEventListener('abort', () => clearInterval(t));
+});
+const PU_T = {
+  en: { title: 'New listing', name: 'Title', ph: 'e.g. Blue city bike', photos: 'Photos', tip: 'Drag to reorder. The first photo is the cover.', save: 'Save listing', saving: 'Waiting for uploads…', saved: (n) => `Saved with ${n} photos`, words: {} },
+  th: { title: 'ประกาศใหม่', name: 'ชื่อประกาศ', ph: 'เช่น จักรยานสีฟ้า', photos: 'รูปภาพ', tip: 'ลากเพื่อสลับลำดับ รูปแรกคือรูปปก', save: 'บันทึกประกาศ', saving: 'รออัปโหลดให้เสร็จ…', saved: (n) => `บันทึกแล้ว มี ${n} รูป`,
+    words: { label: 'รูปภาพ', title: 'ลากรูปมาวางตรงนี้', browse: 'หรือแตะเพื่อเลือกรูป', add: 'เพิ่มรูป', drop: 'ปล่อยเพื่อเพิ่ม', hint: (o) => `ไม่เกิน ${o.maxSize} MB ต่อรูป · สูงสุด ${o.max} รูป`, cover: 'รูปปก', remove: 'ลบรูป', retry: 'ลองใหม่', failed: 'อัปโหลดไม่สำเร็จ', uploading: 'กำลังอัปโหลด', waiting: 'รอคิว', done: 'อัปโหลดแล้ว',
+      tooBig: (n, mb) => `${n} ใหญ่เกิน ${mb} MB`, wrongType: (n) => `${n} ไม่ใช่ไฟล์รูป`, tooMany: (m) => `เพิ่มได้สูงสุด ${m} รูป`, added: (n) => `เพิ่ม ${n} รูปแล้ว`, removed: (n) => `ลบ ${n} แล้ว`, moved: (n, i, t) => `ย้าย ${n} ไปลำดับที่ ${i} จาก ${t}`, keys: 'Alt + ลูกศร เพื่อย้าย, Delete เพื่อลบ' } },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -2739,6 +2774,138 @@ signaturePad(box, { readOnly: true, tools: false }).fromJSON(saved.strokes, { an
       ['--sig-ratio', 'The pad’s shape (3 / 1). Taller pads are easier to sign on a phone.'],
     ],
     notes: '<p>The pad stops the page from scrolling only while a finger is on it. A pen’s pressure is used when there is one. The pad has an accessible name that says whether it is signed, and a hidden status line reads out changes; people who cannot draw need another way to sign (a typed name and a checkbox, for example). With reduced motion, undo, clear and replay happen at once.</p>',
+  },
+  upload: {
+    title: 'Photo upload',
+    lead: 'Drop photos on it, click to choose or paste. Each photo <b>flies in from where you dropped it</b> and sharpens as it loads; while it uploads, a dark veil drains away from the bottom and a ring counts up, and a tick pops when it is done. Drag photos to reorder them — the first one is the cover. You bring the upload function; without one the files are simply kept for your form.',
+    examples: [
+      {
+        title: 'Upload photos',
+        desc: 'Add the sample photos (or drop your own), drag them around, remove one while it is still uploading. Turn on failures to see Retry.',
+        stage: { height: 460, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'mode', label: 'Upload', options: [['send', 'To a server'], ['keep', 'Keep the files']], value: 'send' },
+          { type: 'range', key: 'max', label: 'Most photos', min: 1, max: 12, step: 1, value: 6 },
+          { type: 'seg', key: 'size', label: 'Biggest photo', options: [['2', '2 MB'], ['5', '5 MB'], ['10', '10 MB']], value: '10' },
+          { type: 'seg', key: 'conc', label: 'Uploads at once', options: [['1', '1'], ['2', '2'], ['3', '3']], value: '2' },
+          { type: 'switch', key: 'fail', label: 'Some uploads fail', value: false },
+          { type: 'switch', key: 'resize', label: 'Shrink big photos first', value: false },
+          { type: 'switch', key: 'cover', label: 'First photo is the cover', value: true },
+          { type: 'switch', key: 'sortable', label: 'Drag to reorder', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'samples', label: 'Add sample photos', icon: 'image', primary: true, run: async (stage) => {
+            const up = stage.querySelector('.cp-up').__up; if (!up) return;
+            const b = stage.querySelector('.cp-up .pu__pick').getBoundingClientRect();
+            up.add(await puFiles(3, up.items.length + Math.floor(Math.random() * 6)), { x: b.left + b.width / 2, y: b.top + b.height / 2 });
+          } },
+          { type: 'button', key: 'big', label: 'Try a file that is too big', icon: 'alert', run: (stage, c) => {
+            stage.querySelector('.cp-up').__up?.add([new File([new Uint8Array((+c.size + 1) * 1024 * 1024)], 'huge-photo.jpg', { type: 'image/jpeg' })]);
+          } },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => stage.querySelector('.cp-up').__up?.clear() },
+        ],
+        html: () => '<div class="cp-up"></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-up');
+          M.reduceMotion(c.rm ? true : null);
+          const up = C.photoUpload(box, { max: +c.max, maxSize: +c.size, concurrent: +c.conc, cover: c.cover, sortable: c.sortable, resize: c.resize ? { max: 2000, quality: 0.85 } : null, upload: c.mode === 'send' ? puFake(c.fail) : null });
+          box.__up = up;
+          return () => { up.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const send = c.mode === 'send';
+          const opts = [+c.max !== 8 ? `max: ${c.max}` : '', +c.size !== 10 ? `maxSize: ${c.size},                       // MB` : '', send && +c.conc !== 2 ? `concurrent: ${c.conc},` : '',
+            c.resize ? 'resize: { max: 2000, quality: 0.85 },   // big photos are made smaller before they are sent' : '', c.cover ? '' : 'cover: false,', c.sortable ? '' : 'sortable: false,']
+            .filter(Boolean).map((x) => (/,|\/\//.test(x) ? x : x + ','));
+          return tabsOf(`import { photoUpload } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // tiles appear and move without animation\n" : ''}
+const up = photoUpload(document.querySelector('#photos'), {${opts.length ? `\n  ${opts.join('\n  ')}` : ''}${send ? `
+  upload: (file, { progress, signal }) => new Promise((ok, fail) => {
+    const xhr = new XMLHttpRequest()               // fetch can't report upload progress yet
+    xhr.open('POST', '/api/photos')
+    xhr.upload.onprogress = (e) => progress(e.loaded / e.total)
+    xhr.onload = () => (xhr.status < 300 ? ok(JSON.parse(xhr.response)) : fail(xhr.status))
+    xhr.onerror = fail
+    signal.onabort = () => xhr.abort()             // removing the tile cancels its upload
+    const body = new FormData(); body.append('photo', file); xhr.send(body)
+  }),${c.fail ? `
+  onError: (item, err) => console.warn(item.name, err),   // the tile turns red with a Retry button` : ''}
+})
+
+// when saving: wait for the uploads, then save what they returned (first = cover)
+const photos = await up.settled()                  // e.g. [{ url, id }, …]` : `
+  // no upload function: the files stay in the browser until the form is sent
+})
+
+form.addEventListener('submit', (e) => {
+  const data = new FormData(form)
+  up.value.forEach((file) => data.append('photos', file))   // in the order shown
+})`}`,
+          `<div id="photos"></div>`,
+          `/* tiles fill the width; they are never narrower than --pu-size */
+#photos { --pu-size: 112px; --pu-ratio: 1; --pu-gap: 10px; }`);
+        },
+      },
+      {
+        title: 'Listing form',
+        desc: 'Editing something that already has photos. Save waits until every upload has finished.',
+        stage: { height: 600, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'ratio', label: 'Photo shape', options: [['1', 'Square'], ['4 / 3', '4 : 3']], value: '4 / 3' },
+        ],
+        html: (c) => { const T = PU_T[c.lang]; return `<form class="card cp-up-form" style="--pu-ratio:${c.ratio}"><h3>${esc(T.title)}</h3><label class="cp-up-field"><small>${esc(T.name)}</small><input class="input" name="t" value="${c.lang === 'th' ? 'จักรยานสีฟ้า' : 'Blue city bike'}" placeholder="${esc(T.ph)}"></label><div class="cp-up-field"><small>${esc(T.photos)}</small><div class="cp-up-box"></div><small class="cp-up-tip">${esc(T.tip)}</small></div>${C.btn(T.save, { variant: 'primary', icon: 'check', type: 'submit', block: true })}</form>`; },
+        mount: (stage, c) => {
+          const T = PU_T[c.lang], form = stage.querySelector('.cp-up-form'), save = form.querySelector('button[type="submit"]');
+          const start = [0, 3, 4].map((i) => ({ url: puArt(i + 6, 480, c.ratio === '1' ? 480 : 360).toDataURL('image/jpeg', 0.8), name: `bike-${i + 1}.jpg` }));
+          const up = C.photoUpload(form.querySelector('.cp-up-box'), { max: 6, maxSize: 10, value: start, upload: puFake(false), words: T.words });
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault(); const label = save.querySelector('span');
+            if (up.busy) { label.textContent = T.saving; save.disabled = true; }
+            const photos = await up.settled();
+            label.textContent = T.save; save.disabled = false;
+            O.toast(T.saved(photos.length), { icon: 'check' });
+          });
+          return () => up.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { photoUpload } from '@tandem/components'
+
+// tile shape comes from CSS: --pu-ratio: ${c.ratio} (${c.ratio === '1' ? 'square' : 'like most phone photos'})
+const up = photoUpload(form.querySelector('.photos'), {
+  max: 6,
+  value: listing.photos,                 // [{ url, … }] already uploaded: shown straight away
+  upload: sendPhoto,                     // (file, { progress, signal }) => Promise<{ url, … }>${th ? `
+  words: {
+    title: 'ลากรูปมาวางตรงนี้', browse: 'หรือแตะเพื่อเลือกรูป', add: 'เพิ่มรูป', cover: 'รูปปก',
+    remove: 'ลบรูป', retry: 'ลองใหม่', failed: 'อัปโหลดไม่สำเร็จ',
+    hint: (o) => \`ไม่เกิน \${o.maxSize} MB ต่อรูป · สูงสุด \${o.max} รูป\`,
+    tooBig: (name, mb) => \`\${name} ใหญ่เกิน \${mb} MB\`, tooMany: (max) => \`เพิ่มได้สูงสุด \${max} รูป\`,
+  },` : ''}
+})
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  const photos = await up.settled()      // waits for uploads still running
+  await api.save({ title: form.t.value, photos })   // in the order shown, the cover first
+})`,
+          `<form>
+  <input class="input" name="t">
+  <div class="photos" style="--pu-ratio: ${c.ratio}"></div>
+  <button type="submit" class="btn btn--primary">${th ? 'บันทึกประกาศ' : 'Save listing'}</button>
+</form>`,
+          `.photos { --pu-ratio: ${c.ratio}; }   /* ${c.ratio === '1' ? 'square tiles' : 'a little wider than tall, like most phone photos'} */`);
+        },
+      },
+    ],
+    api: [
+      ['photoUpload(el, { accept, max, maxSize, value, upload, concurrent, resize, cover, sortable, readOnly, capture, words })', '<code>upload(file, { progress, signal, item })</code> returns a promise of anything (usually <code>{ url }</code>); call <code>progress(0…1)</code> as it goes. Without it, the files are kept as they are.'],
+      ['onChange(items, up) · onReject(file, reason, up) · onUploaded(item, up) · onError(item, error, up)', '<code>reason</code> is <code>type</code>, <code>size</code> or <code>count</code>; the box also shakes and says why.'],
+      ['up.value · up.items · up.busy · up.settled()', '<code>value</code>: the results in order (the cover first). <code>settled()</code> waits for uploads still running.'],
+      ['up.add(files) · up.remove(id) · up.move(id, index) · up.retry(id) · up.clear() · up.open() · up.setValue(list)', 'Removing a photo that is still uploading cancels it (through <code>signal</code>).'],
+      ['--pu-size · --pu-ratio · --pu-gap · --pu-empty-h', 'Smallest tile (112px), tile shape (1), gap (10px), height of the empty drop area (180px).'],
+    ],
+    notes: '<p>On a phone, hold a photo for a moment to pick it up; a quick swipe still scrolls the page. <code>capture: \'environment\'</code> opens the camera instead of the gallery. With the keyboard, arrows move between photos, Alt + arrows move a photo, Delete removes it; a hidden status line reads out what happened. With reduced motion photos appear, move and leave without animation, and the progress still shows.</p>',
   },
   swipe: {
     title: 'Swipe actions',

@@ -257,3 +257,12 @@
 .cp-sig-field { display: grid; gap: 4px; }
 .cp-sig-field small, .cp-sig-lab { font-size: 12px; font-weight: 600; color: var(--muted); }
 .cp-sig-agree { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+/* photo upload demos */
+.cp-up { width: min(560px, 100%); }
+.cp-up-form { width: min(460px, 100%); display: grid; gap: 12px; padding: 18px; }
+.cp-up-form h3 { margin: 0; font-size: var(--fs-lg); }
+.cp-up-field { display: grid; gap: 6px; }
+.cp-up-field > small:first-child { font-size: 12px; font-weight: 600; color: var(--muted); }
+.cp-up-tip { font-size: 12px; color: var(--faint); }
+.cp-up-box { --pu-size: 96px; }

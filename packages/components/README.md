@@ -147,6 +147,25 @@ sig.undo(); sig.clear(); sig.replay(); sig.isEmpty
 `readOnly: true, tools: false` shows a saved signature. Shape: `--sig-ratio` (3 / 1); taller is easier on a phone.
 Pass `words` to translate the hint, buttons and screen-reader text.
 
+## Photo upload
+Drop photos on it, click to choose or paste. Each one shows its upload progress; drag them to reorder (the first is
+the cover).
+```js
+import { photoUpload } from '@tandem/components'
+
+const up = photoUpload(document.querySelector('#photos'), {
+  max: 8, maxSize: 10,                       // photos, MB each
+  value: listing.photos,                     // [{ url, … }] already uploaded
+  upload: (file, { progress, signal }) => sendWithProgress('/api/photos', file, progress, signal),   // → { url, … }
+  resize: { max: 2000, quality: 0.85 },      // optional: make big photos smaller first
+})
+const photos = await up.settled()            // the results in order, once uploads have finished
+up.add(files); up.remove(id); up.move(id, 0); up.retry(id); up.open(); up.busy; up.items
+```
+Without `upload` the files are kept and `up.value` gives the `File`s, ready for `FormData`. Removing a photo that is
+still uploading aborts its `signal`. `onReject(file, 'type' | 'size' | 'count')`. Keyboard: arrows move between
+photos, Alt + arrows move one, Delete removes it. Sizes: `--pu-size` (112px), `--pu-ratio` (1), `--pu-gap` (10px).
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

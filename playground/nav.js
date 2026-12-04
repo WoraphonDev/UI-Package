@@ -16,9 +16,9 @@ export const SECTIONS = [
   { group: 'Components', id: 'buttons', src: 'components', label: 'Buttons', icon: 'cursor', blurb: 'Button, icon button, busy state', subs: [
     ['button', 'Button'], ['iconbtn', 'Icon button'], ['busy', 'Busy state'],
   ] },
-  { group: 'Components', id: 'forms', src: 'components', label: 'Forms', icon: 'type', blurb: 'Inputs, dropdown, slider, code field, signature…', subs: [
+  { group: 'Components', id: 'forms', src: 'components', label: 'Forms', icon: 'type', blurb: 'Inputs, dropdown, slider, code field, signature, photos…', subs: [
     ['input', 'Text input'], ['textarea', 'Text area'], ['search', 'Search box'], ['dropdown', 'Dropdown'], ['slider', 'Slider'],
-    ['color', 'Colour swatch'], ['switch', 'Switch'], ['checkbox', 'Checkbox'], ['validation', 'Validation'], ['otp', 'Code field'], ['signature', 'Signature pad'],
+    ['color', 'Colour swatch'], ['switch', 'Switch'], ['checkbox', 'Checkbox'], ['validation', 'Validation'], ['otp', 'Code field'], ['signature', 'Signature pad'], ['upload', 'Photo upload'],
   ] },
   { group: 'Components', id: 'pickers', src: 'components', label: 'Pickers & tabs', icon: 'sliders', blurb: 'Segmented, tabs, chips, dates', subs: [
     ['seg', 'Segmented'], ['tabs', 'Tabs'], ['chips', 'Chips & filters'], ['date', 'Date range'],

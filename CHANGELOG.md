@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.15.0 — 2026-12-04
+- `@tandem/components` 0.10.0: new `photoUpload(el, { accept, max, maxSize, value, upload, concurrent, resize, cover, sortable, readOnly, capture, words, onChange, onReject, onUploaded, onError })`.
+  Drop photos on it, click to choose or paste. Photos fly in from where they were dropped and sharpen as they load.
+  While a photo uploads, a dark veil drains away from the bottom and a ring counts the percent; a tick pops when it
+  is done, and a failed one turns red with a Retry button. Drag photos to reorder them (the first is the cover);
+  on a phone, hold one to pick it up. Too big, wrong type or too many: the box shakes and says why. You bring the
+  upload function (`progress` and an abort `signal` are passed in; removing a photo cancels its upload); without
+  one the files are kept for a form. `resize` makes big photos smaller first. `settled()` waits for uploads.
+- Packages that use `@tandem/components` now ask for `^0.10.0`.
+- Playground: Forms › Photo upload (every option with sample photos and a pretend upload, and a listing form in Thai or English).
+
 ## 0.14.0 — 2026-12-04
 - `@tandem/components` 0.9.0: new `signaturePad(el, { color, width, pressure, guide, tools, readOnly, words, onChange, onEnd })`.
   Sign with a finger, a pen or the mouse. The line is smoothed and gets thinner when you move fast and thicker

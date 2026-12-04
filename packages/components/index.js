@@ -137,6 +137,8 @@ export { dateRange, formatRange } from './src/daterange.js';
 export { kanban } from './src/kanban.js';
 /** Signature pad: sign with a finger, pen or mouse; undo, clear, replay, PNG/SVG/JSON. See src/signature.js. */
 export { signaturePad } from './src/signature.js';
+
+export { photoUpload } from './src/upload.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';
