@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0 — 2026-12-04
+- `@tandem/motion` 0.5.0: new `expandSearch(el, { width, typing, autoClose, key, onInput, onSearch })` and
+  `searchField({ placeholder, look, size })`. A round magnifier opens into a search field: it stretches out with a
+  little overshoot, the magnifier swings like it is looking around, the hint types itself in and a close × draws
+  itself. Escape clears, then closes; clicking away from an empty field closes it; an optional key (such as `/`)
+  opens it from anywhere. It is a real `<form role="search">`, and it shrinks to fit in a tight row on phones.
+- Playground: Motion › Expanding search page (a top bar, and a menu list that filters as you type).
+
 ## 0.6.0 — 2026-12-04
 - `@tandem/motion` 0.4.0: new `edgeProgress(button, { label, wait, done, fail, back, width })`. The button's own
   outline is the progress bar: a line grows round the edge from the top centre while the label counts up and the

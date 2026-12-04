@@ -20,6 +20,8 @@ const scopedRM = (on, fn) => { M.reduceMotion(on ? true : null); try { return fn
 const MO_FILES = [['Menu photos.zip', '24 MB · yesterday', 'image'], ['Rota — week 49.pdf', '310 KB · Monday', 'calendar'], ['Supplier prices.xlsx', '88 KB · last week', 'table']];
 
 /* ---------------- download: a pretend download ---------------- */
+/* Expanding search demo: a short menu to filter. */
+const MO_MENU = [['Green curry', 120], ['Pad thai', 90], ['Mango sticky rice', 80], ['Tom yum soup', 140], ['Som tam', 70], ['Khao soi', 110], ['Massaman curry', 130], ['Thai iced tea', 45]];
 const MO_DL = [['Menu photos.zip', 6.4, 'image'], ['Rota — week 49.pdf', 1.2, 'calendar'], ['Supplier prices.xlsx', 3.5, 'table']];
 /** Feed edgeProgress() made-up progress for about `secs` seconds. Returns a stop function. */
 const fakeDownload = (dl, { secs = 3, unknown = false, failAt = 0, rm = false } = {}) => {
@@ -1566,5 +1568,142 @@ document.querySelectorAll('.file .btn').forEach((button) => {
       ['downloadIcon', 'The arrow-and-tray SVG (with its hidden tick) as a string.'],
     ],
     notes: '<p>While it loads the button has <code>aria-busy</code>, and a hidden status line reads out every 10% and the result. The button keeps its width so the outline always fits. With reduced motion, the outline and label just jump to each value.</p>',
+  },
+  search: {
+    title: 'Expanding search',
+    lead: 'A round magnifier that opens into a search field: it stretches out with a little overshoot, the magnifier swings like it is looking around, the hint types itself in and a close × draws itself.',
+    examples: [
+      {
+        title: 'Search in a top bar',
+        desc: 'Click the magnifier, type, press Enter. Escape clears the text, then closes; click away from an empty field and it closes on its own.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'range', key: 'width', label: 'Open width', min: 180, max: 360, step: 10, value: 260, unit: ' px' },
+          { type: 'text', key: 'ph', label: 'Hint text', value: 'Search recipes…' },
+          { type: 'switch', key: 'typing', label: 'Type the hint in', value: true },
+          { type: 'switch', key: 'auto', label: 'Close when you click away', value: true },
+          { type: 'seg', key: 'look', label: 'Look when closed', options: [['outline', 'Outline'], ['quiet', 'Quiet']], value: 'outline' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['md', 'Normal'], ['sm', 'Small']], value: 'md' },
+          { type: 'switch', key: 'key', label: 'Open with the / key', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'open', label: 'Open', icon: 'search', primary: true, run: (stage, c) => scopedRM(c.rm, () => stage.querySelector('.xs')?.__xs?.open()) },
+          { type: 'button', key: 'close', label: 'Close', icon: 'minus', run: (stage, c) => scopedRM(c.rm, () => stage.querySelector('.xs')?.__xs?.close()) },
+        ],
+        html: (c) => `<div class="mo-xsbar"><span class="mo-xsbar__brand">${icon('coffee')}<b>Kitchen</b></span><span class="mo-xsbar__sp"></span>${M.searchField({ placeholder: c.ph, look: c.look, size: c.size })}<button type="button" class="iconbtn iconbtn--sm" aria-label="Notifications">${icon('bell')}</button></div><p class="mo-hint mo-xsout">Click the magnifier${c.key ? ' or press <kbd>/</kbd>' : ''}, then press Enter.</p>`,
+        mount: (stage, c) => {
+          const out = stage.querySelector('.mo-xsout');
+          // the Reduced motion switch: hold motion off just while this demo handles an event
+          const hold = () => { if (c.rm) { M.reduceMotion(true); setTimeout(() => M.reduceMotion(null)); } };
+          const evs = ['pointerdown', 'click', 'keydown', 'focusout', 'submit'];
+          evs.forEach((t) => stage.addEventListener(t, hold, true)); document.addEventListener('keydown', hold, true);
+          const s = M.expandSearch(stage.querySelector('.xs'), {
+            width: c.width, typing: c.typing, autoClose: c.auto, key: c.key ? '/' : '',
+            onSearch: (text) => { out.innerHTML = `You searched for <b>${esc(text)}</b>`; M.pop(out); },
+            onClose: () => { out.textContent = 'Closed. Click the magnifier to open it again.'; },
+          });
+          return () => { s.destroy(); evs.forEach((t) => stage.removeEventListener(t, hold, true)); document.removeEventListener('keydown', hold, true); };
+        },
+        code: (c) => {
+          const field = [`placeholder: ${q(c.ph)}`, c.look === 'quiet' ? "look: 'quiet'" : '', c.size === 'sm' ? "size: 'sm'" : ''].filter(Boolean).join(', ');
+          const opts = [`width: ${c.width}`, c.typing ? '' : 'typing: false', c.auto ? '' : 'autoClose: false', c.key ? "key: '/'" : ''].filter(Boolean);
+          return [
+            JS(`import { expandSearch, searchField${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // it just appears open or closed, no stretching
+` : ''}
+bar.querySelector('.slot').outerHTML = searchField({ ${field} })
+
+const search = expandSearch(bar.querySelector('.xs'), {
+  ${opts.join(', ')},
+  onSearch: (text) => showResults(text),   // Enter, or the magnifier while open
+  onInput: (text) => suggest(text),        // every keystroke
+})
+${c.key ? '\n// press / anywhere on the page to open it (not while typing in another field)' : ''}
+// search.open() · search.close() · search.clear() · search.isOpen`),
+            HTML(`<!-- what searchField() writes -->
+<form class="xs${c.look === 'quiet' ? ' xs--quiet' : ''}${c.size === 'sm' ? ' xs--sm' : ''}" role="search">
+  <button type="button" class="xs__btn" aria-label="Search" aria-expanded="false"><svg>…magnifier…</svg></button>
+  <input class="xs__input" type="search" name="q" aria-label="Search" placeholder="${esc(c.ph)}">
+  <button type="button" class="xs__close" aria-label="Close search"><svg>…×…</svg></button>
+</form>`),
+            CSS(`/* expandSearch() uses .xs, .xs__btn, .xs__input, .xs__close and .is-open from @tandem/motion/motion.css */
+.xs { --xs-h: ${c.size === 'sm' ? 36 : 44}px; }   /* height of the round button${c.size === 'sm' ? ' (xs--sm)' : ''} */
+${c.look === 'quiet' ? '.xs--quiet:not(.is-open) { background: transparent; border-color: transparent; }   /* just the icon until it opens */' : '.xs.is-open:focus-within { border-color: var(--accent); }   /* the open field gets the accent ring */'}`),
+          ];
+        },
+      },
+      {
+        title: 'Filter a list',
+        desc: 'A real use: the list filters as you type and rows fold away. Press × to clear and close.',
+        stage: { height: 420 },
+        controls: [
+          { type: 'switch', key: 'mark', label: 'Highlight matches', value: true },
+          { type: 'switch', key: 'count', label: 'Show how many match', value: true },
+        ],
+        html: (c) => `<div class="mo-xscard"><div class="mo-xscard__head"><b>Today’s menu</b>${c.count ? `<small class="mo-xscount">${MO_MENU.length} dishes</small>` : ''}<span class="mo-xsbar__sp"></span>${M.searchField({ placeholder: 'Find a dish…', size: 'sm', look: 'quiet' })}</div><ul class="mo-xslist">${MO_MENU.map(([n, p]) => `<li class="mo-xsrow" data-name="${esc(n)}"><div class="mo-xsrow__in"><b>${esc(n)}</b><span>฿${p}</span></div></li>`).join('')}</ul><p class="mo-hint mo-xsempty" hidden>No dish matches.</p></div>`,
+        mount: (stage, c) => {
+          const rows = [...stage.querySelectorAll('.mo-xsrow')], empty = stage.querySelector('.mo-xsempty'), count = stage.querySelector('.mo-xscount');
+          const mark = (name, s) => { const i = name.toLowerCase().indexOf(s); return i < 0 || !c.mark ? esc(name) : `${esc(name.slice(0, i))}<mark>${esc(name.slice(i, i + s.length))}</mark>${esc(name.slice(i + s.length))}`; };
+          const apply = (v) => {
+            const s = v.trim().toLowerCase();
+            rows.forEach((r) => {
+              const name = r.dataset.name, show = !s || name.toLowerCase().includes(s);
+              r.querySelector('b').innerHTML = mark(name, s);
+              if (show === !r.__out) return;
+              r.__out = !show; M.g.killTweensOf(r);
+              if (show) { r.hidden = false; M.g.fromTo(r, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: M.D(0.3), ease: 'power2.out', clearProps: 'height,opacity' }); }
+              else M.g.to(r, { height: 0, opacity: 0, duration: M.D(0.25), ease: 'power2.in', onComplete: () => { r.hidden = true; } });
+            });
+            const n = rows.filter((r) => !r.__out).length;
+            if (count) count.textContent = s ? `${n} of ${rows.length}` : `${rows.length} dishes`;
+            empty.hidden = n > 0;
+          };
+          const s = M.expandSearch(stage.querySelector('.xs'), { width: 220, onInput: apply });
+          return () => s.destroy();
+        },
+        code: (c) => [
+          JS(`import { expandSearch, g, D } from '@tandem/motion'
+
+const rows = [...menu.querySelectorAll('li')]
+${c.mark ? `const mark = (name, s) => {   // wrap the matching part in <mark>
+  const i = name.toLowerCase().indexOf(s)
+  return i < 0 ? name : name.slice(0, i) + '<mark>' + name.slice(i, i + s.length) + '</mark>' + name.slice(i + s.length)
+}
+` : ''}
+expandSearch(menu.querySelector('.xs'), {
+  width: 220,
+  onInput: (text) => {
+    const s = text.trim().toLowerCase()
+    rows.forEach((row) => {
+      const show = !s || row.dataset.name.toLowerCase().includes(s)${c.mark ? `
+      row.querySelector('b').innerHTML = mark(row.dataset.name, s)` : ''}
+      if (show === !row.hidden) return
+      if (show) { row.hidden = false; g.fromTo(row, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: D(0.3) }) }
+      else g.to(row, { height: 0, opacity: 0, duration: D(0.25), onComplete: () => { row.hidden = true } })
+    })${c.count ? `
+    const n = rows.filter((r) => !r.hidden).length
+    count.textContent = s ? n + ' of ' + rows.length : rows.length + ' dishes'` : ''}
+  },
+})`),
+          HTML(`<div class="menu">
+  <header><b>Today’s menu</b>${c.count ? '<small class="count">8 dishes</small>' : ''}
+    <!-- searchField({ placeholder: 'Find a dish…', size: 'sm', look: 'quiet' }) -->
+  </header>
+  <ul>
+    <li data-name="Green curry"><b>Green curry</b><span>฿120</span></li>
+    …
+  </ul>
+</div>`),
+          CSS(`.menu li { overflow: hidden; }   /* so a row can fold to height 0 */${c.mark ? '\n.menu mark { background: var(--accent-soft); color: var(--accent); border-radius: 4px; }' : ''}`),
+        ],
+      },
+    ],
+    api: [
+      ['searchField(options)', 'The markup as a string. Options: <code>placeholder</code>, <code>label</code> (read out by screen readers), <code>name</code> (default “q”), <code>look</code> (<code>outline</code> or <code>quiet</code>), <code>size</code> (<code>md</code> or <code>sm</code>).'],
+      ['const s = expandSearch(el, options)', 'Wire it up and return a controller. <code>el</code> is the <code>.xs</code> form, or any box (one is built inside). Options: <code>width</code> (px or any CSS width), <code>placeholder</code>, <code>typing</code>, <code>autoClose</code>, <code>key</code> (e.g. <code>\'/\'</code>), <code>onOpen</code>, <code>onClose</code>, <code>onInput(text)</code>, <code>onSearch(text)</code>.'],
+      ['s.open() · s.close() · s.toggle()', 'Play the opening or closing. <code>open()</code> puts the cursor in the field straight away, so phones show the keyboard.'],
+      ['s.clear() · s.isOpen · s.input · s.destroy()', 'Empty the field, read whether it is open, reach the &lt;input&gt;, or remove every listener.'],
+    ],
+    notes: '<p>It is a real <code>&lt;form role="search"&gt;</code>, so Enter submits and the phone keyboard shows a Search key. The magnifier button says whether the field is open (<code>aria-expanded</code>); while closed the field cannot be reached with Tab. Escape clears the text first, then closes, and focus goes back to the magnifier. With reduced motion it just appears open or closed.</p>',
   },
 };

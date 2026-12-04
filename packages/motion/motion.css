@@ -48,3 +48,20 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .btn--primary.edge.is-failed .edge__line, .btn--dark.edge.is-failed .edge__line { stroke: rgba(255, 255, 255, .7); }
 .edge__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .dl .dl__tick { stroke-width: 2.4; }
+/* expandSearch(): a round search button that opens into a field */
+.xs { --xs-h: 44px; position: relative; display: inline-flex; align-items: center; flex: 0 1 auto; min-width: var(--xs-h); height: var(--xs-h); width: var(--xs-h); max-width: 100%; border-radius: 999px; background: var(--card, #fff); border: 1px solid var(--line-2, #d5d9e0); color: var(--ink, #14161c); box-shadow: var(--shadow-1, none); overflow: hidden; transition: background .25s, border-color .25s, box-shadow .25s; }
+.xs--sm { --xs-h: 36px; }
+.xs.is-open:focus-within { border-color: var(--accent, #5b4cf0); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent, #5b4cf0) 16%, transparent); }
+.xs--quiet:not(.is-open) { background: transparent; border-color: transparent; box-shadow: none; }
+.xs__btn { flex: none; display: grid; place-items: center; width: calc(var(--xs-h) - 2px); height: calc(var(--xs-h) - 2px); border-radius: 50%; color: inherit; transition: background .2s; }
+.xs:not(.is-open) .xs__btn:hover { background: var(--card-2, #f7f8fa); }
+.xs__btn:focus-visible, .xs__close:focus-visible { outline: 2px solid var(--accent, #5b4cf0); outline-offset: -4px; }
+.xs__ic { width: 18px; height: 18px; overflow: visible; }
+.xs--sm .xs__ic { width: 16px; height: 16px; }
+.xs__input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; color: inherit; font: inherit; font-size: 14px; padding: 0 4px 0 0; visibility: hidden; }
+.xs__input::placeholder { color: var(--faint, #9aa1ad); }
+.xs__input::-webkit-search-cancel-button, .xs__input::-webkit-search-decoration { -webkit-appearance: none; appearance: none; }
+.xs__close { flex: none; display: grid; place-items: center; width: calc(var(--xs-h) - 14px); height: calc(var(--xs-h) - 14px); margin-right: 5px; border-radius: 50%; color: var(--muted, #6b7280); visibility: hidden; transition: background .2s, color .2s; }
+.xs__close:hover { background: var(--card-2, #f7f8fa); color: var(--ink, #14161c); }
+.xs__close svg { width: 16px; height: 16px; }
+.xs.is-open .xs__input, .xs.is-open .xs__close { visibility: visible; }
