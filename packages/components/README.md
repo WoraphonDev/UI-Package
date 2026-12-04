@@ -63,6 +63,31 @@ cal.go(7); cal.today(); cal.undo(); cal.update(id, { status: 'done' })
 On a phone, hold a bar for a moment to pick it up (a quick swipe still scrolls). Arrow keys move a focused bar,
 Shift+arrows change its length, Up/Down change its row.
 
+## Swipe actions
+Slide a list row sideways to show buttons behind it. Past half way the row stays open; a long pull runs the
+edge button straight away. An action can remove the row, and `ctx.undo()` puts it back.
+```js
+import { swipeItem, swipeActions } from '@tandem/components'
+
+list.innerHTML = items.map((it) => swipeItem({
+  id: it.id,
+  body: renderRow(it),                                         // your own row HTML
+  start: [{ id: 'done', label: 'Done', icon: 'check', tone: 'good' }],   // pull right
+  end: [                                                       // pull left; the first sits at the edge
+    { id: 'delete', label: 'Delete', icon: 'trash', tone: 'bad', remove: true },
+    { id: 'later', label: 'Later', icon: 'clock' },
+  ],
+})).join('')
+
+swipeActions(list, {
+  onAction: (action, ctx) => {                                 // ctx: { row, id, action, undo }
+    if (action === 'delete') toast('Deleted', { undo: () => ctx.undo() })
+  },
+}).peek()                                                      // a small nudge that hints at the gesture
+```
+Tones: good · bad · warn · accent · neutral. Button width: `--swp-w` (76px). Up-and-down scrolling still works.
+Keyboard: focus a row, ← or → opens it, Escape shuts it.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

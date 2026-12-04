@@ -82,6 +82,25 @@ const TL_MOD = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706', Ops
 const TL_TASKS = [['t1', 'PW', -3, 1, 'Booking screens', 'Booking'], ['t2', 'PW', 2, 6, 'Calendar polish', 'Booking'], ['t3', 'AB', -2, 3, 'API: rentals', 'Booking'], ['t4', 'AB', 4, 9, 'Payment links', 'Payments'],
   ['t5', 'MC', -1, 2, 'Write specs', 'Ops'], ['t6', 'MC', 3, 5, 'Review round 3', 'Ops'], ['t7', 'NS', 0, 4, 'Phone tab bar', 'Mobile'], ['t8', 'NS', 6, 10, 'Offline mode', 'Mobile'], ['t9', 'KP', 1, 7, 'Receipts', 'Payments']];
 
+/* Swipe actions demo data */
+const SW_MAIL = [
+  ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
+  ['m2', 1, 'Design review moved', 'Can we meet at 3pm instead? The room is booked until 2.', '08:15', true],
+  ['m3', 2, 'Invoice #2041', 'Thanks for your payment. A copy of the receipt is attached.', 'Mon', false],
+  ['m4', 3, 'Weekend shifts', 'Two people still need to confirm their Saturday shift.', 'Mon', false],
+  ['m5', 4, 'New comment on “Roadmap”', 'Looks good. Should the mobile work come first?', 'Sun', false],
+  ['m6', 5, 'Password changed', 'If this was not you, reset it from the sign-in page.', 'Sat', false],
+];
+const SW_TASKS = {
+  th: [['t1', 'โทรยืนยันลูกค้า 3 ราย', 'วันนี้ 10:00'], ['t2', 'เช็กน้ำมันเครื่องรถคันที่ 4', 'วันนี้'], ['t3', 'ส่งใบเสร็จเดือนนี้', 'พรุ่งนี้'], ['t4', 'ถ่ายรูปรถคันใหม่ลงเว็บ', 'ศ.'], ['t5', 'ต่อประกันรถ 2 คัน', 'สัปดาห์หน้า']],
+  en: [['t1', 'Call back three customers', 'Today 10:00'], ['t2', 'Check the oil on bike 4', 'Today'], ['t3', 'Send this month’s receipts', 'Tomorrow'], ['t4', 'Photos of the new bike', 'Fri'], ['t5', 'Renew insurance for 2 bikes', 'Next week']],
+};
+const SW_T = {
+  th: { done: 'เสร็จ', undo: 'ทำใหม่', later: 'ไว้ก่อน', del: 'ลบ', deleted: 'ลบแล้ว', undoBtn: 'ย้อนกลับ', undone: 'คืนให้แล้ว', snoozed: 'เลื่อนไปพรุ่งนี้', title: 'งานวันนี้' },
+  en: { done: 'Done', undo: 'Not done', later: 'Later', del: 'Delete', deleted: 'Deleted', undoBtn: 'Undo', undone: 'Restored', snoozed: 'Moved to tomorrow', title: 'Today' },
+};
+const swMailRow = ([id, who, subj, text, time, unread]) => `<div class="cp-sw-mail${unread ? ' is-unread' : ''}">${C.av(people[who % people.length])}<div class="cp-sw-mail__t"><b>${esc(people[who % people.length].name)}<i class="cp-sw-flag" aria-hidden="true">${icon('flag')}</i><time>${esc(time)}</time></b><span>${esc(subj)}</span><small>${esc(text)}</small></div></div>`;
+
 /* Pretty-print builder output for the HTML tab: tidy class lists, one element per line. */
 const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'col']);
 const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2318,6 +2337,155 @@ const moduleColour = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706
       ['tl.add(item) · tl.update(id, patch) · tl.remove(id) · tl.items() · tl.setItems(list)', 'Change bookings from your code; <code>update</code> glides the bar to its new place.'],
     ],
     notes: '<p>Every bar is a button: Tab reaches it, Enter opens it, the arrow keys move it and a hidden status line reads out each change. The names column and the day header stay in place while you scroll. On a phone a quick swipe scrolls the timeline; hold a bar for a moment to pick it up. With reduced motion, bars jump instead of gliding.</p>',
+  },
+  swipe: {
+    title: 'Swipe actions',
+    lead: 'Slide a row sideways to show the buttons behind it. They fan out from under each other as the row moves, and each icon grows as it comes into view. Let go past half way and the row stays open. <b>Pull further</b> and the edge button stretches over the whole row: let go there and it runs straight away. An action can remove the row, and the row can be put back. Up-and-down scrolling still works; only a sideways move picks up a row.',
+    examples: [
+      {
+        title: 'Inbox',
+        desc: 'Pull a message left to flag or delete it, right to mark it read. A long pull left deletes it (with Undo). With the keyboard: focus a row, then ← or →; Escape shuts it.',
+        stage: { height: 560, center: false, pad: true },
+        controls: [
+          { type: 'seg', key: 'sides', label: 'Sides', options: [['both', 'Both'], ['end', 'Left pull only']], value: 'both' },
+          { type: 'switch', key: 'full', label: 'Long swipe runs the edge action', value: true },
+          { type: 'seg', key: 'look', label: 'Buttons show', options: [['both', 'Icon + label'], ['icons', 'Icons'], ['labels', 'Labels']], value: 'both' },
+          { type: 'range', key: 'w', label: 'Button width', min: 60, max: 96, step: 2, value: 76, unit: ' px' },
+          { type: 'switch', key: 'single', label: 'One open at a time', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'peek', label: 'Show the hint', icon: 'sparkle', run: (stage) => stage.querySelector('.cp-sw-list').__swp?.peek() },
+          { type: 'button', key: 'reset', label: 'Reset list', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.cp-sw-list').__reset?.() },
+        ],
+        html: (c) => `<div class="card card--flush cp-sw-list"${c.w !== 76 ? ` style="--swp-w:${c.w}px"` : ''}>${SW_MAIL.map((m) => C.swipeItem({
+          id: m[0], look: c.look, body: swMailRow(m),
+          start: c.sides === 'both' ? [{ id: 'read', label: m[5] ? 'Read' : 'Unread', icon: 'mail', tone: 'accent' }] : [],
+          end: [{ id: 'delete', label: 'Delete', icon: 'trash', tone: 'bad', remove: true }, { id: 'flag', label: 'Flag', icon: 'flag', tone: 'warn' }],
+        })).join('')}</div>`,
+        mount: (stage, c) => {
+          const list = stage.querySelector('.cp-sw-list');
+          M.reduceMotion(c.rm ? true : null);
+          const sw = C.swipeActions(list, {
+            full: c.full, single: c.single,
+            onAction: (id, ctx) => {
+              const box = ctx.row.querySelector('.cp-sw-mail');
+              if (id === 'read') { const unread = box.classList.toggle('is-unread'); ctx.row.querySelector('[data-act="read"] .swp__lb').textContent = unread ? 'Read' : 'Unread'; }
+              if (id === 'flag') box.classList.toggle('is-flagged');
+              if (id === 'delete') O.toast('Message deleted', { undo: () => ctx.undo() });
+            },
+          });
+          const t = setTimeout(() => sw.peek(), 700);
+          const fresh = list.innerHTML;
+          list.__reset = () => { sw.close(); list.innerHTML = fresh; if (!M.RM()) M.g.from(list.children, { opacity: 0, y: 10, duration: 0.35, stagger: 0.04, ease: 'power2.out', clearProps: 'all' }); };
+          return () => { clearTimeout(t); sw.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [c.full ? '' : 'full: false', c.single ? '' : 'single: false'].filter(Boolean);
+          return tabsOf(`import { swipeItem, swipeActions } from '@tandem/components'
+import { toast } from '@tandem/overlays'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows jump open and shut instead of gliding\n" : ''}
+const list = document.querySelector('#inbox')
+list.innerHTML = messages.map((m) => swipeItem({
+  id: m.id,${c.look !== 'both' ? `\n  look: '${c.look}',` : ''}
+  body: renderMessage(m),                       // your own row HTML
+  ${c.sides === 'both' ? `start: [{ id: 'read', label: 'Read', icon: 'mail', tone: 'accent' }],   // pull right
+  ` : ''}end: [                                        // pull left; the first one sits at the edge
+    { id: 'delete', label: 'Delete', icon: 'trash', tone: 'bad', remove: true },
+    { id: 'flag', label: 'Flag', icon: 'flag', tone: 'warn' },
+  ],
+})).join('')
+
+const sw = swipeActions(list, {${opts.length ? `\n  ${opts.join(', ')},` : ''}
+  onAction: (action, ctx) => {                  // ctx: { row, id, action, undo }
+    if (action === 'delete') {
+      api.delete(ctx.id)
+      toast('Message deleted', { undo: () => { api.restore(ctx.id); ctx.undo() } })
+    }
+    if (action === 'flag') api.flag(ctx.id)
+    // return false to keep a row that has remove: true
+  },
+})
+sw.peek()   // a small nudge the first time, so people know rows can be swiped`,
+          `<div id="inbox" class="card card--flush"></div>
+
+<!-- each row swipeItem() makes: -->
+<div class="swp${c.look !== 'both' ? ` swp--${c.look}` : ''}" data-id="m1">
+  <div class="swp__main" tabindex="0">…your row…</div>
+  <div class="swp__acts swp__acts--start">…</div>
+  <div class="swp__acts swp__acts--end">…</div>
+</div>`,
+          c.w !== 76 ? `/* every button ${c.w}px wide (set it on the list or any parent) */
+#inbox { --swp-w: ${c.w}px; }` : `/* the defaults; change them on the list or any parent */
+#inbox { --swp-w: 76px; --swp-bg: var(--card); }`);
+        },
+      },
+      {
+        title: 'Phone task list',
+        desc: 'Pull right to tick a task done (pull it again to undo), left to put it off or delete it. Rows that are not removed spring back by themselves.',
+        stage: { height: 520, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'full', label: 'Long swipe runs the edge action', value: true },
+          { type: 'seg', key: 'look', label: 'Buttons show', options: [['icons', 'Icons'], ['both', 'Icon + label']], value: 'icons' },
+        ],
+        html: (c) => { const T = SW_T[c.lang]; return `<div class="cp-sw-phone"><div class="cp-sw-phone__head"><b>${esc(T.title)}</b><small>${SW_TASKS[c.lang].length}</small></div><div class="cp-sw-tasks">${SW_TASKS[c.lang].map(([id, text, when]) => C.swipeItem({
+          id, look: c.look, label: text,
+          body: `<div class="cp-sw-task"><span class="cp-sw-task__tick">${icon('check')}</span><span><b>${esc(text)}</b><small>${icon('clock')}${esc(when)}</small></span></div>`,
+          start: [{ id: 'done', label: T.done, icon: 'check', tone: 'good' }],
+          end: [{ id: 'delete', label: T.del, icon: 'trash', tone: 'bad', remove: true }, { id: 'later', label: T.later, icon: 'clock', tone: 'neutral' }],
+        })).join('')}</div></div>`; },
+        mount: (stage, c) => {
+          const T = SW_T[c.lang], list = stage.querySelector('.cp-sw-tasks');
+          const sw = C.swipeActions(list, {
+            full: c.full,
+            onAction: (id, ctx) => {
+              const task = ctx.row.querySelector('.cp-sw-task');
+              if (id === 'done') {
+                const on = task.classList.toggle('is-done');
+                ctx.row.querySelector('[data-act="done"] .swp__lb').textContent = on ? T.undo : T.done;
+                if (on && !M.RM()) M.g.fromTo(task.querySelector('.cp-sw-task__tick'), { scale: 0.4 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', delay: 0.2, clearProps: 'transform' });
+              }
+              if (id === 'later') O.toast(T.snoozed, { icon: 'clock' });
+              if (id === 'delete') O.toast(T.deleted, { undo: () => ctx.undo(), undoLabel: T.undoBtn, undoneText: T.undone });
+            },
+          });
+          return () => sw.destroy();
+        },
+        code: (c) => {
+          const T = SW_T[c.lang];
+          return tabsOf(`import { swipeItem, swipeActions } from '@tandem/components'
+
+list.innerHTML = tasks.map((t) => swipeItem({
+  id: t.id, label: t.title,${c.look !== 'both' ? ` look: '${c.look}',          // labels stay for screen readers` : ''}
+  body: renderTask(t),
+  start: [{ id: 'done', label: ${q(T.done)}, icon: 'check', tone: 'good' }],
+  end: [
+    { id: 'delete', label: ${q(T.del)}, icon: 'trash', tone: 'bad', remove: true },
+    { id: 'later', label: ${q(T.later)}, icon: 'clock' },          // tone 'neutral' by default
+  ],
+})).join('')
+
+swipeActions(list, {${c.full ? '' : '\n  full: false,                                  // only open; never run on a long pull'}
+  onAction: (action, ctx) => {
+    if (action === 'done') markDone(ctx.id)       // not removed: the row springs back
+    if (action === 'later') snooze(ctx.id)
+    if (action === 'delete') remove(ctx.id)       // remove: true slides it off; ctx.undo() brings it back
+  },
+})`,
+          `<div class="tasks">…rows from swipeItem()…</div>`,
+          `/* icons only on a phone, a little narrower */
+.tasks { --swp-w: 68px; }`);
+        },
+      },
+    ],
+    api: [
+      ['swipeItem({ body, start, end, id, look, label })', 'HTML for one row. <code>start</code> shows when the row is pulled right, <code>end</code> when it is pulled left. List actions from the screen edge inward: the first sits at the edge and is the one a long swipe runs.'],
+      ['action: { id, label, icon, tone, remove }', '<code>tone</code>: good · bad · warn · accent · neutral. <code>remove: true</code> slides the row off and closes the gap.'],
+      ['swipeActions(list, { full, fullAt, single, haptic, onAction, onOpen, onClose })', 'Wires every row inside <code>list</code> (rows added later too). <code>fullAt</code>: how far a long swipe must go (0.55 of the row). <code>haptic</code>: a tiny buzz on phones that support it.'],
+      ['onAction(id, ctx) · ctx.undo()', '<code>ctx</code> = { row, id, action, undo }. Return <code>false</code> to keep a row that would be removed. <code>ctx.undo()</code> slides a removed row back in.'],
+      ['sw.open(row, side) · sw.close(row?) · sw.peek(row?, side) · sw.openRow', 'Open or shut from code. <code>peek</code> nudges a row so people learn it can be swiped. A row can be an element, its <code>data-id</code> or a selector.'],
+      ['--swp-w · --swp-bg', 'Button width (76px) and row colour, on the list or any parent.'],
+    ],
+    notes: '<p>Every action is a real button. With the keyboard, focus a row and press ← or → to open it; the buttons join the Tab order, and Escape shuts the row again. Screen readers can reach the buttons without swiping. Rows use <code>touch-action: pan-y</code>, so the page still scrolls up and down. With reduced motion, rows open and shut without gliding.</p>',
   },
   empty: {
     title: 'Empty state',

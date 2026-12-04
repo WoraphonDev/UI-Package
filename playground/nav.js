@@ -23,8 +23,8 @@ export const SECTIONS = [
   { group: 'Components', id: 'pickers', src: 'components', label: 'Pickers & tabs', icon: 'sliders', blurb: 'Segmented, tabs, chips', subs: [
     ['seg', 'Segmented'], ['tabs', 'Tabs'], ['chips', 'Chips & filters'],
   ] },
-  { group: 'Components', id: 'data', src: 'components', label: 'Data display', icon: 'table', blurb: 'Tags, avatars, cards, tables, data grid, timeline', subs: [
-    ['tag', 'Tag'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['card', 'Card'], ['kpi', 'KPI'], ['table', 'Table'], ['grid', 'Data grid'], ['timeline', 'Booking timeline'], ['empty', 'Empty state'],
+  { group: 'Components', id: 'data', src: 'components', label: 'Data display', icon: 'table', blurb: 'Tags, avatars, cards, tables, data grid, timeline, swipe rows', subs: [
+    ['tag', 'Tag'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['card', 'Card'], ['kpi', 'KPI'], ['table', 'Table'], ['grid', 'Data grid'], ['timeline', 'Booking timeline'], ['swipe', 'Swipe actions'], ['empty', 'Empty state'],
   ] },
   { group: 'Components', id: 'progress', src: 'components', label: 'Progress', icon: 'clock', blurb: 'Meter, ring, steps', subs: [
     ['meter', 'Meter'], ['ring', 'Ring'], ['steps', 'Steps'],

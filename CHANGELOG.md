@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 — 2026-12-04
+- `@tandem/components` 0.6.0: new `swipeItem({ body, start, end, id, look })` and
+  `swipeActions(list, { full, fullAt, single, haptic, onAction, onOpen, onClose })`. Slide a list row sideways to
+  show buttons behind it: they fan out from under each other and each icon grows as it comes into view. Past half
+  way (or after a quick flick) the row stays open. A long pull stretches the edge button over the row, its icon
+  riding with the finger, with a small pop and a phone buzz; letting go runs it. `remove: true` slides the row off
+  and closes the gap, and `ctx.undo()` slides it back in. One row open at a time, a tap elsewhere shuts it,
+  `peek()` nudges a row to teach the gesture. Real buttons, keyboard (← → Escape), `touch-action: pan-y` so
+  lists still scroll. Neutral by design: any row HTML, any labels and language, five tones.
+- Playground: Components › Data display › Swipe actions (an inbox, and a phone task list in Thai or English).
+
 ## 0.9.0 — 2026-12-04
 - `@tandem/components` 0.5.0: new `timeline(el, { rows, items, from, days, locale, edit, onChange, onOpen, onAdd, onClash })`.
   A booking calendar: rows (bikes, rooms, people) against days, with a bar per booking. Drag a bar to another day

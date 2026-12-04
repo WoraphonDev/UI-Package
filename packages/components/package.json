@@ -1,6 +1,6 @@
 {
   "name": "@tandem/components",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Buttons, inputs, segmented, switch, tabs, tags, avatars, cards, tables, data grid, code field, sliders, colour swatches, meters, rings, steps.",
   "type": "module",
   "license": "UNLICENSED",
