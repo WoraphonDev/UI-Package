@@ -16,6 +16,9 @@ const hoverHint = () => (M.fine.matches ? '' : '<p class="mo-hint">Hover effects
 /** Force reduced motion for this one call only, then follow the OS again. */
 const scopedRM = (on, fn) => { M.reduceMotion(on ? true : null); try { return fn(); } finally { M.reduceMotion(null); } };
 
+/* ---------------- bin: files for the list demo ---------------- */
+const MO_FILES = [['Menu photos.zip', '24 MB · yesterday', 'image'], ['Rota — week 49.pdf', '310 KB · Monday', 'calendar'], ['Supplier prices.xlsx', '88 KB · last week', 'table']];
+
 /* ---------------- swap: a tiny four-page "app" ---------------- */
 const SWAP0 = { ...M.swapTiming }; // library defaults, restored after each demo swap
 const APP = [
@@ -1304,5 +1307,128 @@ form.addEventListener('submit', (e) => {
       ['sendOff.reset(button)', 'Brings the plane and label back. Called for you after <code>back</code> seconds.'],
     ],
     notes: '<p>While it flies the button gets <code>aria-disabled</code>, so a second press does nothing, and “Sent” is read out by screen readers. With reduced motion the button simply switches to “Sent”.</p>',
+  },
+
+  /* ======================================================================= bin */
+  bin: {
+    title: 'Delete button',
+    lead: 'The bin on the button opens its lid and eats its own label: each letter hops in, the bin gulps as it lands, the lid snaps shut and the bin chews before “Deleted” rises in.',
+    examples: [
+      {
+        title: 'The bin eats the word',
+        desc: 'Press Delete. Change which letter jumps first, whether the bin chews, and what it says afterwards.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'seg', key: 'order', label: 'First to jump', options: [['first', 'Nearest letter'], ['last', 'Last letter']], value: 'first' },
+          { type: 'switch', key: 'chew', label: 'Chew after', value: true },
+          { type: 'text', key: 'done', label: 'Done text', value: 'Deleted' },
+          { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
+          { type: 'seg', key: 'variant', label: 'Button', options: [['danger', 'Red'], ['ghost', 'Quiet'], ['dark', 'Dark']], value: 'danger' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'go', label: 'Delete', icon: 'trash', primary: true, run: (stage) => stage.querySelector('.mo-bin .btn')?.click() },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => M.binEat.reset(stage.querySelector('.mo-bin .btn')) },
+        ],
+        html: (c) => `<div class="mo-bin">${C.btn('Delete', { variant: c.variant, icon: 'trash', cls: 'mo-bin__btn' })}</div>`,
+        mount: (stage, c) => {
+          const b = stage.querySelector('.mo-bin .btn');
+          b.addEventListener('click', () => scopedRM(c.rm, () => M.binEat(b, { order: c.order, chew: c.chew, done: c.done, back: c.back })));
+        },
+        code: (c) => {
+          const opts = [c.order === 'last' ? "order: 'last'" : '', c.chew ? '' : 'chew: false', c.done !== 'Deleted' ? `done: ${q(c.done)}` : '', `back: ${c.back}`].filter(Boolean);
+          return [
+            JS(`import { btn } from '@tandem/components'
+import { binEat${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // the label just changes to "${c.done}"
+` : ''}
+box.innerHTML = btn('Delete', { variant: '${c.variant}', icon: 'trash' })
+const del = box.querySelector('.btn')
+
+del.addEventListener('click', () => {
+  binEat(del, { ${opts.join(', ')} })${+c.back === 0 ? '\n  // back: 0 keeps "' + c.done + '" — call binEat.reset(del) to bring the word back' : ''}
+})`),
+            HTML(`<!-- any button with a <span> label works; its icon is swapped for a bin with a lid -->
+<button type="button" class="btn btn--${c.variant}"><svg>…trash icon…</svg><span>Delete</span></button>`),
+            CSS(`/* binEat() uses .bin-eat, .bin__ch and .is-eaten from @tandem/motion/motion.css */
+${c.variant === 'danger' ? '.btn--danger.is-eaten { background: color-mix(in srgb, var(--bad) 78%, #000); }   /* a darker red once eaten */' : `.bin-eat:not(.btn--danger).is-eaten { color: var(--bad); }   /* the ${c.variant} button turns red once eaten */`}`),
+          ];
+        },
+      },
+      {
+        title: 'File list',
+        desc: 'A real use: the bin eats the word, then the row folds away. With “Ask first”, the first press asks “Sure?”.',
+        stage: { height: 320 },
+        controls: [
+          { type: 'switch', key: 'ask', label: 'Ask first', value: true },
+          { type: 'switch', key: 'fold', label: 'Remove the row', value: true },
+          { type: 'button', key: 'again', label: 'Bring files back', icon: 'refresh', run: (stage) => stage.dispatchEvent(new Event('mo-refill')) },
+        ],
+        html: () => `<div class="mo-docs">${MO_FILES.map(([n, s, ic]) => `<div class="mo-doc"><span class="mo-doc__ic">${icon(ic)}</span><span class="mo-doc__text"><b>${n}</b><small>${s}</small></span>${C.btn('Delete', { variant: 'ghost', size: 'sm', icon: 'trash' })}</div>`).join('')}</div>`,
+        mount: (stage, c) => {
+          const list = stage.querySelector('.mo-docs');
+          const refill = () => { list.innerHTML = MO_FILES.map(([n, s, ic]) => `<div class="mo-doc"><span class="mo-doc__ic">${icon(ic)}</span><span class="mo-doc__text"><b>${n}</b><small>${s}</small></span>${C.btn('Delete', { variant: 'ghost', size: 'sm', icon: 'trash' })}</div>`).join(''); M.slide(list.children, { y: 8 }); };
+          stage.addEventListener('mo-refill', refill);
+          list.addEventListener('click', (e) => {
+            const b = e.target.closest('.btn'); if (!b || b.__eating) return;
+            const row = b.closest('.mo-doc'), label = b.querySelector(':scope > span');
+            if (c.ask && !b.__sure) {
+              b.__sure = true; M.pop(b); label.textContent = 'Sure?'; b.classList.add('btn--danger');
+              b.__t = setTimeout(() => { b.__sure = false; label.textContent = 'Delete'; b.classList.remove('btn--danger'); }, 2500);
+              return;
+            }
+            clearTimeout(b.__t); label.textContent = 'Delete'; b.classList.add('btn--danger');
+            M.binEat(b, { back: c.fold ? 0 : 2, onDone: () => {
+              if (!c.fold) { setTimeout(() => b.classList.remove('btn--danger'), 2400); return; }
+              M.g.timeline({ delay: 0.35, onComplete: () => { row.remove(); if (!list.children.length) list.innerHTML = '<p class="mo-hint">All clean. Press “Bring files back”.</p>'; } })
+                .to(row, { opacity: 0, x: 30, duration: 0.3, ease: 'power2.in' })
+                .to(row, { height: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0, duration: 0.3, ease: 'power2.inOut' });
+            } });
+          });
+          return () => stage.removeEventListener('mo-refill', refill);
+        },
+        code: (c) => [
+          JS(`import { binEat${c.fold ? ', g' : ''} } from '@tandem/motion'
+
+list.addEventListener('click', (e) => {
+  const del = e.target.closest('.btn')
+  if (!del) return
+  const label = del.querySelector('span')
+${c.ask ? `
+  // first press asks, second press deletes
+  if (!del.dataset.sure) {
+    del.dataset.sure = '1'; label.textContent = 'Sure?'
+    setTimeout(() => { delete del.dataset.sure; label.textContent = 'Delete' }, 2500)
+    return
+  }
+` : ''}
+  binEat(del, { ${c.fold ? `back: 0, onDone: () => {
+    // then the row slides out and folds away
+    const row = del.closest('.file')
+    g.timeline({ delay: 0.35, onComplete: () => row.remove() })
+      .to(row, { opacity: 0, x: 30, duration: 0.3 })
+      .to(row, { height: 0, paddingTop: 0, paddingBottom: 0, duration: 0.3 })
+  } ` : 'back: 2 '}})
+  deleteFile(del.closest('.file').dataset.id)   // your own code
+})`),
+          HTML(`<div class="files">
+  <div class="file" data-id="1">
+    <span class="file__icon"><svg>…</svg></span>
+    <span><b>Menu photos.zip</b><small>24 MB</small></span>
+    <button type="button" class="btn btn--ghost btn--sm"><svg>…</svg><span>Delete</span></button>
+  </div>
+  …
+</div>`),
+        ],
+      },
+    ],
+    api: [
+      ['binEat(button, options)', 'Plays the story and returns the GSAP timeline. The button needs a <code>&lt;span&gt;</code> label; its icon is swapped for a bin with a lid.'],
+      ['order', "<code>'first'</code>: the letter next to the bin jumps first. <code>'last'</code>: the far end goes first."],
+      ['done · chew · back', 'The text that rises in afterwards, whether the bin chews, and seconds before the word comes back (<code>0</code> = stay).'],
+      ['onDone(button)', 'Runs when the new label is in — remove the row, show an undo toast…'],
+      ['binEat.reset(button)', 'Brings the word back. Called for you after <code>back</code> seconds.'],
+      ['binIcon', 'The two-part bin SVG as a string, if you want it in your own markup.'],
+    ],
+    notes: '<p>While it plays, the button gets <code>aria-disabled</code>, and the label keeps the full word for screen readers. With reduced motion the label simply changes.</p>',
   },
 };

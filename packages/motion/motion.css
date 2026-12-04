@@ -29,3 +29,9 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .fly.is-sent { background: var(--good, #16a36a) !important; border-color: transparent !important; color: #fff !important; transition: background .35s, color .35s, border-color .35s; }
 .fly__dot { position: absolute; z-index: 1; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--accent, #5b4cf0); pointer-events: none; }
 .btn--primary.fly .fly__dot, .btn--dark.fly .fly__dot { background: color-mix(in srgb, var(--accent, #5b4cf0) 70%, var(--ink, #14161c)); }
+/* binEat(): letters hop into the bin */
+.bin-eat { overflow: visible !important; }
+.bin__ch { display: inline-block; will-change: transform; }
+.bin-eat > .bin { overflow: visible; }
+.btn--danger.is-eaten { background: color-mix(in srgb, var(--bad, #e0464c) 78%, #000); }
+.bin-eat:not(.btn--danger).is-eaten { color: var(--bad, #e0464c); }

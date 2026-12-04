@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 — 2026-12-04
+- `@tandem/motion` 0.3.0: new `binEat(button, { order, chew, done, back })`. The bin on a Delete button opens its lid
+  and eats its own label: letters hop in one by one, the bin gulps as each lands, the lid snaps shut, the bin chews,
+  and “Deleted” rises in, then the word comes back. Also exports `binIcon` (the two-part bin SVG).
+- Playground: Motion › Delete button page (single button + a file list that asks first and folds the row away).
+
 ## 0.4.0 — 2026-12-04
 - `@tandem/components` 0.4.0: new code field — `otp()`, `bindOtp()`, `otpState()`, `otpClear()`, `otpValue()`.
   One box per character; typing moves on, Backspace goes back, paste and phone autofill fill every box.

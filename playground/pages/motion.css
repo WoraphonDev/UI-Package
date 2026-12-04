@@ -188,3 +188,17 @@
 .mo-chat__bar .input { flex: 1; min-width: 0; border: 0; background: transparent; box-shadow: none; }
 .mo-chat__go { border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 0; flex: none; }
 .mo-chat__go:hover { background: var(--accent-2); }
+
+/* ---------- delete button ---------- */
+.mo-bin .btn { min-width: 110px; }
+.mo-docs { width: 100%; max-width: 420px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-2); padding: 4px 6px; overflow: hidden; display: flex; flex-direction: column; }
+.mo-doc { display: flex; align-items: center; gap: 12px; padding: 10px; overflow: hidden; }
+.mo-doc + .mo-doc { border-top: 1px solid var(--line); }
+.mo-doc:hover { background: var(--card-2); }
+.mo-doc__ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--bg-2); color: var(--ink-2); flex: none; }
+.mo-doc__ic svg { width: 18px; height: 18px; }
+.mo-doc__text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.mo-doc__text b { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mo-doc__text small { font-size: 12px; color: var(--muted); }
+.mo-doc .btn { flex: none; min-width: 84px; }
+.mo-docs .mo-hint { padding: 28px 0; }

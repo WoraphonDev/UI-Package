@@ -10,7 +10,7 @@ export const SECTIONS = [
   { group: 'Animate', id: 'motion', label: 'Motion', icon: 'sparkle', blurb: 'Every animation helper', subs: [
     ['indicator', 'Stretchy indicator'], ['swap', 'Page transition'], ['text', 'Text reveal'], ['rise', 'Stagger & rise'],
     ['count', 'Count up'], ['charts', 'Bars, meter & ring'], ['magnetic', 'Magnetic'], ['lift', 'Hover lift'],
-    ['feedback', 'Pop, shake & flash'], ['drag', 'Drag & drop'], ['theme', 'Theme reveal'], ['send', 'Send button'],
+    ['feedback', 'Pop, shake & flash'], ['drag', 'Drag & drop'], ['theme', 'Theme reveal'], ['send', 'Send button'], ['bin', 'Delete button'],
   ] },
   /* The five Components sections all read their pages from pages/components.js (src). */
   { group: 'Components', id: 'buttons', src: 'components', label: 'Buttons', icon: 'cursor', blurb: 'Button, icon button, busy state', subs: [
