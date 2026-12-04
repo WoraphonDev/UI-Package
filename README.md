@@ -13,6 +13,9 @@ split into small packages so each project takes only what it needs.
 | `@tandem/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 
 ## Try it
+Online: **https://woraphondev.github.io/UI-Package/playground/**
+
+Or on your own computer:
 ```bash
 npm run dev
 ```
