@@ -3,6 +3,7 @@
   "private": true,
   "description": "Tandem UI — motion, components and app shell as Vanilla JS packages, plus a playground.",
   "license": "MIT",
+  "type": "module",
   "workspaces": [
     "packages/*"
   ],
@@ -11,6 +12,12 @@
     "rename-scope": "node scripts/rename-scope.mjs",
     "pack:check": "npm pack --dry-run --workspaces",
     "release:dry": "npm publish --dry-run --workspaces",
-    "release": "npm publish --workspaces"
+    "release": "npm publish --workspaces",
+    "check:packages": "node scripts/check-packages.mjs",
+    "check:smoke": "node scripts/smoke.mjs",
+    "test": "npm run check:packages && npm run check:smoke"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.2"
   }
 }

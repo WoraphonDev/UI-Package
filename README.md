@@ -33,13 +33,27 @@ import '@gecko-ui-kit/components/style.css'
 import { rise, indicator } from '@gecko-ui-kit/motion'
 import { bindAll } from '@gecko-ui-kit/components'
 ```
-Not on npm yet? Install from the folder: `npm install ../VanillaJS-Library/packages/motion`.
+The packages are on npm: https://www.npmjs.com/org/gecko-ui-kit
 Publishing steps (scope rename, licence, release commands) are in `PUBLISHING.md`.
+
+## Checks
+Every push to GitHub runs the checks in `.github/workflows/check.yml` (the ✓ or ✗ next to each commit).
+Run the same on your computer before a release:
+```bash
+npm install
+npx playwright install chromium   # once, downloads the test browser
+npm test
+```
+- `npm run check:packages`: package names, versions, licence, imports and that every file parses (a few seconds)
+- `npm run check:smoke`: opens every playground page on desktop and on a phone in dark mode with reduced motion,
+  fails on any JavaScript error or sideways scroll, and checks that every control changes the code shown under it
+  (about a minute; `npm run check:smoke -- motion` checks only the motion pages)
 
 ## Folders
 - `packages/` — the library
 - `playground/` — the try-it site (uses the packages itself)
 - `tandem/` — the original full demo app the library came from
+- `scripts/` — the checks, and the scope rename
 
 See `CLAUDE.md` for how to add a new motion, and `CHANGELOG.md` for versions.
 

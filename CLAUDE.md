@@ -37,6 +37,12 @@ tandem/        the original demo app (reference only, not a package)
 `npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open
 http://localhost:5180/playground/
 
+## Checks (CI)
+`npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope)
++ `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
+sideways scroll, or a control that does not change its code). GitHub Actions runs both on every push
+(`.github/workflows/check.yml`). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
+
 ## How to add a new motion (the owner will ask for this often)
 1. Write it in `packages/motion/src/<file>.js` and export it from `packages/motion/index.js`.
    Accept elements or selectors, return the GSAP tween/timeline, honour `RM()`/`D()`.

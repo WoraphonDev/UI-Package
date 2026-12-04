@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+/*
+  Checks the six packages before they can reach npm. No browser, no installs, a few seconds.
+
+    npm run check:packages
+
+  - package.json: scope, version, MIT licence, public access, repository and exports all present
+  - every file a package imports exists, and every package it imports is in its dependencies
+  - packages that use each other ask for a version range the sibling's current version fits
+  - every .js file parses (node --check)
+  - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
+  Exits with 1 and a list of problems if anything is wrong.
+*/
+import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { join, dirname, resolve, relative, extname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const problems = [];
+const bad = (where, what) => problems.push(`${where}: ${what}`);
+const walk = (d, skip = new Set()) => readdirSync(d).flatMap((f) => {
+  const p = join(d, f);
+  if (statSync(p).isDirectory()) return skip.has(f) ? [] : walk(p, skip);
+  return [p];
+});
+
+const dirs = readdirSync(join(ROOT, 'packages')).filter((d) => existsSync(join(ROOT, 'packages', d, 'package.json')));
+const pkgs = Object.fromEntries(dirs.map((d) => [d, JSON.parse(readFileSync(join(ROOT, 'packages', d, 'package.json'), 'utf8'))]));
+const scope = pkgs.motion?.name.split('/')[0];
+const versionOf = Object.fromEntries(Object.values(pkgs).map((p) => [p.name, p.version]));
+
+/* ^0.a.b takes 0.a.x (x >= b); ^a.b.c with a >= 1 takes a.x.x; ~a.b.c takes a.b.x; a plain version must match exactly. */
+function fits(range, version) {
+  const m = /^([~^]?)(\d+)\.(\d+)\.(\d+)$/.exec(range);
+  const v = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
+  if (!m || !v) return false;
+  const [, op, ...r] = m, want = r.map(Number), have = v.slice(1).map(Number);
+  const cmp = have[0] - want[0] || have[1] - want[1] || have[2] - want[2];
+  if (cmp < 0) return false;
+  if (op === '') return cmp === 0;
+  if (op === '~' || want[0] === 0) return have[0] === want[0] && have[1] === want[1];
+  return have[0] === want[0];
+}
+
+for (const [dir, pj] of Object.entries(pkgs)) {
+  const where = `packages/${dir}`, base = join(ROOT, 'packages', dir);
+  if (pj.name !== `${scope}/${dir}`) bad(where, `name should be ${scope}/${dir}, is ${pj.name}`);
+  if (!/^\d+\.\d+\.\d+$/.test(pj.version || '')) bad(where, `version "${pj.version}" is not x.y.z`);
+  if (pj.license !== 'MIT') bad(where, 'license should be MIT');
+  if (!existsSync(join(base, 'LICENSE'))) bad(where, 'LICENSE file is missing (npm only packs the package folder)');
+  if (!existsSync(join(base, 'README.md'))) bad(where, 'README.md is missing');
+  if (pj.publishConfig?.access !== 'public') bad(where, 'publishConfig.access should be "public" (scoped packages are private otherwise)');
+  if (pj.type !== 'module') bad(where, 'type should be "module"');
+  if (!pj.repository?.url) bad(where, 'repository is missing');
+  if (pj.private) bad(where, 'is marked private, npm will refuse it');
+  for (const [k, v] of Object.entries(pj.exports || {})) if (!existsSync(join(base, v))) bad(where, `exports "${k}" points at ${v}, which does not exist`);
+
+  const deps = { ...pj.dependencies, ...pj.peerDependencies };
+  for (const [name, range] of Object.entries(pj.dependencies || {})) {
+    if (versionOf[name] && !fits(range, versionOf[name])) bad(where, `asks for ${name}@${range}, but that package is now ${versionOf[name]}`);
+  }
+
+  for (const f of walk(base, new Set(['node_modules'])).filter((f) => f.endsWith('.js'))) {
+    const src = readFileSync(f, 'utf8'), rel = relative(ROOT, f);
+    const re = /(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]|(?:^|\n)\s*import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
+    for (const m of src.matchAll(re)) {
+      const spec = m[1] || m[2] || m[3];
+      if (spec.startsWith('.')) { if (!existsSync(resolve(dirname(f), spec))) bad(rel, `imports ${spec}, which does not exist`); continue; }
+      const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
+      if (!(name in deps)) bad(rel, `imports ${spec}, but ${name} is not in its package.json dependencies`);
+      if (name === 'gsap' && spec !== 'gsap' && !spec.endsWith('.js')) bad(rel, `imports ${spec}: GSAP sub-paths need ".js" (e.g. gsap/Flip.js)`);
+    }
+    try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
+    catch (e) { bad(rel, `does not parse:\n    ${String(e.stderr).trim().split('\n').slice(0, 4).join('\n    ')}`); }
+  }
+}
+
+/* Old names left behind after the rename. */
+const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.md', '.json']);
+for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude']))) {
+  if (!TEXT.has(extname(f)) || f.endsWith('CHANGELOG.md') || f.endsWith('package-lock.json')) continue;
+  const n = readFileSync(f, 'utf8').split('@tandem/').length - 1;
+  if (n) bad(relative(ROOT, f), `still says @tandem/ ${n} time(s); the packages are ${scope}/*`);
+}
+
+if (problems.length) {
+  console.error(`✗ ${problems.length} problem(s):\n`);
+  for (const p of problems) console.error(`  • ${p}`);
+  process.exit(1);
+}
+console.log(`✓ ${dirs.length} packages OK: ${dirs.map((d) => `${pkgs[d].name}@${pkgs[d].version}`).join(', ')}`);

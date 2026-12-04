@@ -1,0 +1,44 @@
+# Runs on every push and pull request. A red ✗ on GitHub means something below failed:
+# open the run, click the red step and read the list of problems at the bottom.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  packages:
+    name: Packages (names, versions, imports)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check the six packages
+        run: npm run check:packages
+      - name: Show what npm would pack
+        run: npm pack --dry-run --workspaces
+
+  playground:
+    name: Playground (every page, desktop + phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Open every page and try every control
+        run: npm run check:smoke

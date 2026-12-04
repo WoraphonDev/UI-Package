@@ -94,6 +94,7 @@ const app = createShell({
   home: '${c.page.split('/')[0]}',
   pages: { /* see “Full app shell” */ },
 })
+app.go('#/${c.page}')      // open this page
 
 // after the data changed: the badge flashes to its new number
 requests.push(newRequest)

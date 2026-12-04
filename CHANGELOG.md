@@ -2,6 +2,16 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.26.1 — 2026-12-04
+Checks for every push (no package changed, nothing new on npm). First npm release is tagged `v0.26.0`.
+- `npm run check:packages`: names, versions, licence, public access, imports declared, sibling version ranges,
+  every file parses, no old `@tandem/` name left.
+- `npm run check:smoke`: Playwright opens all 104 playground pages on desktop (light) and on a phone (dark, reduced
+  motion), fails on JavaScript errors or sideways scroll, and checks that each of the 742 controls changes its code.
+- GitHub Actions (`.github/workflows/check.yml`) runs both on every push and pull request.
+- Playground: on Layout › Sidebar, the "Start page" control now shows `app.go('#/…')` in the code, so every choice
+  changes it (found by the new check).
+
 ## 0.26.0 — 2026-12-04
 Twelve pieces chosen from the owner's own Animated UI Kit, rewritten for the library (GSAP, theme tokens, `words`,
 reduced motion). `@tandem/motion` 0.8.0, `@tandem/components` 0.20.0, `@tandem/overlays` 0.5.0, `@tandem/shell` 0.2.0.

@@ -23,21 +23,23 @@ MIT licence (`LICENSE` in the repo root and a copy in every package folder, sinc
 
 1. Bump the version of every package that changed (`packages/*/package.json`) and the ranges other
    packages use for it (on 0.x a caret only allows patch updates: `^0.19.0` will not take 0.20.0).
+   Then run `npm install` once so `package-lock.json` follows. `npm run check:packages` tells you if a range was missed.
 2. Add a CHANGELOG entry.
-3. Check, then publish:
+3. Check, then publish (and make sure the latest commit has a green ✓ on GitHub):
    ```bash
+   npm test
    npm run pack:check
    npm run release:dry
    npm run release
    ```
    `npm run release` publishes all six. npm refuses a version that is already published, so if a package
    did not change, publish only the ones that did: `npm publish -w packages/components`.
-4. Commit, tag (`git tag v0.26.0`) and push.
+4. Commit, tag (`git tag v0.27.0`, the next CHANGELOG version) and push the commit and the tag (`git push --follow-tags`).
 
 ## Using the published packages
 
 ```bash
-npm install gsap @your-name/motion @your-name/components
+npm install gsap @gecko-ui-kit/motion @gecko-ui-kit/components
 ```
 Works with any bundler (Vite, webpack, esbuild…) or with a plain `<script type="importmap">` pointing at a CDN
-such as jsdelivr (`https://cdn.jsdelivr.net/npm/@your-name/motion@0.7/index.js`).
+such as jsdelivr (`https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.8/index.js`).
