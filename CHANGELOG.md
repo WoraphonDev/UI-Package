@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.17.0 — 2026-12-04
+- `@tandem/components` 0.12.0: new `timePicker(el, { look, value, step, min, max, disabled, hour12, words, onChange })` and `formatTime()`.
+  Two looks. `wheel`: hour and minute columns (and AM/PM) you scroll, drag or flick like a phone's clock; the
+  numbers curve away round a drum, taken or out-of-hours times are dimmed and skipped, and it always settles on
+  the nearest allowed time. `slots`: a grid of times grouped into morning, afternoon and evening; the highlight
+  slides to the new time (stretching across when it stays on the same row) and taken times are crossed out.
+  Values are always `'HH:MM'` (24-hour); `hour12` only changes what is shown. `setDisabled()` updates taken
+  times, e.g. when another day is picked. Wheel columns are spinbuttons; slots move with the arrow keys.
+- Packages that use `@tandem/components` now ask for `^0.12.0`.
+- Playground: Pickers & tabs › Time picker (a wheel with every setting, and booking slots in Thai or English).
+
 ## 0.16.0 — 2026-12-04
 - `@tandem/components` 0.11.0: new `multiSelect(el, { options, value, placeholder, max, creatable, closeOnSelect, name, disabled, words, onChange, onCreate })`.
   Pick several people, tags or options. Typing narrows the list (accents and case ignored, matching letters marked);

@@ -172,6 +172,14 @@ const MS_T = {
     words: { more: 'เพิ่มอีก…', empty: 'ไม่พบรายการ', create: (t) => `สร้าง “${t}”`, remove: 'นำออก', clear: 'ล้างทั้งหมด', added: (l) => `เพิ่ม ${l} แล้ว`, removed: (l) => `นำ ${l} ออกแล้ว`, max: (n) => `เลือกได้สูงสุด ${n}`, count: (n) => `เลือกแล้ว ${n}` } },
 };
 
+/* Time picker demo text */
+const TP_TAKEN = ['09:00', '10:30', '11:00', '13:00', '13:30', '16:00', '18:30'];
+const TP_T = {
+  en: { title: 'Pick-up time', day: 'Friday, 12 December', pick: 'Choose a time', chosen: (t) => `Pick-up at ${t}`, go: 'Confirm', done: (t) => `Booked for ${t}`, words: {} },
+  th: { title: 'เวลารับรถ', day: 'วันศุกร์ที่ 12 ธันวาคม', pick: 'เลือกเวลา', chosen: (t) => `รับรถเวลา ${t} น.`, go: 'ยืนยัน', done: (t) => `จองเวลา ${t} น. แล้ว`,
+    words: { label: 'เวลา', morning: 'ช่วงเช้า', afternoon: 'ช่วงบ่าย', evening: 'ช่วงเย็น', taken: 'ไม่ว่าง', none: 'ไม่มีเวลาว่างแล้ว' } },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -2533,6 +2541,93 @@ const moduleColour = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706
       ['tl.add(item) · tl.update(id, patch) · tl.remove(id) · tl.items() · tl.setItems(list)', 'Change bookings from your code; <code>update</code> glides the bar to its new place.'],
     ],
     notes: '<p>Every bar is a button: Tab reaches it, Enter opens it, the arrow keys move it and a hidden status line reads out each change. The names column and the day header stay in place while you scroll. On a phone a quick swipe scrolls the timeline; hold a bar for a moment to pick it up. With reduced motion, bars jump instead of gliding.</p>',
+  },
+  time: {
+    title: 'Time picker',
+    lead: 'Two looks. <b>Wheel</b>: hour and minute columns you scroll, drag or flick like a phone’s clock; the numbers curve away round a drum and it always settles on an allowed time. <b>Slots</b>: a grid of times where the highlight slides from the old one to the new one, and taken times are crossed out.',
+    examples: [
+      {
+        title: 'Wheel',
+        desc: 'Scroll, drag or flick a column, or click a number. With the keyboard: Tab to a column, then the arrow keys.',
+        stage: { height: 330, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'step', label: 'Minutes go up by', options: [['1', '1'], ['5', '5'], ['15', '15']], value: '5' },
+          { type: 'seg', key: 'h12', label: 'Clock', options: [['24', '24-hour'], ['12', '12-hour']], value: '24' },
+          { type: 'seg', key: 'hours', label: 'Hours', options: [['all', 'All day'], ['open', '08:00 – 20:00']], value: 'open' },
+          { type: 'switch', key: 'lunch', label: 'Lunch break taken (12:00 – 13:00)', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'set', label: 'Set to 13:30', icon: 'clock', run: (stage) => stage.querySelector('.cp-tp').__tp?.set('13:30') },
+        ],
+        html: () => '<div class="cp-tp-wrap"><div class="cp-tp"></div><p class="cp-tp-out"></p></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-tp'), out = stage.querySelector('.cp-tp-out');
+          M.reduceMotion(c.rm ? true : null);
+          const show = (v, tp) => { out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code> · ${esc(tp.format(v))}`; };
+          const tp = C.timePicker(box, { value: '09:30', step: +c.step, hour12: c.h12 === '12', ...(c.hours === 'open' ? { min: '08:00', max: '20:00' } : {}), disabled: c.lunch ? (t) => t >= '12:00' && t < '13:00' : null, onChange: show });
+          box.__tp = tp; show(tp.value, tp);
+          return () => { tp.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [`value: '09:30',`, +c.step !== 5 ? `step: ${c.step},` : '', c.h12 === '12' ? 'hour12: true,                       // shows 9:30 AM; the value stays 24-hour' : '',
+            c.hours === 'open' ? "min: '08:00', max: '20:00'," : '', c.lunch ? "disabled: (t) => t >= '12:00' && t < '13:00',   // or a list: ['12:00', '12:30']" : ''].filter(Boolean);
+          return tabsOf(`import { timePicker } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // no drum curve, it jumps instead of gliding\n" : ''}
+const tp = timePicker(document.querySelector('#time'), {
+  ${opts.join('\n  ')}
+  onChange: (value) => save(value),   // '09:30'
+})
+// tp.value · tp.set('13:30') · tp.setDisabled([…]) · tp.format() → '${c.h12 === '12' ? '9:30 AM' : '09:30'}'`,
+          `<div id="time"></div>`,
+          `/* row height and how many rows show */
+#time { --tp-item: 38px; --tp-rows: 5; }`);
+        },
+      },
+      {
+        title: 'Time slots',
+        desc: 'Choosing a time for a booking: taken times are crossed out and the highlight slides to your choice. Arrow keys move between times.',
+        stage: { height: 560, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'step', label: 'Every', options: [['30', '30 min'], ['60', 'Hour']], value: '30' },
+          { type: 'switch', key: 'taken', label: 'Some times taken', value: true },
+          { type: 'switch', key: 'h12', label: '12-hour clock', value: false },
+        ],
+        html: (c) => { const T = TP_T[c.lang]; return `<div class="card cp-tp-card"><h3>${esc(T.title)}</h3><small>${esc(T.day)}</small><div class="cp-tp-slots"></div><div class="cp-tp-foot"><span class="cp-tp-pick">${esc(T.pick)}</span>${C.btn(T.go, { variant: 'primary', icon: 'check' })}</div></div>`; },
+        mount: (stage, c) => {
+          const T = TP_T[c.lang], card = stage.querySelector('.cp-tp-card'), pick = card.querySelector('.cp-tp-pick'), go = card.querySelector('.btn');
+          go.disabled = true;
+          const tp = C.timePicker(card.querySelector('.cp-tp-slots'), { look: 'slots', step: +c.step, min: '08:00', max: '19:00', hour12: c.h12, disabled: c.taken ? TP_TAKEN : null, words: T.words,
+            onChange: (v) => { go.disabled = !v; pick.textContent = v ? T.chosen(tp.format(v)) : T.pick; if (v) M.pop(pick); } });
+          go.addEventListener('click', () => O.toast(T.done(tp.format()), { icon: 'check' }));
+          return () => tp.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { timePicker } from '@tandem/components'
+
+const tp = timePicker(document.querySelector('#slots'), {
+  look: 'slots',
+  min: '08:00', max: '19:00',${+c.step !== 30 ? `\n  step: ${c.step},` : ''}${c.h12 ? '\n  hour12: true,' : ''}${c.taken ? `\n  disabled: booked,                     // e.g. ['09:00', '10:30', …] from your server` : ''}${th ? `
+  words: { morning: 'ช่วงเช้า', afternoon: 'ช่วงบ่าย', evening: 'ช่วงเย็น', taken: 'ไม่ว่าง', none: 'ไม่มีเวลาว่างแล้ว' },` : ''}
+  onChange: (value) => { confirmBtn.disabled = !value },
+})
+
+// another day picked? load its bookings and update the grid
+tp.setDisabled(await api.bookedTimes(day))`,
+          `<div id="slots"></div>
+<button class="btn btn--primary" disabled>${th ? 'ยืนยัน' : 'Confirm'}</button>`,
+          `/* slots never get narrower than --tp-slot */
+#slots { --tp-slot: ${c.h12 ? '92px' : '76px'}; }`);
+        },
+      },
+    ],
+    api: [
+      ["timePicker(el, { look: 'wheel' | 'slots', value, step, min, max, disabled, hour12, words, onChange })", "Times are <code>'HH:MM'</code> (24-hour) going in and coming out; <code>hour12</code> only changes what is shown. <code>disabled</code>: a list of times, or <code>(time) => true</code>."],
+      ['tp.value · tp.set(time) · tp.setDisabled(list | fn) · tp.format(time?)', 'On the wheel, a time that isn’t allowed goes to the nearest one that is. Slots can have nothing picked (<code>null</code>).'],
+      ["formatTime('14:30', { hour12 })", "<code>'2:30 PM'</code>, for showing a time somewhere else."],
+      ['--tp-item · --tp-rows · --tp-slot', 'Wheel row height (38px) and rows shown (5); the narrowest a slot gets (76px).'],
+    ],
+    notes: '<p>The wheel columns are spinbuttons: Tab to one, arrows move by one, Page Up/Down by five, Home/End to the ends; taken times are skipped. Touch and trackpads scroll the columns natively; a mouse can drag and flick them. Slots are buttons with arrow-key movement in the grid, and taken ones can’t be picked. With reduced motion the wheel doesn’t curve and the highlight jumps.</p>',
   },
   date: {
     title: 'Date range',

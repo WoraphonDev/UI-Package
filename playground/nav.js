@@ -20,8 +20,8 @@ export const SECTIONS = [
     ['input', 'Text input'], ['textarea', 'Text area'], ['search', 'Search box'], ['dropdown', 'Dropdown'], ['multi', 'Multi-select'], ['slider', 'Slider'],
     ['color', 'Colour swatch'], ['switch', 'Switch'], ['checkbox', 'Checkbox'], ['validation', 'Validation'], ['otp', 'Code field'], ['signature', 'Signature pad'], ['upload', 'Photo upload'],
   ] },
-  { group: 'Components', id: 'pickers', src: 'components', label: 'Pickers & tabs', icon: 'sliders', blurb: 'Segmented, tabs, chips, dates', subs: [
-    ['seg', 'Segmented'], ['tabs', 'Tabs'], ['chips', 'Chips & filters'], ['date', 'Date range'],
+  { group: 'Components', id: 'pickers', src: 'components', label: 'Pickers & tabs', icon: 'sliders', blurb: 'Segmented, tabs, chips, dates, times', subs: [
+    ['seg', 'Segmented'], ['tabs', 'Tabs'], ['chips', 'Chips & filters'], ['date', 'Date range'], ['time', 'Time picker'],
   ] },
   { group: 'Components', id: 'data', src: 'components', label: 'Data display', icon: 'table', blurb: 'Tags, avatars, cards, tables, data grid, timeline, swipe rows, kanban', subs: [
     ['tag', 'Tag'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['card', 'Card'], ['kpi', 'KPI'], ['table', 'Table'], ['grid', 'Data grid'], ['timeline', 'Booking timeline'], ['swipe', 'Swipe actions'], ['kanban', 'Kanban board'], ['empty', 'Empty state'],

@@ -184,6 +184,24 @@ ms.value; ms.add('ab'); ms.remove('pw'); ms.set(['ab']); ms.clear(); ms.setOptio
 Backspace twice removes the last chip; Left walks along the chips. Pass `words` to translate it. List height:
 `--ms-list-h` (280px).
 
+## Time picker
+A wheel like a phone's clock, or a grid of time slots.
+```js
+import { timePicker } from '@tandem/components'
+
+const tp = timePicker(document.querySelector('#time'), {
+  look: 'wheel',                         // or 'slots'
+  value: '09:30', step: 5,               // minutes (slots: 30)
+  min: '08:00', max: '20:00',
+  disabled: ['12:00', '12:30'],          // or (time) => true
+  hour12: false,                         // shows 9:30 AM; values stay 'HH:MM'
+  onChange: (value) => save(value),
+})
+tp.value; tp.set('13:30'); tp.setDisabled(booked); tp.format()   // '09:30' or '9:30 AM'
+```
+Pass `words` for the group names (morning, afternoon, evening) and other text. Wheel size: `--tp-item`, `--tp-rows`;
+slots: `--tp-slot`.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

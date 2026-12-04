@@ -141,6 +141,8 @@ export { signaturePad } from './src/signature.js';
 export { photoUpload } from './src/upload.js';
 
 export { multiSelect } from './src/multiselect.js';
+
+export { timePicker, formatTime } from './src/timepicker.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';
