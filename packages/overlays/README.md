@@ -13,6 +13,16 @@ menu(button, [{ label: 'Actions' }, { icon: 'edit', label: 'Rename', run: rename
 palette({ search: (q) => [{ label: 'Pages', items: [{ title: 'Home', icon: 'home', run: () => go('#/') }] }] })
 ```
 
+## Lightbox
+Images full screen that grow out of their thumbnails and shrink back into them.
+```js
+import { lightbox, lightboxAll } from '@tandem/overlays'
+
+lightboxAll(document.querySelector('#gallery'))   // <a href="big.jpg" data-lightbox="trip" data-caption="…"><img src="small.jpg"></a>
+lightbox([{ src: 'big.jpg', caption: 'Front', from: thumbImg }, 'second.jpg'], { start: 0, onChange: (i) => … })
+```
+Swipe or ← →, double-tap or pinch to zoom, drag down or Esc to close. `words` for other languages.
+
 ## Dropdown
 Write a normal `<select>`. Once `@tandem/overlays` is imported, `bindAll(root)` from `@tandem/components`
 turns every `<select>` inside `root` into an animated dropdown. You can also upgrade by hand:

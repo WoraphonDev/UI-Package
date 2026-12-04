@@ -1,7 +1,7 @@
 {
   "name": "@tandem/overlays",
-  "version": "0.2.0",
-  "description": "Popover, menu, dropdown, modal, drawer, toast, tooltip and command palette with motion.",
+  "version": "0.3.0",
+  "description": "Popover, menu, dropdown, modal, drawer, toast, tooltip, command palette and lightbox with motion.",
   "type": "module",
   "license": "UNLICENSED",
   "sideEffects": [

@@ -345,7 +345,7 @@ export function createShell(cfg) {
   if (opt.shortcuts) addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.search')?.click(); return; }
     if (e.key === 'Escape') { if (O.closeTop()) return; root.classList.remove('is-sideopen'); return; }
-    if (e.target.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
+    if (e.target.closest?.('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
     if (e.key === '/') { e.preventDefault(); top.querySelector('.search')?.click(); }
     else if (e.key === '?') shortcuts();
     else if (e.key === '[') setRail(!isRail());

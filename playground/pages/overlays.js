@@ -615,4 +615,118 @@ addEventListener('keydown', (e) => {
   ],
 };
 
-export default { tooltip, popover, modal, drawer, toast, palette: paletteDef };
+/* ======================================================================= */
+/* Lightbox                                                                */
+/* ======================================================================= */
+const LB_SKIES = [['#ffd3a5', '#fd6585', '#5f2c82'], ['#a1c4fd', '#4f7cff', '#1c2e7a'], ['#fbe7a1', '#f7a35c', '#c0392b'], ['#c2f0e3', '#43b692', '#1f5f4c'], ['#e3d0ff', '#9b6bff', '#3d2a7a'], ['#ffe0e9', '#ff8fab', '#7a2849'], ['#d4f1ff', '#3fb2e0', '#124b66'], ['#fff1c1', '#f2b134', '#7a4b06']];
+const LB_SHOTS = [[0, 1200, 800, 'Sunrise over the bay'], [1, 800, 1100, 'The road up the hill'], [2, 1200, 800, 'Old town at dusk'], [3, 1000, 1000, 'Rice fields after rain'], [4, 1200, 760, 'Night market lights'], [5, 820, 1100, 'Temple gate'], [6, 1200, 800, 'Lagoon from the pier'], [7, 1100, 820, 'Last light on the ridge']];
+const tabsOf = (js, html, css) => [{ label: 'JS', lang: 'js', code: js }, { label: 'HTML', lang: 'html', code: html }, ...(css ? [{ label: 'CSS', lang: 'css', code: css }] : [])];
+const lbCache = {};
+const lbArt = (k, w, h) => {
+  const key = `${k}-${w}-${h}`; if (lbCache[key]) return lbCache[key];
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+  let r = k * 7919 + 104729; const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  const [a, b, d] = LB_SKIES[k % LB_SKIES.length];
+  const sky = x.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, a); sky.addColorStop(0.7, b); x.fillStyle = sky; x.fillRect(0, 0, w, h);
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.arc(w * (0.25 + rnd() * 0.5), h * (0.25 + rnd() * 0.15), Math.min(w, h) * (0.07 + rnd() * 0.04), 0, 7); x.fill();
+  [0.58, 0.7, 0.82].forEach((y0, i) => {
+    x.fillStyle = d; x.globalAlpha = 0.35 + i * 0.3; x.beginPath(); x.moveTo(0, h);
+    const f = 2 + Math.floor(rnd() * 3), ph = rnd() * 6;
+    for (let px = 0; px <= w; px += 8) x.lineTo(px, h * y0 + Math.sin(px / w * Math.PI * f + ph) * h * 0.05);
+    x.lineTo(w, h); x.fill();
+  });
+  x.globalAlpha = 1;
+  return (lbCache[key] = c.toDataURL('image/jpeg', 0.84));
+};
+const LB_T = {
+  en: { words: {}, open: 'View photos', all: (n) => `All ${n} photos`, caps: ['Front', 'Side', 'Seat and storage', 'Dashboard', 'Back'] },
+  th: { words: { label: 'ดูรูป', close: 'ปิด', prev: 'รูปก่อนหน้า', next: 'รูปถัดไป', zoomIn: 'ขยาย', zoomOut: 'ย่อ', image: (i, n, cap) => `รูปที่ ${i} จาก ${n}${cap ? `: ${cap}` : ''}` },
+    open: 'ดูรูปทั้งหมด', all: (n) => `ดูรูปทั้ง ${n} รูป`, caps: ['ด้านหน้า', 'ด้านข้าง', 'เบาะและที่เก็บของ', 'หน้าปัด', 'ด้านหลัง'] },
+};
+
+const lightboxDef = {
+  title: 'Lightbox',
+  lead: 'Look at images full screen. The picture <b>grows out of the thumbnail</b> you clicked — cropped the same way, then opening up to the whole image — and shrinks back into it when you close. Swipe between images, double-tap or pinch to zoom, and <b>drag down to close</b>.',
+  examples: [
+    {
+      title: 'Photo grid',
+      desc: 'Click a photo. Then: ← → or swipe, double-click / double-tap to zoom (drag to look around), Ctrl/⌘ + wheel or pinch, drag down or Esc to close. Tap the image to hide the buttons.',
+      stage: { height: 420, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'seg', key: 'round', label: 'Thumbnail corners', options: [['0', 'Square'], ['12', 'Rounded'], ['99', 'Round']], value: '12' },
+        { type: 'switch', key: 'caps', label: 'Captions', value: true },
+        { type: 'seg', key: 'zoom', label: 'Double-tap zoom', options: [['2', '2×'], ['2.5', '2.5×'], ['3.5', '3.5×']], value: '2.5' },
+        { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+      ],
+      html: (c) => `<div class="ov-lb-grid" style="--r:${c.round === '99' ? '50%' : `${c.round}px`}">${LB_SHOTS.map(([k, w, h, cap]) => `<a href="${lbArt(k, w, h)}" data-lightbox="trip"${c.caps ? ` data-caption="${esc(cap)}"` : ''}><img src="${lbArt(k, Math.round(w / 4), Math.round(h / 4))}" alt="${esc(cap)}"></a>`).join('')}</div>`,
+      mount: (stage, c) => {
+        M.reduceMotion(c.rm ? true : null);
+        const stop = O.lightboxAll(stage, { zoom: +c.zoom });
+        return () => { stop(); O.closeAll('lightbox'); M.reduceMotion(null); };
+      },
+      code: (c) => tabsOf(`import { lightboxAll } from '@tandem/overlays'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // opens and closes at once, no growing\n" : ''}
+// every link with the same data-lightbox opens as one gallery
+lightboxAll(document.querySelector('#trip')${c.zoom !== '2.5' ? `, { zoom: ${c.zoom} }` : ''})
+
+// or open one yourself:
+// lightbox([{ src: 'big.jpg', caption: '…', from: thumbEl }, …], { start: 2 })`,
+        `<div id="trip">
+  <a href="photos/bay.jpg" data-lightbox="trip"${c.caps ? ' data-caption="Sunrise over the bay"' : ''}>
+    <img src="photos/bay-small.jpg" alt="Sunrise over the bay">
+  </a>
+  …
+</div>`,
+        `#trip { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+#trip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: ${c.round === '99' ? '50%' : `${c.round}px`}; }
+/* the open image starts with the same crop and corners as its thumbnail */`),
+    },
+    {
+      title: 'From a carousel',
+      desc: 'Click a slide of the carousel to open it full screen. When you close, the carousel is on the photo you ended on, and the image shrinks back into it.',
+      stage: { height: 420, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+      ],
+      html: (c) => `<div class="ov-lb-car"><div class="ov-lb-slides"></div><button type="button" class="btn btn--sm ov-lb-all">${icon('image')}<span>${esc(LB_T[c.lang].all(5))}</span></button></div>`,
+      mount: (stage, c) => {
+        const T = LB_T[c.lang], shots = [3, 1, 6, 0, 4];
+        const cr = C.carousel(stage.querySelector('.ov-lb-slides'), { slides: shots.map((k, i) => `<button type="button" class="ov-lb-slide" aria-label="${esc(T.open)}"><img src="${lbArt(k, 900, 600)}" alt="${esc(T.caps[i])}"></button>`), gap: 0, label: T.open });
+        const open = (start) => {
+          const imgs = [...stage.querySelectorAll('.ov-lb-slide img')];
+          O.lightbox(shots.map((k, i) => ({ src: lbArt(k, 1200, 800), alt: T.caps[i], caption: T.caps[i], from: imgs[i] })), { start, words: T.words, onChange: (i) => cr.go(i), onClose: (i) => cr.go(i) });
+        };
+        stage.querySelector('.ov-lb-slides').addEventListener('click', (e) => { const b = e.target.closest('.ov-lb-slide'); if (b) open(cr.index); });
+        stage.querySelector('.ov-lb-all').addEventListener('click', () => open(0));
+        return () => { O.closeAll('lightbox'); cr.destroy(); };
+      },
+      code: (c) => {
+        const th = c.lang === 'th';
+        return tabsOf(`import { carousel } from '@tandem/components'
+import { lightbox } from '@tandem/overlays'
+
+const slider = carousel(el, { slides: photos.map((p) => \`<button><img src="\${p.small}" alt="\${p.name}"></button>\`) })
+
+el.addEventListener('click', (e) => {
+  if (!e.target.closest('button')) return
+  const imgs = [...el.querySelectorAll('img')]
+  lightbox(photos.map((p, i) => ({ src: p.large, caption: p.name, from: imgs[i] })), {
+    start: slider.index,${th ? "\n    words: { close: 'ปิด', prev: 'รูปก่อนหน้า', next: 'รูปถัดไป', image: (i, n) => `รูปที่ ${i} จาก ${n}` }," : ''}
+    onChange: (i) => slider.go(i),   // the carousel follows, so the image closes back into the right slide
+  })
+})`,
+          `<div id="bike-photos"></div>`,
+          `#bike-photos .cr__vp { aspect-ratio: 3 / 2; }
+#bike-photos img { width: 100%; height: 100%; object-fit: cover; }`);
+      },
+    },
+  ],
+  api: [
+    ['lightbox(items, { start, zoom, maxZoom, words, onChange, onClose })', 'An item is a URL or <code>{ src, alt, caption, w, h, from }</code>. <code>from</code> is the thumbnail (element or selector) the image grows out of and shrinks back into. Returns <code>{ index, go, next, prev, zoomTo, close }</code>.'],
+    ["lightboxAll(root, { selector: '[data-lightbox]', … })", 'Clicking an element opens every element with the same <code>data-lightbox</code> value as one gallery. The image is the <code>href</code>, <code>data-src</code> or inner <code>&lt;img&gt;</code>; the caption is <code>data-caption</code> or <code>title</code>. Returns a function that stops listening.'],
+    ['words: { label, close, prev, next, zoomIn, zoomOut, count, image }', 'Text for buttons and for screen readers (“Image 2 of 5: caption”).'],
+  ],
+  notes: '<p>The viewer is a modal dialog: focus moves into it and back to the thumbnail when it closes, Tab stays inside, Esc closes (it joins the same layer stack as the other overlays). ← → move, + − 0 zoom. On phones: swipe, double-tap, pinch, and drag down to close. Images next to the one on screen load ahead. With reduced motion it opens and closes at once.</p>',
+};
+
+export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef };

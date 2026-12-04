@@ -30,7 +30,7 @@ export const SECTIONS = [
     ['meter', 'Meter'], ['ring', 'Ring'], ['steps', 'Steps'],
   ] },
   { group: 'Build', id: 'overlays', label: 'Overlays', icon: 'window', blurb: 'Things that pop up', subs: [
-    ['tooltip', 'Tooltip'], ['popover', 'Popover & menu'], ['modal', 'Modal'], ['drawer', 'Drawer'], ['toast', 'Toast'], ['palette', 'Command palette'],
+    ['tooltip', 'Tooltip'], ['popover', 'Popover & menu'], ['modal', 'Modal'], ['drawer', 'Drawer'], ['toast', 'Toast'], ['palette', 'Command palette'], ['lightbox', 'Lightbox'],
   ] },
   { group: 'Build', id: 'layout', label: 'Layout', icon: 'sidebar', blurb: 'Sidebar, navbar, app shell', subs: [
     ['sidebar', 'Sidebar'], ['rail', 'Rail & flyout'], ['topbar', 'Navbar / Topbar'], ['phead', 'Page header'], ['tabbar', 'Mobile tabbar'], ['shell', 'Full app shell'],

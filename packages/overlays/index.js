@@ -1,4 +1,4 @@
-/* @tandem/overlays — popover, menu, modal, drawer, toast, tooltip, command palette.
+/* @tandem/overlays — popover, menu, modal, drawer, toast, tooltip, command palette, lightbox.
    Every overlay goes into one layer host (created on demand) and is tracked in `stack`,
    so Esc / closeTop() always closes the newest one. */
 import { icon } from '@tandem/icons';
@@ -317,3 +317,7 @@ export function palette({ placeholder = 'Search…', search = () => [], emptyTit
 
 /** Esc closes the newest overlay. Call once. */
 export function bindEscape() { addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTop(); }); }
+
+/* ---------------- lightbox ---------------- */
+/** Full-screen images that grow out of their thumbnails; swipe, zoom, drag down to close. See src/lightbox.js. */
+export { lightbox, lightboxAll } from './src/lightbox.js';

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.23.0 — 2026-12-04
+- `@tandem/overlays` 0.3.0: new `lightbox(items, { start, zoom, maxZoom, words, onChange, onClose })` and
+  `lightboxAll(root, { selector })`. Images full screen: the picture grows out of the thumbnail it came from
+  (with the same crop and corners, then opening up to the whole image) and shrinks back into it on close; the
+  thumbnail stays empty while its image is open. Swipe or ← → between images, double-tap / double-click,
+  pinch or Ctrl/⌘ + wheel to zoom, drag to look around, drag down or Esc to close, tap to hide the buttons.
+  A modal dialog that keeps focus inside, joins the overlay stack and loads the next images ahead.
+  `lightboxAll` turns links with the same `data-lightbox` into one gallery.
+- `@tandem/shell` 0.1.2: now asks for `@tandem/overlays ^0.3.0`, and its keyboard shortcuts no longer throw
+  when a key event comes from the page itself rather than an element.
+- Playground: Overlays › Lightbox (a photo grid with corner, caption and zoom options, and opening from a carousel in Thai or English).
+
 ## 0.22.0 — 2026-12-04
 - `@tandem/components` 0.17.0: new `carousel(el, { slides, perView, gap, peek, focus, rewind, autoplay, arrows, dots, start, label, words, onChange })`.
   Slides you swipe, drag or step through. A flick carries on to the next slide; past the ends the track gives
