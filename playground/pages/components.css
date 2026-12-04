@@ -368,3 +368,16 @@
 .cp-cr-rate { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
 .cp-cr-price { text-align: right; white-space: nowrap; }
 .cp-cr-price b { font-size: 22px; }
+
+/* Tree view */
+.cp-tv { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; max-width: 700px; margin: 0 auto; width: 100%; align-items: start; }
+.cp-tv__side { display: grid; gap: 8px; min-width: 0; }
+.cp-tv__tree { max-height: 360px; overflow: auto; padding: 6px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--card); }
+.cp-tv__info { display: grid; gap: 6px; padding: 16px; border-radius: var(--r-lg); background: var(--bg-2); min-width: 0; }
+.cp-tv__info small { font-size: 11.5px; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.cp-tv__info b { font-size: 14px; overflow-wrap: anywhere; }
+.cp-tv__info p { margin: 0; font-size: 12.5px; color: var(--muted); }
+.cp-tv-perm { max-width: 440px; margin: 0 auto; width: 100%; }
+.cp-tv-perm .cp-tv__tree { max-height: none; }
+.cp-tv-count { min-height: 20px; margin: 0 2px 8px; font-size: 12.5px; font-weight: 600; color: var(--muted); }
+@media (max-width: 640px) { .cp-tv { grid-template-columns: 1fr; } .cp-tv__tree { max-height: 300px; } }

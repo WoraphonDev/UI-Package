@@ -6,9 +6,9 @@ split into small packages so each project takes only what it needs.
 | Package | What's inside |
 |---|---|
 | `@tandem/tokens` | Colours, type, radius, shadows as CSS variables · light + dark |
-| `@tandem/icons` | 90+ stroke icons as SVG strings |
+| `@tandem/icons` | 90+ stroke icons (folders and files too) as SVG strings |
 | `@tandem/motion` | Stretchy indicator, page transition, text reveal, count-up, drag & drop, theme reveal, send button, delete button, download button, expanding search, liquid tab bar, hold to confirm… |
-| `@tandem/components` | Button, inputs, number stepper, rating, multi-select, switch, segmented, tabs, tags, avatar, card, accordion, carousel, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, kanban board, notification feed, code field, signature pad, photo upload, meter, ring, steps |
+| `@tandem/components` | Button, inputs, number stepper, rating, multi-select, switch, segmented, tabs, tags, avatar, card, accordion, carousel, tree view, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, kanban board, notification feed, code field, signature pad, photo upload, meter, ring, steps |
 | `@tandem/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox |
 | `@tandem/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 

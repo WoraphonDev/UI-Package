@@ -1,6 +1,6 @@
 {
   "name": "@tandem/icons",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Stroke icon set as inline SVG strings.",
   "type": "module",
   "license": "UNLICENSED",

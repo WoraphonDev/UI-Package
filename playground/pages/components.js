@@ -250,6 +250,60 @@ const NF_T = {
 /** Pretend server: answers after a short wait. */
 const nfServer = (ms = 900) => () => new Promise((ok) => setTimeout(ok, ms));
 
+/* Tree view demo data */
+const TV_EXT = { css: 'droplet', svg: 'image', png: 'image', json: 'code', md: 'book', html: 'window', txt: 'type' };
+const tvFile = (dir, name, extra = {}) => ({ id: dir ? `${dir}/${name}` : name, label: name, icon: TV_EXT[name.split('.').pop()], ...extra });
+const tvFiles = () => [
+  { id: 'src', label: 'src', open: true, children: [
+    { id: 'src/components', label: 'components', open: true, children: [
+      tvFile('src/components', 'Button.js'), tvFile('src/components', 'Card.js'), tvFile('src/components', 'Modal.js'), tvFile('src/components', 'Tree.js', { badge: 'new' }),
+    ] },
+    { id: 'src/pages', label: 'pages', children: ['Home.js', 'Settings.js', 'Reports.js'].map((f) => tvFile('src/pages', f)) },
+    { id: 'src/styles', label: 'styles', children: ['base.css', 'theme.css'].map((f) => tvFile('src/styles', f)) },
+    tvFile('src', 'main.js'),
+  ] },
+  { id: 'public', label: 'public', children: ['favicon.svg', 'logo.png', 'robots.txt'].map((f) => tvFile('public', f)) },
+  { id: 'docs', label: 'docs', children: [] },
+  tvFile('', 'index.html'), tvFile('', 'package.json'), tvFile('', 'README.md'),
+];
+const TV_PERMS = {
+  en: { label: 'Permissions', count: (n, all) => `${n} of ${all} allowed`,
+    words: {},
+    groups: [
+      ['bookings', 'Bookings', 'calendar', ['View bookings', 'Create bookings', 'Edit bookings', 'Cancel bookings']],
+      ['customers', 'Customers', 'people', ['View customers', 'Edit details', 'Export the list', 'Delete customers']],
+      ['reports', 'Reports', 'table', ['Sales', 'Staff hours']],
+      ['settings', 'Settings', 'settings', ['Billing', 'Team members', 'Integrations']],
+    ] },
+  th: { label: 'สิทธิ์การใช้งาน', count: (n, all) => `อนุญาต ${n} จาก ${all} สิทธิ์`,
+    words: { label: 'สิทธิ์การใช้งาน', loading: 'กำลังโหลด…', empty: 'ว่าง', error: 'โหลดไม่สำเร็จ', retry: 'ลองอีกครั้ง', loaded: (n) => `โหลดแล้ว ${n} รายการ` },
+    groups: [
+      ['bookings', 'การจอง', 'calendar', ['ดูการจอง', 'สร้างการจอง', 'แก้ไขการจอง', 'ยกเลิกการจอง']],
+      ['customers', 'ลูกค้า', 'people', ['ดูข้อมูลลูกค้า', 'แก้ไขข้อมูล', 'ส่งออกรายชื่อ', 'ลบลูกค้า']],
+      ['reports', 'รายงาน', 'table', ['ยอดขาย', 'ชั่วโมงทำงาน']],
+      ['settings', 'ตั้งค่า', 'settings', ['การเรียกเก็บเงิน', 'สมาชิกในทีม', 'การเชื่อมต่อ']],
+    ] },
+};
+const tvPermItems = (T, pre) => T.groups.map(([id, label, ic, perms]) => ({ id, label, icon: ic, open: id !== 'settings',
+  children: perms.map((p, i) => ({ id: `${id}.${i + 1}`, label: p, disabled: id === 'customers' && i === 3, checked: pre && id === 'bookings' })) }));
+const TV_ORG = [
+  ['design', 'Design', [['brand', 'Brand'], ['product', 'Product design']]],
+  ['eng', 'Engineering', [['web', 'Web'], ['mobile', 'Mobile'], ['platform', 'Platform']]],
+  ['ops', 'Operations', [['support', 'Support'], ['finance', 'Finance']]],
+];
+/** Pretend server for the org chart: teams of a department, or people in a team. */
+const tvOrgLoad = (ms, failOnce) => {
+  const failed = new Set();
+  return (item) => new Promise((ok, no) => setTimeout(() => {
+    if (failOnce && !failed.has(item.id)) { failed.add(item.id); no(new Error('offline')); return; }
+    const dep = TV_ORG.find(([id]) => id === item.id);
+    if (dep) { ok(dep[2].map(([id, label]) => ({ id: `${item.id}/${id}`, label, icon: 'people', children: true }))); return; }
+    const seed = [...item.id].reduce((a, ch) => a + ch.charCodeAt(0), 0);
+    ok(Array.from({ length: 2 + (seed % 3) }, (_, i) => people[(seed + i * 2) % people.length])
+      .map((p) => ({ id: `${item.id}/${p.ini}`, label: p.name, icon: 'user', badge: p.role })));
+  }, ms));
+};
+
 /* Accordion demo data */
 const AC_SETTINGS = [
   { id: 'account', icon: 'user', title: 'Account', sub: 'Name, email and sign-in', body: '<p>Change the name people see, the email you sign in with, and turn on two-step sign-in.</p><p><a href="#">Edit account →</a></p>' },
@@ -1519,6 +1573,183 @@ accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { $
       ['--acc-pad', 'Side padding of headings and panels (16px).'],
     ],
     notes: '<p>Each heading is a real heading with a button inside (<code>aria-expanded</code>, <code>aria-controls</code>); each panel is a region named by its heading. ↑ ↓ Home End move between headings. Closed panels use <code>hidden="until-found"</code> where the browser supports it, so Ctrl/⌘ F finds text inside and opens the panel. With reduced motion panels open at once.</p>',
+  },
+  tree: {
+    title: 'Tree view',
+    lead: 'Nested items that open and close — folders and files, categories, an org chart. A branch <b>grows open</b> while its rows drop in, the chevron turns with a small overshoot and the folder opens. The selection highlight <b>stretches from row to row</b>, the same motion as the sidebar.',
+    examples: [
+      {
+        title: 'Files',
+        desc: 'Click a folder to open it, a file to pick it; double-click or Enter “opens” a file. Keyboard: ↑ ↓ to move, → to open or step in, ← to close or step out, * opens the folders beside it, and typing a name jumps to it. Try “New file” and “Delete” too.',
+        stage: { height: 470, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'sel', label: 'Pick', options: [['single', 'One'], ['multiple', 'Many']], value: 'single' },
+          { type: 'switch', key: 'search', label: 'Search box', value: true },
+          { type: 'switch', key: 'lines', label: 'Guide lines', value: true },
+          { type: 'switch', key: 'icons', label: 'Folder & file icons', value: true },
+          { type: 'switch', key: 'click', label: 'Open folders on click', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'all', label: 'Expand all', icon: 'layers', run: (stage) => stage.querySelector('.cp-tv__tree').__tv?.expandAll() },
+          { type: 'button', key: 'none', label: 'Collapse all', icon: 'minus', run: (stage) => stage.querySelector('.cp-tv__tree').__tv?.collapseAll() },
+          { type: 'button', key: 'add', label: 'New file', icon: 'plus', run: (stage) => {
+            const t = stage.querySelector('.cp-tv__tree').__tv; if (!t) return;
+            const at = t.get(t.value[t.value.length - 1]);
+            const dir = at ? (at.branch ? at.id : at.parent) : null;
+            const n = (stage.__tvN = (stage.__tvN || 0) + 1);
+            const id = t.add(dir, tvFile(dir, `untitled-${n}.js`));
+            if (id) t.reveal(id, { focus: false });
+          } },
+          { type: 'button', key: 'del', label: 'Delete', icon: 'trash', run: (stage, c, b) => {
+            const t = stage.querySelector('.cp-tv__tree').__tv; if (!t) return;
+            if (!t.value.length) { M.shake(b); O.toast('Pick something to delete first', { icon: 'info' }); return; }
+            t.value.forEach((id) => t.remove(id));
+          } },
+        ],
+        html: (c) => `<div class="cp-tv"><div class="cp-tv__side">${c.search ? C.searchbox('Search files…') : ''}<div class="cp-tv__tree"></div></div>`
+          + '<div class="cp-tv__info"><small>Selected</small><b class="cp-tv__path"></b><p>Double-click a file, or press Enter, to open it.</p></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const box = stage.querySelector('.cp-tv__tree'), path = stage.querySelector('.cp-tv__path'), input = stage.querySelector('.searchbox input');
+          const show = (ids) => { path.textContent = !ids.length ? '—' : ids.length === 1 ? ids[0] : `${ids.length} items: ${ids.join(', ')}`; };
+          const t = box.__tv = C.tree(box, {
+            items: tvFiles(), label: 'Files', select: c.sel, lines: c.lines, icons: c.icons, openOnClick: c.click,
+            value: 'src/components/Tree.js',
+            onSelect: (ids) => show(ids),
+            onActivate: (item) => O.toast(`Open ${item.label}`, { icon: item.icon || 'file' }),
+          });
+          show(t.value);
+          let tm = 0;
+          input?.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => t.filter(input.value), 100); });
+          return () => { clearTimeout(tm); t.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            'items,',
+            "label: 'Files',                    // what screen readers call it",
+            c.sel !== 'single' ? "select: 'multiple',                // Ctrl/⌘-click adds, Shift-click picks a range" : '',
+            !c.lines ? 'lines: false,' : '',
+            !c.icons ? 'icons: false,                       // no folder / file icons' : '',
+            !c.click ? 'openOnClick: false,                 // only the chevron opens a folder' : '',
+            "value: 'src/components/Tree.js',",
+            'onSelect: (ids) => showPath(ids),',
+            'onActivate: (item) => openFile(item.id),  // double-click or Enter on a file',
+          ].filter(Boolean);
+          return tabsOf(`import { tree } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // branches open at once, the pill jumps\n" : ''}
+const items = [
+  { id: 'src', label: 'src', open: true, children: [
+    { id: 'src/components', label: 'components', children: [
+      { id: 'src/components/Tree.js', label: 'Tree.js', badge: 'new' },
+    ] },
+    { id: 'src/theme.css', label: 'theme.css', icon: 'droplet' },
+  ] },
+  { id: 'docs', label: 'docs', children: [] },          // an empty folder
+  { id: 'README.md', label: 'README.md', icon: 'book' },
+]
+const files = tree(document.querySelector('#files'), {
+  ${opts.join('\n  ')}
+})
+${c.search ? "\nsearch.addEventListener('input', () => files.filter(search.value))   // keeps matches and the folders above them\n" : ''}
+// files.add('src', { id: 'src/new.js', label: 'new.js' }) · files.remove(id) · files.rename(id, label)
+// files.reveal(id) · files.expandAll() · files.collapseAll() · files.value`,
+          `${c.search ? '<input id="search" class="input" placeholder="Search files…">\n' : ''}<div id="files"></div>`,
+          `#files { max-width: 320px; max-height: 360px; overflow: auto; }
+#files .tv { --tv-indent: 18px; --tv-row: 32px; }   /* step per level, row height */`);
+        },
+      },
+      {
+        title: 'Permissions with checkboxes',
+        desc: 'Tick a group to allow everything in it; a group with only some ticked shows a dash. A locked item keeps its state. Clicking a row ticks it; the chevron opens and closes.',
+        stage: { height: 520, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'pre', label: 'Start with Bookings ticked', value: true },
+          { type: 'switch', key: 'lines', label: 'Guide lines', value: false },
+        ],
+        html: () => '<div class="cp-tv-perm"><p class="cp-tv-count" aria-live="polite"></p><div class="cp-tv__tree"></div></div>',
+        mount: (stage, c) => {
+          const T = TV_PERMS[c.lang], box = stage.querySelector('.cp-tv__tree'), count = stage.querySelector('.cp-tv-count');
+          const total = T.groups.reduce((a, g) => a + g[3].length, 0);
+          const t = C.tree(box, {
+            items: tvPermItems(T, c.pre), select: 'none', checkable: true, icons: false, lines: c.lines, label: T.label, words: T.words,
+            onCheck: () => { count.textContent = T.count(t.checkedLeaves.length, total); },
+          });
+          count.textContent = T.count(t.checkedLeaves.length, total);
+          return () => t.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = TV_PERMS[c.lang], [gid, glabel, gic, perms] = T.groups[0];
+          return tabsOf(`import { tree } from '@tandem/components'
+
+const perms = tree(document.querySelector('#perms'), {
+  items: [
+    { id: '${gid}', label: '${glabel}', icon: '${gic}', open: true, children: [
+      ${perms.slice(0, 2).map((p, i) => `{ id: '${gid}.${i + 1}', label: '${p}'${c.pre ? ', checked: true' : ''} },`).join('\n      ')}
+    ] },
+    { id: 'customers', label: '${T.groups[1][1]}', icon: 'people', children: [
+      { id: 'customers.4', label: '${T.groups[1][3][3]}', disabled: true },   // locked
+    ] },
+  ],
+  select: 'none',
+  checkable: true,
+  icons: false,${c.lines ? '' : '\n  lines: false,'}
+  label: '${T.label}',${th ? `
+  words: { label: 'สิทธิ์การใช้งาน', loading: 'กำลังโหลด…', empty: 'ว่าง', error: 'โหลดไม่สำเร็จ', retry: 'ลองอีกครั้ง' },` : ''}
+  onCheck: () => save(perms.checkedLeaves),   // ['${gid}.1', '${gid}.2', …]
+})
+// perms.checked (groups too) · perms.checkedLeaves · perms.check('reports', true)`,
+          '<p id="count" aria-live="polite"></p>\n<div id="perms"></div>',
+          `#perms { max-width: 420px; }
+#perms .tv { --tv-row: 36px; }   /* roomier rows for touch */`);
+        },
+      },
+      {
+        title: 'Loads as you open',
+        desc: 'Departments load their teams, and teams their people, the first time you open them — a spinner shows while it waits. With “Fail the first time”, each branch shows an error with “Try again”.',
+        stage: { height: 460, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'speed', label: 'Server', options: [['fast', 'Fast'], ['slow', 'Slow']], value: 'fast' },
+          { type: 'switch', key: 'fail', label: 'Fail the first time', value: false },
+        ],
+        html: () => '<div class="cp-tv-perm"><div class="cp-tv__tree"></div></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-tv__tree');
+          const t = C.tree(box, {
+            items: TV_ORG.map(([id, label]) => ({ id, label, icon: 'layers', children: true })),
+            label: 'Organisation', icons: false, load: tvOrgLoad(c.speed === 'slow' ? 1600 : 450, c.fail),
+          });
+          return () => t.destroy();
+        },
+        code: (c) => tabsOf(`import { tree } from '@tandem/components'
+
+const org = tree(document.querySelector('#org'), {
+  items: departments.map((d) => ({ id: d.id, label: d.name, icon: 'layers', children: true })),   // true → load later
+  label: 'Organisation',
+  icons: false,
+  load: async (item) => {
+    const res = await fetch(\`/api/org/\${item.id}\`)   // ${c.speed === 'slow' ? 'a slow server: the spinner shows longer' : 'answers quickly'}
+    if (!res.ok) throw new Error()${c.fail ? '            // a failed load shows the error with “Try again”' : ''}
+    const rows = await res.json()
+    return rows.map((r) => r.team
+      ? { id: r.id, label: r.name, icon: 'people', children: true }
+      : { id: r.id, label: r.name, icon: 'user', badge: r.role })
+  },
+})`,
+        '<div id="org"></div>',
+        `#org { max-width: 420px; }
+/* the badge beside each person */
+#org .tv__bd { font-weight: 500; }`),
+      },
+    ],
+    api: [
+      ['tree(el, { items, select, checkable, lines, icons, openOnClick, indent, value, checked, load, label, words, onSelect, onCheck, onToggle, onActivate })', "An item is <code>{ id, label, icon, iconOpen, badge, children, open, selected, checked, disabled }</code>. <code>children: [...]</code> makes a branch (an empty array is an empty folder); <code>children: true</code> loads them with <code>load(item)</code> the first time it opens. <code>select: 'single' | 'multiple' | 'none'</code>."],
+      ['t.value · t.checked · t.checkedLeaves · t.get(id)', '<code>value</code> is the picked ids in tree order. <code>checked</code> includes ticked groups; <code>checkedLeaves</code> only the items at the ends. <code>get</code> gives <code>{ id, label, item, depth, parent, open, selected, checked, branch }</code>.'],
+      ['t.select(id | ids) · t.check(id, on) · t.open(id) · t.close(id) · t.toggle(id) · t.expandAll() · t.collapseAll()', '<code>select(null)</code> clears. <code>expandAll</code> skips branches that have not loaded yet.'],
+      ['t.reveal(id, { select, focus }) · t.filter(text) → matches', '<code>reveal</code> opens the branches above an item, picks it and scrolls to it. <code>filter</code> keeps the matches (marked with <code>&lt;mark class="tv__hit"&gt;</code>) and the branches that lead to them; an empty text puts back what was open before.'],
+      ['t.add(parentId, item, index) · t.remove(id) · t.rename(id, label)', '<code>parentId</code> <code>null</code> adds at the top. New rows grow in and glow for a moment; removed rows fold away.'],
+      ['--tv-indent · --tv-row', 'Step per level (18px) and row height (32px).'],
+    ],
+    notes: '<p>The list is an ARIA <code>tree</code>: items are <code>treeitem</code>s with <code>aria-expanded</code>, <code>aria-selected</code> or <code>aria-checked</code> (with “mixed” for part-ticked groups), and only one item is in the Tab order. ↑ ↓ Home End move, → opens or steps in, ← closes or steps out, Enter opens a file, Space picks or ticks, * opens the branches beside, typing jumps to a name, and with many Shift + ↑ ↓ extends and Ctrl/⌘ A picks all. With reduced motion branches open at once and the highlight jumps.</p>',
   },
   carousel: {
     title: 'Carousel',

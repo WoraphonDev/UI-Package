@@ -249,6 +249,33 @@ slider.go(2); slider.next(); slider.prev(); slider.index
 ```
 `rewind: true` goes from the last slide back to the first; `arrows: false`, `dots: false`.
 
+## Tree view
+Nested items that open and close: folders and files, categories, an org chart. The selection highlight
+stretches from row to row; checkboxes tick a whole branch; branches can load their children when opened.
+```js
+import { tree } from '@tandem/components'
+
+const files = tree(document.querySelector('#files'), {
+  items: [
+    { id: 'src', label: 'src', open: true, children: [
+      { id: 'src/main.js', label: 'main.js' },
+      { id: 'src/theme.css', label: 'theme.css', icon: 'droplet' },
+    ] },
+    { id: 'api', label: 'api', children: true },     // loaded with load() when first opened
+  ],
+  label: 'Files',
+  select: 'single',              // 'multiple' | 'none'
+  checkable: false,              // true: tri-state checkboxes
+  load: async (item) => (await fetch(`/files/${item.id}`)).json(),
+  onSelect: (ids) => console.log(ids),
+  onActivate: (item) => open(item.id),   // double-click or Enter on a leaf
+})
+files.filter('main'); files.reveal('src/theme.css'); files.add('src', { id: 'src/new.js', label: 'new.js' })
+files.value; files.checkedLeaves; files.expandAll(); files.collapseAll(); files.remove(id); files.rename(id, label)
+```
+Keyboard follows the ARIA tree pattern: ↑ ↓ Home End, → / ← open, close or step in and out, Enter, Space, `*`, and type to jump.
+`--tv-indent` and `--tv-row` set the step per level and the row height.
+
 ## Accordion
 Headings that open to show more — one at a time or many, chevron or plus, lines or cards.
 ```js

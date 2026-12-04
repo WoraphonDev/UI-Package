@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.24.0 — 2026-12-04
+- `@tandem/components` 0.18.0: new `tree(el, { items, select, checkable, lines, icons, openOnClick, indent, value, checked, load, label, words, onSelect, onCheck, onToggle, onActivate })`.
+  Nested items that open and close. A branch grows open while its rows drop in, the chevron turns with a
+  small overshoot and the folder icon opens. With one pick, the highlight stretches from row to row (the
+  sidebar motion). Many picks with Ctrl/⌘- and Shift-click. Checkboxes tick a whole branch and show “some”
+  on the branches above it; a locked item keeps its state. `children: true` loads a branch with `load(item)`
+  the first time it opens, with a spinner and “Try again” when it fails. `filter(text)` keeps the matches and
+  the branches that lead to them, then puts back what was open. `add`, `remove` and `rename` animate the row;
+  `reveal(id)` opens the way to an item. ARIA tree keyboard with type-to-jump.
+- `@tandem/icons` 0.2.0: new `folder`, `folderOpen` and `file` icons. `@tandem/components` asks for `^0.2.0`.
+- Playground: Data display › Tree view (files with search, new and delete; permissions with checkboxes in Thai or English; an org chart that loads as you open).
+
 ## 0.23.0 — 2026-12-04
 - `@tandem/overlays` 0.3.0: new `lightbox(items, { start, zoom, maxZoom, words, onChange, onClose })` and
   `lightboxAll(root, { selector })`. Images full screen: the picture grows out of the thumbnail it came from

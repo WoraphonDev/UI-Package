@@ -856,3 +856,48 @@ th.r .gd__sort { flex-direction: row-reverse; }
 .cr--focus .cr__slide { transform-origin: 50% 50%; }
 .cr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 @media (prefers-reduced-motion: reduce) { .cr__dot i { transition: none; } }
+
+/* ---------- tree view (tree) ----------
+   --tv-indent: step per level · --tv-row: row height */
+.tv { --tv-indent: 18px; --tv-row: 32px; position: relative; font-size: 13.5px; -webkit-user-select: none; user-select: none; }
+.tv__pill { position: absolute; inset: 0; background: var(--accent-soft); opacity: 0; pointer-events: none; }
+.tv__list, .tv__group { list-style: none; margin: 0; padding: 0; }
+.tv__list { position: relative; }
+.tv__group { position: relative; overflow: hidden; }
+.tv__item { outline: none; }
+.tv__row { display: flex; align-items: center; gap: 6px; height: var(--tv-row); margin-left: calc(var(--d) * var(--tv-indent)); padding: 0 10px 0 4px; border-radius: 9px; color: var(--ink-2); cursor: pointer; transition: background .15s, color .15s; }
+.tv__row:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.tv__item.is-sel > .tv__row { color: var(--ink); font-weight: 600; }
+.tv:not(.tv--multi) .tv__item.is-sel > .tv__row:hover { background: transparent; }
+.tv--multi .tv__item.is-sel > .tv__row { background: var(--accent-soft); }
+.tv__item:focus-visible > .tv__row { box-shadow: inset 0 0 0 2px var(--accent); }
+.tv__item[aria-disabled="true"] > .tv__row { color: var(--faint); cursor: default; }
+.tv__item[aria-disabled="true"] > .tv__row .tv__ic, .tv__item[aria-disabled="true"] > .tv__row .tv__ck { opacity: .5; }
+.tv__tw { width: 18px; height: 18px; display: grid; place-items: center; flex: none; color: var(--muted); border-radius: 6px; transition: background .15s, color .15s; }
+.tv__tw svg { width: 14px; height: 14px; stroke-width: 2.2; }
+.tv__tw:not(:empty):hover { background: color-mix(in srgb, var(--ink) 9%, transparent); color: var(--ink); }
+.tv__ic { width: 18px; height: 18px; display: grid; place-items: center; flex: none; color: var(--muted); }
+.tv__ic[hidden] { display: none; }
+.tv__ic svg { width: 17px; height: 17px; }
+.tv__item[aria-expanded] > .tv__row .tv__ic { color: var(--accent); }
+.tv__item.is-sel > .tv__row .tv__ic { color: var(--accent); }
+.tv__lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv__bd { flex: none; font-size: 11px; font-weight: 650; line-height: 18px; color: var(--muted); background: var(--bg-2); border-radius: 99px; padding: 0 7px; }
+.tv__ck { width: 18px; height: 18px; border-radius: 6px; }
+.tv__ck svg { width: 12px; height: 12px; }
+.tv__ck[aria-checked="mixed"]::after { width: 8px; }
+.tv__hit { background: color-mix(in oklab, var(--warn) 32%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.tv--lines .tv__group::before { content: ""; position: absolute; top: 2px; bottom: 6px; left: calc(var(--d) * var(--tv-indent) + 13px); width: 1px; background: var(--line); pointer-events: none; }
+.tv--lines .tv__item:has(> .tv__row:hover) > .tv__group::before { background: var(--line-2); }
+.tv__status { display: flex; align-items: center; gap: 8px; height: var(--tv-row); margin-left: calc(var(--d) * var(--tv-indent) + 28px); color: var(--muted); font-size: 12.5px; }
+.tv--check .tv__status { margin-left: calc(var(--d) * var(--tv-indent) + 52px); }
+.tv__status svg { width: 15px; height: 15px; color: var(--bad); flex: none; }
+.tv__retry { font: inherit; font-weight: 650; color: var(--accent); background: none; border: 0; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
+.tv__retry:hover { background: var(--accent-soft); }
+.tv__retry:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tv__spin { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid var(--line-2); border-top-color: var(--accent); animation: tv-spin .7s linear infinite; }
+@keyframes tv-spin { to { transform: rotate(360deg); } }
+.tv__row.is-new { animation: tv-new 1.4s ease-out; }
+@keyframes tv-new { 0%, 35% { background: color-mix(in srgb, var(--accent) 22%, transparent); } }
+.tv__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tv__spin { animation-duration: 1.6s; } .tv__row.is-new { animation: none; } }

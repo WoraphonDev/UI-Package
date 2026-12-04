@@ -23,8 +23,8 @@ export const SECTIONS = [
   { group: 'Components', id: 'pickers', src: 'components', label: 'Pickers & tabs', icon: 'sliders', blurb: 'Segmented, tabs, chips, dates, times', subs: [
     ['seg', 'Segmented'], ['tabs', 'Tabs'], ['chips', 'Chips & filters'], ['date', 'Date range'], ['time', 'Time picker'],
   ] },
-  { group: 'Components', id: 'data', src: 'components', label: 'Data display', icon: 'table', blurb: 'Tags, avatars, cards, accordion, carousel, tables, data grid, timeline, swipe rows, kanban, notifications', subs: [
-    ['tag', 'Tag'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['card', 'Card'], ['accordion', 'Accordion'], ['carousel', 'Carousel'], ['kpi', 'KPI'], ['table', 'Table'], ['grid', 'Data grid'], ['timeline', 'Booking timeline'], ['swipe', 'Swipe actions'], ['kanban', 'Kanban board'], ['notifications', 'Notification feed'], ['empty', 'Empty state'],
+  { group: 'Components', id: 'data', src: 'components', label: 'Data display', icon: 'table', blurb: 'Tags, avatars, cards, accordion, carousel, tree view, tables, data grid, timeline, swipe rows, kanban, notifications', subs: [
+    ['tag', 'Tag'], ['badge', 'Badge'], ['avatar', 'Avatar'], ['card', 'Card'], ['accordion', 'Accordion'], ['carousel', 'Carousel'], ['tree', 'Tree view'], ['kpi', 'KPI'], ['table', 'Table'], ['grid', 'Data grid'], ['timeline', 'Booking timeline'], ['swipe', 'Swipe actions'], ['kanban', 'Kanban board'], ['notifications', 'Notification feed'], ['empty', 'Empty state'],
   ] },
   { group: 'Components', id: 'progress', src: 'components', label: 'Progress', icon: 'clock', blurb: 'Meter, ring, steps', subs: [
     ['meter', 'Meter'], ['ring', 'Ring'], ['steps', 'Steps'],

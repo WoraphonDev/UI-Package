@@ -72,6 +72,9 @@ export const PATHS = {
   sidebar: '<rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M9 3.5v17"/>',
   mobile: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
   desktop: '<rect x="2.5" y="3.5" width="19" height="13" rx="2.5"/><path d="M8 20.5h8M12 16.5v4"/>',
+  folder: '<path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h7.5A2.5 2.5 0 0 1 21 10v7.5a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/>',
+  folderOpen: '<path d="M3 17V7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.5h6a2.5 2.5 0 0 1 2.5 2.5v.8"/><path d="M3 17.3 5.5 12a2 2 0 0 1 1.8-1.2H21a.8.8 0 0 1 .7 1.1l-2.6 6.6a2.3 2.3 0 0 1-2.1 1.5H5.3A2.3 2.3 0 0 1 3 17.3z"/>',
+  file: '<path d="M14 3H7a2.5 2.5 0 0 0-2.5 2.5v13A2.5 2.5 0 0 0 7 21h10a2.5 2.5 0 0 0 2.5-2.5V8.5z"/><path d="M14 3v5.5h5.5M8.5 13h7M8.5 16.5h4.5"/>',
 };
 /** Every icon name, for pickers and docs. */
 export const ICONS = Object.keys(PATHS);
