@@ -41,3 +41,14 @@ stock.rows()          // every row after edits; also .visible(), .selected(), .s
 ```
 Keys: Enter or F2 edits, Enter saves and moves down, Tab moves right, Esc cancels, arrows move, typing starts editing.
 Load `@tandem/overlays` too and the filter becomes the animated dropdown.
+
+## Code field (one-time code / PIN)
+```js
+import { otp, bindOtp, otpState } from '@tandem/components'
+
+box.innerHTML = otp({ length: 6, split: true })        // mask: true for a PIN, letters: true for A–Z too
+bindOtp(box, async (code, el) => {                     // runs when every box is filled
+  otpState(el, (await checkCode(code)) ? 'good' : 'bad') // green wave → tick, or red shake → cleared
+})
+```
+Typing moves on, Backspace goes back, paste and the phone's code suggestion fill every box.

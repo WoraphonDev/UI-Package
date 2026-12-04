@@ -20,3 +20,12 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 /* theme(): let the circle reveal do the work */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 @media (prefers-reduced-motion: reduce) { .live::after { animation: none; } }
+/* sendOff(): the plane may fly outside the button */
+.fly { position: relative; overflow: visible !important; }
+.fly > svg { position: relative; z-index: 2; will-change: transform; }
+.fly__done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 6px; opacity: 0; pointer-events: none; font-weight: inherit; }
+.fly__done b { font-weight: inherit; }
+.fly__done path { stroke-dasharray: 22; stroke-dashoffset: 22; }
+.fly.is-sent { background: var(--good, #16a36a) !important; border-color: transparent !important; color: #fff !important; transition: background .35s, color .35s, border-color .35s; }
+.fly__dot { position: absolute; z-index: 1; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--accent, #5b4cf0); pointer-events: none; }
+.btn--primary.fly .fly__dot, .btn--dark.fly .fly__dot { background: color-mix(in srgb, var(--accent, #5b4cf0) 70%, var(--ink, #14161c)); }

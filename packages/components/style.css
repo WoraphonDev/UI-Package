@@ -277,3 +277,27 @@ th.r .gd__sort { flex-direction: row-reverse; }
 .gd__ed.r .gd__err { left: auto; right: 6px; }
 @keyframes gd-err { from { opacity: 0; transform: translateY(-4px); } }
 .gd tbody tr:last-child:not(:first-child) .gd__err { top: auto; bottom: calc(100% - 4px); }
+
+/* ---------------- code field (otp()) ---------------- */
+.otp { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.otp__box { width: 46px; height: 54px; padding: 0; border-radius: 13px; border: 1.5px solid var(--line-2); background: var(--card); color: var(--ink);
+  font: 700 22px/1 var(--font); text-align: center; caret-color: var(--accent); font-variant-numeric: tabular-nums;
+  transition: border-color .2s, box-shadow .25s, background .3s, color .3s; }
+.otp__box:hover { border-color: color-mix(in srgb, var(--accent) 40%, var(--line-2)); }
+.otp__box:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.otp__box.is-filled { border-color: color-mix(in srgb, var(--accent) 55%, var(--line-2)); background: color-mix(in srgb, var(--accent-soft) 45%, var(--card)); }
+.otp__box[type="password"] { font-size: 26px; letter-spacing: 0; }
+.otp__box::selection { background: transparent; }
+.otp__box:disabled { opacity: 1; }
+.otp__dash { width: 12px; height: 2.5px; border-radius: 2px; background: var(--line-2); flex: none; }
+.otp.is-bad .otp__box { border-color: var(--bad); background: var(--bad-soft); color: var(--bad); }
+.otp.is-good .otp__box { border-color: var(--good); background: var(--good-soft); color: var(--good); box-shadow: none; }
+.otp.is-done .otp__dash { opacity: 0; transition: opacity .2s; }
+.otp__done { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--good); color: #fff; box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--good) 70%, transparent); opacity: 0; pointer-events: none; }
+.otp__done svg { width: 28px; height: 28px; }
+.otp__done path { stroke-dasharray: 22; }
+@media (max-width: 420px) {
+  .otp { gap: 6px; }
+  .otp__box { width: 40px; height: 48px; font-size: 19px; border-radius: 11px; }
+}

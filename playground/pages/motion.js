@@ -1192,4 +1192,117 @@ darkBtn.addEventListener('click', () => {
     ],
     notes: '<p>The circle uses the View Transitions API. In browsers without it, or with reduced motion on, the theme switches instantly.</p>',
   },
+
+  /* ======================================================================= send */
+  send: {
+    title: 'Send button',
+    lead: 'A send button with a little story: the plane winds back, then flies off along its path, turning to face the way it goes and leaving a dotted trail. The label lifts away and “Sent” rolls in with a tick that draws itself.',
+    examples: [
+      {
+        title: 'Message box',
+        desc: 'Type something and press Send (or Enter). Pick a flight path and how long the button stays green.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'path', label: 'Flight path', options: [['up', 'Climb'], ['straight', 'Straight'], ['loop', 'Loop']], value: 'up' },
+          { type: 'switch', key: 'trail', label: 'Dotted trail', value: true },
+          { type: 'text', key: 'done', label: 'Done text', value: 'Sent' },
+          { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
+          { type: 'seg', key: 'variant', label: 'Button', options: [['primary', 'Brand'], ['dark', 'Dark']], value: 'primary' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'go', label: 'Send', icon: 'send', primary: true, run: (stage) => stage.querySelector('.mo-send')?.requestSubmit() },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => M.sendOff.reset(stage.querySelector('.mo-send .btn')) },
+        ],
+        html: (c) => `<form class="mo-send">
+          <input class="input" placeholder="Write a message…" aria-label="Message" value="See you at 9!">
+          ${C.btn('Send', { variant: c.variant, icon: 'send', type: 'submit' })}
+        </form>
+        <p class="mo-hint mo-send__log" aria-live="polite"></p>`,
+        mount: (stage, c) => {
+          const form = stage.querySelector('.mo-send'), input = form.querySelector('input'), btn = form.querySelector('.btn'), log = stage.querySelector('.mo-send__log');
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (btn.__flying) return;
+            if (!input.value.trim()) { M.shake(form); input.focus(); return; }
+            const text = input.value.trim(); input.value = '';
+            scopedRM(c.rm, () => M.sendOff(btn, { path: c.path, trail: c.trail, done: c.done, back: c.back,
+              onDone: () => { log.textContent = `“${text}” was sent.`; } }));
+          });
+        },
+        code: (c) => {
+          const opts = [`path: ${q(c.path)}`, c.trail ? '' : 'trail: false', c.done !== 'Sent' ? `done: ${q(c.done)}` : '', `back: ${c.back}`].filter(Boolean);
+          return [
+            JS(`import { btn } from '@tandem/components'
+import { sendOff${c.rm ? ', reduceMotion' : ''}, shake } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // the button just switches to "${c.done}" — no flight
+` : ''}
+form.insertAdjacentHTML('beforeend', btn('Send', { variant: '${c.variant}', icon: 'send', type: 'submit' }))
+const button = form.querySelector('.btn')
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  if (!input.value.trim()) return shake(form)
+  sendOff(button, { ${opts.join(', ')} })${+c.back === 0 ? '\n  // back: 0 keeps it green — call sendOff.reset(button) when you are ready' : `   // resets after ${c.back} s`}
+  await sendMessage(input.value)   // your own code
+  input.value = ''
+})`),
+            HTML(`<form class="send">
+  <input class="input" placeholder="Write a message…">
+  <!-- any button with an <svg> plane and a <span> label works -->
+  <button type="submit" class="btn btn--${c.variant}"><svg>…send icon…</svg><span>Send</span></button>
+</form>`),
+            CSS(`/* sendOff() needs the CSS in @tandem/motion/motion.css:
+   .fly (lets the plane leave the button), .fly__done, .fly__dot and .fly.is-sent.
+   change the "sent" colour with the token: */
+:root { --good: #16a36a; }
+${c.trail ? '/* trail dots use --accent */\n.fly__dot { background: var(--accent); }' : '/* trail: false — no dots are made */'}`),
+          ];
+        },
+      },
+      {
+        title: 'Round chat button',
+        desc: 'With no label, only the tick comes back. The same call works on any icon button.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'seg', key: 'path', label: 'Flight path', options: [['up', 'Climb'], ['straight', 'Straight'], ['loop', 'Loop']], value: 'loop' },
+          { type: 'switch', key: 'trail', label: 'Dotted trail', value: true },
+        ],
+        html: () => `<div class="mo-chat">
+          <div class="mo-chat__bubbles"></div>
+          <form class="mo-chat__bar"><input class="input" placeholder="Message" aria-label="Message" value="On my way 🚲"><button type="submit" class="iconbtn mo-chat__go" aria-label="Send">${icon('send')}</button></form>
+        </div>`,
+        mount: (stage, c) => {
+          const form = stage.querySelector('form'), input = form.querySelector('input'), go = form.querySelector('.mo-chat__go'), list = stage.querySelector('.mo-chat__bubbles');
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            if (go.__flying || !input.value.trim()) return input.value.trim() || M.shake(form);
+            const b = document.createElement('p'); b.className = 'mo-chat__msg'; b.textContent = input.value.trim(); input.value = '';
+            M.sendOff(go, { path: c.path, trail: c.trail, done: '', back: 1.2 });
+            setTimeout(() => { list.append(b); M.rise(b, { y: 14 }); while (list.children.length > 3) list.firstElementChild.remove(); }, 450);
+          });
+        },
+        code: (c) => [
+          JS(`import { sendOff } from '@tandem/motion'
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault()
+  // done: '' → only the tick comes back (there is no label to swap)
+  sendOff(sendBtn, { path: '${c.path}', done: ''${c.trail ? '' : ', trail: false'}, back: 1.2 })
+})`),
+          HTML(`<form class="chat-bar">
+  <input class="input" placeholder="Message">
+  <button type="submit" class="iconbtn" aria-label="Send"><svg>…send icon…</svg></button>
+</form>`),
+        ],
+      },
+    ],
+    api: [
+      ['sendOff(button, options)', 'Plays the send story and returns the GSAP timeline. Needs an <code>&lt;svg&gt;</code> (the plane) in the button; a <code>&lt;span&gt;</code> label is optional.'],
+      ['path', "<code>'up'</code> climbs away, <code>'straight'</code> shoots right, <code>'loop'</code> does a loop-the-loop first."],
+      ['done · back · trail', 'The text that rolls in (<code>\'\'</code> = tick only), seconds before it resets (<code>0</code> = stay), and the dotted trail on/off.'],
+      ['onDone(button) · duration', 'Runs when “Sent” has landed. <code>duration</code> sets how long the flight takes.'],
+      ['sendOff.reset(button)', 'Brings the plane and label back. Called for you after <code>back</code> seconds.'],
+    ],
+    notes: '<p>While it flies the button gets <code>aria-disabled</code>, so a second press does nothing, and “Sent” is read out by screen readers. With reduced motion the button simply switches to “Sent”.</p>',
+  },
 };

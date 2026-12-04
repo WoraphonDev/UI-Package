@@ -163,6 +163,15 @@ const teamRow = (r, c) => `<tr>
 const teamRows = (list, c) => (list.length ? list.map((r) => teamRow(r, c)).join('')
   : `<tr><td colspan="4">${C.empty('people', 'Nobody here', 'Try another filter.')}</td></tr>`);
 const teamTable = (c, rows) => `<table class="table"><thead><tr>${COLS.map(([k, l]) => `<th class="${k === 'hours' ? 'r' : ''}"><button type="button" class="cp-sort ${k === 'name' ? 'is-on' : ''}" data-sort="${k}">${l}${icon('sort')}</button></th>`).join('')}</tr></thead><tbody>${teamRows(rows, c)}</tbody></table>`;
+/* code field page data */
+const OTP_RIGHT = { 4: '2468', 6: '135790' };
+/** Pretend the phone pasted a code into the first box. */
+const otpPaste = (stage, code) => {
+  const b = stage.querySelector('.otp__box'); if (!b) return;
+  C.otpClear(stage.querySelector('.otp'), { focus: false }); b.focus(); b.value = code;
+  b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: code }));
+};
+
 /* data grid page data */
 const CATS = [['coffee', 'Coffee'], ['tea', 'Tea'], ['gear', 'Gear'], ['cups', 'Cups']];
 const STOCK = [
@@ -1223,6 +1232,83 @@ form.querySelector('.iconbtn').addEventListener('click', () => {
       ['shake(el)', 'From <code>@tandem/motion</code>: a quick “no” shake for a field with an error.'],
       ['meter(fraction, tone)', 'A bar from 0 to 1. Tones <code>bad</code> <code>warn</code> <code>good</code> — handy for strength.'],
     ],
+  },
+
+  /* ======================================================================= forms › otp */
+  otp: {
+    title: 'Code field',
+    lead: 'One box per character for one-time codes and PINs. Typing jumps to the next box, Backspace goes back, and pasting (or the phone’s “from Messages” suggestion) fills every box at once. A right code turns green in a wave and gathers into a tick; a wrong one shakes red and clears.',
+    examples: [
+      {
+        title: 'Verify your phone',
+        desc: 'The right code is <b>2468</b> (4 digits) or <b>135790</b> (6 digits). Try a wrong one too, or press “Paste the code”.',
+        stage: { height: 330 },
+        controls: [
+          { type: 'seg', key: 'length', label: 'Length', options: [['4', '4 digits'], ['6', '6 digits']], value: '6' },
+          { type: 'switch', key: 'split', label: 'Split in two', value: true },
+          { type: 'switch', key: 'mask', label: 'Hide digits (PIN)', value: false },
+          { type: 'switch', key: 'gather', label: 'Gather into a tick', value: true },
+          { type: 'button', key: 'paste', label: 'Paste the code', icon: 'copy', primary: true, run: (stage, c) => otpPaste(stage, OTP_RIGHT[c.length]) },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.otp')) },
+        ],
+        html: (c) => `<div class="cp-box cp-otp">
+          <span class="cp-otp__icon">${icon('phone')}</span>
+          <b>Enter the code</b>
+          <p class="cp-muted">We sent ${c.length} digits to 08•-•••-4521.</p>
+          ${C.otp({ length: +c.length, split: c.split, mask: c.mask })}
+          <p class="cp-note cp-otp__msg" aria-live="polite">Didn’t get it? <button type="button" class="cp-link">Send again</button></p>
+        </div>`,
+        mount: (stage, c) => {
+          const msg = stage.querySelector('.cp-otp__msg'), el = stage.querySelector('.otp');
+          C.bindOtp(stage, (code) => {
+            const ok = code === OTP_RIGHT[c.length];
+            C.otpState(el, ok ? 'good' : 'bad', { gather: c.gather });
+            msg.innerHTML = ok ? '<b class="cp-ok">Verified — welcome back.</b>' : '<b class="cp-bad">That code didn’t match. Try again.</b>';
+            M.rise(msg.firstChild, { y: 6 });
+          });
+          stage.addEventListener('click', (e) => { if (e.target.closest('.cp-link')) { C.otpClear(el); say('A new code is on its way', { icon: 'send' }); } });
+        },
+        code: (c) => {
+          const o = obj({ length: +c.length === 6 ? '' : +c.length, split: c.split, mask: c.mask });
+          return tabsOf(`import { otp, bindOtp, otpState } from '@tandem/components'
+
+box.innerHTML = otp(${o})${+c.length === 6 ? '   // 6 boxes unless you pass length' : ''}${c.mask ? '\n// mask: true shows dots, like a PIN pad' : ''}
+
+bindOtp(box, async (code, el) => {      // runs when the last box is filled
+  const ok = await checkCode(code)      // your own server call
+  otpState(el, ok ? 'good' : 'bad'${c.gather ? '' : ', { gather: false }'})${c.gather ? '   // green wave, then one tick' : '   // stays as green boxes'}
+})`, C.otp({ length: +c.length, split: c.split, mask: c.mask }));
+        },
+      },
+      {
+        title: 'Invite code',
+        desc: 'Letters and numbers, shown in capitals. Any full code is accepted here, so you can watch the green wave.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'seg', key: 'length', label: 'Length', options: [['5', '5'], ['6', '6'], ['8', '8']], value: '6' },
+          { type: 'switch', key: 'letters', label: 'Letters allowed', value: true },
+          { type: 'switch', key: 'gather', label: 'Gather into a tick', value: false },
+          { type: 'button', key: 'again', label: 'Try again', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.otp')) },
+        ],
+        html: (c) => `<div class="cp-col">${C.otp({ length: +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })}<p class="cp-note cp-otp__msg" aria-live="polite">${c.letters ? 'Try TANDEM or PLAY42' : 'Numbers only'}</p></div>`,
+        mount: (stage, c) => {
+          const msg = stage.querySelector('.cp-otp__msg');
+          C.bindOtp(stage, (code, el) => { C.otpState(el, 'good', { gather: c.gather }); msg.innerHTML = `Invite <b>${esc(code)}</b> accepted`; M.flash(msg.querySelector('b')); });
+        },
+        code: (c) => tabsOf(`import { otp, bindOtp, otpState } from '@tandem/components'
+
+box.innerHTML = otp(${obj({ length: +c.length === 6 ? '' : +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })})${c.letters ? '   // A–Z and 0–9, typed letters become capitals' : '   // digits only'}
+bindOtp(box, (code, el) => otpState(el, 'good'${c.gather ? '' : ', { gather: false }'}))`,
+        C.otp({ length: +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })),
+      },
+    ],
+    api: [
+      ['otp({ length, split, mask, letters, label, name })', 'The boxes. <code>length</code> (default 6), <code>split</code> adds a dash in the middle, <code>mask</code> shows dots, <code>letters</code> allows A–Z as well as digits.'],
+      ['bindOtp(root, onComplete)', 'Wires typing, Backspace, arrows, paste and phone autofill. <code>onComplete(code, el)</code> runs when every box is filled. <code>bindAll(root, { otp })</code> does the same.'],
+      ['otpState(el, \'good\' | \'bad\' | \'\', { gather, clear })', '<code>good</code>: green wave, then the boxes gather into a tick (<code>gather: false</code> keeps them). <code>bad</code>: red and a shake, then they empty (<code>clear: false</code> keeps the text).'],
+      ['otpValue(el) · otpClear(el)', 'Read what is typed so far, or empty the boxes and focus the first.'],
+    ],
+    notes: '<p>The first box has <code>autocomplete="one-time-code"</code>, so phones offer the code from a text message, and it fills all the boxes. Each box has its own label for screen readers (“Verification code, 2 of 6”).</p>',
   },
 
   /* ======================================================================= pickers › seg */

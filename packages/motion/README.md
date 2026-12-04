@@ -24,4 +24,5 @@ import { indicator, rise, title, count, swap, drag, theme } from '@tandem/motion
 | `drag(el, e, opts)`, `landFrom(el, rect)`, `sortable(root)` | Drag & drop with elastic landing |
 | `theme(next, button)` / `toggleTheme` | Light/dark with a circle reveal from the button |
 | `popIn`, `popOut`, `zoomFrom`, `fadeIn` | Overlay motions |
+| `sendOff(button, opts)` / `sendOff.reset` | Send button: the plane flies off (climb, straight or loop) with a dotted trail, then “Sent” and a drawn tick roll in |
 | `speed(x)`, `reduceMotion(bool)` | Global speed / force reduced motion |

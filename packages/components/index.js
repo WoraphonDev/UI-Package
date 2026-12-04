@@ -121,9 +121,12 @@ export const bindSwatches = (root) => $$(root.matches?.('.swatch') ? [root] : $$
 /** Extra binders other packages plug in (e.g. @tandem/overlays upgrades <select> into an animated dropdown). */
 export const enhancers = [];
 export const enhance = (fn) => { if (!enhancers.includes(fn)) enhancers.push(fn); };
-/** Wire everything inside root. handlers: { seg, tabs, chips, sw, chk } */
-export const bindAll = (root, h = {}) => { bindSeg(root, h.seg); bindTabs(root, h.tabs); bindChips(root, h.chips); bindSwitches(root, h.sw); bindChecks(root, h.chk); bindRanges(root); bindSwatches(root); M.lift(root); M.magnetic(root); enhancers.forEach((fn) => fn(root)); };
+/** Wire everything inside root. handlers: { seg, tabs, chips, sw, chk, otp } */
+export const bindAll = (root, h = {}) => { bindSeg(root, h.seg); bindTabs(root, h.tabs); bindChips(root, h.chips); bindSwitches(root, h.sw); bindChecks(root, h.chk); _bindOtp(root, h.otp); bindRanges(root); bindSwatches(root); M.lift(root); M.magnetic(root); enhancers.forEach((fn) => fn(root)); };
 
 export { icon };
 /** Data grid: search, filter, sort, pages and edit-in-place. See src/grid.js. */
 export { grid } from './src/grid.js';
+/** Code field (one-time code / PIN). See src/otp.js. */
+export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
+import { bindOtp as _bindOtp } from './src/otp.js';

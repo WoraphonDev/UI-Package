@@ -11,3 +11,4 @@ export { landFrom, drag, sortable } from './src/drag.js';
 export { theme, toggleTheme, getTheme, restoreTheme } from './src/theme.js';
 export { swap, swapTiming } from './src/swap.js';
 export { popIn, popOut, zoomFrom, fadeIn } from './src/overlay.js';
+export { sendOff } from './src/fly.js';

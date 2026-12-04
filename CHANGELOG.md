@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 — 2026-12-04
+- `@tandem/components` 0.4.0: new code field — `otp()`, `bindOtp()`, `otpState()`, `otpClear()`, `otpValue()`.
+  One box per character; typing moves on, Backspace goes back, paste and phone autofill fill every box.
+  A right code turns green in a wave and gathers into a drawn tick; a wrong one shakes red and clears.
+- `@tandem/motion` 0.2.0: new `sendOff(button, { path, trail, done, back })`. The plane icon winds back and flies off
+  (climb, straight or loop-the-loop), turning to face its path and leaving a dotted trail; “Sent” and a drawn tick
+  roll in, then it resets. Works on icon-only buttons too.
+- Playground: Forms › Code field and Motion › Send button pages.
+
 ## 0.3.0 — 2026-12-04
 - `@tandem/components` 0.3.0: new `grid(el, options)` data grid. Search, category-style filters, click-to-sort
   headers, pages, row checkboxes with a Delete bar, an Add row button, and editing cells in place (text, number,

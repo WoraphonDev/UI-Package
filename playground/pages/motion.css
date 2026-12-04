@@ -175,3 +175,16 @@
   .mo-prog__top { flex-direction: column; align-items: stretch; }
   .mo-prog__top .ring { align-self: center; }
 }
+
+/* ---------- send button ---------- */
+.mo-send { display: flex; gap: 8px; width: 100%; max-width: 420px; padding: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-2); }
+.mo-send .input { flex: 1; min-width: 0; border-color: transparent; background: var(--card-2); }
+.mo-send .btn { min-width: 104px; }
+.mo-send__log { min-height: 18px; margin-top: 14px; }
+.mo-chat { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; }
+.mo-chat__bubbles { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-height: 96px; justify-content: flex-end; }
+.mo-chat__msg { margin: 0; padding: 8px 13px; border-radius: 16px 16px 4px 16px; background: var(--accent); color: var(--accent-ink); font-size: 13.5px; font-weight: 600; max-width: 80%; }
+.mo-chat__bar { display: flex; gap: 8px; padding: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 99px; box-shadow: var(--shadow-2); }
+.mo-chat__bar .input { flex: 1; min-width: 0; border: 0; background: transparent; box-shadow: none; }
+.mo-chat__go { border-radius: 50%; background: var(--accent); color: var(--accent-ink); border: 0; flex: none; }
+.mo-chat__go:hover { background: var(--accent-2); }
