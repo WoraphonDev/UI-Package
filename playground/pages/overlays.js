@@ -1440,4 +1440,154 @@ app.on('route', (route, prev) => {
     + '<p>The bar is a <code>role="progressbar"</code> with <code>aria-valuenow</code> (0–100) while it shows, and hidden from screen readers when idle. “Loading…” is announced politely once per load, not on every step. With reduced motion it still shows progress but jumps instead of gliding.</p>',
 };
 
-export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef };
+/* ======================================================================= */
+/* Cookie banner                                                           */
+/* ======================================================================= */
+const CK_T = {
+  en: { url: 'cornercafe.example', page: ['Corner Café', 'Fresh coffee, slow mornings.'], saved: (on) => `Saved: necessary${on.length ? ` + ${on.join(' + ')}` : ' only'}`, none: 'No choice saved yet.' },
+  th: {
+    url: 'cornercafe.example', page: ['ร้านกาแฟหัวมุม', 'กาแฟสด ๆ กับเช้าที่ไม่ต้องรีบ'], saved: (on) => `บันทึกแล้ว: จำเป็น${on.length ? ` + ${on.join(' + ')}` : ' อย่างเดียว'}`, none: 'ยังไม่ได้เลือก',
+    words: { label: 'ตั้งค่าคุกกี้', title: 'เว็บนี้ใช้คุกกี้', text: 'คุกกี้บางส่วนจำเป็นต่อการใช้งานเว็บ ถ้าคุณอนุญาต เราจะใช้คุกกี้เพิ่มเพื่อดูว่าหน้าไหนมีคนใช้ และเพื่อแสดงข้อเสนอที่ตรงกับคุณ', accept: 'ยอมรับทั้งหมด', reject: 'ปฏิเสธทั้งหมด', settings: 'ตั้งค่า', save: 'บันทึกตัวเลือก', always: 'เปิดเสมอ', policy: 'นโยบายความเป็นส่วนตัว' },
+    categories: [
+      { id: 'necessary', label: 'จำเป็น', text: 'การเข้าสู่ระบบ ความปลอดภัย และการจำตัวเลือกนี้', required: true },
+      { id: 'analytics', label: 'วิเคราะห์การใช้งาน', text: 'นับการเข้าชมและการคลิก เพื่อปรับหน้าเว็บให้ดีขึ้น' },
+      { id: 'marketing', label: 'การตลาด', text: 'แสดงข้อเสนอที่ตรงกับสิ่งที่คุณดู' },
+    ],
+  },
+};
+const CK_KEY = 'gecko-demo:consent';
+const ckWin = (T, inner) => `<div class="cp-lbar-win cp-ck-win"><div class="cp-lbar-chrome" aria-hidden="true"><i></i><i></i><i></i><span class="cp-lbar-url">${esc(T.url)}</span></div>`
+  + `<div class="cp-ck-view"><div class="cp-ck-page"><h4>${esc(T.page[0])}</h4><p>${esc(T.page[1])}</p><div class="cp-lbar-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>${inner}</div></div></div>`;
+const ckSaved = (T, choices, cats) => (choices ? T.saved(cats.filter((x) => !x.required && choices[x.id]).map((x) => x.label.toLowerCase())) : T.none);
+const CK_SCRIPTS = [['analytics', 'Analytics', 'chart.example.js'], ['marketing', 'Marketing', 'ads.example.js'], ['preferences', 'Preferences', 'chat-widget.example.js']];
+
+const cookieDef = {
+  title: 'Cookie banner',
+  lead: 'Asks once which cookies a visitor allows, then remembers. It <b>slides up</b> from the bottom with three equal choices — <b>Reject all</b> is as easy to press as <b>Accept all</b> — and <b>Settings</b> opens a switch for each type. Everything optional starts <b>off</b>. The page stays usable while it shows.',
+  examples: [
+    {
+      title: 'Consent banner',
+      desc: 'Choose something: the banner slides away and the choice is saved (in this demo under <code>gecko-demo:consent</code>). “Cookie settings” brings it back the way a footer link would; “Forget my choice” clears it.',
+      stage: { height: 520, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        { type: 'seg', key: 'pos', label: 'Where', options: [['bottom', 'Bar'], ['start', 'Left card'], ['end', 'Right card']], value: 'bottom' },
+        { type: 'switch', key: 'remember', label: 'Remember the choice', value: true },
+        { type: 'switch', key: 'policy', label: 'Privacy policy link', value: true },
+        { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        { type: 'button', key: 'open', label: 'Cookie settings', icon: 'sliders', primary: true, run: (stage) => stage.__ck?.open({ settings: true }) },
+        { type: 'button', key: 'reset', label: 'Forget my choice', icon: 'refresh', run: (stage) => stage.__ckReset?.() },
+      ],
+      html: (c) => ckWin(CK_T[c.lang], '<p class="cp-ck-out" role="status"></p>'),
+      mount: (stage, c) => {
+        M.reduceMotion(c.rm ? true : null);
+        const T = CK_T[c.lang], out = stage.querySelector('.cp-ck-out');
+        const cats = T.categories || [{ id: 'necessary', label: 'Necessary', required: true }, { id: 'analytics', label: 'Analytics' }, { id: 'marketing', label: 'Marketing' }];
+        const ck = O.cookieBanner({
+          mount: stage.querySelector('.cp-ck-view'), storageKey: c.remember ? CK_KEY : '', position: c.pos, policy: c.policy ? '#/overlays/cookie' : '',
+          words: T.words, categories: T.categories, show: false,
+          onChange: (choices) => { out.textContent = ckSaved(T, choices, cats); M.flash(out); },
+        });
+        out.textContent = ckSaved(T, ck.choices, cats);
+        const t = setTimeout(() => { if (!ck.choices) ck.open({ focus: false }); }, 350);
+        stage.__ck = ck;
+        stage.__ckReset = () => { ck.reset(); out.textContent = T.none; ck.open({ focus: false }); };
+        return () => { clearTimeout(t); ck.destroy(); delete stage.__ck; delete stage.__ckReset; M.reduceMotion(null); };
+      },
+      code: (c) => {
+        const th = c.lang === 'th', W = CK_T.th.words;
+        const opts = [
+          c.remember ? '' : "storageKey: '',                 // don't save: ask on every visit",
+          c.pos !== 'bottom' ? `position: '${c.pos}',${' '.repeat(Math.max(1, 21 - c.pos.length))}// a card in the bottom-${c.pos === 'start' ? 'left' : 'right'} corner` : '',
+          c.policy ? "policy: '/privacy',              // a link after the text" : '',
+          th ? `words: { title: '${W.title}', accept: '${W.accept}', reject: '${W.reject}', settings: '${W.settings}', save: '${W.save}', always: '${W.always}' /* … */ },
+  categories: [
+    { id: 'necessary', label: 'จำเป็น', text: 'การเข้าสู่ระบบ ความปลอดภัย…', required: true },
+    { id: 'analytics', label: 'วิเคราะห์การใช้งาน', text: 'นับการเข้าชม…' },
+    { id: 'marketing', label: 'การตลาด', text: 'แสดงข้อเสนอ…' },
+  ],` : '',
+        ].filter(Boolean);
+        return tabsOf(`import { cookieBanner } from '@gecko-ui-kit/overlays'${c.rm ? "\nimport { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // it appears and goes at once" : ''}
+
+// shows by itself when there is no saved choice${c.remember ? " (saved under 'gecko:consent')" : ''}
+const cookies = cookieBanner({${opts.length ? `\n  ${opts.join('\n  ')}` : ''}
+  onChange: (choices) => {         // { necessary: true, analytics: false, marketing: false }
+    if (choices.analytics) loadAnalytics()
+    if (choices.marketing) loadAds()
+  },
+})
+
+// on later visits: load only what was allowed
+if (cookies.allowed('analytics')) loadAnalytics()
+
+// a “Cookie settings” link in the footer
+footerLink.addEventListener('click', () => cookies.open({ settings: true }))`,
+        `<footer>
+  …
+  <button type="button" class="linklike" id="cookie-settings">${th ? 'ตั้งค่าคุกกี้' : 'Cookie settings'}</button>
+</footer>
+<!-- the banner puts itself first in <body>, fixed to the bottom of the window -->`);
+      },
+    },
+    {
+      title: 'Load only what is allowed',
+      desc: 'Each “script” below waits until its type is allowed. Try “Settings” and turn on one type only. Raising <code>version</code> asks everyone again, even after a saved choice.',
+      stage: { height: 520, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'seg', key: 'cats', label: 'Types', options: [['2', 'Two'], ['3', 'Three']], value: '2' },
+        { type: 'seg', key: 'ver', label: 'version', options: [['1', '1'], ['2', '2']], value: '1' },
+        { type: 'button', key: 'open', label: 'Cookie settings', icon: 'sliders', primary: true, run: (stage) => stage.__ck?.open({ settings: true }) },
+      ],
+      html: (c) => ckWin(CK_T.en, `<ul class="cp-ck-scripts">${CK_SCRIPTS.slice(0, +c.cats).map(([id, label, file]) => `<li data-s="${id}">${icon('code')}<span><b>${label}</b><small>${file}</small></span><em>waiting</em></li>`).join('')}</ul>`),
+      mount: (stage, c) => {
+        const cats = [{ id: 'necessary', label: 'Necessary', text: 'Sign-in, security and remembering this choice.', required: true },
+          { id: 'analytics', label: 'Analytics', text: 'Counts visits so the pages can get better.' },
+          { id: 'marketing', label: 'Marketing', text: 'Shows offers that match what you looked at.' },
+          ...(c.cats === '3' ? [{ id: 'preferences', label: 'Preferences', text: 'Remembers your settings and turns on the chat window.' }] : [])];
+        const paint = (ck) => stage.querySelectorAll('.cp-ck-scripts li').forEach((li) => {
+          const on = ck.allowed(li.dataset.s), em = li.querySelector('em'), was = li.classList.contains('is-on');
+          li.classList.toggle('is-on', on); em.textContent = on ? 'loaded' : 'waiting';
+          if (on && !was) M.pop(li);
+        });
+        const ck = O.cookieBanner({ mount: stage.querySelector('.cp-ck-view'), storageKey: `${CK_KEY}-2`, version: +c.ver, categories: cats, show: false, onChange: () => paint(ck) });
+        paint(ck);
+        const t = setTimeout(() => { if (!ck.choices) ck.open({ focus: false }); }, 350);
+        stage.__ck = ck;
+        return () => { clearTimeout(t); ck.destroy(); delete stage.__ck; };
+      },
+      code: (c) => tabsOf(`import { cookieBanner } from '@gecko-ui-kit/overlays'
+
+const cookies = cookieBanner({${c.ver !== '1' ? `
+  version: ${c.ver},                      // raised: everyone who chose under version 1 is asked again` : ''}
+  categories: [                 // required: always on and locked; the rest start OFF
+    { id: 'necessary', label: 'Necessary', text: 'Sign-in, security…', required: true },
+    { id: 'analytics', label: 'Analytics', text: 'Counts visits…' },
+    { id: 'marketing', label: 'Marketing', text: 'Shows offers…' },${c.cats === '3' ? `
+    { id: 'preferences', label: 'Preferences', text: 'Remembers your settings…' },` : ''}
+  ],
+  onChange: load,
+})
+load(cookies.choices || {})   // what was allowed on an earlier visit
+
+function load(choices) {
+  if (choices.analytics) addScript('/js/chart.example.js')
+  if (choices.marketing) addScript('/js/ads.example.js')${c.cats === '3' ? `
+  if (choices.preferences) addScript('/js/chat-widget.example.js')` : ''}
+}`, `<!-- nothing to add: load the scripts from JS once they are allowed,
+     not with <script> tags in the page -->`),
+    },
+  ],
+  api: [
+    ['cookieBanner({ categories, storageKey, version, show, position, mount, policy, words, onChange })', '<code>categories</code>: <code>{ id, label, text, required }</code> — <code>required</code> ones are always on and locked, every other one starts off. Default: necessary, analytics, marketing. <code>storageKey</code>: where the choice is saved (<code>\'gecko:consent\'</code>; <code>\'\'</code> = not saved). <code>version</code>: raise it to ask everyone again. <code>show</code>: <code>\'auto\'</code> (when nothing is saved) or <code>false</code> (only on <code>open()</code>). <code>position</code>: <code>bottom</code> (bar), <code>start</code> / <code>end</code> (corner card). <code>mount</code>: an element to sit in instead of the window. <code>policy</code>: a link to your privacy policy.'],
+    ['onChange(choices, { action, at })', '<code>choices</code>: <code>{ necessary: true, analytics: false, … }</code>; <code>action</code>: <code>accept</code>, <code>reject</code> or <code>save</code>.'],
+    ['cookies.allowed(id) · cookies.choices', 'Whether a type is allowed by the saved choice; the saved choice itself, or <code>null</code>.'],
+    ['cookies.open({ settings, focus }) · cookies.close()', 'Open it again (for a “Cookie settings” link), with the switches open if <code>settings</code>. It moves focus into the banner unless <code>focus: false</code>, and gives focus back when a choice is made.'],
+    ['cookies.reset() · cookies.visible · cookies.el · cookies.destroy()', '<code>reset</code> forgets the saved choice (it does not reopen the banner).'],
+    ['words: { label, title, text, accept, reject, settings, save, always, policy }', 'Every text in the banner.'],
+    ['--cookie-w · --cookie-gap', 'Width of the corner card (400px) and the space from the edges (12px).'],
+  ],
+  notes: '<p>It is a named region (<code>&lt;section aria-label="Cookie choices"&gt;</code>), not a modal: the page behind stays usable and nothing is trapped. When it shows by itself it does not take focus, but it is placed first in <code>&lt;body&gt;</code> so the first Tab reaches it; <code>open()</code> from a button moves focus into it and puts it back on that button after the choice. Settings is a disclosure button (<code>aria-expanded</code>); each type is a <code>role="switch"</code> named by its label and described by its text, and the locked one is disabled. Esc closes the settings part. It does not join the overlay stack, so Esc and <code>closeTop()</code> never dismiss it without a choice. With reduced motion it appears and goes at once.</p>'
+    + '<p>Privacy: optional types are off until the person turns them on, “Reject all” is as easy as “Accept all”, and the banner does not load anything itself — load your scripts in <code>onChange</code> / <code>allowed()</code>. Check what the law where you work asks of you.</p>',
+};
+
+export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef, cookie: cookieDef };

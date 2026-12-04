@@ -1242,6 +1242,116 @@ const budgetRow = ([n, f], c, cls) => `<div class="${cls}"><span>${n}</span>${C.
 const GOALS = [['Shifts filled', 0.92], ['Training', 0.6], ['Reviews', 0.35]];
 const ringStroke = (size) => Math.max(3, Math.round(size / 9));
 
+/* radio cards page data */
+const RC_SHIP = [
+  { value: 'standard', title: 'Standard', desc: '3–5 working days', price: 'Free', icon: 'box' },
+  { value: 'express', title: 'Express', desc: 'Arrives tomorrow', price: '$9', icon: 'zap', badge: 'Popular' },
+  { value: 'pickup', title: 'Pick up in store', desc: 'Ready in 2 hours', price: 'Free', icon: 'store' },
+];
+const rcShip = (c) => RC_SHIP.map((x, i) => ({
+  value: x.value, title: x.title, desc: x.desc,
+  ...(c.price ? { price: x.price } : {}), ...(c.icons ? { icon: x.icon } : {}), ...(c.badge && x.badge ? { badge: x.badge } : {}), ...(c.off && i === 2 ? { disabled: true } : {}),
+}));
+const RC_T = {
+  en: { label: 'Choose a bike', out: 'Picked', bikes: [['scoot', 'Scooter 125', 'Easy in town, 2 helmets', '$12 / day', 'moto', ''], ['big', 'Big scooter 160', 'For two, with a top box', '$18 / day', 'moto', 'Popular'], ['ebike', 'E-bike', 'Quiet, 60 km per charge', '$9 / day', 'bike', ''], ['city', 'City bike', 'Basket and lock', '$4 / day', 'bike', '']] },
+  th: { label: 'เลือกรุ่นรถ', out: 'เลือก', bikes: [['scoot', 'สกู๊ตเตอร์ 125', 'ขับง่ายในเมือง หมวก 2 ใบ', '฿350 / วัน', 'moto', ''], ['big', 'สกู๊ตเตอร์ 160', 'นั่งสองคนสบาย มีกล่องท้าย', '฿550 / วัน', 'moto', 'ยอดนิยม'], ['ebike', 'จักรยานไฟฟ้า', 'เงียบ ไปได้ 60 กม. ต่อการชาร์จ', '฿250 / วัน', 'bike', ''], ['city', 'จักรยาน', 'มีตะกร้าและกุญแจล็อก', '฿100 / วัน', 'bike', '']] },
+};
+const rcBikes = (lang) => RC_T[lang].bikes.map(([value, title, desc, price, ic, badge]) => ({ value, title, desc, price, icon: ic, ...(badge ? { badge } : {}) }));
+/** An option object as a JS literal for the code tabs. */
+const rcLit = (x) => `{ ${Object.entries(x).map(([k, v]) => `${k}: ${typeof v === 'string' ? q(v) : v}`).join(', ')} }`;
+
+/* pricing page data */
+const PR_CUR = {
+  usd: { format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }, locale: 'en-US', plans: [[0, 0], [12, 9], [29, 23]], year: (v) => `$${v * 12} billed yearly` },
+  eur: { format: { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }, locale: 'de-DE', plans: [[0, 0], [11, 9], [27, 22]], year: (v) => `${v * 12} € billed yearly` },
+  thb: { format: { style: 'currency', currency: 'THB', maximumFractionDigits: 0 }, locale: 'th-TH', plans: [[0, 0], [390, 290], [990, 790]], year: (v) => `฿${(v * 12).toLocaleString('en-US')} billed yearly` },
+};
+const PR_PLANS = [
+  ['free', 'Free', 'Try it with one bike', ['5 bookings a month', 'Online calendar'], 'Start free'],
+  ['shop', 'Shop', 'For a small rental shop', ['Unlimited bookings', 'Deposits and receipts', 'Email support'], 'Choose Shop'],
+  ['fleet', 'Fleet', 'Several branches, one team', ['Everything in Shop', 'Branches and staff roles', 'Priority support'], 'Choose Fleet'],
+];
+const prPlans = (c) => PR_PLANS.map(([id, name, desc, features, action], i) => {
+  const [m, y] = PR_CUR[c.cur].plans[i];
+  return { id, name, desc, price: { month: m, year: y }, note: { month: m ? 'Billed monthly' : 'Free forever', year: y ? PR_CUR[c.cur].year(y) : 'Free forever' },
+    ...(c.features ? { features } : {}), action, ...(i === 1 ? { featured: true, tag: 'Popular' } : {}) };
+});
+const prPeriods = (c) => [{ id: 'month', label: 'Monthly', per: '/mo' }, { id: 'year', label: 'Yearly', per: '/mo', ...(c.badge ? { badge: 'Save 20%' } : {}) }];
+const PR_T = {
+  th: {
+    periods: [['day', 'รายวัน', '/วัน', ''], ['week', 'รายสัปดาห์', '/วัน', 'ประหยัด 15%'], ['month', 'รายเดือน', '/วัน', 'ประหยัด 35%']],
+    plans: [['scoot', 'สกู๊ตเตอร์ 125', [350, 300, 230], 'หมวก 2 ใบ'], ['big', 'สกู๊ตเตอร์ 160', [550, 470, 360], 'มีกล่องท้าย', 'ยอดนิยม'], ['ebike', 'จักรยานไฟฟ้า', [250, 210, 160], 'ชาร์จฟรีที่ร้าน']],
+    note: (p, v) => (p === 'day' ? 'จ่ายเป็นวัน' : p === 'week' ? `฿${(v * 7).toLocaleString('en-US')} ต่อสัปดาห์` : `฿${(v * 30).toLocaleString('en-US')} ต่อ 30 วัน`),
+    words: { label: 'ระยะเวลาเช่า', showing: (p) => `แสดงราคา${p}`, was: 'ราคาเดิม', features: (name) => `${name} ได้รับ` }, action: 'จองรุ่นนี้', picked: (n, p) => `เลือก ${n} (${p})`,
+  },
+  en: {
+    periods: [['day', 'Daily', '/day', ''], ['week', 'Weekly', '/day', 'Save 15%'], ['month', 'Monthly', '/day', 'Save 35%']],
+    plans: [['scoot', 'Scooter 125', [350, 300, 230], '2 helmets'], ['big', 'Big scooter 160', [550, 470, 360], 'Top box included', 'Popular'], ['ebike', 'E-bike', [250, 210, 160], 'Free charging at the shop']],
+    note: (p, v) => (p === 'day' ? 'Pay by the day' : p === 'week' ? `฿${(v * 7).toLocaleString('en-US')} a week` : `฿${(v * 30).toLocaleString('en-US')} for 30 days`),
+    words: null, action: 'Book this one', picked: (n, p) => `Picked ${n} (${p})`,
+  },
+};
+const prRent = (lang, n) => {
+  const T = PR_T[lang], ps = T.periods.slice(0, n);
+  return {
+    periods: ps.map(([id, label, per, badge]) => ({ id, label, per, ...(badge ? { badge } : {}) })),
+    plans: T.plans.map(([id, name, prices, desc, tag]) => ({ id, name, desc, price: Object.fromEntries(ps.map(([p], i) => [p, prices[i]])),
+      note: (p) => T.note(p, prices[ps.findIndex(([x]) => x === p)]), action: T.action, ...(tag ? { tag, featured: true } : {}) })),
+  };
+};
+
+/* subscribe page data */
+const SUB_RESULTS = [['ok', 'Works'], ['taken', 'Already on it'], ['down', 'Server down']];
+const SUB_T = {
+  en: { title: 'The Monday brew', lead: 'New beans, the week’s pastries and one recipe. Every Monday at 7.', taken: 'That address is already on the list.', words: null },
+  th: { title: 'จดหมายข่าวร้านกาแฟ', lead: 'เมล็ดใหม่ ขนมประจำสัปดาห์ และสูตรเด็ดหนึ่งสูตร ส่งทุกวันจันทร์ 7 โมง', taken: 'อีเมลนี้สมัครไว้แล้ว',
+    words: { label: 'อีเมลของคุณ', button: 'สมัครรับข่าว', hint: 'เดือนละไม่กี่ฉบับ ไม่มีสแปม', missing: 'กรอกอีเมลก่อนนะ', bad: 'อีเมลยังไม่ครบ ลองตรวจอีกครั้ง',
+      busy: 'กำลังสมัคร…', done: 'สมัครเรียบร้อย!', doneText: 'ไปกดยืนยันในอีเมลได้เลย', failed: 'มีบางอย่างผิดพลาด ลองอีกครั้งนะ' } },
+};
+/** A pretend mailing list: answers after a moment. Nothing is sent anywhere. */
+const subFake = (result, later, T) => (email) => new Promise((ok, no) => later(() => {
+  if (result === 'down') no(new Error(''));          // no message → words.failed
+  else if (result === 'taken' || email === 'taken@example.com') no(new Error(T.taken));
+  else ok();
+}, 1100));
+
+/* ---------------- like / bell / pay / speed dial pages ---------------- */
+const LK_TONES = [['', 'Default'], ['accent', 'Accent'], ['teal', 'Teal'], ['violet', 'Violet']];
+const LK_T = {
+  th: { words: { like: 'ถูกใจ', star: 'ติดดาว', save: 'บันทึก', saved: 'บันทึกแล้ว', withCount: (l, n) => `${l} (${n} คน)` },
+    wordsCode: "{ like: 'ถูกใจ', star: 'ติดดาว', save: 'บันทึก', saved: 'บันทึกแล้ว', withCount: (label, n) => `${label} (${n} คน)` }",
+    on: { heart: 'ถูกใจแล้ว', star: 'ติดดาวแล้ว', bookmark: 'บันทึกแล้ว' }, off: { heart: 'เลิกถูกใจแล้ว', star: 'เอาดาวออกแล้ว', bookmark: 'เอาออกจากที่บันทึกแล้ว' }, failed: 'เซิร์ฟเวอร์ไม่ตอบ เลยย้อนกลับ' },
+  en: { words: undefined, wordsCode: '',
+    on: { heart: 'Liked', star: 'Starred', bookmark: 'Saved' }, off: { heart: 'Like removed', star: 'Star removed', bookmark: 'Removed from saved' }, failed: 'The server said no, so it went back' },
+};
+const BELL_T = {
+  th: { title: 'การแจ้งเตือน', words: { on: 'เปิดอยู่', off: 'ปิดอยู่' }, wordsCode: "{ on: 'เปิดอยู่', off: 'ปิดอยู่' }",
+    topics: [['bookings', 'การจองใหม่', true], ['returns', 'ใกล้ถึงเวลาคืนรถ', true], ['promo', 'โปรโมชัน', false]],
+    on: (l) => `เปิดแจ้งเตือน “${l}” แล้ว`, off: (l) => `ปิดแจ้งเตือน “${l}” แล้ว`, failed: 'บันทึกไม่ได้ เลยย้อนกลับ' },
+  en: { title: 'Notifications', words: undefined, wordsCode: '',
+    topics: [['bookings', 'New bookings', true], ['returns', 'Returns due soon', true], ['promo', 'Offers', false]],
+    on: (l) => `“${l}” turned on`, off: (l) => `“${l}” turned off`, failed: 'Could not save, so it went back' },
+};
+const PAY_T = {
+  en: { label: 'Pay ฿700', item: 'Scooter 125 · 2 days', total: 'Total', words: undefined, wordsCode: '', paid: 'Paid ฿700', failed: 'The card was declined' },
+  th: { label: 'ชำระ ฿700', item: 'สกู๊ตเตอร์ 125 · 2 วัน', total: 'ยอดรวม', paid: 'ชำระ ฿700 แล้ว', failed: 'บัตรถูกปฏิเสธ',
+    words: { busy: 'กำลังชำระ', done: 'ชำระแล้ว', retry: 'ลองอีกครั้ง', sayBusy: 'กำลังชำระเงิน…', sayDone: 'ชำระเงินเรียบร้อย', sayFail: () => 'ชำระเงินไม่สำเร็จ ลองอีกครั้ง' },
+    wordsCode: "{\n    busy: 'กำลังชำระ', done: 'ชำระแล้ว', retry: 'ลองอีกครั้ง',\n    sayBusy: 'กำลังชำระเงิน…', sayDone: 'ชำระเงินเรียบร้อย', sayFail: () => 'ชำระเงินไม่สำเร็จ ลองอีกครั้ง',\n  }" },
+};
+/** A pretend payment: resolves after `ms`, or throws when `ok` is false. */
+const fakePay = (ok, ms = 1200) => new Promise((res, rej) => setTimeout(() => (ok ? res({ id: 'pay_1042' }) : rej(new Error('Card declined'))), ms));
+const SD_ACTS = {
+  en: [['booking', 'New booking', 'calendar'], ['bike', 'Add a bike', 'bike'], ['note', 'Note', 'edit'], ['photo', 'Photo', 'image'], ['message', 'Message', 'mail']],
+  th: [['booking', 'จองใหม่', 'calendar'], ['bike', 'เพิ่มรถ', 'bike'], ['note', 'โน้ต', 'edit'], ['photo', 'รูปภาพ', 'image'], ['message', 'ข้อความ', 'mail']],
+};
+const SD_ROWS = [['1กข 2041', 'Scooter 125', 'Out now', 'good'], ['3กค 5520', 'Scooter 160', 'Booked', 'accent'], ['1กง 7731', 'Big scooter', 'Service', 'warn'], ['4กข 9014', 'Step-through', 'Free', 'plain']];
+const lkPair = (c) => [
+  { kind: c.kind, pressed: c.on, count: c.count ? 128 : null, size: c.size, iconOnly: c.icon },
+  { kind: 'bookmark', size: c.size, iconOnly: c.icon },
+];
+const bellOpts = (c) => ({ label: c.label, on: c.on, iconOnly: c.icon, tone: c.tone === 'accent' ? '' : c.tone });
+const sdActs = (c) => SD_ACTS[c.lang].slice(0, c.n).map(([id, label, ic]) => ({ id, label, icon: ic }));
+
 export default {
   /* ======================================================================= buttons › button */
   button: {
@@ -7497,4 +7607,964 @@ animateBits(bar)   // fills the bars up to the current step`, C.steps(labels, i)
       ['steps(ol, now, prev) — motion', 'From <code>@gecko-ui-kit/motion</code> (import it under another name): animate a step change after you update the <code>is-done</code> / <code>is-now</code> classes.'],
     ],
   },
+  /* ======================================================================= forms › radio cards */
+  radiocards: {
+    title: 'Radio cards',
+    lead: 'Pick one of a few choices, shown as cards with room for a title, a short description and a price. The picked card gets a <b>ring and a soft tint</b>, its round mark <b>fills and a tick pops in</b> with a little overshoot, and the card gives a small bounce. Underneath they are real radio buttons, so the arrow keys work just like normal radios.',
+    examples: [
+      {
+        title: 'Delivery options',
+        desc: 'Click a card, or Tab into the group and use the arrow keys. The line under the cards shows <code>value</code> after each change.',
+        stage: { height: 380, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'layout', label: 'Layout', options: [['list', 'List'], ['grid', 'Grid']], value: 'list' },
+          { type: 'switch', key: 'icons', label: 'Icons', value: false },
+          { type: 'switch', key: 'price', label: 'Prices', value: true },
+          { type: 'switch', key: 'badge', label: '“Popular” badge', value: true },
+          { type: 'switch', key: 'off', label: 'Last one disabled', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: () => '<div class="cp-rc"><div class="cp-rc__group"></div><p class="cp-note cp-rc-out"></p></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const out = stage.querySelector('.cp-rc-out');
+          const show = (v) => { out.innerHTML = `delivery.value: <b>'${esc(v)}'</b>`; };
+          const rc = C.radioCards(stage.querySelector('.cp-rc__group'), {
+            label: 'Delivery', name: 'delivery', options: rcShip(c), value: 'standard', layout: c.layout, min: 150,
+            onChange: (v, opt) => { show(v); M.flash(out); say(`${opt.title}${opt.price ? ` · ${opt.price}` : ''}`, { icon: 'check' }); },
+          });
+          show(rc.value);
+          return () => { rc.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = rcShip(c);
+          return tabsOf(`import { radioCards } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the mark appears at once, no bounce\n" : ''}
+const delivery = radioCards(document.querySelector('#delivery'), {
+  label: 'Delivery',
+  name: 'delivery',                 // sent with the form like any radio
+  options: [
+${opts.map((x) => `    ${rcLit(x)},`).join('\n')}
+  ],
+  value: 'standard',${c.layout === 'grid' ? `
+  layout: 'grid', min: 150,         // cards side by side, at least 150px wide` : ''}
+  onChange: (value, option) => updateTotal(option),
+})
+// delivery.value · delivery.set('express') · delivery.focus() · delivery.destroy()`,
+          '<form>\n  <div id="delivery"></div>\n</form>',
+          `/* the picked colour; every part follows it */
+#delivery .rcards { --rc-c: var(--accent); }${c.layout === 'grid' ? `
+/* grid cards: price at the bottom */
+#delivery .rcards--grid .rcard__price { font-size: 18px; }` : ''}`);
+        },
+      },
+      {
+        title: 'Pick a bike (Thai or English)',
+        desc: 'A grid of four with icons, a badge and the day rate. The texts are your data, so any language works; <code>words.group</code> only matters when there is no <code>label</code>.',
+        stage: { height: 420, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'range', key: 'min', label: 'Narrowest card', min: 130, max: 260, step: 10, value: 150, unit: 'px' },
+          { type: 'switch', key: 'legend', label: 'Show the label', value: true },
+        ],
+        html: () => '<div class="cp-rc cp-rc--wide"><div class="cp-rc__group"></div></div>',
+        mount: (stage, c) => {
+          const T = RC_T[c.lang];
+          const rc = C.radioCards(stage.querySelector('.cp-rc__group'), {
+            label: T.label, hideLabel: !c.legend, name: 'bike', options: rcBikes(c.lang), value: 'big', layout: 'grid', min: c.min,
+            onChange: (v, opt) => say(`${T.out}: ${opt.title} · ${opt.price}`, { icon: opt.icon }),
+          });
+          return () => rc.destroy();
+        },
+        code: (c) => {
+          const T = RC_T[c.lang];
+          return tabsOf(`import { radioCards } from '@gecko-ui-kit/components'
+
+const bike = radioCards(document.querySelector('#bike'), {
+  label: ${q(T.label)},${c.legend ? '' : '\n  hideLabel: true,                  // still read out by screen readers'}
+  name: 'bike',
+  layout: 'grid', min: ${c.min},             // each card at least ${c.min}px wide, as many per row as fit
+  options: [
+${rcBikes(c.lang).map((x) => `    ${rcLit(x)},`).join('\n')}
+  ],
+  value: 'big',
+  onChange: (value, option) => showBike(value),
+})`,
+          '<div id="bike"></div>');
+        },
+      },
+    ],
+    api: [
+      ['radioCards(el, { label, hideLabel, options, value, layout, min, name, required, disabled, words, onChange })', 'Each option is <code>{ value, title, desc, price, icon, badge, disabled }</code> (only <code>value</code> and <code>title</code> are needed; a plain string works too). <code>layout: \'list\'</code> (one per row, mark on the left) or <code>\'grid\'</code> (side by side, mark in the corner; <code>min</code> is the narrowest card in px). <code>name</code> is the radios\' name for forms; <code>required</code> asks the browser to insist on a pick.'],
+      ['onChange(value, option, rc)', 'Runs when the person picks a card (click, tap or arrow keys).'],
+      ['rc.value · rc.set(value, { silent }) · rc.focus() · rc.destroy()', '<code>set</code> picks from code (no <code>onChange</code> unless <code>silent: false</code>); <code>set(\'\')</code> clears the pick.'],
+      ['.rcards · .rcard · .rcard__mark · .rcard__price · --rc-c', 'Style the parts with CSS; <code>--rc-c</code> is the picked colour (the accent by default).'],
+    ],
+    notes: '<p>The cards are real <code>&lt;input type="radio"&gt;</code> inside a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>, so the browser handles everything a radio group should: Tab goes to the picked card, the arrow keys move and pick, a form sends the value, and screen readers say “radio button, 2 of 3, checked”. Each radio is named by its title and described by its description and price. The focused card shows a clear outline. With reduced motion the mark and tick appear at once and the cards do not bounce.</p>',
+  },
+
+  /* ======================================================================= pickers › pricing toggle */
+  pricing: {
+    title: 'Pricing toggle',
+    lead: 'Plan cards with a billing-period switch above them. Pick “Yearly” and the switch’s thumb <b>stretches across</b>, every price <b>rolls digit by digit</b> to its new number (or <b>counts</b> to it), the old price shows <b>crossed out</b>, the line under it slides to the new words and the “Save 20%” badge gives a little <b>pop</b>.',
+    examples: [
+      {
+        title: 'Monthly or yearly',
+        desc: 'Click the switch, or focus it and use ← →. “Choose …” buttons call <code>onSelect</code>. Change the currency to see <code>format</code> at work.',
+        stage: { height: 560, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'motion', label: 'Numbers', options: [['roll', 'Roll'], ['count', 'Count']], value: 'roll' },
+          { type: 'seg', key: 'cur', label: 'Currency', options: [['usd', 'USD'], ['eur', 'EUR'], ['thb', 'THB']], value: 'usd' },
+          { type: 'switch', key: 'strike', label: 'Old price crossed out', value: true },
+          { type: 'switch', key: 'badge', label: '“Save 20%” badge', value: true },
+          { type: 'switch', key: 'features', label: 'Feature lists', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'flip', label: 'Switch period', icon: 'refresh', primary: true, run: (stage) => { const p = stage.__pr; p?.set(p.period === 'month' ? 'year' : 'month'); } },
+        ],
+        html: () => '<div class="cp-pr"></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const cur = PR_CUR[c.cur];
+          const pr = stage.__pr = C.pricingToggle(stage.querySelector('.cp-pr'), {
+            periods: prPeriods(c), plans: prPlans(c), value: 'month', format: cur.format, locale: cur.locale, motion: c.motion, strike: c.strike,
+            onChange: (p) => say(p === 'year' ? 'Yearly prices' : 'Monthly prices', { icon: 'calendar' }),
+            onSelect: (plan, p) => say(`${plan.name}, billed ${p === 'year' ? 'yearly' : 'monthly'}`, { icon: 'check', tone: 'good' }),
+          });
+          return () => { pr.destroy(); stage.__pr = null; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const cur = PR_CUR[c.cur], plans = prPlans(c);
+          const planLit = (p) => `    {
+      id: ${q(p.id)}, name: ${q(p.name)}, desc: ${q(p.desc)},${p.featured ? ` featured: true, tag: ${q(p.tag)},` : ''}
+      price: { month: ${p.price.month}, year: ${p.price.year} },
+      note: { month: ${q(p.note.month)}, year: ${q(p.note.year)} },${p.features ? `
+      features: ${lit(p.features)},` : ''}
+      action: ${q(p.action)},
+    },`;
+          return tabsOf(`import { pricingToggle } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the new prices simply appear\n" : ''}
+const prices = pricingToggle(document.querySelector('#prices'), {
+  periods: [
+    { id: 'month', label: 'Monthly', per: '/mo' },
+    { id: 'year', label: 'Yearly', per: '/mo'${c.badge ? ", badge: 'Save 20%'" : ''} },
+  ],
+  plans: [
+${plans.map(planLit).join('\n')}
+  ],
+  format: { style: 'currency', currency: ${q(cur.format.currency)}, maximumFractionDigits: 0 },   // Intl options, or (value) => text
+  locale: ${q(cur.locale)},${c.motion === 'count' ? `
+  motion: 'count',                  // count to the new number instead of rolling each digit` : ''}${c.strike ? '' : `
+  strike: false,                    // no crossed-out monthly price on “Yearly”`}
+  onSelect: (plan, period) => startCheckout(plan.id, period),
+})
+// prices.period · prices.set('year') · prices.destroy()`,
+          '<div id="prices"></div>',
+          `/* prices use the odometer: load motion.css too */
+@import '@gecko-ui-kit/motion/motion.css';
+#prices .pricing { --pr-min: 220px; }          /* narrowest plan card */
+#prices .pricing__amount { font-size: 44px; }`);
+        },
+      },
+      {
+        title: 'Rent by the day, week or month (Thai or English)',
+        desc: 'Any number of periods. Here the price per day drops for longer rentals, each period has its own badge and the note is a function. Every word read out comes from <code>words</code>.',
+        stage: { height: 460, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'n', label: 'Periods', options: [['2', '2'], ['3', '3']], value: '3' },
+        ],
+        html: () => '<div class="cp-pr"></div>',
+        mount: (stage, c) => {
+          const T = PR_T[c.lang], d = prRent(c.lang, +c.n);
+          const pr = C.pricingToggle(stage.querySelector('.cp-pr'), {
+            ...d, value: 'day', format: (v) => `฿${v.toLocaleString('en-US')}`, ...(T.words ? { words: T.words } : {}),
+            onSelect: (plan, p) => say(T.picked(plan.name, d.periods.find((x) => x.id === p).label), { icon: 'moto', tone: 'good' }),
+          });
+          return () => pr.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = PR_T[c.lang], d = prRent(c.lang, +c.n);
+          return tabsOf(`import { pricingToggle } from '@gecko-ui-kit/components'
+
+const rates = pricingToggle(document.querySelector('#rates'), {
+  periods: [
+${d.periods.map((p) => `    ${rcLit(p)},`).join('\n')}
+  ],
+  plans: [
+${T.plans.map(([id, name, prices, desc, tag]) => `    { id: ${q(id)}, name: ${q(name)}, desc: ${q(desc)},${tag ? ` tag: ${q(tag)}, featured: true,` : ''} price: { ${d.periods.map((p, i) => `${p.id}: ${prices[i]}`).join(', ')} },
+      note: (period, plan) => noteFor(period, plan), action: ${q(T.action)} },`).join('\n')}
+  ],
+  format: (v) => '฿' + v.toLocaleString('en-US'),${th ? `
+  words: {
+    label: 'ระยะเวลาเช่า',                        // the switch's name for screen readers
+    showing: (period) => 'แสดงราคา' + period,      // read out after a change
+    was: 'ราคาเดิม',                               // before the crossed-out price
+    features: (plan) => plan + ' ได้รับ',
+  },` : ''}
+  onSelect: (plan, period) => book(plan.id, period),
+})`,
+          '<div id="rates"></div>');
+        },
+      },
+    ],
+    api: [
+      ['pricingToggle(el, { periods, plans, value, format, locale, motion, strike, words, onChange, onSelect })', '<code>periods</code>: <code>[{ id, label, per, badge }]</code> — <code>per</code> is the small text after the price (“/mo”), <code>badge</code> sits in the switch (“Save 20%”). <code>plans</code>: <code>[{ id, name, desc, price: { [periodId]: number | text }, note, features, action, featured, tag }]</code>; <code>note</code> is <code>{ [periodId]: text }</code> or <code>(periodId, plan) =&gt; text</code>. <code>format</code> is Intl.NumberFormat options or <code>(value, periodId, plan) =&gt; text</code>.'],
+      ["motion: 'roll' | 'count'", '<code>roll</code> (default) turns each digit like a meter (<a href="#/motion/odometer">odometer</a>); <code>count</code> counts from the old number to the new one (<a href="#/motion/count">count</a>). The cards start one after the other.'],
+      ['strike: true', 'On any period after the first, the first period’s price shows crossed out beside the new one when it was higher.'],
+      ['onChange(periodId, prices) · onSelect(plan, periodId, prices)', '<code>onSelect</code> runs when a plan’s <code>action</code> button is pressed.'],
+      ['prices.period · prices.set(periodId, { silent }) · prices.destroy()', '<code>set</code> switches from code and rolls the prices.'],
+      ['words: { label, showing(periodLabel), was, features(planName) }', 'What screen readers hear: the switch’s name, the line read after a change, the word before the old price and the name of each feature list.'],
+    ],
+    notes: '<p>The switch is a row of buttons with <code>aria-pressed</code> in a labelled group; ← → Home End move between periods. Each plan is a <code>&lt;section&gt;</code> named by its heading. Screen readers get each price as plain text (never the rolling digits), the crossed-out price starts with “Was”, and a polite live region says “Showing yearly prices” after a change. Prices need <code>@gecko-ui-kit/motion/motion.css</code> for the rolling digits. With reduced motion the new prices, notes and badges simply appear.</p>',
+  },
+
+  /* ======================================================================= forms › email subscribe */
+  subscribe: {
+    title: 'Email subscribe',
+    lead: 'An email field and a button for a newsletter or a waitlist. The label <b>floats up</b> as you type and a small <b>tick draws itself</b> once the address looks complete. A wrong one turns red and <b>shakes</b>; a good one makes the button <b>busy</b>, then the button <b>grows across the row</b> and becomes the thank-you message.',
+    examples: [
+      {
+        title: 'Newsletter sign-up',
+        desc: 'Nothing is sent anywhere: a pretend list answers after a second. Choose its answer with “Pretend server”, send it empty to see the check, or type <code>taken@example.com</code>.',
+        stage: { height: 300, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'result', label: 'Pretend server', options: SUB_RESULTS, value: 'ok' },
+          { type: 'seg', key: 'layout', label: 'Button', options: [['row', 'Beside'], ['stack', 'Below']], value: 'row' },
+          { type: 'switch', key: 'icon', label: 'Mail icon', value: false },
+          { type: 'switch', key: 'again', label: 'Empty again after 4 s', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'fill', label: 'Fill in', icon: 'edit', primary: true, run: (stage) => { const i = stage.querySelector('.subscribe__input'); if (!i || i.readOnly) return; i.value = 'ploy@example.com'; i.dispatchEvent(new Event('input', { bubbles: true })); } },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.__sub?.reset() },
+        ],
+        html: () => `<div class="cp-sub"><h4 class="cp-sub__title">${esc(SUB_T.en.title)}</h4><p class="cp-sub__lead">${esc(SUB_T.en.lead)}</p><div class="cp-sub__form"></div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const timers = [], later = (fn, ms) => timers.push(setTimeout(fn, ms));
+          const s = stage.__sub = C.subscribeForm(stage.querySelector('.cp-sub__form'), {
+            layout: c.layout, icon: c.icon ? 'mail' : '', resetAfter: c.again ? 4000 : 0,
+            onSubmit: subFake(c.result, later, SUB_T.en),
+          });
+          return () => { timers.forEach(clearTimeout); s.destroy(); stage.__sub = null; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const answer = {
+            ok: "if (!res.ok) throw new Error(await res.text())   // shown in red under the field",
+            taken: "if (res.status === 409) throw new Error('That address is already on the list.')",
+            down: 'if (!res.ok) throw new Error()                   // no message → words.failed',
+          }[c.result];
+          return tabsOf(`import { subscribeForm } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the thank-you appears at once, nothing shakes\n" : ''}
+const signup = subscribeForm(document.querySelector('#signup'), {${c.layout === 'stack' ? `
+  layout: 'stack',                  // the button sits under the field` : ''}${c.icon ? `
+  icon: 'mail',                     // an icon inside the field` : ''}${c.again ? `
+  resetAfter: 4000,                 // an empty field comes back 4 s after the thank-you` : ''}
+  onSubmit: async (email) => {      // a Promise: the button shows a spinner until it settles
+    const res = await fetch('/api/subscribe', { method: 'POST', body: JSON.stringify({ email }) })
+    ${answer}
+  },
+})
+// signup.value · signup.state · signup.setError('…') · signup.reset() · signup.destroy()`,
+          `<h4>${esc(SUB_T.en.title)}</h4>\n<p>${esc(SUB_T.en.lead)}</p>\n<div id="signup"></div>`,
+          `/* the form is 440px wide at most */
+#signup .subscribe { width: min(${c.layout === 'stack' ? 360 : 440}px, 100%); }
+/* the thank-you colours */
+#signup .subscribe__done { background: var(--good-soft); color: var(--good); }`);
+        },
+      },
+      {
+        title: 'In Thai',
+        desc: 'Every word on the form, every error and everything read out comes from <code>words</code>. This one also refuses addresses from one domain with <code>validate</code>: try <code>me@example.org</code>.',
+        stage: { height: 300, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'check', label: 'Extra check (validate)', value: true },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.__sub?.reset() },
+        ],
+        html: (c) => `<div class="cp-sub"><h4 class="cp-sub__title">${esc(SUB_T[c.lang].title)}</h4><p class="cp-sub__lead">${esc(SUB_T[c.lang].lead)}</p><div class="cp-sub__form"></div></div>`,
+        mount: (stage, c) => {
+          const T = SUB_T[c.lang], timers = [], later = (fn, ms) => timers.push(setTimeout(fn, ms));
+          const s = stage.__sub = C.subscribeForm(stage.querySelector('.cp-sub__form'), {
+            icon: 'mail', ...(T.words ? { words: T.words } : {}),
+            ...(c.check ? { validate: (email) => (email.endsWith('@example.org') ? (c.lang === 'th' ? 'ใช้อีเมลอื่นที่ไม่ใช่ example.org นะ' : 'Please use an address outside example.org.') : '') } : {}),
+            onSubmit: subFake('ok', later, T),
+          });
+          return () => { timers.forEach(clearTimeout); s.destroy(); stage.__sub = null; };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', W = SUB_T.th.words;
+          return tabsOf(`import { subscribeForm } from '@gecko-ui-kit/components'
+
+const signup = subscribeForm(document.querySelector('#signup'), {
+  icon: 'mail',${th ? `
+  words: {
+${Object.entries(W).map(([k, v]) => `    ${k}: ${q(v)},`).join('\n')}
+  },` : `
+  // English words are the default; pass words: { … } for any other language`}${c.check ? `
+  validate: (email) => email.endsWith('@example.org') ? ${q(th ? 'ใช้อีเมลอื่นที่ไม่ใช่ example.org นะ' : 'Please use an address outside example.org.')} : '',` : ''}
+  onSubmit: (email) => mailingList.add(email),   // your own call
+})`,
+          `<h4>${esc(SUB_T[c.lang].title)}</h4>\n<p>${esc(SUB_T[c.lang].lead)}</p>\n<div id="signup"></div>`);
+        },
+      },
+    ],
+    api: [
+      ['subscribeForm(el, { value, name, icon, layout, validate, resetAfter, words, onSubmit })', "<code>layout: 'row'</code> (default; the button wraps under the field when it is narrow) or <code>'stack'</code>. <code>icon</code> puts an icon in the field. <code>validate(email)</code> returns a message to refuse an address that passed the format check. <code>resetAfter</code> brings back an empty field so many ms after the thank-you (0 = stay)."],
+      ['onSubmit(email, sub)', 'Return a Promise to show the spinner. Resolve to show the thank-you (a string replaces the big line); reject or throw to show the message in red (no message → <code>words.failed</code>). Without <code>onSubmit</code> it thanks straight away.'],
+      ['sub.value · sub.state · sub.setError(text) · sub.reset() · sub.destroy()', "<code>state</code> is <code>'idle' | 'bad' | 'busy' | 'done'</code>. <code>setError</code> marks the field from outside (<code>''</code> clears it). <code>reset</code> brings back the empty form after the thank-you."],
+      ['words', '<code>label, button, hint, missing, bad, busy, done, doneText, failed</code>'],
+      ['.subscribe__input · .subscribe__go · .subscribe__done · .subscribe__hint', 'Style the parts with CSS; the field and button are the kit’s own <code>.input</code> and <code>.btn--primary</code>.'],
+    ],
+    notes: '<p>It is a real <code>&lt;form&gt;</code> with a labelled <code>type="email"</code> field (<code>autocomplete="email"</code>), so Enter sends it and phones show the email keyboard. The line under the field is linked with <code>aria-describedby</code>; a wrong address sets <code>aria-invalid</code> and puts the focus back in the field. “Subscribing…”, errors from your server and the thank-you are read out by a polite live region, and the thank-you takes the focus so keyboard users are not left on a button that has gone. With reduced motion the thank-you appears at once and nothing shakes. This component sends nothing by itself — <code>onSubmit</code> is where your mailing list goes.</p>',
+  },
+  activity: {
+    title: 'Activity timeline',
+    lead: 'A list of what happened — who did what, and when — newest at the top. When it first shows, the <b>line draws down</b> from mark to mark and each event <b>rises in</b> just after it. A new event <b>pushes the others down</b> and pops in at the top, and times like “5 min ago” keep themselves up to date in any language.',
+    examples: [
+      {
+        title: 'Shop activity',
+        desc: 'Press “New event” a few times: the list makes room, the new mark pops in and its line grows down to the next one. Screen readers hear “New: …” — it shows here as a toast too.',
+        stage: { height: 520, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'marks', label: 'Marks', options: [['auto', 'Auto'], ['icon', 'Icons'], ['avatar', 'Avatars'], ['dot', 'Dots']], value: 'auto' },
+          { type: 'seg', key: 'max', label: 'Keep', options: [['0', 'All'], ['5', 'Newest 5']], value: '0' },
+          { type: 'switch', key: 'latest', label: 'Halo on the newest', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'add', label: 'New event', icon: 'plus', primary: true, run: (stage) => stage.__actAdd?.() },
+        ],
+        html: (c) => `<div class="cp-act"><div class="cp-act__head"><b>${esc(ACT_T[c.lang].title)}</b><small>${esc(ACT_T[c.lang].sub)}</small></div><div class="cp-act__feed"></div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = ACT_T[c.lang];
+          const feed = C.activity(stage.querySelector('.cp-act__feed'), {
+            items: actItems(T.items), marks: c.marks, latest: c.latest, max: +c.max, intro: true,
+            locale: c.lang === 'th' ? 'th' : undefined, words: c.lang === 'th' ? T.words : undefined,
+          });
+          let k = 0;
+          stage.__actAdd = () => {
+            const it = T.fresh[k++ % T.fresh.length];
+            feed.add({ ...it, id: `new${k}`, time: new Date() });
+            const t = feed.root.querySelector('[role="status"]');
+            requestAnimationFrame(() => requestAnimationFrame(() => { if (t.textContent) say(t.textContent, { icon: 'bell' }); }));
+          };
+          return () => { feed.destroy(); delete stage.__actAdd; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = ACT_T[c.lang];
+          const row = (it, t) => `    { id: '${it.id}', who: ${typeof it.who === 'object' ? pLit(it.who) : q(it.who)}, what: ${q(it.what)},${it.detail ? `\n      detail: ${q(it.detail)},` : ''} icon: ${q(it.icon)}, tone: ${q(it.tone)}, time: ${q(t)} },`;
+          const opts = [
+            c.marks !== 'auto' ? `marks: '${c.marks}',${' '.repeat(Math.max(1, 15 - c.marks.length))}// ${c.marks === 'icon' ? 'an icon for every event' : c.marks === 'avatar' ? 'the person’s avatar (an icon when there is no person)' : 'a small dot on the line'}` : '',
+            c.max !== '0' ? `max: ${c.max},                  // the oldest fade out at the bottom` : '',
+            c.latest ? '' : 'latest: false,             // no halo on the newest mark',
+            th ? `locale: 'th',              // “5 นาทีที่แล้ว”
+  words: { label: 'ความเคลื่อนไหว', now: 'เมื่อสักครู่', added: (t) => 'ใหม่: ' + t, more: (n) => 'และอีก ' + n + ' รายการ' },` : '',
+          ].filter(Boolean);
+          return tabsOf(`import { activity } from '@gecko-ui-kit/components'${c.rm ? "\nimport { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no line drawing or sliding: everything is simply there" : ''}
+
+const feed = activity(document.querySelector('#activity'), {
+  items: [
+${row(T.items[0], '2026-12-04T09:41')}
+${row(T.items[2], '2026-12-04T09:05')}
+    // …
+  ],${opts.length ? `\n  ${opts.join('\n  ')}` : ''}
+})
+
+// something new happened: it slides in at the top and the others move down
+feed.add({ who: ${q(T.fresh[1].who)}, what: ${q(T.fresh[1].what)}, icon: 'box', time: new Date() })`,
+          `<h3>${T.title}</h3>\n<div id="activity"></div>`);
+        },
+      },
+      {
+        title: 'Order tracking',
+        desc: 'Plain dots and a bold status for each step (<code>title</code> instead of a person). “Next step” moves the order along; at the end it starts over.',
+        stage: { height: 420, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'time', label: 'Time', options: [['rel', '5 min ago'], ['clock', '09:41']], value: 'clock' },
+          { type: 'range', key: 'gap', label: 'Space between', min: 6, max: 30, step: 2, value: 18, unit: ' px' },
+          { type: 'seg', key: 'line', label: 'Line', options: [['plain', 'Grey'], ['accent', 'Brand']], value: 'plain' },
+          { type: 'button', key: 'next', label: 'Next step', icon: 'arrowR', primary: true, run: (stage) => stage.__actNext?.() },
+        ],
+        html: (c) => `<div class="cp-act cp-act--order${c.line === 'accent' ? ' is-accent' : ''}" style="--cp-gap:${c.gap}px"><div class="cp-act__head"><b>Order #1042</b><small>Flat white × 2 · Almond croissant</small></div><div class="cp-act__feed"></div></div>`,
+        mount: (stage, c) => {
+          const clock = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+          const mk = (n) => ACT_ORDER.slice(0, n).map((s, i) => ({ id: `s${i}`, title: s[0], detail: s[1], tone: i === n - 1 && n === ACT_ORDER.length ? 'good' : 'accent', time: new Date(Date.now() - (n - i) * 7 * 60000) }));
+          let n = 2;
+          const feed = C.activity(stage.querySelector('.cp-act__feed'), { items: mk(n), marks: 'dot', format: c.time === 'clock' ? clock : undefined, label: 'Order #1042' });
+          stage.__actNext = () => {
+            if (n >= ACT_ORDER.length) { n = 2; feed.set(mk(n)).play(); return; }
+            const s = ACT_ORDER[n];
+            feed.add({ id: `s${n}`, title: s[0], detail: s[1], tone: n === ACT_ORDER.length - 1 ? 'good' : 'accent', time: new Date() });
+            n += 1;
+          };
+          return () => { feed.destroy(); delete stage.__actNext; };
+        },
+        code: (c) => tabsOf(`import { activity } from '@gecko-ui-kit/components'
+
+const track = activity(document.querySelector('#order'), {
+  items: [
+    { id: 'paid', title: 'Payment received', detail: '฿145 by card', time: '2026-12-04T09:13' },
+    { id: 'placed', title: 'Order placed', detail: 'Flat white × 2 · Almond croissant', time: '2026-12-04T09:12' },
+  ],
+  marks: 'dot',${c.time === 'clock' ? `
+  format: (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }),   // “09:41” instead of “5 min ago”` : ''}
+  label: 'Order #1042',
+})
+
+// when the order moves on
+track.add({ id: 'out', title: 'Out for delivery', detail: 'Rider is 1.2 km away', time: new Date() })
+track.add({ id: 'done', title: 'Delivered', tone: 'good' })   // tone colours the mark`,
+        '<div id="order" class="order-track"></div>',
+        `.order-track .act {
+  --act-gap: ${c.gap}px;            /* space between events (default 18px) */${c.line === 'accent' ? `
+  --act-line: var(--accent-line);   /* the line (default var(--line-2)) */` : ''}
+}`),
+      },
+    ],
+    api: [
+      ['activity(el, { items, marks, latest, max, intro, locale, format, refresh, label, words })', 'An item is <code>{ id, time, who, what, title, detail, icon, tone, html }</code>. <code>who</code> is a name or a person <code>{ name, ini, tone }</code> (then it can show as an avatar); <code>title</code> is bold text without a person. <code>marks</code>: <code>auto</code> (icon, else avatar, else dot), <code>icon</code>, <code>avatar</code> or <code>dot</code>. <code>tone</code>: accent good warn bad plain indigo teal rose amber violet green slate sky. Events are shown newest first.'],
+      ['intro: \'view\' | true | false', 'The line draws down and events rise in when the list scrolls into view (default), straight away, or not at all.'],
+      ['feed.add(item | items)', 'Puts new events at the top: the others glide down, the new mark pops in and its line grows to the next one. With <code>max</code>, the oldest fade out at the bottom. Announced politely (“New: Pim approved the refund”). An item with an <code>id</code> that is already there replaces it.'],
+      ['feed.remove(id) · feed.set(items) · feed.play()', '<code>set</code> swaps the whole list without motion; <code>play()</code> draws it again.'],
+      ['feed.items · feed.root · feed.destroy()', '<code>items</code>: the events, newest first.'],
+      ['locale · format(date) · refresh', 'Times use <code>Intl.RelativeTimeFormat</code> in <code>locale</code> (“5 min ago”, “5 นาทีที่แล้ว”) and are refreshed every <code>refresh</code> seconds (30). <code>format(date)</code> writes your own. Hovering a time shows the full date.'],
+      ['words: { label, now, added, more }', '<code>label</code> names the list, <code>now</code> is “Just now”, <code>added(text)</code> and <code>more(n)</code> make the announcement.'],
+      ['--act-mark · --act-gap · --act-line · --act-bg', 'Mark size (30px), space between events (18px), line colour, and the surface colour the marks use to cut a gap in the line (set it if the list is not on a card).'],
+    ],
+    notes: '<p>The events are an ordered list (<code>role="list"</code> is set, since the list style is removed) with a name. Marks and the line are hidden from screen readers; each event reads as its text, then the time (a real <code>&lt;time datetime&gt;</code>). New events are announced in a polite live region. With reduced motion (the OS setting, or <code>reduceMotion(true)</code>) everything is simply there: no drawing, rising or sliding.</p>',
+  },
+  typing: {
+    title: 'Typing indicator',
+    lead: 'Three dots that <b>bounce one after another</b> in a little chat bubble while the other side is writing, with optional “Pim is typing…” text. It <b>pops up</b> from its tail corner and shrinks away when they stop, and the row closes up so a chat never keeps an empty gap.',
+    examples: [
+      {
+        title: 'Chat',
+        desc: 'Ask the café something: your message goes out, the dots pop up while the reply is “written”, then the answer takes their place.',
+        stage: { height: 400, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'switch', key: 'text', label: 'Name beside the dots', value: true },
+          { type: 'seg', key: 'tone', label: 'Dots', options: [['muted', 'Grey'], ['accent', 'Brand'], ['ink', 'Ink']], value: 'muted' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'ask', label: 'Ask a question', icon: 'chat', primary: true, run: (stage) => stage.__tyAsk?.() },
+        ],
+        html: (c) => `<div class="cp-chat"><div class="cp-chat__head">${C.av({ name: 'Café', ini: '☕', tone: 'amber' }, 'sm')}<b>${esc(TY_T[c.lang].shop)}</b><small>${esc(TY_T[c.lang].online)}</small></div><ol class="cp-chat__log" aria-live="polite"></ol><div class="cp-chat__typing"></div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = TY_T[c.lang], log = stage.querySelector('.cp-chat__log'), timers = [];
+          const ty = C.typing(stage.querySelector('.cp-chat__typing'), { names: T.shop, text: c.text, tone: c.tone, words: c.lang === 'th' ? T.words : undefined });
+          const add = (who, text) => {
+            const li = document.createElement('li'); li.className = `cp-chat__msg is-${who}`; li.textContent = text; log.append(li);
+            while (log.children.length > 6) log.firstElementChild.remove();
+            if (!M.RM()) M.g.fromTo(li, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.2)', clearProps: 'transform,opacity' });
+            log.scrollTop = log.scrollHeight;
+          };
+          let turn = 0, busy = false;
+          add('them', T.hello);
+          stage.__tyAsk = () => {
+            if (busy) return;
+            busy = true;
+            const [ask, answer] = T.chat[turn++ % T.chat.length];
+            add('me', ask);
+            timers.push(setTimeout(() => ty.show(), 450));
+            timers.push(setTimeout(() => { ty.hide(); add('them', answer); busy = false; }, 2300));
+          };
+          return () => { timers.forEach(clearTimeout); ty.destroy(); delete stage.__tyAsk; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = TY_T[c.lang];
+          const opts = [`names: ${q(T.shop)},`, c.text ? '' : 'text: false,             // only the dots (screen readers still hear the text)', c.tone !== 'muted' ? `tone: '${c.tone}',` : '',
+            th ? "words: { anon: 'กำลังพิมพ์…', one: (n) => n + ' กำลังพิมพ์…', two: (a, b) => a + ' และ ' + b + ' กำลังพิมพ์…', many: () => 'หลายคนกำลังพิมพ์…' }," : ''].filter(Boolean);
+          return tabsOf(`import { typing } from '@gecko-ui-kit/components'${c.rm ? "\nimport { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the dots fade in turn instead of bouncing; show / hide fade" : ''}
+
+const dots = typing(document.querySelector('#chat-typing'), {
+  ${opts.join('\n  ')}
+})
+
+// while the reply is on its way
+dots.show()
+const reply = await sendMessage(text)
+dots.hide()
+addMessage(reply)`,
+          `<ol id="chat-log">…</ol>\n<div id="chat-typing"></div>   <!-- under the last message -->`);
+        },
+      },
+      {
+        title: 'Who is typing',
+        desc: 'Show and Hide, with one, two or more people. Each change is read out once from a polite <code>role="status"</code>.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'who', label: 'People', options: [['0', 'No name'], ['1', 'One'], ['2', 'Two'], ['3', 'Three']], value: '1' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium'], ['lg', 'Large']], value: '' },
+          { type: 'switch', key: 'bubble', label: 'Bubble', value: true },
+          { type: 'button', key: 'show', label: 'Show', icon: 'eye', primary: true, run: (stage) => stage.__ty?.show() },
+          { type: 'button', key: 'hide', label: 'Hide', icon: 'close', run: (stage) => stage.__ty?.hide() },
+        ],
+        html: () => '<div class="cp-typing-solo"></div>',
+        mount: (stage, c) => {
+          const ty = C.typing(stage.querySelector('.cp-typing-solo'), { names: TY_NAMES.slice(0, +c.who), size: c.size, bubble: c.bubble, collapse: false });
+          stage.__ty = ty;
+          const t = setTimeout(() => ty.show(), 250);
+          return () => { clearTimeout(t); ty.destroy(); delete stage.__ty; };
+        },
+        code: (c) => {
+          const names = TY_NAMES.slice(0, +c.who);
+          const opts = [c.size ? `size: '${c.size}',` : '', c.bubble ? '' : 'bubble: false,          // only the dots, e.g. in a list row'].filter(Boolean);
+          return tabsOf(`import { typing } from '@gecko-ui-kit/components'
+
+const t = typing(document.querySelector('#typing')${opts.length ? `, {\n  ${opts.join('\n  ')}\n}` : ''})
+
+t.show(${names.length ? (names.length === 1 ? q(names[0]) : lit(names)) : ''})${' '.repeat(4)}// “${tyText(names)}”
+t.set(['Pim', 'Mali'])   // change who while it shows
+t.hide()`, '<div id="typing"></div>');
+        },
+      },
+    ],
+    api: [
+      ['typing(el, { names, text, bubble, size, tone, collapse, visible, words })', '<code>names</code>: who is typing (a name or a list). <code>text</code> (on): the words beside the bubble. <code>bubble</code> (on): false shows only the dots. <code>size</code>: <code>sm</code>, <code>\'\'</code> or <code>lg</code>. <code>tone</code>: <code>muted</code> (default), <code>accent</code> or <code>ink</code>. <code>collapse</code> (on): the row opens and closes with it. <code>visible</code>: start shown.'],
+      ['t.show(names?) · t.hide() · t.toggle(on?)', '<code>show</code> pops the bubble up (and can set who at the same time); <code>hide</code> shrinks it away.'],
+      ['t.set(names) · t.visible · t.text · t.root · t.destroy()', '<code>text</code>: what it says right now.'],
+      ['words: { anon, one(name), two(a, b), many(names) }', 'The text for no name, one, two and three or more people.'],
+      ['--typing-c · --typing-bg · --typing-dot · --typing-speed', 'Dot colour, bubble colour, dot size (7px) and one bounce round (1.2s).'],
+    ],
+    notes: '<p>The bubble and the visible text are hidden from screen readers; a separate polite <code>role="status"</code> says the same words once when it shows (and when <code>set()</code> changes who), and is emptied when it hides, so nothing is read over and over. The dots bounce with CSS, so they keep going while the page is busy. With reduced motion (the OS setting, or <code>reduceMotion(true)</code> before you build it) the dots fade one after another instead of bouncing, and show / hide is a soft fade.</p>',
+  },
+  compare: {
+    title: 'Before / after',
+    lead: 'Two pictures — or any two pieces of content — on top of each other, with a <b>divider you drag</b> to wipe from one to the other. It works with a mouse, a finger or the keyboard, can <b>follow the mouse</b> without pressing, and can <b>sweep once</b> when it scrolls into view so people see it moves.',
+    examples: [
+      {
+        title: 'Shop front',
+        desc: 'Drag anywhere on the picture, click to jump, or Tab to the handle and use ← → (Shift for big steps), Home and End. Here the two “photos” are drawn with CSS; use <code>&lt;img&gt;</code> in your own.',
+        stage: { height: 420, pad: true },
+        controls: [
+          { type: 'range', key: 'start', label: 'Start at', min: 0, max: 100, step: 5, value: 50, unit: '%' },
+          { type: 'switch', key: 'hover', label: 'Follow the mouse', value: false },
+          { type: 'switch', key: 'hint', label: 'Sweep once to show it moves', value: true },
+          { type: 'switch', key: 'labels', label: 'Before / After tags', value: true },
+          { type: 'seg', key: 'ratio', label: 'Shape', options: [['4/3', '4:3'], ['16/9', '16:9'], ['1/1', 'Square']], value: '4/3' },
+        ],
+        html: () => '<div class="cp-ba"><div class="cp-ba__frame"></div><p class="cp-ba__out">value: <b>50</b></p></div>',
+        mount: (stage, c) => {
+          const out = stage.querySelector('.cp-ba__out b');
+          const ba = C.beforeAfter(stage.querySelector('.cp-ba__frame'), {
+            before: baScene('before'), after: baScene('after'), start: c.start, hover: c.hover, hint: c.hint, labels: c.labels, ratio: c.ratio,
+            onChange: (v) => { out.textContent = v; },
+          });
+          out.textContent = ba.value;
+          return () => ba.destroy();
+        },
+        code: (c) => {
+          const opts = [c.start !== 50 ? `start: ${c.start},                 // % of the before picture shown at first` : '', c.hover ? 'hover: true,               // the divider follows the mouse (touch still drags)' : '',
+            c.hint ? 'hint: true,                // one sweep when it scrolls into view' : '', c.labels ? '' : 'labels: false,', c.ratio !== '4/3' ? `ratio: '${c.ratio}',` : ''].filter(Boolean);
+          return tabsOf(`import { beforeAfter } from '@gecko-ui-kit/components'
+
+const ba = beforeAfter(document.querySelector('#shop'), {
+  before: '<img src="shop-2019.jpg" alt="The shop front in 2019, grey and unlit">',
+  after: '<img src="shop-2026.jpg" alt="The shop front today, with warm lights and a striped awning">',${opts.length ? `\n  ${opts.join('\n  ')}` : ''}
+  onChange: (v) => console.log(v),   // 0–100 while it moves
+})
+
+ba.set(30)   // glide there · ba.value`,
+          `<!-- or put the two pictures inside and leave out before / after -->
+<div id="shop">
+  <img src="shop-2019.jpg" alt="The shop front in 2019, grey and unlit">
+  <img src="shop-2026.jpg" alt="The shop front today, with warm lights and a striped awning">
+</div>`);
+        },
+      },
+      {
+        title: 'Any content: light and dark',
+        desc: 'The two sides can be anything — here the same card in the light and the dark theme. The tags and the handle’s name follow the language.',
+        stage: { height: 360, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'step', label: 'Arrow-key step', options: [['1', '1%'], ['5', '5%'], ['10', '10%']], value: '5' },
+        ],
+        html: () => '<div class="cp-ba cp-ba--ui"><div class="cp-ba__frame"></div></div>',
+        mount: (stage, c) => {
+          const th = c.lang === 'th';
+          const ba = C.beforeAfter(stage.querySelector('.cp-ba__frame'), {
+            before: baCard('light', th), after: baCard('dark', th), ratio: '', step: +c.step, start: 55,
+            words: th ? BA_TH : { before: 'Light', after: 'Dark', label: 'Light and dark divider', value: (n) => `${n}% light` },
+          });
+          return () => ba.destroy();
+        },
+        code: (c) => tabsOf(`import { beforeAfter } from '@gecko-ui-kit/components'
+
+beforeAfter(document.querySelector('#themes'), {
+  ratio: '',                  // as tall as the content
+  start: 55,${c.step !== '5' ? `\n  step: ${c.step},                    // arrow keys move ${c.step}% (Shift: ${+c.step * 4}%)` : ''}
+  words: ${c.lang === 'th' ? "{ before: 'สว่าง', after: 'มืด', label: 'เส้นแบ่งสว่างกับมืด', value: (n) => 'ฝั่งสว่าง ' + n + '%' }" : "{ before: 'Light', after: 'Dark', label: 'Light and dark divider', value: (n) => n + '% light' }"},
+})`,
+        `<div id="themes">
+  <div data-theme="light">…the card…</div>
+  <div data-theme="dark">…the same card…</div>
+</div>`),
+      },
+    ],
+    api: [
+      ['beforeAfter(el, { before, after, start, hover, hint, labels, ratio, step, words, onChange })', '<code>before</code> / <code>after</code>: an HTML string or an element (leave both out to use the first two children of <code>el</code>). <code>start</code>: 0–100 (50). <code>hover</code>: the divider follows a mouse without pressing. <code>hint</code>: one sweep when it first scrolls into view. <code>labels</code> (on): the tags. <code>ratio</code>: the frame’s shape (<code>\'4/3\'</code>; <code>\'\'</code> = as tall as the content). <code>step</code>: arrow-key step in % (5; Shift × 4).'],
+      ['ba.set(v, animate = true) · ba.value · ba.root · ba.destroy()', '<code>set</code> glides the divider (or jumps with <code>false</code>).'],
+      ['onChange(value, ba)', 'Called with 0–100 while the divider moves.'],
+      ['words: { before, after, label, value(n) }', 'The two tags, the slider’s name and what it reads out (“50% before”).'],
+      ['--ba-line · --ba-knob', 'Divider and knob colour (<code>var(--card)</code>) and knob size (44px).'],
+    ],
+    notes: '<p>The handle is an ARIA <code>slider</code> (0–100) with a name and a spoken value: ← → ↑ ↓ move it, Shift for bigger steps, Page Up / Page Down 20, Home and End to the ends. Give your pictures real <code>alt</code> text that says which is which. Dragging works with mouse, pen and touch; a vertical swipe on a phone still scrolls the page. Pictures inside cannot be dragged out by accident. With reduced motion the divider jumps instead of gliding and there is no sweep.</p>',
+  },
+  /* ======================================================================= buttons › like */
+  like: {
+    title: 'Like & bookmark',
+    lead: 'On / off icon buttons that celebrate when they turn on. The heart <b>pops</b> with a ring and a <b>burst of dots</b>, the star does the same, and the bookmark <b>fills from the top</b>, dips a little and throws a few sparks. An optional count <b>rolls</b> up — or down when the like is taken back.',
+    examples: [
+      {
+        title: 'Like, star and save',
+        desc: 'Click them, then click again to take it back. Each is a real button with <code>aria-pressed</code>; <code>bindAll()</code> wires every <code>.lk</code> button inside it for you.',
+        stage: { height: 280 },
+        controls: [
+          { type: 'seg', key: 'kind', label: 'First button', options: [['heart', 'Heart'], ['star', 'Star']], value: 'heart' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Regular'], ['lg', 'Large']], value: '' },
+          { type: 'switch', key: 'count', label: 'Count', value: true },
+          { type: 'switch', key: 'icon', label: 'Icon only', value: false },
+          { type: 'switch', key: 'on', label: 'Starts liked', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<article class="cp-post"><div class="cp-post__pic">${icon('coffee')}</div><div class="cp-post__body"><b>Iced oat latte is back</b><small>Corner Café · 2 h ago</small></div><div class="cp-post__bar">${lkPair(c).map(C.likeBtn).join('')}</div></article>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          stage.querySelectorAll('.lk').forEach((b) => C.likeButton(b, {
+            onChange: (on, n) => say(`${LK_T.en[on ? 'on' : 'off'][b.dataset.kind]}${n != null ? ` · ${n.toLocaleString()}` : ''}`, { icon: on ? 'check' : 'minus' }),
+          }));
+          return () => M.reduceMotion(null);
+        },
+        code: (c) => {
+          const [a, b] = lkPair(c);
+          return tabsOf(`import { likeBtn, likeButton, bindAll } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no pop or burst: the colour just changes and the number swaps\n" : ''}
+bar.innerHTML =
+  likeBtn(${obj(a)}) +
+  likeBtn(${obj(b)})
+bindAll(bar)   // wires every .lk button inside bar
+
+// likeButton() on a wired button gives you its handle (new options are merged in)
+likeButton(bar.querySelector('.lk--${c.kind}'), {
+  onChange: (on, count) => api.react(postId, on),   // return the promise: if it fails, the button goes back
+})`, lkPair(c).map(C.likeBtn).join('\n'), `/* the "on" colour and the second colour of the burst */
+.lk--${c.kind} { --lk-c: var(--hue-${c.kind === 'star' ? 'amber' : 'rose'}); --lk-c2: var(--hue-${c.kind === 'star' ? 'rose' : 'amber'}); }
+.lk--bookmark { --lk-c: var(--accent); }`);
+        },
+      },
+      {
+        title: 'Thai words, any colour, and a server that says no',
+        desc: 'Every text comes from <code>words</code>. When <code>onChange</code> returns a promise that fails, the button goes back the way it was and shakes. Turn on “Server fails” and click it.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'select', key: 'kind', label: 'Kind', options: [['heart', 'Heart'], ['star', 'Star'], ['bookmark', 'Bookmark']], value: 'bookmark' },
+          { type: 'select', key: 'tone', label: 'Colour', options: LK_TONES, value: '' },
+          { type: 'switch', key: 'fail', label: 'Server fails', value: false },
+        ],
+        html: () => '<div class="cp-col"><div class="cp-lk2"></div><small class="cp-note">Click it, then click it again</small></div>',
+        mount: (stage, c) => {
+          const T = LK_T[c.lang];
+          const like = C.likeButton(stage.querySelector('.cp-lk2'), {
+            kind: c.kind, count: 42, tone: c.tone, size: 'lg', ...(T.words ? { words: T.words } : {}),
+            onChange: (on) => fakePay(!c.fail, 500).then(() => say(T[on ? 'on' : 'off'][c.kind], { icon: 'check' }), (e) => { say(T.failed, { tone: 'warn' }); throw e; }),
+          });
+          return () => like.destroy();
+        },
+        code: (c) => {
+          const T = LK_T[c.lang];
+          return tabsOf(`import { likeButton } from '@gecko-ui-kit/components'
+
+const like = likeButton(document.querySelector('#save'), {
+  kind: ${q(c.kind)}, count: 42, size: 'lg',${c.tone ? `\n  tone: ${q(c.tone)},                       // the "on" colour (a palette name or any CSS colour)` : ''}${T.words ? `\n  words: ${T.wordsCode},` : ''}
+  // return the request: if it fails, the button goes back and shakes
+  onChange: (on) => fetch('/api/posts/7/${c.kind === 'bookmark' ? 'save' : c.kind}', { method: on ? 'PUT' : 'DELETE' })
+    .then((r) => { if (!r.ok) throw new Error(r.status) }),${c.fail ? '   // ← “Server fails” is on: the demo throws here' : ''}
+})`, `<div id="save">\n${C.likeBtn({ kind: c.kind, count: 42, tone: c.tone, size: 'lg', ...(T.words ? { words: T.words } : {}) })}\n</div>`);
+        },
+      },
+    ],
+    api: [
+      ['likeBtn({ kind, pressed, count, label, onLabel, iconOnly, size, tone, format, words, cls, attrs })', "The button as HTML. <code>kind</code>: <code>'heart'</code> (default), <code>'star'</code> or <code>'bookmark'</code>. <code>count</code>: a number shows a rolling count (leave it out for none). <code>label</code> / <code>onLabel</code>: the text and the text while on (bookmark: Save / Saved). <code>size</code>: <code>'sm'</code> <code>''</code> <code>'lg'</code>. <code>iconOnly</code>: a round button; the label (and count) become its <code>aria-label</code>. <code>tone</code>: <code>'accent'</code>, a palette name or any CSS colour."],
+      ['likeButton(el, { …same options, onChange })', 'Wires a <code>.lk</code> button (its state is read from the markup) or builds one inside an empty element. Called again on the same button it returns the same handle with the new options merged in. <code>onChange(pressed, count, like)</code> — return a promise and the button goes back (with a shake) if it fails.'],
+      ['like.pressed · like.count · like.set(on, { silent, animate }) · like.toggle() · like.setCount(n) · like.destroy()', '<code>set()</code> counts ±1 like a click but does not call <code>onChange</code> unless <code>silent: false</code>. <code>setCount()</code> rolls to a new number (for example from the server).'],
+      ['bindLikes(root) · bindAll(root)', '<code>bindAll</code> calls <code>bindLikes</code>, which wires every <code>.lk</code> inside root and returns the handles.'],
+      ['words: { like, star, save, saved, withCount(label, count) }', 'The default labels per kind, and the <code>aria-label</code> of an icon-only button with a count.'],
+      ['--lk-c · --lk-c2 · --lk-s', 'The "on" colour, the second burst colour and the icon size.'],
+    ],
+    notes: '<p>Each one is a real <code>&lt;button aria-pressed&gt;</code>, so screen readers say “Like, toggle button, pressed”. When the text changes (Save → Saved) the name read out stays “Save” and the change is in <code>aria-pressed</code>. The count is real text inside the button; icon-only buttons put it in their <code>aria-label</code>. The ring, dots and sparks are decoration and hidden from screen readers. With reduced motion there is no pop, burst, fill or roll: the colour changes and the number swaps at once.</p>',
+  },
+
+  /* ======================================================================= buttons › bell */
+  bell: {
+    title: 'Notification bell',
+    lead: 'A switch for notifications that shows its state with the bell. Turn it on and the bell <b>rings</b> — big swing first, each one smaller, the clapper a beat behind, two little sound waves beside it. Turn it off and a <b>slash draws across</b> the bell.',
+    examples: [
+      {
+        title: 'Notification switch',
+        desc: 'Click it to switch. The line under the label rolls to “On” / “Off”. It is a <code>role="switch"</code>, so the label is its name and screen readers hear on / off.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'text', key: 'label', label: 'Label', value: 'Booking alerts' },
+          { type: 'switch', key: 'on', label: 'Starts on', value: false },
+          { type: 'switch', key: 'icon', label: 'Icon only', value: false },
+          { type: 'seg', key: 'tone', label: 'Colour', options: [['accent', 'Accent'], ['good', 'Good'], ['teal', 'Teal']], value: 'accent' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'ring', label: 'Ring it', icon: 'bell', run: (stage) => stage.querySelector('.nbell')?.__nbell?.ring() },
+        ],
+        html: (c) => `<div class="cp-col">${C.bellBtn(bellOpts(c))}</div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          C.bellSwitch(stage.querySelector('.nbell'), { onChange: (on) => say(on ? `${c.label || 'Notifications'}: on` : `${c.label || 'Notifications'}: off`, { icon: 'bell' }) });
+          return () => M.reduceMotion(null);
+        },
+        code: (c) => tabsOf(`import { bellBtn, bellSwitch, bindAll } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no ring, the slash appears at once\n" : ''}
+box.innerHTML = bellBtn(${obj(bellOpts(c))})
+bindAll(box)   // wires every .nbell switch inside box
+
+const bell = bellSwitch(box.querySelector('.nbell'), {
+  onChange: (on) => saveSetting('booking-alerts', on),   // return a promise: if it fails, it switches back
+})
+// later, when something new comes in:
+bell.ring()`, C.bellBtn(bellOpts(c))),
+      },
+      {
+        title: 'A list of topics (Thai or English)',
+        desc: 'One switch per topic. The labels come from your data, the “On / Off” line from <code>words</code>. Turn on “Saving fails” and switch one: it goes back and shakes.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'fail', label: 'Saving fails', value: false },
+        ],
+        html: (c) => `<div class="cp-bells"><b class="cp-bells__title">${esc(BELL_T[c.lang].title)}</b>${BELL_T[c.lang].topics.map(([id]) => `<div class="cp-bells__row" data-topic="${id}"></div>`).join('')}</div>`,
+        mount: (stage, c) => {
+          const T = BELL_T[c.lang];
+          const list = T.topics.map(([id, label, on]) => C.bellSwitch(stage.querySelector(`[data-topic="${id}"]`), {
+            label, on, ...(T.words ? { words: T.words } : {}),
+            onChange: (v) => fakePay(!c.fail, 450).then(() => say(T[v ? 'on' : 'off'](label), { icon: 'bell' }), (e) => { say(T.failed, { tone: 'warn' }); throw e; }),
+          }));
+          return () => list.forEach((b) => b.destroy());
+        },
+        code: (c) => {
+          const T = BELL_T[c.lang];
+          return tabsOf(`import { bellSwitch } from '@gecko-ui-kit/components'
+
+const topics = [
+${T.topics.map(([id, l, on]) => `  { id: ${q(id)}, label: ${q(l)}, on: ${on} },`).join('\n')}
+]
+topics.forEach(({ id, label, on }) => bellSwitch(list.querySelector(\`[data-topic="\${id}"]\`), {
+  label, on,${T.words ? `\n  words: ${T.wordsCode},` : ''}
+  onChange: (on) => fetch(\`/api/notify/\${id}\`, { method: 'PUT', body: JSON.stringify({ on }) })
+    .then((r) => { if (!r.ok) throw new Error(r.status) }),${c.fail ? '   // ← “Saving fails” is on: the demo throws here' : ''}
+}))`, `<div id="topics">\n${T.topics.map(([id]) => `  <div data-topic="${id}"></div>`).join('\n')}\n</div>`, `#topics { display: grid; gap: 8px; }
+#topics .nbell { width: 100%; }   /* one full-width row each */`);
+        },
+      },
+    ],
+    api: [
+      ['bellBtn({ on, label, iconOnly, tone, words, cls, attrs })', "The switch as HTML. <code>label</code> is its visible name (default “Notifications”). <code>iconOnly</code>: only the round bell; the label becomes its <code>aria-label</code>. <code>tone</code>: <code>'accent'</code> <code>'good'</code>, a palette name or any CSS colour."],
+      ['bellSwitch(el, { …same options, onChange })', 'Wires a <code>.nbell</code> button (state read from the markup) or builds one inside an empty element. Called again on the same button it returns the same handle. <code>onChange(on, bell)</code> — return a promise and it switches back (with a shake) if it fails.'],
+      ['bell.on · bell.set(on, { silent, animate }) · bell.toggle() · bell.ring() · bell.destroy()', '<code>set()</code> does not call <code>onChange</code> unless <code>silent: false</code>. <code>ring()</code> rings it again, for example when something new arrives.'],
+      ['bindBells(root) · bindAll(root)', '<code>bindAll</code> calls <code>bindBells</code>, which wires every <code>.nbell</code> inside root.'],
+      ['words: { label, on, off }', 'The default label and the state line under it.'],
+      ['--nb-c · --nb-bg', 'The "on" colour, and the circle behind the bell (the slash cuts through the bell in this colour).'],
+    ],
+    notes: '<p>It is a <code>&lt;button role="switch" aria-checked&gt;</code> named by its label (<code>aria-labelledby</code>), so screen readers say “Booking alerts, switch, on”. The “On / Off” line is only for the eyes (<code>aria-hidden</code>) so it is not read twice. Space and Enter switch it like any button. With reduced motion the bell does not ring and the slash appears at once.</p>',
+  },
+
+  /* ======================================================================= buttons › pay */
+  pay: {
+    title: 'Pay button',
+    lead: 'The <a href="#/buttons/busy">busy-state button</a> made for checkout. Press it and a <b>card swipes</b> through a little reader slot, “Processing” slides in, and when your payment comes back the button <b>turns green</b> and “Paid” springs in with a <b>tick that draws itself</b>. If it fails, it turns red, shakes and offers “Try again”.',
+    examples: [
+      {
+        title: 'Checkout',
+        desc: 'Pick what the pretend payment does, then press the button. Screen readers hear “Processing payment…”, then “Payment complete” or the failure.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'seg', key: 'result', label: 'Payment', options: [['ok', 'Goes through'], ['fail', 'Declined']], value: 'ok' },
+          { type: 'seg', key: 'variant', label: 'Variant', options: [['dark', 'Dark'], ['primary', 'Primary']], value: 'dark' },
+          { type: 'switch', key: 'card', label: 'Card swipe', value: true },
+          { type: 'switch', key: 'block', label: 'Full width', value: true },
+          { type: 'range', key: 'back', label: 'Back to start after', min: 0, max: 6, step: 1, value: 3, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<div class="cp-pay"><div class="cp-pay__row"><span>${PAY_T.en.item}</span><b>฿700</b></div><div class="cp-pay__row cp-pay__total"><span>${PAY_T.en.total}</span><b>฿700</b></div>${C.payBtn({ label: PAY_T.en.label, variant: c.variant, block: c.block })}</div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const p = C.payButton(stage.querySelector('.pay'), {
+            card: c.card, back: c.back, onPay: () => fakePay(c.result === 'ok'),
+            onDone: () => say(PAY_T.en.paid, { tone: 'good', icon: 'check' }), onFail: () => say(PAY_T.en.failed, { tone: 'warn' }),
+          });
+          return () => { p.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => tabsOf(`import { payBtn, payButton } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no swipe or slides: the faces simply swap\n" : ''}
+box.innerHTML = payBtn(${obj({ label: PAY_T.en.label, variant: c.variant, block: c.block })})
+
+const pay = payButton(box.querySelector('.pay'), {
+  onPay: async () => {
+    const r = await fetch('/api/checkout', { method: 'POST', body: JSON.stringify(cart) })
+    if (!r.ok) throw new Error('Card declined')${c.result === 'fail' ? '   // ← “Declined” is picked: the demo fails here' : ''}
+    return r.json()                                // resolves = paid
+  },${c.card ? '' : "\n  card: false,                 // no card swipe: the label slides straight to “Processing”"}
+  back: ${c.back},${c.back ? `                     // back to “${PAY_T.en.label}” after ${c.back} s` : '                     // stays “Paid”'}
+  onDone: (receipt) => showReceipt(receipt),
+  onFail: (error) => showCardForm(error),
+})`, C.payBtn({ label: PAY_T.en.label, variant: c.variant, block: c.block })),
+      },
+      {
+        title: 'Thai words',
+        desc: 'The faces and what screen readers hear come from <code>words</code>. <code>minBusy</code> keeps “Processing” up long enough to be seen, even when the payment comes back at once.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'range', key: 'min', label: 'Shortest busy time', min: 0.5, max: 3, step: 0.5, value: 1.5, unit: ' s' },
+        ],
+        html: (c) => { const T = PAY_T[c.lang]; return `<div class="cp-pay"><div class="cp-pay__row"><span>${T.item}</span><b>฿700</b></div>${C.payBtn({ label: T.label, variant: 'primary', block: true, ...(T.words ? { words: T.words } : {}) })}</div>`; },
+        mount: (stage, c) => {
+          const T = PAY_T[c.lang];
+          const p = C.payButton(stage.querySelector('.pay'), { minBusy: c.min, back: 3, ...(T.words ? { words: T.words } : {}), onPay: () => fakePay(true, 100) });
+          return () => p.destroy();
+        },
+        code: (c) => {
+          const T = PAY_T[c.lang];
+          return tabsOf(`import { payButton } from '@gecko-ui-kit/components'
+
+const pay = payButton(document.querySelector('#pay'), {
+  label: ${q(T.label)}, variant: 'primary', block: true,
+  minBusy: ${c.min},                  // seconds “Processing” shows at least${T.words ? `\n  words: ${T.wordsCode},` : ''}
+  onPay: () => chargeCard(order),
+})
+pay.setLabel(${q(c.lang === 'th' ? 'ชำระ ฿850' : 'Pay ฿850')})   // when the total changes`, `<div id="pay"></div>`);
+        },
+      },
+    ],
+    api: [
+      ['payBtn({ label, variant, size, block, icon, words, cls, attrs })', "The button as HTML, built on <code>.btn</code>. <code>variant</code>: <code>'dark'</code> (default) or <code>'primary'</code>. <code>size</code>: <code>'lg'</code> (default), <code>''</code> or <code>'sm'</code>. <code>icon</code>: shown before the label (<code>'card'</code>; <code>''</code> for none)."],
+      ['payButton(el, { onPay, card, minBusy, back, words, onDone, onFail, …payBtn options })', '<code>onPay(pay)</code> runs while it is busy: resolve to pay, throw / reject / return <code>false</code> to fail. <code>card</code> (true): the card swipe. <code>minBusy</code> (1.4 s): the shortest busy time. <code>back</code> (3 s): when it returns to the start after paying, <code>0</code> = stays “Paid”. <code>el</code> is a <code>.pay</code> button or an empty element to build one in.'],
+      ['pay.state · pay.pay() · pay.reset() · pay.setLabel(text) · pay.destroy()', "<code>state</code> is <code>'idle'</code>, <code>'busy'</code>, <code>'done'</code> or <code>'failed'</code>. <code>pay()</code> starts as if pressed and resolves to true / false."],
+      ['words: { label, busy, done, retry, sayBusy, sayDone, sayFail(error) }', 'The faces and what the live region says. <code>sayFail</code> gets the error, so you can read out your own message.'],
+      ['--pay-card · .pay.is-done · .pay.is-failed', 'The card colour, and the green / red finished looks.'],
+    ],
+    notes: '<p>While it works the button has <code>aria-busy="true"</code> and <code>aria-disabled="true"</code> and ignores presses, but it is not <code>disabled</code>, so the keyboard focus stays on it. A polite <code>role="status"</code> next to it says “Processing payment…”, then “Payment complete” or the failure. The busy, paid and retry faces are hidden from screen readers (the live region says it instead). With reduced motion there is no swipe, slide or bounce: the faces swap and the dots stand still.</p>',
+  },
+
+  /* ======================================================================= buttons › speeddial */
+  speeddial: {
+    title: 'Speed dial',
+    lead: 'A round floating button that opens a few quick actions. The <b>+ turns into an ×</b> and the actions <b>spring out one after another</b>, nearest first, each label sliding in a beat later. Escape, a click outside or tabbing away folds them back.',
+    examples: [
+      {
+        title: 'Quick actions',
+        desc: 'Open it with the mouse, or Tab to it and press Enter: the focus moves to the nearest action, and the arrow keys walk along them. Pick one and the focus comes back to the button.',
+        stage: { height: 440 },
+        controls: [
+          { type: 'range', key: 'n', label: 'Actions', min: 2, max: 5, step: 1, value: 4 },
+          { type: 'seg', key: 'dir', label: 'Opens', options: [['up', 'Up'], ['down', 'Down']], value: 'up' },
+          { type: 'seg', key: 'side', label: 'Side', options: [['right', 'Right'], ['left', 'Left']], value: 'right' },
+          { type: 'switch', key: 'labels', label: 'Labels', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<div class="cp-sd${c.dir === 'down' ? ' cp-sd--down' : ''}${c.side === 'left' ? ' cp-sd--left' : ''}"><div class="cp-sd__head"><b>Bikes</b><small>4 of 12</small></div><ul class="cp-sd__list">${SD_ROWS.map(([plate, model, st, tone]) => `<li><span class="cell__text"><b>${plate}</b><small>${model}</small></span>${C.tag(st, tone)}</li>`).join('')}</ul><div class="cp-sd__dial"></div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const d = C.speedDial(stage.querySelector('.cp-sd__dial'), {
+            actions: sdActs(c), direction: c.dir, side: c.side, labels: c.labels, ...(c.lang === 'th' ? { words: { label: 'สร้างใหม่', actions: 'คำสั่งด่วน' } } : {}),
+            onSelect: (a) => say(a.label, { icon: a.icon }),
+          });
+          return () => { d.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => tabsOf(`import { speedDial } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the actions appear and go at once\n" : ''}
+const dial = speedDial(document.querySelector('#create'), {
+  actions: [
+${sdActs(c).map((a) => `    { id: ${q(a.id)}, label: ${q(a.label)}, icon: ${q(a.icon)} },`).join('\n')}
+  ],${c.dir === 'down' ? "\n  direction: 'down',           // fans out downwards (a button near the top)" : ''}${c.side === 'left' ? "\n  side: 'left',                // the button sits on the left; labels point right" : ''}${c.labels ? '' : '\n  labels: false,               // icons only (each keeps its label as aria-label)'}${c.lang === 'th' ? "\n  words: { label: 'สร้างใหม่', actions: 'คำสั่งด่วน' },   // the button's name and the list's name" : ''}
+  onSelect: (action) => openEditor(action.id),
+})
+// or pin it to the corner of the screen: speedDial(el, { fixed: true, … })`, '<div id="create"></div>', `/* the dial only takes the button's room; the actions float over the page */
+#create { position: absolute; ${c.dir === 'down' ? 'top' : 'bottom'}: 16px; ${c.side}: 16px; }`),
+      },
+    ],
+    api: [
+      ['speedDial(el, { actions, direction, side, labels, fixed, icon, words, onSelect, onToggle })', "<code>actions</code>: <code>[{ id, label, icon, onClick }]</code> — <code>icon</code> is an icon name or an <code>&lt;svg&gt;</code> string. <code>direction</code>: <code>'up'</code> (default) or <code>'down'</code>. <code>side</code>: <code>'right'</code> (default) or <code>'left'</code>. <code>labels: false</code> shows icons only. <code>fixed: true</code> pins it to the screen corner (<code>--sd-x</code> / <code>--sd-y</code> set the gap). <code>icon</code>: the main button's icon (<code>'plus'</code>)."],
+      ['onSelect(action, dial) · onToggle(open, dial)', 'Picking an action closes the dial, gives the focus back to the button, then calls <code>action.onClick</code> and <code>onSelect</code>.'],
+      ['dial.isOpen · dial.open({ focus }) · dial.close({ focus }) · dial.toggle() · dial.setActions(list) · dial.destroy()', '<code>focus: true</code> moves the focus to the nearest action (open) or back to the button (close).'],
+      ['words: { label, actions }', 'The main button’s name (“Create new”) and the list’s name.'],
+      ['--sd-c · .sdial__fab · .sdial__act · .sdial__label', 'The main colour, and the parts to style.'],
+    ],
+    notes: '<p>The main button has <code>aria-expanded</code> and <code>aria-controls</code> and keeps one name (“Create new”); the open state is in <code>aria-expanded</code>. The actions are a list of real buttons that is <code>hidden</code> while closed, so nobody tabs into buttons they cannot see. Opened from the keyboard, the focus goes to the nearest action; ↑ / ↓ (Home / End) walk along them and back to the button; Escape closes and returns the focus; tabbing out or clicking outside closes it. With reduced motion the actions appear and go at once and the + jumps to ×.</p>',
+  },
 };
+
+/* ---------------- activity timeline page data ---------------- */
+const actAgo = (min) => new Date(Date.now() - min * 60000);
+const actItems = (items) => items.map((it) => ({ ...it, time: actAgo(it.min) }));
+const ACT_TH_PEOPLE = [{ name: 'พิม', ini: 'พ', tone: 'indigo' }, { name: 'อาทิตย์', ini: 'อ', tone: 'teal' }, { name: 'มะลิ', ini: 'ม', tone: 'rose' }, { name: 'นิรันดร์', ini: 'น', tone: 'amber' }, { name: 'กัญญา', ini: 'ก', tone: 'violet' }, { name: 'ตะวัน', ini: 'ต', tone: 'green' }];
+const ACT_T = {
+  en: {
+    title: 'Shop activity', sub: 'Corner Café',
+    items: [
+      { id: 'e1', min: 3, who: people[0], what: 'approved the refund for order #1042', detail: '฿180 back to the card', icon: 'check', tone: 'good' },
+      { id: 'e2', min: 18, who: people[3], what: 'replied to a review', detail: '“Thank you — see you again soon!”', icon: 'chat', tone: 'sky' },
+      { id: 'e3', min: 42, who: 'Online shop', what: 'received order #1042', detail: 'Flat white × 2 · Almond croissant', icon: 'box', tone: 'accent' },
+      { id: 'e4', min: 130, who: people[1], what: 'restocked oat milk', detail: '12 cartons', icon: 'tag', tone: 'amber' },
+      { id: 'e5', min: 60 * 26, who: people[2], what: 'changed the opening hours', detail: 'Saturday 8:00–18:00', icon: 'clock', tone: 'violet' },
+      { id: 'e6', min: 60 * 74, who: 'System', what: 'backed up the menu', icon: 'download', tone: 'plain' },
+    ],
+    fresh: [
+      { who: people[4], what: 'posted a new offer', detail: 'Buy 2 cold brews, get 1 free', icon: 'sparkle', tone: 'rose' },
+      { who: 'Online shop', what: 'received order #1043', detail: 'Iced latte × 1', icon: 'box', tone: 'accent' },
+      { who: people[3], what: 'marked order #1043 ready', icon: 'check', tone: 'good' },
+      { who: people[5], what: 'closed the till', detail: '฿12,480 today', icon: 'wallet', tone: 'green' },
+    ],
+  },
+  th: {
+    title: 'ความเคลื่อนไหวของร้าน', sub: 'ร้านกาแฟหัวมุม',
+    words: { label: 'ความเคลื่อนไหว', now: 'เมื่อสักครู่', added: (t) => `ใหม่: ${t}`, more: (n) => `และอีก ${n} รายการ` },
+    items: [
+      { id: 'e1', min: 3, who: ACT_TH_PEOPLE[0], what: 'อนุมัติคืนเงินออเดอร์ #1042', detail: 'คืน ฿180 เข้าบัตร', icon: 'check', tone: 'good' },
+      { id: 'e2', min: 18, who: ACT_TH_PEOPLE[3], what: 'ตอบรีวิวลูกค้า', detail: '“ขอบคุณค่ะ แล้วแวะมาใหม่นะคะ”', icon: 'chat', tone: 'sky' },
+      { id: 'e3', min: 42, who: 'ร้านออนไลน์', what: 'ได้รับออเดอร์ #1042', detail: 'แฟลตไวท์ × 2 · ครัวซองต์อัลมอนด์', icon: 'box', tone: 'accent' },
+      { id: 'e4', min: 130, who: ACT_TH_PEOPLE[1], what: 'เติมสต็อกนมโอ๊ต', detail: '12 กล่อง', icon: 'tag', tone: 'amber' },
+      { id: 'e5', min: 60 * 26, who: ACT_TH_PEOPLE[2], what: 'เปลี่ยนเวลาเปิดร้าน', detail: 'วันเสาร์ 8:00–18:00', icon: 'clock', tone: 'violet' },
+      { id: 'e6', min: 60 * 74, who: 'ระบบ', what: 'สำรองข้อมูลเมนู', icon: 'download', tone: 'plain' },
+    ],
+    fresh: [
+      { who: ACT_TH_PEOPLE[4], what: 'ลงโปรโมชันใหม่', detail: 'โคลด์บรูว์ซื้อ 2 แถม 1', icon: 'sparkle', tone: 'rose' },
+      { who: 'ร้านออนไลน์', what: 'ได้รับออเดอร์ #1043', detail: 'ลาเต้เย็น × 1', icon: 'box', tone: 'accent' },
+      { who: ACT_TH_PEOPLE[3], what: 'ทำออเดอร์ #1043 เสร็จแล้ว', icon: 'check', tone: 'good' },
+      { who: ACT_TH_PEOPLE[5], what: 'ปิดยอดเงินสด', detail: 'วันนี้ ฿12,480', icon: 'wallet', tone: 'green' },
+    ],
+  },
+};
+const ACT_ORDER = [['Order placed', 'Flat white × 2 · Almond croissant'], ['Payment received', '฿145 by card'], ['Barista started', 'Nok is making your drinks'], ['Out for delivery', 'Rider is 1.2 km away'], ['Delivered', 'Left at the front desk']];
+
+/* ---------------- typing indicator page data ---------------- */
+const TY_NAMES = ['Pim', 'Mali', 'Arthit'];
+const tyText = (n) => (n.length === 0 ? 'Typing…' : n.length === 1 ? `${n[0]} is typing…` : n.length === 2 ? `${n[0]} and ${n[1]} are typing…` : 'Several people are typing…');
+const TY_T = {
+  en: {
+    shop: 'Corner Café', online: 'Replies in minutes', hello: 'Hi! How can we help?',
+    chat: [['Are you open today?', 'Yes! 8 am to 6 pm.'], ['Do you have oat milk?', 'We do, at no extra cost.'], ['Can I book a table for 4?', 'Sure — what time works for you?']],
+  },
+  th: {
+    shop: 'ร้านกาแฟหัวมุม', online: 'ตอบภายในไม่กี่นาที', hello: 'สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ',
+    chat: [['วันนี้ร้านเปิดไหมคะ', 'เปิดค่ะ 8 โมงเช้าถึง 6 โมงเย็น'], ['มีนมโอ๊ตไหมคะ', 'มีค่ะ ไม่คิดเพิ่มด้วย'], ['จองโต๊ะ 4 คนได้ไหมคะ', 'ได้เลยค่ะ สะดวกกี่โมงคะ']],
+    words: { anon: 'กำลังพิมพ์…', one: (n) => `${n} กำลังพิมพ์…`, two: (a, b) => `${a} และ ${b} กำลังพิมพ์…`, many: () => 'หลายคนกำลังพิมพ์…' },
+  },
+};
+
+/* ---------------- before / after page data ---------------- */
+const BA_TH = { before: 'สว่าง', after: 'มืด', label: 'เส้นแบ่งสว่างกับมืด', value: (n) => `ฝั่งสว่าง ${n}%` };
+const baScene = (side) => `<div class="cp-ba-scene is-${side}" role="img" aria-label="${side === 'before' ? 'Before: the shop front, grey and unlit' : 'After: the shop front with warm lights, a striped awning and a plant by the door'}">`
+  + '<i class="cp-ba-scene__sun"></i><i class="cp-ba-scene__wall"></i><i class="cp-ba-scene__sign"></i><i class="cp-ba-scene__awning"></i><i class="cp-ba-scene__win"></i><i class="cp-ba-scene__door"></i><i class="cp-ba-scene__plant"></i></div>';
+const baCard = (theme, th) => `<div class="cp-ba-card" data-theme="${theme}" inert><div class="cp-ba-card__in">`
+  + `<div class="cp-ba-card__top">${C.av(th ? ACT_TH_PEOPLE[0] : people[0])}<span class="cp-ba-card__who"><b>${th ? 'พิม' : 'Pim Wong'}</b><small>${th ? 'หัวหน้าทีมออกแบบ' : 'Design lead'}</small></span>${C.tag(th ? 'ออนไลน์' : 'Online', 'good')}</div>`
+  + `<div class="cp-ba-card__kpis">${C.kpi(th ? 'งานจอง' : 'Bookings', '128', th ? '+12 วันนี้' : '+12 today')}${C.kpi(th ? 'ยอดขาย' : 'Revenue', '฿42k', th ? 'เดือนนี้' : 'this month')}</div>`
+  + `<span class="meter is-good"><i style="transform:scaleX(.68)"></i></span>`
+  + `<div class="cp-ba-card__btns">${C.btn(th ? 'ส่งข้อความ' : 'Message', { size: 'sm', icon: 'chat' })}${C.btn(th ? 'ดูโปรไฟล์' : 'View profile', { size: 'sm', variant: 'primary' })}</div></div></div>`;

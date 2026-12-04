@@ -93,3 +93,25 @@ app.on('route', (route) => {                         // e.g. with createShell fr
 ```
 Options: `color`, `trickle` (`false` or a speed such as `0.5` / `2`), `words: { label, loading, done, failed }`.
 It is a `role="progressbar"` and says “Loading…” politely once per load.
+
+## Cookie banner
+Asks once which cookies a visitor allows, then remembers. It slides up from the bottom with Reject all, Accept all
+(equally easy) and Settings, which opens a switch per type. Optional types start off; the choice is saved under
+`storageKey` with a `version` (raise it to ask again). Not a modal: the page stays usable, it does not steal focus
+when it shows by itself, and Esc closes only the settings part.
+```js
+import { cookieBanner } from '@gecko-ui-kit/overlays'
+
+const cookies = cookieBanner({
+  storageKey: 'gecko:consent', version: 1,
+  position: 'bottom',          // or 'start' / 'end' for a corner card
+  policy: '/privacy',
+  onChange: (choices) => { if (choices.analytics) loadAnalytics() },
+})
+if (cookies.allowed('analytics')) loadAnalytics()
+footerLink.onclick = () => cookies.open({ settings: true })
+// cookies.choices · cookies.close() · cookies.reset() · cookies.destroy()
+```
+Options: `categories: [{ id, label, text, required }]` (default necessary / analytics / marketing), `show`
+(`'auto'` or `false`), `mount`, `words: { label, title, text, accept, reject, settings, save, always, policy }`.
+CSS: `--cookie-w`, `--cookie-gap`.

@@ -327,3 +327,6 @@ export { contextMenu } from './src/contextmenu.js';
 export { tour } from './src/tour.js';
 /** Thin page-loading bar along the top: creeps forward on its own, shoots to the end on done, turns red on fail; nested loads. See src/loadingbar.js. */
 export { loadingBar } from './src/loadingbar.js';
+
+/** Cookie banner: slides up with Accept / Reject / Settings, per-type switches, remembers the choice. See src/cookie.js. */
+export { cookieBanner } from './src/cookie.js';

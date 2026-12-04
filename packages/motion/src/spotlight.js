@@ -1,0 +1,92 @@
+/* Spotlight cards: a soft round light follows the pointer across a group of cards. Where it passes,
+   the edges of every card it touches light up in the accent colour and a faint glow fills the card
+   underneath, so the light seems to slide behind the whole grid, not just the card under the pointer.
+   The light glides a moment behind the pointer and fades in and out as the pointer comes and goes.
+   Tabbing to a card moves the light onto it, so keyboard users see it too. Touch is ignored (no
+   hover there). With reduced motion the light sits on the pointer without gliding or fading. */
+import { g, RM, $$ } from './core.js';
+
+/**
+ * spotlight(group, options) → { moveTo(x, y), destroy() }
+ *
+ *   <div class="spotlight">
+ *     <div class="card spotlight__card">…</div>
+ *     <div class="card spotlight__card">…</div>
+ *   </div>
+ *   spotlight('.spotlight')
+ *   spotlight(grid, { items: '.plan', size: 300, follow: 0 })
+ *
+ * Options:
+ *   items: null       the cards (selector inside group, or elements); default the group's children
+ *   size: 240         px across the light
+ *   follow: 0.2       seconds the light takes to catch up with the pointer (0 = glued to it)
+ *   border: true      light up the edges
+ *   fill: true        a faint glow inside the cards
+ *   focus: true       a focused card pulls the light onto itself
+ * Colour: --spot-c (default --accent); edge thickness: --spot-ring (1.5px).
+ */
+export const spotlight = (group, opts = {}) => {
+  group = $$(group)[0];
+  if (!group) return { moveTo() {}, destroy() {} };
+  const o = { items: null, size: 240, follow: 0.2, border: true, fill: true, focus: true, ...opts };
+  const cards = o.items ? $$(o.items, typeof o.items === 'string' ? group : document) : [...group.children];
+  group.classList.add('spotlight');
+  group.classList.toggle('spotlight--no-ring', !o.border);
+  group.classList.toggle('spotlight--no-fill', !o.fill);
+  group.style.setProperty('--spot-size', `${o.size}px`);
+  cards.forEach((c) => c.classList.add('spotlight__card'));
+
+  const p = { x: -9999, y: -9999 };
+  let rects = [], inside = false;
+  const measure = () => { rects = cards.map((c) => c.getBoundingClientRect()); };
+  const paint = () => cards.forEach((c, i) => {
+    const r = rects[i]; if (!r) return;
+    c.style.setProperty('--spot-x', `${(p.x - r.left).toFixed(1)}px`);
+    c.style.setProperty('--spot-y', `${(p.y - r.top).toFixed(1)}px`);
+  });
+  const go = (x, y, jump) => {
+    if (jump || RM() || !o.follow) { g.killTweensOf(p); p.x = x; p.y = y; paint(); return; }
+    g.to(p, { x, y, duration: o.follow, ease: 'power3.out', overwrite: true, onUpdate: paint });
+  };
+  const lit = (on) => group.classList.toggle('is-lit', on);
+
+  const enter = (e) => { if (e.pointerType === 'touch') return; inside = true; measure(); go(e.clientX, e.clientY, !group.classList.contains('is-lit')); lit(true); };
+  const move = (e) => { if (e.pointerType === 'touch') return; if (!inside) enter(e); else go(e.clientX, e.clientY); };
+  const leave = () => { inside = false; if (!group.contains(document.activeElement) || !o.focus) lit(false); };
+  const focusin = (e) => {
+    if (!o.focus || inside) return;
+    const i = cards.findIndex((c) => c.contains(e.target)); if (i < 0) return;
+    measure();
+    const r = rects[i];
+    go(r.left + r.width / 2, r.top + r.height / 2, !group.classList.contains('is-lit'));
+    lit(true);
+  };
+  const focusout = (e) => { if (!inside && !group.contains(e.relatedTarget)) lit(false); };
+  const rescroll = () => { if (group.classList.contains('is-lit')) { measure(); paint(); } };
+
+  group.addEventListener('pointerenter', enter);
+  group.addEventListener('pointermove', move);
+  group.addEventListener('pointerleave', leave);
+  group.addEventListener('focusin', focusin);
+  group.addEventListener('focusout', focusout);
+  addEventListener('scroll', rescroll, { passive: true, capture: true });
+  addEventListener('resize', rescroll, { passive: true });
+
+  return {
+    /** Put the light at a point on screen (client coordinates), e.g. for a demo. */
+    moveTo: (x, y) => { measure(); go(x, y, !group.classList.contains('is-lit')); lit(true); },
+    destroy: () => {
+      g.killTweensOf(p);
+      group.removeEventListener('pointerenter', enter);
+      group.removeEventListener('pointermove', move);
+      group.removeEventListener('pointerleave', leave);
+      group.removeEventListener('focusin', focusin);
+      group.removeEventListener('focusout', focusout);
+      removeEventListener('scroll', rescroll, { capture: true });
+      removeEventListener('resize', rescroll);
+      group.classList.remove('is-lit', 'spotlight--no-ring', 'spotlight--no-fill');
+      group.style.removeProperty('--spot-size');
+      cards.forEach((c) => { c.style.removeProperty('--spot-x'); c.style.removeProperty('--spot-y'); });
+    },
+  };
+};

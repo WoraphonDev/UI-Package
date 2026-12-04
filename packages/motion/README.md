@@ -28,6 +28,14 @@ import { indicator, rise, title, count, swap, drag, theme } from '@gecko-ui-kit/
 | `expandSearch(el, opts)` / `searchField(opts)` | Search icon that opens into a field: it stretches out, the magnifier swings, the hint types itself in and a close × draws itself |
 | `edgeProgress(button, opts)` | Download button: the outline fills round the edge as progress (or chases when the size is unknown), then the button fills and a tick draws |
 | `holdConfirm(button, opts)` | Hold to confirm: colour floods the button (or a ring fills round it) while held, drains with a reminder if let go early, bursts into a tick when done |
+| `typewriter(el, opts)` | Types phrases letter by letter with a caret, deletes and types the next; screen readers get the whole text |
+| `rotator(el, opts)` | One word in a sentence rolls (drops, slides, blurs) through a list; the slot's width glides to fit |
+| `shine(el, opts)` | A band of light sweeps across text: on a loop, on view or on hover (CSS-only with `shine--loop`) |
+| `highlighter(el, opts)` | A marker stroke draws behind the words in `<mark>` when they scroll into view |
+| `scrollReveal(targets, opts)` / `blurIn` / `scrollProgress` | Blocks or words fade, rise, slide, zoom or blur in on scroll; a reading-progress bar |
+| `marquee(el, opts)` | Endless sideways strip of logos or items; eases to a stop on hover; pause button |
+| `tilt(targets, opts)` | Card leans toward the pointer in 3D with glare and `data-depth` layers |
+| `spotlight(group, opts)` | A soft light follows the pointer across a group of cards and lights their edges |
 | `binEat(button, opts)` / `binEat.reset` | Delete button: the bin opens its lid and eats the word letter by letter, then “Deleted” rises in |
 | `sendOff(button, opts)` / `sendOff.reset` | Send button: the plane flies off (climb, straight or loop) with a dotted trail, then “Sent” and a drawn tick roll in |
 | `speed(x)`, `reduceMotion(bool)` | Global speed / force reduced motion |
@@ -72,3 +80,125 @@ burger(otherButton, true)     // just the morph: ✕ (and aria-expanded="true")
 ```
 `bindBurger` options: `onToggle`, `open`, `duration` (0.45), `words: { open, close }` (the label), `controls`, `escape`
 (Escape closes and refocuses). Size with `--burger-w`, `--burger-h`, `--burger-t`, `--burger-r`, or `burger--sm` / `burger--lg`.
+
+## Typewriter
+Text appears letter by letter behind a caret, with a slightly uneven, human rhythm (a little longer after commas and
+full stops). With several phrases it types one, waits, deletes it and types the next. Thai vowels and tone marks arrive
+together with their letter. Screen readers hear the whole text once (several phrases as a list), never single letters.
+```js
+import { typewriter } from '@gecko-ui-kit/motion'
+
+// <p>We design <span id="what"></span></p>
+const tw = typewriter('#what', { phrases: ['websites', 'mobile apps', 'online shops'] })
+typewriter(message, { phrases: ['Your table is booked.'], loop: false, caret: 'block' })
+tw.pause(); tw.play(); tw.set(['new', 'phrases']); tw.destroy()
+```
+Options: `speed` (0.06 s a letter), `jitter` (0.6), `eraseSpeed` (0.03), `erase` (`'backspace'|'select'`), `hold` (1.6),
+`gap` (0.35), `delay` (0.3), `loop` (true), `caret` (`'bar'|'block'|'underscore'|false`), `whenVisible` (true), `locale`,
+`label`, `onPhrase`. Caret colour `--tw-caret`, selection `--tw-sel`. With reduced motion each phrase appears whole.
+
+## Word rotator
+One word in a sentence keeps changing: the old word leaves, the new one rolls into the same slot (or drops, slides,
+comes out of a blur, or rolls up letter by letter) and the slot's width glides to fit, so the rest of the sentence
+moves over smoothly. Screen readers hear the sentence once with every word as a list.
+```js
+import { rotator } from '@gecko-ui-kit/motion'
+
+// <h2>Rent a <span id="vehicle" class="rot--pill">scooter</span> by the hour</h2>
+const r = rotator('#vehicle', { words: ['scooter', 'city bike', 'e-bike'], effect: 'roll', every: 2.2 })
+r.next(); r.go(2); r.pause(); r.play(); r.set(['a', 'b']); r.destroy()
+```
+Options: `words` (or `data-words="a|b"`, or child elements), `effect` (`'roll'|'drop'|'slide'|'blur'|'letters'`), `every`
+(2.2 s), `duration` (0.6), `ease` (`back.out(1.6)`), `stagger` (letters), `auto` (true), `whenVisible` (true), `locale`,
+`label`, `onChange`. `rot--pill` adds a highlight box (`--rot-bg`, `--rot-c`); `--rot-lh` is the line height inside the slot.
+With reduced motion the word simply changes.
+
+## Shine text
+A slanted band of light sweeps across the letters: repeating with a rest in between, once when it scrolls into view, or
+when the pointer (or keyboard focus) arrives. The text stays real, selectable text.
+```js
+import { shine } from '@gecko-ui-kit/motion'
+
+shine('.hero')                                       // brand gradient letters, white glint, repeats
+shine('.status', { look: 'ink', duration: 1.2 })     // grey letters, ink band: a "loading…" shimmer
+shine('.cta', { look: 'color', trigger: 'hover' })
+```
+```html
+<!-- no JavaScript: CSS repeats the sweep (turned off with reduced motion) -->
+<span class="shine shine--ink shine--loop" style="--shine-dur: 2.4s">Brewing your order…</span>
+```
+Options: `look` (`'gradient'|'ink'|'color'`), `trigger` (`'loop'|'view'|'hover'`), `duration` (1.4), `repeatDelay` (1.8),
+`delay`, `ease`, `angle` (110°), `width` (12), `color`. Returns `{ play, pause, destroy, tween }`. CSS: `--shine-c` (band),
+`--shine-base` (the letters' fill). With reduced motion there is no sweep.
+
+## Highlighter
+A marker stroke with soft, uneven ends draws behind the words in `<mark>`, left to right and one after another, when the
+paragraph scrolls into view. A phrase that wraps gets a stroke on each line.
+```js
+import { highlighter } from '@gecko-ui-kit/motion'
+
+// <p class="story">We roast in <mark>small batches</mark> every morning…</p>
+const hl = highlighter('.story', { tone: 'amber' })
+highlighter('.terms', { look: 'underline', once: false })
+hl.reset(); hl.play()
+```
+Options: `selector` (`'mark'`), `look` (`'marker'|'underline'`), `tone` (`accent amber green rose sky violet`), `color`,
+`trigger` (`'view'|'now'|'manual'`), `threshold` (0.6), `once` (true), `duration` (0.8), `stagger` (0.35), `delay`, `ease`.
+`<mark class="hl">` on its own is a still highlight; `--hl-c` colour, `--hl-h` stroke height. Without the script, or with
+reduced motion, the words are simply highlighted.
+
+## Scroll reveal & blur-in text
+Blocks wait out of sight and arrive as they scroll into view: they fade, rise, slide, zoom or come into focus from a
+blur, top to bottom when several arrive together. With `words: true` a paragraph arrives word by word (screen readers
+still get the sentence once). It uses an IntersectionObserver, once or every time.
+```js
+import { scrollReveal, blurIn, scrollProgress } from '@gecko-ui-kit/motion'
+
+scrollReveal('[data-reveal]')                                     // rise in, once
+scrollReveal('.step', { effect: 'slide', once: false, root: panel }) // every time, inside a scrolling box
+scrollReveal('.quote', { effect: 'blur', words: true })             // words come into focus one by one
+blurIn('.hero p', { blur: 12 })                                     // the same word blur, right now
+scrollProgress('.scroll-progress')                                  // a reading line: --progress 0 → 1
+```
+Options: `effect` (`fade rise slide zoom blur`), `words`, `y` (28), `x` (−32), `scale`, `blur` (10), `duration`, `stagger`
+(0.08), `wordStagger` (0.04), `delay`, `ease`, `once` (true), `threshold` (0.2), `root`, `rootMargin`, `onEnter`, `onLeave`.
+Returns `{ show(), reset(), destroy() }`. Put `data-reveal` on the targets so they are hidden before the script runs.
+With reduced motion everything is simply there.
+
+## Marquee
+An endless strip of logos or items sliding sideways. The list is copied just enough to fill the strip (copies are
+`aria-hidden` and `inert`) and the loop has no seam. Hover or focus slows it to a gentle stop; it stops off screen.
+With reduced motion it is a still row you can scroll by hand.
+```js
+import { marquee } from '@gecko-ui-kit/motion'
+
+// <div class="marquee" aria-label="Our customers"><ul><li>…</li><li>…</li></ul></div>
+const strip = marquee('.marquee', { speed: 50, direction: 'left', button: '#pause-logos' })
+strip.set({ speed: 80 })      // also play(), pause(), toggle(), refresh(), destroy()
+```
+Options: `speed` (px/s, 50), `direction` (`'left'|'right'`), `pauseOnHover` (true), `gap` (`--marquee-gap`, 40px),
+`fade` (soft edges, true), `button` (a pause/play button: aria-pressed + label), `words: { pause, play }`.
+
+## Tilt card
+The card leans toward the pointer in 3D and grows a touch, a soft glare slides across it, and `data-depth` layers float
+above it and drift against the tilt. It springs back with a small wobble. Mouse and trackpad only; flat with reduced motion.
+```js
+import { tilt } from '@gecko-ui-kit/motion'
+
+// <article class="product"><img data-depth="30" …><h3 data-depth="15">…</h3></article>
+tilt('.product', { max: 12, scale: 1.03, glare: true })
+```
+Options: `max` (12°), `scale` (1.03), `perspective` (900), `glare` (true; colour `--tilt-glare`), `parallax` (0.25),
+`follow` (0.35 s), `spring` (1 s). Returns `{ reset(), destroy() }`. Keep `overflow` visible on the card.
+
+## Spotlight cards
+A soft light follows the pointer across a group of cards: the edges it touches light up and a faint glow fills them.
+Tabbing to a card brings the light to it. Touch is ignored; with reduced motion the light doesn't glide or fade.
+```js
+import { spotlight } from '@gecko-ui-kit/motion'
+
+spotlight('.features')                         // every child is a card
+spotlight(grid, { items: '.plan', size: 300, follow: 0 })
+```
+Options: `items`, `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true). Colour `--spot-c`
+(default `--accent`), edge `--spot-ring`. Uses the cards' `::before` / `::after`.

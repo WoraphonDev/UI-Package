@@ -2,6 +2,26 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.27.0 — 2026-12-04
+Nineteen more pieces chosen from the owner's own Animated UI Kit (group 2), rewritten for the library (GSAP, theme
+tokens, `words`, reduced motion, accessible). `@gecko-ui-kit/motion` 0.9.0, `@gecko-ui-kit/components` 0.21.0,
+`@gecko-ui-kit/overlays` 0.6.0, `@gecko-ui-kit/shell` 0.2.2 (new dependency ranges only). Not on npm yet.
+- `@gecko-ui-kit/motion`: `typewriter()` (types, deletes and retypes phrases with a caret; Thai-aware letters),
+  `rotator()` (a word that rolls through a list, width glides), `shine()` (light sweep across text, also CSS-only),
+  `highlighter()` (marker strokes draw behind `<mark>` on scroll), `scrollReveal()` / `blurIn()` / `scrollProgress()`
+  (blocks or words arrive on scroll, reading bar), `marquee()` (endless logo strip with pause), `tilt()` (3D tilt
+  card with glare and depth layers), `spotlight()` (pointer light across a group of cards).
+- `@gecko-ui-kit/components`: `likeBtn()` / `likeButton()` (heart, star or bookmark that bursts, count rolls, reverts
+  if the server says no), `bellBtn()` / `bellSwitch()` (notification switch: the bell rings, a slash draws when off),
+  `payBtn()` / `payButton()` (processing → paid or declined, announced), `speedDial()` (floating button that fans out
+  actions), `radioCards()` (radio group as cards), `pricingToggle()` (monthly / yearly prices roll), `subscribeForm()`
+  (email field that validates, goes busy and turns into a thank-you), `activity()` (activity timeline with `add()`),
+  `beforeAfter()` (drag a divider to compare two images), `typing()` (“… is typing” dots). `bindAll()` now also wires
+  `.lk` and `.nbell` buttons.
+- `@gecko-ui-kit/overlays`: `cookieBanner()` — consent banner with Accept / Reject / per-category settings, remembered
+  under `gecko:consent`, non-essential off by default.
+- Playground: 19 new pages (123 in all); the Install page's CDN links now pin motion@0.9, components@0.21, overlays@0.6.
+
 ## 0.26.3 — 2026-12-04
 `@gecko-ui-kit/motion` 0.8.1, `@gecko-ui-kit/shell` 0.2.1 (fixes, published to npm).
 - Saved choices now use the new name: `theme()` / `restoreTheme()` default to the key `gecko:theme` and `createShell()`

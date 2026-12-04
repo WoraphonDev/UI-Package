@@ -23,3 +23,19 @@ export { odometer } from './src/odometer.js';
 export { confetti } from './src/confetti.js';
 /** Burger icon: three lines that morph to ✕ and back (burger), with click/Escape wiring and aria-expanded (bindBurger). See src/burger.js. */
 export { burgerIcon, burger, bindBurger } from './src/burger.js';
+/** Typewriter: text typed letter by letter behind a caret; several phrases are deleted and retyped in turn (screen readers get the whole text). See src/typewriter.js. */
+export { typewriter } from './src/typewriter.js';
+/** Word rotator: one word in a sentence keeps changing (roll, drop, slide, blur or letters) while its width glides to fit. See src/rotator.js. */
+export { rotator } from './src/rotator.js';
+/** Shine text: a slanted band of light sweeps across the letters (loop, on view or on hover; CSS-only with shine--loop). See src/shine.js. */
+export { shine } from './src/shine.js';
+/** Highlighter: a marker stroke draws behind (or under) the words in <mark>, one after another, when they scroll into view. See src/highlighter.js. */
+export { highlighter } from './src/highlighter.js';
+/** Scroll reveal: blocks (or their words) fade, rise, slide, zoom or blur in when they scroll into view, once or every time; blurIn plays the word blur now; scrollProgress fills a reading bar. See src/scrollreveal.js. */
+export { scrollReveal, blurIn, scrollProgress } from './src/scrollreveal.js';
+/** Marquee: an endless sideways strip of logos or items, seamless loop, eases to a stop on hover/focus, static scrollable row with reduced motion. See src/marquee.js. */
+export { marquee } from './src/marquee.js';
+/** Tilt card: leans toward the pointer in 3D with a soft glare and data-depth layers, springs back on leave (mouse/trackpad only). See src/tilt.js. */
+export { tilt } from './src/tilt.js';
+/** Spotlight cards: a soft light follows the pointer across a group of cards and lights up their edges. See src/spotlight.js. */
+export { spotlight } from './src/spotlight.js';

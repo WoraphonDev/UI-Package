@@ -175,6 +175,39 @@ const BG_T = {
 const BG_FROM = { rise: { opacity: 0, y: 16 }, slide: { opacity: 0, x: -24 }, fade: { opacity: 0 } };
 const bgFromCode = (k) => ({ rise: '{ opacity: 0, y: 16 }', slide: '{ opacity: 0, x: -24 }', fade: '{ opacity: 0 }' }[k]);
 
+/* ---------------- typewriter / rotator / shine / highlighter: demo text (two languages) ---------------- */
+const TW_T = {
+  en: { lead: 'We design', phrases: ['websites', 'mobile apps', 'online shops', 'brand identities'], reply: 'Your table for four is booked for Friday at 7 pm. We saved you a seat by the window.' },
+  th: { lead: 'เราออกแบบ', phrases: ['เว็บไซต์', 'แอปมือถือ', 'ร้านค้าออนไลน์', 'แบรนด์ที่จดจำง่าย'], reply: 'จองโต๊ะสี่ที่วันศุกร์ หนึ่งทุ่มเรียบร้อยแล้ว เราเก็บที่นั่งริมหน้าต่างไว้ให้นะคะ' },
+};
+const twOpts = (c, extra = []) => [c.caret !== 'bar' ? `caret: ${c.caret === 'none' ? 'false' : q(c.caret)}` : '', c.erase !== 'backspace' ? `erase: '${c.erase}'` : '',
+  +c.speed !== 0.06 ? `speed: ${c.speed}` : '', +c.hold !== 1.6 ? `hold: ${c.hold}` : '', c.loop === false ? 'loop: false' : '', ...extra].filter(Boolean);
+const RT_T = {
+  en: { before: 'Rent a', after: 'by the hour', words: ['scooter', 'city bike', 'e-bike', 'mountain bike'] },
+  th: { before: 'เช่า', after: 'รายชั่วโมง', words: ['สกู๊ตเตอร์', 'จักรยาน', 'จักรยานไฟฟ้า', 'เสือภูเขา'] },
+};
+const listOf = (s, dflt) => { const w = String(s || '').split(',').map((x) => x.trim()).filter(Boolean); return w.length ? w : dflt; };
+const HL_TEXT = 'We roast in <mark>small batches</mark> every morning, so the coffee in your cup is <mark>never more than a week old</mark>. Our beans come from <mark>farms we know by name</mark>, and we pay them before the harvest.';
+
+/* Scroll reveal demo: how renting a bike works, and a blur-in line in two languages */
+const SR_STEPS = [['01', 'Pick a bike', 'City, cargo or electric. Every bike is checked over each week.'], ['02', 'Choose your days', 'Rent by the hour, the day or the week, and change it any time.'], ['03', 'Grab the key', 'Collect it at the shop or have the bike left at your hotel.'], ['04', 'Ride and return', 'Bring it back to any of our three shops before closing time.']];
+const SR_FX = [['fade', 'Fade'], ['rise', 'Rise'], ['slide', 'Slide'], ['zoom', 'Zoom'], ['blur', 'Blur']];
+const SR_LINE = {
+  en: 'Slow mornings, fresh coffee and a bike waiting at the door. The river path is yours until sunset.',
+  th: 'เช้าวันสบาย ๆ กาแฟหอม ๆ และจักรยานที่จอดรออยู่หน้าประตู ทางเลียบแม่น้ำเป็นของคุณจนถึงพระอาทิตย์ตก',
+};
+/* Marquee demo: made-up shop names, each with a little shape */
+const MQ_A = [['Lantern', '50%', 'amber'], ['Bluefin', '4px', 'sky'], ['Paper Kite', '50% 0', 'rose'], ['Oakmoor', '2px 50%', 'green'], ['Saffron', '50%', 'violet'], ['Tallgrass', '0 50%', 'teal']];
+const MQ_B = [['Juniper', '0 50%', 'teal'], ['Moonrise', '50%', 'indigo'], ['Copperleaf', '4px', 'amber'], ['Harbor & Co', '50% 0', 'sky'], ['Pebble', '2px 50%', 'rose'], ['Riverside', '50%', 'green']];
+const MQ_T = {
+  en: { title: 'Trusted by shops and cafés across town', label: 'Our customers', words: null, ticker: ['Open every day', 'Free helmets', 'Drop-off at your hotel', 'Kids’ seats', 'Rain covers'] },
+  th: { title: 'ร้านค้าและคาเฟ่ทั่วเมืองไว้ใจเรา', label: 'ลูกค้าของเรา', words: { pause: 'หยุดเลื่อน', play: 'เลื่อนต่อ' }, ticker: ['เปิดทุกวัน', 'หมวกกันน็อกฟรี', 'ส่งถึงโรงแรม', 'มีเบาะเด็ก', 'มีผ้าคลุมกันฝน'] },
+};
+const mqRow = (list) => `<ul>${list.map(([n, s, h]) => `<li class="mo-mq__logo"><i style="--s:${s};--c:var(--hue-${h})"></i>${esc(n)}</li>`).join('')}</ul>`;
+/* Spotlight demo */
+const SPOT_FEATURES = [['bike', 'Serviced weekly', 'Brakes, tyres and chain checked every Monday.'], ['lock', 'Lock included', 'A strong lock and a spare key with every bike.'], ['pin', 'Three shops', 'Pick up at one, drop off at another.'], ['clock', 'Open 7 to 7', 'Every day, holidays too.']];
+const SPOT_PLANS = [['Hour', '฿80', 'Short trips around town'], ['Day', '฿350', 'The whole river loop'], ['Week', '฿1,900', 'Your bike for the trip']];
+
 export default {
   indicator: {
     title: 'Stretchy indicator',
@@ -2375,5 +2408,651 @@ burger(button, false)   // ☰`),
       ['--burger-w · --burger-h · --burger-t · --burger-r', 'Width, height (top line to bottom line), line weight and corner radius of the lines.'],
     ],
     notes: '<p>The button keeps working as a normal button: Enter and Space toggle it, <code>aria-expanded</code> says whether the menu is open and the label changes between “Open menu” and “Close menu” (any language through <code>words</code>). Escape closes an open menu and puts focus back on the button. Showing and hiding the menu itself is yours, in <code>onToggle</code>. With reduced motion the icon swaps at once.</p>',
+  },
+
+  /* ======================================================================= */
+  reveal: {
+    title: 'Scroll reveal',
+    lead: 'Blocks wait out of sight and <b>arrive as they scroll into view</b>: they fade, rise, slide, zoom or come into focus from a blur, one after the other, top to bottom. A paragraph can arrive <b>word by word</b>. It watches with an IntersectionObserver, so nothing runs while you scroll.',
+    examples: [
+      {
+        title: 'How it works',
+        desc: 'Scroll inside the box. Each step arrives as it comes into view; the line on top shows how far you have read.',
+        stage: { height: 380 },
+        controls: [
+          { type: 'seg', key: 'effect', label: 'Effect', options: SR_FX, value: 'rise' },
+          { type: 'switch', key: 'once', label: 'Only the first time', value: true },
+          { type: 'range', key: 'stagger', label: 'Delay between blocks', min: 0, max: 0.3, step: 0.02, value: 0.08, unit: ' s' },
+          { type: 'range', key: 'threshold', label: 'Visible before it plays', min: 0.05, max: 0.8, step: 0.05, value: 0.2 },
+          { type: 'switch', key: 'bar', label: 'Reading line', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'top', label: 'Back to top', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.mo-reveal__panel')?.scrollTo({ top: 0 }) },
+        ],
+        html: (c) => `<div class="mo-reveal">
+            ${c.bar ? '<div class="scroll-progress mo-reveal__bar" aria-hidden="true"></div>' : ''}
+            <div class="mo-reveal__panel" tabindex="0" role="region" aria-label="How renting works">
+              <p class="mo-reveal__hint">${icon('down')}Scroll down</p>
+              ${SR_STEPS.map(([n, t, d]) => `<article class="mo-reveal__step" data-reveal><b>${n}</b><h4>${t}</h4><p>${d}</p></article>`).join('')}
+              <article class="mo-reveal__end" data-reveal><h4>Ready to ride?</h4>${C.btn('Book a bike', { variant: 'primary', iconRight: 'arrowR' })}</article>
+            </div>
+          </div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const panel = stage.querySelector('.mo-reveal__panel');
+          const sr = M.scrollReveal(stage.querySelectorAll('[data-reveal]'), { effect: c.effect, once: c.once, stagger: c.stagger, threshold: c.threshold, root: panel });
+          const bar = c.bar ? M.scrollProgress(stage.querySelector('.mo-reveal__bar'), { root: panel }) : null;
+          return () => { sr.destroy(); bar?.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [c.effect !== 'rise' ? `effect: '${c.effect}'` : '', !c.once ? 'once: false,          // hide again on leaving, play every time' : '',
+            +c.stagger !== 0.08 ? `stagger: ${c.stagger}` : '', +c.threshold !== 0.2 ? `threshold: ${c.threshold}` : '', 'root: panel,          // the box that scrolls (leave out for the page)'].filter(Boolean)
+            .map((s) => (s.includes('//') ? s : s + ','));
+          return [
+            JS(`import { scrollReveal${c.bar ? ', scrollProgress' : ''}${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // every step is simply there, nothing moves
+` : ''}
+const panel = document.querySelector('.steps')
+scrollReveal('[data-reveal]', {
+  ${opts.join('\n  ')}
+})${c.bar ? `
+
+// the line on top: --progress goes 0 → 1 as you read
+scrollProgress('.scroll-progress', { root: panel })` : ''}`),
+            HTML(`${c.bar ? '<div class="scroll-progress" aria-hidden="true"></div>\n' : ''}<div class="steps" tabindex="0" role="region" aria-label="How renting works">
+  <!-- data-reveal hides a step before the script runs (motion.css) -->
+  <article data-reveal><b>01</b><h4>Pick a bike</h4><p>…</p></article>
+  <article data-reveal><b>02</b><h4>Choose your days</h4><p>…</p></article>
+  …
+</div>`),
+            CSS(`.steps { height: 320px; overflow-y: auto; }   /* only when a box scrolls, not the page */${c.bar ? `
+.scroll-progress { --scroll-progress-h: 3px; --scroll-progress-c: var(--accent); }` : ''}`),
+          ];
+        },
+      },
+      {
+        title: 'Blur-in words',
+        desc: 'The words come into focus one after another. Screen readers get the sentence once, as normal. Thai has no spaces between words, so it arrives phrase by phrase.',
+        stage: { height: 230 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'when', label: 'Plays', options: [['scroll', 'On scroll'], ['now', 'Right away']], value: 'scroll' },
+          { type: 'range', key: 'blur', label: 'Blur', min: 2, max: 20, step: 1, value: 10, unit: ' px' },
+          { type: 'range', key: 'ws', label: 'Delay between words', min: 0.01, max: 0.15, step: 0.01, value: 0.04, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<p class="mo-blurline" lang="${c.lang}">${esc(SR_LINE[c.lang])}</p>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const p = stage.querySelector('.mo-blurline');
+          if (c.when === 'now') { M.blurIn(p, { blur: c.blur, stagger: c.ws }); return () => M.reduceMotion(null); }
+          const sr = M.scrollReveal(p, { effect: 'blur', words: true, blur: c.blur, wordStagger: c.ws, threshold: 0.5 });
+          return () => { sr.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => [
+          JS(`import { ${c.when === 'now' ? 'blurIn' : 'scrollReveal'}${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // the words are simply there
+` : ''}
+${c.when === 'now'
+    ? `// plays straight away (for a hero that is already on screen)
+blurIn('.intro', { blur: ${c.blur}, stagger: ${c.ws} })`
+    : `// plays when the paragraph is half in view
+scrollReveal('.intro', { effect: 'blur', words: true, blur: ${c.blur}, wordStagger: ${c.ws}, threshold: 0.5 })`}`),
+          HTML(`<p class="intro"${c.when === 'now' ? '' : ' data-reveal'}>${esc(SR_LINE[c.lang])}</p>
+<!-- becomes:
+<p class="intro">
+  <span class="reveal__sr">…the whole sentence, for screen readers…</span>
+  <span aria-hidden="true"><span class="reveal__w">${esc(SR_LINE[c.lang].split(' ')[0])}</span> …</span>
+</p> -->`),
+        ],
+      },
+    ],
+    api: [
+      ['scrollReveal(targets, options)', 'Hide <code>targets</code> and reveal each as it scrolls into view. Returns <code>{ els, show(), reset(), destroy() }</code>: <code>show()</code> reveals everything now, <code>reset()</code> hides it all again for a replay.'],
+      ['effect · words', "<code>'fade' | 'rise' | 'slide' | 'zoom' | 'blur'</code> (rise). <code>words: true</code> splits each target into words that arrive one by one."],
+      ['y · x · scale · blur', 'Where it starts: px to rise (28) or slide (−32 = from the left), zoom size (0.94), blur in px (10).'],
+      ['duration · stagger · wordStagger · delay · ease', 'Seconds per block (0.8) or word (0.7), between blocks that enter together (0.08), between words (0.04); ease <code>expo.out</code> for blocks, <code>power3.out</code> for words.'],
+      ['once · threshold · root · rootMargin', '<code>once: false</code> hides a block again when it leaves so it plays every time. <code>threshold</code> = share visible before it plays (0.2). <code>root</code> = the scrolling box (default the page).'],
+      ['onEnter(el) · onLeave(el)', 'Called as a block is revealed or hidden again. Revealed blocks also get <code>.is-shown</code>.'],
+      ['blurIn(targets, { blur, y, duration, stagger, delay, ease })', 'The word-by-word blur, right now. Returns the GSAP tween.'],
+      ['scrollProgress(bar, { root, onChange })', 'Sets <code>--progress</code> (0 → 1) on <code>bar</code> as the page or box is read. <code>.scroll-progress</code> draws it as a line; <code>--scroll-progress-h</code>, <code>--scroll-progress-c</code>.'],
+      ['data-reveal', 'Put it on the targets in your HTML so they are hidden before the script runs (no flash). Without scripts, or with reduced motion, they show.'],
+    ],
+    notes: '<p>Blocks that arrive together play top to bottom. A block taller than the window still plays once a good part of it shows. Split words sit in an <code>aria-hidden</code> copy beside a hidden plain one, so screen readers read the sentence once, normally; if the block holds links or buttons it is split in place instead, so they stay reachable. <code>destroy()</code> puts the original HTML back. With reduced motion everything is simply visible (the reading line still follows the scroll: it moves only when you do).</p>',
+  },
+
+  /* ======================================================================= */
+  marquee: {
+    title: 'Logo marquee',
+    lead: 'An <b>endless strip</b> of logos or items sliding sideways. The list is copied just enough times to fill the strip and the loop has no seam. Hover or focus it and it <b>slows to a gentle stop</b>; it also stops while it is off screen. With reduced motion it becomes a still row you can scroll by hand.',
+    examples: [
+      {
+        title: 'Trusted by',
+        desc: 'Two rows sliding in opposite directions, the lower one a little slower. Hover a row, or use the pause button.',
+        stage: { height: 300, center: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'range', key: 'speed', label: 'Speed', min: 10, max: 160, step: 5, value: 50, unit: ' px/s' },
+          { type: 'seg', key: 'dir', label: 'Top row goes', options: [['left', 'Left'], ['right', 'Right']], value: 'left' },
+          { type: 'range', key: 'gap', label: 'Gap', min: 16, max: 96, step: 4, value: 40, unit: ' px' },
+          { type: 'switch', key: 'hover', label: 'Slow down on hover', value: true },
+          { type: 'switch', key: 'fade', label: 'Soft edges', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => {
+          const T = MQ_T[c.lang];
+          return `<section class="mo-mq" aria-label="${esc(T.label)}">
+            <p class="mo-mq__title">${esc(T.title)}</p>
+            <div class="mo-mq__row" data-row="a">${mqRow(MQ_A)}</div>
+            <div class="mo-mq__row mo-mq__row--b" data-row="b">${mqRow(MQ_B)}</div>
+            <button type="button" class="btn btn--sm mo-mq__pause">${icon('pause')}${icon('play')}</button>
+          </section>`;
+        },
+        mount: (stage, c) => {
+          const T = MQ_T[c.lang];
+          M.reduceMotion(c.rm ? true : null);
+          const other = c.dir === 'left' ? 'right' : 'left';
+          const btn = stage.querySelector('.mo-mq__pause'), words = T.words || undefined;
+          // the same button drives both rows
+          const a = M.marquee(stage.querySelector('[data-row="a"]'), { speed: c.speed, direction: c.dir, gap: c.gap, fade: c.fade, pauseOnHover: c.hover, button: btn, words });
+          const b = M.marquee(stage.querySelector('[data-row="b"]'), { speed: c.speed * 0.8, direction: other, gap: c.gap, fade: c.fade, pauseOnHover: c.hover, button: btn, words });
+          return () => { a.destroy(); b.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = MQ_T[c.lang], other = c.dir === 'left' ? 'right' : 'left';
+          const extra = [+c.gap !== 40 ? `gap: ${c.gap}` : '', !c.fade ? 'fade: false' : '', !c.hover ? 'pauseOnHover: false' : ''].filter(Boolean);
+          const tail = extra.length ? ', ' + extra.join(', ') : '';
+          return [
+            JS(`import { marquee${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // a still row you can scroll sideways
+` : ''}
+marquee('#logos-top', { speed: ${c.speed}, direction: '${c.dir}'${tail}, button: '#pause-logos'${T.words ? `,\n  words: { pause: ${q(T.words.pause)}, play: ${q(T.words.play)} }` : ''} })
+marquee('#logos-bottom', { speed: ${Math.round(c.speed * 0.8)}, direction: '${other}'${tail}, button: '#pause-logos'${T.words ? `,\n  words: { pause: ${q(T.words.pause)}, play: ${q(T.words.play)} }` : ''} })
+// one button can drive both rows; it is hidden while nothing moves (reduced motion)`),
+            HTML(`<section aria-label="${esc(T.label)}">
+  <p>${esc(T.title)}</p>
+  <div class="marquee" id="logos-top">
+    <ul>
+      <li><img src="lantern.svg" alt="Lantern"></li>
+      <li><img src="bluefin.svg" alt="Bluefin"></li>
+      …enough to fill about half the strip
+    </ul>
+  </div>
+  <div class="marquee" id="logos-bottom"><ul>…</ul></div>
+  <button type="button" id="pause-logos">⏸</button>   <!-- gets aria-pressed and its label -->
+</section>`),
+            CSS(`.marquee { --marquee-gap: ${c.gap}px; --marquee-fade: 12%; }${c.fade ? '' : '\n/* fade: false drops the soft edges (.marquee--fade) */'}
+.marquee li { font-size: 22px; font-weight: 800; }`),
+          ];
+        },
+      },
+      {
+        title: 'Ticker',
+        desc: 'Any items work, not only logos: here a line of big words with a little star between them.',
+        stage: { height: 180, pad: false },
+        controls: [
+          { type: 'range', key: 'speed', label: 'Speed', min: 10, max: 200, step: 5, value: 70, unit: ' px/s' },
+          { type: 'seg', key: 'dir', label: 'Direction', options: [['left', 'Left'], ['right', 'Right']], value: 'right' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: (c) => `<div class="mo-ticker" aria-label="${c.lang === 'th' ? 'บริการของเรา' : 'What you get'}"><ul>${MQ_T[c.lang].ticker.map((t) => `<li>${esc(t)}</li><li class="mo-ticker__star" aria-hidden="true">${icon('sparkle')}</li>`).join('')}</ul></div>`,
+        mount: (stage, c) => { const m = M.marquee(stage.querySelector('.mo-ticker'), { speed: c.speed, direction: c.dir, gap: 28 }); return () => m.destroy(); },
+        code: (c) => [
+          JS(`import { marquee } from '@gecko-ui-kit/motion'
+
+marquee('.ticker', { speed: ${c.speed}, direction: '${c.dir}', gap: 28 })`),
+          HTML(`<div class="ticker" aria-label="${c.lang === 'th' ? 'บริการของเรา' : 'What you get'}">
+  <ul>${MQ_T[c.lang].ticker.slice(0, 2).map((t) => `\n    <li>${esc(t)}</li>\n    <li aria-hidden="true">✦</li>`).join('')}
+    …
+  </ul>
+</div>`),
+        ],
+      },
+    ],
+    api: [
+      ['marquee(el, options)', 'Make <code>el</code> an endless strip. Its one child is the list (several children are wrapped into one). Returns <code>{ play(), pause(), toggle(), paused, set(options), refresh(), destroy() }</code>.'],
+      ['speed · direction', "Pixels per second (50) and <code>'left'</code> or <code>'right'</code>. <code>set({ speed })</code> changes them without a jump."],
+      ['pauseOnHover · button · words', 'Hover or keyboard focus slows the strip to a stop (true). <code>button</code>: a button that pauses and plays, given <code>aria-pressed</code> and a label (<code>words: { pause, play }</code>).'],
+      ['gap · fade', 'Space between items (number = px; default <code>--marquee-gap</code>, 40px) and soft edges (true; width <code>--marquee-fade</code>).'],
+      ['refresh()', 'Measure again after you change the items. Resizing is followed by itself.'],
+    ],
+    notes: '<p>The copies that fill the loop are <code>aria-hidden</code> and <code>inert</code>, so screen readers read each item once and Tab never lands in a copy. Hover and keyboard focus slow the strip down to a stop, and a <code>button</code> lets anyone pause it for good: moving content should always be stoppable. With reduced motion there are no copies and nothing moves: the row can be scrolled by hand (and with the arrow keys once focused).</p>',
+  },
+
+  /* ======================================================================= */
+  tilt: {
+    title: 'Tilt card',
+    lead: 'The card <b>leans toward the pointer in 3D</b> and grows a touch. A soft glare slides across it, and layers marked <code>data-depth</code> float above the card and drift against the tilt. When the pointer leaves it <b>springs back</b> with a small wobble. Mouse and trackpad only.',
+    examples: [
+      {
+        title: 'Product card',
+        desc: 'Move the pointer over the card, then off it.',
+        stage: { height: 420 },
+        controls: [
+          { type: 'range', key: 'max', label: 'Tilt', min: 2, max: 30, step: 1, value: 12, unit: '°' },
+          { type: 'range', key: 'scale', label: 'Grow', min: 1, max: 1.1, step: 0.01, value: 1.03, unit: '×' },
+          { type: 'range', key: 'persp', label: 'Perspective', min: 400, max: 1800, step: 100, value: 900, unit: ' px' },
+          { type: 'range', key: 'parallax', label: 'Layer drift', min: 0, max: 0.8, step: 0.05, value: 0.25 },
+          { type: 'switch', key: 'glare', label: 'Glare', value: true },
+        ],
+        html: () => `<div class="mo-tiltstage"><article class="mo-tiltcard">
+            <div class="mo-tiltcard__art" data-depth="22"><span class="mo-tiltcard__sun" aria-hidden="true"></span><span class="mo-tiltcard__ic" data-depth="26">${icon('bike')}</span></div>
+            <div class="mo-tiltcard__body" data-depth="14">
+              <small>New this season</small><h4>City e-bike</h4><p>60 km on one charge, a front basket and lights for evening rides.</p>
+              <div class="mo-tiltcard__row"><b>฿350<small> / day</small></b>${C.btn('Book', { variant: 'primary', size: 'sm' })}</div>
+            </div>
+          </article></div>${hoverHint()}`,
+        mount: (stage, c) => { const t = M.tilt(stage.querySelector('.mo-tiltcard'), { max: c.max, scale: c.scale, perspective: c.persp, parallax: c.parallax, glare: c.glare }); return () => t.destroy(); },
+        code: (c) => {
+          const opts = [+c.max !== 12 ? `max: ${c.max}` : '', +c.scale !== 1.03 ? `scale: ${c.scale}` : '', +c.persp !== 900 ? `perspective: ${c.persp}` : '', +c.parallax !== 0.25 ? `parallax: ${c.parallax}` : '', !c.glare ? 'glare: false' : ''].filter(Boolean);
+          return [
+            JS(`import { tilt } from '@gecko-ui-kit/motion'
+
+tilt('.product'${opts.length ? `, { ${opts.join(', ')} }` : ''})`),
+            HTML(`<article class="product">
+  <div class="product__art" data-depth="22">          <!-- floats 22px above the card -->
+    <img data-depth="26" src="e-bike.png" alt="">      <!-- and this 26px above the art -->
+  </div>
+  <div data-depth="14">
+    <h4>City e-bike</h4>
+    <p>60 km on one charge…</p>
+    <button class="btn btn--primary btn--sm">Book</button>
+  </div>
+</article>`),
+            CSS(`/* no overflow: hidden on the card or around the layers: it would flatten them */
+.product { border-radius: 22px; background: var(--card); }${c.glare ? `
+.product .tilt__glare { --tilt-glare: rgba(255, 255, 255, .38); }   /* the glare tilt() adds */` : ''}`),
+          ];
+        },
+      },
+      {
+        title: 'A row of tiles',
+        desc: 'Each tile tilts on its own. Smaller cards look best with a gentler tilt.',
+        stage: { height: 240 },
+        controls: [{ type: 'seg', key: 'max', label: 'Tilt', options: [['6', 'Gentle'], ['12', 'Default'], ['20', 'Strong']], value: '6' }],
+        html: () => `<div class="mo-tiles">${[['Old town', 'amber', 'pin'], ['River loop', 'teal', 'bike'], ['Night market', 'violet', 'store']].map(([t, h, ic]) => `<button type="button" class="mo-tile3" style="--c:var(--hue-${h})"><span data-depth="24">${icon(ic)}</span><b data-depth="16">${t}</b></button>`).join('')}</div>${hoverHint()}`,
+        mount: (stage, c) => { const t = M.tilt(stage.querySelectorAll('.mo-tile3'), { max: +c.max, scale: 1.04 }); return () => t.destroy(); },
+        code: (c) => [JS(`import { tilt } from '@gecko-ui-kit/motion'
+
+tilt('.tour-tile', { max: ${c.max}, scale: 1.04 })   // every tile tilts on its own`)],
+      },
+    ],
+    api: [
+      ['tilt(targets, options)', 'Make each target lean toward the pointer. Returns <code>{ els, reset(), destroy() }</code>; <code>reset()</code> springs them flat.'],
+      ['max · scale · perspective', 'Degrees at the edge (12), size while hovered (1.03), and the 3D depth in px (900; smaller = stronger).'],
+      ['glare', 'A soft light that follows the pointer (true). Colour: <code>--tilt-glare</code>.'],
+      ['data-depth="20" · parallax', 'Layers float that many px above the card and drift against the tilt by <code>parallax</code> × depth (0.25).'],
+      ['follow · spring', 'Seconds to catch up with the pointer (0.35) and to settle back with a wobble (1).'],
+    ],
+    notes: '<p>Only a mouse or trackpad tilts the card; on touch screens it stays flat and scrolling works as normal. Nothing changes for keyboard users and links or buttons inside keep working. With reduced motion the card stays flat. Keep <code>overflow</code> visible on the card and on anything between it and a <code>data-depth</code> layer, or the browser flattens the layers.</p>',
+  },
+
+  /* ======================================================================= */
+  spotlight: {
+    title: 'Spotlight cards',
+    lead: 'A soft light <b>follows the pointer across a group of cards</b>. The edges of every card it touches light up and a faint glow fills them, so it feels like one light sliding behind the whole grid. Tabbing to a card brings the light to it.',
+    examples: [
+      {
+        title: 'Feature grid',
+        desc: 'Move the pointer across the cards, including the gaps between them.',
+        stage: { height: 340 },
+        controls: [
+          { type: 'range', key: 'size', label: 'Light size', min: 120, max: 480, step: 20, value: 240, unit: ' px' },
+          { type: 'range', key: 'follow', label: 'Glide', min: 0, max: 0.6, step: 0.05, value: 0.2, unit: ' s' },
+          { type: 'switch', key: 'border', label: 'Light the edges', value: true },
+          { type: 'switch', key: 'fill', label: 'Glow inside', value: true },
+          { type: 'color', key: 'color', label: 'Colour', value: '#5b4cf0' },
+        ],
+        html: (c) => `<div class="mo-spot"${c.color !== '#5b4cf0' ? ` style="--spot-c:${c.color}"` : ''}>${SPOT_FEATURES.map(([ic, t, d]) => `<div class="card mo-spot__card"><span class="mo-spot__ic">${icon(ic)}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>${hoverHint()}`,
+        mount: (stage, c) => { const s = M.spotlight(stage.querySelector('.mo-spot'), { size: c.size, follow: c.follow, border: c.border, fill: c.fill }); return () => s.destroy(); },
+        code: (c) => {
+          const opts = [+c.size !== 240 ? `size: ${c.size}` : '', +c.follow !== 0.2 ? `follow: ${c.follow}` : '', !c.border ? 'border: false' : '', !c.fill ? 'fill: false' : ''].filter(Boolean);
+          return [
+            JS(`import { spotlight } from '@gecko-ui-kit/motion'
+
+spotlight('.features'${opts.length ? `, { ${opts.join(', ')} }` : ''})   // every child is a card`),
+            HTML(`<div class="features">
+  <div class="card">…Serviced weekly…</div>
+  <div class="card">…Lock included…</div>
+  <div class="card">…Three shops…</div>
+  <div class="card">…Open 7 to 7…</div>
+</div>`),
+            CSS(`.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;${c.color !== '#5b4cf0' ? `\n  --spot-c: ${c.color};     /* the light (default: --accent) */` : ''}
+  --spot-ring: 1.5px;   /* how thick the lit edge is */
+}`),
+          ];
+        },
+      },
+      {
+        title: 'Pricing plans',
+        desc: 'Press Tab to move through the buttons: the light comes to the card that has focus.',
+        stage: { height: 260 },
+        controls: [{ type: 'switch', key: 'focus', label: 'Follow keyboard focus', value: true }],
+        html: () => `<div class="mo-spot mo-spot--plans">${SPOT_PLANS.map(([t, p, d], i) => `<div class="card mo-spot__card ${i === 1 ? 'is-pick' : ''}"><small>${t}</small><b class="mo-spot__price">${p}</b><p>${d}</p>${C.btn('Choose', { variant: i === 1 ? 'primary' : '', size: 'sm', block: true })}</div>`).join('')}</div>`,
+        mount: (stage, c) => { const s = M.spotlight(stage.querySelector('.mo-spot'), { size: 300, focus: c.focus }); return () => s.destroy(); },
+        code: (c) => [JS(`import { spotlight } from '@gecko-ui-kit/motion'
+
+spotlight('.plans', { size: 300${c.focus ? '' : ', focus: false'} })${c.focus ? '   // Tab to a button: the light moves to its card' : '   // only the pointer moves the light'}`)],
+      },
+    ],
+    api: [
+      ['spotlight(group, options)', 'A light that follows the pointer across the cards in <code>group</code>. Returns <code>{ moveTo(x, y), destroy() }</code>.'],
+      ['items', 'The cards: a selector inside the group, or elements. Default: the group’s children. They get <code>.spotlight__card</code>.'],
+      ['size · follow', 'Light size in px (240) and seconds it glides behind the pointer (0.2; 0 = glued to it).'],
+      ['border · fill · focus', 'Light the edges (true), a faint glow inside (true), and move the light to a card that gets keyboard focus (true).'],
+      ['--spot-c · --spot-ring', 'Colour of the light (default <code>--accent</code>) and thickness of the lit edge (1.5px).'],
+    ],
+    notes: '<p>The light is drawn with the cards’ <code>::before</code> (the edge) and <code>::after</code> (the glow), so those two are taken; the cards get <code>position: relative</code>. It is decoration only: nothing is announced and nothing in the cards changes. Touch is ignored, since there is no hover there. With reduced motion the light sits right on the pointer with no glide and no fade.</p>',
+  },
+  typewriter: {
+    title: 'Typewriter',
+    lead: 'Text appears <b>letter by letter</b> behind a caret, with a slightly uneven, human rhythm. With several phrases it types one, waits, deletes it and types the next. Thai vowels and tone marks arrive together with their letter, and screen readers hear the whole text once, never single letters.',
+    examples: [
+      {
+        title: 'Hero line',
+        desc: 'The last words keep changing. Try <b>Select &amp; clear</b>: the phrase is selected like in an editor, then cleared at once.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'caret', label: 'Caret', options: [['bar', 'Bar'], ['block', 'Block'], ['underscore', 'Underscore'], ['none', 'None']], value: 'bar' },
+          { type: 'seg', key: 'erase', label: 'Delete by', options: [['backspace', 'Backspace'], ['select', 'Select & clear']], value: 'backspace' },
+          { type: 'range', key: 'speed', label: 'Seconds per letter', min: 0.02, max: 0.15, step: 0.01, value: 0.06, unit: ' s' },
+          { type: 'range', key: 'hold', label: 'Wait before deleting', min: 0.5, max: 3, step: 0.1, value: 1.6, unit: ' s' },
+          { type: 'switch', key: 'loop', label: 'Loop', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<p class="cp-tw-hero">${esc(TW_T[c.lang].lead)} <span class="cp-tw-word"></span></p>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const tw = M.typewriter(stage.querySelector('.cp-tw-word'), { phrases: TW_T[c.lang].phrases, locale: c.lang, caret: c.caret === 'none' ? false : c.caret, erase: c.erase, speed: c.speed, hold: c.hold, loop: c.loop });
+          return () => { tw.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = TW_T[c.lang], o = twOpts(c, c.lang === 'th' ? ["locale: 'th'"] : []);
+          return [
+            JS(`import { typewriter${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // each phrase appears whole, no typing
+` : ''}
+const tw = typewriter('#what', {
+  phrases: [${T.phrases.map(q).join(', ')}],${o.length ? '\n  ' + o.join(',\n  ') + ',' : ''}
+})
+// tw.pause() · tw.play() · tw.set(['new', 'phrases']) · tw.destroy()`),
+            HTML(`<p class="hero">${esc(T.lead)} <span id="what"></span></p>
+
+<!-- typewriter() fills #what with
+  <span class="tw__sr">${esc(new Intl.ListFormat(c.lang, { type: 'conjunction' }).format(T.phrases))}</span>   ← what screen readers hear
+  <span class="tw__vis" aria-hidden="true">…the typed letters and the caret…</span> -->`),
+            CSS(`/* .tw and the caret come from @gecko-ui-kit/motion/motion.css */
+.hero { font-size: 34px; font-weight: 800; }
+.hero .tw { color: var(--accent); }
+.tw { --tw-caret: var(--accent); }${c.erase === 'select' ? '\n.tw { --tw-sel: var(--accent-soft); }   /* the selection before it clears */' : ''}`),
+          ];
+        },
+      },
+      {
+        title: 'A reply that types itself',
+        desc: 'One phrase, typed once, like an assistant answering. Commas and full stops get a short pause. Press <b>Replay</b> to type it again.',
+        stage: { height: 230 },
+        controls: [
+          { type: 'text', key: 'text', label: 'Text', value: TW_T.en.reply },
+          { type: 'range', key: 'speed', label: 'Seconds per letter', min: 0.01, max: 0.1, step: 0.005, value: 0.03, unit: ' s' },
+          { type: 'range', key: 'jitter', label: 'Uneven rhythm', min: 0, max: 1, step: 0.1, value: 0.6 },
+          { type: 'switch', key: 'caret', label: 'Caret', value: true },
+        ],
+        html: () => `<div class="cp-tw-chat"><span class="cp-tw-chat__av">${icon('sparkle')}</span><p class="cp-tw-chat__msg"></p></div>`,
+        mount: (stage, c) => {
+          const tw = M.typewriter(stage.querySelector('.cp-tw-chat__msg'), { phrases: [c.text], loop: false, speed: c.speed, jitter: c.jitter, caret: c.caret ? 'block' : false, delay: 0.5 });
+          return () => tw.destroy();
+        },
+        code: (c) => [
+          JS(`import { typewriter } from '@gecko-ui-kit/motion'
+
+typewriter(message, {
+  phrases: [${q(c.text)}],
+  loop: false,            // type once and stay
+  speed: ${c.speed},${+c.jitter !== 0.6 ? `\n  jitter: ${c.jitter},          // ${+c.jitter === 0 ? 'an even, machine rhythm' : 'how uneven the rhythm is'}` : ''}
+  caret: ${c.caret ? "'block'" : 'false'},
+})`),
+          HTML(`<p class="message"></p>`),
+        ],
+      },
+    ],
+    api: [
+      ['typewriter(el, options)', 'Type into <code>el</code>. Returns a handle. Phrases come from <code>phrases</code>, else <code>data-words="a|b|c"</code>, else the element’s own text.'],
+      ['speed · jitter · eraseSpeed', 'Seconds per letter while typing (0.06), how uneven the rhythm is (0–1, 0.6) and seconds per letter while deleting (0.03). Runs on the GSAP clock, so <code>speed()</code> from this package scales it too.'],
+      ['hold · gap · delay · loop', 'Seconds a finished phrase stays (1.6), seconds of empty caret before the next (0.35), before the first letter (0.3), and whether to start over after the last phrase (true).'],
+      ['erase', "<code>'backspace'</code> deletes letter by letter; <code>'select'</code> selects the phrase (<code>--tw-sel</code>) and clears it at once."],
+      ['caret', "<code>'bar'</code>, <code>'block'</code>, <code>'underscore'</code> or <code>false</code>. Colour: <code>--tw-caret</code>. It blinks while waiting and stays solid while typing."],
+      ['locale · label · whenVisible · onPhrase(i, text)', 'Language for letter splitting and the screen-reader list, your own screen-reader text, pause while off screen (true), and a callback when a phrase is complete.'],
+      ['tw.play() · tw.pause() · tw.restart() · tw.set(phrases) · tw.destroy()', 'Control it later. <code>set()</code> deletes the current phrase and types the new list; <code>destroy()</code> puts the original content back.'],
+    ],
+    notes: '<p>Screen readers hear the text once from a hidden copy (several phrases become a list such as “websites, mobile apps, and online shops”), while the typed letters and caret are <code>aria-hidden</code>. Typing pauses while the element is off screen. With reduced motion each phrase appears whole, the caret stops blinking, and the next phrase replaces it after the same wait.</p>',
+  },
+  rotator: {
+    title: 'Word rotator',
+    lead: 'One word in a sentence keeps changing: the old word leaves, the new one <b>rolls into the same slot</b>, and the slot’s <b>width glides</b> to fit with a small overshoot, so the rest of the sentence moves over smoothly instead of jumping.',
+    examples: [
+      {
+        title: 'Headline',
+        desc: 'Pick how the word changes. <b>Letters</b> rolls each letter up one after another.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'effect', label: 'Change', options: [['roll', 'Roll'], ['drop', 'Drop'], ['slide', 'Slide'], ['blur', 'Blur'], ['letters', 'Letters']], value: 'roll' },
+          { type: 'switch', key: 'pill', label: 'Highlight box', value: true },
+          { type: 'range', key: 'every', label: 'Each word stays', min: 1, max: 5, step: 0.1, value: 2.2, unit: ' s' },
+          { type: 'range', key: 'duration', label: 'Change takes', min: 0.2, max: 1.4, step: 0.05, value: 0.6, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'next', label: 'Next word', icon: 'chevR', primary: true, run: (stage) => stage.querySelector('.rot')?.__r?.next() },
+        ],
+        html: (c) => { const T = RT_T[c.lang]; return `<h2 class="cp-rot-title">${esc(T.before)} <span class="cp-rot-word${c.pill ? ' rot--pill' : ''}"></span> ${esc(T.after)}</h2>`; },
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const el = stage.querySelector('.cp-rot-word');
+          const r = M.rotator(el, { words: RT_T[c.lang].words, effect: c.effect, every: c.every, duration: c.duration, locale: c.lang });
+          el.__r = r;
+          return () => { r.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = RT_T[c.lang];
+          const o = [c.effect !== 'roll' ? `effect: '${c.effect}'` : '', +c.every !== 2.2 ? `every: ${c.every}` : '', +c.duration !== 0.6 ? `duration: ${c.duration}` : '', c.lang === 'th' ? "locale: 'th'" : ''].filter(Boolean);
+          return [
+            JS(`import { rotator${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // the word just changes, no rolling
+` : ''}
+const r = rotator('#vehicle', {
+  words: [${T.words.map(q).join(', ')}],${o.length ? '\n  ' + o.join(',\n  ') + ',' : ''}
+})
+nextButton.addEventListener('click', () => r.next())   // r.pause() · r.play() · r.go(2)`),
+            HTML(`<h2>${esc(T.before)} <span id="vehicle"${c.pill ? ' class="rot--pill"' : ''}>${esc(T.words[0])}</span> ${esc(T.after)}</h2>
+
+<!-- screen readers hear: "${esc(T.before)} ${esc(new Intl.ListFormat(c.lang, { type: 'conjunction' }).format(T.words))} ${esc(T.after)}" -->`),
+            CSS(c.pill ? `/* .rot--pill comes from @gecko-ui-kit/motion/motion.css */
+.rot--pill { --rot-bg: var(--accent-soft); --rot-c: var(--accent); }` : `/* .rot comes from @gecko-ui-kit/motion/motion.css; colour the word yourself */
+#vehicle { color: var(--accent); }`),
+          ];
+        },
+      },
+      {
+        title: 'Inside a sentence',
+        desc: 'Left-aligned text: the words after the slot slide along as it grows and shrinks. Type your own words, separated by commas.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'text', key: 'words', label: 'Words (comma separated)', value: 'breakfast, lunch, dinner, late-night coffee' },
+          { type: 'seg', key: 'effect', label: 'Change', options: [['roll', 'Roll'], ['slide', 'Slide'], ['blur', 'Blur']], value: 'slide' },
+          { type: 'range', key: 'every', label: 'Each word stays', min: 1, max: 5, step: 0.1, value: 1.8, unit: ' s' },
+        ],
+        html: (c) => `<div class="cp-rot-card"><b>Riverside Café</b><p>Open for <span class="cp-rot-inline"></span> every day, right by the river.</p></div>`,
+        mount: (stage, c) => {
+          const r = M.rotator(stage.querySelector('.cp-rot-inline'), { words: listOf(c.words, ['breakfast']), effect: c.effect, every: c.every });
+          return () => r.destroy();
+        },
+        code: (c) => [
+          JS(`import { rotator } from '@gecko-ui-kit/motion'
+
+rotator('#meal', {
+  words: [${listOf(c.words, ['breakfast']).map(q).join(', ')}],
+  effect: '${c.effect}',
+  every: ${c.every},
+})`),
+          HTML(`<p>Open for <span id="meal"></span> every day, right by the river.</p>`),
+        ],
+      },
+    ],
+    api: [
+      ['rotator(el, options)', 'Turn <code>el</code> into a changing word. Words come from <code>words</code>, else <code>data-words="a|b|c"</code>, else its child elements’ text. Returns a handle.'],
+      ['effect', "<code>'roll'</code> (up), <code>'drop'</code> (down), <code>'slide'</code> (sideways), <code>'blur'</code> (into focus) or <code>'letters'</code> (letter by letter, <code>stagger</code> 0.03)."],
+      ['every · duration · ease', 'Seconds each word stays (2.2), seconds the change takes (0.6) and the landing ease (<code>back.out(1.6)</code>, a small overshoot). The width uses its own soft overshoot.'],
+      ['auto · whenVisible · locale · label · onChange(i, word)', 'Change by itself (true), pause while off screen (true), the language of the screen-reader list, your own screen-reader text, and a callback.'],
+      ['r.next() · r.go(i) · r.play() · r.pause() · r.set(words) · r.destroy()', 'Control it from code. <code>destroy()</code> puts the original content back.'],
+      ['rot--pill · --rot-bg · --rot-c · --rot-lh', 'A soft highlight box behind the word and its colours; line height inside the slot (1.2).'],
+    ],
+    notes: '<p>Screen readers hear the sentence once with every word as a list (“Rent a scooter, city bike, e-bike, and mountain bike by the hour”); the moving words are <code>aria-hidden</code>, so nothing is announced on each change. It pauses while off screen; offer <code>r.pause()</code> if it sits next to text people need to read for a while. With reduced motion the word simply changes.</p>',
+  },
+  shine: {
+    title: 'Shine text',
+    lead: 'A slanted <b>band of light</b> sweeps across the letters, like light catching a shiny sign. It can repeat with a rest in between, sweep once when it scrolls into view, or when the pointer arrives. The text stays real text: selectable and read normally.',
+    examples: [
+      {
+        title: 'Headline',
+        desc: '<b>Gradient</b> paints the letters in the brand colours with a white glint; <b>Ink</b> is soft grey with a band of full ink; <b>Own colour</b> keeps the text colour.',
+        stage: { height: 230 },
+        controls: [
+          { type: 'seg', key: 'look', label: 'Look', options: [['gradient', 'Gradient'], ['ink', 'Ink'], ['color', 'Own colour']], value: 'gradient' },
+          { type: 'seg', key: 'trigger', label: 'When', options: [['loop', 'Repeat'], ['view', 'On view'], ['hover', 'On hover']], value: 'loop' },
+          { type: 'range', key: 'duration', label: 'Sweep takes', min: 0.5, max: 3, step: 0.1, value: 1.4, unit: ' s' },
+          { type: 'range', key: 'rest', label: 'Rest between', min: 0, max: 4, step: 0.1, value: 1.8, unit: ' s' },
+          { type: 'range', key: 'angle', label: 'Slant', min: 70, max: 150, step: 5, value: 110, unit: '°' },
+          { type: 'range', key: 'width', label: 'Band width', min: 4, max: 24, step: 1, value: 12, unit: '%' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'play', label: 'Sweep now', icon: 'sparkle', primary: true, run: (stage) => stage.querySelector('.cp-shine-title')?.__s?.play() },
+        ],
+        html: (c) => `<h2 class="cp-shine-title${c.look === 'color' ? ' is-color' : ''}"${c.trigger === 'hover' ? ' tabindex="0"' : ''}>Fresh roast,<br>every morning</h2>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const el = stage.querySelector('.cp-shine-title');
+          el.__s = M.shine(el, { look: c.look, trigger: c.trigger, duration: c.duration, repeatDelay: c.rest, angle: c.angle, width: c.width });
+          return () => { el.__s.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const o = [c.look !== 'gradient' ? `look: '${c.look}'` : '', c.trigger !== 'loop' ? `trigger: '${c.trigger}'` : '', +c.duration !== 1.4 ? `duration: ${c.duration}` : '',
+            +c.rest !== 1.8 ? `repeatDelay: ${c.rest}${c.trigger === 'loop' ? '' : '   // only used with trigger: \'loop\''}` : '', +c.angle !== 110 ? `angle: ${c.angle}` : '', +c.width !== 12 ? `width: ${c.width}` : ''].filter(Boolean);
+          return [
+            JS(`import { shine${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // no sweep: the letters just show the base colour
+` : ''}
+const s = shine('.hero'${o.length ? `, {\n  ${o.join(',\n  ')},\n}` : ''})
+// s.play() sweeps once now · s.pause() · s.destroy()`),
+            HTML(`<h2 class="hero"${c.trigger === 'hover' ? ' tabindex="0"' : ''}>Fresh roast,<br>every morning</h2>`),
+            CSS(`/* .shine and its looks come from @gecko-ui-kit/motion/motion.css */
+.hero { font-size: 44px; font-weight: 800; line-height: 1.05; }${c.look === 'gradient' ? `
+.hero.shine--gradient { --shine-base: linear-gradient(135deg, var(--accent), var(--hue-rose) 55%, var(--accent)); }   /* change the letters' gradient */` : c.look === 'color' ? `
+.hero { color: var(--hue-teal); }   /* the band is a lighter mix of this colour (--shine-c) */` : `
+.hero.shine--ink { color: var(--muted); --shine-c: var(--ink); }   /* letters and band */`}`),
+          ];
+        },
+      },
+      {
+        title: 'Loading shimmer, CSS only',
+        desc: 'The <b>Ink</b> look on a status line. Add the classes <code>shine shine--ink shine--loop</code> and CSS repeats the sweep by itself, no script.',
+        stage: { height: 180 },
+        controls: [
+          { type: 'range', key: 'dur', label: 'One cycle', min: 1, max: 6, step: 0.2, value: 2.4, unit: ' s' },
+          { type: 'text', key: 'text', label: 'Text', value: 'Brewing your order…' },
+        ],
+        html: (c) => `<div class="cp-shine-status">${icon('clock')}<span class="shine shine--ink shine--loop" style="--shine-dur:${c.dur}s">${esc(c.text)}</span></div>`,
+        code: (c) => [
+          HTML(`<span class="shine shine--ink shine--loop" style="--shine-dur: ${c.dur}s">${esc(c.text)}</span>`),
+          CSS(`/* all in @gecko-ui-kit/motion/motion.css — reduced motion turns the loop off */
+.shine--loop { animation: shine-sweep var(--shine-dur, 3.2s) ease-in-out infinite; }`),
+        ],
+      },
+    ],
+    api: [
+      ['shine(el, options)', 'Paint the letters with a sweeping band of light. Returns a handle with the GSAP <code>tween</code>.'],
+      ['look', "<code>'gradient'</code> (brand gradient + white glint), <code>'ink'</code> (grey letters, ink band: works in light and dark) or <code>'color'</code> (the text's own colour, a lighter band)."],
+      ['trigger', "<code>'loop'</code> repeats (paused off screen), <code>'view'</code> sweeps once each time it scrolls into view, <code>'hover'</code> sweeps on pointer or keyboard focus."],
+      ['duration · repeatDelay · delay · ease', 'Seconds one sweep takes (1.4), seconds of rest between sweeps (1.8), before the first, and the GSAP ease (<code>power2.inOut</code>).'],
+      ['angle · width · color', 'Slant of the band (110°), its width (12, in percent of the sweep layer) and its colour.'],
+      ['s.play() · s.pause() · s.destroy()', 'One sweep now, stop, or back to plain text.'],
+      ['shine--loop · --shine-dur · --shine-c · --shine-base', 'CSS-only repeat and its cycle length; the band colour; the bottom layer (any <code>background-image</code>).'],
+    ],
+    notes: '<p>The text stays real text: screen readers read it normally and it can be selected. Browsers that cannot clip a background to text show the plain colour. With reduced motion there is no sweep (the CSS-only loop is switched off too) and the letters show their base colour.</p>',
+  },
+  highlight: {
+    title: 'Highlighter',
+    lead: 'Key words get a <b>marker stroke</b> drawn behind them, left to right and one after another, when the paragraph scrolls into view. The stroke has soft, uneven ends so it looks hand-made, and a phrase that wraps gets a stroke on each line. Wrap the words in <code>&lt;mark&gt;</code>.',
+    examples: [
+      {
+        title: 'Our coffee',
+        desc: 'Press <b>Replay</b> to draw the strokes again.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'seg', key: 'look', label: 'Look', options: [['marker', 'Marker'], ['underline', 'Underline']], value: 'marker' },
+          { type: 'seg', key: 'tone', label: 'Colour', options: [['accent', 'Accent'], ['amber', 'Amber'], ['green', 'Green'], ['rose', 'Rose'], ['sky', 'Sky']], value: 'accent' },
+          { type: 'range', key: 'duration', label: 'One stroke takes', min: 0.2, max: 2, step: 0.05, value: 0.8, unit: ' s' },
+          { type: 'range', key: 'stagger', label: 'Delay between strokes', min: 0, max: 1, step: 0.05, value: 0.35, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: () => `<p class="cp-hl-text">${HL_TEXT}</p>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const h = M.highlighter(stage.querySelector('.cp-hl-text'), { look: c.look, tone: c.tone, duration: c.duration, stagger: c.stagger });
+          return () => { h.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const o = [c.look !== 'marker' ? `look: '${c.look}'` : '', c.tone !== 'accent' ? `tone: '${c.tone}'` : '', +c.duration !== 0.8 ? `duration: ${c.duration}` : '', +c.stagger !== 0.35 ? `stagger: ${c.stagger}` : ''].filter(Boolean);
+          return [
+            JS(`import { highlighter${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+${c.rm ? `
+reduceMotion(true)   // the words are simply highlighted
+` : ''}
+// draws when 60% of the paragraph is on screen, once
+const hl = highlighter('.story'${o.length ? `, { ${o.join(', ')} }` : ''})
+// hl.reset() then hl.play() draws it again`),
+            HTML(`<p class="story">${HL_TEXT}</p>`),
+            CSS(`/* .hl comes from @gecko-ui-kit/motion/motion.css */
+.story mark { --hl-c: ${c.tone === 'accent' ? 'color-mix(in srgb, var(--accent) 30%, transparent)' : `color-mix(in srgb, var(--hue-${c.tone}) 30%, transparent)`}; }   /* or pass color: '…' */${c.look === 'underline' ? '\n.story mark { --hl-h: .32em; }   /* thickness of the underline stroke */' : ''}`),
+          ];
+        },
+      },
+      {
+        title: 'Draws when you scroll to it',
+        desc: 'Scroll inside the box. With <b>Every time</b> on, the strokes disappear when the paragraph leaves and draw again when it comes back.',
+        stage: { height: 260, center: false, pad: false, replay: false },
+        controls: [
+          { type: 'range', key: 'threshold', label: 'On screen before drawing', min: 0.1, max: 1, step: 0.1, value: 0.6, unit: '' },
+          { type: 'switch', key: 'again', label: 'Every time', value: false },
+        ],
+        html: () => `<div class="cp-hl-scroll"><p class="mo-hint">Scroll down ↓</p><div class="cp-hl-gap"></div><p class="cp-hl-text">${HL_TEXT}</p><div class="cp-hl-gap"></div></div>`,
+        mount: (stage, c) => {
+          const h = M.highlighter(stage.querySelector('.cp-hl-text'), { threshold: c.threshold, once: !c.again, tone: 'amber' });
+          return () => h.destroy();
+        },
+        code: (c) => [
+          JS(`import { highlighter } from '@gecko-ui-kit/motion'
+
+highlighter('.story', {
+  tone: 'amber',
+  threshold: ${c.threshold},   // how much of the paragraph must be on screen
+  once: ${!c.again},${c.again ? '        // draw again each time it comes back' : '         // draw only the first time'}
+})`),
+        ],
+      },
+    ],
+    api: [
+      ['highlighter(el, options)', 'Draw a stroke behind every <code>&lt;mark&gt;</code> inside <code>el</code> (or what <code>selector</code> picks). Returns a handle.'],
+      ['look · tone · color', "<code>'marker'</code> (behind the words) or <code>'underline'</code>; a theme tone (<code>accent amber green rose sky violet</code>) or any see-through CSS colour."],
+      ['trigger · threshold · once', "<code>'view'</code> (when <code>threshold</code> of it, 0.6, is on screen), <code>'now'</code> or <code>'manual'</code>; <code>once: false</code> draws again each time it comes back."],
+      ['duration · stagger · delay · ease', 'Seconds one stroke takes (0.8), seconds between strokes (0.35), before the first, and the ease (<code>power2.inOut</code>).'],
+      ['hl.play() · hl.reset() · hl.destroy()', 'Draw now, clear the strokes, or remove everything.'],
+      ['.hl · --hl-c · --hl-h · --hl-p', 'CSS only: <code>&lt;mark class="hl"&gt;</code> is a still highlight. Colour, stroke height (78%) and how much is drawn (0–100).'],
+    ],
+    notes: '<p><code>&lt;mark&gt;</code> keeps its meaning, and nothing is hidden from screen readers. Pick a see-through colour so the text stays readable in light and dark. Without the script, or with reduced motion, the words are simply highlighted.</p>',
   },
 };

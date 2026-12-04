@@ -196,3 +196,30 @@ export { leaderboard } from './src/leaderboard.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';
+/** Radio cards: a radio group drawn as cards (title, description, price, icon, badge); the picked one rings and its tick pops in; arrow keys like native radios. See src/radiocards.js. */
+export { radioCards } from './src/radiocards.js';
+/** Pricing toggle: plan cards under a billing-period switch; prices roll (odometer) or count to the new period, old price crossed out, “Save 20%” badge. See src/pricing.js. */
+export { pricingToggle } from './src/pricing.js';
+/** Email subscribe: floating-label email field + button; checks as you type, shakes when wrong, busy spinner, then the button grows into the thank-you message. See src/subscribe.js. */
+export { subscribeForm } from './src/subscribe.js';
+
+/** Activity timeline: events on a line that draws down, rows rise in; add() pushes a new one in at the top. See src/activity.js. */
+export { activity } from './src/activity.js';
+
+/** Typing indicator: three bouncing dots in a bubble with optional “Name is typing…”, soft pop in and out. See src/typing.js. */
+export { typing } from './src/typing.js';
+
+/** Before / after: two pictures with a divider you drag (or move with the keys) to wipe between them. See src/beforeafter.js. */
+export { beforeAfter } from './src/beforeafter.js';
+/** Like & bookmark: an aria-pressed icon button (heart, star or bookmark) that pops and bursts when it turns on, with a rolling count; bindAll wires .lk buttons. See src/like.js. */
+export { likeBtn, likeButton, bindLikes } from './src/like.js';
+/** Notification bell: a role="switch" that rings the bell when turned on and draws a slash across it when off. See src/bell.js. */
+export { bellBtn, bellSwitch, bindBells } from './src/bell.js';
+/** Pay button: the busy-state button for checkout — a card swipes through, "Processing", then "Paid" with a tick (or "Try again"), announced. See src/pay.js. */
+export { payBtn, payButton } from './src/pay.js';
+/** Speed dial: a floating + button that fans out labelled actions (aria-expanded, Escape / outside click, arrow keys). See src/speeddial.js. */
+export { speedDial } from './src/speeddial.js';
+import { bindLikes as _bindLikes } from './src/like.js';
+import { bindBells as _bindBells } from './src/bell.js';
+enhance(_bindLikes);
+enhance(_bindBells);

@@ -135,3 +135,116 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .burger > i:nth-child(3) { top: calc(100% - var(--burger-t)); }
 .burger--lg { --burger-w: 24px; --burger-h: 17px; --burger-t: 2.5px; }
 .burger--sm { --burger-w: 16px; --burger-h: 11px; --burger-t: 1.75px; }
+
+/* ---------- typewriter (typewriter) ----------
+   Caret colour: --tw-caret (default the accent). Selection colour for erase: 'select': --tw-sel. */
+.tw { --tw-caret: var(--accent, #5b4cf0); }
+.tw__sr, .rot__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.tw__text { border-radius: .12em; }
+.tw__text.is-sel { background: var(--tw-sel, var(--accent-soft, #ecebff)); box-shadow: 0 0 0 .06em var(--tw-sel, var(--accent-soft, #ecebff)); }
+.tw__caret { display: inline-block; width: max(2px, .08em); height: 1.05em; margin-left: .06em; vertical-align: -.14em; border-radius: 2px; background: var(--tw-caret); animation: tw-blink 1.05s steps(1) infinite; }
+.tw--block .tw__caret { width: .52em; margin-left: .04em; border-radius: .08em; opacity: .85; }
+.tw--underscore .tw__caret { width: .55em; height: max(2px, .09em); margin-left: .04em; vertical-align: -.06em; }
+.tw--none .tw__caret { display: none; }
+.tw.is-typing .tw__caret, .tw--still .tw__caret { animation: none; }
+@keyframes tw-blink { 50% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .tw__caret { animation: none; } }
+
+/* ---------- word rotator (rotator) ----------
+   The slot is an inline box whose width the script glides; words sit on top of each other inside.
+   Line height in the slot: --rot-lh. rot--pill adds a highlight box: --rot-bg, --rot-c. */
+.rot { white-space: nowrap; }
+.rot__box { position: relative; display: inline-block; box-sizing: content-box; vertical-align: baseline; line-height: var(--rot-lh, 1.2); white-space: nowrap;
+  clip-path: inset(-.22em -.12em); }   /* room for Thai marks above / below, clipped further out */
+.rot__sizer { visibility: hidden; }
+.rot__w { position: absolute; top: 0; left: var(--rot-px, 0); white-space: nowrap; will-change: transform; }
+.rot__ch { display: inline-block; }
+.rot--pill .rot__box { --rot-px: .22em; padding: 0 var(--rot-px); border-radius: .28em; background: var(--rot-bg, var(--accent-soft, #ecebff)); color: var(--rot-c, var(--accent, #5b4cf0));
+  clip-path: inset(0 round .28em); }
+
+/* ---------- shine text (shine) ----------
+   The letters are painted by two background layers: a slanted band of light (--shine-c) over the
+   base (--shine-base, the text colour by default). shine--loop repeats the sweep with CSS alone. */
+.shine { --shine-c: color-mix(in srgb, currentColor 30%, #fff); }
+.shine--gradient { color: var(--accent, #5b4cf0); --shine-c: rgba(255, 255, 255, .9);
+  --shine-base: linear-gradient(135deg, var(--accent, #5b4cf0), var(--hue-rose, #e25577) 55%, var(--accent, #5b4cf0)); }
+.shine--ink { color: var(--muted, #6b7280); --shine-c: var(--ink, #14161c); }
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .shine {
+    background-image: linear-gradient(var(--shine-angle, 110deg), transparent calc(50% - var(--shine-w, 12%)), var(--shine-c) 50%, transparent calc(50% + var(--shine-w, 12%))),
+      var(--shine-base, linear-gradient(currentColor, currentColor));
+    background-size: 250% 100%, 100% 100%;
+    background-repeat: no-repeat;
+    background-position: calc(var(--shine-x, 110) * 1%) 0, 0 0;
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .shine--loop { animation: shine-sweep var(--shine-dur, 3.2s) ease-in-out infinite; }
+}
+@keyframes shine-sweep { 0% { background-position: 110% 0, 0 0; } 55%, 100% { background-position: -10% 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .shine--loop { animation: none; } }
+
+/* ---------- highlighter (highlighter) ----------
+   A marker stroke with soft uneven ends behind each <mark class="hl">. The script draws it by
+   moving --hl-p from 0 to 100; without the script it is simply shown. Colour: --hl-c. */
+.hl { --hl-c: color-mix(in srgb, var(--accent, #5b4cf0) 30%, transparent);
+  margin: 0 -.12em; padding: .06em .12em; border-radius: .7em .25em .6em .3em; color: inherit;
+  background: linear-gradient(103deg, transparent .1em, var(--hl-c) .4em calc(100% - .45em), transparent calc(100% - .1em)) no-repeat 0 70% / calc(var(--hl-p, 100) * 1%) var(--hl-h, 78%);
+  -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.hl--underline { --hl-h: .32em; background-position: 0 92%; border-radius: .2em; }
+.hl--amber { --hl-c: color-mix(in srgb, var(--hue-amber, #e39a14) 38%, transparent); }
+.hl--green { --hl-c: color-mix(in srgb, var(--hue-green, #2f9e57) 30%, transparent); }
+.hl--rose { --hl-c: color-mix(in srgb, var(--hue-rose, #e25577) 30%, transparent); }
+.hl--sky { --hl-c: color-mix(in srgb, var(--hue-sky, #2b8fd6) 30%, transparent); }
+.hl--violet { --hl-c: color-mix(in srgb, var(--hue-violet, #9b51e0) 30%, transparent); }
+.hl--underline.hl--accent { --hl-c: color-mix(in srgb, var(--accent, #5b4cf0) 45%, transparent); }
+@media (prefers-reduced-motion: reduce) { .hl { --hl-p: 100 !important; } }
+
+/* ---------- scroll reveal (scrollReveal / blurIn / scrollProgress) ----------
+   data-reveal hides a block before the script runs; once scrollReveal() takes over (.is-armed) its
+   inline styles do the hiding. .is-shown is added when a block has been revealed (a hook for your CSS). */
+[data-reveal]:not(.is-armed) { opacity: 0; }
+@media (scripting: none) { [data-reveal]:not(.is-armed) { opacity: 1; } }
+.reveal__w { display: inline-block; }
+.reveal__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+/* a thin reading-progress line: set --progress 0 → 1 (scrollProgress does) */
+.scroll-progress { position: relative; height: var(--scroll-progress-h, 3px); overflow: hidden; background: color-mix(in srgb, var(--ink, #14161c) 8%, transparent); pointer-events: none; }
+.scroll-progress::after { content: ""; position: absolute; inset: 0; background: var(--scroll-progress-c, var(--accent, #5b4cf0)); transform: scaleX(var(--progress, 0)); transform-origin: left center; }
+@media (prefers-reduced-motion: reduce) { [data-reveal]:not(.is-armed) { opacity: 1; } }
+
+/* ---------- marquee (marquee) ----------
+   Space between items: --marquee-gap. Edge fade width: --marquee-fade. */
+.marquee { --marquee-gap: 40px; --marquee-fade: 12%; display: flex; overflow: hidden; max-width: 100%; }
+.marquee--fade { -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent);
+                         mask-image: linear-gradient(90deg, transparent, #000 var(--marquee-fade), #000 calc(100% - var(--marquee-fade)), transparent); }
+.marquee__track { display: flex; flex: none; will-change: transform; }
+.marquee__list { display: flex; flex: none; align-items: center; gap: var(--marquee-gap); margin: 0; padding: 0 var(--marquee-gap) 0 0; list-style: none; }
+.marquee__list > * { flex: none; }
+.marquee.is-static { overflow-x: auto; scrollbar-width: thin; -webkit-mask-image: none; mask-image: none; }
+.marquee.is-static .marquee__track { will-change: auto; }
+.marquee.is-static .marquee__list { padding-left: var(--marquee-gap); }
+.marquee:focus-visible { outline: 2px solid var(--accent, #5b4cf0); outline-offset: 2px; border-radius: 6px; }
+
+/* ---------- tilt card (tilt) ----------
+   Glare colour: --tilt-glare. Layers with data-depth float above the card. */
+:where(.tilt) { position: relative; }
+.tilt, .tilt :has([data-depth]) { transform-style: preserve-3d; }
+.tilt { will-change: transform; }
+.tilt__glare { position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 0%), var(--tilt-glare, rgba(255, 255, 255, .38)), transparent 60%); }
+[data-theme="dark"] .tilt__glare { --tilt-glare: rgba(255, 255, 255, .14); }
+
+/* ---------- spotlight cards (spotlight) ----------
+   Light colour: --spot-c; size: --spot-size (set by the script); edge thickness: --spot-ring. */
+:where(.spotlight__card) { position: relative; isolation: isolate; }
+.spotlight__card::before, .spotlight__card::after { content: ""; position: absolute; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s; }
+.spotlight__card::before { inset: -1px; z-index: 1; padding: var(--spot-ring, 1.5px);
+  background: radial-gradient(calc(var(--spot-size, 240px) * .75) circle at calc(var(--spot-x, -999px) + 1px) calc(var(--spot-y, -999px) + 1px), var(--spot-c, var(--accent, #5b4cf0)), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.spotlight__card::after { inset: 0; z-index: -1;
+  background: radial-gradient(var(--spot-size, 240px) circle at var(--spot-x, -999px) var(--spot-y, -999px), color-mix(in srgb, var(--spot-c, var(--accent, #5b4cf0)) 12%, transparent), transparent 70%); }
+.spotlight.is-lit .spotlight__card::before, .spotlight.is-lit .spotlight__card::after { opacity: 1; }
+.spotlight--no-ring .spotlight__card::before, .spotlight--no-fill .spotlight__card::after { display: none; }
+@media (prefers-reduced-motion: reduce) { .spotlight__card::before, .spotlight__card::after { transition: none; } }

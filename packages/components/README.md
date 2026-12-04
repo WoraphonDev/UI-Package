@@ -711,3 +711,195 @@ button.querySelector('svg').outerHTML = spinner({ size: '1.15em', tone: 'current
 Options: `size` (28), `tone` (`accent ink muted good warn bad current`), `speed` (s per lap), `track`, `label`, `stack`,
 `words: { loading }` (the hidden text when there is no label), `decorative`, `cls`. CSS: `--orb-c`, `--orb-track`,
 `--orb-w`, `--orb-head`, `--orb-speed`. It has `role="status"`, so the label (or a hidden "Loading…") is read out.
+
+## Radio cards
+Pick one of a few choices drawn as cards: title, short description, a price on the right, an icon and a badge.
+The picked card rings and tints, its round mark fills and a tick pops in with a little overshoot. They are real
+radios in a `<fieldset>`, so arrow keys, Tab, forms and screen readers work like any radio group.
+```js
+import { radioCards } from '@gecko-ui-kit/components'
+
+const delivery = radioCards(document.querySelector('#delivery'), {
+  label: 'Delivery', name: 'delivery',
+  options: [
+    { value: 'standard', title: 'Standard', desc: '3–5 working days', price: 'Free' },
+    { value: 'express', title: 'Express', desc: 'Arrives tomorrow', price: '$9', icon: 'zap', badge: 'Popular' },
+    { value: 'pickup', title: 'Pick up in store', desc: 'Ready in 2 hours', price: 'Free', disabled: true },
+  ],
+  value: 'standard',
+  layout: 'list',             // or 'grid' (side by side, min: 160 = narrowest card in px)
+  onChange: (value, option) => updateTotal(option),
+})
+delivery.value; delivery.set('express'); delivery.focus(); delivery.destroy()
+```
+Also `hideLabel`, `required`, `disabled`, `words: { group }` (the name read out when there is no label). `--rc-c` sets the picked colour.
+
+## Pricing toggle
+Plan cards under a billing-period switch. Picking another period slides the switch’s thumb and every price rolls
+digit by digit to its new number (`odometer` from motion; `motion: 'count'` counts instead), the first period’s
+price shows crossed out, the note under the price slides to its new words and the period’s badge pops.
+Needs `@gecko-ui-kit/motion/motion.css` for the rolling digits.
+```js
+import { pricingToggle } from '@gecko-ui-kit/components'
+
+const prices = pricingToggle(document.querySelector('#prices'), {
+  periods: [
+    { id: 'month', label: 'Monthly', per: '/mo' },
+    { id: 'year', label: 'Yearly', per: '/mo', badge: 'Save 20%' },
+  ],
+  plans: [
+    { id: 'starter', name: 'Starter', price: { month: 12, year: 9 }, note: { month: 'Billed monthly', year: '$108 billed yearly' },
+      features: ['1 location', 'Email support'], action: 'Choose Starter' },
+    { id: 'pro', name: 'Pro', price: { month: 29, year: 23 }, featured: true, tag: 'Popular', action: 'Start free trial' },
+  ],
+  format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 },   // or (value, periodId, plan) => text
+  strike: true,
+  words: { label: 'Billing period', showing: (period) => `Showing ${period} prices`, was: 'Was' },
+  onSelect: (plan, period) => startCheckout(plan.id, period),
+})
+prices.period; prices.set('year'); prices.destroy()
+```
+A price can be text (`'Custom'`); a note can be `(periodId, plan) => text`. `--pr-min` is the narrowest plan card.
+
+## Email subscribe
+An email field and a button for a newsletter or waitlist. The label floats up, a tick draws once the address looks
+complete, a wrong one turns red and shakes, a good one makes the button busy while `onSubmit` runs, then the button
+grows across the row into the thank-you message. Status changes are read out by a polite live region.
+```js
+import { subscribeForm } from '@gecko-ui-kit/components'
+
+const signup = subscribeForm(document.querySelector('#signup'), {
+  icon: 'mail',               // optional icon inside the field
+  layout: 'row',              // or 'stack' (button under the field)
+  validate: (email) => '',    // your own extra check: return a message to refuse it
+  resetAfter: 0,              // ms until an empty field comes back (0 = stay thanked)
+  words: { label: 'Email address', button: 'Subscribe', hint: 'One email a month. No spam.', done: 'You’re subscribed!' },
+  onSubmit: async (email) => {           // reject / throw to show the message in red
+    const res = await fetch('/api/subscribe', { method: 'POST', body: JSON.stringify({ email }) })
+    if (!res.ok) throw new Error(await res.text())
+  },
+})
+signup.value; signup.state; signup.setError('…'); signup.reset(); signup.destroy()
+```
+All words: `label, button, hint, missing, bad, busy, done, doneText, failed`.
+
+## Activity timeline
+Who did what, and when, newest at the top. When it first shows, the line draws down from mark to mark and each
+event rises in after it; `add()` pushes the others down and pops the new event in at the top. Times read
+“5 min ago” in any language and keep themselves up to date. New events are announced politely.
+```js
+import { activity } from '@gecko-ui-kit/components'
+
+const feed = activity(document.querySelector('#activity'), {
+  items: [
+    { id: 'e1', who: { name: 'Pim Wong', ini: 'PW', tone: 'indigo' }, what: 'approved the refund', detail: '฿180 back to the card',
+      icon: 'check', tone: 'good', time: '2026-12-04T09:41' },
+    { id: 'e2', title: 'Order placed', detail: 'Flat white × 2', time: '2026-12-04T09:12' },   // bold title, no person
+  ],
+  marks: 'auto',              // 'icon' | 'avatar' | 'dot'
+  max: 0, latest: true, intro: 'view', locale: 'th',
+})
+feed.add({ who: 'Online shop', what: 'received order #1043', icon: 'box', time: new Date() })
+// feed.remove(id) · feed.set(items) · feed.play() · feed.items · feed.destroy()
+```
+Options: `format(date)` (your own time text), `refresh` (seconds, 30), `label`, `words: { label, now, added, more }`.
+CSS: `--act-mark`, `--act-gap`, `--act-line`, `--act-bg`.
+
+## Typing indicator
+Three dots that bounce one after another in a chat bubble, with optional “Pim is typing…” text. `show()` pops it
+up from its tail corner, `hide()` shrinks it away and the row closes up. The dots bounce with CSS; a polite
+`role="status"` says the text once. With reduced motion the dots fade in turn and show / hide is a fade.
+```js
+import { typing } from '@gecko-ui-kit/components'
+
+const dots = typing(document.querySelector('#chat-typing'), { names: 'Pim' })
+dots.show()                    // or dots.show(['Pim', 'Mali']) → “Pim and Mali are typing…”
+dots.hide()
+```
+Options: `text`, `bubble`, `size` (`sm` / `lg`), `tone` (`muted` / `accent` / `ink`), `collapse`, `visible`,
+`words: { anon, one, two, many }`. CSS: `--typing-c`, `--typing-bg`, `--typing-dot`, `--typing-speed`.
+
+## Before / after
+Two pictures (or any two pieces of content) with a divider you drag to wipe between them. Mouse, touch and pen
+drag (a vertical swipe still scrolls); the handle is an ARIA slider (← →, Shift, Page Up / Down, Home / End).
+```js
+import { beforeAfter } from '@gecko-ui-kit/components'
+
+const ba = beforeAfter(document.querySelector('#shop'), {
+  before: '<img src="before.jpg" alt="The shop before">',   // or leave out and put two children in #shop
+  after: '<img src="after.jpg" alt="The shop after">',
+  start: 50, hover: false, hint: true, ratio: '4/3',
+  onChange: (v) => console.log(v),
+})
+ba.set(30)                     // ba.value · ba.destroy()
+```
+Options: `labels`, `step`, `words: { before, after, label, value }`. CSS: `--ba-line`, `--ba-knob`.
+
+## Like & bookmark
+On / off icon buttons that celebrate when they turn on: the heart (or star) pops with a ring and a burst of dots,
+the bookmark fills from the top, dips and throws a few sparks. An optional count rolls up, or down when the like is
+taken back. Real `<button aria-pressed>`; `bindAll(root)` wires every `.lk` button inside root.
+```js
+import { likeBtn, likeButton, bindAll } from '@gecko-ui-kit/components'
+
+bar.innerHTML = likeBtn({ kind: 'heart', count: 128 }) + likeBtn({ kind: 'bookmark' })   // bookmark: Save → Saved
+bindAll(bar)
+
+const like = likeButton(bar.querySelector('.lk--heart'), {
+  onChange: (on, count) => api.react(postId, on),   // return the promise: if it fails, the button goes back and shakes
+})
+like.pressed; like.count; like.set(true); like.setCount(200); like.destroy()
+```
+Options: `kind` (`heart` `star` `bookmark`), `pressed`, `count` (leave out for none), `label`, `onLabel`, `iconOnly`,
+`size` (`sm` `lg`), `tone`, `format`, `words: { like, star, save, saved, withCount }`. CSS: `--lk-c`, `--lk-c2`, `--lk-s`.
+
+## Notification bell
+A `role="switch"` for notifications: turning it on rings the bell (the clapper a beat behind, two little sound
+waves), turning it off draws a slash across it. The “On / Off” line under the label comes from `words`.
+```js
+import { bellBtn, bellSwitch } from '@gecko-ui-kit/components'
+
+box.innerHTML = bellBtn({ label: 'Booking alerts', on: true })   // bindAll(box) wires it too
+const bell = bellSwitch(box.querySelector('.nbell'), {
+  words: { on: 'เปิดอยู่', off: 'ปิดอยู่' },
+  onChange: (on) => saveSetting('booking-alerts', on),   // a failed promise switches it back
+})
+bell.ring()   // ring again when something new arrives
+```
+Options: `on`, `label`, `iconOnly`, `tone`, `words: { label, on, off }`. CSS: `--nb-c`, `--nb-bg`.
+
+## Pay button
+The busy-state button for checkout, built on `.btn`: a card swipes through a little reader slot, “Processing”
+slides in, then the button turns green and “Paid” springs in with a drawn tick — or turns red, shakes and offers
+“Try again”. A polite live region reads each step; while busy it is `aria-busy` / `aria-disabled` (the focus stays).
+```js
+import { payBtn, payButton } from '@gecko-ui-kit/components'
+
+box.innerHTML = payBtn({ label: 'Pay ฿700', variant: 'dark', block: true })
+const pay = payButton(box.querySelector('.pay'), {
+  onPay: async () => { const r = await fetch('/api/checkout', { method: 'POST' }); if (!r.ok) throw new Error('Declined'); return r.json() },
+  back: 3,            // seconds before it returns to the start after paying (0 = stays "Paid")
+  minBusy: 1.4,       // the shortest busy time, so the swipe is seen
+  onDone: (receipt) => showReceipt(receipt),
+})
+pay.state; pay.pay(); pay.reset(); pay.setLabel('Pay ฿850')
+```
+Options: `card` (the swipe), `variant`, `size`, `block`, `icon`, `words: { label, busy, done, retry, sayBusy, sayDone, sayFail(error) }`,
+`onFail(error, pay)`. CSS: `--pay-card`, `.pay.is-done`, `.pay.is-failed`.
+
+## Speed dial
+A round floating + button that fans out a few labelled actions, nearest first; the + turns into an ×. Escape, a
+click outside or tabbing away closes it; opened from the keyboard the focus goes to the nearest action and the arrow
+keys walk along them. `aria-expanded` + `aria-controls`; the closed list is `hidden`.
+```js
+import { speedDial } from '@gecko-ui-kit/components'
+
+const dial = speedDial(document.querySelector('#create'), {
+  actions: [{ id: 'booking', label: 'New booking', icon: 'calendar' }, { id: 'photo', label: 'Photo', icon: 'image' }],
+  direction: 'up', side: 'right',   // 'down' for a button near the top, 'left' for the left edge
+  fixed: false,                     // true = pinned to the screen corner (--sd-x / --sd-y)
+  onSelect: (action) => openEditor(action.id),
+})
+dial.open({ focus: true }); dial.close(); dial.setActions(list); dial.destroy()
+```
+Options: `labels` (false = icons only), `icon` (`'plus'`), `words: { label, actions }`, `onToggle(open, dial)`. CSS: `--sd-c`.

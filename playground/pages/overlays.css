@@ -157,3 +157,19 @@
 .cp-lbar-err { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--bad-soft); color: var(--bad); font-size: var(--fs-sm); font-weight: 600; }
 .cp-lbar-err svg { flex: none; width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) { .cp-lbar-nav button, .cp-lbar-body { transition: none; } }
+
+/* cookie banner (playground) */
+.cp-ck-win { width: min(720px, 100%); }
+.cp-ck-view { position: relative; min-height: 460px; overflow: hidden; }
+.cp-ck-page { padding: 18px; }
+.cp-ck-page h4 { margin: 0 0 4px; font-size: var(--fs-lg); color: var(--ink); }
+.cp-ck-page > p { margin: 0 0 16px; font-size: var(--fs-sm); color: var(--muted); }
+.cp-ck-out { margin: 16px 0 0; min-height: 1.5em; font-size: var(--fs-sm); font-weight: 600; color: var(--ink-2); }
+.cp-ck-scripts { display: grid; gap: 8px; margin: 16px 0 0; padding: 0; list-style: none; }
+.cp-ck-scripts li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--bg-2); color: var(--muted); }
+.cp-ck-scripts li svg { flex: none; width: 16px; height: 16px; }
+.cp-ck-scripts li span { display: grid; flex: 1; min-width: 0; }
+.cp-ck-scripts li b { font-size: var(--fs-sm); color: var(--ink); }
+.cp-ck-scripts li small { font-size: var(--fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-ck-scripts li em { flex: none; font-style: normal; font-size: var(--fs-xs); font-weight: 700; }
+.cp-ck-scripts li.is-on { background: var(--good-soft); color: var(--good); }

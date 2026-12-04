@@ -239,9 +239,9 @@ npm run dev` },
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.1/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.8/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.20/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.5/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.9/motion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.21/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.6/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.2/style.css">
 
   <!-- Tell the browser where "@gecko-ui-kit/…" and "gsap" live -->
@@ -251,9 +251,9 @@ npm run dev` },
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.3/index.js",
-      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.8/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.20/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.5/index.js",
+      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.9/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.21/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.6/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.2/index.js"
     }
   }
@@ -272,7 +272,7 @@ npm run dev` },
   </script>
 </body>
 </html>`, 'html')}
-          <p><code>@0.8</code> and the like pin a version: you get its bug fixes, but nothing that could break your page. Prefer your own copy? Put the <code>packages/</code> folder from GitHub next to your page and point the links at it instead. Because it uses ES modules, open the page through a local server (for example <code>python3 -m http.server</code>), not by double-clicking the file.</p>`,
+          <p><code>@0.9</code> and the like pin a version: you get its bug fixes, but nothing that could break your page. Prefer your own copy? Put the <code>packages/</code> folder from GitHub next to your page and point the links at it instead. Because it uses ES modules, open the page through a local server (for example <code>python3 -m http.server</code>), not by double-clicking the file.</p>`,
       },
     ],
     api: [
