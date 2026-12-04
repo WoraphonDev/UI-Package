@@ -277,6 +277,15 @@ const AC_FAQ = {
   ] },
 };
 
+/* Rating demo data */
+const RT_T = {
+  en: { title: 'How was your ride?', bike: 'Scooter 125 · 3 days', words: ['Bad', 'Poor', 'Okay', 'Good', 'Great'], note: 'Tell us more (optional)', send: 'Send review', pick: 'Pick a score first',
+    thanks: 'Thanks for the review!', avg: 'Average', reviews: (n) => `${n.toLocaleString('en-US')} reviews`, a11y: { label: 'Your rating', of: (v, m) => `${v} out of ${m}` } },
+  th: { title: 'การเช่ารถครั้งนี้เป็นอย่างไร', bike: 'สกู๊ตเตอร์ 125 · 3 วัน', words: ['แย่', 'พอใช้', 'โอเค', 'ดี', 'ดีมาก'], note: 'เล่าเพิ่มเติม (ไม่บังคับ)', send: 'ส่งรีวิว', pick: 'เลือกจำนวนดาวก่อนนะ',
+    thanks: 'ขอบคุณสำหรับรีวิว!', avg: 'คะแนนเฉลี่ย', reviews: (n) => `${n.toLocaleString('th-TH')} รีวิว`, a11y: { label: 'คะแนนของคุณ', of: (v, m) => `${v} จาก ${m} ดาว`, none: 'ยังไม่ให้คะแนน', cleared: 'ล้างคะแนนแล้ว' } },
+};
+const RT_COUNTS = [212, 64, 21, 8, 5];   // 5★ … 1★
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -1240,6 +1249,133 @@ function update() {
       ['--st-h · --st-fs', 'Height (44px) and number size (17px); <code>size: \'sm\' | \'lg\'</code> sets both.'],
     ],
     notes: '<p>The number is a spinbutton: arrows step, Page Up/Down step ten times, Home/End go to the limits, Enter or typing a digit lets you type a value (Enter keeps it, Escape cancels). The buttons repeat while held. A hidden status line says when a limit is reached. With reduced motion the digits change without rolling.</p>',
+  },
+  rating: {
+    title: 'Rating',
+    lead: 'Stars (or hearts) to pick a score, or to show one. Moving over them fills a preview; picking <b>pops the stars one after another</b> and throws a few sparks from the last. On a phone, drag along them. Read-only shows any number, so 4.3 fills the fifth star by a third.',
+    examples: [
+      {
+        title: 'Rating',
+        desc: 'Hover and click; click the same star again to clear. Keyboard: ← → (or 1–5), Home, End, Delete.',
+        stage: { height: 240, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'icon', label: 'Icon', options: [['star', 'Star'], ['heart', 'Heart']], value: 'star' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium'], ['lg', 'Large']], value: 'lg' },
+          { type: 'switch', key: 'half', label: 'Half steps', value: false },
+          { type: 'switch', key: 'words', label: 'Words', value: true },
+          { type: 'switch', key: 'num', label: 'Number', value: false },
+          { type: 'switch', key: 'ro', label: 'Read-only (4.3)', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: () => '<div class="cp-rt-wrap"><div class="cp-rt"></div><p class="cp-rt-out"></p></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-rt'), out = stage.querySelector('.cp-rt-out');
+          M.reduceMotion(c.rm ? true : null);
+          const show = (v) => { out.innerHTML = `value: <code>${v}</code>`; };
+          const r = C.rating(box, { value: c.ro ? 4.3 : 3, icon: c.icon, size: c.size, half: c.half, readOnly: c.ro, showValue: c.num, labels: c.words ? ['Bad', 'Poor', 'Okay', 'Good', 'Great'] : null, onChange: show });
+          show(r.value);
+          return () => { r.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            `value: ${c.ro ? 4.3 : 3},`,
+            c.icon !== 'star' ? `icon: '${c.icon}',` : '',
+            c.size ? `size: '${c.size}',` : '',
+            c.half ? 'half: true,               // 3.5, 4.5 …' : '',
+            c.ro ? 'readOnly: true,           // shows the score; 4.3 fills the fifth star by a third' : '',
+            c.num ? 'showValue: true,' : '',
+            c.words ? "labels: ['Bad', 'Poor', 'Okay', 'Good', 'Great'],"
+              : '',
+            !c.ro ? "name: 'score',            // a hidden input for plain forms" : '',
+            !c.ro ? 'onChange: (value) => save(value),' : '',
+          ].filter(Boolean);
+          return tabsOf(`import { rating } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // stars fill without popping\n" : ''}
+const stars = rating(document.querySelector('#score'), {
+  ${opts.join('\n  ')}
+})
+// stars.value · stars.set(4)${c.ro ? ' · stars.setReadOnly(false)' : ''}`,
+          `<div id="score"></div>`,
+          `#score .rt { --rt-size: ${c.size === 'lg' ? 34 : c.size === 'sm' ? 17 : 24}px; --rt-on: var(--hue-${c.icon === 'heart' ? 'rose' : 'amber'}); }`);
+        },
+      },
+      {
+        title: 'Review a rental',
+        desc: 'Pick a score and send it: the average, its stars and the bars below move to include your review.',
+        stage: { height: 560, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'half', label: 'Half steps', value: false },
+        ],
+        html: (c) => {
+          const T = RT_T[c.lang];
+          return `<div class="cp-rt-grid"><div class="card cp-rt-card"><span class="cp-rt-bike">${icon('moto')}</span><h3>${esc(T.title)}</h3><small>${esc(T.bike)}</small><div class="cp-rt-pick"></div>`
+            + `<textarea class="input cp-rt-note" rows="3" placeholder="${esc(T.note)}"></textarea>${C.btn(T.send, { variant: 'primary', icon: 'send', block: true })}</div>`
+            + `<div class="card cp-rt-sum"><small>${esc(T.avg)}</small><b class="cp-rt-avg">0</b><div class="cp-rt-avgstars"></div><small class="cp-rt-n"></small>`
+            + `<div class="cp-rt-bars">${[5, 4, 3, 2, 1].map((n) => `<div class="cp-rt-bar"><span>${n}${icon('star')}</span>${C.meter(0)}<em>0</em></div>`).join('')}</div></div></div>`;
+        },
+        mount: (stage, c) => {
+          const T = RT_T[c.lang], counts = [...RT_COUNTS];
+          const pick = C.rating(stage.querySelector('.cp-rt-pick'), { size: 'lg', half: c.half, labels: T.words, words: T.a11y });
+          const avgStars = C.rating(stage.querySelector('.cp-rt-avgstars'), { readOnly: true, size: 'sm', words: T.a11y });
+          const avgEl = stage.querySelector('.cp-rt-avg'), nEl = stage.querySelector('.cp-rt-n'), bars = [...stage.querySelectorAll('.cp-rt-bar')];
+          let extra = 0;   // sum of half-star reviews beyond the buckets
+          const paint = (first) => {
+            const total = counts.reduce((a, b) => a + b, 0), sum = counts.reduce((a, n, i) => a + n * (5 - i), 0) + extra;
+            const avg = Math.round((sum / total) * 10) / 10, top = Math.max(...counts);
+            M.count(avgEl, avg, (v) => v.toFixed(1), { duration: first ? 0.9 : 0.5, ...(first ? { from: 0 } : {}) });
+            avgStars.set(avg);
+            nEl.textContent = T.reviews(total);
+            bars.forEach((b, i) => { M.meter(b.querySelector('.meter > i'), counts[i] / top, first ? 0.15 + i * 0.05 : 0); b.querySelector('em').textContent = counts[i]; });
+          };
+          paint(true);
+          const send = stage.querySelector('.cp-rt-card .btn');
+          send.addEventListener('click', () => {
+            const v = pick.value;
+            if (!v) { M.shake(stage.querySelector('.cp-rt-pick')); O.toast(T.pick, { icon: 'info' }); return; }
+            const bucket = Math.round(v); counts[5 - bucket]++; extra += v - bucket;
+            paint(false); M.flash(avgEl);
+            O.toast(T.thanks, { icon: 'check' });
+            pick.set(0, { silent: true }); stage.querySelector('.cp-rt-note').value = '';
+          });
+          return () => { pick.destroy(); avgStars.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { rating } from '@tandem/components'
+
+const pick = rating(form.querySelector('.stars'), {
+  size: 'lg',${c.half ? '\n  half: true,' : ''}
+  labels: ${th ? "['แย่', 'พอใช้', 'โอเค', 'ดี', 'ดีมาก']" : "['Bad', 'Poor', 'Okay', 'Good', 'Great']"},${th ? "\n  words: { label: 'คะแนนของคุณ', of: (v, max) => `${v} จาก ${max} ดาว` }," : ''}
+  name: 'score',
+})
+
+// the average, read-only — 4.6 fills the fifth star most of the way
+const average = rating(summary.querySelector('.stars'), { readOnly: true, size: 'sm', value: 4.6 })
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  if (!pick.value) return shake(pick.root)
+  const { avg } = await api.review({ score: pick.value, note: form.note.value })
+  average.set(avg)
+  pick.set(0, { silent: true })
+})`,
+          `<form>
+  <div class="stars"></div>
+  <textarea name="note" class="input"></textarea>
+  <button class="btn btn--primary">${th ? 'ส่งรีวิว' : 'Send review'}</button>
+</form>
+<div class="summary"><b>4.6</b><div class="stars"></div></div>`,
+          `/* nothing to add */`);
+        },
+      },
+    ],
+    api: [
+      ["rating(el, { value, max, half, readOnly, clearable, icon, size, labels, showValue, name, disabled, words, onChange })", "<code>icon</code> is any icon name (<code>'star'</code>, <code>'heart'</code>…). <code>labels</code> puts a word beside the stars (one per score). <code>readOnly</code> shows any number with a partial fill."],
+      ['r.value · r.set(n, { silent }) · r.setReadOnly(bool)', '<code>set(0)</code> clears. <code>silent</code> skips <code>onChange</code>.'],
+      ['--rt-size · --rt-on · --rt-off · --rt-gap', 'Star size (24px), filled colour (amber; rose for hearts), empty colour and the gap.'],
+    ],
+    notes: '<p>When you can pick, the stars are a slider: ← → step (by halves with <code>half</code>), 1–5 jump, Home/End go to the ends and Delete clears; screen readers hear “3 out of 5 (Okay)”. Read-only stars are one image labelled with the score. On touch screens drag along the stars and lift to pick. With reduced motion the stars fill without popping.</p>',
   },
   accordion: {
     title: 'Accordion',

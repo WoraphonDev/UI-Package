@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.21.0 — 2026-12-04
+- `@tandem/components` 0.16.0: new `rating(el, { value, max, half, readOnly, clearable, icon, size, labels, showValue, name, disabled, words, onChange })`.
+  Stars (or hearts, or any icon) to pick a score or to show one. Moving over them fills a preview; picking
+  pops the filled stars one after another and throws a few sparks from the last one. Drag along them on a
+  phone. Half steps, click the same score to clear, a word beside the stars (`labels`), the number, and a
+  hidden input via `name`. Read-only shows any number with a partial fill (4.3). Keyboard as a slider:
+  arrows, 1–5, Home, End, Delete.
+- Packages that use `@tandem/components` now ask for `^0.16.0`.
+- Playground: Forms › Rating (options, and a rental review that updates an average and its bars, in Thai or English).
+
 ## 0.20.0 — 2026-12-04
 - `@tandem/components` 0.15.0: new `accordion(el, { items, multiple, collapsible, look, marker, level, onToggle })`.
   Headings that open to show more. The panel grows to its height while its content drops in; the chevron turns

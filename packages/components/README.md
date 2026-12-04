@@ -218,6 +218,21 @@ days.value; days.set(7); days.stepBy(1); days.setRange({ max: 14 })
 `step: 0.5` shows one decimal; `format` replaces the default grouping; `name` adds a hidden input. Sizes:
 `--st-h`, `--st-fs`.
 
+## Rating
+Stars (or hearts) to pick or show a score.
+```js
+import { rating } from '@tandem/components'
+
+const stars = rating(document.querySelector('#score'), {
+  value: 0, half: true, size: 'lg',
+  labels: ['Bad', 'Poor', 'Okay', 'Good', 'Great'],
+  name: 'score',                                   // hidden input for plain forms
+  onChange: (v) => save(v),
+})
+rating(avgEl, { readOnly: true, value: 4.3 })      // the fifth star filled by a third
+```
+`icon: 'heart'`, `showValue: true`, `clearable: false`. Colours and size: `--rt-on`, `--rt-off`, `--rt-size`.
+
 ## Accordion
 Headings that open to show more — one at a time or many, chevron or plus, lines or cards.
 ```js

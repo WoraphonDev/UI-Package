@@ -795,3 +795,26 @@ th.r .gd__sort { flex-direction: row-reverse; }
 .acc__body a { color: var(--accent); }
 .acc__body .acc { margin-top: 4px; }
 .acc__hit { background: color-mix(in oklab, var(--warn) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* ---------- rating (rating) ----------
+   Size: .rt--sm / .rt--lg or --rt-size (24px). Colours: --rt-on (filled), --rt-off (empty). */
+.rt { --rt-size: 24px; --rt-on: var(--hue-amber); --rt-off: var(--line-2); --rt-gap: 3px; display: inline-flex; align-items: center; gap: 10px; color: var(--ink); vertical-align: middle; }
+.rt--heart { --rt-on: var(--hue-rose); }
+.rt--sm { --rt-size: 17px; --rt-gap: 2px; gap: 7px; }
+.rt--lg { --rt-size: 34px; --rt-gap: 5px; gap: 14px; }
+.rt__stars { display: inline-flex; gap: var(--rt-gap); border-radius: 8px; outline: none; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.rt.is-ro .rt__stars, .rt.is-disabled .rt__stars { cursor: default; touch-action: auto; }
+.rt.is-disabled { opacity: .5; }
+.rt__stars:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.rt__s { --f: 0; position: relative; display: block; width: var(--rt-size); height: var(--rt-size); flex: none; }
+.rt__s svg { display: block; width: 100% !important; height: 100% !important; }
+.rt__s > svg { color: var(--rt-off); fill: color-mix(in oklab, var(--rt-off) 45%, transparent); }
+.rt__f { position: absolute; inset: 0; color: var(--rt-on); clip-path: inset(-20% calc((1 - var(--f)) * 100%) -20% -20%); pointer-events: none; }
+.rt__f svg { fill: currentColor; }
+.rt.is-hover .rt__f { color: color-mix(in oklab, var(--rt-on) 78%, var(--card)); }
+.rt__num { min-width: 1.6em; font-size: calc(var(--rt-size) * .62); font-weight: 750; font-variant-numeric: tabular-nums; }
+.rt__word { display: inline-block; min-width: 4em; overflow: hidden; font-size: calc(max(13px, var(--rt-size) * .55)); font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.rt__word > span { display: inline-block; }
+.rt__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.rt__burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--rt-on); }
+.rt__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
