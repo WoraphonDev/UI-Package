@@ -88,6 +88,27 @@ swipeActions(list, {
 Tones: good · bad · warn · accent · neutral. Button width: `--swp-w` (76px). Up-and-down scrolling still works.
 Keyboard: focus a row, ← or → opens it, Escape shuts it.
 
+## Date range picker
+A month calendar for one date or a start and an end. A band and a small tag follow the pointer and count the
+days (or nights); the band fills in like ink when the end is picked. Taken days are struck out and a range
+cannot run across them.
+```js
+import { dateRange, formatRange } from '@tandem/components'
+
+const dp = dateRange(document.querySelector('#dates'), {
+  months: 2,                                  // drops to one when the box is narrow
+  min: '2026-12-04',                          // 'YYYY-MM-DD'; earlier days can't be picked
+  disabled: ['2026-12-24', { start: '2026-12-30', end: '2027-01-02' }],   // or (date) => isTaken(date)
+  count: 'days',                              // or 'nights' (4–7 Dec = 3 nights)
+  presets: [{ label: 'Next 7 days', days: 7 }],
+  locale: 'th-TH',                            // Thai month names and the Buddhist year
+  onChange: (v) => { label.textContent = formatRange(v, { locale: 'th-TH' }) },   // v = { start, end, count }
+})
+dp.value; dp.set({ start, end }); dp.clear(); dp.go(+1)
+```
+`mode: 'single'` picks one date. It sits inline: put it in a pop-over or a bottom sheet from `@tandem/overlays`.
+Keyboard: arrows move a day or a week, Page Up / Page Down a month, Enter picks.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

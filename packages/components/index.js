@@ -131,6 +131,8 @@ export { grid } from './src/grid.js';
 export { timeline } from './src/timeline.js';
 /** Swipe actions: slide a list row to show buttons behind it; a long swipe runs the edge one. See src/swipe.js. */
 export { swipeItem, swipeActions } from './src/swipe.js';
+/** Date range picker: a month calendar for one date or a start and an end. See src/daterange.js. */
+export { dateRange, formatRange } from './src/daterange.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

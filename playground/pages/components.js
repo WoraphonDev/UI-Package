@@ -82,6 +82,22 @@ const TL_MOD = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706', Ops
 const TL_TASKS = [['t1', 'PW', -3, 1, 'Booking screens', 'Booking'], ['t2', 'PW', 2, 6, 'Calendar polish', 'Booking'], ['t3', 'AB', -2, 3, 'API: rentals', 'Booking'], ['t4', 'AB', 4, 9, 'Payment links', 'Payments'],
   ['t5', 'MC', -1, 2, 'Write specs', 'Ops'], ['t6', 'MC', 3, 5, 'Review round 3', 'Ops'], ['t7', 'NS', 0, 4, 'Phone tab bar', 'Mobile'], ['t8', 'NS', 6, 10, 'Offline mode', 'Mobile'], ['t9', 'KP', 1, 7, 'Receipts', 'Payments']];
 
+/* Date range picker demo data (relative to today, so the demo always looks current) */
+const RP_T = {
+  en: { locale: 'en-GB', none: 'Pick a start date', from: 'From', to: 'To', add: 'Add date', clear: 'Clear', apply: 'Apply', title: 'Pick dates',
+    presets: [['This weekend', 'wk'], ['Next 3 days', 3], ['Next 7 days', 7], ['Next 30 days', 30]], words: {} },
+  th: { locale: 'th-TH', none: 'เลือกวันเริ่มก่อน', from: 'วันรับ', to: 'วันคืน', add: 'เลือกวัน', clear: 'ล้าง', apply: 'ตกลง', title: 'เลือกวัน',
+    presets: [['เสาร์–อาทิตย์นี้', 'wk'], ['3 วัน', 3], ['7 วัน', 7], ['30 วัน', 30]],
+    words: { prev: 'เดือนก่อน', next: 'เดือนถัดไป', count: (n, u) => `${n} ${u === 'nights' ? 'คืน' : 'วัน'}`, pickEnd: 'เลือกวันสุดท้ายต่อได้เลย', picked: (t) => `เลือก ${t}`,
+      blocked: 'มีวันที่ไม่ว่างอยู่ตรงกลาง', tooShort: (t) => `อย่างน้อย ${t}`, tooLong: (t) => `ไม่เกิน ${t}`, off: 'ไม่ว่าง', today: 'วันนี้' } },
+};
+const rpTaken = () => [tlDay(3), tlDay(4), { start: tlDay(12), end: tlDay(13) }];
+const rpPresets = (lang) => RP_T[lang].presets.map(([label, v]) => {
+  if (v !== 'wk') return { label, days: v };
+  const d = new Date(), sat = (6 - d.getDay() + 7) % 7;
+  return { label, start: tlDay(sat), end: tlDay(sat + 1) };
+});
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -2337,6 +2353,143 @@ const moduleColour = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706
       ['tl.add(item) · tl.update(id, patch) · tl.remove(id) · tl.items() · tl.setItems(list)', 'Change bookings from your code; <code>update</code> glides the bar to its new place.'],
     ],
     notes: '<p>Every bar is a button: Tab reaches it, Enter opens it, the arrow keys move it and a hidden status line reads out each change. The names column and the day header stay in place while you scroll. On a phone a quick swipe scrolls the timeline; hold a bar for a moment to pick it up. With reduced motion, bars jump instead of gliding.</p>',
+  },
+  date: {
+    title: 'Date range',
+    lead: 'A month calendar for one date, or a start and an end. Tap a start date, then move over the days: a light band and a small tag follow you and count the days (or nights). Tap the end and the band <b>fills in like ink</b> from start to end. Days that are taken are struck out, and a range cannot run across them: the tag turns red and the day shakes.',
+    examples: [
+      {
+        title: 'Calendar',
+        desc: 'Pick a start, then an end. Struck-out days are taken (try a range across one). Keyboard: arrows move a day or a week, Page Up / Page Down a month, Enter picks.',
+        stage: { height: 520, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'mode', label: 'Pick', options: [['range', 'Start and end'], ['single', 'One date']], value: 'range' },
+          { type: 'seg', key: 'months', label: 'Months shown', options: [['1', '1'], ['2', '2']], value: '2' },
+          { type: 'seg', key: 'count', label: 'Count', options: [['days', 'Days'], ['nights', 'Nights']], value: 'days' },
+          { type: 'seg', key: 'week', label: 'Week starts', options: [['1', 'Monday'], ['0', 'Sunday']], value: '1' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'switch', key: 'taken', label: 'Some days taken', value: true },
+          { type: 'range', key: 'minDays', label: 'Shortest range', min: 1, max: 7, step: 1, value: 1 },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'close', run: (stage) => stage.querySelector('.cp-rp').__dp?.clear() },
+          { type: 'button', key: 'today', label: 'This month', icon: 'calendar', primary: true, run: (stage) => stage.querySelector('.cp-rp').__dp?.go(tlDay(0)) },
+        ],
+        html: () => '<div class="cp-rp-wrap"><div class="card cp-rp"></div><p class="cp-rp-out" aria-live="polite"></p></div>',
+        mount: (stage, c) => {
+          const T = RP_T[c.lang], box = stage.querySelector('.cp-rp'), out = stage.querySelector('.cp-rp-out');
+          M.reduceMotion(c.rm ? true : null);
+          const show = (v) => { out.textContent = v.start ? C.formatRange(v, { locale: T.locale, count: c.count, words: T.words }) : T.none; };
+          const dp = C.dateRange(box, {
+            mode: c.mode, months: +c.months, count: c.count, weekStart: +c.week, locale: T.locale, words: T.words, minDays: c.minDays,
+            min: tlDay(0), disabled: c.taken ? rpTaken() : [],
+            value: c.mode === 'single' ? tlDay(1) : { start: tlDay(6), end: tlDay(9) },
+            onChange: show,
+          });
+          show(dp.value);
+          box.__dp = dp;
+          return () => { dp.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = RP_T[c.lang];
+          const opts = [
+            c.mode === 'single' ? "mode: 'single'" : '', +c.months !== 1 ? `months: ${c.months}` : '', c.count === 'nights' ? "count: 'nights'" : '',
+            +c.week === 0 ? 'weekStart: 0' : '', c.lang === 'th' ? "locale: 'th-TH'" : '', c.minDays > 1 ? `minDays: ${c.minDays}` : '',
+          ].filter(Boolean);
+          return tabsOf(`import { dateRange, formatRange } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // no ink fill or sliding months\n" : ''}
+const dp = dateRange(document.querySelector('#dates'), {
+  ${opts.length ? opts.join(', ') + ',\n  ' : ''}min: today,                                  // 'YYYY-MM-DD'; earlier days can't be picked${c.taken ? `
+  disabled: ['2026-12-07', '2026-12-08', { start: '2026-12-16', end: '2026-12-17' }],   // or (date) => isTaken(date)` : ''}
+  value: ${c.mode === 'single' ? "'2026-12-05'" : "{ start: '2026-12-10', end: '2026-12-13' }"},${c.lang === 'th' ? `
+  words: { count: (n, unit) => n + (unit === 'nights' ? ' คืน' : ' วัน'), blocked: 'มีวันที่ไม่ว่างอยู่ตรงกลาง' /* … */ },` : ''}
+  onChange: (v) => {                            // { start, end, count }; end is null until it is picked
+    label.textContent = formatRange(v${c.lang === 'th' || c.count === 'nights' ? `, { ${[c.lang === 'th' ? "locale: 'th-TH'" : '', c.count === 'nights' ? "count: 'nights'" : ''].filter(Boolean).join(', ')} }` : ''})
+  },
+})
+
+// dp.value · dp.set({ start, end }) · dp.clear() · dp.go(+1 | -1 | '2027-01-01')`,
+          `<div id="dates" class="card"></div>
+<p id="label"></p>`,
+          `/* bigger days (the default is 40px; 44px on phones) */
+#dates { --rp-cell: 44px; }`);
+        },
+      },
+      {
+        title: 'In a field',
+        desc: 'A field that opens the calendar: a pop-over on a computer, a sheet from the bottom on a phone. Quick picks on the side, Apply to keep it.',
+        stage: { height: 260, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'th' },
+          { type: 'seg', key: 'count', label: 'Count', options: [['days', 'Days'], ['nights', 'Nights']], value: 'days' },
+          { type: 'switch', key: 'presets', label: 'Quick picks', value: true },
+        ],
+        html: (c) => { const T = RP_T[c.lang]; return `<button type="button" class="cp-rp-field" aria-haspopup="dialog"><span><small>${esc(T.from)}</small><b data-k="s">${esc(T.add)}</b></span>${icon('arrowR')}<span><small>${esc(T.to)}</small><b data-k="e">—</b></span><em></em></button>`; },
+        mount: (stage, c) => {
+          const T = RP_T[c.lang], field = stage.querySelector('.cp-rp-field');
+          let value = { start: tlDay(5), end: tlDay(8) };   // clear of the taken days
+          const day = (v) => new Intl.DateTimeFormat(T.locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${v}T00:00`));
+          const show = () => {
+            field.querySelector('[data-k="s"]').textContent = value.start ? day(value.start) : T.add;
+            field.querySelector('[data-k="e"]').textContent = value.end ? day(value.end) : '—';
+            const n = value.end ? (c.count === 'nights' ? 0 : 1) + Math.round((new Date(value.end) - new Date(value.start)) / 864e5) : 0;
+            field.querySelector('em').textContent = n ? (T.words.count || ((k, u) => `${k} ${u === 'nights' ? (k === 1 ? 'night' : 'nights') : k === 1 ? 'day' : 'days'}`))(n, c.count) : '';
+          };
+          show();
+          const open = () => {
+            let dp = null;
+            const body = '<div class="cp-rp-pick"></div>';
+            const foot = `<button type="button" class="btn" data-x="clear">${esc(T.clear)}</button><button type="button" class="btn btn--primary" data-x="apply">${esc(T.apply)}</button>`;
+            const mount = (el, close) => {
+              dp = C.dateRange(el.querySelector('.cp-rp-pick'), { months: 2, count: c.count, locale: T.locale, words: T.words, min: tlDay(0), disabled: rpTaken(), value, presets: c.presets ? rpPresets(c.lang) : [] });
+              el.querySelector('[data-x="clear"]').addEventListener('click', () => dp.clear());
+              el.querySelector('[data-x="apply"]').addEventListener('click', () => { const v = dp.value; if (v.start && v.end) { value = v; show(); M.pop(field); } close(); });
+            };
+            if (innerWidth < O.config.mobile) O.modal({ title: T.title, body, foot, onMount: mount });
+            else O.popover(field, (close) => `<div class="cp-rp-pop">${body}<div class="cp-rp-pop__foot">${foot}</div></div>`, { label: T.title, onMount: mount });
+          };
+          field.addEventListener('click', open);
+          return () => field.removeEventListener('click', open);
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { dateRange, formatRange } from '@tandem/components'
+import { popover, modal, config } from '@tandem/overlays'
+
+let value = { start: null, end: null }
+
+field.addEventListener('click', () => {
+  let dp
+  const body = '<div class="pick"></div>'
+  const foot = '<button class="btn" data-x="clear">${th ? 'ล้าง' : 'Clear'}</button><button class="btn btn--primary" data-x="apply">${th ? 'ตกลง' : 'Apply'}</button>'
+  const onMount = (el, close) => {
+    dp = dateRange(el.querySelector('.pick'), {
+      months: 2, value, min: today,${c.count === 'nights' ? " count: 'nights'," : ''}${th ? " locale: 'th-TH'," : ''}
+      disabled: takenDays,                      // e.g. dates this item is already booked${c.presets ? `
+      presets: [{ label: '${th ? '7 วัน' : 'Next 7 days'}', days: 7 }, { label: '${th ? '30 วัน' : 'Next 30 days'}', days: 30 }],` : ''}
+    })
+    el.querySelector('[data-x="clear"]').onclick = () => dp.clear()
+    el.querySelector('[data-x="apply"]').onclick = () => { value = dp.value; field.textContent = formatRange(value${th || c.count === 'nights' ? `, { ${[th ? "locale: 'th-TH'" : '', c.count === 'nights' ? "count: 'nights'" : ''].filter(Boolean).join(', ')} }` : ''}); close() }
+  }
+  // a pop-over on a computer, a sheet from the bottom on a phone
+  if (innerWidth < config.mobile) modal({ title: '${th ? 'เลือกวัน' : 'Pick dates'}', body, foot, onMount })
+  else popover(field, body + '<footer>' + foot + '</footer>', { onMount })
+})`,
+          `<button type="button" id="field" class="input" aria-haspopup="dialog">${th ? 'เลือกวัน' : 'Pick dates'}</button>`,
+          `/* the calendar takes any width; two months drop to one when there is no room */
+.pop .pick { padding: 12px; }`);
+        },
+      },
+    ],
+    api: [
+      ['dateRange(el, { mode, value, months, min, max, disabled, count, minDays, maxDays, presets, locale, weekStart, words, onChange, onInvalid })', '<code>mode</code>: range · single. <code>disabled</code>: dates, <code>{ start, end }</code> spans or a function. <code>count</code>: days (4–7 Dec = 4) or nights (= 3); <code>minDays</code> / <code>maxDays</code> use the same unit.'],
+      ['blockSpan: true', 'A range may not run across a day that is not free (with nights, the day you leave may be taken).'],
+      ['presets: [{ label, days } | { label, start, end }]', 'Quick picks beside the calendar (a row you can scroll on phones). <code>days</code> counts from today.'],
+      ['onChange({ start, end, count }) · onInvalid(reason)', 'Dates are <code>YYYY-MM-DD</code> strings. <code>end</code> is null while the end is still to be picked. Reasons: blocked · short · long · off.'],
+      ['dp.value · dp.set(v) · dp.clear() · dp.go(+1 | date) · dp.destroy()', 'Read or change it from code; <code>go</code> slides to another month.'],
+      ['formatRange(v, { locale, count, words })', 'A short label for a field: “4–7 Dec 2026 · 4 days”.'],
+      ['--rp-cell', 'Size of one day (40px, 44px on phones).'],
+    ],
+    notes: '<p>Every day is a button with its full date as its name (and “not available” when it is taken). Only one day takes Tab; the arrow keys move from there, Page Up / Page Down change month, and a hidden status line says what was picked. Month and weekday names come from the browser for the locale you give, so <code>th-TH</code> shows Thai names and the Buddhist year. With reduced motion there is no fill or sliding.</p>',
   },
   swipe: {
     title: 'Swipe actions',

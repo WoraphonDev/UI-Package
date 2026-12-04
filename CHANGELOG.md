@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.11.0 — 2026-12-04
+- `@tandem/components` 0.7.0: new `dateRange(el, { mode, value, months, min, max, disabled, count, minDays, maxDays,
+  presets, locale, weekStart, words, onChange, onInvalid })` and `formatRange(value, { locale, count })`.
+  A month calendar for one date or a start and an end. The start pops with a ripple; moving over the days shows a
+  light band and a small tag counting the days (or nights); picking the end fills the band in like ink from start to
+  end. Taken days are struck out and a range cannot run across them (the tag turns red and the day shakes; a second
+  tap starts over there). Months slide in from the side they come from; two months side by side drop to one when
+  narrow. Quick picks, min/max, Thai or any locale (month names from the browser), full keyboard support.
+- Playground: Components › Pickers & tabs › Date range (a calendar with every option, and a field that opens it
+  as a pop-over on a computer or a bottom sheet on a phone).
+
 ## 0.10.0 — 2026-12-04
 - `@tandem/components` 0.6.0: new `swipeItem({ body, start, end, id, look })` and
   `swipeActions(list, { full, fullAt, single, haptic, onAction, onOpen, onClose })`. Slide a list row sideways to
