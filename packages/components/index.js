@@ -145,6 +145,8 @@ export { multiSelect } from './src/multiselect.js';
 export { timePicker, formatTime } from './src/timepicker.js';
 
 export { stepper } from './src/stepper.js';
+/** Notification feed: grouped by day, unread dots, mark all as read, new ones slide in, row buttons. See src/notifications.js. */
+export { notifications } from './src/notifications.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

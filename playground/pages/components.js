@@ -187,6 +187,69 @@ const ST_T = {
     words: { label: 'จำนวน', less: 'ลด', more: 'เพิ่ม', min: (n) => `น้อยสุด ${n}`, max: (n) => `มากสุด ${n}` } },
 };
 
+/* Notification feed demo data */
+const nfAgo = (min) => new Date(Date.now() - min * 60000);
+const nfDay = (k, hh, mm) => { const d = new Date(); d.setDate(d.getDate() + k); d.setHours(hh, mm, 0, 0); return d; };
+const NF_EN = () => [
+  { id: 'a1', time: nfAgo(4), person: people[0], icon: 'chat', title: 'commented on “Roadmap”', body: 'Looks good. Should the mobile work come first?', meta: 'Roadmap' },
+  { id: 'a2', time: nfAgo(26), person: people[1], icon: 'calendar', tone: 'sky', title: 'invited you to “Design review”', body: 'Thursday 15:00 – 16:00 · Room 2',
+    actions: [{ id: 'yes', label: 'Accept', variant: 'primary', done: 'Accepted' }, { id: 'no', label: 'Decline', done: 'Declined' }] },
+  { id: 'a3', time: nfAgo(130), icon: 'wallet', tone: 'good', title: 'Payment received', body: '฿4,200 for order #2041.' },
+  { id: 'a4', time: nfAgo(300), person: people[2], icon: 'user', tone: 'teal', title: 'mentioned you in “Q1 plan”', body: 'Can you check the numbers in the second table?', read: true },
+  { id: 'a5', time: nfDay(-1, 16, 20), icon: 'alert', tone: 'warn', title: 'Storage is almost full', body: '92% of 10 GB used. Old exports can be removed.', read: true },
+  { id: 'a6', time: nfDay(-1, 9, 10), person: people[4], icon: 'image', tone: 'violet', title: 'shared 3 photos with you', meta: 'Brand kit', read: true },
+  { id: 'a7', time: nfDay(-3, 8, 0), icon: 'book', tone: 'plain', title: 'Your weekly report is ready', body: '12 tasks done, 3 moved to next week.', read: true },
+  { id: 'a8', time: nfDay(-6, 19, 45), icon: 'lock', tone: 'bad', title: 'Your password was changed', body: 'If this wasn’t you, reset it from the sign-in page.', read: true },
+];
+const NF_NEW_EN = [
+  { person: people[3], icon: 'chat', title: 'replied to your comment', body: 'Done — I moved it to Friday.' },
+  { icon: 'check', tone: 'good', title: 'Export finished', body: 'customers-december.csv is ready to download.' },
+  { person: people[5], icon: 'heart', tone: 'rose', title: 'liked your post', meta: 'Team news' },
+  { person: people[0], icon: 'calendar', tone: 'sky', title: 'asked to move “Standup”', body: 'Tomorrow 09:30 instead of 09:00?', actions: [{ id: 'ok', label: 'Move it', variant: 'primary', done: 'Moved' }, { id: 'keep', label: 'Keep', done: 'Kept at 09:00' }] },
+];
+const NF_TH_PEOPLE = [{ name: 'นิดา', ini: 'น', tone: 'rose' }, { name: 'ต้น', ini: 'ต', tone: 'teal' }, { name: 'มะลิ', ini: 'ม', tone: 'amber' }, { name: 'ก้อง', ini: 'ก', tone: 'indigo' }];
+const NF_T = {
+  en: {
+    brand: 'Ride & Co.', bell: 'Notifications', open: (t) => `Open: ${t}`, words: {}, locale: 'en-GB',
+    items: () => [
+      { id: 'b1', time: nfAgo(3), person: { name: 'Nida', ini: 'N', tone: 'rose' }, icon: 'calendar', tone: 'sky', title: 'wants to book a Scooter 125', body: '12 – 14 Dec · 3 days · ฿1,050',
+        actions: [{ id: 'ok', label: 'Confirm', variant: 'primary', done: 'Confirmed' }, { id: 'no', label: 'Decline', done: 'Declined' }] },
+      { id: 'b2', time: nfAgo(42), icon: 'wallet', tone: 'good', title: 'Payment received', body: '฿1,050 for booking #2041.' },
+      { id: 'b3', time: nfAgo(150), person: { name: 'Ton', ini: 'T', tone: 'teal' }, icon: 'image', tone: 'violet', title: 'sent return photos', body: 'Bike 4 · no new scratches' },
+      { id: 'b4', time: nfDay(-1, 17, 5), icon: 'wrench', tone: 'warn', title: 'Bike 2 is due for an oil change', body: 'Last change 3,000 km ago.', read: true },
+      { id: 'b5', time: nfDay(-1, 11, 30), person: { name: 'Mali', ini: 'M', tone: 'amber' }, icon: 'star', tone: 'amber', title: 'left a 5-star review', body: '“New bikes, very clean, easy return.”', read: true },
+      { id: 'b6', time: nfDay(-4, 8, 0), icon: 'book', tone: 'plain', title: 'Weekly summary is ready', body: '18 bookings · ฿21,400', read: true },
+    ],
+    fresh: [
+      { person: { name: 'Kong', ini: 'K', tone: 'indigo' }, icon: 'calendar', tone: 'sky', title: 'wants to book a Big scooter 160', body: 'Tomorrow · 1 day · ฿550', actions: [{ id: 'ok', label: 'Confirm', variant: 'primary', done: 'Confirmed' }, { id: 'no', label: 'Decline', done: 'Declined' }] },
+      { icon: 'wallet', tone: 'good', title: 'Payment received', body: '฿550 for booking #2042.' },
+      { icon: 'clock', tone: 'warn', title: 'Bike 3 is due back in 30 minutes', body: 'Nida · Scooter 125' },
+    ],
+  },
+  th: {
+    brand: 'ร้านเช่ารถ', bell: 'การแจ้งเตือน', open: (t) => `เปิด: ${t}`, locale: 'th-TH',
+    words: { title: 'การแจ้งเตือน', all: 'ทั้งหมด', unread: 'ยังไม่อ่าน', markAll: 'อ่านแล้วทั้งหมด', today: 'วันนี้', yesterday: 'เมื่อวาน', earlier: 'ก่อนหน้านี้', now: 'เมื่อสักครู่',
+      empty: 'ยังไม่มีการแจ้งเตือน', emptyBody: 'เรื่องใหม่จะขึ้นที่นี่', emptyUnread: 'อ่านครบหมดแล้ว', emptyUnreadBody: 'ไม่มีเรื่องที่ยังไม่อ่าน',
+      newer: (n) => `ใหม่ ${n} รายการ`, dismiss: 'ซ่อน', unreadMark: 'ยังไม่อ่าน', fresh: (t) => `แจ้งเตือนใหม่: ${t}`, allRead: 'อ่านทั้งหมดแล้ว', dismissed: 'ซ่อนแล้ว', failed: 'ทำไม่สำเร็จ ลองอีกครั้ง' },
+    items: () => [
+      { id: 'b1', time: nfAgo(3), person: NF_TH_PEOPLE[0], icon: 'calendar', tone: 'sky', title: 'ขอจองสกู๊ตเตอร์ 125', body: '12 – 14 ธ.ค. · 3 วัน · ฿1,050',
+        actions: [{ id: 'ok', label: 'ยืนยัน', variant: 'primary', done: 'ยืนยันแล้ว' }, { id: 'no', label: 'ปฏิเสธ', done: 'ปฏิเสธแล้ว' }] },
+      { id: 'b2', time: nfAgo(42), icon: 'wallet', tone: 'good', title: 'ได้รับเงินแล้ว', body: '฿1,050 จากการจอง #2041' },
+      { id: 'b3', time: nfAgo(150), person: NF_TH_PEOPLE[1], icon: 'image', tone: 'violet', title: 'ส่งรูปตอนคืนรถแล้ว', body: 'รถคันที่ 4 · ไม่มีรอยใหม่' },
+      { id: 'b4', time: nfDay(-1, 17, 5), icon: 'wrench', tone: 'warn', title: 'รถคันที่ 2 ถึงรอบเปลี่ยนน้ำมันเครื่อง', body: 'เปลี่ยนครั้งล่าสุดเมื่อ 3,000 กม. ก่อน', read: true },
+      { id: 'b5', time: nfDay(-1, 11, 30), person: NF_TH_PEOPLE[2], icon: 'star', tone: 'amber', title: 'ให้รีวิว 5 ดาว', body: '“รถใหม่ สะอาด คืนรถง่ายมาก”', read: true },
+      { id: 'b6', time: nfDay(-4, 8, 0), icon: 'book', tone: 'plain', title: 'สรุปประจำสัปดาห์พร้อมแล้ว', body: 'จอง 18 ครั้ง · ฿21,400', read: true },
+    ],
+    fresh: [
+      { person: NF_TH_PEOPLE[3], icon: 'calendar', tone: 'sky', title: 'ขอจองบิ๊กสกู๊ตเตอร์ 160', body: 'พรุ่งนี้ · 1 วัน · ฿550', actions: [{ id: 'ok', label: 'ยืนยัน', variant: 'primary', done: 'ยืนยันแล้ว' }, { id: 'no', label: 'ปฏิเสธ', done: 'ปฏิเสธแล้ว' }] },
+      { icon: 'wallet', tone: 'good', title: 'ได้รับเงินแล้ว', body: '฿550 จากการจอง #2042' },
+      { icon: 'clock', tone: 'warn', title: 'รถคันที่ 3 ใกล้ถึงเวลาคืนใน 30 นาที', body: 'นิดา · สกู๊ตเตอร์ 125' },
+    ],
+  },
+};
+/** Pretend server: answers after a short wait. */
+const nfServer = (ms = 900) => () => new Promise((ok) => setTimeout(ok, ms));
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -1150,6 +1213,153 @@ function update() {
       ['--st-h · --st-fs', 'Height (44px) and number size (17px); <code>size: \'sm\' | \'lg\'</code> sets both.'],
     ],
     notes: '<p>The number is a spinbutton: arrows step, Page Up/Down step ten times, Home/End go to the limits, Enter or typing a digit lets you type a value (Enter keeps it, Escape cancels). The buttons repeat while held. A hidden status line says when a limit is reached. With reduced motion the digits change without rolling.</p>',
+  },
+  notifications: {
+    title: 'Notification feed',
+    lead: 'A list of notifications, newest first, grouped by day. Unread ones carry a dot; opening one or <b>Mark all as read</b> lets the dots go, one after another. New ones <b>slide in at the top</b> — or, if you have scrolled down, wait behind a “2 new” pill so the list never jumps under you. Rows can carry buttons that show their own progress, and can be dismissed.',
+    examples: [
+      {
+        title: 'Notification list',
+        desc: 'Click a row to read it, try Accept on the invite, hover a row for ✕. Press “New notification” — then scroll down a little and press it again to see the pill. Keyboard: ↑ ↓ between rows, Delete dismisses.',
+        stage: { height: 640, pad: true },
+        controls: [
+          { type: 'switch', key: 'group', label: 'Group by day', value: true },
+          { type: 'switch', key: 'tabs', label: 'All / Unread tabs', value: true },
+          { type: 'switch', key: 'dismiss', label: 'Dismiss button', value: true },
+          { type: 'seg', key: 'h', label: 'List height', options: [['320', '320px'], ['460', '460px']], value: '460' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'new', label: 'New notification', icon: 'bell', primary: true, run: (stage) => { const nf = stage.querySelector('.cp-nf').__nf; if (!nf) return; const k = (nf.__k = (nf.__k || 0) + 1); nf.add({ ...NF_NEW_EN[(k - 1) % NF_NEW_EN.length], id: `new${k}`, time: new Date() }); } },
+          { type: 'button', key: 'all', label: 'Mark all as read', icon: 'check', run: (stage) => stage.querySelector('.cp-nf').__nf?.readAll() },
+        ],
+        html: () => '<div class="cp-nf-wrap"><div class="cp-nf"></div></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-nf');
+          M.reduceMotion(c.rm ? true : null);
+          const nf = C.notifications(box, {
+            items: NF_EN(), group: c.group, tabs: c.tabs, dismissible: c.dismiss, height: +c.h,
+            onOpen: (it) => O.toast(`Open: ${it.person ? `${it.person.name} ` : ''}${it.title}`, { icon: 'external' }),
+            onAction: nfServer(),
+          });
+          box.__nf = nf;
+          return () => { nf.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            'items,                       // [{ id, time, person, icon, tone, title, body, meta, actions, read }]',
+            !c.group ? 'group: false,                // one list, no Today / Yesterday headings' : '',
+            !c.tabs ? 'tabs: false,' : '',
+            !c.dismiss ? 'dismissible: false,' : '',
+            `height: ${c.h},                 // scrolls past this`,
+            'onOpen: (item) => router.go(item.href),',
+            "onAction: (item, action) => api.answer(item.id, action),   // a Promise; the button spins until it settles",
+            'onChange: (unread) => bell.setCount(unread),',
+          ].filter(Boolean);
+          return tabsOf(`import { notifications } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows appear and go without sliding\n" : ''}
+const nf = notifications(document.querySelector('#inbox'), {
+  ${opts.join('\n  ')}
+})
+
+// a new one arrives (from a socket, polling…)
+nf.add({
+  person: { name: 'Niran Sae' }, icon: 'chat',
+  title: 'replied to your comment', body: 'Done — I moved it to Friday.',
+})
+// nf.readAll() · nf.read(id) · nf.remove(id) · nf.setFilter('unread') · nf.unread`,
+          `<div id="inbox"></div>`,
+          `#inbox { max-width: 440px; }
+#inbox .nf { --nf-h: ${c.h}px; }${!c.dismiss ? '' : '\n/* the ✕ shows on hover; on touch screens it is always there */'}`);
+        },
+      },
+      {
+        title: 'Bell in the top bar',
+        desc: 'Open the bell to see the feed in a popover; the badge follows the unread count. “Simulate a new one” rings the bell — with the popover open, it slides into the list.',
+        stage: { height: 560, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'badge', label: 'Badge', options: [['count', 'Number'], ['dot', 'Dot']], value: 'count' },
+          { type: 'button', key: 'ring', label: 'Simulate a new one', icon: 'bell', primary: true, run: (stage) => stage.querySelector('.cp-nf-bar').__ring?.() },
+        ],
+        html: (c) => { const T = NF_T[c.lang]; return `<div class="cp-nf-bar"><b class="cp-nf-brand">${icon('moto')}${esc(T.brand)}</b><button type="button" class="iconbtn cp-nf-bell" aria-label="${esc(T.bell)}" aria-haspopup="dialog" aria-expanded="false">${icon('bell')}<span class="cp-nf-n${c.badge === 'dot' ? ' is-dot' : ''}" hidden></span></button></div><div class="cp-nf-page">${'<i></i>'.repeat(6)}</div>`; },
+        mount: (stage, c) => {
+          const T = NF_T[c.lang], bar = stage.querySelector('.cp-nf-bar'), bell = bar.querySelector('.cp-nf-bell'), n = bell.querySelector('.cp-nf-n');
+          let store = T.items(), live = null, layer = null, k = 0, last = null;
+          const drop = () => { if (live) { store = live.items; live.destroy(); live = null; } };
+          const setBadge = (count) => {
+            n.hidden = !count; n.textContent = c.badge === 'dot' ? '' : count > 9 ? '9+' : count;
+            bell.setAttribute('aria-label', count ? `${T.bell} (${count})` : T.bell);
+            if (count > (last ?? count)) M.pop(n);
+            last = count;
+          };
+          const open = () => {
+            if (layer && !layer.closing) { layer.close(); return; }
+            drop();
+            layer = O.popover(bell, '<div class="cp-nf-pop"></div>', { align: 'end', className: 'cp-nf-popover', label: T.bell, onMount: (el) => {
+              live = C.notifications(el.querySelector('.cp-nf-pop'), { items: store, plain: true, height: 380, locale: T.locale, words: T.words, onChange: setBadge, onAction: nfServer(), onOpen: (it) => O.toast(T.open(it.title), { icon: 'external' }) });
+            } });
+          };
+          bell.addEventListener('click', open);
+          bar.__ring = () => {
+            const it = { ...T.fresh[k % T.fresh.length], id: `f${++k}`, time: new Date() };
+            M.wiggle(bell.querySelector('svg'));
+            if (live && layer && !layer.closing) live.add(it);
+            else { drop(); store = [it, ...store]; setBadge(store.filter((x) => !x.read).length); }
+          };
+          setBadge(store.filter((x) => !x.read).length);
+          return () => { layer?.close(); drop(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { notifications } from '@tandem/components'
+import { popover } from '@tandem/overlays'
+import { wiggle } from '@tandem/motion'
+
+let items = await api.notifications(), feed = null
+${th ? `const words = {
+  title: 'การแจ้งเตือน', all: 'ทั้งหมด', unread: 'ยังไม่อ่าน', markAll: 'อ่านแล้วทั้งหมด',
+  today: 'วันนี้', yesterday: 'เมื่อวาน', earlier: 'ก่อนหน้านี้', now: 'เมื่อสักครู่',
+  empty: 'ยังไม่มีการแจ้งเตือน', emptyUnread: 'อ่านครบหมดแล้ว', newer: (n) => \`ใหม่ \${n} รายการ\`,
+}
+` : ''}
+bell.addEventListener('click', () => popover(bell, '<div class="feed"></div>', {
+  align: 'end',
+  onMount: (el) => {
+    feed = notifications(el.querySelector('.feed'), {
+      items, plain: true, height: 380,${th ? " locale: 'th-TH', words," : ''}
+      onChange: setBadge,
+      onAction: (item, action) => api.answer(item.id, action),
+    })
+  },
+}))
+
+socket.on('notification', (item) => {
+  wiggle(bell.querySelector('svg'))
+  if (feed?.root.isConnected) feed.add(item)          // popover open: it slides in
+  else { items = [item, ...(feed?.items ?? items)]; feed = null; setBadge(items.filter((x) => !x.read).length) }
+})
+
+function setBadge(count) {
+  badge.hidden = !count
+  ${c.badge === 'dot' ? "badge.textContent = ''            // just a dot" : "badge.textContent = count > 9 ? '9+' : count"}
+}`,
+          `<button class="iconbtn bell" aria-label="${th ? 'การแจ้งเตือน' : 'Notifications'}" aria-haspopup="dialog">
+  <svg>…bell…</svg>
+  <span class="badge"${c.badge === 'dot' ? ' data-dot' : ''} hidden></span>
+</button>`,
+          `.bell { position: relative; }
+.bell .badge { position: absolute; top: -5px; right: -5px; border: 2px solid var(--bg); }${c.badge === 'dot' ? '\n.bell .badge[data-dot] { min-width: 0; width: 12px; height: 12px; padding: 0; top: -2px; right: -2px; }' : ''}
+/* the popover: */
+.pop:has(.feed) { width: min(400px, calc(100vw - 16px)); padding: 0; }`);
+        },
+      },
+    ],
+    api: [
+      ['notifications(el, { items, group, filter, header, tabs, markAll, dismissible, height, plain, locale, when, words, onOpen, onAction, onDismiss, onChange })', 'An item is <code>{ id, time, title, body, meta, person, icon, tone, href, read, actions, dismissible }</code>. <code>person</code> adds an avatar and the name in bold; <code>icon</code> without a person draws a coloured tile. <code>html</code> replaces the title with your own (trusted) markup.'],
+      ['actions: [{ id, label, variant, done }]', '<code>onAction(item, id)</code> may return a Promise. The button spins until it settles; then the buttons turn into <code>done</code> (or the string the Promise gives). A rejected Promise shakes the button; <code>false</code> leaves things as they were.'],
+      ["nf.add(item | items) · nf.update(id, patch) · nf.read(id | ids, read = true) · nf.readAll() · nf.remove(id) · nf.setFilter('all' | 'unread') · nf.setItems(items)", '<code>nf.items</code>, <code>nf.unread</code> and <code>nf.filter</code> read the state. <code>onChange(unread)</code> runs when the unread count changes — handy for a bell badge.'],
+      ['--nf-h · .nf--plain', 'Height of the scrolling list (or <code>height</code>); <code>plain: true</code> drops the border and background for use inside a popover or card.'],
+    ],
+    notes: '<p>Times are written for the <code>locale</code> (“5 min ago”, “Yesterday 16:20”) and stay fresh while the page is open; pass <code>when(date)</code> for your own. Each row is one button (or a link with <code>href</code>) whose label starts with “Unread:” while it is unread, so screen readers hear it. ↑ ↓ Home End move between rows and Delete dismisses. A hidden status line announces new notifications, dismissals and results. With reduced motion rows appear and go without sliding.</p>',
   },
   slider: {
     title: 'Slider',

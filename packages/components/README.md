@@ -218,6 +218,25 @@ days.value; days.set(7); days.stepBy(1); days.setRange({ max: 14 })
 `step: 0.5` shows one decimal; `format` replaces the default grouping; `name` adds a hidden input. Sizes:
 `--st-h`, `--st-fs`.
 
+## Notification feed
+Newest first, grouped by day, unread dots, All / Unread tabs, "Mark all as read", row buttons and dismiss.
+```js
+import { notifications } from '@tandem/components'
+
+const nf = notifications(document.querySelector('#inbox'), {
+  items: [{ id: 1, time: new Date(), person: { name: 'Pim Wong' }, icon: 'chat',
+            title: 'commented on “Roadmap”', body: 'Looks good!',
+            actions: [{ id: 'like', label: 'Like', done: 'Liked' }] }],
+  height: 420,                                         // the list scrolls past this
+  onAction: (item, action) => api.answer(item.id, action),   // a Promise: the button spins until it settles
+  onChange: (unread) => setBadge(unread),
+})
+nf.add(item)          // slides in at the top (or waits behind a "1 new" pill if the reader scrolled down)
+nf.readAll(); nf.read(id); nf.remove(id); nf.setFilter('unread'); nf.unread
+```
+`plain: true` for inside a popover; `group: false` for one list; `words` and `locale` for other languages;
+`when(date)` for your own time text. Height: `--nf-h`.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

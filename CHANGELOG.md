@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.19.0 — 2026-12-04
+- `@tandem/components` 0.14.0: new `notifications(el, { items, group, filter, header, tabs, markAll, dismissible, height, plain, locale, when, words, onOpen, onAction, onDismiss, onChange })`.
+  A notification feed, newest first, grouped into Today, Yesterday and Earlier with sticky headings. Unread rows
+  carry a dot and a light tint; opening one, or "Mark all as read", lets the dots go one after another. All /
+  Unread tabs with a live count. A new notification slides in at the top; if the reader has scrolled down, the
+  list stays still and a "2 new" pill waits at the top. Rows can carry buttons (Accept / Decline): the button
+  spins while `onAction` works, then the buttons turn into a short result ("Accepted"); a failure shakes it.
+  Rows can be dismissed (✕ or Delete). Times follow the `locale` and stay fresh. ↑ ↓ Home End move between rows.
+- Packages that use `@tandem/components` now ask for `^0.14.0`.
+- Playground: Data display › Notification feed (a list with its options, and a bell in a top bar that opens the
+  feed in a popover, in Thai or English).
+
 ## 0.18.0 — 2026-12-04
 - `@tandem/components` 0.13.0: new `stepper(el, { value, min, max, step, unit, prefix, format, locale, size, name, disabled, words, onChange })`.
   A number with − and +. Its digits roll like an odometer, up when it goes up and down when it goes down, and only
