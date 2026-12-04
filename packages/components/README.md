@@ -128,6 +128,25 @@ board.move(id, 'done'); board.add(card, 0); board.cards()
 On a phone, hold a card to pick it up (a swipe still scrolls; columns snap one at a time). Keyboard: Space picks
 up, arrows move, Space drops, Escape cancels. Column width: `--kb-col` (280px).
 
+## Signature pad
+Sign with a finger, a pen or the mouse. The line gets thinner when you move fast and thicker when you slow down.
+```js
+import { signaturePad } from '@tandem/components'
+
+const sig = signaturePad(document.querySelector('#sign'), {
+  // color: '#1f3a93',      default: the text colour (readable in dark mode)
+  // width: [1.2, 3.6],     thinnest and thickest line in px
+  onChange: (isEmpty) => { sendBtn.disabled = isEmpty },
+})
+sig.toImage({ background: '#fff' })   // trimmed PNG data URL (dark ink unless you pass color)
+sig.toSVG()                            // an SVG string
+const data = sig.toJSON()              // save the strokes…
+sig.fromJSON(data, { animate: true })  // …and show them again, drawn stroke by stroke
+sig.undo(); sig.clear(); sig.replay(); sig.isEmpty
+```
+`readOnly: true, tools: false` shows a saved signature. Shape: `--sig-ratio` (3 / 1); taller is easier on a phone.
+Pass `words` to translate the hint, buttons and screen-reader text.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

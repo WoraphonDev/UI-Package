@@ -244,3 +244,16 @@
 .cp-kb-due svg { width: 12px; height: 12px; }
 .cp-kb-due.is-soon { color: var(--warn); font-weight: 600; }
 .cp-kb-due.is-done { color: var(--good); }
+
+/* signature demos */
+.cp-sig-wrap { width: min(520px, 100%); display: grid; gap: 12px; justify-items: center; }
+.cp-sig { width: 100%; }
+.cp-sig-out { display: grid; justify-items: center; gap: 4px; min-height: 0; }
+.cp-sig-out img { max-width: 260px; max-height: 90px; border-radius: 10px; border: 1px solid var(--line); background: #fff; padding: 4px; }
+.cp-sig-out small { font-size: 12px; color: var(--muted); }
+.cp-sig-form { width: min(440px, 100%); display: grid; gap: 10px; padding: 18px; }
+.cp-sig-form h3 { margin: 0; font-size: var(--fs-lg); }
+.cp-sig-form p { margin: 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+.cp-sig-field { display: grid; gap: 4px; }
+.cp-sig-field small, .cp-sig-lab { font-size: 12px; font-weight: 600; color: var(--muted); }
+.cp-sig-agree { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; cursor: pointer; }

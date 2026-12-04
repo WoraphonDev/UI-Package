@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.14.0 — 2026-12-04
+- `@tandem/components` 0.9.0: new `signaturePad(el, { color, width, pressure, guide, tools, readOnly, words, onChange, onEnd })`.
+  Sign with a finger, a pen or the mouse. The line is smoothed and gets thinner when you move fast and thicker
+  when you slow down (a pen's pressure is used when there is one). The ink follows the text colour, so it stays
+  readable in dark mode and redraws when the theme changes. The "Sign here" hint fades with the first stroke;
+  undo lifts the last stroke off, clear dissolves it all, `replay()` draws it again at the speed it was signed.
+  Export with `toImage()` (trimmed PNG, any background, dark ink), `toSVG()` or `toJSON()`, and load the strokes
+  back with `fromJSON(data, { animate })`; they scale to any pad size. Shape: `--sig-ratio`.
+- Packages that use `@tandem/components` now ask for `^0.9.0`.
+- Playground: Forms › Signature pad (a pad with every option and image export, and an agreement form in Thai or English).
+
 ## 0.13.0 — 2026-12-04
 - `@tandem/motion` 0.7.0: new `holdConfirm(button, { duration, look, tone, hint, done, back, haptic, onConfirm, onCancel })`.
   For actions that should not happen by accident. While held, colour floods the button from the left (the label

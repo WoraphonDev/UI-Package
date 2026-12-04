@@ -115,6 +115,13 @@ const KB_SHOP = {
     words: {}, moved: (t, c) => `${t} moved to ${c}` },
 };
 
+/* Signature pad demo text */
+const SIG_T = {
+  en: { title: 'Rental agreement', terms: 'I have checked the vehicle, received the keys and agree to return it by the date above in the same condition.', name: 'Full name', agree: 'I agree to the terms', sign: 'Sign below', submit: 'Sign and send', sent: 'Agreement signed', again: 'Sign again', hint: 'Sign here', words: {} },
+  th: { title: 'สัญญาเช่า', terms: 'ข้าพเจ้าได้ตรวจสภาพรถ รับกุญแจเรียบร้อย และยินยอมคืนรถตามวันที่ระบุในสภาพเดิม', name: 'ชื่อ–นามสกุล', agree: 'ยอมรับเงื่อนไข', sign: 'เซ็นชื่อด้านล่าง', submit: 'เซ็นและส่ง', sent: 'เซ็นสัญญาแล้ว', again: 'เซ็นใหม่', hint: 'เซ็นชื่อตรงนี้',
+    words: { label: 'ลายเซ็น', hint: 'เซ็นชื่อตรงนี้', undo: 'ย้อนเส้นล่าสุด', clear: 'ล้างลายเซ็น', signed: 'เซ็นแล้ว', empty: 'ยังไม่ได้เซ็น', cleared: 'ล้างลายเซ็นแล้ว' } },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -2615,6 +2622,123 @@ kanban(document.querySelector('#bikes'), {
       ['--kb-col', 'Column width (280px). On phones a column takes most of the screen and the board snaps one column at a time.'],
     ],
     notes: '<p>Cards are focusable. Space picks one up, the arrow keys move it within and between columns (skipping columns that refuse it), Space drops it and Escape puts it back, and a hidden status line reads out every step. Links and buttons inside a card still work and never start a drag. With reduced motion, cards jump instead of flying.</p>',
+  },
+  signature: {
+    title: 'Signature pad',
+    lead: 'Sign with a finger, a pen or the mouse. The line gets <b>thinner when you move fast</b> and thicker when you slow down (or press harder with a pen), like ink. Undo lifts the last stroke off, Clear dissolves it, and Replay draws it again at the speed it was signed. Save it as a picture, an SVG or as data to load back later.',
+    examples: [
+      {
+        title: 'Sign here',
+        desc: 'Sign in the box. The buttons in its corner undo the last stroke or clear it all.',
+        stage: { height: 420, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'ink', label: 'Ink', options: [['auto', 'Text colour'], ['#1f3a93', 'Blue'], ['#14161c', 'Black']], value: 'auto' },
+          { type: 'range', key: 'max', label: 'Thickest line', min: 2, max: 7, step: 0.5, value: 3.6, unit: ' px' },
+          { type: 'switch', key: 'pressure', label: 'Thinner when fast', value: true },
+          { type: 'switch', key: 'guide', label: 'Line and ×', value: true },
+          { type: 'switch', key: 'tools', label: 'Undo and clear buttons', value: true },
+          { type: 'text', key: 'hint', label: 'Hint', value: 'Sign here' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'replay', label: 'Replay', icon: 'play', run: (stage) => stage.querySelector('.cp-sig').__sig?.replay() },
+          { type: 'button', key: 'save', label: 'Save as image', icon: 'image', primary: true, run: (stage) => {
+            const sig = stage.querySelector('.cp-sig').__sig, out = stage.querySelector('.cp-sig-out');
+            if (!sig || sig.isEmpty) { O.toast('Sign first', { icon: 'info' }); return; }
+            out.innerHTML = `<img alt="Signature" src="${sig.toImage({ background: '#ffffff' })}"><small>PNG · trimmed · white background</small>`; M.pop(out.firstChild);
+          } },
+        ],
+        html: () => '<div class="cp-sig-wrap"><div class="cp-sig"></div><div class="cp-sig-out" aria-live="polite"></div></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-sig');
+          M.reduceMotion(c.rm ? true : null);
+          const sig = C.signaturePad(box, { color: c.ink === 'auto' ? 'currentColor' : c.ink, width: [Math.max(0.8, c.max / 3), c.max], pressure: c.pressure, guide: c.guide, tools: c.tools, words: { hint: c.hint } });
+          box.__sig = sig;
+          return () => { sig.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [c.ink !== 'auto' ? `color: '${c.ink}'` : '', +c.max !== 3.6 ? `width: [${+(Math.max(0.8, c.max / 3)).toFixed(1)}, ${c.max}]` : '', c.pressure ? '' : 'pressure: false',
+            c.guide ? '' : 'guide: false', c.tools ? '' : 'tools: false', c.hint !== 'Sign here' ? `words: { hint: ${q(c.hint)} }` : ''].filter(Boolean);
+          return tabsOf(`import { signaturePad } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // undo, clear and replay happen at once\n" : ''}
+const sig = signaturePad(document.querySelector('#sign'), {${opts.length ? `\n  ${opts.join(',\n  ')},` : ''}
+  onChange: (isEmpty) => { sendBtn.disabled = isEmpty },
+})
+
+// later
+const png = sig.toImage({ background: '#fff' })       // trimmed to the ink; a data URL for an <img> or an upload
+const svg = sig.toSVG()                                // crisp at any size, e.g. in a PDF
+const data = sig.toJSON()                              // save it…
+sig.fromJSON(data, { animate: true })                  // …and show it again later, drawn stroke by stroke
+// sig.undo() · sig.clear() · sig.replay() · sig.isEmpty`,
+          `<div id="sign"></div>`,
+          `/* the pad fills its box's width; its shape comes from --sig-ratio */
+#sign { max-width: 520px; --sig-ratio: 3 / 1; }${c.ink === 'auto' ? '\n/* the ink follows the text colour, so it stays readable in dark mode;\n   toImage() and toSVG() use dark ink unless you pass color */' : ''}`);
+        },
+      },
+      {
+        title: 'Agreement form',
+        desc: 'Send stays off until the box is ticked and the form is signed. After sending, the signature is shown read-only and drawn again from the saved data.',
+        stage: { height: 560, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'ratio', label: 'Pad shape', options: [['3 / 1', 'Wide'], ['2 / 1', 'Taller']], value: '2 / 1' },
+        ],
+        html: (c) => { const T = SIG_T[c.lang]; return `<form class="card cp-sig-form" style="--sig-ratio:${c.ratio}"><h3>${esc(T.title)}</h3><p>${esc(T.terms)}</p><label class="cp-sig-field"><small>${esc(T.name)}</small><input class="input" name="n" autocomplete="name"></label><small class="cp-sig-lab">${esc(T.sign)}</small><div class="cp-sig-pad"></div><label class="cp-sig-agree">${C.chk(false, T.agree)}<span>${esc(T.agree)}</span></label>${C.btn(T.submit, { variant: 'primary', icon: 'check', type: 'submit', block: true })}</form>`; },
+        mount: (stage, c) => {
+          const T = SIG_T[c.lang], form = stage.querySelector('.cp-sig-form'), send = form.querySelector('button[type="submit"]'), check = form.querySelector('.check');
+          let sig = null;
+          const ready = () => { send.disabled = !sig || sig.isEmpty || check.getAttribute('aria-checked') !== 'true'; };
+          const fresh = () => { sig?.destroy(); sig = C.signaturePad(form.querySelector('.cp-sig-pad'), { words: T.words, onChange: ready }); ready(); };
+          fresh();
+          check.addEventListener('click', () => setTimeout(ready, 0));
+          form.addEventListener('submit', (e) => {
+            e.preventDefault(); if (send.disabled) return;
+            const data = sig.toJSON(); sig.destroy();
+            sig = C.signaturePad(form.querySelector('.cp-sig-pad'), { readOnly: true, tools: false, words: T.words });
+            sig.fromJSON(data, { animate: true });
+            O.toast(T.sent);
+            send.querySelector('span').textContent = T.again; send.type = 'button';
+            send.onclick = () => { send.onclick = null; send.type = 'submit'; send.querySelector('span').textContent = T.submit; fresh(); };
+          });
+          return () => sig?.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { signaturePad } from '@tandem/components'
+
+// the pad's shape comes from CSS: --sig-ratio: ${c.ratio} (${c.ratio === '2 / 1' ? 'taller, easier on a phone' : 'wide and short'})
+const sig = signaturePad(form.querySelector('.pad'), {${th ? `
+  words: { label: 'ลายเซ็น', hint: 'เซ็นชื่อตรงนี้', undo: 'ย้อนเส้นล่าสุด', clear: 'ล้างลายเซ็น', signed: 'เซ็นแล้ว', empty: 'ยังไม่ได้เซ็น' },` : ''}
+  onChange: () => { send.disabled = sig.isEmpty || !agreed() },
+})
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault()
+  await api.post('/agreements', {
+    name: form.n.value,
+    signature: sig.toImage({ background: '#fff' }),   // a picture for the PDF
+    strokes: sig.toJSON(),                            // the strokes, to show it again later
+  })
+})
+
+// show a saved signature, read-only, drawn stroke by stroke
+signaturePad(box, { readOnly: true, tools: false }).fromJSON(saved.strokes, { animate: true })`,
+          `<form>
+  <input class="input" name="n">
+  <div class="pad" style="--sig-ratio: ${c.ratio}"></div>
+  <button type="submit" class="btn btn--primary" disabled>${th ? 'เซ็นและส่ง' : 'Sign and send'}</button>
+</form>`,
+          `.pad { --sig-ratio: ${c.ratio}; }   /* ${c.ratio === '2 / 1' ? 'taller: easier on a phone' : 'wide and short'} */`);
+        },
+      },
+    ],
+    api: [
+      ['signaturePad(el, { color, width, pressure, guide, tools, readOnly, words, onChange, onEnd })', '<code>color</code>: <code>currentColor</code> (default, follows the theme) or any colour. <code>width</code>: [thinnest, thickest] in px. <code>pressure: false</code> draws one even width.'],
+      ['sig.undo() · sig.clear() · sig.replay() · sig.isEmpty', 'Undo lifts the last stroke off, clear dissolves it all, replay draws it again (returns a promise).'],
+      ['sig.toImage({ type, background, color, trim, scale })', 'A data URL. Trimmed to the ink with a small margin, dark ink and a transparent background unless you say otherwise.'],
+      ['sig.toSVG({ color }) · sig.toJSON() · sig.fromJSON(data, { animate })', 'An SVG string, or the strokes as plain data to save and show again later (it scales to any pad size).'],
+      ['--sig-ratio', 'The pad’s shape (3 / 1). Taller pads are easier to sign on a phone.'],
+    ],
+    notes: '<p>The pad stops the page from scrolling only while a finger is on it. A pen’s pressure is used when there is one. The pad has an accessible name that says whether it is signed, and a hidden status line reads out changes; people who cannot draw need another way to sign (a typed name and a checkbox, for example). With reduced motion, undo, clear and replay happen at once.</p>',
   },
   swipe: {
     title: 'Swipe actions',
