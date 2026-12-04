@@ -109,6 +109,25 @@ dp.value; dp.set({ start, end }); dp.clear(); dp.go(+1)
 `mode: 'single'` picks one date. It sits inline: put it in a pop-over or a bottom sheet from `@tandem/overlays`.
 Keyboard: arrows move a day or a week, Page Up / Page Down a month, Enter picks.
 
+## Kanban board
+Columns of cards you drag between columns or up and down. A picked-up card hangs from where you hold it and
+swings as you move; a gap opens where it will land and the other cards slide aside.
+```js
+import { kanban } from '@tandem/components'
+
+const board = kanban(document.querySelector('#board'), {      // give #board a height
+  columns: [{ id: 'todo', title: 'To do' }, { id: 'doing', title: 'In progress', limit: 3 }, { id: 'done', title: 'Done' }],
+  cards: tasks.map((t) => ({ id: t.id, column: t.status, title: t.title, text: t.note, tags: [t.area] })),
+  render: (card) => '…',                                      // optional: your own card
+  canDrop: (card, to) => to !== 'done' || card.column === 'doing',   // optional rules
+  onMove: (card, { from, to, index }) => save(card.id, to, index),   // return false to put it back
+  onOpen: (card) => openTask(card.id),
+})
+board.move(id, 'done'); board.add(card, 0); board.cards()
+```
+On a phone, hold a card to pick it up (a swipe still scrolls; columns snap one at a time). Keyboard: Space picks
+up, arrows move, Space drops, Escape cancels. Column width: `--kb-col` (280px).
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

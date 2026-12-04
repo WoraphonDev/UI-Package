@@ -98,6 +98,23 @@ const rpPresets = (lang) => RP_T[lang].presets.map(([label, v]) => {
   return { label, start: tlDay(sat), end: tlDay(sat + 1) };
 });
 
+/* Kanban demo data */
+const KB_COLS = [['todo', 'To do', '#94a3b8'], ['doing', 'In progress', '#5b4cf0'], ['review', 'Review', '#d97706'], ['done', 'Done', '#16a36a']];
+const KB_CARDS = [
+  ['k1', 'todo', 'Booking screen: empty state', 'Mobile', 0, 3], ['k2', 'todo', 'Export invoices as PDF', 'Payments', 1, 6], ['k3', 'todo', 'Reminder email the day before', 'Ops', 2, 8],
+  ['k4', 'doing', 'Calendar: drag to move a booking', 'Mobile', 3, 1], ['k5', 'doing', 'Refunds for cancelled orders', 'Payments', 1, 2],
+  ['k6', 'review', 'Sign-in with a one-time code', 'Ops', 0, 0], ['k7', 'review', 'Dark mode for reports', 'Mobile', 2, -1],
+  ['k8', 'done', 'Search across customers', 'Ops', 3, -3], ['k9', 'done', 'Price per day by season', 'Payments', 0, -5],
+];
+const KB_TONE = { Mobile: 'accent', Payments: 'good', Ops: 'warn' };
+const kbCard = (c) => `<div class="kb__tags">${C.tag(c.module, KB_TONE[c.module], false)}</div><b class="kb__title">${esc(c.title)}</b><div class="kb__meta">${C.av(people[c.who % people.length], 'sm')}<span class="cp-kb-due${c.due < 0 ? ' is-done' : c.due <= 1 ? ' is-soon' : ''}">${icon('clock')}${c.due < 0 ? 'Done' : c.due === 0 ? 'Today' : c.due === 1 ? 'Tomorrow' : `In ${c.due} days`}</span></div>`;
+const KB_SHOP = {
+  th: { cols: [['wait', 'รอรับรถ'], ['out', 'กำลังเช่า'], ['check', 'รอตรวจสภาพ'], ['ready', 'พร้อมให้เช่า']], cards: [['s1', 'wait', '1กข 2041 · Somchai', 'นัดรับ 10:00'], ['s2', 'wait', '2กจ 3365 · Tom', 'นัดรับ 14:30'], ['s3', 'out', '3กค 5520 · Nok', 'คืน พรุ่งนี้'], ['s4', 'out', '5กค 4408 · Yui', 'คืน ศ.'], ['s5', 'check', '1กง 7731', 'ล้างรถ + เช็กยาง'], ['s6', 'ready', '4กข 9014', 'Scooter 125'], ['s7', 'ready', '1กฉ 6612', 'Scooter 125']],
+    words: { empty: 'ยังไม่มีรายการ', add: 'เพิ่มรายการ', hint: 'กด Space เพื่อหยิบ ลูกศรเพื่อย้าย Space เพื่อวาง Esc เพื่อยกเลิก', grabbed: (t, c, p, n) => `หยิบ ${t} แล้ว อยู่ที่ ${c} ลำดับ ${p} จาก ${n}`, moving: (c, p, n) => `${c} ลำดับ ${p} จาก ${n}`, dropped: (t, c, p) => `วาง ${t} ที่ ${c} ลำดับ ${p}`, cancelled: (t) => `วาง ${t} คืนที่เดิม`, refused: (c) => `${c} รับรายการนี้ไม่ได้`, full: (c) => `${c} เต็มแล้ว` }, moved: (t, c) => `ย้าย ${t} ไป ${c} แล้ว` },
+  en: { cols: [['wait', 'Waiting for pick-up'], ['out', 'Out now'], ['check', 'Being checked'], ['ready', 'Ready']], cards: [['s1', 'wait', 'Bike 1 · Somchai', 'Pick-up 10:00'], ['s2', 'wait', 'Bike 6 · Tom', 'Pick-up 14:30'], ['s3', 'out', 'Bike 3 · Nok', 'Back tomorrow'], ['s4', 'out', 'Bike 7 · Yui', 'Back Fri'], ['s5', 'check', 'Bike 4', 'Wash + tyres'], ['s6', 'ready', 'Bike 5', 'Scooter 125'], ['s7', 'ready', 'Bike 8', 'Scooter 125']],
+    words: {}, moved: (t, c) => `${t} moved to ${c}` },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -2490,6 +2507,114 @@ field.addEventListener('click', () => {
       ['--rp-cell', 'Size of one day (40px, 44px on phones).'],
     ],
     notes: '<p>Every day is a button with its full date as its name (and “not available” when it is taken). Only one day takes Tab; the arrow keys move from there, Page Up / Page Down change month, and a hidden status line says what was picked. Month and weekday names come from the browser for the locale you give, so <code>th-TH</code> shows Thai names and the Buddhist year. With reduced motion there is no fill or sliding.</p>',
+  },
+  kanban: {
+    title: 'Kanban board',
+    lead: 'Columns of cards you drag from one column to another, or up and down. A picked-up card lifts off the board and <b>hangs from where you hold it</b>, swinging a little as you move. A dashed gap opens where it will land and the other cards slide aside. Columns can have a limit. On a phone, hold a card for a moment to pick it up; a plain swipe still scrolls the board.',
+    examples: [
+      {
+        title: 'Team board',
+        desc: 'Drag cards between columns. “In progress” has a limit. With the keyboard: focus a card, Space picks it up, the arrows move it, Space drops it, Escape puts it back.',
+        stage: { height: 560, center: false, pad: true },
+        controls: [
+          { type: 'range', key: 'limit', label: '“In progress” limit', min: 0, max: 5, step: 1, value: 3 },
+          { type: 'switch', key: 'strict', label: 'Full columns refuse cards', value: false },
+          { type: 'switch', key: 'rule', label: 'Done only from Review', value: false },
+          { type: 'switch', key: 'add', label: '“Add card” buttons', value: true },
+          { type: 'range', key: 'col', label: 'Column width', min: 220, max: 320, step: 10, value: 260, unit: ' px' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'move', label: 'Move a card from code', icon: 'move', run: (stage) => { const kb = stage.querySelector('.cp-kb').__kb; const c = kb?.cards().find((x) => x.column === 'todo'); if (c) kb.move(c.id, 'doing', 0); } },
+          { type: 'button', key: 'reset', label: 'Reset board', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.cp-kb').__reset?.() },
+        ],
+        html: (c) => `<div class="cp-kb"${c.col !== 260 ? ` style="--kb-col:${c.col}px"` : ''}></div>`,
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-kb');
+          M.reduceMotion(c.rm ? true : null);
+          const cards = () => KB_CARDS.map(([id, column, title, module, who, due]) => ({ id, column, title, module, who, due, color: { Mobile: '#5b4cf0', Payments: '#16a36a', Ops: '#d97706' }[module] }));
+          let n = 0;
+          const kb = C.kanban(box, {
+            columns: KB_COLS.map(([id, title, color]) => ({ id, title, color, limit: id === 'doing' && c.limit ? c.limit : undefined })),
+            cards: cards(), render: kbCard, strictLimit: c.strict,
+            canDrop: c.rule ? (card, to) => to !== 'done' || card.column === 'review' || card.column === 'done' : undefined,
+            onMove: (card, m) => { if (m.from !== m.to) O.toast(`“${esc(card.title)}” → ${esc(KB_COLS.find((x) => x[0] === m.to)[1])}`, { undo: () => kb.move(card.id, m.from, m.fromIndex) }); },
+            onOpen: (card) => O.toast(`Open “${esc(card.title)}”`, { icon: 'eye' }),
+            onAdd: c.add ? (col) => kb.add({ id: `new${++n}`, column: col, title: `New task ${n}`, module: 'Ops', who: n, due: 7, color: '#d97706' }, 0) : undefined,
+          });
+          box.__kb = kb; box.__reset = () => kb.setCards(cards());
+          return () => { kb.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => tabsOf(`import { kanban } from '@tandem/components'
+import { toast } from '@tandem/overlays'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // cards jump instead of flying\n" : ''}
+const board = kanban(document.querySelector('#board'), {
+  columns: [
+    { id: 'todo', title: 'To do', color: '#94a3b8' },
+    { id: 'doing', title: 'In progress', color: '#5b4cf0'${c.limit ? `, limit: ${c.limit}` : ''} },
+    { id: 'review', title: 'Review', color: '#d97706' },
+    { id: 'done', title: 'Done', color: '#16a36a' },
+  ],
+  cards: tasks.map((t) => ({ id: t.id, column: t.status, title: t.title, module: t.module, who: t.owner, due: t.due })),
+  render: (card) => \`<b class="kb__title">\${card.title}</b><div class="kb__meta">\${avatar(card.who)} \${dueLabel(card.due)}</div>\`,${c.strict ? '\n  strictLimit: true,                        // a full column takes no more cards' : ''}${c.rule ? `
+  canDrop: (card, to) => to !== 'done' || card.column === 'review',   // Done only from Review` : ''}
+  onMove: async (card, { from, to, index }) => {
+    await api.patch('/tasks/' + card.id, { status: to, order: index })
+    toast(card.title + ' moved', { undo: () => board.move(card.id, from) })
+    // return false to put the card back
+  },
+  onOpen: (card) => openTask(card.id),${c.add ? `
+  onAdd: (column) => board.add({ id: newId(), column, title: 'New task' }, 0),` : ''}
+})
+
+// board.cards() · board.add(card, index) · board.update(id, patch) · board.move(id, column, index) · board.remove(id)`,
+          `<!-- give the board a height; columns scroll on their own -->
+<div id="board" style="height: 520px"></div>`,
+          c.col !== 260 ? `#board { --kb-col: ${c.col}px; }   /* phones: most of the screen, one column at a time */` : `#board { --kb-col: 260px; }   /* default 280px; phones: most of the screen */`),
+      },
+      {
+        title: 'Plain cards',
+        desc: 'No render function: the board draws a title, a line of text and tags. Every word it says (empty column, keyboard help, what a screen reader hears) can be changed.',
+        stage: { height: 420, center: false, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'tags', label: 'Tags', value: true },
+        ],
+        html: () => '<div class="cp-kb cp-kb--plain"></div>',
+        mount: (stage, c) => {
+          const T = KB_SHOP[c.lang], box = stage.querySelector('.cp-kb');
+          const kb = C.kanban(box, {
+            columns: T.cols.map(([id, title], i) => ({ id, title, color: ['#94a3b8', '#5b4cf0', '#d97706', '#16a36a'][i] })),
+            cards: T.cards.map(([id, column, title, text]) => ({ id, column, title, text, tags: c.tags && column === 'out' ? [{ label: c.lang === 'th' ? 'เช่าอยู่' : 'Out', tone: 'accent' }] : c.tags && column === 'check' ? [{ label: c.lang === 'th' ? 'ซ่อม' : 'Service', tone: 'warn' }] : [] })),
+            words: T.words,
+            onMove: (card, m) => { if (m.from !== m.to) O.toast(T.moved(esc(card.title), esc(T.cols.find((x) => x[0] === m.to)[1]))); },
+          });
+          return () => kb.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { kanban } from '@tandem/components'
+
+kanban(document.querySelector('#bikes'), {
+  columns: [{ id: 'wait', title: '${th ? 'รอรับรถ' : 'Waiting for pick-up'}' }, { id: 'out', title: '${th ? 'กำลังเช่า' : 'Out now'}' } /* … */],
+  cards: [
+    { id: 's1', column: 'wait', title: '${th ? '1กข 2041 · Somchai' : 'Bike 1 · Somchai'}', text: '${th ? 'นัดรับ 10:00' : 'Pick-up 10:00'}'${c.tags ? `, tags: [{ label: '${th ? 'เช่าอยู่' : 'Out'}', tone: 'accent' }]` : ''} },
+    // …
+  ],${th ? `
+  words: { empty: 'ยังไม่มีรายการ', add: 'เพิ่มรายการ', full: (col) => col + ' เต็มแล้ว' /* … every text */ },` : ''}
+  onMove: (card, { to }) => save(card.id, to),
+})`,
+          `<div id="bikes" style="height: 380px"></div>`,
+          `/* tags: good · warn · bad · accent · plain */`);
+        },
+      },
+    ],
+    api: [
+      ['kanban(el, { columns, cards, render, strictLimit, canDrop, onMove, onOpen, onAdd, words })', '<code>columns</code>: [{ id, title, color, limit }]. <code>cards</code>: [{ id, column, … }] in the order they show. <code>render(card)</code> draws your own card; the default shows <code>tags</code>, <code>title</code>, <code>text</code> and <code>meta</code>.'],
+      ['canDrop(card, columnId) · strictLimit', 'Your own rules; a column that says no tints red and the gap stays where it was. <code>strictLimit</code> makes a full column refuse cards (otherwise the count just turns amber, then red).'],
+      ['onMove(card, { from, to, index, fromIndex })', 'After a drop. Return <code>false</code> to slide it back (for example when saving fails).'],
+      ['board.cards() · add(card, index) · update(id, patch) · move(id, column, index) · remove(id) · setCards(list)', 'Read or change the board from code; every change slides into place.'],
+      ['--kb-col', 'Column width (280px). On phones a column takes most of the screen and the board snaps one column at a time.'],
+    ],
+    notes: '<p>Cards are focusable. Space picks one up, the arrow keys move it within and between columns (skipping columns that refuse it), Space drops it and Escape puts it back, and a hidden status line reads out every step. Links and buttons inside a card still work and never start a drag. With reduced motion, cards jump instead of flying.</p>',
   },
   swipe: {
     title: 'Swipe actions',

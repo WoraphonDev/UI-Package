@@ -133,6 +133,8 @@ export { timeline } from './src/timeline.js';
 export { swipeItem, swipeActions } from './src/swipe.js';
 /** Date range picker: a month calendar for one date or a start and an end. See src/daterange.js. */
 export { dateRange, formatRange } from './src/daterange.js';
+/** Kanban board: drag cards between columns and up and down, with limits and keyboard moves. See src/kanban.js. */
+export { kanban } from './src/kanban.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

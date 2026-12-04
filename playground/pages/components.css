@@ -236,3 +236,11 @@
 .cp-rp-field em:empty { display: none; }
 .cp-rp-pop { padding: 14px 16px 12px; max-width: calc(100vw - 16px); }
 .cp-rp-pop__foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+
+/* kanban demos */
+.cp-kb { height: 100%; }
+.cp-kb .kb__meta .av { width: 22px; height: 22px; font-size: 9.5px; }
+.cp-kb-due { display: inline-flex; align-items: center; gap: 4px; margin-left: auto; }
+.cp-kb-due svg { width: 12px; height: 12px; }
+.cp-kb-due.is-soon { color: var(--warn); font-weight: 600; }
+.cp-kb-due.is-done { color: var(--good); }

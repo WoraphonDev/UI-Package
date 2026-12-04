@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0 — 2026-12-04
+- `@tandem/components` 0.8.0: new `kanban(el, { columns, cards, render, strictLimit, canDrop, onMove, onOpen, onAdd, words })`.
+  Columns of cards you drag between columns or up and down. The picked-up card lifts off the board, hangs from
+  where you hold it and swings with your speed; a dashed gap opens where it will land and the other cards slide
+  aside; letting go flies it into the gap with a small settle. Column limits (amber when full, red when over, or
+  refused with `strictLimit`), your own drop rules (a refusing column tints red), the board and columns scroll
+  near the edges while dragging. On phones, hold to pick up and columns snap one at a time. Full keyboard moves
+  with spoken status, every text replaceable through `words`. API: cards, add, update, move, remove, setCards.
+- Playground: Components › Data display › Kanban board (a team board with limits and rules, and plain cards in
+  Thai or English).
+
 ## 0.11.0 — 2026-12-04
 - `@tandem/components` 0.7.0: new `dateRange(el, { mode, value, months, min, max, disabled, count, minDays, maxDays,
   presets, locale, weekStart, words, onChange, onInvalid })` and `formatRange(value, { locale, count })`.
