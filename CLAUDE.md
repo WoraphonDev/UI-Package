@@ -1,0 +1,57 @@
+# Tandem UI — motion & component library
+
+A library of motion, CSS styles, sidebar/navbar and components that other projects
+install as npm packages. Each project picks only the packages it needs. It began as the motion
+system of the "Tandem" demo app (`tandem/`), which stays in the repo as a full reference app.
+
+## Agreements with the owner (keep these)
+- Reply to the owner in **Thai**. They are not a developer by trade, so explain in plain words.
+- **Original work only.** When the owner shows a motion they like (link, video or description)
+  from someone else's site or a paid template, study how it moves and **write it again from
+  scratch**. Never copy their code, branding, assets or data.
+- Core is **Vanilla JS** (plain ES modules, no framework) so it works in any project.
+  React/Vue wrappers can come later if the owner asks.
+- Distributed as **npm packages** under the placeholder scope `@tandem/*` (the owner may rename it).
+- **GSAP 3** is a peer dependency. Import it as `gsap` and `gsap/Flip.js` (with the `.js`, so it
+  works in browsers through an import map, in Node, and in bundlers).
+- Every motion respects `prefers-reduced-motion` (use `RM()` / `D()` from `@tandem/motion`).
+
+## Layout
+```
+packages/
+  tokens/      CSS variables (light + dark), reset/base styles
+  icons/       icon(name) → inline SVG string, ICONS list
+  motion/      all animation helpers (indicator, swap, title, rise, count, drag, theme…)
+  components/  CSS + HTML builders + behaviours (button, seg, switch, tabs, meter, ring…)
+  overlays/    popover, menu, modal, drawer, toast, tooltip, command palette
+  shell/       app shell: sidebar (+ rail + flyout), topbar, page header/tabs, router, mobile tabbar
+playground/    the try-it website (built with the packages themselves)
+tandem/        the original demo app (reference only, not a package)
+```
+- No build step. Packages ship plain ES modules + CSS exactly as written.
+- The playground loads packages straight from `packages/` through an import map in
+  `playground/index.html`, and GSAP from the jsdelivr CDN.
+
+## Run the playground
+`npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open
+http://localhost:5180/playground/
+
+## How to add a new motion (the owner will ask for this often)
+1. Write it in `packages/motion/src/<file>.js` and export it from `packages/motion/index.js`.
+   Accept elements or selectors, return the GSAP tween/timeline, honour `RM()`/`D()`.
+2. Any CSS it needs goes in `packages/motion/motion.css`.
+3. Add a playground page in `playground/pages/motion.js` (demo + controls + code),
+   and add its entry to the Motion group in `playground/nav.js`.
+4. Bump the version in `packages/motion/package.json` (new motion → minor: 0.1.0 → 0.2.0)
+   and add a line to `CHANGELOG.md`.
+5. Open the playground and check it in light and dark mode and at mobile width.
+
+## Playground menu
+Getting started · Foundations · Motion · **Components** (Buttons · Forms · Pickers & tabs · Data display ·
+Progress — the owner asked for this finer split) · Overlays · Layout. Sections live in `playground/nav.js`;
+a section can point at another page file with `src` (all 5 Components sections use `pages/components.js`).
+Each page shows: a live demo, a controls panel and copyable code.
+- **Every control must change the code shown under it** (the owner checks this). Write `code: (c) => …`
+  and make each non-button control change the JS/HTML/CSS tabs.
+- `<select>` in pages becomes the animated dropdown on its own (overlays plugs into `bindAll`); sliders use
+  `class="range"`, colour inputs `class="swatch"`. Never leave a browser-default control unstyled.

@@ -1,0 +1,22 @@
+/* @tandem/motion/motion.css — CSS the motion helpers rely on */
+/* title(): words mask the rising characters */
+.word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
+.ch { display: inline-block; will-change: transform; }
+/* flash() / tick() */
+@keyframes t-flash { 0% { color: var(--accent); } 100% { color: inherit; } }
+@keyframes t-tick-up { 0% { color: var(--up, #16a36a); } 100% { color: inherit; } }
+@keyframes t-tick-down { 0% { color: var(--down, #e0464c); } 100% { color: inherit; } }
+.is-flash { animation: t-flash 1s var(--ease, ease); display: inline-block; }
+.tick-up { animation: t-tick-up 1.1s var(--ease, ease); }
+.tick-down { animation: t-tick-down 1.1s var(--ease, ease); }
+/* .live — breathing status dot */
+@keyframes t-breathe { 0%, 100% { opacity: .1; transform: scale(1); } 50% { opacity: .45; transform: scale(1.25); } }
+.live { position: relative; }
+.live::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; background: var(--good, #16a36a); opacity: .25; animation: t-breathe 2s ease-in-out infinite; }
+/* drag() */
+.is-drag { position: relative; z-index: 50; cursor: grabbing !important; box-shadow: var(--shadow-3) !important; }
+body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; }
+.is-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft) !important; }
+/* theme(): let the circle reveal do the work */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) { .live::after { animation: none; } }

@@ -1,0 +1,1195 @@
+/* Motion pages. Each key is a sub-page id from nav.js. See kit.js for the definition format. */
+import { M, C, icon, esc, people } from '../kit.js';
+
+/* ---------------- small helpers shared by the demos ---------------- */
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rint = (a, b) => Math.round(rnd(a, b));
+const fmt = (v, dec = 0) => Number(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+/** A formatter that reads data-pre / data-suf / data-dec (the same attributes countAll uses). */
+const fmtOf = (el) => (v) => (el.dataset.pre || '') + fmt(v, +(el.dataset.dec || 0)) + (el.dataset.suf || '');
+const q = (s) => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+const ms = (s) => Math.round(s * 1000);
+const JS = (code) => ({ label: 'JS', lang: 'js', code });
+const HTML = (code) => ({ label: 'HTML', lang: 'html', code });
+const CSS = (code) => ({ label: 'CSS', lang: 'css', code });
+const hoverHint = () => (M.fine.matches ? '' : '<p class="mo-hint">Hover effects need a mouse or trackpad, so they stay still on touch screens.</p>');
+/** Force reduced motion for this one call only, then follow the OS again. */
+const scopedRM = (on, fn) => { M.reduceMotion(on ? true : null); try { return fn(); } finally { M.reduceMotion(null); } };
+
+/* ---------------- swap: a tiny four-page "app" ---------------- */
+const SWAP0 = { ...M.swapTiming }; // library defaults, restored after each demo swap
+const APP = [
+  { id: 'overview', label: 'Overview', title: 'Good morning, team', sub: 'Here is how this week is shaping up.',
+    tiles: () => [['calendar', 'Open shifts', '12'], ['clock', 'Hours booked', '318'], ['check', 'Coverage', '94%']]
+      .map(([ic, l, v]) => `<div class="mo-tile" data-swap>${icon(ic)}<small>${l}</small><b>${v}</b></div>`).join('') },
+  { id: 'team', label: 'Team', title: 'Who is on today', sub: 'Four people on shift, two on leave.',
+    tiles: () => people.slice(0, 4).map((p) => `<div class="mo-tile mo-tile--row" data-swap>${C.cell(p, p.role)}</div>`).join('') },
+  { id: 'schedule', label: 'Schedule', title: 'Your next shifts', sub: 'Tap a shift to offer it to someone else.',
+    tiles: () => [['Mon', '08:00 – 16:00', 'Front desk'], ['Tue', '12:00 – 20:00', 'Kitchen'], ['Thu', '09:00 – 17:00', 'Front desk'], ['Sat', '16:00 – 23:00', 'Bar']]
+      .map(([d, t, r]) => `<div class="mo-tile mo-tile--row" data-swap><span class="mo-day">${d}</span><span class="mo-tile__text"><b>${t}</b><small>${r}</small></span></div>`).join('') },
+  { id: 'reports', label: 'Reports', title: 'Monthly report', sub: 'The last eight weeks at a glance.',
+    tiles: () => ['Hours', 'Overtime', 'Swap requests']
+      .map((l) => `<div class="mo-tile" data-swap><small>${l}</small><span class="mo-spark">${Array.from({ length: 8 }, () => `<i style="height:${rint(25, 100)}%"></i>`).join('')}</span></div>`).join('') },
+];
+const appPage = (i) => `<div class="mo-app__head"><h3>${APP[i].title}</h3><p>${APP[i].sub}</p></div><div class="mo-app__grid">${APP[i].tiles()}</div>`;
+
+/* ---------------- text ---------------- */
+const titleOpts = (c) => ({ stagger: c.stagger, tilt: c.tilt, duration: c.duration });
+const wordList = (c) => { const w = String(c.words || '').split(',').map((s) => s.trim()).filter(Boolean); return w.length ? w : ['week']; };
+
+/* ---------------- rise / slide / deal ---------------- */
+const TILES = [['calendar', 'Schedule', '12 shifts this week'], ['people', 'Team', '8 people on today'], ['clock', 'Hours', '318 booked'], ['chat', 'Messages', '4 unread'], ['star', 'Reviews', '4.8 average'], ['box', 'Orders', '23 to pack']];
+const tile = ([ic, t, s]) => `<div class="mo-tile">${icon(ic)}<b class="mo-tile__t">${t}</b><small>${s}</small></div>`;
+const STATUS = [['On shift', 'good'], ['On break', 'warn'], ['Off today', 'plain'], ['On shift', 'good'], ['Travelling', 'accent'], ['On shift', 'good']];
+const prow = (p, i) => `<div class="mo-row"><div class="mo-row__main">${C.cell(p, p.role)}${C.tag(...STATUS[i % STATUS.length])}</div>
+  <p class="mo-row__more" hidden>${esc(p.name.split(' ')[0])} works ${['mornings', 'evenings', 'weekends'][i % 3]} this week · ${3 + (i % 4)} shifts booked.</p></div>`;
+const slideXY = (c) => (c.from === 'left' ? { x: -c.dist, y: 0 } : c.from === 'right' ? { x: c.dist, y: 0 } : { x: 0, y: c.dist });
+const DEAL = [['sun', 'Morning', 'amber'], ['coffee', 'Break', 'rose'], ['zap', 'Rush hour', 'violet'], ['moon', 'Night', 'indigo'], ['star', 'Weekend', 'teal']];
+
+/* ---------------- count ---------------- */
+const KPIS = [
+  { label: 'Revenue', v: 48250, pre: '฿', gen: () => rint(30000, 75000) },
+  { label: 'Orders', v: 1284, gen: () => rint(800, 2000) },
+  { label: 'Rating', v: 4.8, dec: 1, suf: ' / 5', gen: () => +rnd(3.6, 5).toFixed(1) },
+  { label: 'Reply time', v: 12, suf: ' min', gen: () => rint(4, 30), lowerIsBetter: true },
+];
+const randomiseKpis = (stage, c) => stage.querySelectorAll('[data-count]').forEach((el, i) => {
+  const k = KPIS[i]; if (!k) return;
+  const old = +el.dataset.count; let next = k.gen(); if (next === old) next = k.gen();
+  const up = next >= old, better = k.lowerIsBetter ? !up : up;
+  el.dataset.count = next;
+  M.count(el, next, fmtOf(el), { duration: c.duration, delay: i * 0.06 });
+  M.tick(el, better);
+  const d = el.closest('.kpi').querySelector('.mo-delta');
+  d.textContent = `${up ? '▲' : '▼'} ${Math.abs(Math.round(((next - old) / (old || 1)) * 100))}% vs before`;
+  d.classList.toggle('is-up', better); d.classList.toggle('is-down', !better);
+  M.flash(d);
+});
+const LIVE = [['/home', 1204], ['/pricing', 312], ['/docs', 877], ['/blog', 146]];
+
+/* ---------------- charts ---------------- */
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const HIST = Array.from({ length: 24 }, (_, i) => Math.round(14 + 76 * Math.exp(-((i - 13) ** 2) / 28) + (i % 3) * 4));
+const CHANNELS = [['Search', 46], ['Direct', 28], ['Social', 17], ['Email', 9]];
+const STEPS = ['Plan', 'Design', 'Build', 'Launch'];
+const EASES = ['back.out(2)', 'expo.out', 'power3.out', 'elastic.out(1, 0.5)', 'bounce.out', 'power1.inOut'];
+
+/* ---------------- magnetic / lift ---------------- */
+const DOCK = [['home', 'Home'], ['calendar', 'Calendar'], ['chat', 'Messages'], ['bell', 'Alerts'], ['settings', 'Settings']];
+const PROJECTS = [['Spring menu', 'amber', 'Due Fri', [0, 1, 2]], ['New website', 'indigo', 'Due Mon', [3, 4]], ['Hiring day', 'teal', 'Due 12 May', [5, 0, 3, 1]]];
+
+/* ---------------- drag ---------------- */
+const LANES = [['todo', 'To do'], ['doing', 'Doing'], ['done', 'Done']];
+const KCARDS = [
+  ['Write release notes', 'Docs', 'accent', 0, 'todo'], ['Fix login redirect', 'Bug', 'bad', 1, 'todo'], ['Plan team lunch', 'Team', 'warn', 2, 'todo'],
+  ['New pricing page', 'Design', 'accent', 4, 'doing'], ['Speed up search', 'Speed', 'good', 1, 'doing'], ['Onboarding emails', 'Growth', 'plain', 5, 'done'],
+];
+const NEW_CARDS = [['Reply to reviews', 'Support', 'warn', 3], ['Update menu photos', 'Design', 'accent', 2], ['Order new aprons', 'Team', 'plain', 5], ['Test checkout', 'Bug', 'bad', 1]];
+const kcard = ([t, tg, tone, pi]) => `<div class="mo-kcard" data-drag>${C.tag(tg, tone, false)}<b>${esc(t)}</b><span class="mo-kcard__foot">${C.av(people[pi], 'sm')}${icon('grip')}</span></div>`;
+const FILES = [['image', 'beach.jpg'], ['image', 'team.png'], ['book', 'plan.pdf'], ['sparkle', 'logo.svg']];
+
+/* ---------------- theme ---------------- */
+const THEME_KEY = 'tandem-pg:theme'; // the playground's own key, so the choice is remembered like the top-bar button
+const EASINGS = [['cubic-bezier(.65,0,.35,1)', 'In-out (default)'], ['cubic-bezier(.22,1,.36,1)', 'Ease out'], ['ease-in', 'Ease in'], ['linear', 'Linear']];
+
+export default {
+  indicator: {
+    title: 'Stretchy indicator',
+    lead: 'A highlight that stretches toward the new item, then snaps into place. The leading edge moves first and the trailing edge follows, so it feels elastic. It powers the sidebar pill, tab lines, segmented thumbs and list selections.',
+    examples: [
+      {
+        title: 'Pill menu',
+        desc: 'Click the items. Try the speed and shape controls.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'seg', key: 'shape', label: 'Shape', options: [['pill', 'Pill'], ['line', 'Underline']], value: 'pill' },
+          { type: 'range', key: 'lead', label: 'Leading edge', min: 0.1, max: 1.2, step: 0.02, value: 0.36, unit: 's' },
+          { type: 'range', key: 'trail', label: 'Trailing edge', min: 0.1, max: 1.5, step: 0.05, value: 0.55, unit: 's' },
+          { type: 'button', key: 'auto', label: 'Auto-play', icon: 'play', run: (stage) => {
+            const items = [...stage.querySelectorAll('.demo-ind button')]; let i = 0;
+            const step = () => { if (!stage.isConnected || i >= items.length * 2) return; items[(i++ * 3) % items.length].click(); setTimeout(step, 650); };
+            step();
+          } },
+        ],
+        html: (c) => `<nav class="demo-ind demo-ind--${c.shape}"><span class="demo-ind__pill"></span>${['Home', 'Projects', 'Calendar', 'Reports', 'Settings'].map((l, i) => `<button type="button" ${i === 0 ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>`,
+        mount: (stage, c) => {
+          const nav = stage.querySelector('.demo-ind'), pill = nav.querySelector('.demo-ind__pill');
+          const opts = { radius: c.shape === 'pill' ? 99 : 2, line: c.shape === 'line', lead: c.lead, trail: c.trail };
+          const cur = () => nav.querySelector('[aria-current]');
+          M.indicator(pill, cur(), { ...opts, animate: false });
+          const stop = M.trackIndicator(pill, cur, opts);
+          nav.addEventListener('click', (e) => {
+            const b = e.target.closest('button'); if (!b) return;
+            nav.querySelectorAll('button').forEach((x) => x.toggleAttribute('aria-current', x === b));
+            M.indicator(pill, b, opts);
+          });
+          return stop;
+        },
+        code: (c) => [
+          { label: 'JS', lang: 'js', code: `import { indicator, trackIndicator } from '@tandem/motion'
+
+const nav = document.querySelector('.menu')
+const pill = nav.querySelector('.menu__pill')
+const current = () => nav.querySelector('[aria-current]')
+
+const opts = { radius: ${c.shape === 'pill' ? 99 : 2}${c.shape === 'line' ? ', line: true' : ''}, lead: ${c.lead}, trail: ${c.trail} }
+indicator(pill, current(), { ...opts, animate: false }) // place it without animating
+trackIndicator(pill, current, opts)                      // stay glued on resize
+
+nav.addEventListener('click', (e) => {
+  const item = e.target.closest('button')
+  if (!item) return
+  nav.querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', b === item))
+  indicator(pill, item, opts)                            // stretch + snap
+})` },
+          { label: 'HTML', lang: 'html', code: `<nav class="menu">
+  <span class="menu__pill"></span>
+  <button aria-current="page">Home</button>
+  <button>Projects</button>
+  <button>Calendar</button>
+</nav>` },
+          { label: 'CSS', lang: 'css', code: `.menu { position: relative; display: flex; gap: 4px; }
+/* the pill covers the whole menu; clip-path cuts it down to the active item */
+.menu__pill { position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; }
+.menu button { position: relative; padding: 10px 16px; }
+.menu [aria-current] { color: white; }` },
+        ],
+      },
+    ],
+    api: [
+      ['indicator(pill, target, opts)', 'Move the indicator to <code>target</code>. Options: <code>animate</code>, <code>radius</code>, <code>line</code>, <code>lead</code>, <code>trail</code>, <code>cross</code>.'],
+      ['trackIndicator(pill, getTarget, opts)', 'Keep it in place while the layout resizes. Returns <code>stop()</code>.'],
+      ['indicatorTiming', 'Change the default timing for every indicator: <code>{ lead, trail, cross }</code>.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  swap: {
+    title: 'Page transition',
+    lead: 'When the page changes, the old content steps back and fades, then the new page slides in from the side you are heading to. Forward comes in from the right, back comes in from the left.',
+    examples: [
+      {
+        title: 'Mini app',
+        desc: 'Use the tabs or the arrows. Going back slides the other way.',
+        stage: { height: 380 },
+        controls: [
+          { type: 'range', key: 'out', label: 'Leave (out)', min: 0.05, max: 0.6, step: 0.01, value: 0.18, unit: 's' },
+          { type: 'range', key: 'in', label: 'Enter (in)', min: 0.2, max: 1.6, step: 0.05, value: 0.7, unit: 's' },
+          { type: 'range', key: 'enter', label: 'Slide-in distance', min: 0, max: 80, step: 2, value: 26, unit: 'px' },
+          { type: 'range', key: 'shift', label: 'Step-back distance', min: 0, max: 40, step: 2, value: 16, unit: 'px' },
+          { type: 'switch', key: 'rise', label: 'Rise the new cards', value: true },
+          { type: 'button', key: 'next', label: 'Next page', icon: 'chevR', primary: true, run: (stage) => stage.querySelector('[data-go="1"]')?.click() },
+          { type: 'button', key: 'auto', label: 'Auto-play', icon: 'play', run: (stage) => {
+            let n = 0;
+            const step = () => { if (!stage.isConnected || n++ >= APP.length) return; stage.querySelector('[data-go="1"]')?.click(); setTimeout(step, 1100); };
+            step();
+          } },
+        ],
+        html: () => `<div class="mo-app">
+          <div class="mo-app__bar">${C.tabs(APP.map((p) => [p.id, p.label]), APP[0].id, { name: 'mo-app' })}
+            <div class="mo-app__nav">${C.iconBtn('chevL', 'Previous page', { size: 'sm', attrs: 'data-go="-1"' })}${C.iconBtn('chevR', 'Next page', { size: 'sm', attrs: 'data-go="1"' })}</div></div>
+          <div class="mo-app__view">${appPage(0)}</div></div>`,
+        mount: (stage, c) => {
+          const view = stage.querySelector('.mo-app__view'), tabs = stage.querySelector('.tabs');
+          const items = () => [...tabs.querySelectorAll('[data-v]')];
+          let cur = 0;
+          const go = (next, dir, fromTab) => {
+            next = (next + APP.length) % APP.length; if (next === cur) return;
+            cur = next;
+            if (!fromTab) { // the tab bar moves its own line when a tab is clicked
+              items().forEach((b, i) => b.setAttribute('aria-selected', i === cur));
+              M.indicator(tabs.querySelector('.tabs__line'), items()[cur], { radius: 2, line: true });
+            }
+            Object.assign(M.swapTiming, { out: c.out, in: c.in, enter: c.enter, shift: c.shift });
+            M.swap(view, dir, () => {
+              view.innerHTML = appPage(cur);
+              if (c.rise) M.rise(view.querySelectorAll('[data-swap]'), { y: 14, stagger: 0.04 });
+            }, { head: '.mo-app__head' }).then(() => Object.assign(M.swapTiming, SWAP0));
+          };
+          tabs.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b) return; const i = items().indexOf(b); if (i !== cur) go(i, i > cur ? 1 : -1, true); });
+          stage.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { M.pop(b); const d = +b.dataset.go; go(cur + d, d); }));
+        },
+        code: (c) => [
+          JS(`import { swap, swapTiming${c.rise ? ', rise' : ''} } from '@tandem/motion'
+
+// timing shared by every swap: seconds for out / in, pixels for shift / enter
+Object.assign(swapTiming, { out: ${c.out}, in: ${c.in}, shift: ${c.shift}, enter: ${c.enter} })
+
+const view = document.querySelector('.app__view')
+let page = 0
+
+function go(next, dir) {              // dir: 1 = forward, -1 = back
+  page = next
+  swap(view, dir, () => {
+    view.innerHTML = renderPage(page)  // your own template${c.rise ? `
+    rise(view.querySelectorAll('[data-swap]'), { y: 14, stagger: 0.04 })` : ''}
+  }, { head: '.app__head' })          // the header lifts away, [data-swap] cards drop out
+}
+
+nextBtn.addEventListener('click', () => go(page + 1, 1))
+prevBtn.addEventListener('click', () => go(page - 1, -1))`),
+          HTML(`<div class="app">
+  <div class="app__view">
+    <div class="app__head">
+      <h3>Good morning, team</h3>
+      <p>Here is how this week is shaping up.</p>
+    </div>
+    <div class="app__grid">
+      <div class="tile" data-swap>Open shifts <b>12</b></div>
+      <div class="tile" data-swap>Hours booked <b>318</b></div>
+      <div class="tile" data-swap>Coverage <b>94%</b></div>
+    </div>
+  </div>
+</div>`),
+          CSS(`/* clip the sideways slide so it doesn't spill out of the frame */
+.app { overflow: hidden; }
+.app__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }`),
+        ],
+      },
+    ],
+    api: [
+      ['swap(view, dir, render, opts)', 'Animate <code>view</code> out, call <code>render()</code> to put the new content in, then slide it in. <code>dir</code>: <code>1</code> forward, <code>-1</code> back. Returns a promise. A call made while a swap is running only keeps the latest <code>render</code>.'],
+      ['opts.leave', 'Selector for blocks that fade and drop on the way out. Default <code>.card, .kpi, .lane, [data-swap]</code>.'],
+      ['opts.head', 'Selector for header parts that lift away. Default <code>.phead, .tabs, .toolbar, .chips</code>.'],
+      ['swapTiming', 'Shared timing for every swap: <code>{ out: 0.18, in: 0.7, shift: 16, enter: 26 }</code>. Change it once at start-up.'],
+      ['Reduced motion', 'With reduced motion on (or an empty view) <code>render()</code> runs at once with no animation.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  text: {
+    title: 'Text reveal',
+    lead: 'Headlines arrive letter by letter: each character rolls up out of a mask with a small tilt. Screen readers still hear the whole sentence in one go.',
+    examples: [
+      {
+        title: 'Headline',
+        desc: 'Type a new headline: it plays again with <code>retitle()</code>.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'text', key: 'text', label: 'Headline', value: 'Motion that feels alive' },
+          { type: 'range', key: 'stagger', label: 'Stagger', min: 0, max: 0.08, step: 0.002, value: 0.022, unit: 's' },
+          { type: 'range', key: 'tilt', label: 'Tilt', min: 0, max: 25, step: 1, value: 6, unit: '°' },
+          { type: 'range', key: 'duration', label: 'Duration', min: 0.3, max: 2, step: 0.05, value: 0.85, unit: 's' },
+          { type: 'button', key: 'play', label: 'Play', icon: 'play', primary: true, run: (stage, c) => M.title(stage.querySelector('.mo-title'), titleOpts(c)) },
+        ],
+        html: (c) => `<h2 class="mo-title">${esc(c.text)}</h2>`,
+        mount: (stage, c) => { M.title(stage.querySelector('.mo-title'), titleOpts(c)); },
+        update: (stage, c, k) => {
+          const h = stage.querySelector('.mo-title');
+          if (k === 'text') M.retitle(h, c.text, titleOpts(c)); else M.title(h, titleOpts(c));
+        },
+        code: (c) => [
+          JS(`import { title, retitle } from '@tandem/motion'
+
+const h = document.querySelector('.hero')
+const opts = { stagger: ${c.stagger}, tilt: ${c.tilt}, duration: ${c.duration} }
+
+title(h, opts)                          // split into letters and roll them up
+
+// later: change the words and play it again
+retitle(h, ${q(c.text)}, opts)`),
+          HTML(`<h2 class="hero">${esc(c.text)}</h2>
+
+<!-- after title() it becomes (aria-label keeps it readable):
+<h2 class="hero" aria-label="…">
+  <span class="word" aria-hidden="true"><span class="ch">M</span>…</span> …
+</h2> -->`),
+          CSS(`/* already in @tandem/motion/motion.css */
+.word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
+.ch { display: inline-block; will-change: transform; }`),
+        ],
+      },
+      {
+        title: 'Rotating word',
+        desc: 'Only the last word changes. Each change is one <code>retitle()</code> call.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'text', key: 'words', label: 'Words (comma separated)', value: 'week, team, launch, budget' },
+          { type: 'range', key: 'every', label: 'Change every', min: 0.8, max: 4, step: 0.1, value: 1.8, unit: 's' },
+          { type: 'range', key: 'tilt', label: 'Tilt', min: 0, max: 25, step: 1, value: 12, unit: '°' },
+        ],
+        html: (c) => `<h2 class="mo-title mo-title--md">Plan your <span class="mo-rot">${esc(wordList(c)[0])}</span></h2>`,
+        mount: (stage, c) => {
+          const el = stage.querySelector('.mo-rot'), list = wordList(c), o = { stagger: 0.03, tilt: c.tilt, duration: 0.7 };
+          let i = 0, t = 0;
+          M.title(el, o);
+          const next = () => {
+            if (!stage.isConnected) return;
+            i = (i + 1) % list.length;
+            if (list[i] !== el.dataset.text) M.retitle(el, list[i], o);
+            t = setTimeout(next, ms(c.every));
+          };
+          if (list.length > 1) t = setTimeout(next, ms(c.every));
+          return () => clearTimeout(t);
+        },
+        code: (c) => [
+          JS(`import { title, retitle } from '@tandem/motion'
+
+const word = document.querySelector('.rotating')
+const words = [${wordList(c).map(q).join(', ')}]
+const opts = { stagger: 0.03, tilt: ${c.tilt}, duration: 0.7 }
+let i = 0
+
+title(word, opts)
+setInterval(() => {
+  i = (i + 1) % words.length
+  retitle(word, words[i], opts)
+}, ${ms(c.every)})`),
+          HTML(`<h2>Plan your <span class="rotating">${esc(wordList(c)[0])}</span></h2>`),
+        ],
+      },
+    ],
+    api: [
+      ['title(el, opts)', 'Split the text into letters and roll them up. Options: <code>delay</code>, <code>stagger</code> (0.022), <code>tilt</code> (6°), <code>duration</code> (0.85). Returns the tween.'],
+      ['retitle(el, text, opts)', 'Replace the text, then play <code>title()</code> again.'],
+      ['split(el)', 'Wrap each word in <code>.word</code> and each letter in <code>.ch</code>, and set <code>aria-label</code>. Only splits again when the text changes. Returns the letters.'],
+      ['motion.css', '<code>.word</code> is the mask and <code>.ch</code> is the moving letter. Include <code>@tandem/motion/motion.css</code>.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  rise: {
+    title: 'Stagger & rise',
+    lead: 'Lists and grids arrive one item after another instead of all at once. <code>rise</code> floats cards up, <code>slide</code> brings rows in from a side and <code>deal</code> drops tilted cards like a hand of cards.',
+    examples: [
+      {
+        title: 'rise — cards',
+        desc: 'Cards fade in and float up, one after the other.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'range', key: 'y', label: 'Distance', min: 0, max: 80, step: 2, value: 26, unit: 'px' },
+          { type: 'range', key: 'stagger', label: 'Stagger', min: 0, max: 0.25, step: 0.01, value: 0.06, unit: 's' },
+          { type: 'range', key: 'duration', label: 'Duration', min: 0.2, max: 2, step: 0.05, value: 0.8, unit: 's' },
+          { type: 'range', key: 'delay', label: 'Delay', min: 0, max: 1, step: 0.05, value: 0, unit: 's' },
+          { type: 'button', key: 'play', label: 'Play', icon: 'play', primary: true, run: (stage, c) => M.rise(stage.querySelectorAll('.mo-tile'), { y: c.y, stagger: c.stagger, duration: c.duration, delay: c.delay }) },
+        ],
+        html: () => `<div class="mo-grid">${TILES.map(tile).join('')}</div>`,
+        mount: (stage, c) => { M.rise(stage.querySelectorAll('.mo-tile'), { y: c.y, stagger: c.stagger, duration: c.duration, delay: c.delay }); },
+        code: (c) => [
+          JS(`import { rise } from '@tandem/motion'
+
+rise('.grid .tile', { y: ${c.y}, stagger: ${c.stagger}, duration: ${c.duration}, delay: ${c.delay} })`),
+          HTML(`<div class="grid">
+  <div class="tile">Schedule</div>
+  <div class="tile">Team</div>
+  <div class="tile">Hours</div>
+</div>`),
+        ],
+      },
+      {
+        title: 'slide — rows',
+        desc: 'Rows glide in from one side. <b>Add row</b> slides in just the new one, and clicking a row opens its details with <code>reveal()</code>.',
+        stage: { height: 340 },
+        controls: [
+          { type: 'seg', key: 'from', label: 'Come from', options: [['below', 'Below'], ['left', 'Left'], ['right', 'Right']], value: 'below' },
+          { type: 'range', key: 'dist', label: 'Distance', min: 0, max: 60, step: 2, value: 12, unit: 'px' },
+          { type: 'range', key: 'stagger', label: 'Stagger', min: 0, max: 0.15, step: 0.005, value: 0.04, unit: 's' },
+          { type: 'button', key: 'add', label: 'Add row', icon: 'plus', primary: true, run: (stage, c) => {
+            const list = stage.querySelector('.mo-list'); if (!list) return;
+            const n = (stage.__n = (stage.__n ?? 4) + 1) - 1;
+            list.insertAdjacentHTML('beforeend', prow(people[n % people.length], n));
+            M.slide([list.lastElementChild], slideXY(c));
+            if (list.children.length > 5) { const f = list.firstElementChild; M.popOut(f, () => f.remove()); }
+          } },
+        ],
+        html: () => `<div class="mo-list">${people.slice(0, 4).map(prow).join('')}</div>`,
+        mount: (stage, c) => {
+          const list = stage.querySelector('.mo-list');
+          M.slide(list.children, { ...slideXY(c), stagger: c.stagger });
+          list.addEventListener('click', (e) => {
+            const more = e.target.closest('.mo-row')?.querySelector('.mo-row__more'); if (!more) return;
+            more.hidden = !more.hidden; if (!more.hidden) M.reveal(more);
+          });
+        },
+        code: (c) => { const { x, y } = slideXY(c); return [
+          JS(`import { slide, reveal } from '@tandem/motion'
+
+slide('.list .row', { x: ${x}, y: ${y}, stagger: ${c.stagger} })
+
+// one new row: slide just that one
+list.append(row)
+slide([row], { x: ${x}, y: ${y} })
+
+// open the details under a row
+more.hidden = false
+reveal(more)                     // a small fade-down`),
+          HTML(`<div class="list">
+  <div class="row">Pim Wong <span class="tag">On shift</span>
+    <p class="row__more" hidden>Works mornings this week.</p>
+  </div>
+  <div class="row">Arthit Boon <span class="tag">On break</span></div>
+</div>`),
+        ]; },
+      },
+      {
+        title: 'deal — tilted cards',
+        desc: 'Cards drop in tilted, odd ones one way and even ones the other, then straighten with a little overshoot.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'range', key: 'tilt', label: 'Tilt', min: 0, max: 15, step: 0.5, value: 2.5, unit: '°' },
+          { type: 'range', key: 'stagger', label: 'Stagger', min: 0, max: 0.25, step: 0.01, value: 0.07, unit: 's' },
+          { type: 'button', key: 'deal', label: 'Deal again', icon: 'cards', primary: true, run: (stage, c) => M.deal(stage.querySelectorAll('.mo-dealcard'), { tilt: c.tilt, stagger: c.stagger }) },
+        ],
+        html: () => `<div class="mo-deal">${DEAL.map(([ic, l, h]) => `<div class="mo-dealcard" style="--c:var(--hue-${h})">${icon(ic)}<span><b>${l}</b><small>Shift</small></span></div>`).join('')}</div>`,
+        mount: (stage, c) => { M.deal(stage.querySelectorAll('.mo-dealcard'), { tilt: c.tilt, stagger: c.stagger }); },
+        code: (c) => [
+          JS(`import { deal } from '@tandem/motion'
+
+deal('.hand .card', { tilt: ${c.tilt}, stagger: ${c.stagger} })`),
+          HTML(`<div class="hand">
+  <div class="card">Morning</div>
+  <div class="card">Break</div>
+  <div class="card">Night</div>
+</div>`),
+        ],
+      },
+    ],
+    api: [
+      ['rise(els, opts)', 'Fade in and float up. Options: <code>y</code> (26), <code>stagger</code> (0.06), <code>delay</code> (0), <code>duration</code> (0.8). Returns a timeline.'],
+      ['slide(els, opts)', 'Fade in from a side. Options: <code>x</code> (0), <code>y</code> (12), <code>stagger</code> (0.04), <code>delay</code>, <code>duration</code> (0.55).'],
+      ['deal(els, opts)', 'Drop in tilted and straighten. Options: <code>tilt</code> (2.5°), <code>stagger</code> (0.07), <code>delay</code>.'],
+      ['reveal(el, y)', 'A small fade-down (default <code>y = -4</code>) for things that open, like accordion bodies.'],
+      ['els', 'A selector, a NodeList, an array or one element. Everything collapses to no motion under reduced motion.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  count: {
+    title: 'Count up',
+    lead: 'Numbers roll up to their value instead of just appearing. When the value changes later, they roll from the number on screen to the new one.',
+    examples: [
+      {
+        title: 'KPI cards',
+        desc: '<b>Randomise</b> counts to new numbers, tints them green or red with <code>tick()</code> and bounces the change with <code>flash()</code>.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'duration', label: 'Count duration', min: 0.2, max: 3, step: 0.1, value: 1.2, unit: 's' },
+          { type: 'switch', key: 'auto', label: 'Change by itself', value: false },
+          { type: 'button', key: 'rand', label: 'Randomise', icon: 'refresh', primary: true, run: (stage, c) => randomiseKpis(stage, c) },
+        ],
+        html: () => `<div class="mo-kpis">${KPIS.map((k) => C.kpi(k.label, C.num(k.v, k.pre || '', k.suf || '', k.dec || 0), '<span class="mo-delta">vs last week</span>')).join('')}</div>`,
+        mount: (stage, c) => {
+          M.countAll(stage);
+          if (!c.auto) return;
+          let t = 0; const loop = () => { if (!stage.isConnected) return; randomiseKpis(stage, c); t = setTimeout(loop, 2600); };
+          t = setTimeout(loop, 2000);
+          return () => clearTimeout(t);
+        },
+        code: (c) => [
+          JS(`import { countAll, count, tick, flash } from '@tandem/motion'
+import { kpi, num } from '@tandem/components'
+
+grid.innerHTML =
+  kpi('Revenue', num(48250, '฿')) +
+  kpi('Orders', num(1284)) +
+  kpi('Rating', num(4.8, '', ' / 5', 1))
+countAll(grid)                     // every [data-count] counts up from 0
+
+// later, when the data changes
+const el = grid.querySelector('[data-count]')
+function update(next) {
+  const up = next >= +el.dataset.count
+  el.dataset.count = next
+  count(el, next, (v) => '฿' + Math.round(v).toLocaleString('en-US'), { duration: ${c.duration} })
+  tick(el, up)                     // green when up, red when down
+  flash(deltaEl)                   // a small bounce in the accent colour
+}
+${c.auto ? `setInterval(() => update(getRevenue()), 2600)   // changes by itself` : `saveButton.addEventListener('click', () => update(51200))   // only when you ask`}`),
+          HTML(`<!-- num(48250, '฿') gives -->
+<span data-count="48250" data-pre="฿" data-suf="" data-dec="0">฿0</span>`),
+        ],
+      },
+      {
+        title: 'Live numbers',
+        desc: 'Each change counts from the number already on screen, so updates feel continuous.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'range', key: 'every', label: 'Update every', min: 0.3, max: 3, step: 0.1, value: 1, unit: 's' },
+          { type: 'switch', key: 'running', label: 'Running', value: true },
+          { type: 'button', key: 'spike', label: 'Traffic spike', icon: 'zap', primary: true, run: (stage) => stage.__spike?.() },
+        ],
+        html: () => `<div class="mo-live">
+          <div class="mo-live__head"><span class="mo-live__dot live"></span><b>Visitors right now</b><span class="mo-live__total" data-total>0</span></div>
+          ${LIVE.map(([p, v]) => `<div class="mo-live__row"><code>${p}</code><span class="mo-live__bar"><i style="width:0%"></i></span><b data-v="${v}">0</b></div>`).join('')}
+        </div>`,
+        mount: (stage, c) => {
+          const rows = [...stage.querySelectorAll('[data-v]')], total = stage.querySelector('[data-total]');
+          const f = (v) => fmt(v);
+          const sum = () => rows.reduce((s, r) => s + +r.dataset.v, 0);
+          const bar = (r) => { r.parentElement.querySelector('.mo-live__bar i').style.width = Math.min(100, (+r.dataset.v / 1600) * 100) + '%'; };
+          void stage.offsetWidth; // so the bar widths transition from 0
+          M.count(total, sum(), f, { from: 0 });
+          rows.forEach((r, i) => { M.count(r, +r.dataset.v, f, { from: 0, delay: 0.1 + i * 0.06 }); bar(r); });
+          const change = (r, next) => {
+            const old = +r.dataset.v; r.dataset.v = Math.max(0, next); bar(r);
+            M.count(r, +r.dataset.v, f, { duration: 0.6 }); M.tick(r, +r.dataset.v >= old);
+            M.count(total, sum(), f, { duration: 0.6 }); M.tick(total, +r.dataset.v >= old);
+          };
+          stage.__spike = () => { const r = rows[rint(0, rows.length - 1)]; change(r, +r.dataset.v + rint(200, 500)); M.flash(total); };
+          let t = 0;
+          const loop = () => { if (!stage.isConnected) return; const r = rows[rint(0, rows.length - 1)]; change(r, +r.dataset.v + rint(-45, 60)); t = setTimeout(loop, ms(c.every)); };
+          if (c.running) t = setTimeout(loop, ms(c.every) + 600);
+          return () => clearTimeout(t);
+        },
+        code: (c) => [
+          JS(`import { count, tick } from '@tandem/motion'
+
+const fmt = (v) => Math.round(v).toLocaleString('en-US')
+count(totalEl, 2539, fmt, { from: 0 })     // first time: count up from 0
+
+function update() {
+  const next = getVisitors()                // your data
+  const up = next >= +el.dataset.v
+  el.dataset.v = next
+  count(el, next, fmt, { duration: 0.6 })   // continues from the number on screen
+  tick(el, up)                              // green up, red down
+}
+${c.running ? `const timer = setInterval(update, ${ms(c.every)})   // stop with clearInterval(timer)` : `// paused — start it when you are ready:
+// const timer = setInterval(update, ${ms(c.every)})`}`),
+          HTML(`<div class="live-row">
+  <code>/home</code>
+  <b data-v="1204">0</b>
+</div>`),
+        ],
+      },
+    ],
+    api: [
+      ['count(el, to, format, opts)', 'Count the text in <code>el</code> to <code>to</code>, starting from the value it showed last. <code>format(v)</code> turns the number into text (default <code>Math.round</code>). Options: <code>duration</code> (1.2), <code>delay</code>, <code>from</code>.'],
+      ['countAll(root, selector)', 'Count up every <code>[data-count]</code> inside <code>root</code> from 0 with a small stagger. Reads <code>data-pre</code>, <code>data-suf</code> and <code>data-dec</code>.'],
+      ['num(value, pre, suf, dec)', 'From <code>@tandem/components</code>: the <code>&lt;span data-count&gt;</code> markup that <code>countAll</code> looks for.'],
+      ['tick(el, up)', 'Tint the text green (<code>true</code>) or red (<code>false</code>) for a moment.'],
+      ['flash(el)', 'A small bounce in the accent colour: “this just changed”.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  charts: {
+    title: 'Bars, meter & ring',
+    lead: 'Charts and progress bits grow from zero, so the eye follows the data into place. When numbers change they morph instead of jumping.',
+    examples: [
+      {
+        title: 'Bar chart — bars()',
+        desc: 'Bars grow up from the baseline. <b>Shuffle</b> morphs them to new values with <code>{ first: false }</code>.',
+        stage: { height: 290 },
+        controls: [
+          { type: 'range', key: 'n', label: 'Bars', min: 4, max: 12, step: 1, value: 12 },
+          { type: 'switch', key: 'values', label: 'Show values', value: true },
+          { type: 'button', key: 'shuffle', label: 'Shuffle', icon: 'refresh', primary: true, run: (stage) => stage.__shuffle?.() },
+        ],
+        html: (c) => `<div class="mo-bars ${c.values ? '' : 'no-values'}">${MONTHS.slice(0, c.n).map((m) => `<div class="mo-bars__col"><span class="mo-bars__track"><i class="mo-bars__bar"></i><b class="mo-bars__v">0</b></span><small>${m}</small></div>`).join('')}</div>`,
+        mount: (stage) => {
+          const cols = [...stage.querySelectorAll('.mo-bars__col')], els = cols.map((x) => x.querySelector('.mo-bars__bar'));
+          void stage.offsetWidth; // let the value labels transition from the baseline
+          const show = (first) => {
+            const vals = cols.map(() => rint(12, 100)), top = Math.max(...vals);
+            M.bars(els, vals, 100, { first });
+            cols.forEach((col, i) => {
+              col.classList.toggle('is-top', vals[i] === top);
+              const v = col.querySelector('.mo-bars__v'); v.style.bottom = vals[i] + '%';
+              M.count(v, vals[i], undefined, first ? { from: 0, delay: 0.15 + i * 0.04, duration: 1 } : { duration: 0.75 });
+            });
+          };
+          show(true);
+          stage.__shuffle = () => show(false);
+        },
+        code: (c) => [
+          JS(`import { bars } from '@tandem/motion'
+
+const els = chart.querySelectorAll('.bar')     // ${c.n} bars
+let values = [${MONTHS.slice(0, c.n).map(() => rint(12, 100)).join(', ')}]
+bars(els, values, 100)                         // first time: grow up from 0
+
+shuffleBtn.addEventListener('click', () => {
+  values = values.map(() => Math.round(12 + Math.random() * 88))
+  bars(els, values, 100, { first: false })     // morph from the current heights
+})`),
+          HTML(`<div class="chart">
+  <div class="track"><i class="bar"></i></div>
+  <div class="track"><i class="bar"></i></div>
+  …
+</div>`),
+          CSS(`.chart { display: flex; gap: 8px; height: 200px; }
+.track { position: relative; flex: 1; }
+/* full height, scaled down from the bottom */
+.bar { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; border-radius: 7px 7px 3px 3px; background: var(--accent); }`),
+        ],
+      },
+      {
+        title: 'Grow — growY() & growX()',
+        desc: 'Each bar already has its final height or width in CSS. These helpers grow it from zero, one after another.',
+        stage: { height: 280 },
+        controls: [
+          { type: 'select', key: 'ease', label: 'Ease (growY)', options: EASES, value: 'back.out(2)' },
+          { type: 'range', key: 'stagger', label: 'Stagger (growY)', min: 0, max: 0.08, step: 0.002, value: 0.02, unit: 's' },
+          { type: 'range', key: 'duration', label: 'Duration', min: 0.2, max: 2, step: 0.05, value: 0.6, unit: 's' },
+        ],
+        html: () => `<div class="mo-grow">
+          <div><small class="mo-cap">Orders per hour</small><div class="mo-hist">${HIST.map((h) => `<i style="height:${h}%"></i>`).join('')}</div></div>
+          <div><small class="mo-cap">Top channels</small>${CHANNELS.map(([l, v]) => `<div class="mo-hbar"><span>${l}</span><span class="mo-hbar__track"><i style="width:${v}%"></i></span><b>${v}%</b></div>`).join('')}</div>
+        </div>`,
+        mount: (stage, c) => {
+          M.growY(stage.querySelectorAll('.mo-hist i'), { ease: c.ease, stagger: c.stagger, duration: c.duration });
+          M.growX(stage.querySelectorAll('.mo-hbar i'), { duration: c.duration });
+        },
+        code: (c) => [
+          JS(`import { growY, growX } from '@tandem/motion'
+
+growY('.hist i', { ease: ${q(c.ease)}, stagger: ${c.stagger}, duration: ${c.duration} })
+growX('.channels i', { duration: ${c.duration} })`),
+          HTML(`<div class="hist">
+  <i style="height: 40%"></i>
+  <i style="height: 72%"></i>
+  …
+</div>
+<div class="channels">
+  <span class="track"><i style="width: 46%"></i></span>
+</div>`),
+        ],
+      },
+      {
+        title: 'Meter, ring & steps',
+        desc: 'Move through the steps: the ring sweeps on from its last value, the meters refill and the new step dot pops.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Meter colour', options: [['accent', 'Accent'], ['good', 'Good'], ['warn', 'Warn'], ['bad', 'Bad']], value: 'accent' },
+          { type: 'button', key: 'next', label: 'Next step', icon: 'chevR', primary: true, run: (stage) => stage.__step?.(1) },
+          { type: 'button', key: 'back', label: 'Back', icon: 'chevL', run: (stage) => stage.__step?.(-1) },
+        ],
+        html: (c) => `<div class="mo-prog">
+          <div class="mo-prog__top">${C.ring(0, 104, 10, '<span data-pct>0</span><small>%</small>')}
+            <div class="mo-prog__meters">${['Tasks', 'Reviews', 'Tests'].map((l) => `<div class="mo-prog__m"><span>${l}</span>${C.meter(0, c.tone === 'accent' ? '' : c.tone)}</div>`).join('')}</div></div>
+          ${C.steps(STEPS, 1)}
+        </div>`,
+        mount: (stage) => {
+          const s = stage.querySelector('.steps'), circle = stage.querySelector('.ring__fg'), pct = stage.querySelector('[data-pct]');
+          let now = 1, f = 0;
+          const show = (next, intro) => {
+            const prev = now; now = next; const nf = now / STEPS.length;
+            s.querySelectorAll('li').forEach((li, i) => { li.classList.toggle('is-done', i < now); li.classList.toggle('is-now', i === now); });
+            M.steps(s, now, intro ? now : prev);
+            M.ring(circle, nf, { from: f, delay: intro ? 0.2 : 0 });
+            M.count(pct, Math.round(nf * 100), undefined, { duration: 1.1, delay: intro ? 0.2 : 0 });
+            stage.querySelectorAll('.meter > i').forEach((bar, k) => M.meter(bar, nf + [0.15, 0.05, -0.1][k], 0.1 + k * 0.06));
+            f = nf;
+          };
+          show(1, true);
+          stage.__step = (d) => { const n = Math.max(0, Math.min(STEPS.length, now + d)); if (n !== now) show(n); };
+        },
+        code: (c) => [
+          JS(`import { meter, ring, steps, count } from '@tandem/motion'
+import { meter as meterHTML, ring as ringHTML, steps as stepsHTML } from '@tandem/components'
+
+box.innerHTML = ringHTML(0, 104, 10, '<span class="pct">0</span>%')
+  + meterHTML(0${c.tone === 'accent' ? '' : `, ${q(c.tone)}`})
+  + stepsHTML(['Plan', 'Design', 'Build', 'Launch'], 1)
+
+const circle = box.querySelector('.ring__fg')
+const stepsEl = box.querySelector('.steps')
+
+// first show
+ring(circle, 0.25)                                  // sweep from 0 to 25%
+meter(box.querySelector('.meter > i'), 0.4)         // fill to 40%
+steps(stepsEl, 1, 1)                                // same now/prev = intro, bars fill one by one
+
+// moving on: update the li classes (is-done / is-now), then
+steps(stepsEl, 2, 1)                                // fill up to step 2, pop the new dot
+ring(circle, 0.5, { from: 0.25 })                   // carry on from the old value
+count(box.querySelector('.pct'), 50)`),
+          HTML(`<!-- ring(0.25, 104, 10, '25%') from components -->
+<span class="ring" style="width:104px;height:104px">
+  <svg viewBox="0 0 104 104">
+    <circle class="ring__bg" … />
+    <circle class="ring__fg" data-len="295.3" stroke-dasharray="295.3" stroke-dashoffset="295.3" … />
+  </svg>
+  <b>25%</b>
+</span>`),
+        ],
+      },
+    ],
+    api: [
+      ['bars(els, values, max, { first })', 'Grow each bar to <code>value / max</code> from the baseline. Call again with <code>{ first: false }</code> to morph from the current heights.'],
+      ['growY(els, opts)', 'Grow up from 0 to the element’s own height. Options: <code>stagger</code> (0.008), <code>delay</code> (0.1), <code>ease</code> (<code>back.out(2)</code>), <code>duration</code> (0.5).'],
+      ['growX(els, opts)', 'Grow from the left to the element’s own width, or to <code>to</code> (a 0–1 scale). Options: <code>stagger</code> (0.05), <code>delay</code> (0.2), <code>duration</code> (0.9), <code>to</code>.'],
+      ['meter(bar, fraction, delay)', 'Fill a <code>.meter &gt; i</code> from 0 to <code>fraction</code> (0–1, clamped).'],
+      ['ring(circle, fraction, { delay, from })', 'Sweep a <code>.ring__fg</code> circle to <code>fraction</code>. It needs <code>data-len</code> and <code>stroke-dasharray</code>; the <code>ring()</code> builder in components adds them.'],
+      ['steps(ol, now, prev)', 'Fill the step bars up to <code>now</code>. Same <code>now</code> and <code>prev</code> plays the intro; different values move and pop the new dot.'],
+      ['switchKnob(btn, on, animate)', 'Slide the knob of a <code>.switch</code>. <code>bindSwitches()</code> in components already calls it.'],
+      ['animateBits(root)', 'From components: plays every meter, ring, steps and count-up inside <code>root</code> in one call.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  magnetic: {
+    title: 'Magnetic',
+    lead: 'Buttons lean toward the pointer while it hovers over them and spring back when it leaves. It only runs with a mouse or trackpad, never on touch screens.',
+    examples: [
+      {
+        title: 'Call-to-action buttons',
+        desc: 'Move the pointer slowly across the buttons.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'sx', label: 'Strength X', min: 0, max: 0.8, step: 0.02, value: 0.2 },
+          { type: 'range', key: 'sy', label: 'Strength Y', min: 0, max: 0.8, step: 0.02, value: 0.28 },
+        ],
+        // data-mag, not .magnetic: bindAll() would wire .magnetic with the default strength first
+        html: () => `<div class="mo-cta">${C.btn('Get started', { variant: 'primary', size: 'lg', iconRight: 'arrowR', attrs: 'data-mag' })}${C.btn('Book a demo', { size: 'lg', attrs: 'data-mag' })}</div>${hoverHint()}`,
+        mount: (stage, c) => {
+          stage.querySelectorAll('[data-mag]').forEach((b) => b.classList.add('magnetic'));
+          M.magnetic(stage, { strength: c.sx, strengthY: c.sy });
+        },
+        code: (c) => [
+          JS(`import { magnetic } from '@tandem/motion'
+
+// call it before bindAll() if you want your own strength:
+// each element is wired once and keeps its first settings
+magnetic(document, { strength: ${c.sx}, strengthY: ${c.sy} })`),
+          HTML(`<button class="btn btn--primary magnetic">Get started</button>
+<button class="btn magnetic">Book a demo</button>
+
+<!-- or with the builder: btn('Get started', { magnetic: true }) -->`),
+        ],
+      },
+      {
+        title: 'Icon dock',
+        desc: '<code>data-magnet</code> multiplies the pull for one element. Here every dock icon gets a stronger pull.',
+        stage: { height: 200 },
+        controls: [{ type: 'range', key: 'k', label: 'data-magnet', min: 0.5, max: 3, step: 0.1, value: 1.8, unit: '×' }],
+        html: (c) => `<div class="mo-dock">${DOCK.map(([ic, l]) => `<button type="button" class="mo-dock__btn" data-mag data-magnet="${c.k}" aria-label="${l}">${icon(ic)}</button>`).join('')}</div>${hoverHint()}`,
+        mount: (stage) => {
+          stage.querySelectorAll('[data-mag]').forEach((b) => b.classList.add('magnetic'));
+          M.magnetic(stage, { strength: 0.25, strengthY: 0.35 });
+        },
+        code: (c) => [
+          JS(`import { magnetic } from '@tandem/motion'
+
+magnetic(document.querySelector('.dock'), { strength: 0.25, strengthY: 0.35 })`),
+          HTML(`<nav class="dock">
+  <button class="magnetic" data-magnet="${c.k}" aria-label="Home">…</button>
+  <button class="magnetic" data-magnet="${c.k}" aria-label="Calendar">…</button>
+</nav>`),
+          CSS(`/* change colour on hover, not transform: magnetic owns the transform */
+.dock button { transition: background .25s, color .25s; }
+.dock button:hover { background: var(--accent); color: var(--accent-ink); }`),
+        ],
+      },
+    ],
+    api: [
+      ['magnetic(root, { strength, strengthY })', 'Wire every <code>.magnetic</code> element inside <code>root</code> (or root itself). The element moves by <code>strength</code> (0.2) and <code>strengthY</code> (0.28) of the pointer’s distance from its centre. Each element is wired only once.'],
+      ['data-magnet="1.5"', 'A multiplier for one element.'],
+      ['btn(label, { magnetic: true })', 'Components: adds the <code>.magnetic</code> class; <code>bindAll()</code> wires it with the default strength.'],
+      ['fine', 'Media query that matches when the pointer can hover precisely. Magnetic and lift do nothing when it doesn’t.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  lift: {
+    title: 'Hover lift',
+    lead: 'Cards rise a few pixels when the pointer is over them and settle back when it leaves. A small cue that says “you can click this”.',
+    examples: [
+      {
+        title: 'Project cards',
+        desc: 'Hover the cards. Pair the lift with a deeper shadow for more depth.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'range', key: 'y', label: 'Lift', min: -20, max: 0, step: 1, value: -6, unit: 'px' },
+          { type: 'switch', key: 'shadow', label: 'Deeper shadow', value: true },
+        ],
+        html: (c) => `<div class="mo-lifts ${c.shadow ? 'has-shadow' : ''}">${PROJECTS.map(([t, h, d, ppl]) => `<article class="mo-liftcard" data-lift="${c.y}"><span class="mo-liftcard__cover" style="--c:var(--hue-${h})"></span><b>${t}</b><span class="mo-liftcard__meta">${C.avs(ppl.map((i) => people[i]))}<small>${d}</small></span></article>`).join('')}</div>${hoverHint()}`,
+        mount: (stage, c) => { M.lift(stage, c.y); },
+        code: (c) => [
+          JS(`import { lift } from '@tandem/motion'
+
+lift(document, ${c.y})        // every [data-lift] inside rises ${Math.abs(c.y)}px on hover`),
+          HTML(`<article class="project" data-lift>…</article>
+<article class="project" data-lift>…</article>
+
+<!-- or with the builder: card({ title: 'Spring menu', lift: true }) -->`),
+          ...(c.shadow ? [CSS(`.project { transition: box-shadow .45s var(--ease); }
+.project:hover { box-shadow: var(--shadow-2); }`)] : []),
+        ],
+      },
+      {
+        title: 'Each its own height',
+        desc: 'A value on <code>data-lift</code> overrides the default for that element.',
+        stage: { height: 200 },
+        html: () => `<div class="mo-lifts mo-lifts--3 has-shadow">${[[-2, 'Subtle'], [-6, 'Default'], [-12, 'Bold']].map(([y, l]) => `<div class="mo-tile" data-lift="${y}">${icon('cursor')}<b class="mo-tile__t">${l}</b><small>data-lift="${y}"</small></div>`).join('')}</div>${hoverHint()}`,
+        mount: (stage) => { M.lift(stage); },
+        code: [HTML(`<div data-lift="-2">Subtle</div>
+<div data-lift="-6">Default</div>
+<div data-lift="-12">Bold</div>`)],
+      },
+    ],
+    api: [
+      ['lift(root, y)', 'Every <code>[data-lift]</code> inside <code>root</code> (or root itself) moves by <code>y</code> px on hover (default <code>-4</code>) and settles back on leave.'],
+      ['data-lift="-8"', 'Distance for one element; overrides <code>y</code>.'],
+      ['card({ lift: true })', 'Components: adds <code>data-lift</code>; <code>bindAll()</code> wires it.'],
+      ['ready.v', 'Hover waits while this is <code>false</code>. Set it to <code>false</code> during an intro animation and back to <code>true</code> after, so the two don’t fight.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  feedback: {
+    title: 'Pop, shake & flash',
+    lead: 'Tiny answers to what the user just did: a pop for a press, a shake for “no”, a wiggle for a new alert, and a flash or tint when a value changes.',
+    examples: [
+      {
+        title: 'Press, alert, refuse',
+        desc: 'Click the heart and the bell. In the form, anything other than “yes” shakes.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'pop', label: 'Pop', icon: 'heart', run: (stage) => stage.querySelector('.mo-like')?.click() },
+          { type: 'button', key: 'wiggle', label: 'Wiggle', icon: 'bell', run: (stage) => stage.querySelector('.mo-bell')?.click() },
+          { type: 'button', key: 'shake', label: 'Shake', icon: 'close', run: (stage) => { const i = stage.querySelector('.mo-confirm input'); if (i) { i.value = ''; stage.querySelector('.mo-confirm [type="submit"]').click(); } } },
+        ],
+        html: () => `<div class="mo-fb">
+          <div class="mo-fb__tile"><button type="button" class="mo-like" aria-pressed="false" aria-label="Like">${icon('heart')}<span data-likes>24</span></button><small>pop()</small></div>
+          <div class="mo-fb__tile"><button type="button" class="iconbtn mo-bell" aria-label="Notifications">${icon('bell')}<span class="badge badge--accent mo-bell__n">3</span></button><small>wiggle()</small></div>
+          <div class="mo-fb__tile mo-fb__tile--wide"><form class="mo-confirm"><input class="input" placeholder="Type yes to confirm" aria-label="Type yes to confirm"><button class="btn btn--primary" type="submit">Confirm</button></form><small data-msg>shake()</small></div>
+        </div>`,
+        mount: (stage, c) => {
+          const like = stage.querySelector('.mo-like'), likes = stage.querySelector('[data-likes]');
+          like.addEventListener('click', () => scopedRM(c.rm, () => {
+            const on = like.getAttribute('aria-pressed') !== 'true';
+            like.setAttribute('aria-pressed', on); likes.textContent = +likes.textContent + (on ? 1 : -1);
+            M.pop(like); M.flash(likes);
+          }));
+          const bell = stage.querySelector('.mo-bell'), n = stage.querySelector('.mo-bell__n');
+          bell.addEventListener('click', () => scopedRM(c.rm, () => { n.textContent = +n.textContent + 1; M.wiggle(bell.querySelector('svg')); M.pop(n); }));
+          const form = stage.querySelector('.mo-confirm'), input = form.querySelector('input'), msg = stage.querySelector('[data-msg]');
+          form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            scopedRM(c.rm, () => {
+              const ok = input.value.trim().toLowerCase() === 'yes';
+              msg.textContent = ok ? 'Confirmed' : 'Type “yes” first';
+              msg.classList.toggle('is-ok', ok); msg.classList.toggle('is-err', !ok);
+              if (ok) M.flash(msg); else { M.shake(form); input.focus(); }
+            });
+          });
+        },
+        code: (c) => [
+          JS(`import { pop, wiggle, shake, flash${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)     // every helper below now skips its motion (null = follow the OS again)
+` : ''}
+likeBtn.addEventListener('click', () => {
+  pop(likeBtn)          // springs the icon inside back from 70%
+  flash(countEl)        // the number bounces
+})
+
+bellBtn.addEventListener('click', () => wiggle(bellBtn.querySelector('svg')))
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault()
+  if (input.value.trim() !== 'yes') shake(form)
+})`),
+          HTML(`<button class="like"><svg>…</svg> <span>24</span></button>
+<button class="iconbtn bell"><svg>…</svg></button>
+<form class="confirm">
+  <input class="input" placeholder="Type yes to confirm">
+  <button class="btn btn--primary">Confirm</button>
+</form>`),
+        ],
+      },
+      {
+        title: 'Value changed',
+        desc: 'The quantity tints green or red with <code>tick()</code>; the total counts and bounces with <code>flash()</code>. Going below zero shakes.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'switch', key: 'count', label: 'Count the total', value: true },
+          { type: 'button', key: 'plus', label: 'Add one', icon: 'plus', primary: true, run: (stage) => stage.querySelector('[data-d="1"]')?.click() },
+          { type: 'button', key: 'minus', label: 'Remove one', icon: 'minus', run: (stage) => stage.querySelector('[data-d="-1"]')?.click() },
+        ],
+        html: () => `<div class="mo-cart">
+          <div class="mo-cart__row"><span class="mo-cart__icon">${icon('coffee')}</span><span class="mo-cart__text"><b>House blend beans</b><small>฿320 per bag</small></span>
+            <span class="mo-step"><button type="button" data-d="-1" aria-label="One less">${icon('minus')}</button><b data-qty>2</b><button type="button" data-d="1" aria-label="One more">${icon('plus')}</button></span></div>
+          <div class="mo-cart__total"><span>Total</span><b data-total>฿640</b></div>
+        </div>`,
+        mount: (stage, c) => {
+          const qtyEl = stage.querySelector('[data-qty]'), total = stage.querySelector('[data-total]'), stepper = stage.querySelector('.mo-step');
+          const money = (v) => '฿' + fmt(v);
+          let n = 2;
+          M.count(total, n * 320, money, { duration: 0 }); // remember the starting value
+          stepper.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-d]'); if (!b) return;
+            const d = +b.dataset.d;
+            if (n + d < 0) { M.shake(stepper); return; }
+            n += d; qtyEl.textContent = n;
+            M.pop(b); M.tick(qtyEl, d > 0);
+            if (c.count) M.count(total, n * 320, money, { duration: 0.5 }); else total.textContent = money(n * 320);
+            M.flash(total);
+          });
+        },
+        code: (c) => [
+          JS(`import { pop, tick, flash, shake${c.count ? ', count' : ''} } from '@tandem/motion'
+
+const money = (v) => '฿' + Math.round(v).toLocaleString('en-US')
+let qty = 2
+
+stepper.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-d]')
+  if (!btn) return
+  const d = +btn.dataset.d
+  if (qty + d < 0) return shake(stepper)    // can't go below zero
+  qty += d
+  qtyEl.textContent = qty
+  pop(btn)
+  tick(qtyEl, d > 0)                         // green up, red down
+  ${c.count ? 'count(totalEl, qty * 320, money, { duration: 0.5 })' : 'totalEl.textContent = money(qty * 320)'}
+  flash(totalEl)
+})`),
+          CSS(`/* already in @tandem/motion/motion.css */
+.is-flash { animation: t-flash 1s var(--ease, ease); display: inline-block; }
+.tick-up { animation: t-tick-up 1.1s var(--ease, ease); }
+.tick-down { animation: t-tick-down 1.1s var(--ease, ease); }`),
+        ],
+      },
+    ],
+    api: [
+      ['pop(el)', 'Spring the icon inside <code>el</code> (or el itself) from 70% back to full size. Good for every press.'],
+      ['shake(el)', 'A quick side-to-side “no”: wrong input, empty field, limit reached.'],
+      ['wiggle(el)', 'A bell-style swing from the top, for new notifications.'],
+      ['flash(el)', 'A value just changed: a small bounce plus the accent colour. Uses <code>.is-flash</code> from motion.css.'],
+      ['tick(el, up)', 'Tint the text green (<code>true</code>) or red (<code>false</code>) for a moment. CSS only, so it also runs under reduced motion.'],
+      ['reduceMotion(v)', 'Force reduced motion for the whole app: <code>true</code>, <code>false</code>, or <code>null</code> to follow the OS setting.'],
+      ['RM()', '<code>true</code> when motion should be skipped. Check it in your own animations.'],
+      ['D(seconds)', 'A duration that becomes 0 under reduced motion: <code>gsap.to(el, { x: 10, duration: D(0.4) })</code>.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  drag: {
+    title: 'Drag & drop',
+    lead: 'Pick a card up, carry it and drop it somewhere else: it lifts and tilts while you hold it, then lands with a little squash. With a mouse it starts at once; on touch it starts after a long press.',
+    examples: [
+      {
+        title: 'Mini kanban — sortable()',
+        desc: 'Drag cards between the lanes. <b>Move one</b> moves a card from code and lands it with <code>landFrom()</code>.',
+        stage: { height: 380, center: false },
+        controls: [
+          { type: 'button', key: 'move', label: 'Move one', icon: 'move', primary: true, run: (stage) => {
+            const board = stage.querySelector('.mo-board'); if (!board) return;
+            const lanes = [...board.querySelectorAll('[data-drop]')];
+            const cards = [...board.querySelectorAll('[data-drag]')];
+            const open = cards.filter((k) => k.parentElement !== lanes[2]);
+            const el = (open.length ? open : cards)[rint(0, (open.length ? open : cards).length - 1)]; if (!el) return;
+            const rect = el.getBoundingClientRect();
+            lanes[(lanes.indexOf(el.parentElement) + 1) % lanes.length].appendChild(el);
+            M.landFrom(el, rect, { rotate: 4 });
+            stage.__counts?.(true);
+          } },
+          { type: 'button', key: 'add', label: 'Add card', icon: 'plus', run: (stage) => {
+            const lane = stage.querySelector('[data-lane="todo"]'); if (!lane) return;
+            const i = (stage.__added = (stage.__added ?? -1) + 1);
+            lane.insertAdjacentHTML('beforeend', kcard(NEW_CARDS[i % NEW_CARDS.length]));
+            M.popIn(lane.lastElementChild, '50% 0%');
+            stage.__counts?.(true);
+          } },
+        ],
+        html: () => `<div class="mo-board">${LANES.map(([id, l]) => `<div class="mo-lane" data-drop data-lane="${id}"><div class="mo-lane__head"><b>${l}</b><span class="badge" data-n>0</span></div>${KCARDS.filter((k) => k[4] === id).map(kcard).join('')}</div>`).join('')}</div>`,
+        mount: (stage) => {
+          const board = stage.querySelector('.mo-board');
+          const counts = (animate) => board.querySelectorAll('[data-drop]').forEach((z) => {
+            const b = z.querySelector('[data-n]'), n = String(z.querySelectorAll('[data-drag]').length);
+            if (b.textContent !== n) { b.textContent = n; if (animate) M.pop(b); }
+          });
+          stage.__counts = counts;
+          counts(false);
+          M.rise(board.querySelectorAll('[data-drag]'), { y: 14, stagger: 0.04 });
+          M.sortable(board, { items: '[data-drag]', zones: '[data-drop]', onChange: () => counts(true) });
+        },
+        code: [
+          JS(`import { sortable, landFrom } from '@tandem/motion'
+
+const board = document.querySelector('.board')
+
+// cards with [data-drag] can be dropped into any [data-drop] lane
+sortable(board, {
+  items: '[data-drag]',
+  zones: '[data-drop]',
+  onChange: (card, lane) => updateCounts(),   // the card is already in its new lane
+})
+
+// moving a card from code: remember where it was, move it, then land it
+const from = card.getBoundingClientRect()
+doneLane.appendChild(card)
+landFrom(card, from, { rotate: 4 })`),
+          HTML(`<div class="board">
+  <div class="lane" data-drop>
+    <h3>To do</h3>
+    <div class="kcard" data-drag>Write release notes</div>
+    <div class="kcard" data-drag>Fix login redirect</div>
+  </div>
+  <div class="lane" data-drop><h3>Doing</h3></div>
+  <div class="lane" data-drop><h3>Done</h3></div>
+</div>`),
+          CSS(`.kcard { cursor: grab; user-select: none; }
+/* from @tandem/motion/motion.css: the card in your hand and the lane under it */
+.is-drag { position: relative; z-index: 50; cursor: grabbing !important; box-shadow: var(--shadow-3) !important; }
+.is-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft) !important; }`),
+        ],
+      },
+      {
+        title: 'Your own drop — drag() + landFrom()',
+        desc: 'Sort the files into folders. Dropping back where it came from snaps it home. A click without moving pops it.',
+        stage: { height: 280, center: false },
+        controls: [
+          { type: 'range', key: 'scale', label: 'Lift scale', min: 1, max: 1.2, step: 0.01, value: 1.06, unit: '×' },
+          { type: 'range', key: 'rot', label: 'Tilt', min: 0, max: 10, step: 0.5, value: 3, unit: '°' },
+          { type: 'switch', key: 'squash', label: 'Squash on landing', value: true },
+        ],
+        html: () => `<div class="mo-zones">
+          <div class="mo-zone"><small>${icon('download')} Inbox</small>${FILES.map(([ic, n]) => `<div class="mo-file">${icon(ic)}<span>${n}</span></div>`).join('')}</div>
+          <div class="mo-zone"><small>${icon('heart')} Keep</small></div>
+          <div class="mo-zone"><small>${icon('box')} Archive</small></div>
+        </div>`,
+        mount: (stage, c) => {
+          const root = stage.querySelector('.mo-zones');
+          root.addEventListener('pointerdown', (e) => {
+            const el = e.target.closest('.mo-file'); if (!el) return;
+            M.drag(el, e, {
+              lift: { scale: c.scale, rotation: c.rot },
+              targets: '.mo-zone',
+              onDrop: (zone, rect) => {
+                if (zone === el.parentElement) return false; // same folder: snap back
+                M.gsap.set(el, { clearProps: 'transform' });
+                zone.appendChild(el);
+                M.landFrom(el, rect, { squash: c.squash, rotate: c.rot });
+              },
+              onClick: () => M.pop(el),
+            });
+          });
+        },
+        code: (c) => [
+          JS(`import { drag, landFrom, pop, gsap } from '@tandem/motion'
+
+folders.addEventListener('pointerdown', (e) => {
+  const file = e.target.closest('.file')
+  if (!file) return
+  drag(file, e, {
+    lift: { scale: ${c.scale}, rotation: ${c.rot} },   // how it looks in your hand
+    targets: '.folder',                       // drop zones (get .is-target while hovered)
+    onDrop: (folder, rect) => {
+      if (folder === file.parentElement) return false   // false = snap back
+      gsap.set(file, { clearProps: 'transform' })
+      folder.appendChild(file)
+      landFrom(file, rect, { squash: ${c.squash}, rotate: ${c.rot} })
+    },
+    onClick: () => pop(file),                 // pressed without moving
+  })
+})`),
+          HTML(`<div class="folders">
+  <div class="folder">Inbox
+    <div class="file">beach.jpg</div>
+    <div class="file">plan.pdf</div>
+  </div>
+  <div class="folder">Keep</div>
+  <div class="folder">Archive</div>
+</div>`),
+        ],
+      },
+    ],
+    api: [
+      ['sortable(root, { items, zones, onChange })', 'Make every <code>items</code> element inside <code>root</code> draggable between <code>zones</code> (defaults <code>[data-drag]</code> and <code>[data-drop]</code>). Moves the DOM node and lands it. <code>onChange(el, zone)</code> runs after a move.'],
+      ['drag(el, event, opts)', 'Start a drag from a <code>pointerdown</code> event. Options: <code>lift</code> (<code>{ scale: 1.04, rotation: 1.5 }</code>), <code>targets</code>, <code>onStart</code>, <code>onMove</code>, <code>onDrop(zone, rect)</code> (return <code>false</code> to snap back), <code>onCancel</code>, <code>onClick</code>.'],
+      ['landFrom(el, rect, { squash, rotate })', 'Animate <code>el</code> from an old position (a <code>getBoundingClientRect()</code>) to where it is now, then squash like it landed.'],
+      ['.is-drag · .is-target · body.is-dragging', 'Classes added while dragging. Their styles are in motion.css.'],
+    ],
+  },
+
+  /* ======================================================================= */
+  theme: {
+    title: 'Theme reveal',
+    lead: 'Switching between light and dark grows the new theme as a circle from the button you pressed. These demos change the theme of this whole page; press again to switch back.',
+    examples: [
+      {
+        title: 'Theme button',
+        desc: 'Try a slow duration to watch the circle grow.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'duration', label: 'Duration', min: 150, max: 2000, step: 50, value: 450, unit: 'ms' },
+          { type: 'select', key: 'easing', label: 'Easing', options: EASINGS, value: EASINGS[0][0] },
+          { type: 'button', key: 'toggle', label: 'Toggle theme', icon: 'moon', primary: true, run: (stage) => stage.querySelector('.mo-theme__btn')?.click() },
+        ],
+        html: () => `<div class="mo-theme">
+          <button type="button" class="mo-theme__btn" aria-label="Switch theme">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
+          <div class="mo-theme__text"><small>Current theme</small><b data-now>${M.getTheme()}</b></div>
+        </div>`,
+        mount: (stage, c) => {
+          const btn = stage.querySelector('.mo-theme__btn'), now = stage.querySelector('[data-now]');
+          btn.addEventListener('click', () => { M.pop(btn); M.toggleTheme(btn, { duration: c.duration, easing: c.easing, storageKey: THEME_KEY }); });
+          const on = (e) => { if (!stage.isConnected) return removeEventListener('themechange', on); now.textContent = e.detail; M.flash(now); };
+          addEventListener('themechange', on);
+          return () => removeEventListener('themechange', on);
+        },
+        code: (c) => [
+          JS(`import { toggleTheme, getTheme, restoreTheme } from '@tandem/motion'
+
+restoreTheme('my-app:theme')       // as early as possible, so the saved theme shows without a flash
+
+const btn = document.querySelector('.theme-btn')
+btn.addEventListener('click', () => {
+  toggleTheme(btn, {                // the circle grows from this button
+    duration: ${c.duration},
+    easing: ${q(c.easing)},
+    storageKey: 'my-app:theme',
+  })
+})
+
+window.addEventListener('themechange', (e) => {
+  label.textContent = e.detail      // 'light' or 'dark' (same as getTheme())
+})`),
+          HTML(`<button class="theme-btn" aria-label="Switch theme">
+  <svg class="i-moon">…</svg>
+  <svg class="i-sun">…</svg>
+</button>`),
+          CSS(`/* already in @tandem/motion/motion.css: let the circle do the work */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+/* the theme is just an attribute on <html>; @tandem/tokens swaps the colours */
+.theme-btn .i-sun, [data-theme="dark"] .theme-btn .i-moon { display: none; }
+[data-theme="dark"] .theme-btn .i-sun { display: block; }`),
+        ],
+      },
+      {
+        title: 'From anywhere',
+        desc: 'The circle starts wherever the button is. Press a corner, or pick a theme in the middle (picking the current one shakes).',
+        stage: { height: 260, center: false },
+        html: () => `<div class="mo-corners">
+          ${['tl', 'tr', 'bl', 'br'].map((p) => `<button type="button" class="iconbtn iconbtn--sm mo-corner mo-corner--${p}" data-corner aria-label="Switch theme from this corner">${icon('sparkle')}</button>`).join('')}
+          <div class="mo-corners__mid">${C.btn('Light', { icon: 'sun', attrs: 'data-theme-to="light"' })}${C.btn('Dark', { icon: 'moon', attrs: 'data-theme-to="dark"' })}</div>
+        </div>`,
+        mount: (stage) => {
+          // listen on the inner box: the stage element itself survives a Replay
+          stage.querySelector('.mo-corners').addEventListener('click', (e) => {
+            const corner = e.target.closest('[data-corner]'), pick = e.target.closest('[data-theme-to]');
+            if (corner) { M.pop(corner); M.toggleTheme(corner, { storageKey: THEME_KEY }); }
+            if (pick) {
+              const to = pick.dataset.themeTo;
+              if (M.getTheme() === to) return M.shake(pick);
+              M.pop(pick); M.theme(to, pick, { storageKey: THEME_KEY });
+            }
+          });
+        },
+        code: `import { theme, getTheme, shake } from '@tandem/motion'
+
+lightBtn.addEventListener('click', () => {
+  if (getTheme() === 'light') return shake(lightBtn)   // already light
+  theme('light', lightBtn)
+})
+darkBtn.addEventListener('click', () => {
+  if (getTheme() === 'dark') return shake(darkBtn)
+  theme('dark', darkBtn)
+})`,
+      },
+    ],
+    api: [
+      ['theme(name, fromEl, opts)', 'Switch to <code>"light"</code> or <code>"dark"</code> with a circle growing from <code>fromEl</code>. Options: <code>duration</code> (450 ms), <code>easing</code>, <code>storageKey</code> (<code>"tandem:theme"</code>; <code>null</code> = don’t save). Returns a promise. Does nothing if it is already that theme.'],
+      ['toggleTheme(fromEl, opts)', 'The same, flipping to the other theme.'],
+      ['getTheme()', 'The current theme, read from <code>&lt;html data-theme&gt;</code>.'],
+      ['restoreTheme(storageKey)', 'Apply the saved theme on page load. Call it early.'],
+      ['themechange', 'Event fired on <code>window</code>; <code>e.detail</code> is the new theme.'],
+    ],
+    notes: '<p>The circle uses the View Transitions API. In browsers without it, or with reduced motion on, the theme switches instantly.</p>',
+  },
+};

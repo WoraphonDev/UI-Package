@@ -1,0 +1,15 @@
+/* @tandem/tokens/base.css — small reset + body defaults. Optional. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+html.is-locked { overflow: hidden; }
+body { margin: 0; font-family: var(--font); font-size: var(--fs); line-height: 1.45; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+h1, h2, h3, h4, p { margin: 0; }
+svg.ico { width: 18px; height: 18px; flex: none; display: block; }
+kbd { font: 600 11px/1 var(--font); padding: 3px 6px; border-radius: 6px; background: var(--card-2); border: 1px solid var(--line); color: var(--muted); }
+code { font: 500 .92em/1.4 ui-monospace, "SF Mono", Menlo, monospace; }
+.muted { color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+::selection { background: var(--accent-soft); }
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .001ms !important; animation-duration: .001ms !important; } }

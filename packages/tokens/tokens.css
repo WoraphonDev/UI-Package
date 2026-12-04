@@ -1,0 +1,40 @@
+/* @tandem/tokens — design tokens as CSS variables.
+   Rebrand by overriding these in your own :root (e.g. --accent, --font). */
+:root {
+  /* type */
+  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 14px; --fs-md: 16px; --fs-lg: 19px; --fs-xl: 26px; --fs-2xl: 40px;
+  /* surfaces + ink */
+  --bg: #f3f4f6; --bg-2: #eceef2; --card: #ffffff; --card-2: #f7f8fa; --line: #e4e7ec; --line-2: #d5d9e0;
+  --ink: #14161c; --ink-2: #3b404c; --muted: #6b7280; --faint: #9aa1ad;
+  /* brand */
+  --accent: #5b4cf0; --accent-2: #4a3bd9; --accent-ink: #ffffff; --accent-soft: #ecebff; --accent-line: #c9c3ff;
+  --accent-grad: linear-gradient(140deg, var(--accent), #8a5cf6);
+  /* status */
+  --good: #16a36a; --good-soft: #e2f6ec; --warn: #d97706; --warn-soft: #fdf0dc; --bad: #e0464c; --bad-soft: #fde7e7;
+  --up: var(--good); --down: var(--bad);
+  /* palette for avatars, tags, charts */
+  --hue-indigo: #5b4cf0; --hue-teal: #0f9f9a; --hue-rose: #e25577; --hue-amber: #e39a14; --hue-violet: #9b51e0; --hue-green: #2f9e57; --hue-slate: #64748b; --hue-sky: #2b8fd6;
+  /* depth */
+  --shadow-1: 0 1px 2px rgba(20, 22, 28, .05), 0 1px 1px rgba(20, 22, 28, .03);
+  --shadow-2: 0 10px 30px -12px rgba(20, 22, 28, .22), 0 2px 6px rgba(20, 22, 28, .06);
+  --shadow-3: 0 30px 80px -20px rgba(20, 22, 28, .35), 0 8px 20px rgba(20, 22, 28, .08);
+  /* shape + space */
+  --r-xs: 8px; --r-sm: 10px; --r: 14px; --r-lg: 20px; --r-xl: 22px; --r-full: 999px;
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
+  --gap: 16px;
+  /* motion */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  /* shell */
+  --side-w: 248px; --rail-w: 76px;
+  color-scheme: light;
+}
+[data-theme="dark"] {
+  --bg: #0e0f13; --bg-2: #15171d; --card: #17191f; --card-2: #1d2027; --line: #262a33; --line-2: #333845;
+  --ink: #f1f2f5; --ink-2: #c9ccd4; --muted: #8b909c; --faint: #636875;
+  --accent: #7d70ff; --accent-2: #9389ff; --accent-ink: #0e0f13; --accent-soft: #232046; --accent-line: #3d3780;
+  --good: #34c98a; --good-soft: #15291f; --warn: #f0a742; --warn-soft: #2b2112; --bad: #ff6b70; --bad-soft: #311819;
+  --shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset; --shadow-2: 0 16px 40px -12px rgba(0, 0, 0, .6); --shadow-3: 0 40px 90px -20px rgba(0, 0, 0, .75);
+  color-scheme: dark;
+}

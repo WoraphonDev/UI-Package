@@ -1,0 +1,356 @@
+/* @tandem/shell — a full app frame from one config object.
+   Sidebar (stretchy pill, sub-menu accordion, collapse to rail with FLIP, hover flyout),
+   topbar (breadcrumbs, search → palette, theme reveal, bell, primary action),
+   page header (split-letter title, tabs with a stretchy underline), hash router with
+   direction-aware page swaps, mobile tab bar, keyboard shortcuts, intro animation.
+
+   const app = createShell({
+     mount: '#app',
+     brand: { name: 'Acme', sub: 'Workspace', icon: 'logo' },
+     nav: [{ label: 'Main', items: [{ id: 'home', label: 'Home', icon: 'home', subs: [['a','Overview'], ['b','Activity']] }] }],
+     end: [{ id: 'settings', label: 'Settings', icon: 'settings' }],
+     pages: { home: { head: (sub) => ({ title: 'Home', sub: 'Hello' }), body: (sub) => '<div class="card">…</div>', mount: (el, sub, app) => {} } },
+   });
+*/
+import { icon } from '@tandem/icons';
+import * as M from '@tandem/motion';
+import * as C from '@tandem/components';
+import * as O from '@tandem/overlays';
+
+const { g, D, RM, $$, esc } = M;
+
+export function createShell(cfg) {
+  const opt = {
+    mount: '#app', home: null, tabs: true, intro: true, shortcuts: true, storageKey: 'tandem',
+    railBreakpoint: 1280, mobile: 760, crumbsRoot: '', end: [], pages: {}, top: {}, user: null, tabbar: null,
+    ...cfg,
+  };
+  const NAV = opt.nav || [];
+  const END = opt.end || [];
+  const ALL = [...NAV.flatMap((n) => n.items), ...END];
+  const ORDER = ALL.map((i) => i.id);
+  const SUBS = Object.fromEntries(ALL.filter((i) => i.subs?.length).map((i) => [i.id, i.subs]));
+  const HOME = opt.home || ORDER[0];
+  const TAB = opt.tabbar || ORDER.slice(0, 4);
+  const KEY = (k) => `${opt.storageKey}:${k}`;
+  const listeners = { route: [] };
+  O.config.mobile = opt.mobile;
+  const isMobile = () => innerWidth <= opt.mobile;
+
+  /* ---------------- router ---------------- */
+  const parse = (h = location.hash) => {
+    const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean);
+    const page = ORDER.includes(parts[0]) ? parts[0] : HOME;
+    const subs = SUBS[page]; let sub = '';
+    if (subs) sub = subs.some(([id]) => id === parts[1]) ? parts[1] : subs[0][0];
+    return { page, sub };
+  };
+  let route = parse();
+  const rank = (r) => ORDER.indexOf(r.page) * 100 + (SUBS[r.page]?.findIndex(([id]) => id === r.sub) ?? 0);
+  const pageOf = (r) => opt.pages[`${r.page}/${r.sub}`] ?? opt.pages[r.page] ?? opt.fallback?.(r);
+  const itemOf = (id) => ALL.find((n) => n.id === id);
+  const href = (page, sub) => `#/${page}${sub ? '/' + sub : ''}`;
+
+  /* ---------------- rail state ---------------- */
+  const root = document.documentElement;
+  const isRail = () => root.classList.contains('is-rail');
+  try { const p = localStorage.getItem(KEY('pinned')); if (p === '0' || (p === null && innerWidth < opt.railBreakpoint)) root.classList.add('is-rail'); } catch {}
+
+  /* ---------------- sidebar ---------------- */
+  const count = (n) => (typeof n.count === 'function' ? n.count() : n.count) ?? 0;
+  const navItem = (n) => {
+    const on = n.id === route.page, c = count(n), subs = SUBS[n.id];
+    return `<div class="snav__wrap"><a class="snav__item" data-id="${n.id}" href="${href(n.id)}" ${on ? 'aria-current="page"' : ''} aria-label="${esc(n.label)}">${icon(n.icon)}<span class="snav__label">${esc(n.label)}</span>${c > 0 ? `<span class="snav__count">${c}</span>` : ''}${subs && !c ? icon(on ? 'down' : 'chevR', 'snav__chev') : ''}</a>${on && subs && !isRail() ? `<div class="snav__subs">${subs.map(([id, l]) => `<a href="${href(n.id, id)}" ${id === route.sub ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div>` : ''}</div>`;
+  };
+  const brand = opt.brand || { name: 'App' };
+  const user = opt.user;
+  const sideHTML = () => `
+    <div class="side__head">
+      <a class="brand" href="${brand.href || href(HOME)}" aria-label="${esc(brand.name)}"><span class="mark">${brand.html ?? icon(brand.icon || 'logo')}</span><span class="brand__text"><b>${esc(brand.name)}</b>${brand.sub ? `<small>${esc(brand.sub)}</small>` : ''}</span></a>
+      <button type="button" class="collapse" aria-label="Collapse sidebar" data-tip="Collapse  [">${icon('panel')}</button>
+    </div>
+    <nav class="snav" aria-label="Main"><span class="snav__pill"></span>
+      ${NAV.map((grp) => `<div class="snav__group">${grp.label ? `<span class="side__group">${esc(grp.label)}</span>` : ''}${grp.items.map(navItem).join('')}</div>`).join('')}
+      ${END.length ? `<div class="snav__group snav__group--end">${END.map(navItem).join('')}</div>` : ''}
+    </nav>
+    ${user ? `<div class="side__foot"><button type="button" class="side__me" aria-label="${esc(user.name)} — account">${C.av(user, '', user.online ?? true)}<span class="cell__text"><b>${esc(user.name)}</b>${user.role ? `<small>${esc(user.role)}</small>` : ''}</span>${icon('sort')}</button></div>` : ''}`;
+
+  let side, snav, pill, view, flyout = null, flyTimer = null, railTl = null;
+  const activeItem = () => snav?.querySelector(`.snav__item[data-id="${route.page}"]`);
+  function renderSide(animatePill = true) {
+    const tmp = document.createElement('div'); tmp.innerHTML = sideHTML();
+    const newNav = tmp.querySelector('.snav'); newNav.querySelector('.snav__pill').replaceWith(pill);
+    snav.replaceChildren(...newNav.childNodes);
+    const col = side.querySelector('.collapse');
+    col.setAttribute('aria-label', isRail() ? 'Expand sidebar' : 'Collapse sidebar'); col.dataset.tip = isRail() ? 'Expand  [' : 'Collapse  [';
+    const me = side.querySelector('.side__me'); if (me) { me.toggleAttribute('data-tip', isRail()); if (isRail()) me.dataset.tip = user.name; }
+    $$('.collapse, .side__me', side).forEach((x) => (isRail() ? (x.dataset.tipSide = 'right') : delete x.dataset.tipSide));
+    const subs = side.querySelector('.snav__subs');
+    if (subs && !RM()) {
+      g.fromTo(subs, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'height,opacity' });
+      g.fromTo(subs.children, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out', stagger: 0.03, delay: 0.06, clearProps: 'transform,opacity' });
+    }
+    M.indicator(pill, activeItem(), { animate: animatePill && !railTl, radius: 14 });
+    bindSide();
+  }
+  function bindSide() {
+    $$('.snav__item', snav).forEach((a) => {
+      const item = itemOf(a.dataset.id);
+      a.addEventListener('pointerenter', () => M.fine.matches && openFly(item, a));
+      a.addEventListener('pointerleave', closeFlySoon);
+      a.addEventListener('focus', () => openFly(item, a)); a.addEventListener('blur', closeFlySoon);
+    });
+  }
+  /* rail flyout: hover an icon in the rail to see its label and sub-pages */
+  function openFly(item, a) {
+    if (!isRail() || isMobile()) return;
+    flyTimer?.kill();
+    if (flyout?.dataset.id === item.id) return;
+    flyout?.remove();
+    const subs = SUBS[item.id], c = count(item), r = a.getBoundingClientRect();
+    flyout = document.createElement('div'); flyout.className = 'flyout'; flyout.dataset.id = item.id; flyout.setAttribute('role', 'menu');
+    flyout.innerHTML = `<div class="flyout__head"><b>${esc(item.label)}${c ? `<span class="snav__count">${c}</span>` : ''}</b>${item.blurb ? `<small>${esc(item.blurb)}</small>` : ''}</div>` +
+      (subs ? subs.map(([id, l]) => `<a role="menuitem" href="${href(item.id, id)}" ${route.page === item.id && route.sub === id ? 'aria-current="page"' : ''}>${icon('chevR')}${esc(l)}</a>`).join('') : `<a role="menuitem" href="${href(item.id)}" ${route.page === item.id ? 'aria-current="page"' : ''}>${icon('arrowR')}Open ${esc(item.label.toLowerCase())}</a>`);
+    document.body.appendChild(flyout);
+    flyout.style.left = side.getBoundingClientRect().right + 10 + 'px';
+    flyout.style.top = Math.max(8, Math.min(r.top + r.height / 2 - 30, innerHeight - flyout.offsetHeight - 8)) + 'px';
+    flyout.addEventListener('pointerenter', () => flyTimer?.kill()); flyout.addEventListener('pointerleave', closeFlySoon);
+    flyout.addEventListener('click', (e) => e.target.closest('a') && closeFly());
+    if (!RM()) {
+      g.fromTo(flyout, { opacity: 0, x: -10, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: 'back.out(1.6)', transformOrigin: '0 30px', clearProps: 'transform,opacity' });
+      g.fromTo(flyout.querySelectorAll('a'), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out', stagger: 0.03, delay: 0.05, clearProps: 'transform,opacity' });
+    }
+  }
+  function closeFlySoon() { flyTimer?.kill(); flyTimer = g.delayedCall(0.18, closeFly); }
+  function closeFly() { flyTimer?.kill(); if (!flyout) return; const f = flyout; flyout = null; RM() ? f.remove() : g.to(f, { opacity: 0, x: -6, duration: 0.14, ease: 'power2.in', onComplete: () => f.remove() }); }
+
+  /* rail collapse / expand: FLIP the icons, clip the panel, slide the main column */
+  const FLIP = [['.side__head .brand', '.mark'], ['.side__head .collapse', ''], ['.snav__item', '.ico'], ['.side__me', ':scope > .av']];
+  const FADE = '.brand__text, .side__group, .snav__label, .snav__chev, .snav__count, .snav__subs, .side__me .cell__text, .side__me > .ico';
+  function setRail(rail) {
+    railTl?.progress(1);
+    if (isRail() === rail) return;
+    closeFly();
+    const main = document.querySelector('.t-main');
+    const apply = () => { root.classList.toggle('is-rail', rail); try { if (innerWidth >= opt.railBreakpoint) localStorage.setItem(KEY('pinned'), rail ? '0' : '1'); } catch {} renderSide(false); };
+    if (RM() || isMobile()) { apply(); return; }
+    const collect = () => FLIP.flatMap(([s, r]) => $$(s, side).map((el) => ({ el, ref: (r ? el.querySelector(r) : el) ?? el, key: s + (el.dataset?.id ?? '') })));
+    const els = collect();
+    const w0 = side.offsetWidth, m0 = main.getBoundingClientRect().left;
+    root.classList.toggle('is-rail', rail); const w1 = side.offsetWidth, m1 = main.getBoundingClientRect().left; root.classList.toggle('is-rail', !rail);
+    const clip = (r) => `inset(0 ${r}px 0 0 round 22px)`;
+    const flipIcons = (dur, ease) => {
+      const before = new Map(els.map((x) => [x.key, x.ref.getBoundingClientRect()]));
+      apply();
+      const tl = g.timeline();
+      collect().forEach((x) => {
+        const b = before.get(x.key); if (!b) return;
+        const a = x.ref.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
+        if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
+        tl.fromTo(x.el, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
+        if (x.el.matches('.snav__item[aria-current="page"]')) tl.fromTo(pill, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
+      });
+      return tl;
+    };
+    const cleanup = () => { g.set(side, { clearProps: 'clipPath' }); g.set(main, { clearProps: 'marginLeft' }); g.set([...$$(FADE, side), ...$$('.snav__item, .brand, .collapse, .side__me', side)], { clearProps: 'opacity,transform' }); g.set(pill, { clearProps: 'transform' }); railTl = null; };
+    railTl = g.timeline({ onComplete: cleanup });
+    if (rail) {
+      railTl.to($$(FADE, side), { opacity: 0, x: -6, duration: 0.16, ease: 'power2.in', stagger: 0.004 }, 0);
+      railTl.fromTo(side, { clipPath: clip(0) }, { clipPath: clip(w0 - w1), duration: 0.42, ease: 'power3.inOut' }, 0.05);
+      railTl.fromTo(main, { marginLeft: m0 }, { marginLeft: m1, duration: 0.42, ease: 'power3.inOut' }, 0.05);
+      railTl.add(() => { g.set(side, { clipPath: clip(0) }); railTl?.add(flipIcons(0.36, 'power3.out'), '>'); });
+    } else {
+      railTl.add(flipIcons(0.45, 'power3.out'), 0);
+      railTl.fromTo(side, { clipPath: clip(w1 - w0) }, { clipPath: clip(0), duration: 0.5, ease: 'expo.out' }, 0);
+      railTl.fromTo(main, { marginLeft: m0 }, { marginLeft: m1, duration: 0.5, ease: 'expo.out' }, 0);
+      railTl.fromTo($$(FADE, side), { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.4, ease: 'power3.out', stagger: 0.01 }, 0.12);
+    }
+  }
+
+  /* ---------------- topbar ---------------- */
+  const T = opt.top;
+  const crumbs = () => {
+    const it = itemOf(route.page); const s = SUBS[route.page]?.find(([id]) => id === route.sub)?.[1];
+    return `${opt.crumbsRoot ? `<span>${esc(opt.crumbsRoot)}</span>${icon('chevR')}` : ''}<a href="${href(route.page)}">${esc(it.label)}</a>${s ? `${icon('chevR')}<b>${esc(s)}</b>` : ''}`;
+  };
+  let bellCount = T.bell?.count ?? 0;
+  const topHTML = () => `<div class="top__in">
+      <button type="button" class="iconbtn top__menu" aria-label="Open menu">${icon('menu')}</button>
+      <nav class="crumbs" aria-label="Breadcrumb">${crumbs()}</nav>
+      ${T.search !== false ? `<button type="button" class="search" aria-label="Search">${icon('search')}<span>${esc(T.search?.placeholder || 'Search…')}</span><kbd>⌘K</kbd></button>` : ''}
+      ${T.html || ''}
+      ${T.theme !== false ? `<button type="button" class="iconbtn top__theme" aria-label="Switch theme" data-tip="Theme">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>` : ''}
+      ${T.bell ? `<button type="button" class="iconbtn top__bell" aria-label="Notifications" data-tip="Notifications">${icon('bell')}<span class="bell__n" ${bellCount ? '' : 'hidden'}>${bellCount}</span></button>` : ''}
+      ${T.primary ? `<button type="button" class="btn btn--primary top__new magnetic" data-tip="${esc(T.primary.tip || '')}">${icon(T.primary.icon || 'plus')}<span>${esc(T.primary.label || 'New')}</span></button>` : ''}
+    </div>`;
+  function setBell(n) {
+    const b = document.querySelector('.top__bell'); if (!b) return; const badge = b.querySelector('.bell__n');
+    const more = n > bellCount; bellCount = n; badge.textContent = n; badge.hidden = n === 0;
+    if (more && !RM()) { M.wiggle(b.querySelector('svg')); g.fromTo(badge, { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' }); }
+  }
+
+  /* ---------------- palette ---------------- */
+  function openPalette() {
+    const pages = ALL.flatMap((n) => (SUBS[n.id] ? SUBS[n.id].map(([id, l]) => ({ title: l, sub: n.label, icon: n.icon, run: () => go(href(n.id, id)) })) : [{ title: n.label, sub: n.blurb || '', icon: n.icon, run: () => go(href(n.id)) }]));
+    O.palette({ placeholder: T.search?.placeholder || 'Search pages…', search: (q) => [
+      ...(opt.search?.(q) || []),
+      { label: 'Go to', items: pages.filter((p) => !q || (p.title + ' ' + p.sub).toLowerCase().includes(q)).slice(0, q ? 12 : 8) },
+    ] });
+  }
+
+  function shortcuts() {
+    const keys = [['⌘ K or /', 'Search'], ['[', 'Collapse / expand sidebar'], ['?', 'This list'], ['Esc', 'Close'], ...(opt.keys || []).map((k) => [k.key, k.label])];
+    O.modal({ title: 'Keyboard shortcuts', size: 'sm', body: `<dl class="keys">${keys.map(([k, v]) => `<dt>${k.split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${x}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,
+      onMount: (el) => M.slide(el.querySelectorAll('dt, dd'), { y: 6, stagger: 0.015 }) });
+  }
+
+  /* ---------------- pages ---------------- */
+  const headOf = (r) => pageOf(r)?.head?.(r.sub, api) ?? { title: itemOf(r.page)?.label ?? r.page, sub: '' };
+  const showTabs = (r) => SUBS[r.page] && (itemOf(r.page).tabs ?? opt.tabs);
+  function pageHTML(r) {
+    const pg = pageOf(r), head = headOf(r);
+    return `<div class="page page--${r.page}" data-page="${r.page}">
+      <header class="phead"><div class="phead__text">${head.eyebrow ? `<span class="phead__eyebrow">${head.eyebrow}</span>` : ''}<h1 data-text="${esc(head.title)}">${esc(head.title)}</h1>${head.sub ? `<p>${head.sub}</p>` : ''}</div>${head.actions ? `<div class="phead__actions">${head.actions}</div>` : ''}</header>
+      ${showTabs(r) ? `<nav class="tabs" aria-label="Sections"><span class="tabs__line"></span>${SUBS[r.page].map(([id, l]) => { const c = pg?.counts?.()[id]; return `<a href="${href(r.page, id)}" ${id === r.sub ? 'aria-current="page"' : ''}>${esc(l)}${c ? `<span class="badge">${c}</span>` : ''}</a>`; }).join('')}</nav>` : ''}
+      <div class="page__body">${pg ? pg.body(r.sub, api) : C.empty('sparkle', 'Nothing here yet', 'Add a page for this route.')}</div></div>`;
+  }
+  function mountHead(rootEl, r) {
+    const pg = pageOf(r);
+    M.title(rootEl.querySelector('.phead h1'));
+    M.slide(rootEl.querySelectorAll('.phead__eyebrow, .phead p, .phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
+    const line = rootEl.querySelector('.tabs__line');
+    if (line) { const cur = () => rootEl.querySelector('.tabs [aria-current="page"]'); M.indicator(line, cur(), { animate: false, radius: 2, line: true }); rootEl.__untrack?.(); rootEl.__untrack = M.trackIndicator(line, cur, { radius: 2, line: true }); }
+    C.bindAll(rootEl.querySelector('.phead'));
+    pg?.headMount?.(rootEl.querySelector('.phead'), r.sub, api);
+  }
+  function mountBody(rootEl, r) {
+    const body = rootEl.querySelector('.page__body'); const pg = pageOf(r);
+    C.bindAll(body); C.animateBits(body);
+    if (!pg?.mount || pg.mount(body, r.sub, api) !== 'custom') M.rise(body.querySelectorAll(':scope > .card, :scope > .grid > .card, :scope > .kpis > .kpi, :scope > .stack > .card, :scope > [data-rise]'), { stagger: 0.05 });
+  }
+  const setTitle = (r) => { document.title = `${headOf(r).title}${opt.titleSuffix ?? (brand.name ? ' · ' + brand.name : '')}`; };
+  function render(r, first = false) {
+    view.innerHTML = pageHTML(r); const el = view.firstElementChild;
+    mountHead(el, r); mountBody(el, r); setTitle(r);
+    if (!first) window.scrollTo({ top: 0 });
+  }
+  /* sub-page change in the same section: keep the header, re-title, swap only the body */
+  function renderSub(r, dir) {
+    const el = view.firstElementChild; const pg = pageOf(r); const head = headOf(r);
+    const h1 = el.querySelector('.phead h1');
+    if (h1.dataset.text !== head.title) M.retitle(h1, head.title);
+    const text = el.querySelector('.phead__text');
+    let p = el.querySelector('.phead p');
+    if (head.sub && !p) { p = document.createElement('p'); text.appendChild(p); }
+    if (p && p.innerHTML !== (head.sub || '')) { if (head.sub) { p.innerHTML = head.sub; M.slide([p], { y: 6 }); } else p.remove(); }
+    let acts = el.querySelector('.phead__actions');
+    if (head.actions && !acts) { acts = document.createElement('div'); acts.className = 'phead__actions'; el.querySelector('.phead').appendChild(acts); }
+    if (acts && acts.innerHTML !== (head.actions || '')) { if (head.actions) { acts.innerHTML = head.actions; C.bindAll(acts); M.slide(acts.children, { y: 6 }); } else acts.remove(); }
+    pg?.headMount?.(el.querySelector('.phead'), r.sub, api);
+    el.querySelectorAll('.tabs a').forEach((a) => (a.getAttribute('href') === href(r.page, r.sub) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    const line = el.querySelector('.tabs__line'); line && M.indicator(line, el.querySelector('.tabs [aria-current="page"]'), { radius: 2, line: true });
+    const body = el.querySelector('.page__body');
+    M.swap(body, dir, () => { body.innerHTML = pg ? pg.body(r.sub, api) : ''; mountBody(el, r); });
+    setTitle(r); window.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+  }
+  function onHash() {
+    const next = parse(); const prev = route;
+    root.classList.remove('is-sideopen');
+    if (next.page === prev.page && next.sub === prev.sub) return;
+    const dir = rank(next) >= rank(prev) ? 1 : -1;
+    route = next; closeFly(); O.closeAll('pop');
+    renderSide(true);
+    const cr = document.querySelector('.crumbs'); cr.innerHTML = crumbs(); M.slide(cr.children, { x: -6, y: 0, stagger: 0.02 });
+    updateTabbar();
+    if (next.page === prev.page) renderSub(next, dir);
+    else M.swap(view, dir, () => render(next));
+    listeners.route.forEach((f) => f(route, prev));
+  }
+  function go(h) { if (location.hash === h) return; location.hash = h; }
+  /** Re-render the current page body (e.g. after data changed). { swap: true } animates it. */
+  function refresh({ swap = false, dir = 1 } = {}) {
+    const el = view.firstElementChild; const body = el.querySelector('.page__body'); const pg = pageOf(route);
+    const run = () => { body.innerHTML = pg.body(route.sub, api); mountBody(el, route); };
+    return swap ? M.swap(body, dir, run) : run();
+  }
+  /** Re-read nav counts and tab badges; numbers that change flash. */
+  function refreshCounts() {
+    $$('.snav__item', snav).forEach((a) => {
+      const it = itemOf(a.dataset.id); if (it.count === undefined) return; const c = count(it); let el = a.querySelector('.snav__count');
+      if (!el && c > 0) { el = document.createElement('span'); el.className = 'snav__count'; el.textContent = 0; a.querySelector('.snav__chev')?.remove(); a.querySelector('.snav__label').after(el); }
+      if (el && +el.textContent !== c) { if (c) { el.textContent = c; M.flash(el); } else el.remove(); }
+    });
+    const counts = pageOf(route)?.counts?.(); if (!counts) return;
+    view.querySelectorAll('.tabs a').forEach((a) => {
+      const id = a.getAttribute('href').split('/').pop(); let b = a.querySelector('.badge'); const c = counts[id];
+      if (!b && c > 0) { b = document.createElement('span'); b.className = 'badge'; b.textContent = 0; a.appendChild(b); }
+      if (b && +b.textContent !== c) { if (c) { b.textContent = c; M.flash(b); } else b.remove(); }
+    });
+  }
+
+  /* ---------------- mobile tab bar ---------------- */
+  const tabbarHTML = () => `<span class="tabbar__line"></span>${TAB.map((id) => { const it = itemOf(id); return `<a href="${href(id)}" data-id="${id}" ${route.page === id ? 'aria-current="page"' : ''}>${icon(it.icon)}<small>${esc(it.label)}</small></a>`; }).join('')}${ALL.length > TAB.length ? `<button type="button" data-more>${icon('menu')}<small>More</small></button>` : ''}`;
+  function updateTabbar() {
+    const tb = document.querySelector('.tabbar'); if (!tb) return;
+    tb.querySelectorAll('a').forEach((a) => (a.dataset.id === route.page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    M.indicator(tb.querySelector('.tabbar__line'), tb.querySelector('a[aria-current]') || tb.querySelector('[data-more]'), { radius: 14 });
+  }
+
+  /* ---------------- intro ---------------- */
+  function intro(replay = false) {
+    M.ready.v = false;
+    const tl = g.timeline({ onComplete: () => (M.ready.v = true) });
+    if (!isMobile()) {
+      tl.fromTo(side, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: D(0.7), ease: 'expo.out', clearProps: 'transform,opacity' });
+      tl.fromTo($$('.side__head > *, .side__group, .snav__item, .snav__subs > a, .side__foot > *', side), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: D(0.5), ease: 'power3.out', stagger: D(0.025), clearProps: 'transform,opacity' }, D(0.1));
+      tl.fromTo(pill, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: D(0.6), ease: 'back.out(2)', transformOrigin: '50% 50%', clearProps: 'transform' }, D(0.45));
+    }
+    tl.fromTo(document.querySelectorAll('.top__in > *'), { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: D(0.6), ease: 'expo.out', stagger: D(0.05), clearProps: 'transform,opacity' }, D(0.15));
+    if (isMobile()) tl.fromTo('.tabbar', { y: 90 }, { y: 0, duration: D(0.7), ease: 'expo.out', clearProps: 'transform' }, D(0.2));
+    if (replay) { const el = view.firstElementChild; mountHead(el, route); mountBody(el, route); }
+    if (RM()) M.ready.v = true;
+    return tl;
+  }
+
+  /* ---------------- public API ---------------- */
+  const api = {
+    route: () => route, go, refresh, refreshCounts, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
+    on: (ev, fn) => { (listeners[ev] ||= []).push(fn); return () => (listeners[ev] = listeners[ev].filter((f) => f !== fn)); },
+    el: { get root() { return mountEl; }, get side() { return side; }, get view() { return view; }, get top() { return mountEl.querySelector('.top'); } },
+  };
+
+  /* ---------------- boot ---------------- */
+  const mountEl = typeof opt.mount === 'string' ? document.querySelector(opt.mount) : opt.mount;
+  M.restoreTheme(KEY('theme'));
+  mountEl.classList.add('t-app');
+  mountEl.innerHTML = `<aside class="side" aria-label="Sidebar">${sideHTML()}</aside><div class="t-main"><header class="top">${topHTML()}</header><main class="view" tabindex="-1"></main></div><nav class="tabbar" aria-label="Tabs">${tabbarHTML()}</nav><div class="side__scrim"></div>`;
+  side = mountEl.querySelector('.side'); snav = side.querySelector('.snav'); pill = snav.querySelector('.snav__pill'); view = mountEl.querySelector('.view');
+  bindSide(); renderSide(false); M.trackIndicator(pill, activeItem, { radius: 14 });
+  side.querySelector('.collapse').addEventListener('click', (e) => { M.pop(e.currentTarget); setRail(!isRail()); });
+  side.querySelector('.side__me')?.addEventListener('click', (e) => O.menu(e.currentTarget, [{ label: user.name }, ...(user.menu || []), ...(user.menu?.length ? ['-'] : []), { icon: 'help', label: 'Keyboard shortcuts', kbd: '?', run: shortcuts }, { icon: 'refresh', label: 'Replay intro', run: () => intro(true) }]));
+  const top = mountEl.querySelector('.top');
+  addEventListener('scroll', () => top.classList.toggle('is-stuck', scrollY > 4), { passive: true });
+  top.querySelector('.search')?.addEventListener('click', () => (T.search?.onOpen ? T.search.onOpen() : openPalette()));
+  top.querySelector('.top__theme')?.addEventListener('click', (e) => { M.pop(e.currentTarget); M.toggleTheme(e.currentTarget, { storageKey: KEY('theme') }); });
+  top.querySelector('.top__bell')?.addEventListener('click', (e) => T.bell.onClick?.(e.currentTarget, api));
+  top.querySelector('.top__new')?.addEventListener('click', (e) => T.primary.run?.(e.currentTarget, api));
+  top.querySelector('.top__menu').addEventListener('click', () => root.classList.toggle('is-sideopen'));
+  mountEl.querySelector('.side__scrim').addEventListener('click', () => root.classList.remove('is-sideopen'));
+  mountEl.querySelector('.tabbar [data-more]')?.addEventListener('click', (e) => O.menu(e.currentTarget, ALL.filter((n) => !TAB.includes(n.id)).map((n) => ({ icon: n.icon, label: n.label, run: () => go(href(n.id)) })), { align: 'end' }));
+  O.initTips(); M.magnetic(top);
+  render(route, true);
+  requestAnimationFrame(updateTabbar);
+  if (opt.intro) intro();
+  addEventListener('hashchange', onHash);
+  if (opt.shortcuts) addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.search')?.click(); return; }
+    if (e.key === 'Escape') { if (O.closeTop()) return; root.classList.remove('is-sideopen'); return; }
+    if (e.target.closest('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
+    if (e.key === '/') { e.preventDefault(); top.querySelector('.search')?.click(); }
+    else if (e.key === '?') shortcuts();
+    else if (e.key === '[') setRail(!isRail());
+    else (opt.keys || []).find((k) => k.key.toLowerCase() === e.key.toLowerCase())?.run?.(api);
+  });
+
+  return api;
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f4f6">
+  <title>Tandem</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/pages-today-rota.css">
+  <link rel="stylesheet" href="css/pages-people-hiring.css">
+  <link rel="stylesheet" href="css/pages-pay-reviews.css">
+  <link rel="stylesheet" href="css/pages-run.css">
+  <script>try{var t=localStorage.getItem('tandem:theme');if(t)document.documentElement.dataset.theme=t;var p=localStorage.getItem('tandem:pinned');if(p==='0'||(p===null&&innerWidth<1280))document.documentElement.classList.add('is-rail')}catch(e){}</script>
+</head>
+<body>
+  <a class="skip" href="#view">Skip to content</a>
+  <div id="app"></div>
+  <div id="layers"></div>
+
+  <!-- GSAP 3 (free, incl. Flip) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Flip.min.js"></script>
+
+  <script src="js/motion.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/pages/today.js"></script>
+  <script src="js/pages/rota.js"></script>
+  <script src="js/pages/people.js"></script>
+  <script src="js/pages/hiring.js"></script>
+  <script src="js/pages/pay.js"></script>
+  <script src="js/pages/reviews.js"></script>
+  <script src="js/pages/kit.js"></script>
+  <script src="js/pages/tools.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/pages/help.js"></script>
+  <script>Shell.boot();</script>
+</body>
+</html>

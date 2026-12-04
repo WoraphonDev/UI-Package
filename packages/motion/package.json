@@ -1,0 +1,23 @@
+{
+  "name": "@tandem/motion",
+  "version": "0.1.1",
+  "description": "Animation helpers: stretchy indicator, page swap, text reveal, count-up, drag & drop, theme reveal and more.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./motion.css": "./motion.css"
+  },
+  "files": [
+    "*.js",
+    "*.css",
+    "src/",
+    "README.md"
+  ],
+  "peerDependencies": {
+    "gsap": "^3.12.0"
+  }
+}

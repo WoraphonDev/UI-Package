@@ -1,0 +1,2176 @@
+/* Component pages. Each key is a sub-page id from nav.js. The five Components sections
+   (Buttons, Forms, Pickers & tabs, Data display, Progress) all read from this one file —
+   see `src: 'components'` in nav.js. See kit.js for the definition format.
+   Every example shows code tabs: "JS builder" (the call), "HTML" (what the call returns, so the
+   markup can be copied into projects that don't use the builders) and "CSS" when the example
+   needs a few extra lines of style. The code follows every control. */
+import { M, C, O, icon, esc, people, lorem } from '../kit.js';
+
+/* ---------------- helpers ---------------- */
+/** A JS string literal in single quotes, for code samples. */
+const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+/** Any value as a JS literal (strings, numbers, nested arrays). */
+const lit = (v) => (Array.isArray(v) ? `[${v.map(lit).join(', ')}]` : typeof v === 'string' ? q(v) : String(v));
+/** { a: 1, b: 'x' } as a JS literal, leaving out empty / false values. '' when nothing is left. */
+const obj = (o) => {
+  const parts = Object.entries(o).filter(([, v]) => v !== '' && v !== false && v !== undefined && v !== null).map(([k, v]) => `${k}: ${lit(v)}`);
+  return parts.length ? `{ ${parts.join(', ')} }` : '';
+};
+const arg = (o) => (obj(o) ? ', ' + obj(o) : '');
+const pLit = (p) => `{ name: ${q(p.name)}, ini: ${q(p.ini)}, tone: ${q(p.tone)} }`;
+
+/* dropdown page data */
+const DD_OPTS = [['online', 'Online', 'check'], ['busy', 'Busy', 'clock'], ['away', 'Away', 'moon'], ['focus', 'Focus time', 'bolt'], ['off', 'Off today', 'close']];
+const ddOptions = (c) => {
+  const o = ([v, l, ic]) => `<option value="${v}"${c.icons ? ` data-icon="${ic}"` : ''}${v === 'busy' ? ' selected' : ''}>${l}</option>`;
+  return c.groups
+    ? `<optgroup label="Working">\n${DD_OPTS.slice(0, 2).map(o).join('\n')}\n</optgroup>\n<optgroup label="Not around">\n${DD_OPTS.slice(2).map(o).join('\n')}\n</optgroup>`
+    : DD_OPTS.map(o).join('\n');
+};
+const ddSelect = (c) => `<select class="input${c.size ? ' input--sm' : ''}"${c.disabled ? ' disabled' : ''}>${ddOptions(c)}</select>`;
+
+/* Pretty-print builder output for the HTML tab: tidy class lists, one element per line. */
+const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'col']);
+const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const openTag = (n) => `<${n.localName}${[...n.attributes].map((a) => (a.value === '' ? ` ${a.name}` : ` ${a.name}="${escAttr(a.value)}"`)).join('')}>`;
+const serialize = (n) => (n.nodeType === 3 ? escText(n.textContent) : n.nodeType === 8 ? `<!--${n.data}-->`
+  : n.nodeType !== 1 ? '' : VOID.has(n.localName) ? openTag(n) : `${openTag(n)}${[...n.childNodes].map(serialize).join('')}</${n.localName}>`);
+function pretty(html) {
+  const t = document.createElement('template'); t.innerHTML = html.trim();
+  t.content.querySelectorAll('[class]').forEach((el) => {
+    const c = el.getAttribute('class').trim().split(/\s+/).filter(Boolean).join(' ');
+    c ? el.setAttribute('class', c) : el.removeAttribute('class');
+  });
+  const lines = [];
+  const walk = (n, d) => {
+    const pad = '  '.repeat(d);
+    if (n.nodeType === 3) { const s = n.textContent.replace(/\s+/g, ' ').trim(); if (s) lines.push(pad + escText(s)); return; }
+    if (n.nodeType === 8) { lines.push(pad + serialize(n)); return; }
+    if (n.nodeType !== 1) return;
+    const one = serialize(n);
+    if (n.localName === 'svg' || VOID.has(n.localName) || !n.children.length || one.length <= 90) { lines.push(pad + one); return; }
+    lines.push(pad + openTag(n)); n.childNodes.forEach((c) => walk(c, d + 1)); lines.push(`${pad}</${n.localName}>`);
+  };
+  t.content.childNodes.forEach((c) => walk(c, 0));
+  return lines.join('\n');
+}
+/** The two (or three) code tabs every example uses. */
+const tabsOf = (js, html, css) => [
+  { label: 'JS builder', lang: 'js', code: js },
+  { label: 'HTML', lang: 'html', code: pretty(html) },
+  ...(css ? [{ label: 'CSS', lang: 'css', code: css }] : []),
+];
+
+/** Call fn(value, el) when a control's value changes. The listener sits on the control itself,
+    so it runs after the library's own handler (bindAll) has updated aria-pressed / aria-checked. */
+const watch = (els, read, fn) => M.$$(els).forEach((el) => {
+  let last = read(el);
+  el.addEventListener('click', (e) => { const v = read(el); if (v === last) return; last = v; fn(v, el, e); });
+});
+const pressed = (el) => el.querySelector('[aria-pressed="true"]')?.dataset.v;
+const selected = (el) => el.querySelector('[aria-selected="true"]')?.dataset.v;
+const isOn = (el) => el.getAttribute('aria-checked') === 'true';
+const chipVals = (el) => M.$$('.chip[aria-pressed="true"]', el).map((x) => x.dataset.v).join(',');
+const labelOf = (opts, id) => (opts.find((o) => o[0] === id) || [])[1] ?? id;
+const say = (text, opts) => O.toast(esc(text), opts);
+/** Clicking the text of a .cp-set row flips the switch / checkbox in it. */
+const rowToggle = (stage) => stage.addEventListener('click', (e) => {
+  const row = e.target.closest('.cp-set'); if (!row || e.target.closest('.switch, .check, button')) return;
+  row.querySelector('.switch:not(:disabled), .check:not(:disabled)')?.click();
+});
+
+/* ---------------- shared demo data ---------------- */
+const ICONS = [['', 'None'], ['check', 'Check'], ['plus', 'Plus'], ['send', 'Send'], ['download', 'Download'], ['heart', 'Heart'], ['arrowR', 'Arrow']];
+const ICON_BTNS = [['bell', 'Notifications'], ['search', 'Search'], ['settings', 'Settings'], ['heart', 'Favourite'], ['edit', 'Edit'], ['trash', 'Delete']];
+const TOGGLE_ICONS = [['heart', 'Favourite'], ['star', 'Star'], ['bell', 'Follow'], ['flag', 'Flag']];
+const TONES = [['good', 'Paid'], ['warn', 'Pending'], ['bad', 'Overdue'], ['accent', 'New'], ['plain', 'Draft']];
+const RANGES = [['day', 'Day', 'sun'], ['week', 'Week', 'calendar'], ['month', 'Month', 'rota'], ['year', 'Year', 'layers']];
+const SHIFTS = [['all', 'All shifts', 'list'], ['morning', 'Morning', 'sun'], ['evening', 'Evening', 'coffee'], ['night', 'Night', 'moon']];
+const SHIFT_N = { all: 24, morning: 9, evening: 8, night: 7 };
+const TASKS = ['Book the venue', 'Send the invites', 'Order snacks', 'Print name tags'];
+const TEAMS = [['design', 'Design'], ['eng', 'Engineering'], ['support', 'Support']];
+const TEAM_OF = ['design', 'eng', 'eng', 'support', 'design', 'support'];   // one per person in kit.people
+const PROJECTS = ['Summer menu', 'Staff handbook', 'Holiday rota', 'Kitchen refit', 'Loyalty cards'];
+const loadTone = (f) => (f > 0.9 ? 'bad' : f > 0.75 ? 'warn' : 'good');
+
+/* ---------------- buttons ---------------- */
+const actionBtns = (c, demo) => C.btn('Cancel', { variant: 'ghost', size: c.size, attrs: demo ? 'data-cancel' : '' })
+  + C.btn(c.danger ? 'Delete' : 'Save', { variant: c.danger ? 'danger' : 'primary', size: c.size, icon: c.danger ? 'trash' : 'check' });
+const ACTIONS_CSS = {
+  end: '/* buttons sit at the right end of the row */\n.actions { display: flex; justify-content: flex-end; gap: 8px; }',
+  start: '/* buttons sit at the left */\n.actions { display: flex; justify-content: flex-start; gap: 8px; }',
+  fill: '/* two equal buttons that fill the row (nice on phones) */\n.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }',
+};
+
+/* ---------------- forms ---------------- */
+const sized = (html, size) => (size ? html.replace('class="input"', 'class="input input--sm"') : html);
+const STATE_HINT = { '': 'Click to change it.', readonly: 'You can select and copy it, but not change it.', disabled: 'Locked for now.' };
+const SWATCHES = ['#0ea5e9', '#16a34a', '#f59e0b', '#e11d48'];
+const brandVars = (v, soft) => `--accent:${v};--accent-2:color-mix(in srgb, ${v} 85%, black);${soft ? `--accent-soft:color-mix(in srgb, ${v} 16%, var(--card));--accent-line:color-mix(in srgb, ${v} 40%, var(--card));` : ''}`;
+const MASTER_SUBS = ['New shifts', 'Swap requests', 'Reminders'];
+const STRENGTH = [['Too short', 'bad'], ['Weak', 'bad'], ['Okay', 'warn'], ['Strong', 'good'], ['Very strong', 'good']];
+const pwScore = (v, min) => (v.length >= min) + /\d/.test(v) + /[A-Z]/.test(v) + (v.length >= min + 4);
+
+/* ---------------- pickers: tabs panels ---------------- */
+const TAB_ITEMS = [['overview', 'Overview'], ['activity', 'Activity', 3], ['files', 'Files', 12]];
+const PANELS = {
+  overview: () => `<p class="cp-muted">${lorem(2)}</p><div class="cp-row cp-row--start">${C.avs(people, 4)}<small class="cp-note">6 people on this project</small></div>`,
+  activity: () => `<div class="cp-stack">${[[people[1], 'Moved “Launch plan” to Done'], [people[2], 'Left a comment on the brief'], [people[4], 'Uploaded 3 images']].map(([p, s]) => C.cell(p, s)).join('')}</div>`,
+  files: () => `<div class="cp-stack">${[['Project brief', '2 pages'], ['Moodboard', '14 images'], ['Budget', 'Updated today']].map(([n, s]) => `<div class="cp-file"><span class="cp-file__icon">${icon('book')}</span><span class="cell__text"><b>${n}</b><small>${s}</small></span></div>`).join('')}</div>`,
+};
+const AREAS = [['kitchen', 'Kitchen', 8], ['bar', 'Bar', 5], ['floor', 'Floor', 6], ['delivery', 'Delivery', 3], ['office', 'Office', 2], ['cleaning', 'Cleaning', 4], ['events', 'Events', 1]];
+const areaTabs = (c) => {
+  const list = AREAS.slice(0, c.n - 1);
+  return [['all', 'All', list.reduce((s, a) => s + a[2], 0)], ...list].map(([id, l, n]) => (c.counts ? [id, l, n] : [id, l]));
+};
+/** Scroll a tab into the middle of its (scrolling) tab row, without moving the page. */
+const centerTab = (row, b) => row.scrollTo({ left: b.offsetLeft - (row.clientWidth - b.offsetWidth) / 2, behavior: M.RM() ? 'auto' : 'smooth' });
+const teamChips = (c) => [...(c.all ? [['all', 'All']] : []), ...TEAMS]
+  .map(([id, l]) => [id, c.counts ? `${l} · ${id === 'all' ? people.length : TEAM_OF.filter((t) => t === id).length}` : l]);
+const teamList = (v) => people.filter((_, i) => v === 'all' || TEAM_OF[i] === v).map((p) => `<div class="cp-views__item">${C.cell(p, p.role)}</div>`).join('');
+
+/* ---------------- data display ---------------- */
+const INVOICES = [['#1042', 'Lotus Café', 'paid'], ['#1043', 'Green Fork', 'pending'], ['#1044', 'Blue Door Bakery', 'overdue'], ['#1045', 'Noodle Corner', 'draft']];
+const INV_STATUS = { paid: ['Paid', 'good', 'check'], pending: ['Pending', 'warn', 'clock'], overdue: ['Overdue', 'bad', 'alert'], draft: ['Draft', 'plain', 'edit'] };
+/** tag() escapes its text, so a tag with an icon is built by hand with the same classes. */
+const iconTag = (label, tone, ic) => `<span class="tag tag--${tone}">${icon(ic)}${esc(label)}</span>`;
+const invTag = (s, c) => { const [l, t, ic] = INV_STATUS[s]; return c.icons ? iconTag(l, t, ic) : C.tag(l, t, c.dot); };
+const MENU = [['inbox', 'Inbox', 'mail', 12], ['mentions', 'Mentions', 'chat', 3], ['saved', 'Saved', 'heart', 0], ['done', 'Done', 'check', 0]];
+const menuItem = ([, l, ic, n], c, cls) => `<button type="button" class="${cls}">${icon(ic)}<span>${l}</span>${n || c.zero ? C.badge(n, c.tone) : ''}</button>`;
+
+/* table data */
+const TEAM = [
+  { p: people[0], status: 'active', load: 0.86, hours: 38 },
+  { p: people[1], status: 'active', load: 0.64, hours: 32 },
+  { p: people[2], status: 'away', load: 0.3, hours: 12 },
+  { p: people[3], status: 'active', load: 0.95, hours: 41 },
+  { p: people[4], status: 'off', load: 0, hours: 0 },
+  { p: people[5], status: 'away', load: 0.52, hours: 24 },
+];
+const STATUS = { active: ['Active', 'good'], away: ['Away', 'warn'], off: ['Off today', 'plain'] };
+const STATUS_CHIPS = [['all', 'All'], ['active', 'Active'], ['away', 'Away'], ['off', 'Off']];
+const COLS = [['name', 'Person'], ['status', 'Status'], ['load', 'Load'], ['hours', 'Hours']];
+const sortBy = (list, key, dir) => [...list].sort((a, b) => {
+  const va = key === 'name' ? a.p.name : a[key], vb = key === 'name' ? b.p.name : b[key];
+  return (va > vb ? 1 : va < vb ? -1 : 0) * dir;
+});
+const teamRow = (r, c) => `<tr>
+  <td>${c.avatars ? C.cell(r.p, r.p.role) : `<b>${esc(r.p.name)}</b>`}</td>
+  <td>${C.tag(...STATUS[r.status])}</td>
+  <td>${c.meters ? `<span class="cp-load">${C.meter(r.load, loadTone(r.load))}<small>${Math.round(r.load * 100)}%</small></span>` : `${Math.round(r.load * 100)}%`}</td>
+  <td class="r">${r.hours} h</td></tr>`;
+const teamRows = (list, c) => (list.length ? list.map((r) => teamRow(r, c)).join('')
+  : `<tr><td colspan="4">${C.empty('people', 'Nobody here', 'Try another filter.')}</td></tr>`);
+const teamTable = (c, rows) => `<table class="table"><thead><tr>${COLS.map(([k, l]) => `<th class="${k === 'hours' ? 'r' : ''}"><button type="button" class="cp-sort ${k === 'name' ? 'is-on' : ''}" data-sort="${k}">${l}${icon('sort')}</button></th>`).join('')}</tr></thead><tbody>${teamRows(rows, c)}</tbody></table>`;
+const DAYS = [['Monday', 3, 24], ['Tuesday', 4, 30], ['Wednesday', 4, 31], ['Thursday', 5, 38], ['Friday', 6, 46]];
+const dayTable = (c, rows = DAYS) => {
+  const r = c.right ? ' class="r"' : '';
+  const sum = (k) => DAYS.reduce((s, d) => s + d[k], 0);
+  return `<table class="table${c.stripes ? ' table--striped' : ''}"><thead><tr><th>Day</th><th${r}>People</th><th${r}>Hours</th></tr></thead>`
+    + `<tbody>${rows.map(([d, p, h]) => `<tr><td>${d}</td><td${r}>${p}</td><td${r}>${h} h</td></tr>`).join('')}${rows.length < DAYS.length ? '<!-- more rows -->' : ''}</tbody>`
+    + `${c.total ? `<tfoot><tr><td>Total</td><td${r}>${sum(1)}</td><td${r}>${sum(2)} h</td></tr></tfoot>` : ''}</table>`;
+};
+
+/* card / kpi */
+const KPIS = [
+  ['Hours booked', 1284, '', 'h', 0, '+8% on last week', ''],
+  ['Revenue', 48250, '$', '', 0, 'This month', ''],
+  ['Fill rate', 92.4, '', '%', 1, '3 gaps left', 'kpi--good'],
+  ['Open shifts', 7, '', '', 0, 'Need cover', 'kpi--bad'],
+];
+const KPI_COLS = { 4: '', 3: 'kpis--3', 2: 'kpis--2' };
+const kpiCls = (c, i, cls) => (i === 0 && c.accent ? 'kpi--accent' : cls);
+/** num(1284, '', 'h') as code, leaving off trailing defaults. */
+const numCall = (v, pre, suf, dec) => `num(${[v, ...(pre || suf || dec ? [q(pre)] : []), ...(suf || dec ? [q(suf)] : []), ...(dec ? [dec] : [])].join(', ')})`;
+const TREND = { up: ['+12% on last week', 'good', 'kpi--good'], down: ['−8% on last week', 'bad', 'kpi--bad'], flat: ['Same as last week', 'plain', ''] };
+const cardRight = (c) => (c.right === 'button' ? C.btn('Open', { size: 'sm', iconRight: 'arrowR' }) : c.right === 'tag' ? C.tag('On track', 'good') : '');
+const cardBody = `<p class="cp-muted">${lorem(1)}</p><div class="cp-row cp-row--start cp-mt">${C.avs(people, 3)}<span class="cp-grow">${C.meter(0.68, 'good')}</span><small class="cp-note">68%</small></div>`;
+const SHIFT_LIST = [[people[0], '7:00 – 15:00', 'Confirmed', 'good'], [people[1], '9:00 – 17:00', 'Confirmed', 'good'], [people[2], '12:00 – 20:00', 'Swap asked', 'warn'], [people[3], '14:00 – 22:00', 'Confirmed', 'good'], [people[5], '16:00 – 23:00', 'Draft', 'plain']];
+const shiftRows = (n, cls = '') => SHIFT_LIST.slice(0, n).map(([p, t, l, tone]) => `<div${cls ? ` class="${cls}"` : ''}>${C.cell(p, t)}${C.tag(l, tone)}</div>`).join('');
+
+/* empty */
+const emptyOf = (c) => C.empty(c.icon, esc(c.title), esc(c.body), c.action ? C.btn(esc(c.actionLabel), { variant: 'primary', icon: 'plus', attrs: 'data-act' }) : '');
+const projectList = (list) => list.map((n) => `<div class="cp-file"><span class="cp-file__icon">${icon('layers')}</span><span class="cell__text"><b>${esc(n)}</b><small>Updated this week</small></span></div>`).join('');
+
+/* ---------------- progress ---------------- */
+const STEP_SETS = { 3: ['Details', 'Review', 'Done'], 4: ['Account', 'Team', 'Plan', 'Done'], 5: ['Account', 'Team', 'Plan', 'Billing', 'Done'] };
+const STEP_ROW = { long: ['Cart', 'Details', 'Delivery', 'Payment', 'Done'], short: ['Details', 'Review', 'Done'] };
+const gb = (v) => `${(v * 0.2).toFixed(1)} GB of 20 GB`;
+const meterBox = (c) => `<div class="cp-box"><div class="cp-meter__top"><span>Storage used</span><b>${C.num(c.value, '', '%')}</b></div>${C.meter(c.value / 100, c.tone)}<small class="cp-note cp-gb">${gb(c.value)}</small></div>`;
+const ringBox = (c) => `<div class="cp-col">${C.ring(c.value / 100, c.size, c.stroke, C.num(c.value, '', '%'))}<small class="cp-note">Profile complete</small></div>`;
+const BUDGET = [['Kitchen', 0.42], ['Bar', 0.78], ['Floor', 0.93], ['Delivery', 0.61]];
+const budgetRow = ([n, f], c, cls) => `<div class="${cls}"><span>${n}</span>${C.meter(f, c.auto ? loadTone(f) : '')}${c.label === 'pct' ? `<small>${Math.round(f * 100)}%</small>` : ''}</div>`;
+const GOALS = [['Shifts filled', 0.92], ['Training', 0.6], ['Reviews', 0.35]];
+const ringStroke = (size) => Math.max(3, Math.round(size / 9));
+
+export default {
+  /* ======================================================================= buttons › button */
+  button: {
+    title: 'Button',
+    lead: 'Buttons start an action. Pick a look (variant), a size and an optional icon. Each builder returns plain HTML, so if you don\'t use the builders you can copy the markup from the HTML tab.',
+    examples: [
+      {
+        title: 'Variants, sizes & icons',
+        desc: 'Change the controls, then click the button. Turn on Magnetic and move your mouse near it.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'variant', label: 'Variant', options: [['', 'Default'], ['primary', 'Primary'], ['dark', 'Dark'], ['ghost', 'Ghost'], ['danger', 'Danger']], value: 'primary' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium'], ['lg', 'Large']], value: '' },
+          { type: 'select', key: 'icon', label: 'Icon', options: ICONS, value: 'check' },
+          { type: 'seg', key: 'side', label: 'Icon side', options: [['left', 'Left'], ['right', 'Right']], value: 'left' },
+          { type: 'text', key: 'label', label: 'Label', value: 'Save changes' },
+          { type: 'switch', key: 'disabled', label: 'Disabled', value: false },
+          { type: 'switch', key: 'magnetic', label: 'Magnetic', value: false },
+        ],
+        html: (c) => C.btn(esc(c.label), { variant: c.variant, size: c.size, [c.side === 'right' ? 'iconRight' : 'icon']: c.icon || undefined, magnetic: c.magnetic, attrs: c.disabled ? 'disabled' : '' }),
+        mount: (stage, c) => {
+          const b = stage.querySelector('.btn');
+          b.addEventListener('click', () => { M.pop(b); say(`Clicked “${c.label}”`); });
+        },
+        code: (c) => {
+          const o = { variant: c.variant, size: c.size, [c.side === 'right' ? 'iconRight' : 'icon']: c.icon, magnetic: c.magnetic, attrs: c.disabled ? 'disabled' : '' };
+          return tabsOf(`import { btn, bindAll } from '@tandem/components'
+
+const box = document.querySelector('#actions')
+box.innerHTML = btn(${q(c.label)}${arg(o)})
+bindAll(box)   // wires the magnetic hover (and every other behaviour inside box)
+
+box.querySelector('.btn').addEventListener('click', save)`,
+          C.btn(esc(c.label), { variant: c.variant, size: c.size, [c.side === 'right' ? 'iconRight' : 'icon']: c.icon || undefined, magnetic: c.magnetic, attrs: c.disabled ? 'disabled' : '' }));
+        },
+      },
+      {
+        title: 'Action row',
+        desc: 'The end of a form or a dialog: a quiet “Cancel” next to one strong main action. Turn on “Deletes something” to see the red version.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'seg', key: 'align', label: 'Line up', options: [['end', 'Right'], ['start', 'Left'], ['fill', 'Full width']], value: 'end' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium']], value: '' },
+          { type: 'switch', key: 'danger', label: 'Deletes something', value: false },
+        ],
+        html: (c) => `<div class="cp-box"><p class="cp-muted">${c.danger ? 'Delete “Summer menu”? This cannot be undone.' : 'Save your changes to “Summer menu”?'}</p><div class="cp-actions cp-actions--${c.align}">${actionBtns(c, true)}</div></div>`,
+        mount: (stage, c) => stage.addEventListener('click', (e) => {
+          const b = e.target.closest('.btn'); if (!b) return;
+          M.pop(b);
+          if (b.hasAttribute('data-cancel')) say('Cancelled', { icon: 'close' });
+          else say(c.danger ? 'Deleted “Summer menu”' : 'Changes saved', { tone: c.danger ? 'warn' : 'good' });
+        }),
+        code: (c) => tabsOf(`import { btn } from '@tandem/components'
+
+footer.innerHTML =
+  btn('Cancel'${arg({ variant: 'ghost', size: c.size })}) +
+  btn(${q(c.danger ? 'Delete' : 'Save')}${arg({ variant: c.danger ? 'danger' : 'primary', size: c.size, icon: c.danger ? 'trash' : 'check' })})
+
+const [cancel, main] = footer.querySelectorAll('.btn')
+cancel.addEventListener('click', close)
+main.addEventListener('click', ${c.danger ? 'removeItem' : 'save'})`,
+        `<div class="actions">${actionBtns(c)}</div>`, ACTIONS_CSS[c.align]),
+      },
+    ],
+    api: [
+      ['btn(label, opts)', 'A button. Options: <code>variant</code> (<code>primary</code> <code>dark</code> <code>ghost</code> <code>danger</code>), <code>size</code> (<code>sm</code> <code>lg</code>), <code>icon</code>, <code>iconRight</code>, <code>block</code>, <code>magnetic</code>, <code>type</code>, <code>cls</code>, <code>attrs</code>. The label is HTML, so escape text from users.'],
+      ['bindAll(root)', 'Turns on the magnetic hover for <code>.magnetic</code> buttons (and every other behaviour inside root).'],
+      ['.btn:disabled', 'Add the <code>disabled</code> attribute (<code>attrs: \'disabled\'</code>) and the button fades and ignores clicks.'],
+    ],
+  },
+
+  /* ======================================================================= buttons › iconbtn */
+  iconbtn: {
+    title: 'Icon button',
+    lead: 'A square button that shows only an icon — handy in toolbars and headers. You still give it a label: screen readers read it out, so everyone knows what it does.',
+    examples: [
+      {
+        title: 'Icon buttons',
+        desc: 'Square buttons with only an icon. The label is still there for screen readers (<code>aria-label</code>). Click them.',
+        stage: { height: 160 },
+        controls: [
+          { type: 'select', key: 'icon', label: 'First icon', options: ICON_BTNS, value: 'bell' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['', 'Regular'], ['sm', 'Small']], value: '' },
+        ],
+        html: (c) => {
+          const list = [[c.icon, labelOf(ICON_BTNS, c.icon)], ...ICON_BTNS.filter(([i]) => i !== c.icon).slice(0, 3)];
+          return list.map(([i, l]) => C.iconBtn(i, l, { size: c.size, attrs: `data-i="${i}"` })).join('');
+        },
+        mount: (stage) => stage.addEventListener('click', (e) => {
+          const b = e.target.closest('.iconbtn'); if (!b) return;
+          b.dataset.i === 'bell' ? M.wiggle(b.querySelector('svg')) : M.pop(b);
+          say(b.getAttribute('aria-label'), { icon: b.dataset.i });
+        }),
+        code: (c) => tabsOf(`import { iconBtn } from '@tandem/components'
+
+toolbar.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(ICON_BTNS, c.icon))}${arg({ size: c.size })})`,
+        C.iconBtn(c.icon, labelOf(ICON_BTNS, c.icon), { size: c.size })),
+      },
+      {
+        title: 'On / off icon button',
+        desc: 'Click it to switch between on and off, like a “favourite” heart. The state lives in <code>aria-pressed</code>, so screen readers announce it too.',
+        stage: { height: 180 },
+        controls: [
+          { type: 'select', key: 'icon', label: 'Icon', options: TOGGLE_ICONS, value: 'heart' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['', 'Regular'], ['sm', 'Small']], value: '' },
+          { type: 'switch', key: 'on', label: 'Starts on', value: false },
+        ],
+        html: (c) => `<div class="cp-col">${C.iconBtn(c.icon, labelOf(TOGGLE_ICONS, c.icon), { size: c.size, cls: 'cp-ibt', attrs: `aria-pressed="${c.on}"` })}<small class="cp-note">${esc(labelOf(TOGGLE_ICONS, c.icon))}: <b class="cp-out">${c.on ? 'on' : 'off'}</b></small></div>`,
+        mount: (stage) => {
+          const b = stage.querySelector('.iconbtn'), out = stage.querySelector('.cp-out');
+          b.addEventListener('click', () => {
+            const on = b.getAttribute('aria-pressed') !== 'true';
+            b.setAttribute('aria-pressed', on); M.pop(b);
+            out.textContent = on ? 'on' : 'off'; M.flash(out);
+          });
+        },
+        code: (c) => tabsOf(`import { iconBtn } from '@tandem/components'
+import { pop } from '@tandem/motion'
+
+el.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(TOGGLE_ICONS, c.icon))}, { ${c.size ? "size: 'sm', " : ''}attrs: 'aria-pressed="${c.on}"' })
+const b = el.querySelector('.iconbtn')
+
+b.addEventListener('click', () => {
+  const on = b.getAttribute('aria-pressed') !== 'true'
+  b.setAttribute('aria-pressed', on)   // the CSS tab colours the “on” state
+  pop(b)
+  save(on)
+})`, C.iconBtn(c.icon, labelOf(TOGGLE_ICONS, c.icon), { size: c.size, attrs: `aria-pressed="${c.on}"` }), `/* the “on” look */
+.iconbtn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+.iconbtn[aria-pressed="true"] svg { fill: currentColor; }`),
+      },
+    ],
+    api: [
+      ['iconBtn(icon, label, opts)', 'A square icon-only button. <code>label</code> becomes the <code>aria-label</code>. Options: <code>size: \'sm\'</code>, <code>cls</code>, <code>attrs</code>.'],
+      ['aria-pressed', 'For on / off buttons. Set it to <code>"true"</code> or <code>"false"</code> and style the “on” look with <code>.iconbtn[aria-pressed="true"]</code>.'],
+      ['pop(el) / wiggle(el)', 'From <code>@tandem/motion</code>: a small bounce, or a bell-like wiggle, when the button is pressed.'],
+    ],
+  },
+
+  /* ======================================================================= buttons › busy */
+  busy: {
+    title: 'Busy state',
+    lead: 'Show people that something is happening after they click: lock the button, change its text while it works, then say how it went.',
+    examples: [
+      {
+        title: 'Busy state',
+        desc: 'A full-width button that shows progress while it works. Turn on “Fail” to see the error shake.',
+        stage: { height: 180 },
+        controls: [
+          { type: 'seg', key: 'variant', label: 'Variant', options: [['primary', 'Primary'], ['dark', 'Dark']], value: 'dark' },
+          { type: 'switch', key: 'fail', label: 'Fail', value: false },
+        ],
+        html: (c) => `<div class="cp-narrow">${C.btn('Publish', { variant: c.variant, icon: 'send', block: true })}</div>`,
+        mount: (stage, c) => {
+          const b = stage.querySelector('.btn'), txt = b.querySelector('span'); const timers = [];
+          const later = (ms, fn) => timers.push(setTimeout(fn, ms));
+          b.addEventListener('click', () => {
+            b.disabled = true; txt.textContent = 'Publishing…';
+            later(900, () => {
+              b.disabled = false;
+              if (c.fail) { txt.textContent = 'Publish'; M.shake(b); say('Could not publish. Try again.', { tone: 'warn' }); return; }
+              b.querySelector('svg').outerHTML = icon('check'); txt.textContent = 'Published'; M.pop(b);
+              say('Published', { tone: 'good' });
+              later(1600, () => { b.querySelector('svg').outerHTML = icon('send'); txt.textContent = 'Publish'; });
+            });
+          });
+          return () => timers.forEach(clearTimeout);
+        },
+        code: (c) => tabsOf(`import { btn } from '@tandem/components'
+import { pop, shake } from '@tandem/motion'
+import { toast } from '@tandem/overlays'
+
+box.innerHTML = btn('Publish', { variant: ${q(c.variant)}, icon: 'send', block: true })
+const b = box.querySelector('.btn'), text = b.querySelector('span')
+
+b.addEventListener('click', async () => {
+  b.disabled = true                 // .btn:disabled fades and ignores clicks
+  text.textContent = 'Publishing…'
+  const ok = await publish()        // true when it worked
+  b.disabled = false
+  if (ok) {${c.fail ? '' : '                         // ← the demo takes this path'}
+    text.textContent = 'Published'
+    pop(b)
+  } else {${c.fail ? '                         // ← “Fail” is on, so the demo takes this path' : ''}
+    text.textContent = 'Publish'
+    shake(b)
+    toast('Could not publish. Try again.', { tone: 'warn' })
+  }
+})`, C.btn('Publish', { variant: c.variant, icon: 'send', block: true })),
+      },
+      {
+        title: '“Copied!” feedback',
+        desc: 'A button that says it worked for a moment, then goes back to normal. Click it, then click again before it resets.',
+        stage: { height: 170 },
+        controls: [
+          { type: 'text', key: 'label', label: 'Label', value: 'Copy link' },
+          { type: 'seg', key: 'variant', label: 'Variant', options: [['', 'Default'], ['primary', 'Primary'], ['ghost', 'Ghost']], value: '' },
+          { type: 'range', key: 'wait', label: 'Reset after', min: 1, max: 4, step: 0.5, value: 2, unit: ' s' },
+        ],
+        html: (c) => C.btn(esc(c.label), { variant: c.variant, icon: 'copy' }),
+        mount: (stage, c) => {
+          const b = stage.querySelector('.btn'), txt = b.querySelector('span'); let timer;
+          b.addEventListener('click', () => {
+            b.querySelector('svg').outerHTML = icon('check'); txt.textContent = 'Copied'; M.pop(b);
+            clearTimeout(timer);
+            timer = setTimeout(() => { if (!b.isConnected) return; b.querySelector('svg').outerHTML = icon('copy'); txt.textContent = c.label; }, c.wait * 1000);
+          });
+          return () => clearTimeout(timer);
+        },
+        code: (c) => tabsOf(`import { btn, icon } from '@tandem/components'
+import { pop } from '@tandem/motion'
+
+box.innerHTML = btn(${q(c.label)}${arg({ variant: c.variant, icon: 'copy' })})
+const b = box.querySelector('.btn'), text = b.querySelector('span')
+let timer
+
+b.addEventListener('click', async () => {
+  await navigator.clipboard.writeText(link)
+  b.querySelector('svg').outerHTML = icon('check')
+  text.textContent = 'Copied'
+  pop(b)
+  clearTimeout(timer)               // clicked again? start the wait over
+  timer = setTimeout(() => {        // back to normal after ${c.wait} s
+    b.querySelector('svg').outerHTML = icon('copy')
+    text.textContent = ${q(c.label)}
+  }, ${Math.round(c.wait * 1000)})
+})`, C.btn(esc(c.label), { variant: c.variant, icon: 'copy' })),
+      },
+    ],
+    api: [
+      ['btn(label, { block: true })', '<code>block</code> makes the button fill its row, which suits a single main action.'],
+      ['button.disabled = true', 'Locks the button while it works, so it can’t be clicked twice. <code>.btn:disabled</code> fades it.'],
+      ['pop(el) / shake(el)', 'From <code>@tandem/motion</code>: a happy bounce when it worked, a “no” shake when it didn’t.'],
+      ['toast(text, { tone })', 'From <code>@tandem/overlays</code>: a short message at the bottom of the screen.'],
+    ],
+  },
+
+  /* ======================================================================= forms › input */
+  input: {
+    title: 'Text input',
+    lead: 'A box to type into. Every text field shares one look (<code>.input</code>), and <code>field()</code> adds a label above it and a small hint underneath.',
+    examples: [
+      {
+        title: 'Text field',
+        desc: 'A label, the input and a hint. Click the field to see the focus ring.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'text', key: 'label', label: 'Label', value: 'Work email' },
+          { type: 'text', key: 'placeholder', label: 'Placeholder', value: 'you@company.com' },
+          { type: 'select', key: 'type', label: 'Type', options: ['text', 'email', 'password', 'number', 'date'], value: 'email' },
+          { type: 'switch', key: 'hint', label: 'Hint', value: true },
+        ],
+        html: (c) => `<div class="cp-form">${C.field(esc(c.label), C.input({ type: c.type, placeholder: c.placeholder }), c.hint ? 'We only use it for shift reminders.' : '')}</div>`,
+        mount: (stage, c) => stage.querySelector('.input').addEventListener('change', (e) => { if (e.target.value) say(`${c.label} saved`); }),
+        code: (c) => tabsOf(`import { field, input } from '@tandem/components'
+
+form.innerHTML = field(
+  ${q(c.label)},
+  input({ type: ${q(c.type)}, placeholder: ${q(c.placeholder)} }),${c.hint ? `\n  'We only use it for shift reminders.',` : ''}
+)
+
+form.querySelector('.input').addEventListener('change', (e) => save(e.target.value))`,
+        C.field(esc(c.label), C.input({ type: c.type, placeholder: c.placeholder }), c.hint ? 'We only use it for shift reminders.' : '')),
+      },
+      {
+        title: 'Sizes & states',
+        desc: 'A field that already has a value. Make it smaller, read-only (you can copy it but not change it) or disabled (greyed out and skipped by the Tab key).',
+        stage: { height: 200 },
+        controls: [
+          { type: 'text', key: 'value', label: 'Value', value: 'Pim Wong' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['', 'Medium'], ['sm', 'Small']], value: '' },
+          { type: 'seg', key: 'state', label: 'State', options: [['', 'Normal'], ['readonly', 'Read-only'], ['disabled', 'Disabled']], value: '' },
+        ],
+        html: (c) => `<div class="cp-form">${C.field('Full name', sized(C.input({ value: c.value, a: c.state }), c.size), STATE_HINT[c.state])}</div>`,
+        code: (c) => tabsOf(`import { field, input } from '@tandem/components'
+
+form.innerHTML = field('Full name', input({ value: ${q(c.value)}${c.state ? `, a: ${q(c.state)}` : ''} }), ${q(STATE_HINT[c.state])})
+${c.size ? `// the builder has no size option, so add the small class yourself
+form.querySelector('.input').classList.add('input--sm')` : `// want it smaller? add the class: form.querySelector('.input').classList.add('input--sm')`}`,
+        C.field('Full name', sized(C.input({ value: c.value, a: c.state }), c.size), STATE_HINT[c.state]),
+        `/* optional: make read-only and disabled fields easy to tell apart */
+.input[readonly] { background: var(--card-2); }
+.input:disabled { opacity: .55; cursor: not-allowed; }`),
+      },
+    ],
+    api: [
+      ['field(label, control, hint)', 'Wraps any control in a <code>&lt;label class="field"&gt;</code> with a title and an optional hint (<code>.field__hint</code>).'],
+      ['input({ value, placeholder, type, a })', 'A text input. <code>a</code> is extra attributes as a string, e.g. <code>\'name="email" required\'</code> or <code>\'readonly\'</code>.'],
+      ['.input--sm', 'A smaller field (34px tall). Add the class yourself — the builder always writes <code>class="input"</code>.'],
+    ],
+  },
+
+  /* ======================================================================= forms › textarea */
+  textarea: {
+    title: 'Text area',
+    lead: 'A bigger box for a few lines of text, like a note or a message. There is no special builder: a normal <code>&lt;textarea class="input"&gt;</code> gets the same look as the other fields.',
+    examples: [
+      {
+        title: 'Text area with a counter',
+        desc: 'Type a note and watch the counter. It turns orange when you are close to the limit.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'range', key: 'rows', label: 'Rows', min: 2, max: 6, step: 1, value: 3 },
+          { type: 'range', key: 'max', label: 'Most characters', min: 60, max: 280, step: 20, value: 140 },
+          { type: 'switch', key: 'counter', label: 'Character count', value: true },
+        ],
+        html: (c) => `<div class="cp-form">${C.field('Note', `<textarea class="input" rows="${c.rows}" maxlength="${c.max}" placeholder="Anything the team should know?"></textarea>`, c.counter ? `0 / ${c.max}` : '')}</div>`,
+        mount: (stage, c) => {
+          const ta = stage.querySelector('textarea'), hint = ta.closest('.field').querySelector('.field__hint');
+          ta.addEventListener('input', () => { if (!hint) return; hint.textContent = `${ta.value.length} / ${c.max}`; hint.classList.toggle('cp-near', ta.value.length > c.max * 0.85); });
+        },
+        code: (c) => tabsOf(`import { field } from '@tandem/components'
+
+// there is no textarea builder — the .input class styles <textarea> too
+form.innerHTML = field('Note', '<textarea class="input" rows="${c.rows}" maxlength="${c.max}"></textarea>'${c.counter ? `, '0 / ${c.max}'` : ''})${c.counter ? `
+
+const note = form.querySelector('textarea'), count = form.querySelector('.field__hint')
+note.addEventListener('input', () => {
+  count.textContent = \`\${note.value.length} / ${c.max}\`
+})` : ''}`,
+        C.field('Note', `<textarea class="input" rows="${c.rows}" maxlength="${c.max}"></textarea>`, c.counter ? `0 / ${c.max}` : '')),
+      },
+      {
+        title: 'Grows as you type',
+        desc: 'The box starts small and gets taller with each new line, up to a limit. After that it scrolls. Press Enter a few times.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'range', key: 'min', label: 'Starts at (lines)', min: 1, max: 4, step: 1, value: 1 },
+          { type: 'range', key: 'max', label: 'Grows up to (lines)', min: 4, max: 10, step: 1, value: 6 },
+        ],
+        html: (c) => `<div class="cp-form">${C.field('Message', `<textarea class="input cp-autogrow" rows="${c.min}" placeholder="Write a few lines…"></textarea>`, `Grows up to ${c.max} lines, then scrolls.`)}</div>`,
+        mount: (stage, c) => {
+          const ta = stage.querySelector('textarea');
+          const fit = () => {
+            const s = getComputedStyle(ta), line = parseFloat(s.lineHeight) || 20;
+            const border = ta.offsetHeight - ta.clientHeight;
+            const max = line * c.max + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + border;
+            ta.style.height = 'auto';
+            const full = ta.scrollHeight + border;
+            ta.style.height = Math.min(full, max) + 'px';
+            ta.style.overflowY = full > max ? 'auto' : 'hidden';
+          };
+          ta.addEventListener('input', fit); fit();
+        },
+        code: (c) => tabsOf(`import { field } from '@tandem/components'
+
+form.innerHTML = field('Message', '<textarea class="input" rows="${c.min}" style="resize: none"></textarea>')
+const ta = form.querySelector('textarea')
+const MAX_LINES = ${c.max}
+
+const fit = () => {
+  const s = getComputedStyle(ta), line = parseFloat(s.lineHeight) || 20
+  const border = ta.offsetHeight - ta.clientHeight
+  const max = line * MAX_LINES + parseFloat(s.paddingTop) + parseFloat(s.paddingBottom) + border
+  ta.style.height = 'auto'                       // shrink first, so it can get smaller too
+  const full = ta.scrollHeight + border
+  ta.style.height = Math.min(full, max) + 'px'
+  ta.style.overflowY = full > max ? 'auto' : 'hidden'
+}
+ta.addEventListener('input', fit)
+fit()`, C.field('Message', `<textarea class="input" rows="${c.min}" style="resize: none"></textarea>`)),
+      },
+    ],
+    api: [
+      ['<textarea class="input">', 'No builder needed — the <code>.input</code> class styles text areas too. They start 3 lines tall unless you set <code>rows</code>.'],
+      ['field(label, control, hint)', 'Put the textarea HTML in as the control to get a label and a hint (handy for a counter).'],
+      ['maxlength="140"', 'A normal HTML attribute: the box stops accepting text at that length.'],
+    ],
+  },
+
+  /* ======================================================================= forms › search */
+  search: {
+    title: 'Search box',
+    lead: 'A text field with a magnifying glass inside. Use it to search on Enter, or to filter a list as people type.',
+    examples: [
+      {
+        title: 'Search box',
+        desc: 'Type something and press Enter. Press Enter with the box empty and it shakes.',
+        stage: { height: 170 },
+        controls: [
+          { type: 'text', key: 'ph', label: 'Placeholder', value: 'Search people…' },
+          { type: 'switch', key: 'full', label: 'Full width', value: false },
+        ],
+        html: (c) => `<div class="cp-searchwrap${c.full ? ' is-full' : ''}">${C.searchbox(c.ph)}<small class="cp-note">Press Enter to search.</small></div>`,
+        mount: (stage) => {
+          const search = stage.querySelector('.searchbox input');
+          search.addEventListener('keydown', (e) => {
+            if (e.key !== 'Enter') return;
+            search.value.trim() ? say(`Searching for “${search.value.trim()}”`, { icon: 'search' }) : M.shake(search.closest('.searchbox'));
+          });
+        },
+        code: (c) => tabsOf(`import { searchbox } from '@tandem/components'
+import { shake } from '@tandem/motion'
+
+bar.innerHTML = searchbox(${q(c.ph)})
+const input = bar.querySelector('input')
+
+input.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter') return
+  const text = input.value.trim()
+  text ? search(text) : shake(bar.querySelector('.searchbox'))   // empty? say no
+})`, C.searchbox(c.ph), c.full ? `/* the search box stops at 320px wide; let it fill its row */
+.searchbox { max-width: none; }` : ''),
+      },
+      {
+        title: 'Filter as you type',
+        desc: 'The list shrinks with every letter. Try “a”, then “an”.',
+        stage: { height: 420, center: false },
+        controls: [
+          { type: 'seg', key: 'mode', label: 'Match', options: [['contains', 'Anywhere'], ['starts', 'Start of a word']], value: 'contains' },
+          { type: 'range', key: 'min', label: 'Start after (letters)', min: 0, max: 3, step: 1, value: 0 },
+        ],
+        html: () => `<div class="cp-box cp-filterbox">${C.searchbox('Filter people…')}<p class="cp-note"><b class="cp-out">${people.length}</b> of ${people.length} people</p>
+          <div class="cp-stack cp-hits">${people.map((p) => `<div data-name="${esc(p.name)}">${C.cell(p, p.role)}</div>`).join('')}<p class="cp-note" hidden>Nobody matches.</p></div></div>`,
+        mount: (stage, c) => {
+          const input = stage.querySelector('input'), rows = M.$$('[data-name]', stage), out = stage.querySelector('.cp-out'), none = stage.querySelector('.cp-hits > p');
+          input.addEventListener('input', () => {
+            const t = input.value.trim().toLowerCase();
+            const hit = (name) => (c.mode === 'starts' ? name.split(' ').some((w) => w.startsWith(t)) : name.includes(t));
+            let n = 0;
+            rows.forEach((r) => { r.hidden = t.length >= c.min && !hit(r.dataset.name.toLowerCase()); if (!r.hidden) n++; });
+            if (out.textContent !== String(n)) { out.textContent = n; M.flash(out); }
+            none.hidden = n > 0;
+          });
+        },
+        code: (c) => tabsOf(`import { searchbox } from '@tandem/components'
+
+bar.innerHTML = searchbox('Filter people…')
+const input = bar.querySelector('input')
+const rows = [...list.querySelectorAll('[data-name]')]   // one element per person
+
+input.addEventListener('input', () => {
+  const text = input.value.trim().toLowerCase()
+  rows.forEach((row) => {
+    const name = row.dataset.name.toLowerCase()
+    const match = ${c.mode === 'starts' ? "name.split(' ').some((word) => word.startsWith(text))   // start of a word" : 'name.includes(text)                    // anywhere in the name'}
+    row.hidden = ${c.min ? `text.length >= ${c.min} && ` : ''}!match${c.min ? `   // fewer than ${c.min} letters? show everyone` : ''}
+  })
+})`, `${C.searchbox('Filter people…')}<div class="list">${people.slice(0, 2).map((p) => `<div data-name="${esc(p.name)}">${C.cell(p, p.role)}</div>`).join('')}<!-- one row per person --></div>`),
+      },
+    ],
+    api: [
+      ['searchbox(placeholder)', 'A <code>&lt;label class="searchbox"&gt;</code> with a search icon and an <code>.input</code> inside. The placeholder is also used as the <code>aria-label</code>.'],
+      ['.searchbox', 'Stops at 320px wide. Set <code>max-width: none</code> to let it fill its row.'],
+      ['shake(el)', 'From <code>@tandem/motion</code>: a quick “no” shake when there is nothing to search for.'],
+      ['el.hidden = true', 'The simplest way to hide rows that don’t match — no extra CSS needed.'],
+    ],
+  },
+
+  /* ======================================================================= forms › dropdown */
+  dropdown: {
+    title: 'Dropdown',
+    lead: 'Write a normal <code>&lt;select&gt;</code> and it becomes a dropdown that pops out of its button. Options slide in, a highlight stretches to follow the mouse or arrow keys, and the chosen text rolls into place.',
+    examples: [
+      {
+        title: 'Dropdown',
+        desc: 'Click it, or focus it and use ↑ ↓, Enter and Esc. Type a letter to jump to an option.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Size', options: [['', 'Medium'], ['sm', 'Small']], value: '' },
+          { type: 'switch', key: 'icons', label: 'Icons on options', value: true },
+          { type: 'switch', key: 'groups', label: 'Groups', value: false },
+          { type: 'switch', key: 'disabled', label: 'Disabled', value: false },
+        ],
+        html: (c) => `<div class="cp-form">${C.field('Status', ddSelect(c), 'Shown to your team')}<p class="cp-dd-out muted">Picked: <b>${DD_OPTS[1][1]}</b></p></div>`,
+        mount: (stage) => {
+          const sel = stage.querySelector('select'), out = stage.querySelector('.cp-dd-out b');
+          sel.addEventListener('change', () => { out.textContent = sel.selectedOptions[0].textContent; M.flash(out); });
+        },
+        code: (c) => [
+          { label: 'HTML', lang: 'html', code: `<label class="field"><span>Status</span>
+  <select class="input${c.size ? ' input--sm' : ''}" name="status"${c.disabled ? ' disabled' : ''}>
+${ddOptions(c).split('\n').map((l) => '    ' + l).join('\n')}
+  </select>
+</label>` },
+          { label: 'JS', lang: 'js', code: `import { bindAll } from '@tandem/components'
+import '@tandem/overlays'          // loading overlays plugs the dropdown into bindAll()
+
+bindAll(form)                      // every <select> inside form becomes a dropdown
+
+// or upgrade by hand
+import { dropdown, dropdowns } from '@tandem/overlays'
+dropdowns(form)                    // all <select>s inside form (skip one with data-native)
+const dd = dropdown(form.querySelector('select')${c.size ? ", { size: 'sm' }" : ''})
+
+// the real <select> keeps the value, so this still works:
+form.querySelector('select').addEventListener('change', (e) => save(e.target.value))
+// changed the value from code? refresh the button:
+dd.sync()` },
+        ],
+      },
+      {
+        title: 'In a form',
+        desc: 'The real &lt;select&gt; stays in the page (hidden), so form data and labels work as normal. Press Save.',
+        stage: { height: 320 },
+        controls: [],
+        html: () => `<form class="cp-form cp-dd-form">
+          <div class="cp-dd-row">${C.field('Team', C.select(TEAMS, 'eng', 'name="team"'))}${C.field('Shift', C.select([['early', 'Early · 7–15'], ['day', 'Day · 9–17'], ['late', 'Late · 14–22']], 'day', 'name="shift"'))}</div>
+          ${C.field('Hours a week', C.range({ min: 8, max: 48, step: 1, value: 38, a: 'name="hours"' }), '<output>38</output> h')}
+          ${C.btn('Save', { variant: 'primary', icon: 'check', type: 'submit' })}</form>`,
+        mount: (stage) => {
+          const f = stage.querySelector('form'), r = f.querySelector('.range'), o = f.querySelector('output');
+          r.addEventListener('input', () => { o.textContent = r.value; });
+          f.addEventListener('submit', (e) => {
+            e.preventDefault(); const d = new FormData(f);
+            say(`${labelOf(TEAMS, d.get('team'))} · ${d.get('shift')} shift · ${d.get('hours')} h`, { icon: 'check' });
+          });
+        },
+        code: () => tabsOf(`import { field, select, range, btn, bindAll } from '@tandem/components'
+import '@tandem/overlays'
+
+form.innerHTML =
+  field('Team', select(${lit(TEAMS)}, 'eng', 'name="team"')) +
+  field('Hours a week', range({ min: 8, max: 48, value: 38, a: 'name="hours"' })) +
+  btn('Save', { variant: 'primary', type: 'submit' })
+bindAll(form)
+
+form.addEventListener('submit', (e) => {
+  e.preventDefault()
+  const data = new FormData(form)   // { team: 'eng', hours: '38' }
+})`, `${C.field('Team', C.select(TEAMS, 'eng', 'name="team"'))}${C.field('Hours a week', C.range({ min: 8, max: 48, value: 38, a: 'name="hours"' }))}`),
+      },
+    ],
+    api: [
+      ['select(options, value, a)', 'Builds the <code>&lt;select class="input"&gt;</code>. Options are <code>\'id\'</code> or <code>[\'id\', \'Label\']</code>; <code>a</code> is extra attributes, e.g. <code>\'name="team"\'</code>.'],
+      ['<select class="input">', 'A normal select. With <code>@tandem/overlays</code> loaded, <code>bindAll()</code> turns it into a dropdown. Without it, it still gets the same look with a chevron.'],
+      ['dropdown(select, { size })', 'From <code>@tandem/overlays</code>. Upgrades one select and returns <code>{ button, open, close, sync }</code>. Use <code>sync()</code> after changing the value from code.'],
+      ['dropdowns(root)', 'Upgrades every select inside <code>root</code>. Add <code>data-native</code> to a select to leave it as the browser’s own.'],
+      ['&lt;option data-icon="sun"&gt;', 'Shows that icon next to the option in the list. <code>&lt;optgroup label="…"&gt;</code> becomes a small group heading.'],
+      ['Keys', '<kbd>↑</kbd> <kbd>↓</kbd> open and move · <kbd>↵</kbd> pick · <kbd>Esc</kbd> close · type a letter to jump.'],
+    ],
+  },
+
+  /* ======================================================================= forms › slider */
+  slider: {
+    title: 'Slider',
+    lead: 'Drag to pick a number between a low and a high end. The track fills behind the thumb, and the thumb grows a little while you hold it.',
+    examples: [
+      {
+        title: 'Slider',
+        desc: 'Drag the thumb, or click it and use the arrow keys. A bigger step makes it jump.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'range', key: 'step', label: 'Step', min: 1, max: 20, step: 1, value: 5 },
+          { type: 'switch', key: 'disabled', label: 'Disabled', value: false },
+        ],
+        html: (c) => `<div class="cp-form">${C.field('Volume', C.range({ min: 0, max: 100, step: c.step, value: 60, a: c.disabled ? 'disabled' : '' }), '<output>60</output>%')}</div>`,
+        mount: (stage) => {
+          const r = stage.querySelector('.range'), o = stage.querySelector('output');
+          r.addEventListener('input', () => { o.textContent = r.value; });
+        },
+        code: (c) => tabsOf(`import { field, range, bindAll } from '@tandem/components'
+
+form.innerHTML = field('Volume', range({ min: 0, max: 100, step: ${c.step}, value: 60${c.disabled ? ", a: 'disabled'" : ''} }), '<output>60</output>%')
+bindAll(form)   // keeps the filled part of the track in step with the thumb
+
+const slider = form.querySelector('.range'), out = form.querySelector('output')
+slider.addEventListener('input', () => { out.textContent = slider.value })
+
+// already have the markup? just add the class: <input type="range" class="range">`,
+        C.field('Volume', C.range({ min: 0, max: 100, step: c.step, value: 60, a: c.disabled ? 'disabled' : '' }), '<output>60</output>%')),
+      },
+      {
+        title: 'Slider with a live preview',
+        desc: 'The slider changes the size of the text above it as you drag. Set the smallest and largest size.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'range', key: 'min', label: 'Smallest', min: 8, max: 20, step: 1, value: 12, unit: 'px' },
+          { type: 'range', key: 'max', label: 'Largest', min: 28, max: 72, step: 2, value: 48, unit: 'px' },
+        ],
+        html: (c) => {
+          const mid = Math.round((c.min + c.max) / 2);
+          return `<div class="cp-box"><div class="cp-preview" style="font-size:${mid}px">Hello</div>${C.field('Text size', C.range({ min: c.min, max: c.max, value: mid }), `<output>${mid}</output> px`)}</div>`;
+        },
+        mount: (stage) => {
+          const r = stage.querySelector('.range'), o = stage.querySelector('output'), p = stage.querySelector('.cp-preview');
+          r.addEventListener('input', () => { o.textContent = r.value; p.style.fontSize = r.value + 'px'; });
+        },
+        code: (c) => {
+          const mid = Math.round((c.min + c.max) / 2);
+          return tabsOf(`import { field, range, bindAll } from '@tandem/components'
+
+box.innerHTML = field('Text size', range({ min: ${c.min}, max: ${c.max}, value: ${mid} }), '<output>${mid}</output> px')
+bindAll(box)
+
+const slider = box.querySelector('.range'), out = box.querySelector('output')
+slider.addEventListener('input', () => {
+  out.textContent = slider.value
+  preview.style.fontSize = slider.value + 'px'   // anything can follow the value
+})`, C.field('Text size', C.range({ min: c.min, max: c.max, value: mid }), `<output>${mid}</output> px`));
+        },
+      },
+    ],
+    api: [
+      ['range({ min, max, step, value, a })', 'A slider (<code>&lt;input type="range" class="range"&gt;</code>). <code>a</code> is extra attributes, e.g. <code>\'name="hours"\'</code> or <code>\'disabled\'</code>.'],
+      ['bindRanges(root)', 'Keeps the filled part of the track in step with the value, and fills it up from zero when it first shows. <code>bindAll(root)</code> calls it for you.'],
+      ['input event', 'Fires on every move while dragging. Use <code>change</code> if you only want the final value.'],
+    ],
+  },
+
+  /* ======================================================================= forms › color */
+  color: {
+    title: 'Colour swatch',
+    lead: 'A round colour picker. Click it and the browser opens its own colour chooser; the swatch pops a little when a colour is picked.',
+    examples: [
+      {
+        title: 'Colour swatches',
+        desc: 'Click a swatch and pick a colour. The label below takes the new colour.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'color', key: 'value', label: 'First colour', value: '#5b4cf0' },
+          { type: 'switch', key: 'hex', label: 'Show the colour code', value: true },
+        ],
+        html: (c) => `<div class="cp-form">
+          <div class="cp-dd-swatches">${[c.value, ...SWATCHES].map((v) => C.swatch(v, `aria-label="Colour ${v}"`)).join('')}<span class="muted">Pick a colour</span></div>
+          <div class="cp-dd-chip" style="--chip:${c.value}">${icon('droplet')}<span>${c.hex ? c.value : 'Label colour'}</span></div></div>`,
+        mount: (stage, c) => {
+          const chip = stage.querySelector('.cp-dd-chip');
+          stage.querySelectorAll('.swatch').forEach((s) => s.addEventListener('input', () => {
+            chip.style.setProperty('--chip', s.value); if (c.hex) chip.querySelector('span').textContent = s.value; M.flash(chip);
+          }));
+        },
+        code: (c) => tabsOf(`import { swatch, bindAll } from '@tandem/components'
+
+box.innerHTML = swatch(${q(c.value)}, 'aria-label="Label colour"')
+bindAll(box)   // the swatch pops when a colour is picked
+
+box.querySelector('.swatch').addEventListener('input', (e) => {
+  label.style.background = e.target.value${c.hex ? '\n  label.textContent = e.target.value      // show the colour code' : ''}
+})
+
+// already have the markup? just add the class: <input type="color" class="swatch">`, C.swatch(c.value, 'aria-label="Label colour"')),
+      },
+      {
+        title: 'Pick the brand colour',
+        desc: 'One swatch changes <code>--accent</code> for everything inside the box: the button, the tag, the tick and the bar all follow.',
+        stage: { height: 270 },
+        controls: [
+          { type: 'color', key: 'value', label: 'Start colour', value: '#0ea5e9' },
+          { type: 'switch', key: 'soft', label: 'Tint the soft colours too', value: true },
+        ],
+        html: (c) => `<div class="cp-box cp-brand" style="${brandVars(c.value, c.soft)}">
+          <div class="cp-row cp-row--start">${C.swatch(c.value, 'aria-label="Brand colour"')}<b>Brand colour</b><code class="cp-hex">${c.value}</code></div>
+          <div class="cp-row cp-row--start cp-mt">${C.btn('Book a shift', { variant: 'primary', icon: 'plus' })}${C.tag('New', 'accent')}${C.chk(true, 'Done')}</div>
+          <div class="cp-mt">${C.meter(0.62)}</div></div>`,
+        mount: (stage, c) => {
+          C.animateBits(stage);
+          const box = stage.querySelector('.cp-brand'), hex = stage.querySelector('.cp-hex');
+          stage.querySelector('.swatch').addEventListener('input', (e) => { box.style.cssText = brandVars(e.target.value, c.soft); hex.textContent = e.target.value; });
+        },
+        code: (c) => tabsOf(`import { swatch, bindAll } from '@tandem/components'
+
+picker.innerHTML = swatch(${q(c.value)}, 'aria-label="Brand colour"')
+bindAll(picker)
+
+const root = document.documentElement   // or any box: only what is inside it changes
+picker.querySelector('.swatch').addEventListener('input', (e) => {
+  const c = e.target.value
+  root.style.setProperty('--accent', c)
+  root.style.setProperty('--accent-2', \`color-mix(in srgb, \${c} 85%, black)\`)   // hover shade${c.soft ? `
+  root.style.setProperty('--accent-soft', \`color-mix(in srgb, \${c} 16%, var(--card))\`)
+  root.style.setProperty('--accent-line', \`color-mix(in srgb, \${c} 40%, var(--card))\`)` : ''}
+})`, C.swatch(c.value, 'aria-label="Brand colour"'), `/* the starting colour, set once for the whole page */
+:root {
+  --accent: ${c.value};${c.soft ? `
+  --accent-soft: color-mix(in srgb, ${c.value} 16%, var(--card));` : ''}
+}`),
+      },
+    ],
+    api: [
+      ['swatch(value, a)', 'A round colour picker (<code>&lt;input type="color" class="swatch"&gt;</code>). <code>value</code> is a colour like <code>\'#5b4cf0\'</code>; <code>a</code> is extra attributes.'],
+      ['bindSwatches(root)', 'Gives each swatch a small pop when a colour is picked. <code>bindAll(root)</code> calls it for you.'],
+      ['input / change events', '<code>input</code> fires while the colour is being chosen, <code>change</code> when the chooser closes.'],
+      ['--accent', 'The brand colour every component uses. See <a href="#/start/theming">Theme &amp; brand</a>.'],
+    ],
+  },
+
+  /* ======================================================================= forms › switch */
+  switch: {
+    title: 'Switch',
+    lead: 'A switch turns one setting on or off right away — no Save button needed. It is a real button with <code>role="switch"</code> and <code>aria-checked</code>, so keyboards and screen readers understand it.',
+    examples: [
+      {
+        title: 'Switch',
+        desc: 'Click a switch (or its text). The knob springs across and the change shows a toast.',
+        stage: { height: 230 },
+        controls: [
+          { type: 'text', key: 'label', label: 'First label', value: 'Email alerts' },
+          { type: 'switch', key: 'on', label: 'First starts on', value: true },
+          { type: 'switch', key: 'disabled', label: 'Disable the last one', value: false },
+        ],
+        html: (c) => `<div class="cp-box cp-list">${[[c.label, c.on], ['Weekly summary', false], ['Show weekends', true]].map(([l, on], i) => `<div class="cp-set"><span>${esc(l)}</span>${C.sw(on, l, i === 2 && c.disabled ? 'disabled' : '')}</div>`).join('')}</div>`,
+        mount: (stage) => {
+          rowToggle(stage);
+          watch(M.$$('.switch', stage), isOn, (on, el) => say(`${el.getAttribute('aria-label')} ${on ? 'on' : 'off'}`, { icon: on ? 'check' : 'minus' }));
+        },
+        code: (c) => tabsOf(`import { sw, bindSwitches } from '@tandem/components'
+
+list.innerHTML = [
+  [${q(c.label)}, ${c.on}],
+  ['Weekly summary', false],
+  ['Show weekends', true${c.disabled ? ", 'disabled'" : ''}],
+].map(([label, on, attrs]) => \`<div class="row"><span>\${label}</span>\${sw(on, label, attrs)}</div>\`).join('')
+
+bindSwitches(list, (button, on) => saveSetting(button.getAttribute('aria-label'), on))`,
+        `<div class="row"><span>${esc(c.label)}</span>${C.sw(c.on, c.label)}</div>`),
+      },
+      {
+        title: 'Main switch',
+        desc: 'One switch controls the rest: turn “Notifications” off and the rows under it lock.',
+        stage: { height: 280 },
+        controls: [
+          { type: 'switch', key: 'on', label: 'Starts on', value: true },
+          { type: 'seg', key: 'hide', label: 'When off', options: [['dim', 'Grey out'], ['hide', 'Fold away']], value: 'dim' },
+        ],
+        html: (c) => `<div class="cp-box cp-list cp-master${c.on ? '' : ' is-off'}${c.hide === 'dim' ? ' cp-master--dim' : ''}">
+          <div class="cp-set cp-set--head"><b>Notifications</b>${C.sw(c.on, 'Notifications', 'data-master')}</div>
+          <div class="cp-master__subs"${!c.on && c.hide === 'hide' ? ' style="height:0;opacity:0"' : ''}>${MASTER_SUBS.map((l) => `<div class="cp-set"><span>${l}</span>${C.sw(true, l, c.on ? '' : 'disabled')}</div>`).join('')}</div></div>`,
+        mount: (stage, c) => {
+          rowToggle(stage);
+          const box = stage.querySelector('.cp-master'), master = stage.querySelector('[data-master]'), subs = stage.querySelector('.cp-master__subs');
+          watch(master, isOn, (on) => {
+            M.$$('.switch', subs).forEach((s) => (s.disabled = !on));
+            box.classList.toggle('is-off', !on);
+            if (c.hide === 'hide') M.g.to(subs, { height: on ? 'auto' : 0, opacity: on ? 1 : 0, duration: M.D(0.45), ease: 'power3.inOut' });
+            say(`Notifications ${on ? 'on' : 'off'}`, { icon: on ? 'bell' : 'minus' });
+          });
+        },
+        code: (c) => tabsOf(`import { sw, bindSwitches } from '@tandem/components'${c.hide === 'hide' ? "\nimport { gsap } from '@tandem/motion'" : ''}
+
+const on = ${c.on}
+box.innerHTML = \`
+  <div class="row"><b>Notifications</b>\${sw(on, 'Notifications', 'data-main')}</div>
+  <div class="subs">\${${lit(MASTER_SUBS)}.map((label) =>
+    \`<div class="row"><span>\${label}</span>\${sw(true, label, on ? '' : 'disabled')}</div>\`).join('')}</div>\`
+const subs = box.querySelector('.subs')
+
+bindSwitches(box, (button, on) => {
+  if (!button.hasAttribute('data-main')) return saveSetting(button.getAttribute('aria-label'), on)
+  subs.querySelectorAll('.switch').forEach((s) => (s.disabled = !on))   // lock the rows
+  ${c.hide === 'hide' ? 'gsap.to(subs, { height: on ? \'auto\' : 0, opacity: on ? 1 : 0, duration: 0.45 })   // fold away' : 'subs.classList.toggle(\'is-off\', !on)                              // grey out (CSS tab)'}
+})`, `<div class="row"><b>Notifications</b>${C.sw(c.on, 'Notifications', 'data-main')}</div><div class="subs">${MASTER_SUBS.slice(0, 1).map((l) => `<div class="row"><span>${l}</span>${C.sw(true, l, c.on ? '' : 'disabled')}</div>`).join('')}<!-- one row per setting --></div>`,
+        c.hide === 'dim' ? `/* grey out the rows while the main switch is off */
+.subs { transition: opacity .3s; }
+.subs.is-off { opacity: .45; }` : `/* needed so the rows can fold away */
+.subs { overflow: hidden; }`),
+      },
+    ],
+    api: [
+      ['sw(on, label, attrs)', 'A switch. <code>label</code> becomes the <code>aria-label</code>; pass <code>\'disabled\'</code> as attrs to lock it.'],
+      ['bindSwitches(root, onChange)', 'Flips <code>aria-checked</code> and springs the knob. <code>onChange(button, on)</code>.'],
+      ['switchKnob(button, on, animate)', 'From <code>@tandem/motion</code>: move the knob yourself after changing the state in code.'],
+    ],
+  },
+
+  /* ======================================================================= forms › checkbox */
+  checkbox: {
+    title: 'Checkbox',
+    lead: 'A checkbox ticks items in a list, or says “yes, I agree”. Like the switch it is a real button with <code>role="checkbox"</code> and <code>aria-checked</code>.',
+    examples: [
+      {
+        title: 'Checkbox list',
+        desc: 'Tick tasks one by one, or use the top box to tick them all.',
+        stage: { height: 290 },
+        controls: [
+          { type: 'switch', key: 'all', label: '“Select all” row', value: true },
+          { type: 'seg', key: 'start', label: 'Start with', options: [['none', 'Nothing done'], ['some', 'Some done']], value: 'some' },
+        ],
+        html: (c) => {
+          const done = TASKS.map((_, i) => c.start === 'some' && i < 2), n = done.filter(Boolean).length;
+          return `<div class="cp-box cp-list cp-checks">
+            ${c.all ? `<div class="cp-set cp-set--check cp-set--head">${C.chk(n === TASKS.length, 'Select all', 'data-all')}<b>All tasks</b><small class="cp-note cp-count">${n} of ${TASKS.length} done</small></div>` : ''}
+            ${TASKS.map((t, i) => `<div class="cp-set cp-set--check">${C.chk(done[i], t)}<span>${esc(t)}</span></div>`).join('')}</div>`;
+        },
+        mount: (stage) => {
+          rowToggle(stage);
+          const items = M.$$('.check:not([data-all])', stage), all = stage.querySelector('[data-all]'), count = stage.querySelector('.cp-count');
+          const sync = () => {
+            const n = items.filter(isOn).length;
+            if (count) { count.textContent = `${n} of ${items.length} done`; M.flash(count); }
+            all?.setAttribute('aria-checked', n === items.length);
+            return n;
+          };
+          items.forEach((b) => b.addEventListener('click', () => { if (sync() === items.length) say('Everything is done', { tone: 'good' }); }));
+          all?.addEventListener('click', () => {
+            const on = isOn(all);
+            items.forEach((b, i) => { if (isOn(b) !== on) { b.setAttribute('aria-checked', on); M.g.delayedCall(i * 0.05, () => M.pop(b)); } });
+            sync(); say(on ? 'All tasks ticked' : 'All tasks cleared', { icon: on ? 'check' : 'minus' });
+          });
+        },
+        code: (c) => {
+          const done = TASKS.map((_, i) => c.start === 'some' && i < 2), n = done.filter(Boolean).length;
+          const data = TASKS.map((t, i) => `  { title: ${q(t)}, done: ${done[i]} },`).join('\n');
+          const row = '`<div class="row">${chk(t.done, t.title)}<span>${t.title}</span></div>`';
+          const js = c.all ? `import { chk, bindChecks } from '@tandem/components'
+
+const tasks = [
+${data}
+]
+const allDone = tasks.every((t) => t.done)
+
+list.innerHTML =
+  \`<div class="row">\${chk(allDone, 'Select all', 'data-all')}<b>All tasks</b></div>\` +
+  tasks.map((t) => ${row}).join('')
+
+bindChecks(list, (button, on) => {
+  const items = [...list.querySelectorAll('.check:not([data-all])')]
+  if (button.hasAttribute('data-all')) items.forEach((b) => b.setAttribute('aria-checked', on))   // tick or clear them all
+  const done = items.filter((b) => b.getAttribute('aria-checked') === 'true').length
+  list.querySelector('[data-all]').setAttribute('aria-checked', done === items.length)
+  counter.textContent = \`\${done} of \${items.length} done\`
+})` : `import { chk, bindChecks } from '@tandem/components'
+
+const tasks = [
+${data}
+]
+list.innerHTML = tasks.map((t) => ${row}).join('')
+
+bindChecks(list, (button, on) => {
+  const done = list.querySelectorAll('.check[aria-checked="true"]').length
+  counter.textContent = \`\${done} of \${tasks.length} done\`
+})`;
+          const html = `${c.all ? `<div class="row">${C.chk(n === TASKS.length, 'Select all', 'data-all')}<b>All tasks</b></div>` : ''}${TASKS.slice(0, 2).map((t, i) => `<div class="row">${C.chk(done[i], t)}<span>${t}</span></div>`).join('')}<!-- one row per task -->`;
+          return tabsOf(js, html);
+        },
+      },
+      {
+        title: 'Tick to continue',
+        desc: 'The button stays locked until the box is ticked — for “I agree” moments. Click the box or its text.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'text', key: 'label', label: 'Checkbox text', value: 'I have read the house rules' },
+          { type: 'switch', key: 'hint', label: 'Say why the button is locked', value: true },
+        ],
+        html: (c) => `<div class="cp-box cp-agree"><div class="cp-set cp-set--check">${C.chk(false, c.label, 'data-agree')}<span>${esc(c.label)}</span></div>
+          ${c.hint ? '<small class="cp-note cp-agree__hint">Tick the box to continue.</small>' : ''}${C.btn('Continue', { variant: 'primary', block: true, iconRight: 'arrowR', attrs: 'disabled data-go' })}</div>`,
+        mount: (stage) => {
+          rowToggle(stage);
+          const box = stage.querySelector('[data-agree]'), go = stage.querySelector('[data-go]'), hint = stage.querySelector('.cp-agree__hint');
+          box.addEventListener('click', () => {
+            const on = isOn(box); go.disabled = !on;
+            if (hint) hint.textContent = on ? 'All set.' : 'Tick the box to continue.';
+            if (on) M.pop(go);
+          });
+          go.addEventListener('click', () => { M.pop(go); say('Welcome aboard', { tone: 'good' }); });
+        },
+        code: (c) => tabsOf(`import { chk, btn, bindChecks } from '@tandem/components'
+
+box.innerHTML =
+  \`<div class="row">\${chk(false, ${q(c.label)})}<span>${esc(c.label)}</span></div>\` +${c.hint ? `
+  '<small class="hint">Tick the box to continue.</small>' +` : ''}
+  btn('Continue', { variant: 'primary', block: true, attrs: 'disabled' })
+
+const go = box.querySelector('.btn')${c.hint ? ", hint = box.querySelector('.hint')" : ''}
+bindChecks(box, (button, on) => {
+  go.disabled = !on   // the button only works once the box is ticked${c.hint ? "\n  hint.textContent = on ? 'All set.' : 'Tick the box to continue.'" : ''}
+})`, `<div class="row">${C.chk(false, c.label)}<span>${esc(c.label)}</span></div>${c.hint ? '<small class="hint">Tick the box to continue.</small>' : ''}${C.btn('Continue', { variant: 'primary', block: true, attrs: 'disabled' })}`),
+      },
+    ],
+    api: [
+      ['chk(on, label, attrs)', 'A checkbox button with a tick icon. <code>label</code> becomes the <code>aria-label</code>.'],
+      ['bindChecks(root, onChange)', 'Flips <code>aria-checked</code> with a small pop. <code>onChange(button, on)</code>.'],
+      ['aria-checked', 'Read it with <code>button.getAttribute(\'aria-checked\') === \'true\'</code>; set it to tick a box from code.'],
+    ],
+  },
+
+  /* ======================================================================= forms › validation */
+  validation: {
+    title: 'Validation',
+    lead: 'Tell people when something they typed is wrong, right next to the field: a red border, a short reason in the hint and a little shake.',
+    examples: [
+      {
+        title: 'Validation',
+        desc: 'Press the button with empty or wrong values. Bad fields turn red, explain why, and shake.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'switch', key: 'live', label: 'Clear errors while typing', value: true },
+          { type: 'switch', key: 'shake', label: 'Shake on error', value: true },
+        ],
+        html: () => `<div class="cp-form cp-val">
+          ${C.field('Name', C.input({ placeholder: 'Your name', a: 'data-rule="name" autocomplete="off"' }), 'So we know what to call you.')}
+          ${C.field('Email', C.input({ type: 'email', placeholder: 'you@company.com', a: 'data-rule="email" autocomplete="off"' }), 'We will send one email when we launch.')}
+          ${C.btn('Join the waitlist', { variant: 'primary', block: true, attrs: 'data-submit' })}</div>`,
+        mount: (stage, c) => {
+          const rules = {
+            name: (v) => (v.trim() ? '' : 'Please type your name.'),
+            email: (v) => (!v.trim() ? 'Please type your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'That email looks incomplete.'),
+          };
+          const inputs = M.$$('[data-rule]', stage);
+          inputs.forEach((i) => { const h = i.closest('.field').querySelector('.field__hint'); h.dataset.base = h.textContent; });
+          const check = (i, loud) => {
+            const msg = rules[i.dataset.rule](i.value), f = i.closest('.field'), h = f.querySelector('.field__hint');
+            f.classList.toggle('is-bad', !!msg); h.textContent = msg || h.dataset.base;
+            if (msg && loud && c.shake) M.shake(i);
+            return !msg;
+          };
+          const submit = () => {
+            const ok = inputs.map((i) => check(i, true)).every(Boolean);
+            if (!ok) return;
+            say(`Thanks, ${inputs[0].value.trim()}! You are on the list.`, { tone: 'good' });
+            inputs.forEach((i) => (i.value = ''));
+          };
+          stage.querySelector('[data-submit]').addEventListener('click', submit);
+          stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-rule]')) submit(); });
+          stage.addEventListener('input', (e) => { const i = e.target; if (c.live && i.matches('[data-rule]') && i.closest('.field').classList.contains('is-bad')) check(i, false); });
+        },
+        code: (c) => tabsOf(`import { field, input, btn } from '@tandem/components'${c.shake ? "\nimport { shake } from '@tandem/motion'" : ''}
+
+const hint = 'We will send one email when we launch.'
+form.innerHTML =
+  field('Email', input({ type: 'email', placeholder: 'you@company.com' }), hint) +
+  btn('Join the waitlist', { variant: 'primary', block: true })
+
+const email = form.querySelector('.input'), f = email.closest('.field')
+const check = (${c.shake ? 'loud' : ''}) => {
+  const ok = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.value)
+  f.classList.toggle('is-bad', !ok)          // red border + red hint (see CSS tab)
+  f.querySelector('.field__hint').textContent = ok ? hint : 'That email looks incomplete.'${c.shake ? '\n  if (!ok && loud) shake(email)              // only when the button is pressed' : ''}
+  return ok
+}
+
+form.querySelector('.btn').addEventListener('click', () => check(${c.shake ? 'true' : ''}))
+${c.live ? `
+// clear the error as soon as it is fixed: re-check a red field on every key
+email.addEventListener('input', () => {
+  if (f.classList.contains('is-bad')) check(${c.shake ? 'false' : ''})
+})` : `
+// errors stay red until the button is pressed again`}`,
+        `${C.field('Email', C.input({ type: 'email', placeholder: 'you@company.com' }), 'We will send one email when we launch.')}${C.btn('Join the waitlist', { variant: 'primary', block: true })}`,
+        `/* error state: add .is-bad to the .field (already in @tandem/components/style.css) */
+.field.is-bad .input { border-color: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+.field.is-bad .field__hint { color: var(--bad); }`),
+      },
+      {
+        title: 'Password strength',
+        desc: 'A bar under the field fills and changes colour as the password gets stronger. Try “summer”, then “Summer2024”.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'range', key: 'min', label: 'Shortest allowed', min: 6, max: 12, step: 1, value: 8, unit: ' letters' },
+          { type: 'switch', key: 'show', label: 'Show / hide button', value: true },
+        ],
+        html: (c) => `<div class="cp-form">${C.field('New password', `<span class="cp-pw">${C.input({ type: 'password', placeholder: `At least ${c.min} characters`, a: 'autocomplete="new-password"' })}${c.show ? C.iconBtn('eye', 'Show password', { size: 'sm', attrs: 'aria-pressed="false"' }) : ''}</span><span class="cp-pw__meter">${C.meter(0, 'bad')}</span>`, `Use ${c.min}+ characters, a number and a capital letter.`)}</div>`,
+        mount: (stage, c) => {
+          const pw = stage.querySelector('.input'), bar = stage.querySelector('.meter'), hint = stage.querySelector('.field__hint'), base = hint.textContent;
+          pw.addEventListener('input', () => {
+            const s = pwScore(pw.value, c.min), [word, tone] = STRENGTH[s];
+            bar.className = `meter is-${tone}`;
+            M.g.to(bar.firstElementChild, { scaleX: s / 4, duration: M.D(0.4), ease: 'power3.out', overwrite: true });
+            hint.textContent = pw.value ? `${word}${s < 4 ? ' — ' + base.charAt(0).toLowerCase() + base.slice(1) : ''}` : base;
+          });
+          stage.querySelector('.iconbtn')?.addEventListener('click', (e) => {
+            const b = e.currentTarget, show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show); M.pop(b);
+          });
+        },
+        code: (c) => tabsOf(`import { field, input, meter${c.show ? ', iconBtn' : ''} } from '@tandem/components'
+import { gsap } from '@tandem/motion'
+
+form.innerHTML = field('New password',
+  '<span class="pw">' + input({ type: 'password' })${c.show ? " + iconBtn('eye', 'Show password', { size: 'sm' })" : ''} + '</span>' + meter(0, 'bad'),
+  'Use ${c.min}+ characters, a number and a capital letter.')
+
+const pw = form.querySelector('.input'), bar = form.querySelector('.meter')
+pw.addEventListener('input', () => {
+  const v = pw.value
+  // one point each: long enough, has a number, has a capital, extra long
+  const score = (v.length >= ${c.min}) + /\\d/.test(v) + /[A-Z]/.test(v) + (v.length >= ${c.min + 4})   // 0–4
+  bar.className = 'meter is-' + (score < 2 ? 'bad' : score < 3 ? 'warn' : 'good')
+  gsap.to(bar.firstElementChild, { scaleX: score / 4, duration: 0.4 })
+})${c.show ? `
+
+form.querySelector('.iconbtn').addEventListener('click', () => {
+  pw.type = pw.type === 'password' ? 'text' : 'password'   // show or hide the letters
+})` : ''}`, C.field('New password', `<span class="pw">${C.input({ type: 'password' })}${c.show ? C.iconBtn('eye', 'Show password', { size: 'sm' }) : ''}</span>${C.meter(0, 'bad')}`, `Use ${c.min}+ characters, a number and a capital letter.`),
+        `/* space under the field for the bar */
+.field .meter { margin-top: 4px; }${c.show ? `
+/* the eye button sits inside the field, on the right */
+.pw { position: relative; display: block; }
+.pw .input { padding-right: 44px; }
+.pw .iconbtn { position: absolute; right: 3px; top: 3px; border: 0; background: transparent; }` : ''}`),
+      },
+    ],
+    api: [
+      ['.field.is-bad', 'Add this class to a <code>.field</code> to turn its border and hint red. Remove it when the value is fixed.'],
+      ['.field__hint', 'The small line under the field. Swap its text for the reason, then put the normal hint back.'],
+      ['shake(el)', 'From <code>@tandem/motion</code>: a quick “no” shake for a field with an error.'],
+      ['meter(fraction, tone)', 'A bar from 0 to 1. Tones <code>bad</code> <code>warn</code> <code>good</code> — handy for strength.'],
+    ],
+  },
+
+  /* ======================================================================= pickers › seg */
+  seg: {
+    title: 'Segmented',
+    lead: 'A row of options where exactly one is picked. The white thumb stretches toward the new choice, then snaps into place — the same stretchy indicator as the sidebar.',
+    examples: [
+      {
+        title: 'Segmented control',
+        desc: 'Click the options. The thumb follows, and the change fires <code>onChange</code>.',
+        stage: { height: 190 },
+        controls: [
+          { type: 'seg', key: 'count', label: 'Options', options: [['2', '2'], ['3', '3'], ['4', '4']], value: '3' },
+          { type: 'switch', key: 'icons', label: 'Icons', value: true },
+          { type: 'seg', key: 'size', label: 'Size', options: [['', 'Regular'], ['lg', 'Large']], value: '' },
+        ],
+        html: (c) => {
+          const opts = RANGES.slice(0, +c.count).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
+          return `<div class="cp-col">${C.seg('range', opts, 'week', { size: c.size })}<p class="cp-note">Range: <b class="cp-out">Week</b></p></div>`;
+        },
+        mount: (stage) => {
+          const out = stage.querySelector('.cp-out');
+          watch(stage.querySelector('.seg'), pressed, (v) => { out.textContent = labelOf(RANGES, v); M.flash(out); say(`Range: ${labelOf(RANGES, v)}`, { icon: 'calendar' }); });
+        },
+        code: (c) => {
+          const opts = RANGES.slice(0, +c.count).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
+          return tabsOf(`import { seg, bindSeg } from '@tandem/components'
+
+bar.innerHTML = seg('range', ${lit(opts)}, 'week'${arg({ size: c.size })})
+
+bindSeg(bar, (name, value, button) => loadRange(value))`, C.seg('range', opts, 'week', { size: c.size }));
+        },
+      },
+      {
+        title: 'Switch a layout',
+        desc: 'A common use: flip a list between rows and a grid. The items rise into their new places.',
+        stage: { height: 330, center: true },
+        controls: [
+          { type: 'seg', key: 'start', label: 'Start with', options: [['list', 'List'], ['grid', 'Grid']], value: 'list' },
+        ],
+        html: (c) => `<div class="cp-box cp-box--wide">${C.seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], c.start)}
+          <div class="cp-views ${c.start === 'grid' ? 'is-grid' : ''}">${people.map((p) => `<div class="cp-views__item">${C.cell(p, p.role)}</div>`).join('')}</div></div>`,
+        mount: (stage) => {
+          const views = stage.querySelector('.cp-views');
+          watch(stage.querySelector('.seg'), pressed, (v) => {
+            views.classList.toggle('is-grid', v === 'grid');
+            M.rise(views.children, { y: 10, stagger: 0.03, duration: 0.5 });
+          });
+        },
+        code: (c) => tabsOf(`import { seg, bindSeg } from '@tandem/components'
+import { rise } from '@tandem/motion'
+
+toolbar.innerHTML = seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], ${q(c.start)})
+
+bindSeg(toolbar, (name, value) => {
+  items.classList.toggle('is-grid', value === 'grid')
+  rise(items.children, { y: 10, stagger: 0.03 })
+})`, C.seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], c.start)),
+      },
+    ],
+    api: [
+      ['seg(name, options, value, { size })', 'Options are <code>\'id\'</code>, <code>[\'id\', \'Label\']</code> or <code>[\'id\', \'Label\', \'icon\']</code>. <code>size: \'lg\'</code> for a taller control.'],
+      ['bindSeg(root, onChange)', 'Moves the thumb on click and keeps it in place on resize. <code>onChange(name, value, button)</code>.'],
+      ['indicator / trackIndicator', 'The motion behind the thumb — see <a href="#/motion/indicator">Motion › Stretchy indicator</a>.'],
+    ],
+  },
+
+  /* ======================================================================= pickers › tabs */
+  tabs: {
+    title: 'Tabs',
+    lead: 'Tabs switch between views of the same thing. The underline stretches to the tab you pick, and tabs can carry a small count badge.',
+    examples: [
+      {
+        title: 'Tabs with a panel',
+        desc: 'Click a tab. The line follows, the panel swaps, and <code>onChange</code> shows a toast.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'switch', key: 'counts', label: 'Count badges', value: true },
+          { type: 'select', key: 'start', label: 'Start on', options: TAB_ITEMS.map(([id, l]) => [id, l]), value: 'overview' },
+        ],
+        html: (c) => `<div class="cp-box cp-box--wide">${C.tabs(TAB_ITEMS.map(([id, l, n]) => (c.counts && n ? [id, l, n] : [id, l])), c.start, { name: 'project' })}<div class="cp-tabpanel">${PANELS[c.start]()}</div></div>`,
+        mount: (stage) => {
+          const panel = stage.querySelector('.cp-tabpanel');
+          watch(stage.querySelector('.tabs'), selected, (v) => {
+            panel.innerHTML = PANELS[v]();
+            M.rise(panel.children, { y: 10, stagger: 0.05, duration: 0.5 });
+            say(`Opened ${labelOf(TAB_ITEMS, v)}`, { icon: 'layers' });
+          });
+        },
+        code: (c) => {
+          const items = TAB_ITEMS.map(([id, l, n]) => (c.counts && n ? [id, l, n] : [id, l]));
+          return tabsOf(`import { tabs, bindTabs } from '@tandem/components'
+import { rise } from '@tandem/motion'
+
+head.innerHTML = tabs(${lit(items)}, ${q(c.start)}, { name: 'project' })
+
+bindTabs(head, (name, value) => {
+  panel.innerHTML = renderPanel(value)
+  rise(panel.children, { y: 10 })
+})`, C.tabs(items, c.start, { name: 'project' }));
+        },
+      },
+      {
+        title: 'Lots of tabs',
+        desc: 'When the tabs don’t fit, the row scrolls sideways (swipe on a phone). The picked tab slides into the middle.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'range', key: 'n', label: 'Tabs', min: 3, max: 8, step: 1, value: 7 },
+          { type: 'switch', key: 'counts', label: 'Count badges', value: false },
+        ],
+        html: (c) => `<div class="cp-box cp-tabsnarrow">${C.tabs(areaTabs(c), 'all', { name: 'area' })}<p class="cp-note">Showing: <b class="cp-out">All areas</b></p></div>`,
+        mount: (stage) => {
+          const row = stage.querySelector('.tabs'), out = stage.querySelector('.cp-out');
+          watch(row, selected, (v) => {
+            centerTab(row, row.querySelector(`[data-v="${v}"]`));
+            out.textContent = v === 'all' ? 'All areas' : labelOf(AREAS, v); M.flash(out);
+          });
+        },
+        code: (c) => tabsOf(`import { tabs, bindTabs } from '@tandem/components'
+
+// .tabs scrolls sideways by itself when the tabs don't fit (the scrollbar is hidden)
+head.innerHTML = tabs(${lit(areaTabs(c))}, 'all', { name: 'area' })
+const row = head.querySelector('.tabs')
+
+bindTabs(head, (name, value, button) => {
+  // slide the picked tab into the middle of the row (without scrolling the page)
+  row.scrollTo({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' })
+  showArea(value)
+})`, C.tabs(areaTabs(c), 'all', { name: 'area' })),
+      },
+    ],
+    api: [
+      ['tabs(items, value, { name })', 'Items are <code>[\'id\', \'Label\']</code> or <code>[\'id\', \'Label\', count]</code>. A count adds a badge.'],
+      ['bindTabs(root, onChange)', 'Sets <code>aria-selected</code>, stretches the line, keeps it in place on resize. <code>onChange(name, value, button)</code>.'],
+      ['Links as tabs', 'Use <code>&lt;a aria-current="page"&gt;</code> inside <code>.tabs</code> with a <code>.tabs__line</code> for page-level tabs.'],
+    ],
+  },
+
+  /* ======================================================================= pickers › chips */
+  chips: {
+    title: 'Chips & filters',
+    lead: 'Chips are small buttons that filter a list. Pick one, or turn on “many” so each chip switches on and off by itself.',
+    examples: [
+      {
+        title: 'Chips',
+        desc: 'Pick a filter. With “Pick many” on, each chip toggles on its own.',
+        stage: { height: 180 },
+        controls: [
+          { type: 'switch', key: 'multi', label: 'Pick many', value: false },
+          { type: 'switch', key: 'icons', label: 'Icons', value: true },
+        ],
+        html: (c) => {
+          const items = (c.multi ? SHIFTS.slice(1) : SHIFTS).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
+          const n = c.multi ? SHIFT_N.morning : SHIFT_N.all;
+          return `<div class="cp-col">${C.chips(items, c.multi ? ['morning'] : 'all', { name: 'shift', multi: c.multi })}<p class="cp-note"><b class="cp-out">${n}</b> shifts match</p></div>`;
+        },
+        mount: (stage) => {
+          const out = stage.querySelector('.cp-out');
+          watch(stage.querySelector('.chips'), chipVals, (v) => {
+            const ids = v ? v.split(',') : [];
+            out.textContent = ids.reduce((s, id) => s + SHIFT_N[id], 0); M.flash(out);
+            say(ids.length ? `Filter: ${ids.map((id) => labelOf(SHIFTS, id)).join(', ')}` : 'No filter', { icon: 'filter' });
+          });
+        },
+        code: (c) => {
+          const items = (c.multi ? SHIFTS.slice(1) : SHIFTS).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
+          const val = c.multi ? ['morning'] : 'all';
+          return tabsOf(`import { chips, bindChips } from '@tandem/components'
+
+filters.innerHTML = chips(${lit(items)}, ${lit(val)}, { name: 'shift'${c.multi ? ', multi: true' : ''} })
+
+// value is ${c.multi ? 'an array of ids' : 'one id'}
+bindChips(filters, (name, value) => showShifts(value))`, C.chips(items, val, { name: 'shift', multi: c.multi }));
+        },
+      },
+      {
+        title: 'Filter a list',
+        desc: 'Pick a team and the list below changes, with the new people rising in.',
+        stage: { height: 330 },
+        controls: [
+          { type: 'switch', key: 'all', label: '“All” chip', value: true },
+          { type: 'switch', key: 'counts', label: 'Counts on chips', value: false },
+        ],
+        html: (c) => `<div class="cp-box cp-box--wide">${C.chips(teamChips(c), c.all ? 'all' : 'design', { name: 'team' })}<div class="cp-views cp-chiplist">${teamList(c.all ? 'all' : 'design')}</div></div>`,
+        mount: (stage) => {
+          const list = stage.querySelector('.cp-chiplist');
+          watch(stage.querySelector('.chips'), pressed, (v) => { list.innerHTML = teamList(v); M.rise(list.children, { y: 10, stagger: 0.04, duration: 0.5 }); });
+        },
+        code: (c) => tabsOf(`import { chips, cell, bindChips } from '@tandem/components'
+import { rise } from '@tandem/motion'
+
+bar.innerHTML = chips(${lit(teamChips(c))}, ${q(c.all ? 'all' : 'design')}, { name: 'team' })
+
+// people = [{ name, ini, tone, role, team: 'design' }, …]
+bindChips(bar, (name, team) => {
+  const shown = people.filter((p) => ${c.all ? "team === 'all' || " : ''}p.team === team)
+  list.innerHTML = shown.map((p) => cell(p, p.role)).join('')
+  rise(list.children, { y: 10 })   // the new list rises in
+})`, C.chips(teamChips(c), c.all ? 'all' : 'design', { name: 'team' })),
+      },
+    ],
+    api: [
+      ['chips(items, value, { name, multi })', 'Filter chips. Items are <code>[\'id\', \'Label\']</code> or <code>[\'id\', \'Label\', \'icon\']</code>. With <code>multi</code>, value is an array.'],
+      ['bindChips(root, onChange)', 'Toggles <code>aria-pressed</code> with a pop. <code>onChange(name, value, button)</code>.'],
+      ['rise(els, { y })', 'From <code>@tandem/motion</code>: bring the filtered items in gently.'],
+    ],
+  },
+
+  /* ======================================================================= data › tag */
+  tag: {
+    title: 'Tag',
+    lead: 'A tag is a small coloured label for a status, like “Paid” or “Overdue”. Five tones cover the usual kinds of status.',
+    examples: [
+      {
+        title: 'Tags',
+        desc: 'Five tones for five kinds of status. Type your own text.',
+        stage: { height: 190 },
+        controls: [
+          { type: 'text', key: 'text', label: 'Text', value: 'Active' },
+          { type: 'seg', key: 'tone', label: 'Tone', options: TONES.map(([t]) => [t, t[0].toUpperCase() + t.slice(1)]), value: 'good' },
+          { type: 'switch', key: 'dot', label: 'Dot', value: true },
+        ],
+        html: (c) => `<div class="cp-col"><div class="cp-zoom">${C.tag(c.text, c.tone, c.dot)}</div><div class="cp-row">${TONES.map(([t, l]) => C.tag(l, t, c.dot)).join('')}</div></div>`,
+        mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) M.pop(t); }),
+        code: (c) => tabsOf(`import { tag } from '@tandem/components'
+
+cell.innerHTML = tag(${q(c.text)}, ${q(c.tone)}${c.dot ? '' : ', false'})`, C.tag(c.text, c.tone, c.dot)),
+      },
+      {
+        title: 'Status column',
+        desc: 'Map each status to a tone once, then every row gets the right colour. Icons make the status clear even without colour.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'switch', key: 'dot', label: 'Dot', value: true },
+          { type: 'switch', key: 'icons', label: 'Icons instead of dots', value: false },
+        ],
+        html: (c) => `<div class="cp-box cp-list">${INVOICES.map(([n, who, s]) => `<div class="cp-set cp-inv"><span><b>${n}</b> <small class="cp-note">${esc(who)}</small></span>${invTag(s, c)}</div>`).join('')}</div>`,
+        mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) M.pop(t); }),
+        code: (c) => tabsOf(c.icons ? `import { icon, esc } from '@tandem/components'
+
+const status = {
+  paid: ['Paid', 'good', 'check'],
+  pending: ['Pending', 'warn', 'clock'],
+  overdue: ['Overdue', 'bad', 'alert'],
+  draft: ['Draft', 'plain', 'edit'],
+}
+// tag() escapes its text, so a tag with an icon is built by hand with the same classes
+const statusTag = (s) => {
+  const [label, tone, name] = status[s]
+  return \`<span class="tag tag--\${tone}">\${icon(name)}\${esc(label)}</span>\`
+}
+cell.innerHTML = statusTag(invoice.status)` : `import { tag } from '@tandem/components'
+
+const status = {
+  paid: ['Paid', 'good'],
+  pending: ['Pending', 'warn'],
+  overdue: ['Overdue', 'bad'],
+  draft: ['Draft', 'plain'],
+}
+const statusTag = (s) => tag(...status[s]${c.dot ? '' : ', false'})   // ${c.dot ? 'with the dot' : 'false = no dot'}
+cell.innerHTML = statusTag(invoice.status)`, INVOICES.slice(0, 2).map(([, , s]) => invTag(s, c)).join('')),
+      },
+    ],
+    api: [
+      ['tag(text, tone, dot)', 'A status label. Tones: <code>good</code> <code>warn</code> <code>bad</code> <code>accent</code> <code>plain</code>. <code>dot = false</code> hides the dot. The text is escaped for you.'],
+      ['<span class="tag tag--good">', 'The same markup by hand — put an <code>icon()</code> inside it for a tag with an icon.'],
+    ],
+  },
+
+  /* ======================================================================= data › badge */
+  badge: {
+    title: 'Badge',
+    lead: 'A badge is a small round count — 3 new messages, 12 open tasks. Pin it to an icon, or put it after a label.',
+    examples: [
+      {
+        title: 'Badges',
+        desc: 'Add messages to watch the count flash. Click the bell to clear it.',
+        stage: { height: 170 },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Tone', options: [['', 'Plain'], ['accent', 'Accent']], value: 'accent' },
+          { type: 'range', key: 'n', label: 'Start count', min: 0, max: 120, step: 1, value: 3 },
+        ],
+        html: (c) => {
+          const n = c.n > 99 ? '99+' : c.n;
+          return `<div class="cp-row"><span class="cp-notify">${C.iconBtn('bell', 'Notifications')}${C.badge(n, c.tone)}</span>
+            ${C.btn(`Inbox ${C.badge(n, c.tone)}`, { variant: 'ghost' })}
+            ${C.btn('New message', { size: 'sm', icon: 'plus', attrs: 'data-add' })}</div>`;
+        },
+        mount: (stage, c) => {
+          let n = c.n; const badges = M.$$('.badge', stage);
+          const show = () => badges.forEach((b) => { b.textContent = n > 99 ? '99+' : n; b.style.display = n ? '' : 'none'; });
+          show();
+          stage.querySelector('[data-add]').addEventListener('click', (e) => { n++; show(); badges.forEach(M.flash); M.wiggle(stage.querySelector('.iconbtn svg')); M.pop(e.currentTarget); });
+          stage.querySelector('.iconbtn').addEventListener('click', () => { if (!n) return; n = 0; show(); say('All caught up', { icon: 'bell' }); });
+        },
+        code: (c) => tabsOf(`import { iconBtn, btn, badge } from '@tandem/components'
+import { flash } from '@tandem/motion'
+
+// bell is a <span class="notify"> (see the CSS tab)
+bell.innerHTML = iconBtn('bell', 'Notifications') + badge(${c.n > 99 ? "'99+'" : c.n}${c.tone ? `, ${q(c.tone)}` : ''})
+inbox.innerHTML = btn(\`Inbox \${badge(${c.n > 99 ? "'99+'" : c.n}${c.tone ? `, ${q(c.tone)}` : ''})}\`, { variant: 'ghost' })
+
+// when the number changes
+const b = bell.querySelector('.badge')
+b.textContent = count
+flash(b)`, `<span class="notify">${C.iconBtn('bell', 'Notifications')}${C.badge(c.n > 99 ? '99+' : c.n, c.tone)}</span>`, `/* pin the badge to the corner of the icon button */
+.notify { position: relative; display: inline-flex; }
+.notify .badge { position: absolute; top: -6px; right: -6px; border: 2px solid var(--card); }`),
+      },
+      {
+        title: 'Counts in a menu',
+        desc: 'A side menu with a count after each item. Click an item to “read” it and its badge goes away.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Tone', options: [['', 'Plain'], ['accent', 'Accent']], value: '' },
+          { type: 'switch', key: 'zero', label: 'Show zero counts', value: false },
+        ],
+        html: (c) => `<div class="cp-box cp-menu">${MENU.map((m) => menuItem(m, c, 'cp-menu__item')).join('')}</div>`,
+        mount: (stage, c) => stage.addEventListener('click', (e) => {
+          const b = e.target.closest('.cp-menu__item'); if (!b) return;
+          M.pop(b.querySelector('svg'));
+          const badge = b.querySelector('.badge'), name = b.querySelector('span').textContent;
+          if (badge && badge.textContent !== '0') {
+            if (c.zero) { badge.textContent = '0'; M.flash(badge); }
+            else M.g.to(badge, { scale: 0, opacity: 0, duration: M.D(0.25), ease: 'power2.in', onComplete: () => badge.remove() });
+          }
+          say(`Opened ${name}`, { icon: 'check' });
+        }),
+        code: (c) => tabsOf(`import { badge, icon } from '@tandem/components'
+
+const items = [
+${MENU.map(([, l, ic, n]) => `  { label: ${q(l)}, icon: ${q(ic)}, count: ${n} },`).join('\n')}
+]
+// ${c.zero ? 'every item shows its count, even 0' : 'no badge when the count is 0'}
+menu.innerHTML = items.map((it) => \`<button type="button" class="menu-item">
+  \${icon(it.icon)}<span>\${it.label}</span>${c.zero ? `\${badge(it.count${c.tone ? `, ${q(c.tone)}` : ''})}` : `\${it.count ? badge(it.count${c.tone ? `, ${q(c.tone)}` : ''}) : ''}`}
+</button>\`).join('')`, MENU.slice(0, 3).map((m) => menuItem(m, c, 'menu-item')).join(''), `/* the badge sits at the right end of the row */
+.menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 10px; }
+.menu-item:hover { background: var(--card-2); }
+.menu-item .badge { margin-left: auto; }`),
+      },
+    ],
+    api: [
+      ['badge(n, tone)', 'A small round count. <code>tone: \'accent\'</code> for the brand colour. <code>n</code> can be text, like <code>\'99+\'</code>.'],
+      ['tabs([[id, label, count]])', 'Tabs add a badge for you when you give them a count — see <a href="#/pickers/tabs">Tabs</a>.'],
+      ['flash(el)', 'From <code>@tandem/motion</code>: a quick bump when a number changes.'],
+    ],
+  },
+
+  /* ======================================================================= data › avatar */
+  avatar: {
+    title: 'Avatar',
+    lead: 'Round initials in a soft colour stand in for a person. Stack them to show a team, or pair one with a name in a <code>cell</code>.',
+    examples: [
+      {
+        title: 'Avatar',
+        desc: 'Pick a person, a size, and whether the green “online” dot shows.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'select', key: 'who', label: 'Person', options: people.map((p, i) => [String(i), p.name]), value: '0' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Regular'], ['lg', 'Large']], value: 'lg' },
+          { type: 'switch', key: 'online', label: 'Online dot', value: true },
+          { type: 'switch', key: 'open', label: 'Empty slot', value: false },
+        ],
+        html: (c) => {
+          const p = people[+c.who];
+          return `<div class="cp-col"><button type="button" class="cp-plain">${c.open ? C.av(null, c.size) : C.av(p, c.size, c.online)}</button><small class="cp-note">${c.open ? 'Open slot' : esc(p.name)}</small></div>`;
+        },
+        mount: (stage, c) => stage.querySelector('.cp-plain').addEventListener('click', (e) => {
+          M.pop(e.currentTarget.firstElementChild);
+          const p = people[+c.who]; say(c.open ? 'Invite someone to this slot' : `${p.name} · ${p.role}`, { icon: c.open ? 'plus' : 'user' });
+        }),
+        code: (c) => {
+          const p = people[+c.who];
+          const call = c.open ? `av(null${c.size ? `, ${q(c.size)}` : ''})` : `av(${pLit(p)}${c.size || c.online ? `, ${q(c.size)}` : ''}${c.online ? ', true' : ''})`;
+          return tabsOf(`import { av, initials } from '@tandem/components'
+
+el.innerHTML = ${call}
+${c.open ? '// null = an empty “open slot” with a plus' : `// no ini? it is worked out from the name: initials(${q(p.name)}) → ${q(p.ini)}`}`,
+          c.open ? C.av(null, c.size) : C.av(p, c.size, c.online));
+        },
+      },
+      {
+        title: 'Avatar stack',
+        desc: 'A team in a small space. Extra people collapse into “+N”.',
+        stage: { height: 170 },
+        controls: [
+          { type: 'range', key: 'count', label: 'People', min: 1, max: 6, step: 1, value: 6 },
+          { type: 'range', key: 'max', label: 'Show at most', min: 2, max: 6, step: 1, value: 4 },
+        ],
+        html: (c) => `<div class="cp-col"><div class="cp-zoom">${C.avs(people.slice(0, c.count), c.max)}</div><small class="cp-note">${c.count} ${c.count === 1 ? 'person' : 'people'} · showing ${Math.min(c.count, c.max)}</small></div>`,
+        mount: (stage) => { M.slide(stage.querySelectorAll('.avs .av'), { x: -10, y: 0, stagger: 0.05 }); },
+        code: (c) => tabsOf(`import { avs } from '@tandem/components'
+
+// people = [{ name, ini, tone }, …] — here ${c.count} ${c.count === 1 ? 'person' : 'people'}
+el.innerHTML = avs(people, ${c.max})${c.count > c.max ? `   // shows ${c.max}, then “+${c.count - c.max}”` : ''}`, C.avs(people.slice(0, c.count), c.max)),
+      },
+      {
+        title: 'Person cell',
+        desc: 'Avatar + name + a second line, as used in tables and lists. Click a row.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'sub', label: 'Second line', options: [['role', 'Role'], ['status', 'Status'], ['none', 'None']], value: 'role' },
+          { type: 'switch', key: 'online', label: 'Online dots', value: false },
+        ],
+        html: (c) => {
+          const sub = (p, i) => (c.sub === 'role' ? p.role : c.sub === 'status' ? (i % 3 ? 'Online' : 'Away') : undefined);
+          // cell() has no online option — with dots on, the same markup is built with av(p, '', true)
+          const cellOf = (p, i) => (c.online
+            ? `<span class="cell">${C.av(p, '', i % 3 !== 0)}<span class="cell__text"><b>${esc(p.name)}</b>${sub(p, i) !== undefined ? `<small>${esc(sub(p, i))}</small>` : ''}</span></span>`
+            : C.cell(p, sub(p, i)));
+          return `<div class="cp-box cp-list">${people.slice(0, 4).map((p, i) => `<button type="button" class="cp-person" data-i="${i}">${cellOf(p, i)}${icon('chevR')}</button>`).join('')}</div>`;
+        },
+        mount: (stage) => {
+          M.slide(stage.querySelectorAll('.cp-person'), { y: 8 });
+          stage.addEventListener('click', (e) => { const b = e.target.closest('.cp-person'); if (!b) return; M.pop(b.querySelector('.av')); say(`Opened ${people[+b.dataset.i].name}`, { icon: 'user' }); });
+        },
+        code: (c) => {
+          const p = people[0], sub = c.sub === 'role' ? p.role : c.sub === 'status' ? 'Away' : undefined;
+          const js = c.online
+            ? `import { av, esc } from '@tandem/components'
+
+// cell() has no online dot, so build the same markup around av(person, '', true)
+row.innerHTML = \`<span class="cell">\${av(person, '', true)}<span class="cell__text">
+  <b>\${esc(person.name)}</b>${sub ? `<small>${sub}</small>` : ''}
+</span></span>\``
+            : `import { cell } from '@tandem/components'
+
+row.innerHTML = cell(${pLit(p)}${sub ? `, ${q(sub)}` : ''})`;
+          const html = c.online
+            ? `<span class="cell">${C.av(p, '', true)}<span class="cell__text"><b>${esc(p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></span>`
+            : C.cell(p, sub);
+          return tabsOf(js, html);
+        },
+      },
+    ],
+    api: [
+      ['av(person, size, online)', '<code>person = { name, ini, tone }</code>. Sizes: <code>sm</code>, <code>\'\'</code>, <code>lg</code>. Tones: indigo teal rose amber violet green slate sky. <code>av(null)</code> is an empty slot.'],
+      ['avs(people, max = 4)', 'Overlapping small avatars with a “+N” for the rest.'],
+      ['cell(person, sub)', 'Avatar, bold name and an optional second line.'],
+      ['initials(name)', '<code>\'Pim Wong\'</code> → <code>\'PW\'</code>. Used when a person has no <code>ini</code>.'],
+    ],
+  },
+
+  /* ======================================================================= data › card */
+  card: {
+    title: 'Card',
+    lead: 'A card is the white box that holds one piece of the page, with an optional title row on top. Most screens are a few cards side by side.',
+    examples: [
+      {
+        title: 'Card',
+        desc: 'Hover the card with “Lift” on. Click the button in the header.',
+        stage: { height: 280 },
+        controls: [
+          { type: 'text', key: 'title', label: 'Title', value: 'Weekly rota' },
+          { type: 'text', key: 'sub', label: 'Subtitle', value: 'Next 7 days' },
+          { type: 'seg', key: 'right', label: 'Right side', options: [['none', 'None'], ['button', 'Button'], ['tag', 'Tag']], value: 'button' },
+          { type: 'switch', key: 'lift', label: 'Lift on hover', value: true },
+        ],
+        html: (c) => `<div class="cp-cardwrap">${C.card({ title: esc(c.title), sub: esc(c.sub), right: cardRight(c), body: cardBody, lift: c.lift })}</div>`,
+        mount: (stage, c) => {
+          C.animateBits(stage);
+          stage.querySelector('.chead .btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say(`Opening ${c.title}`, { icon: 'arrowR' }); });
+        },
+        code: (c) => {
+          const right = c.right === 'button' ? `btn('Open', { size: 'sm', iconRight: 'arrowR' })` : c.right === 'tag' ? `tag('On track', 'good')` : '';
+          return tabsOf(`import { card, btn, tag, bindAll } from '@tandem/components'
+
+box.innerHTML = card({
+  title: ${q(c.title)},${c.sub ? `\n  sub: ${q(c.sub)},` : ''}${right ? `\n  right: ${right},` : ''}
+  body: '<p>Plan the week, cover the gaps…</p>',${c.lift ? '\n  lift: true,            // adds data-lift' : ''}
+})
+bindAll(box)   // ${c.lift ? 'turns on the hover lift' : 'wires behaviours inside'}`,
+          C.card({ title: esc(c.title), sub: esc(c.sub), right: cardRight(c), body: `<p>${lorem(1)}</p>`, lift: c.lift }));
+        },
+      },
+      {
+        title: 'Card with a list',
+        desc: 'A “flush” card has no inner padding, so list rows and their divider lines reach the edges. Turn Flush off to see the difference.',
+        stage: { height: 360 },
+        controls: [
+          { type: 'switch', key: 'flush', label: 'Flush', value: true },
+          { type: 'switch', key: 'head', label: 'Title row', value: true },
+          { type: 'range', key: 'count', label: 'Rows', min: 2, max: 5, step: 1, value: 3 },
+        ],
+        html: (c) => `<div class="cp-cardwrap">${C.card({
+          title: c.head ? 'Today' : '', sub: `${c.count} shifts`, right: C.btn('See all', { size: 'sm', variant: 'ghost', iconRight: 'arrowR' }),
+          flush: c.flush, cls: 'cp-listcard', body: `<div class="cp-rows">${shiftRows(c.count)}</div>`,
+        })}</div>`,
+        mount: (stage) => {
+          M.slide(stage.querySelectorAll('.cp-rows > div'), { y: 8, stagger: 0.04 });
+          stage.querySelector('.chead .btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say('Opening all shifts', { icon: 'arrowR' }); });
+        },
+        code: (c) => tabsOf(`import { card, cell, tag, btn } from '@tandem/components'
+
+// shifts = [{ person, time, status, tone }, …] — here ${c.count}
+const row = (s) => \`<div class="list-row">\${cell(s.person, s.time)}\${tag(s.status, s.tone)}</div>\`
+
+box.innerHTML = card({${c.head ? `
+  title: 'Today',
+  sub: \`\${shifts.length} shifts\`,
+  right: btn('See all', { size: 'sm', variant: 'ghost', iconRight: 'arrowR' }),` : ''}${c.flush ? `
+  flush: true,              // no padding: the rows reach the edges` : ''}
+  body: shifts.map(row).join(''),
+})`, C.card({ title: c.head ? 'Today' : '', sub: `${c.count} shifts`, right: C.btn('See all', { size: 'sm', variant: 'ghost', iconRight: 'arrowR' }), flush: c.flush, body: `${shiftRows(Math.min(c.count, 2), 'list-row')}${c.count > 2 ? '<!-- more rows -->' : ''}` }),
+        `/* one row: person on the left, status on the right, a line between rows */
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px ${c.flush ? '18px' : '0'}; border-top: 1px solid var(--line); }${c.head ? '' : `
+.list-row:first-child { border-top: 0; }`}`),
+      },
+    ],
+    api: [
+      ['card({ title, sub, right, body, flush, lift, cls })', 'A card. <code>right</code> is HTML for the header’s right side. <code>flush</code> removes the padding (for lists and tables). <code>lift</code> adds <code>data-lift</code>.'],
+      ['chead(title, sub, right)', 'Just the title row, if you build the card yourself.'],
+      ['bindAll(root)', 'Turns on the hover lift for cards with <code>data-lift</code>.'],
+      ['.grid .grid--2 / --3 / --4', 'Put cards side by side. They stack into one column on phones.'],
+    ],
+  },
+
+  /* ======================================================================= data › kpi */
+  kpi: {
+    title: 'KPI',
+    lead: 'A KPI tile shows one big number with a short label, like hours booked or money made. The numbers count up from zero when they appear.',
+    examples: [
+      {
+        title: 'KPI tiles',
+        desc: 'Numbers count up from zero. “New numbers” counts from the old value to a new one.',
+        stage: { height: 200, center: false },
+        controls: [
+          { type: 'seg', key: 'cols', label: 'Columns', options: [['4', '4'], ['3', '3'], ['2', '2']], value: '4' },
+          { type: 'switch', key: 'accent', label: 'Accent first tile', value: true },
+          { type: 'button', key: 'shuffle', label: 'New numbers', icon: 'refresh', run: (stage) => {
+            M.$$('[data-count]', stage).forEach((el) => {
+              const old = +el.dataset.count, dec = +(el.dataset.dec || 0), pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+              let nv = +(old * (0.8 + Math.random() * 0.4)).toFixed(dec); if (suf === '%') nv = Math.min(nv, 100);
+              el.dataset.count = nv;
+              M.count(el, nv, (v) => pre + Number(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf, { duration: 0.9 });
+              M.tick(el.closest('b'), nv >= old);
+            });
+          } },
+        ],
+        html: (c) => `<div class="kpis ${KPI_COLS[c.cols]}">${KPIS.slice(0, +c.cols).map(([l, v, pre, suf, dec, sub, cls], i) => C.kpi(l, C.num(v, pre, suf, dec), sub, kpiCls(c, i, cls))).join('')}</div>`,
+        mount: (stage) => { C.animateBits(stage); M.rise(stage.querySelectorAll('.kpi'), { y: 14 }); },
+        code: (c) => {
+          const list = KPIS.slice(0, +c.cols);
+          const tiles = list.map(([l, v, pre, suf, dec, sub, cls], i) => { const k = kpiCls(c, i, cls); return `  \${kpi(${q(l)}, ${numCall(v, pre, suf, dec)}, ${q(sub)}${k ? `, ${q(k)}` : ''})}`; }).join('\n');
+          return tabsOf(`import { kpi, num, animateBits } from '@tandem/components'
+
+row.innerHTML = \`<div class="kpis${KPI_COLS[c.cols] ? ' ' + KPI_COLS[c.cols] : ''}">
+${tiles}
+</div>\`
+animateBits(row)   // every num() counts up from 0`,
+          `<div class="kpis ${KPI_COLS[c.cols]}">${list.map(([l, v, pre, suf, dec, sub, cls], i) => C.kpi(l, C.num(v, pre, suf, dec), sub, kpiCls(c, i, cls))).join('')}</div>`);
+        },
+      },
+      {
+        title: 'One number with a trend',
+        desc: 'A single tile with a small tag that says which way the number is going. Drag the value to see it count again.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'range', key: 'value', label: 'Value', min: 1000, max: 9000, step: 10, value: 4820 },
+          { type: 'text', key: 'pre', label: 'In front of the number', value: '$' },
+          { type: 'seg', key: 'trend', label: 'Trend', options: [['up', 'Up'], ['down', 'Down'], ['flat', 'Flat']], value: 'up' },
+        ],
+        html: (c) => `<div class="cp-kpione">${C.kpi('Sales today', C.num(c.value, c.pre), C.tag(TREND[c.trend][0], TREND[c.trend][1]), TREND[c.trend][2])}</div>`,
+        mount: (stage) => { C.animateBits(stage); },
+        code: (c) => {
+          const [t, tone, cls] = TREND[c.trend];
+          return tabsOf(`import { kpi, num, tag, animateBits } from '@tandem/components'
+
+tile.innerHTML = kpi(
+  'Sales today',
+  num(${c.value}${c.pre ? `, ${q(c.pre)}` : ''}),${' '.repeat(Math.max(1, 22 - String(c.value).length - (c.pre ? q(c.pre).length + 2 : 0)))}// counts up from 0
+  tag(${q(t)}, ${q(tone)}),   // which way it is going${cls ? `\n  ${q(cls)},${' '.repeat(Math.max(1, 30 - cls.length))}// colours the big number` : ''}
+)
+animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), cls));
+        },
+      },
+    ],
+    api: [
+      ['kpi(label, value, sub, cls)', 'A number tile. <code>sub</code> is HTML (text or a <code>tag()</code>). <code>cls</code>: <code>kpi--accent</code>, <code>kpi--good</code>, <code>kpi--bad</code>.'],
+      ['.kpis / .kpis--3 / .kpis--2', 'Wrap tiles in <code>.kpis</code> for 4 columns, or add <code>kpis--3</code> / <code>kpis--2</code>. On phones they fall to 2 columns.'],
+      ['num(value, prefix, suffix, decimals)', 'A number that counts up when <code>animateBits</code> runs.'],
+      ['animateBits(root)', 'Plays count-ups, meters, rings and steps inside root.'],
+      ['count(el, to, format)', 'From <code>@tandem/motion</code>: count an element from its current value to a new one.'],
+    ],
+  },
+
+  /* ======================================================================= data › table */
+  table: {
+    title: 'Table',
+    lead: 'A plain HTML table styled by <code>.table</code>. Fill the cells with other builders — people cells, status tags, load meters — and rows can slide in each time the list changes.',
+    examples: [
+      {
+        title: 'Team table',
+        desc: 'Filter by status with the chips, or click a column title to sort. Click it again to flip the order.',
+        stage: { height: 420, center: false },
+        controls: [
+          { type: 'switch', key: 'avatars', label: 'Avatars', value: true },
+          { type: 'switch', key: 'meters', label: 'Load meters', value: true },
+          { type: 'seg', key: 'density', label: 'Density', options: [['comfy', 'Comfortable'], ['compact', 'Compact']], value: 'comfy' },
+        ],
+        html: (c) => C.card({
+          title: 'Team this week', sub: `${TEAM.length} people`, flush: true,
+          cls: `cp-table ${c.density === 'compact' ? 'cp-table--compact' : ''}`,
+          right: C.chips(STATUS_CHIPS, 'all', { name: 'status' }),
+          body: `<div class="table-wrap">${teamTable(c, sortBy(TEAM, 'name', 1))}</div>`,
+        }),
+        mount: (stage, c) => {
+          const tbody = stage.querySelector('tbody'), sub = stage.querySelector('.chead p');
+          let filter = 'all', key = 'name', dir = 1;
+          const render = () => {
+            const list = sortBy(TEAM.filter((r) => filter === 'all' || r.status === filter), key, dir);
+            tbody.innerHTML = teamRows(list, c);
+            sub.textContent = `${list.length} ${list.length === 1 ? 'person' : 'people'}`;
+            M.slide(tbody.rows, { y: 10, stagger: 0.04 }); C.animateBits(tbody);
+            return list.length;
+          };
+          M.slide(tbody.rows, { y: 10, stagger: 0.04 }); C.animateBits(stage);
+          watch(stage.querySelector('.chips'), pressed, (v) => { filter = v; const n = render(); say(`${labelOf(STATUS_CHIPS, v)}: ${n} ${n === 1 ? 'person' : 'people'}`, { icon: 'filter' }); });
+          stage.querySelector('thead').addEventListener('click', (e) => {
+            const b = e.target.closest('[data-sort]'); if (!b) return;
+            if (key === b.dataset.sort) dir = -dir; else { key = b.dataset.sort; dir = 1; }
+            M.$$('[data-sort]', stage).forEach((x) => x.classList.toggle('is-on', x === b));
+            M.pop(b); render();
+          });
+        },
+        code: (c) => {
+          const compact = c.density === 'compact';
+          return tabsOf(`import { card, chips, cell, tag, meter, bindAll, animateBits } from '@tandem/components'
+import { slide } from '@tandem/motion'
+
+const tones = { active: 'good', away: 'warn', off: 'plain' }
+const row = (r) => \`<tr>
+  <td>\${${c.avatars ? 'cell(r.person, r.role)' : '`<b>${r.person.name}</b>`'}}</td>
+  <td>\${tag(r.statusLabel, tones[r.status])}</td>
+  <td>\${${c.meters ? 'meter(r.load)' : '`${Math.round(r.load * 100)}%`'}}</td>
+  <td class="r">\${r.hours} h</td>
+</tr>\`
+
+box.innerHTML = card({
+  title: 'Team this week', flush: true,
+  right: chips([['all', 'All'], ['active', 'Active'], ['away', 'Away'], ['off', 'Off']], 'all', { name: 'status' }),
+  body: '<div class="table-wrap"><table class="table${compact ? ' table--compact' : ''}"><thead>…</thead><tbody></tbody></table></div>',${compact ? '   // tighter rows (CSS tab)' : ''}
+})
+const tbody = box.querySelector('tbody')
+
+const render = (status) => {
+  tbody.innerHTML = rows.filter((r) => status === 'all' || r.status === status).map(row).join('')
+  slide(tbody.rows, { y: 10 })   // rows slide in
+  animateBits(tbody)             // meters fill
+}
+bindAll(box, { chips: (name, status) => render(status) })
+render('all')`,
+          `<div class="table-wrap"><table class="table${compact ? ' table--compact' : ''}"><thead><tr><th>Person</th><th>Status</th><th>Load</th><th class="r">Hours</th></tr></thead><tbody>${sortBy(TEAM, 'name', 1).slice(0, 2).map((r) => teamRow(r, c)).join('')}<!-- more rows --></tbody></table></div>`,
+          compact ? `/* compact density: tighter rows */
+.table--compact td { padding-top: 6px; padding-bottom: 6px; }` : `/* comfortable is the default — no extra CSS needed.
+   for tighter rows, add .table--compact to the table and: */
+/* .table--compact td { padding-top: 6px; padding-bottom: 6px; } */`);
+        },
+      },
+      {
+        title: 'Simple data table',
+        desc: 'Just numbers: people and hours per day. Right-aligned numbers are easier to compare, and a total row sums them up.',
+        stage: { height: 340 },
+        controls: [
+          { type: 'switch', key: 'right', label: 'Right-align numbers', value: true },
+          { type: 'switch', key: 'total', label: 'Total row', value: true },
+          { type: 'switch', key: 'stripes', label: 'Striped rows', value: false },
+        ],
+        html: (c) => `<div class="cp-box cp-box--flush cp-simple"><div class="table-wrap">${dayTable(c)}</div></div>`,
+        mount: (stage) => { M.slide(stage.querySelectorAll('tbody tr'), { y: 8, stagger: 0.04 }); },
+        code: (c) => {
+          const r = c.right ? ' class="r"' : '';
+          const css = [c.stripes && '/* every second row gets a light background */\n.table--striped tbody tr:nth-child(even) { background: var(--card-2); }',
+            c.total && '/* the total row stands out */\n.table tfoot td { font-weight: 700; border-top: 1px solid var(--line-2); }'].filter(Boolean).join('\n');
+          return tabsOf(`// no builder needed: .table styles a normal <table>
+const days = ${lit(DAYS.slice(0, 2))} // …${c.total ? `
+const sum = (i) => days.reduce((total, d) => total + d[i], 0)` : ''}
+
+table.className = 'table${c.stripes ? ' table--striped' : ''}'
+table.innerHTML = \`
+  <thead><tr><th>Day</th><th${r}>People</th><th${r}>Hours</th></tr></thead>
+  <tbody>\${days.map(([day, people, hours]) =>
+    \`<tr><td>\${day}</td><td${r}>\${people}</td><td${r}>\${hours} h</td></tr>\`).join('')}</tbody>${c.total ? `
+  <tfoot><tr><td>Total</td><td${r}>\${sum(1)}</td><td${r}>\${sum(2)} h</td></tr></tfoot>` : ''}\`${c.right ? '\n// class="r" right-aligns a cell' : ''}`,
+          `<div class="table-wrap">${dayTable(c, DAYS.slice(0, 2))}</div>`, css);
+        },
+      },
+    ],
+    api: [
+      ['<table class="table">', 'The table style. Wrap it in <code>.table-wrap</code> so it scrolls sideways on small screens. <code>td.r</code> / <code>th.r</code> right-aligns numbers.'],
+      ['card({ flush: true })', 'A card without padding, so the table reaches the edges.'],
+      ['cell / tag / meter', 'The person, status and load columns. See their own pages.'],
+      ['slide(els, { x, y, stagger })', 'From <code>@tandem/motion</code>: rows fade and slide into place.'],
+      ['bindAll(root, { chips })', 'Pass handlers by name: <code>{ seg, tabs, chips, sw, chk }</code>.'],
+    ],
+  },
+
+  /* ======================================================================= data › empty */
+  empty: {
+    title: 'Empty state',
+    lead: 'What to show when a list has nothing in it yet: an icon, a short title, one line of help and, if it makes sense, a button to fix it.',
+    examples: [
+      {
+        title: 'Empty state with an action',
+        desc: 'Click the button to “create” the first item. The toast has an Undo that brings the empty state back.',
+        stage: { height: 280 },
+        controls: [
+          { type: 'select', key: 'icon', label: 'Icon', options: [['box', 'Box'], ['calendar', 'Calendar'], ['people', 'People'], ['mail', 'Mail'], ['layers', 'Layers']], value: 'box' },
+          { type: 'text', key: 'title', label: 'Title', value: 'No projects yet' },
+          { type: 'text', key: 'body', label: 'Help text', value: 'Projects you create will show up here.' },
+          { type: 'switch', key: 'action', label: 'Action button', value: true },
+          { type: 'text', key: 'actionLabel', label: 'Button text', value: 'New project' },
+        ],
+        html: (c) => `<div class="cp-box cp-emptybox">${emptyOf(c)}</div>`,
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-emptybox');
+          box.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-act]'); if (!b) return;
+            M.pop(b);
+            box.innerHTML = projectList(['Untitled project']);
+            M.rise(box.children, { y: 12 });
+            O.toast('Project created', { undo: () => { if (!box.isConnected) return; box.innerHTML = emptyOf(c); M.rise(box.children, { y: 12 }); } });
+          });
+        },
+        code: (c) => tabsOf(`import { empty, btn } from '@tandem/components'
+
+list.innerHTML = empty(
+  ${q(c.icon)},
+  ${q(c.title)},
+  ${q(c.body)},${c.action ? `\n  btn(${q(c.actionLabel)}, { variant: 'primary', icon: 'plus' }),` : ''}
+)${c.action ? `\n\nlist.querySelector('.btn').addEventListener('click', createProject)` : ''}`,
+        C.empty(c.icon, esc(c.title), esc(c.body), c.action ? C.btn(esc(c.actionLabel), { variant: 'primary', icon: 'plus' }) : '')),
+      },
+      {
+        title: 'No search results',
+        desc: 'Type something that isn’t in the list, like “pizza”.',
+        stage: { height: 340 },
+        controls: [
+          { type: 'switch', key: 'clear', label: '“Clear search” button', value: true },
+        ],
+        html: () => `<div class="cp-box"><div class="cp-form cp-form--full">${C.searchbox('Search projects…')}</div><div class="cp-results">${projectList(PROJECTS)}</div></div>`,
+        mount: (stage, c) => {
+          const input = stage.querySelector('.searchbox input'), out = stage.querySelector('.cp-results');
+          let wasEmpty = false;
+          const filter = () => {
+            const v = input.value.trim(), hits = PROJECTS.filter((p) => p.toLowerCase().includes(v.toLowerCase()));
+            out.innerHTML = hits.length ? projectList(hits)
+              : C.empty('search', `No projects match “${esc(v)}”`, 'Check the spelling or try a shorter word.', c.clear ? C.btn('Clear search', { size: 'sm', icon: 'close', attrs: 'data-clear' }) : '');
+            if (!hits.length !== wasEmpty) M.rise(out.children, { y: 10, stagger: 0.03, duration: 0.5 });
+            wasEmpty = !hits.length;
+          };
+          input.addEventListener('input', filter);
+          out.addEventListener('click', (e) => { if (!e.target.closest('[data-clear]')) return; input.value = ''; filter(); input.focus(); say('Search cleared', { icon: 'refresh' }); });
+        },
+        code: (c) => tabsOf(`import { empty, btn } from '@tandem/components'
+
+input.addEventListener('input', () => {
+  const hits = projects.filter((p) => p.includes(input.value))
+  list.innerHTML = hits.length
+    ? hits.map(renderProject).join('')
+    : empty('search', 'No projects match', 'Check the spelling or try a shorter word.'${c.clear ? `,
+        btn('Clear search', { size: 'sm', icon: 'close' }))` : ')'}
+})`, C.empty('search', 'No projects match', 'Check the spelling or try a shorter word.', c.clear ? C.btn('Clear search', { size: 'sm', icon: 'close' }) : '')),
+      },
+    ],
+    api: [
+      ['empty(icon, title, body, action)', 'A centred empty state. <code>title</code> and <code>body</code> are HTML (escape user text). <code>action</code> is any HTML, usually a <code>btn()</code>.'],
+      ['rise(els, { y })', 'From <code>@tandem/motion</code>: bring the new content in gently when the list fills.'],
+    ],
+  },
+
+  /* ======================================================================= progress › meter */
+  meter: {
+    title: 'Meter',
+    lead: 'A meter is a bar that shows how full something is — storage used, budget spent, a task half done. It starts empty and fills with motion when <code>animateBits</code> runs.',
+    examples: [
+      {
+        title: 'Meter',
+        desc: 'Drag the value. The bar and the number glide to it.',
+        stage: { height: 180 },
+        controls: [
+          { type: 'range', key: 'value', label: 'Value', min: 0, max: 100, step: 1, value: 64, unit: '%' },
+          { type: 'seg', key: 'tone', label: 'Tone', options: [['', 'Accent'], ['good', 'Good'], ['warn', 'Warn'], ['bad', 'Bad']], value: '' },
+        ],
+        html: (c) => meterBox(c),
+        mount: (stage) => { C.animateBits(stage); },
+        update: (stage, c) => {
+          const m = stage.querySelector('.meter'); if (!m) return;
+          m.className = `meter ${c.tone ? 'is-' + c.tone : ''}`;
+          M.g.to(m.querySelector('i'), { scaleX: c.value / 100, duration: M.D(0.6), ease: 'expo.out', overwrite: true });
+          M.count(stage.querySelector('[data-count]'), c.value, (v) => `${Math.round(v)}%`, { duration: 0.6 });
+          stage.querySelector('.cp-gb').textContent = gb(c.value);
+        },
+        code: (c) => tabsOf(`import { meter, animateBits } from '@tandem/components'
+
+bar.innerHTML = meter(${c.value / 100}${c.tone ? `, ${q(c.tone)}` : ''})
+animateBits(bar)   // fills from 0 to ${c.value}%`, C.meter(c.value / 100, c.tone)),
+      },
+      {
+        title: 'Budget per team',
+        desc: 'A list of bars that fill one after another. With “Colour by level” on, bars turn orange past 75% and red past 90%.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'switch', key: 'auto', label: 'Colour by level', value: true },
+          { type: 'seg', key: 'label', label: 'Number', options: [['pct', 'Percent'], ['none', 'None']], value: 'pct' },
+        ],
+        html: (c) => `<div class="cp-box cp-stack">${BUDGET.map((b) => budgetRow(b, c, 'cp-budget')).join('')}</div>`,
+        mount: (stage) => { C.animateBits(stage); },
+        code: (c) => tabsOf(`import { meter, animateBits } from '@tandem/components'
+${c.auto ? `
+const tone = (f) => (f > 0.9 ? 'bad' : f > 0.75 ? 'warn' : 'good')   // colour by level` : ''}
+// teams = [{ name: 'Kitchen', used: 0.42 }, …]
+list.innerHTML = teams.map((t) => \`<div class="row">
+  <span>\${t.name}</span>\${meter(t.used${c.auto ? ', tone(t.used)' : ''})}${c.label === 'pct' ? '<small>${Math.round(t.used * 100)}%</small>' : ''}
+</div>\`).join('')
+animateBits(list)   // the bars fill one after another`,
+        BUDGET.slice(0, 2).map((b) => budgetRow(b, c, 'row')).join(''),
+        `/* name | bar | number, lined up in columns */
+.row { display: grid; grid-template-columns: 80px 1fr${c.label === 'pct' ? ' 40px' : ''}; align-items: center; gap: 12px; }${c.label === 'pct' ? '\n.row small { text-align: right; color: var(--muted); }' : ''}`),
+      },
+    ],
+    api: [
+      ['meter(fraction, tone)', 'A bar from 0 to 1. Tones: <code>good</code> <code>warn</code> <code>bad</code> (default is the accent).'],
+      ['animateBits(root)', 'Fills every meter inside root (one after another), and plays count-ups.'],
+      ['meter(bar, f) — motion', 'From <code>@tandem/motion</code>: fill one bar yourself, e.g. after the value changes.'],
+    ],
+  },
+
+  /* ======================================================================= progress › ring */
+  ring: {
+    title: 'Ring',
+    lead: 'A ring is a meter bent into a circle, with room for a number in the middle. Good for one score that matters, like “profile 72% complete”.',
+    examples: [
+      {
+        title: 'Ring',
+        desc: 'Drag the value to see the ring sweep. Size and stroke rebuild it.',
+        stage: { height: 230 },
+        controls: [
+          { type: 'range', key: 'value', label: 'Value', min: 0, max: 100, step: 1, value: 72, unit: '%' },
+          { type: 'range', key: 'size', label: 'Size', min: 48, max: 140, step: 4, value: 104, unit: 'px' },
+          { type: 'range', key: 'stroke', label: 'Stroke', min: 3, max: 16, step: 1, value: 9, unit: 'px' },
+        ],
+        html: (c) => ringBox(c),
+        mount: (stage) => { C.animateBits(stage); },
+        update: (stage, c, k) => {
+          if (k !== 'value' || !stage.querySelector('.ring__fg')) { stage.innerHTML = ringBox(c); C.animateBits(stage); return; }
+          const circ = stage.querySelector('.ring__fg'), prev = +circ.dataset.f;
+          circ.dataset.f = c.value / 100;
+          M.ring(circ, c.value / 100, { from: prev, delay: 0 });
+          M.count(stage.querySelector('[data-count]'), c.value, (v) => `${Math.round(v)}%`, { duration: 0.6 });
+        },
+        code: (c) => tabsOf(`import { ring, num, animateBits } from '@tandem/components'
+
+// ring(fraction, size, stroke, label)
+el.innerHTML = ring(${c.value / 100}, ${c.size}, ${c.stroke}, num(${c.value}, '', '%'))
+animateBits(el)   // sweeps the circle and counts the label up`, C.ring(c.value / 100, c.size, c.stroke, C.num(c.value, '', '%'))),
+      },
+      {
+        title: 'Small rings in a row',
+        desc: 'Three goals side by side. Each ring sweeps to its own value.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'size', label: 'Size', min: 40, max: 80, step: 4, value: 56, unit: 'px' },
+          { type: 'switch', key: 'label', label: 'Number inside', value: true },
+        ],
+        html: (c) => `<div class="cp-row cp-rings">${GOALS.map(([l, f]) => `<div class="cp-col cp-col--tight">${C.ring(f, c.size, ringStroke(c.size), c.label ? C.num(Math.round(f * 100), '', '%') : '')}<small class="cp-note">${l}</small></div>`).join('')}</div>`,
+        mount: (stage) => { C.animateBits(stage); },
+        code: (c) => tabsOf(`import { ring, num, animateBits } from '@tandem/components'
+
+// goals = [{ name: 'Shifts filled', done: 0.92 }, …]
+row.innerHTML = goals.map((g) => \`<div class="goal">
+  \${ring(g.done, ${c.size}, ${ringStroke(c.size)}${c.label ? ", num(Math.round(g.done * 100), '', '%')" : ''})}
+  <small>\${g.name}</small>
+</div>\`).join('')
+animateBits(row)   // every ring sweeps${c.label ? ' and its number counts up' : ''}`,
+        GOALS.slice(0, 1).map(([l, f]) => `<div class="goal">${C.ring(f, c.size, ringStroke(c.size), c.label ? C.num(Math.round(f * 100), '', '%') : '')}<small>${l}</small></div>`).join(''),
+        `.goal { display: flex; flex-direction: column; align-items: center; gap: 8px; }${c.size < 56 && c.label ? '\n/* small rings: a smaller number */\n.goal .ring b { font-size: 12px; }' : ''}`),
+      },
+    ],
+    api: [
+      ['ring(fraction, size = 56, stroke = 6, label)', 'A circular progress. <code>label</code> is HTML in the middle — <code>num()</code> makes it count.'],
+      ['animateBits(root)', 'Sweeps every ring inside root and plays count-ups.'],
+      ['ring(circle, f, { from }) — motion', 'From <code>@tandem/motion</code>: sweep one ring (<code>.ring__fg</code>) to a new value yourself.'],
+    ],
+  },
+
+  /* ======================================================================= progress › steps */
+  steps: {
+    title: 'Steps',
+    lead: 'Numbered steps show where someone is in a longer task, like sign-up or checkout. Finished steps get a tick, the current one glows.',
+    examples: [
+      {
+        title: 'Steps',
+        desc: 'Click Next and Back. The bar between dots fills, the new dot pops, and the meter below follows.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'seg', key: 'count', label: 'Steps', options: [['3', '3'], ['4', '4'], ['5', '5']], value: '4' },
+        ],
+        html: (c) => {
+          const labels = STEP_SETS[c.count];
+          return `<div class="cp-box cp-box--wide cp-wizard">${C.steps(labels, 0)}
+            <div class="cp-wizard__meter">${C.meter(0)}</div>
+            <p class="cp-note cp-wizard__text">Step 1 of ${labels.length} · ${labels[0]}</p>
+            <div class="cp-row cp-row--end">${C.btn('Back', { icon: 'chevL', attrs: 'data-go="-1" disabled' })}${C.btn('Next', { variant: 'primary', iconRight: 'chevR', attrs: 'data-go="1"' })}</div></div>`;
+        },
+        mount: (stage, c) => {
+          const labels = STEP_SETS[c.count], n = labels.length;
+          const ol = stage.querySelector('.steps'), box = stage.querySelector('.cp-wizard__meter'), text = stage.querySelector('.cp-wizard__text');
+          const back = stage.querySelector('[data-go="-1"]'), next = stage.querySelector('[data-go="1"]');
+          let now = 0;
+          C.animateBits(stage);
+          const go = (to) => {
+            const prev = now; now = Math.max(0, Math.min(n, to)); if (now === prev) return;
+            M.$$('li', ol).forEach((li, i) => { li.classList.toggle('is-done', i < now); li.classList.toggle('is-now', i === now); });
+            M.steps(ol, now, prev);
+            // re-render the meter, then glide it from the old fill to the new one
+            box.innerHTML = C.meter(now / n, now === n ? 'good' : '');
+            M.g.fromTo(box.querySelector('i'), { scaleX: prev / n }, { scaleX: now / n, duration: M.D(0.6), ease: 'expo.out' });
+            text.textContent = now === n ? 'All steps complete' : `Step ${now + 1} of ${n} · ${labels[now]}`;
+            M.rise(text, { y: 6, duration: 0.4 });
+            back.disabled = now === 0;
+            next.disabled = now === n;
+            next.querySelector('span').textContent = now >= n - 1 ? (now === n ? 'Done' : 'Finish') : 'Next';
+            if (now === n) say('All steps complete', { tone: 'good' });
+          };
+          back.addEventListener('click', () => go(now - 1));
+          next.addEventListener('click', () => { M.pop(next); go(now + 1); });
+        },
+        code: (c) => tabsOf(`import { steps, meter, btn } from '@tandem/components'
+import { steps as playSteps, gsap } from '@tandem/motion'
+
+const labels = ${lit(STEP_SETS[c.count])}
+let now = 0
+box.innerHTML = steps(labels, now) + '<div class="bar"></div>'
+const ol = box.querySelector('.steps'), bar = box.querySelector('.bar')
+
+function go(to) {
+  const prev = now
+  now = Math.max(0, Math.min(labels.length, to))
+  ol.querySelectorAll('li').forEach((li, i) => {
+    li.classList.toggle('is-done', i < now)
+    li.classList.toggle('is-now', i === now)
+  })
+  playSteps(ol, now, prev)                        // fill the bars, pop the new dot
+  bar.innerHTML = meter(now / labels.length)       // re-render the meter…
+  gsap.fromTo(bar.querySelector('i'),              // …and glide from the old fill
+    { scaleX: prev / labels.length }, { scaleX: now / labels.length, duration: 0.6 })
+}
+nextButton.addEventListener('click', () => go(now + 1))
+backButton.addEventListener('click', () => go(now - 1))`, C.steps(STEP_SETS[c.count], 1)),
+      },
+      {
+        title: 'Show where someone is',
+        desc: 'No buttons — just the steps with the current one marked, like the top of a checkout page. Drag “Current step”.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'set', label: 'Labels', options: [['long', 'Checkout (5)'], ['short', 'Short (3)']], value: 'long' },
+          { type: 'range', key: 'now', label: 'Current step', min: 1, max: 5, step: 1, value: 3 },
+        ],
+        html: (c) => {
+          const labels = STEP_ROW[c.set], i = Math.min(c.now, labels.length) - 1;
+          return `<div class="cp-box cp-box--wide">${C.steps(labels, i)}<p class="cp-note cp-mt">Step ${i + 1} of ${labels.length}: <b>${labels[i]}</b></p></div>`;
+        },
+        mount: (stage) => { C.animateBits(stage); },
+        code: (c) => {
+          const labels = STEP_ROW[c.set], i = Math.min(c.now, labels.length) - 1;
+          return tabsOf(`import { steps, animateBits } from '@tandem/components'
+
+// steps(labels, now) — now counts from 0, so ${i} is step ${i + 1} (“${labels[i]}”)
+bar.innerHTML = steps(${lit(labels)}, ${i})
+animateBits(bar)   // fills the bars up to the current step`, C.steps(labels, i));
+        },
+      },
+    ],
+    api: [
+      ['steps(labels, now)', 'Numbered steps. Steps before <code>now</code> are done (ticked), <code>now</code> is current. <code>now</code> counts from 0.'],
+      ['animateBits(root)', 'Fills the bars between the finished steps.'],
+      ['steps(ol, now, prev) — motion', 'From <code>@tandem/motion</code> (import it under another name): animate a step change after you update the <code>is-done</code> / <code>is-now</code> classes.'],
+    ],
+  },
+};

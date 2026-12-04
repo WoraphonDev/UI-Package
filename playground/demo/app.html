@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Harbor · Tandem UI demo app</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../../packages/tokens/style.css">
+  <link rel="stylesheet" href="../../packages/motion/motion.css">
+  <link rel="stylesheet" href="../../packages/components/style.css">
+  <link rel="stylesheet" href="../../packages/overlays/style.css">
+  <link rel="stylesheet" href="../../packages/shell/style.css">
+  <link rel="stylesheet" href="./app.css">
+  <script>
+    /* Read the URL options before first paint (the playground's Layout pages set them):
+       ?rail=1  ?theme=dark|light  ?intro=0  ?tabs=0  ?accent=e25577  ?page=rota/week */
+    (function () {
+      var q = new URLSearchParams(location.search), root = document.documentElement, KEY = 'tandem-demo';
+      try {
+        // the URL decides, not a value saved by an earlier visit
+        localStorage.removeItem(KEY + ':pinned');
+        var t = q.get('theme');
+        if (t !== 'dark' && t !== 'light') { t = null; try { if (window.parent !== window) t = parent.document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; } catch (e) {} }
+        if (t) localStorage.setItem(KEY + ':theme', t);
+        t = t || localStorage.getItem(KEY + ':theme');
+        if (t) root.dataset.theme = t;
+      } catch (e) {}
+      if (q.get('rail') === '1') root.classList.add('is-rail');
+      var a = (q.get('accent') || '').replace(/^#/, '');
+      if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(a)) {
+        a = '#' + a;
+        root.style.setProperty('--accent', a);
+        root.style.setProperty('--accent-2', 'color-mix(in oklab, ' + a + ' 82%, black)');
+        root.style.setProperty('--accent-soft', 'color-mix(in oklab, ' + a + ' 14%, var(--card))');
+        root.style.setProperty('--accent-line', 'color-mix(in oklab, ' + a + ' 40%, var(--card))');
+        root.style.setProperty('--accent-grad', 'linear-gradient(140deg, ' + a + ', color-mix(in oklab, ' + a + ' 70%, white))');
+      }
+      var page = q.get('page');
+      if (page && /^[\w-]+(\/[\w-]+)?$/.test(page)) history.replaceState(null, '', location.pathname + location.search + '#/' + page);
+    })();
+  </script>
+  <!-- Packages load straight from ../../packages; GSAP from the CDN. In a real project `npm install` replaces this map. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
+      "@tandem/icons": "../../packages/icons/index.js",
+      "@tandem/motion": "../../packages/motion/index.js",
+      "@tandem/components": "../../packages/components/index.js",
+      "@tandem/overlays": "../../packages/overlays/index.js",
+      "@tandem/shell": "../../packages/shell/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

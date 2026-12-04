@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tandem UI · Playground</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="../packages/tokens/style.css">
+  <link rel="stylesheet" href="../packages/motion/motion.css">
+  <link rel="stylesheet" href="../packages/components/style.css">
+  <link rel="stylesheet" href="../packages/overlays/style.css">
+  <link rel="stylesheet" href="../packages/shell/style.css">
+  <link rel="stylesheet" href="./playground.css">
+  <link rel="stylesheet" href="./pages/start.css">
+  <link rel="stylesheet" href="./pages/foundations.css">
+  <link rel="stylesheet" href="./pages/motion.css">
+  <link rel="stylesheet" href="./pages/components.css">
+  <link rel="stylesheet" href="./pages/overlays.css">
+  <link rel="stylesheet" href="./pages/layout.css">
+  <script>
+    // restore theme + sidebar state before first paint
+    try { const t = localStorage.getItem('tandem-pg:theme'); if (t) document.documentElement.dataset.theme = t;
+      const p = localStorage.getItem('tandem-pg:pinned'); if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('is-rail'); } catch {}
+  </script>
+  <!-- Packages load straight from ../packages; GSAP from the CDN. In a real project `npm install` replaces this map. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
+      "@tandem/icons": "../packages/icons/index.js",
+      "@tandem/motion": "../packages/motion/index.js",
+      "@tandem/components": "../packages/components/index.js",
+      "@tandem/overlays": "../packages/overlays/index.js",
+      "@tandem/shell": "../packages/shell/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

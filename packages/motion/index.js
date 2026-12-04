@@ -1,0 +1,13 @@
+/* @tandem/motion — every animation helper. Needs GSAP 3 (peer dependency). */
+export { g, gsap, RM, D, $$, esc, fine, ready, reduceMotion, speed } from './src/core.js';
+export { split, title, retitle } from './src/text.js';
+export { rise, slide, deal, reveal } from './src/enter.js';
+export { flash, tick, pop, shake, wiggle } from './src/feedback.js';
+export { count, countAll } from './src/count.js';
+export { magnetic, lift } from './src/hover.js';
+export { indicator, trackIndicator, indicatorTiming } from './src/indicator.js';
+export { meter, growX, growY, bars, ring, steps, switchKnob } from './src/charts.js';
+export { landFrom, drag, sortable } from './src/drag.js';
+export { theme, toggleTheme, getTheme, restoreTheme } from './src/theme.js';
+export { swap, swapTiming } from './src/swap.js';
+export { popIn, popOut, zoomFrom, fadeIn } from './src/overlay.js';

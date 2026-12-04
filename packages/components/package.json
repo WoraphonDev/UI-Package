@@ -1,0 +1,27 @@
+{
+  "name": "@tandem/components",
+  "version": "0.2.0",
+  "description": "Buttons, inputs, segmented, switch, tabs, tags, avatars, cards, tables, sliders, colour swatches, meters, rings, steps.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "sideEffects": [
+    "*.css"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./style.css": "./style.css"
+  },
+  "files": [
+    "*.js",
+    "*.css",
+    "src/",
+    "README.md"
+  ],
+  "dependencies": {
+    "@tandem/icons": "^0.1.0",
+    "@tandem/motion": "^0.1.0"
+  },
+  "peerDependencies": {
+    "gsap": "^3.12.0"
+  }
+}

@@ -1,0 +1,40 @@
+# Tandem UI
+
+Motion, components, sidebar and navbar for any website — written in plain JavaScript (no framework),
+split into small packages so each project takes only what it needs.
+
+| Package | What's inside |
+|---|---|
+| `@tandem/tokens` | Colours, type, radius, shadows as CSS variables · light + dark |
+| `@tandem/icons` | 90+ stroke icons as SVG strings |
+| `@tandem/motion` | Stretchy indicator, page transition, text reveal, count-up, drag & drop, theme reveal… |
+| `@tandem/components` | Button, inputs, switch, segmented, tabs, tags, avatar, card, table, meter, ring, steps |
+| `@tandem/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette |
+| `@tandem/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
+
+## Try it
+```bash
+npm run dev
+```
+Open http://localhost:5180/playground/ to click through every piece. Each page has a live demo,
+controls to tweak it and code to copy.
+
+## Use it in a project
+```bash
+npm install gsap @tandem/motion @tandem/components   # pick the packages you need
+```
+```js
+import '@tandem/tokens/style.css'
+import '@tandem/motion/motion.css'
+import '@tandem/components/style.css'
+import { rise, indicator } from '@tandem/motion'
+import { bindAll } from '@tandem/components'
+```
+Not on npm yet? Install from the folder: `npm install ../VanillaJS-Library/packages/motion`.
+
+## Folders
+- `packages/` — the library
+- `playground/` — the try-it site (uses the packages itself)
+- `tandem/` — the original full demo app the library came from
+
+See `CLAUDE.md` for how to add a new motion, and `CHANGELOG.md` for versions.

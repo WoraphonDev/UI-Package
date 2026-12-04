@@ -1,0 +1,70 @@
+/* Harbor demo app — page styles only (the frame comes from @tandem/shell). Prefix da-. */
+.page__body { display: flex; flex-direction: column; gap: var(--gap); }
+
+/* list rows */
+.da-list { display: flex; flex-direction: column; }
+.da-row { display: flex; align-items: center; gap: 12px; padding: 11px 18px; border-top: 1px solid var(--line); font-weight: 550; }
+.da-row:first-child { border-top: 0; }
+.chead + .da-list .da-row:first-child { border-top: 1px solid var(--line); }
+.da-row .cell, .da-row > .cell__text { flex: 1; }
+.da-row > span:first-child:not(.cell):not(.da-file) { flex: 1; }
+.da-row__right { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+.da-file { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); flex: none; }
+.da-file svg { width: 16px; height: 16px; }
+
+/* team load meters */
+.da-load { display: flex; flex-direction: column; gap: 14px; }
+.da-load__row { display: grid; grid-template-columns: 80px 1fr 40px; align-items: center; gap: 12px; font-size: 13px; color: var(--muted); font-weight: 600; }
+.da-load__row b { text-align: right; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* week board */
+.da-week { display: grid; grid-template-columns: repeat(7, minmax(92px, 1fr)); overflow-x: auto; }
+.da-day { display: flex; flex-direction: column; gap: 6px; padding: 12px 8px 16px; border-left: 1px solid var(--line); min-height: 260px; }
+.da-day:first-child { border-left: 0; }
+.da-day__head { display: flex; align-items: baseline; gap: 6px; padding: 0 4px 6px; }
+.da-day__head small { color: var(--muted); font-weight: 650; font-size: 12px; }
+.da-day__head b { font-size: 18px; letter-spacing: -.02em; }
+.da-shift { --c: var(--accent); display: flex; align-items: center; gap: 7px; padding: 6px 8px; border-radius: 11px; font-size: 12px; font-weight: 650; color: var(--ink-2); background: color-mix(in oklab, var(--c) 12%, var(--card)); border: 1px solid color-mix(in oklab, var(--c) 22%, var(--card)); }
+.da-shift .av { border: 0; }
+.da-shift--indigo { --c: var(--hue-indigo); } .da-shift--teal { --c: var(--hue-teal); } .da-shift--rose { --c: var(--hue-rose); }
+.da-shift--amber { --c: var(--hue-amber); } .da-shift--violet { --c: var(--hue-violet); } .da-shift--green { --c: var(--hue-green); }
+
+/* month grid */
+.da-month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+.da-month > small { text-align: center; color: var(--faint); font-weight: 700; font-size: 11px; padding-bottom: 4px; }
+.da-month > span { position: relative; height: 58px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--line); padding: 6px 8px; display: flex; flex-direction: column; justify-content: space-between; }
+.da-month > span b { font-size: 12.5px; font-weight: 650; }
+.da-month > span.is-off { background: transparent; }
+.da-month > span.is-off b { color: var(--faint); }
+.da-month > span.is-today { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.da-month i { height: 5px; border-radius: 3px; background: var(--accent); width: calc(var(--n) * 20% + 10%); opacity: .75; }
+.da-month .is-off i { opacity: .25; }
+
+/* report bars + ring */
+.da-bars { display: flex; align-items: flex-end; gap: 6px; height: 170px; padding-top: 6px; }
+.da-bars i { flex: 1; border-radius: 6px 6px 3px 3px; background: var(--accent); opacity: .85; transition: opacity .2s; }
+.da-bars i:last-child { background: var(--accent-grad); opacity: 1; }
+.da-bars i:hover { opacity: 1; }
+.da-ring { display: flex; align-items: center; gap: 20px; min-height: 170px; }
+.da-ring .ring b { font-size: 22px; }
+.da-ring p { font-size: 13.5px; max-width: 220px; }
+
+/* tables + drawers */
+.da-click { cursor: pointer; }
+.da-dkpis .kpi { padding: 12px; }
+.da-dkpis .kpi b { font-size: 22px; }
+
+/* notifications popover */
+.da-notes { display: flex; flex-direction: column; gap: 2px; }
+.da-note { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; }
+.da-note:hover { background: var(--card-2); }
+
+/* the demo often lives in a narrow iframe: stack earlier than a real app would */
+@media (max-width: 1000px) {
+  .grid--2 { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 760px) {
+  .da-day { min-height: 200px; }
+  .da-ring { flex-direction: column; text-align: center; }
+}

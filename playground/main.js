@@ -1,0 +1,49 @@
+/* Playground — built with @tandem/shell itself, so the menu you click is the library's sidebar. */
+import { createShell } from '@tandem/shell';
+import * as M from '@tandem/motion';
+import * as C from '@tandem/components';
+import * as kit from './kit.js';
+import { SECTIONS } from './nav.js';
+import start from './pages/start.js';
+import foundations from './pages/foundations.js';
+import motion from './pages/motion.js';
+import components from './pages/components.js';
+import overlays from './pages/overlays.js';
+import layout from './pages/layout.js';
+
+const DEFS = { start, foundations, motion, components, overlays, layout };
+
+const groups = [];
+for (const s of SECTIONS) {
+  let grp = groups.find((x) => x.label === s.group);
+  if (!grp) groups.push((grp = { label: s.group, items: [] }));
+  grp.items.push({ id: s.id, label: s.label, icon: s.icon, blurb: s.blurb, subs: s.subs, tabs: false });
+}
+
+const soon = (label) => ({ title: label, lead: 'This page is on its way.', examples: [{ title: 'Coming soon', body: C.empty('sparkle', 'Not written yet', 'Add a definition in playground/pages.') }] });
+const pages = {};
+for (const s of SECTIONS) for (const [id, label] of s.subs) {
+  const def = DEFS[s.src || s.id]?.[id] ?? soon(label);
+  pages[`${s.id}/${id}`] = {
+    head: () => ({ eyebrow: s.label, title: def.title || label, sub: def.lead || '' }),
+    body: () => kit.body(def),
+    mount: (el) => { kit.mount(el, def); },
+  };
+}
+
+const speed = C.seg('speed', [['0.4', 'Slow'], ['1', '1×'], ['2', 'Fast']], '1', { size: '' });
+
+const app = createShell({
+  mount: '#app',
+  storageKey: 'tandem-pg',
+  brand: { name: 'Tandem UI', sub: 'Motion & components', icon: 'logo', href: '#/start/intro' },
+  nav: groups,
+  crumbsRoot: 'Playground',
+  titleSuffix: ' · Tandem UI',
+  top: { search: { placeholder: 'Search components…' }, html: `<div class="pg-speed" data-tip="Animation speed">${speed}</div>` },
+  pages,
+  tabbar: ['start', 'motion', 'forms', 'overlays'],
+});
+
+C.bindSeg(app.el.top, (k, v) => { if (k === 'speed') M.speed(+v); });
+window.app = app;
