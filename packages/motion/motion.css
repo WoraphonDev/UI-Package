@@ -35,3 +35,16 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .bin-eat > .bin { overflow: visible; }
 .btn--danger.is-eaten { background: color-mix(in srgb, var(--bad, #e0464c) 78%, #000); }
 .bin-eat:not(.btn--danger).is-eaten { color: var(--bad, #e0464c); }
+/* edgeProgress(): the outline is the progress bar */
+.edge { position: relative; font-variant-numeric: tabular-nums; }
+.edge > svg.edge__ring { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; }
+.edge__track { stroke: color-mix(in srgb, currentColor 18%, transparent); }
+.edge__line { stroke: var(--accent, #5b4cf0); filter: drop-shadow(0 0 3px color-mix(in srgb, var(--accent, #5b4cf0) 55%, transparent)); }
+.btn--primary.edge .edge__line, .btn--dark.edge .edge__line { stroke: #fff; filter: drop-shadow(0 0 3px rgba(255, 255, 255, .6)); }
+.edge.is-done { background: var(--good, #16a36a) !important; border-color: transparent !important; color: #fff !important; transition: background .35s, color .35s; }
+.edge.is-failed .edge__line { stroke: var(--bad, #e0464c); filter: none; }
+.edge.is-failed { color: var(--bad, #e0464c); }
+.btn--primary.edge.is-failed, .btn--dark.edge.is-failed { color: #fff; background: var(--bad, #e0464c); }
+.btn--primary.edge.is-failed .edge__line, .btn--dark.edge.is-failed .edge__line { stroke: rgba(255, 255, 255, .7); }
+.edge__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dl .dl__tick { stroke-width: 2.4; }

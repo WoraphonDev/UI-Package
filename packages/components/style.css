@@ -11,6 +11,7 @@
 .btn--ghost { background: transparent; border-color: transparent; }
 .btn--ghost:hover { background: var(--card-2); }
 .btn--danger { background: var(--bad); border-color: transparent; color: #fff; }
+.btn--danger:hover, .btn--ghost.btn--danger:hover { background: color-mix(in srgb, var(--bad) 86%, #000); color: #fff; }
 .btn--sm { height: 32px; padding: 0 11px; border-radius: 10px; font-size: 12.5px; }
 .btn--lg { height: 46px; padding: 0 20px; border-radius: 14px; font-size: 15px; }
 .btn--block { width: 100%; }

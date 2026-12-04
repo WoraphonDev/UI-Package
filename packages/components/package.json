@@ -1,6 +1,6 @@
 {
   "name": "@tandem/components",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Buttons, inputs, segmented, switch, tabs, tags, avatars, cards, tables, data grid, code field, sliders, colour swatches, meters, rings, steps.",
   "type": "module",
   "license": "UNLICENSED",
@@ -19,7 +19,7 @@
   ],
   "dependencies": {
     "@tandem/icons": "^0.1.0",
-    "@tandem/motion": "^0.3.0"
+    "@tandem/motion": "^0.4.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"

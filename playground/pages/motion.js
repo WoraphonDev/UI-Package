@@ -19,6 +19,22 @@ const scopedRM = (on, fn) => { M.reduceMotion(on ? true : null); try { return fn
 /* ---------------- bin: files for the list demo ---------------- */
 const MO_FILES = [['Menu photos.zip', '24 MB · yesterday', 'image'], ['Rota — week 49.pdf', '310 KB · Monday', 'calendar'], ['Supplier prices.xlsx', '88 KB · last week', 'table']];
 
+/* ---------------- download: a pretend download ---------------- */
+const MO_DL = [['Menu photos.zip', 6.4, 'image'], ['Rota — week 49.pdf', 1.2, 'calendar'], ['Supplier prices.xlsx', 3.5, 'table']];
+/** Feed edgeProgress() made-up progress for about `secs` seconds. Returns a stop function. */
+const fakeDownload = (dl, { secs = 3, unknown = false, failAt = 0, rm = false } = {}) => {
+  let p = 0, t = 0, alive = true;
+  const step = () => {
+    if (!alive) return;
+    p = Math.min(1, p + (0.25 / secs) * rnd(0.4, 1.7));
+    if (failAt && p >= failAt) { scopedRM(rm, () => dl.fail()); return; }
+    scopedRM(rm, () => (p >= 1 ? dl.done() : dl.set(p)));
+    if (p < 1) t = setTimeout(step, 250);
+  };
+  if (unknown) { scopedRM(rm, () => dl.set(null)); t = setTimeout(step, 1300); } else { scopedRM(rm, () => dl.set(0)); t = setTimeout(step, 200); }
+  return () => { alive = false; clearTimeout(t); };
+};
+
 /* ---------------- swap: a tiny four-page "app" ---------------- */
 const SWAP0 = { ...M.swapTiming }; // library defaults, restored after each demo swap
 const APP = [
@@ -1430,5 +1446,125 @@ ${c.ask ? `
       ['binIcon', 'The two-part bin SVG as a string, if you want it in your own markup.'],
     ],
     notes: '<p>While it plays, the button gets <code>aria-disabled</code>, and the label keeps the full word for screen readers. With reduced motion the label simply changes.</p>',
+  },
+
+  /* ======================================================================= download */
+  download: {
+    title: 'Download button',
+    lead: 'The button’s own outline is the progress bar: a line grows round the edge from the top centre while the label counts up and the arrow bobs. When it finishes the button fills, the arrow drops into the tray and a tick draws itself.',
+    examples: [
+      {
+        title: 'Download with progress',
+        desc: 'Press Download. Turn on “Size unknown” to see the segment chase round the edge first, or “Fail at 60%” to see the error.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'secs', label: 'Download takes', min: 1, max: 8, step: 0.5, value: 3, unit: ' s' },
+          { type: 'switch', key: 'unknown', label: 'Size unknown at first', value: false },
+          { type: 'switch', key: 'fail', label: 'Fail at 60%', value: false },
+          { type: 'text', key: 'done', label: 'Done text', value: 'Done' },
+          { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
+          { type: 'seg', key: 'variant', label: 'Button', options: [['primary', 'Brand'], ['plain', 'Plain']], value: 'primary' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'go', label: 'Start', icon: 'download', primary: true, run: (stage) => stage.querySelector('.mo-dl .btn')?.click() },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => { stage.__stop?.(); stage.querySelector('.mo-dl .btn')?.__edge?.reset(); } },
+        ],
+        html: (c) => `<div class="mo-dl">${C.btn('Download', { variant: c.variant === 'plain' ? '' : 'primary', icon: 'download', cls: 'mo-dl__btn' })}<small class="mo-hint">report-2026.pdf · 4.8 MB</small></div>`,
+        mount: (stage, c) => {
+          const b = stage.querySelector('.mo-dl .btn');
+          const dl = M.edgeProgress(b, { done: c.done, back: c.back });
+          b.addEventListener('click', () => {
+            if (dl.state === 'loading' || dl.state === 'done') return;
+            stage.__stop?.();
+            scopedRM(c.rm, () => { stage.__stop = fakeDownload(dl, { secs: c.secs, unknown: c.unknown, failAt: c.fail ? 0.6 : 0, rm: c.rm }); });
+          });
+          return () => { stage.__stop?.(); stage.__stop = null; };
+        },
+        code: (c) => {
+          const opts = [c.done !== 'Done' ? `done: ${q(c.done)}` : '', +c.back ? `back: ${c.back}` : ''].filter(Boolean);
+          return [
+            JS(`import { btn } from '@tandem/components'
+import { edgeProgress${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // the outline and label just jump to each value
+` : ''}
+box.innerHTML = btn('Download', { ${c.variant === 'plain' ? '' : "variant: 'primary', "}icon: 'download' })
+const dl = edgeProgress(box.querySelector('.btn')${opts.length ? `, { ${opts.join(', ')} }` : ''})${+c.back ? '' : '   // back: 0 → stays "' + c.done + '" until dl.reset()'}
+
+box.querySelector('.btn').addEventListener('click', async () => {${c.unknown ? `
+  dl.set(null)                       // size not known yet: a segment chases round the edge` : ''}
+  const res = await fetch('/files/report-2026.pdf')
+  const total = +res.headers.get('content-length')
+  const reader = res.body.getReader()
+  let got = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      got += value.length
+      dl.set(got / total)            // the outline grows, the label shows the percent
+    }
+    dl.done()                        // glow, fill, arrow into the tray, tick
+  } catch {
+    dl.fail(${c.fail ? "'Try again'" : ''})${c.fail ? '                 // red outline + shake (the demo fails at 60%)' : '                   // red outline + shake'}
+  }
+})
+// the demo fakes the download: it takes about ${c.secs} s`),
+            HTML(`<!-- any button with a <span> label; the icon becomes an arrow-and-tray -->
+<button type="button" class="btn${c.variant === 'plain' ? '' : ' btn--primary'}"><svg>…download icon…</svg><span>Download</span></button>`),
+            CSS(`/* edgeProgress() uses .edge, .edge__ring, .edge__line, .is-done and .is-failed from @tandem/motion/motion.css */
+${c.variant === 'plain' ? '.edge__line { stroke: var(--accent); }   /* the growing line on a plain button */' : '.btn--primary.edge .edge__line { stroke: #fff; }   /* white line on the brand button */'}
+.edge.is-done { background: var(--good); }`),
+          ];
+        },
+      },
+      {
+        title: 'Several files',
+        desc: 'Each button keeps its own progress. The label can say anything — here, megabytes instead of a percent.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'label', label: 'Label shows', options: [['percent', 'Percent'], ['size', 'Megabytes']], value: 'size' },
+          { type: 'range', key: 'width', label: 'Outline thickness', min: 1.5, max: 4, step: 0.5, value: 2.5, unit: ' px' },
+          { type: 'button', key: 'all', label: 'Download all', icon: 'download', primary: true, run: (stage) => stage.querySelectorAll('.mo-dlrow .btn').forEach((b, i) => setTimeout(() => b.click(), i * 250)) },
+        ],
+        html: () => `<div class="mo-dlrows">${MO_DL.map(([n, mb, ic]) => `<div class="mo-dlrow"><span class="mo-doc__ic">${icon(ic)}</span><span class="mo-doc__text"><b>${n}</b><small>${mb} MB</small></span>${C.btn('Get', { size: 'sm', icon: 'download' })}</div>`).join('')}</div>`,
+        mount: (stage, c) => {
+          const stops = [];
+          stage.querySelectorAll('.mo-dlrow').forEach((row, i) => {
+            const b = row.querySelector('.btn'), mb = MO_DL[i][1];
+            const label = c.label === 'size' ? (p) => `${(p * mb).toFixed(1)} / ${mb}` : undefined;
+            const dl = M.edgeProgress(b, { width: c.width, back: 3, done: 'Saved', ...(label ? { label } : {}) });
+            b.addEventListener('click', () => { if (dl.state === 'idle' || dl.state === 'failed') stops.push(fakeDownload(dl, { secs: 1.5 + mb / 3 })); });
+          });
+          return () => stops.forEach((f) => f());
+        },
+        code: (c) => [
+          JS(`import { edgeProgress } from '@tandem/motion'
+
+document.querySelectorAll('.file .btn').forEach((button) => {
+  const mb = +button.dataset.mb
+  const dl = edgeProgress(button, {
+    width: ${c.width},${+c.width === 2.5 ? '                       // outline thickness (default 2.5)' : '                         // outline thickness in px'}${c.label === 'size' ? `
+    label: (p) => (p * mb).toFixed(1) + ' / ' + mb,   // "1.2 / 4.8" instead of "25%"` : `
+    // label: (p) => …  — leave it out for "25%"`}
+    done: 'Saved', back: 3,
+  })
+  button.addEventListener('click', () => download(button.dataset.url, (p) => dl.set(p)).then(() => dl.done(), () => dl.fail()))
+})`),
+          HTML(`<div class="file">
+  <span><b>Menu photos.zip</b><small>24 MB</small></span>
+  <button type="button" class="btn btn--sm" data-mb="24" data-url="/files/menu-photos.zip"><svg>…</svg><span>Get</span></button>
+</div>`),
+        ],
+      },
+    ],
+    api: [
+      ['const dl = edgeProgress(button, options)', 'Sets the button up and returns a controller. Options: <code>label(p)</code> (default “25%”), <code>wait</code> (text while the size is unknown), <code>done</code>, <code>fail</code>, <code>back</code> (seconds before it resets, 0 = stay), <code>width</code> (outline thickness).'],
+      ['dl.set(p)', 'Grow the outline to <code>p</code> (0–1); the label counts with it. <code>dl.set(null)</code>: size unknown, a short segment chases round the edge.'],
+      ['dl.done(text?)', 'The outline closes and glows, the button turns green, the arrow drops into the tray and a tick draws itself.'],
+      ['dl.fail(text?)', 'Red outline and a shake; the label asks to try again. Calling <code>dl.set()</code> again starts over.'],
+      ['dl.reset() · dl.state · dl.progress', 'Back to the start; read <code>idle loading done failed</code> and the current 0–1 value.'],
+      ['downloadIcon', 'The arrow-and-tray SVG (with its hidden tick) as a string.'],
+    ],
+    notes: '<p>While it loads the button has <code>aria-busy</code>, and a hidden status line reads out every 10% and the result. The button keeps its width so the outline always fits. With reduced motion, the outline and label just jump to each value.</p>',
   },
 };

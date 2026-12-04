@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.6.0 — 2026-12-04
+- `@tandem/motion` 0.4.0: new `edgeProgress(button, { label, wait, done, fail, back, width })`. The button's own
+  outline is the progress bar: a line grows round the edge from the top centre while the label counts up and the
+  arrow bobs. `set(null)` (size unknown) sends a short segment chasing round the edge; `done()` closes the outline,
+  fills the button green, drops the arrow into the tray and draws a tick; `fail()` turns it red and shakes.
+  Also exports `downloadIcon` (the arrow-and-tray SVG).
+- `@tandem/components` 0.4.1: fix the red (danger) button's hover. It took the light hover background while the
+  text stayed white, so the word disappeared; it now turns a darker red.
+- Playground: Motion › Download button page (one button with timing, unknown size and fail controls, plus a list
+  of files with a Download all button).
+
 ## 0.5.0 — 2026-12-04
 - `@tandem/motion` 0.3.0: new `binEat(button, { order, chew, done, back })`. The bin on a Delete button opens its lid
   and eats its own label: letters hop in one by one, the bin gulps as each lands, the lid snaps shut, the bin chews,
