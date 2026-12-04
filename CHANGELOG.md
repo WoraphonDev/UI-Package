@@ -1,5 +1,50 @@
 # Changelog
 
+## 0.26.0 — 2026-12-04
+Twelve pieces chosen from the owner's own Animated UI Kit, rewritten for the library (GSAP, theme tokens, `words`,
+reduced motion). `@tandem/motion` 0.8.0, `@tandem/components` 0.20.0, `@tandem/overlays` 0.5.0, `@tandem/shell` 0.2.0.
+- `@tandem/motion`: new `odometer(el, value, opts)` — numbers roll digit by digit like a meter, one reel per digit from
+  the right, unchanged digits stay still and the width glides; screen readers get the final text only.
+- `@tandem/motion`: new `confetti(origin, opts)` — a paper burst that shoots up and flutters down on one shared canvas,
+  removed when the last piece lands; returns a promise with `stop()`. Reduced motion: a few soft sparkles.
+- `@tandem/motion`: new `burgerIcon()`, `burger(btn, open)`, `bindBurger(btn, opts)` — the ☰ icon morphs to ✕ and back,
+  with `aria-expanded`, a label that follows and Escape to close.
+- `@tandem/components`: new `passwordMeter(input, opts)` (four bars, a rolling level word, rules that tick off, a padlock
+  that clicks shut; level announced only when it changes) and `passwordToggle(input)` (show / hide eye with a drawn slash).
+- `@tandem/components`: new `authForm(el, opts)` — sign in / create account card: the switch slides, name and confirm grow
+  in, password with eye and meter, the submit label rolls; per-field checks, shake, async `onSubmit` with busy and errors.
+- `@tandem/components`: new `donut(el, opts)` — slices draw in, pointing lifts a slice and shows its share in the middle,
+  `set()` morphs to new shares; listbox keyboard, legend buttons, hidden data table.
+- `@tandem/components`: new `gauge(el, opts)` — half-circle goal gauge: the arc fills, the needle swings with a small
+  overshoot, the number counts; zones and a goal tick; `role="meter"`.
+- `@tandem/components`: new `heatmap(el, opts)` — "busy days" calendar heatmap: squares grow in week by week, a card glides
+  from day to day, `set()` re-shades in a ripple; ARIA grid with full keyboard.
+- `@tandem/components`: new `leaderboard(el, opts)` — ranked rows with bars; `set()` glides rows to their new ranks, numbers
+  count, climbers flash "▲2", new rows slide in; polite summary of the changes.
+- `@tandem/components`: new `spinner(opts)` — an orbit loader (a comet tail round a ring), sized by font-size,
+  `role="status"`, slow breathing under reduced motion.
+- `@tandem/overlays`: new `tour(steps, opts)` — product tour: the page dims except a spotlight that glides from stop to stop
+  with a bubble beside it; scrolls stops into view, skips missing ones, ← → Esc, focus kept and returned.
+- `@tandem/overlays`: new `loadingBar(opts)` — the thin page-loading bar: waits a moment, creeps forward, shoots to the end on
+  `done()`, turns red on `fail()`; nested loads; `role="progressbar"`.
+- `@tandem/shell`: the mobile menu button uses the burger morph (☰ ↔ ✕, `aria-expanded`, Esc returns focus to it), and an
+  open tour closes when the page changes.
+- Playground: twelve new pages — Motion › Odometer, Confetti, Burger menu; Forms › Password strength, Sign in / sign up;
+  Data display › Donut chart, Gauge, Heatmap, Leaderboard; Progress › Spinner; Overlays › Product tour, Loading bar.
+
+## 0.25.1 — 2026-12-04
+Sidebar fix and npm preparation. `@tandem/shell` 0.1.4.
+- `@tandem/shell`: clicking the open section in the sidebar now folds its sub-pages away (and clicking again
+  unfolds them) instead of jumping to its first page, so an open section can always be closed. The chevron turns
+  with it, the list shrinks or grows in height, and the item carries `aria-expanded` / `aria-controls`.
+  Going to another section opens that one again.
+- All packages: npm metadata (keywords, repository folder, homepage = the playground, issues link) and
+  `publishConfig.access: public`, so scoped packages publish as public.
+- All packages are now MIT licensed (they were `UNLICENSED`): `LICENSE` in the repo root and in every package.
+- Repo: `npm run rename-scope -- @name` renames the scope everywhere (packages, imports, playground, docs),
+  `npm run pack:check`, `npm run release:dry`, `npm run release`, and `PUBLISHING.md` with the steps.
+  Note: `@tandem` on npm belongs to someone else, so the scope must be renamed before the first publish.
+
 ## 0.25.0 — 2026-12-04
 Thirteen new pieces. `@tandem/components` 0.19.0, `@tandem/overlays` 0.4.0, `@tandem/icons` 0.3.0 (new `upload` icon),
 `@tandem/shell` 0.1.3. Packages now ask for each other's current versions (`components ^0.19.0`, `overlays ^0.4.0`, `icons ^0.3.0`).

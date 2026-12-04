@@ -106,3 +106,32 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .hold--ring.is-done > svg.hold__ring { opacity: 0; transition: opacity .3s; }
 .hold__burst { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--hold-c); pointer-events: none; }
 .hold__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- odometer (odometer) ----------
+   Each digit is a clipped column holding a reel of 0–9 (three times over, so it can roll past 9).
+   Height of a row: --odo-lh (unitless line-height, default 1.15). */
+.odo { position: relative; display: inline-block; white-space: nowrap; line-height: var(--odo-lh, 1.15); font-variant-numeric: tabular-nums; }
+.odo__vis { white-space: nowrap; }
+.odo__cell { display: inline-block; vertical-align: top; }
+.odo__ch { overflow-x: clip; }   /* clips only sideways while it grows or shrinks, so Thai marks above / below are never cut */
+.odo__col { height: calc(var(--odo-lh, 1.15) * 1em); overflow: hidden; text-align: center;
+  -webkit-mask-image: linear-gradient(transparent, #000 .14em, #000 calc(100% - .14em), transparent);
+          mask-image: linear-gradient(transparent, #000 .14em, #000 calc(100% - .14em), transparent); }
+.odo__reel { display: block; will-change: transform; }
+.odo__reel > span { display: block; height: calc(var(--odo-lh, 1.15) * 1em); }
+.odo__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+
+/* ---------- confetti (confetti) ----------
+   The canvas confetti() lays over the page while pieces are in the air (removed afterwards).
+   The script also sets these inline, so it works without this file; z-index comes from the zIndex option. */
+.confetti-layer { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+/* ---------- burger icon (burgerIcon / burger / bindBurger) ----------
+   Three lines in currentColor. Size: --burger-w × --burger-h, line thickness --burger-t. */
+.burger { --burger-w: 20px; --burger-h: 14px; --burger-t: 2px; position: relative; display: inline-block; flex: none; width: var(--burger-w); height: var(--burger-h); vertical-align: middle; }
+.burger > i { position: absolute; left: 0; width: 100%; height: var(--burger-t); border-radius: var(--burger-r, 2px); background: currentColor; transform-origin: 50% 50%; }
+.burger > i:nth-child(1) { top: 0; }
+.burger > i:nth-child(2) { top: calc(50% - var(--burger-t) / 2); }
+.burger > i:nth-child(3) { top: calc(100% - var(--burger-t)); }
+.burger--lg { --burger-w: 24px; --burger-h: 17px; --burger-t: 2.5px; }
+.burger--sm { --burger-w: 16px; --burger-h: 11px; --burger-t: 1.75px; }

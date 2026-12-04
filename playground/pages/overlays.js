@@ -1097,4 +1097,347 @@ contextMenu(board, (event, board) => {
   notes: '<p>The menu is an ARIA <code>menu</code>: rows are <code>menuitem</code> (or <code>menuitemcheckbox</code> with <code>aria-checked</code>), submenu rows have <code>aria-haspopup</code> and <code>aria-expanded</code>. Focus moves to the first item that can be used and goes back to the element when the menu closes. Disabled rows are skipped. A click outside, scrolling, resizing the window or switching to another window closes it. Each menu and submenu joins the same layer stack as the other overlays, so <code>closeTop()</code> and Esc close the newest one first. On touch screens the finger that pressed can lift over the menu without choosing anything. Moving the pointer diagonally towards an open submenu keeps it open (a “safe triangle”). With reduced motion it appears and goes at once.</p>',
 };
 
-export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef };
+/* ======================================================================= */
+/* Product tour                                                            */
+/* ======================================================================= */
+const TOUR_T = {
+  en: {
+    words: {}, shop: 'Corner Shop', start: 'Start the tour', search: 'Search orders', newBtn: 'New order', help: 'Help',
+    stats: [['Sales today', '$1,284'], ['Orders', '36'], ['Visitors', '1,204']],
+    orders: [['#1042', 'Mali S.', 'Paid', ''], ['#1041', 'Tom K.', 'Paid', ''], ['#1040', 'Ploy N.', 'Waiting', 'warn']],
+    steps: [
+      { title: 'Welcome to your shop', text: 'A quick look around. It takes half a minute.' },
+      { t: 'search', title: 'Search anything', text: 'Find orders, customers and products from one box.' },
+      { t: 'new', title: 'Create in one click', text: 'Start a new order or an invoice from here.' },
+      { t: 'stats', title: 'Today at a glance', text: 'Sales, orders and visitors since midnight. They update on their own.' },
+      { t: 'orders', title: 'Your latest orders', text: 'New orders land here. Open one to see the details.' },
+      { t: 'help', title: 'Need a hand?', text: 'You can take this tour again any time from Help.' },
+    ],
+    finished: 'Tour finished. Nice!', skipped: (n) => `Tour closed on step ${n}`,
+  },
+  th: {
+    words: { label: 'แนะนำการใช้งาน', next: 'ถัดไป', back: 'ย้อนกลับ', skip: 'ข้าม', done: 'เสร็จแล้ว', stepOf: 'ขั้นที่ {n} จาก {total}' },
+    shop: 'ร้านหัวมุม', start: 'เริ่มแนะนำการใช้งาน', search: 'ค้นหาออร์เดอร์', newBtn: 'ออร์เดอร์ใหม่', help: 'ช่วยเหลือ',
+    stats: [['ยอดขายวันนี้', '฿12,480'], ['ออร์เดอร์', '36'], ['ผู้เข้าชม', '1,204']],
+    orders: [['#1042', 'มาลี ส.', 'จ่ายแล้ว', ''], ['#1041', 'ต้น ก.', 'จ่ายแล้ว', ''], ['#1040', 'พลอย น.', 'รอจ่าย', 'warn']],
+    steps: [
+      { title: 'ยินดีต้อนรับสู่ร้านของคุณ', text: 'พาดูรอบ ๆ สั้น ๆ ใช้เวลาแค่ครึ่งนาที' },
+      { t: 'search', title: 'ค้นหาได้ทุกอย่าง', text: 'หาออร์เดอร์ ลูกค้า และสินค้าได้จากช่องเดียว' },
+      { t: 'new', title: 'สร้างได้ในคลิกเดียว', text: 'เริ่มออร์เดอร์ใหม่หรือออกใบแจ้งหนี้ได้จากตรงนี้' },
+      { t: 'stats', title: 'ภาพรวมของวันนี้', text: 'ยอดขาย ออร์เดอร์ และผู้เข้าชมตั้งแต่เที่ยงคืน ตัวเลขอัปเดตเอง' },
+      { t: 'orders', title: 'ออร์เดอร์ล่าสุด', text: 'ออร์เดอร์ใหม่จะเข้ามาตรงนี้ กดเปิดเพื่อดูรายละเอียด' },
+      { t: 'help', title: 'ต้องการความช่วยเหลือ?', text: 'เปิดทัวร์นี้ใหม่ได้ทุกเมื่อจากปุ่มช่วยเหลือ' },
+    ],
+    finished: 'ดูครบทุกขั้นแล้ว เยี่ยมเลย!', skipped: (n) => `ปิดทัวร์ที่ขั้นที่ ${n}`,
+  },
+};
+const tourApp = (T) => `<div class="cp-tour-app">
+  <header class="cp-tour-head"><span class="cp-tour-logo" aria-hidden="true">${icon('store')}</span>
+    <label class="cp-tour-search" data-tour="search">${icon('search')}<input type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}"></label>
+    <button type="button" class="btn btn--primary btn--sm cp-tour-new" data-tour="new">${icon('plus')}<span>${esc(T.newBtn)}</span></button>
+    <button type="button" class="iconbtn iconbtn--sm" data-tour="help" aria-label="${esc(T.help)}">${icon('help')}</button></header>
+  <div class="cp-tour-stats" data-tour="stats">${T.stats.map(([l, v]) => `<div class="cp-tour-stat"><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
+  <ul class="cp-tour-orders" data-tour="orders">${T.orders.map(([n, who, st, tone]) => `<li><b>${esc(n)}</b><span>${esc(who)}</span><em${tone ? ` class="is-${tone}"` : ''}>${esc(st)}</em></li>`).join('')}</ul>
+</div>`;
+const tourQ = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+const TOUR_TOOLS = [
+  ['image', 'photo', 'Add a photo', 'Drop in a picture from your files.'],
+  ['type', 'text', 'Write on it', 'Pick a font and type your message.'],
+  ['droplet', 'color', 'Pick a colour', 'Change the background in one tap.'],
+  ['send', 'share', 'Share it', 'Send a link, or download a copy.'],
+];
+
+const tourDef = {
+  title: 'Product tour',
+  lead: 'Walk someone through a screen one stop at a time. The page dims except for a <b>spotlight</b> around the thing being explained, and a bubble beside it says what it is. On <b>Next</b> the spotlight glides to the next stop with a small spring while the bubble travels along; off-screen stops are scrolled into view first.',
+  examples: [
+    {
+      title: 'Tour a screen',
+      desc: 'Press <b>Start the tour</b>. Use the buttons, or ← → and Esc. The first step has no target, so its bubble sits in the middle. Clicking the dimmed page gives the bubble a little nudge.',
+      stage: { height: 400, pad: true, center: true, replay: false },
+      controls: [
+        { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+        { type: 'range', key: 'pad', label: 'Space around the target', min: 0, max: 16, step: 2, value: 8, unit: ' px' },
+        { type: 'switch', key: 'backdrop', label: 'Dim the page', value: true },
+        { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        { type: 'button', key: 'go', label: 'Start the tour', icon: 'play', run: (stage) => stage.__tour?.start() },
+      ],
+      html: (c) => {
+        const T = TOUR_T[c.lang];
+        return `<div class="cp-tour-demo">${tourApp(T)}<button type="button" class="btn cp-tour-start">${icon('play')}<span>${esc(T.start)}</span></button></div>`;
+      },
+      mount: (stage, c) => {
+        M.reduceMotion(c.rm ? true : null);
+        const T = TOUR_T[c.lang], at = (k) => stage.querySelector(`[data-tour="${k}"]`);
+        let last = 0;
+        const t = O.tour(T.steps.map(({ t: k, ...s }) => (k ? { ...s, target: at(k) } : s)), {
+          start: false, padding: c.pad, backdrop: c.backdrop, words: T.words,
+          onStep: (i) => { last = i; },
+          onEnd: (finished) => O.toast(esc(finished ? T.finished : T.skipped(last + 1)), { icon: finished ? 'check' : 'info' }),
+        });
+        stage.__tour = t;
+        stage.querySelector('.cp-tour-start').addEventListener('click', () => t.start());
+        return () => { t.destroy(); delete stage.__tour; M.reduceMotion(null); };
+      },
+      code: (c) => {
+        const T = TOUR_T[c.lang], th = c.lang === 'th';
+        const steps = T.steps.map((s) => `  { ${s.t ? `target: '#${s.t}', ` : ''}title: '${tourQ(s.title)}', text: '${tourQ(s.text)}' },${s.t ? '' : th ? '   // ไม่มี target: บับเบิลอยู่กลางจอ' : '   // no target: the bubble sits in the middle'}`).join('\n');
+        const W = T.words;
+        return tabsOf(`import { tour } from '@tandem/overlays'${c.rm ? `
+import { reduceMotion } from '@tandem/motion'
+
+reduceMotion(true)   // the spotlight and the bubble jump from stop to stop` : ''}
+
+const t = tour([
+${steps}
+], {
+  start: false,                   // open it from the button below${c.pad !== 8 ? `
+  padding: ${c.pad},                     // space between the target and the spotlight edge` : ''}${c.backdrop ? '' : `
+  backdrop: false,                // only a ring; the page stays usable`}${th ? `
+  words: { label: '${W.label}', next: '${W.next}', back: '${W.back}', skip: '${W.skip}', done: '${W.done}', stepOf: '${W.stepOf}' },` : ''}
+  onEnd: (finished) => localStorage.setItem('shop-tour', finished ? 'done' : 'skipped'),
+})
+
+document.querySelector('#tour-btn').addEventListener('click', () => t.start())
+// t.next() · t.prev() · t.go(3) · t.stop() · t.index`,
+        `<header>
+  <label id="search"><input type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}"></label>
+  <button id="new" class="btn btn--primary">${esc(T.newBtn)}</button>
+  <button id="help" class="iconbtn" aria-label="${esc(T.help)}">…</button>
+</header>
+<div id="stats">…</div>
+<ul id="orders">…</ul>
+
+<button id="tour-btn" class="btn">${esc(T.start)}</button>`);
+      },
+    },
+    {
+      title: 'Placement and missing stops',
+      desc: 'The bubble goes on the side you ask for when it fits, and picks another side when it doesn’t (try <b>Left</b> on a phone). Turn off the Share button and its stop is skipped: the counter says “of 3”.',
+      stage: { height: 330, pad: true, center: true, replay: false },
+      controls: [
+        { type: 'seg', key: 'side', label: 'Placement', options: [['auto', 'Auto'], ['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right']], value: 'auto' },
+        { type: 'switch', key: 'share', label: 'Share button on the page', value: true },
+        { type: 'button', key: 'go', label: 'Start the tour', icon: 'play', run: (stage) => stage.__tour?.start() },
+      ],
+      html: (c) => `<div class="cp-tour-tools-demo"><div class="cp-tour-card"><div class="cp-tour-canvas">Happy birthday!</div><div class="cp-tour-tools">${TOUR_TOOLS.filter(([, id]) => c.share || id !== 'share').map(([ic, id, label]) => `<button type="button" class="iconbtn iconbtn--sm" data-tour="${id}" aria-label="${esc(label)}">${icon(ic)}</button>`).join('')}</div></div>`
+        + `<div class="cp-tour-row"><button type="button" class="btn btn--sm cp-tour-start">${icon('play')}<span>Start the tour</span></button><span class="cp-tour-now" aria-live="off">t.index = <code>-1</code></span></div></div>`,
+      mount: (stage, c) => {
+        const now = stage.querySelector('.cp-tour-now code');
+        const t = O.tour(TOUR_TOOLS.map(([, id, title, text]) => ({ target: stage.querySelector(`[data-tour="${id}"]`) || `#cp-tour-missing-${id}`, title, text })), {
+          start: false, placement: c.side,
+          onStep: (i) => { now.textContent = String(i); },
+          onEnd: () => { now.textContent = '-1'; },
+        });
+        stage.__tour = t;
+        stage.querySelector('.cp-tour-start').addEventListener('click', () => t.start());
+        return () => { t.destroy(); delete stage.__tour; };
+      },
+      code: (c) => tabsOf(`import { tour } from '@tandem/overlays'
+
+const t = tour([
+${TOUR_TOOLS.map(([, id, title, text]) => `  { target: '#${id}', title: '${title}', text: '${text}' },`).join('\n')}${c.share ? '' : '   // #share isn’t on this page: skipped, “Step 3 of 3”'}
+], {
+  start: false,${c.side === 'auto' ? `
+  // placement: 'auto' (the default) picks the side with room: below, above, right, then left` : `
+  placement: '${c.side}',${' '.repeat(Math.max(1, 14 - c.side.length))}// tried first for every step; another side when it doesn't fit`}
+  onStep: (i, step) => console.log('showing', i, step.title),
+})
+
+startBtn.addEventListener('click', () => t.start())
+// one step can have its own side: { target: '#share', placement: 'top', … }`,
+        `<div class="tools">
+  <button id="photo" class="iconbtn" aria-label="Add a photo">…</button>
+  <button id="text" class="iconbtn" aria-label="Write on it">…</button>
+  <button id="color" class="iconbtn" aria-label="Pick a colour">…</button>${c.share ? `
+  <button id="share" class="iconbtn" aria-label="Share it">…</button>` : ''}
+</div>`),
+    },
+  ],
+  api: [
+    ['tour(steps, { start, placement, padding, radius, backdrop, scroll, words, onStep, onEnd })', 'Opens the tour at step <code>start</code> (0), or waits for <code>t.start()</code> with <code>start: false</code>. <code>backdrop: false</code> draws only a ring and leaves the page usable. <code>scroll: false</code> doesn’t scroll targets into view. <code>radius</code> sets the spotlight corners (default: the target’s own corners + padding).'],
+    ['steps: [{ target, title, text, html, placement, padding, radius }]', '<code>target</code> is an element or a selector. When it isn’t on the page (or is hidden) the step is skipped and the counter leaves it out. Leave <code>target</code> out for a step whose bubble sits in the middle. <code>html</code> is trusted HTML instead of <code>text</code>. <code>placement</code>: <code>auto</code> · <code>top</code> · <code>bottom</code> · <code>left</code> · <code>right</code>.'],
+    ['t.start(i) · t.next() · t.prev() · t.go(i) · t.stop() · t.destroy()', '<code>next()</code> on the last step ends it as finished. <code>stop()</code> ends it as skipped. <code>destroy()</code> closes it at once and for good, without <code>onEnd</code>.'],
+    ['t.index · t.active · t.steps', 'The step on screen (<code>-1</code> when closed), whether it is open, and the list of steps.'],
+    ['onStep(index, step, t) · onEnd(finished, t)', '<code>finished</code> is <code>true</code> when Done was pressed on the last step, <code>false</code> for Skip, Esc or <code>stop()</code>.'],
+    ["words: { label, next, back, skip, done, stepOf: 'Step {n} of {total}' }", 'Button text and the counter. <code>stepOf</code> may also be <code>(n, total) =&gt; text</code>. <code>label</code> names the bubble when a step has no title.'],
+  ],
+  notes: '<p>The bubble is a dialog: focus moves to its Next button, Tab stays inside it while the page is dimmed, ← → move between steps, Esc ends the tour, and focus goes back to where it was (usually your “Start” button). Each new step is read out politely. The tour joins the same layer stack as the other overlays, so <code>closeTop()</code> ends it. It follows scrolling and resizing, and a step whose target disappears mid-tour keeps its last place. Colour of the dim: <code>.tour { --tour-dim: rgba(10, 12, 18, .55) }</code>. With reduced motion the spotlight and the bubble jump instead of gliding.</p>',
+};
+
+/* ======================================================================= */
+/* Loading bar                                                             */
+/* ======================================================================= */
+const LBAR_COLORS = { accent: '', good: 'var(--good)', warn: 'var(--warn)', ink: 'var(--ink)' };
+const LBAR_T = {
+  en: {
+    words: {}, url: 'shop.example', hint: 'Click a page. “Reports” takes the longest.',
+    pages: [
+      ['home', 'Home', 'home', ['3 new orders since this morning', 'Stock is low on 2 items', 'The weekly report is ready']],
+      ['orders', 'Orders', 'box', ['#1042 · Mali S. · $42.00', '#1041 · Tom K. · $18.50', '#1040 · Ploy N. · $63.20']],
+      ['customers', 'Customers', 'people', ['Mali S. · 12 orders', 'Tom K. · 4 orders', 'Ploy N. · 9 orders']],
+      ['reports', 'Reports', 'table', ['Sales by week', 'Best sellers', 'Refunds this month']],
+    ],
+    failed: (p) => `Couldn’t load ${p}. Try again.`,
+  },
+  th: {
+    words: { label: 'กำลังโหลดหน้า', loading: 'กำลังโหลด…', failed: 'โหลดไม่สำเร็จ' }, url: 'shop.example', hint: 'กดเปลี่ยนหน้าดู หน้า “รายงาน” โหลดนานที่สุด',
+    pages: [
+      ['home', 'หน้าแรก', 'home', ['มีออร์เดอร์ใหม่ 3 รายการตั้งแต่เช้า', 'สินค้าใกล้หมด 2 รายการ', 'รายงานประจำสัปดาห์พร้อมแล้ว']],
+      ['orders', 'ออร์เดอร์', 'box', ['#1042 · มาลี ส. · ฿420', '#1041 · ต้น ก. · ฿185', '#1040 · พลอย น. · ฿632']],
+      ['customers', 'ลูกค้า', 'people', ['มาลี ส. · 12 ออร์เดอร์', 'ต้น ก. · 4 ออร์เดอร์', 'พลอย น. · 9 ออร์เดอร์']],
+      ['reports', 'รายงาน', 'table', ['ยอดขายรายสัปดาห์', 'สินค้าขายดี', 'การคืนเงินเดือนนี้']],
+    ],
+    failed: (p) => `โหลดหน้า${p}ไม่สำเร็จ ลองใหม่อีกครั้ง`,
+  },
+};
+const lbarWin = (url, inner) => `<div class="cp-lbar-win"><div class="cp-lbar-chrome" aria-hidden="true"><i></i><i></i><i></i><span class="cp-lbar-url">${esc(url)}</span></div><div class="cp-lbar-view">${inner}</div></div>`;
+const lbarBody = (p) => `<h4>${esc(p[1])}</h4><ul>${p[3].map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+
+const loadbarDef = {
+  title: 'Loading bar',
+  lead: 'The thin line along the top of the page while something loads. It <b>creeps forward on its own</b>, in smaller and smaller steps, so it never quite gets there; on <b>done</b> it shoots to the end and fades, and on <b>fail</b> it turns red. Quick loads never show it at all.',
+  examples: [
+    {
+      title: 'Start, done, fail',
+      desc: 'Here the bar runs along the top of the little window (in your app it sits at the top of the browser). <b>Start</b>, then <b>Done</b> or <b>Fail</b>. <b>Two loads</b> starts two at once: the bar only finishes when both are done.',
+      stage: { height: 300, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'range', key: 'h', label: 'Height', min: 1, max: 8, step: 1, value: 3, unit: ' px' },
+        { type: 'seg', key: 'color', label: 'Colour', options: [['accent', 'Accent'], ['good', 'Green'], ['warn', 'Amber'], ['ink', 'Ink']], value: 'accent' },
+        { type: 'seg', key: 'trickle', label: 'Creep on its own', options: [['0', 'Off'], ['0.5', 'Slow'], ['1', 'Normal'], ['2', 'Fast']], value: '1' },
+        { type: 'range', key: 'delay', label: 'Wait before showing', min: 0, max: 800, step: 50, value: 150, unit: ' ms' },
+        { type: 'button', key: 'start', label: 'Start', icon: 'play', run: (stage) => stage.__lbar?.start() },
+        { type: 'button', key: 'done', label: 'Done', icon: 'check', run: (stage) => stage.__lbar?.done() },
+        { type: 'button', key: 'fail', label: 'Fail', icon: 'alert', run: (stage) => stage.__lbar?.fail() },
+        { type: 'button', key: 'inc', label: '+10%', icon: 'plus', run: (stage) => stage.__lbar?.inc(0.1) },
+        { type: 'button', key: 'two', label: 'Two loads', icon: 'layers', run: (stage) => {
+          const b = stage.__lbar; if (!b) return;
+          b.start(); b.start();
+          stage.__lbarT.push(setTimeout(() => b.done(), 900), setTimeout(() => b.done(), 2400));
+        } },
+      ],
+      html: () => lbarWin('shop.example/orders', '<div class="cp-lbar-sk" aria-hidden="true"><i></i><i></i><i></i><i></i></div>'
+        + '<p class="cp-lbar-read"><span>bar.value <b class="cp-lbar-v">0%</b></span><span>bar.loads <b class="cp-lbar-n">0</b></span></p>'),
+      mount: (stage, c) => {
+        const view = stage.querySelector('.cp-lbar-view'), vEl = stage.querySelector('.cp-lbar-v'), nEl = stage.querySelector('.cp-lbar-n');
+        const bar = O.loadingBar({ mount: view, height: c.h, color: LBAR_COLORS[c.color], trickle: c.trickle === '0' ? false : +c.trickle, delay: c.delay });
+        stage.__lbar = bar; stage.__lbarT = [];
+        const read = setInterval(() => { vEl.textContent = `${Math.round(bar.value * 100)}%`; nEl.textContent = String(bar.loads); }, 100);
+        return () => { clearInterval(read); stage.__lbarT.forEach(clearTimeout); bar.destroy(); delete stage.__lbar; };
+      },
+      code: (c) => {
+        const col = LBAR_COLORS[c.color];
+        return tabsOf(`import { loadingBar } from '@tandem/overlays'
+
+const bar = loadingBar({
+  mount: '#page',          // leave out to pin it to the top of the window${c.h !== 3 ? `
+  height: ${c.h},` : ''}${col ? `
+  color: '${col}',` : ''}${c.trickle === '0' ? `
+  trickle: false,          // moves only when you call set() or inc()` : c.trickle !== '1' ? `
+  trickle: ${c.trickle},           // creep speed: 0.5 slower, 2 faster` : ''}${c.delay !== 150 ? `
+  delay: ${c.delay},${c.delay ? '            // loads faster than this never show the bar' : '              // show it straight away'}` : ''}
+})
+
+// around anything that takes a while:
+bar.start()
+try {
+  await saveOrder()
+  bar.done()               // shoots to the end and fades
+} catch {
+  bar.fail()               // turns red, then fades
+}
+
+// two loads at once: start() twice, and it finishes after the second done()
+// bar.inc(0.1) · bar.set(0.5) · bar.value · bar.loads`,
+        `<div id="page">
+  <!-- the bar runs along the top edge of #page -->
+  …
+</div>`);
+      },
+    },
+    {
+      title: 'Fake page change',
+      desc: 'A tiny app: click the pages. Each click starts the bar and the page appears when its (pretend) data arrives. Click quickly and the loads overlap: the bar waits for the last one.',
+      stage: { height: 330, pad: true, center: false, replay: false },
+      controls: [
+        { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+        { type: 'switch', key: 'fail', label: '“Reports” fails to load', value: false },
+      ],
+      html: (c) => {
+        const T = LBAR_T[c.lang];
+        return lbarWin(`${T.url}/${T.pages[0][0]}`, `<nav class="cp-lbar-nav">${T.pages.map((p, i) => `<button type="button" data-p="${i}"${i ? '' : ' aria-current="page"'}>${icon(p[2])}<span>${esc(p[1])}</span></button>`).join('')}</nav>`
+          + `<div class="cp-lbar-body">${lbarBody(T.pages[0])}</div><p class="cp-lbar-hint">${esc(T.hint)}</p>`);
+      },
+      mount: (stage, c) => {
+        const T = LBAR_T[c.lang], view = stage.querySelector('.cp-lbar-view'), body = stage.querySelector('.cp-lbar-body'), url = stage.querySelector('.cp-lbar-url');
+        const bar = O.loadingBar({ mount: view, words: T.words });
+        const timers = new Set();
+        let seq = 0;
+        const show = (html) => {
+          body.innerHTML = html; body.classList.remove('is-wait');
+          if (!M.RM()) M.g.fromTo(body.children, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity' });
+        };
+        stage.querySelector('.cp-lbar-nav').addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-p]'); if (!b) return;
+          const p = T.pages[+b.dataset.p], my = ++seq;
+          stage.querySelectorAll('.cp-lbar-nav button').forEach((x) => (x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
+          url.textContent = `${T.url}/${p[0]}`; body.classList.add('is-wait');
+          bar.start();
+          const id = setTimeout(() => {
+            timers.delete(id);
+            const bad = c.fail && p[0] === 'reports';
+            if (bad) bar.fail(); else bar.done();
+            if (my !== seq) return;          // another page was asked for meanwhile
+            show(bad ? `<p class="cp-lbar-err">${icon('alert')}<span>${esc(T.failed(p[1]))}</span></p>` : lbarBody(p));
+          }, p[0] === 'reports' ? 1800 + Math.random() * 700 : 450 + Math.random() * 900);
+          timers.add(id);
+        });
+        return () => { timers.forEach(clearTimeout); bar.destroy(); };
+      },
+      code: (c) => {
+        const W = LBAR_T.th.words;
+        return tabsOf(`import { createShell } from '@tandem/shell'
+import { loadingBar } from '@tandem/overlays'
+
+const bar = loadingBar(${c.lang === 'th' ? `{ words: { label: '${W.label}', loading: '${W.loading}', failed: '${W.failed}' } }` : ''})   // fixed along the top of the window
+const app = createShell({ /* brand, nav, pages… */ })
+
+// every page change loads its data; the bar shows while it does
+app.on('route', async (route) => {
+  bar.start()
+${c.fail ? `  try {
+    const res = await fetch(\`/api/\${route.page}\`)
+    if (!res.ok) throw new Error(res.statusText)
+    showPage(route, await res.json())
+    bar.done()
+  } catch {
+    bar.fail()             // turns red, runs to the end and fades
+    showError(route)
+  }` : `  const data = await fetch(\`/api/\${route.page}\`).then((r) => r.json())
+  showPage(route, data)
+  bar.done()`}
+})`, `<!-- nothing to add: the bar puts itself at the top of <body> -->
+<!-- (in this demo it sits inside the preview: loadingBar({ mount: '#preview' })) -->`);
+      },
+    },
+  ],
+  api: [
+    ['loadingBar({ mount, height, color, trickle, delay, label, words })', '<code>mount</code>: <code>document.body</code> (default) pins it along the top of the window; any other element puts it along that element’s top edge (made <code>position: relative</code> if it was static). <code>height</code> in px (3), <code>color</code> any CSS colour (the accent). <code>trickle</code>: <code>true</code>, a speed (<code>0.5</code>, <code>2</code>) or <code>false</code>. <code>delay</code>: ms to wait before showing (150), so quick loads never show it.'],
+    ['bar.start() · bar.done() · bar.fail()', 'Every <code>start()</code> needs a <code>done()</code>: with two loads running it finishes after the second. <code>done(true)</code> finishes at once. <code>fail()</code> turns it red (<code>--bad</code>), runs it to the end and fades it.'],
+    ['bar.set(0..1) · bar.inc(n)', 'Move it yourself, e.g. with upload progress. Both start the bar if it isn’t running; <code>set(1)</code> finishes it. <code>inc()</code> without a number takes a small step.'],
+    ['bar.value · bar.loads · bar.active · bar.el · bar.destroy()', 'Where it is (0–1), how many loads are running, whether it is running, and the bar element.'],
+    ['words: { label, loading, done, failed }', '<code>label</code> names the progress bar. <code>loading</code> is announced once when the bar appears, <code>failed</code> on fail, <code>done</code> on done (empty by default, so nothing is said).'],
+  ],
+  notes: '<p>To show it on every page change of an app built with <code>createShell</code>, start it in <code>app.on(\'route\', …)</code> and finish it when the new page’s data is in:</p>'
+    + `<div class="pg-code"><pre class="pg-code__pre"><code>${esc(`const bar = loadingBar()
+const app = createShell({ … })
+
+app.on('route', (route, prev) => {
+  bar.start()
+  loadPage(route).then(() => bar.done(), () => bar.fail())
+})`)}</code></pre></div>`
+    + '<p>The bar is a <code>role="progressbar"</code> with <code>aria-valuenow</code> (0–100) while it shows, and hidden from screen readers when idle. “Loading…” is announced politely once per load, not on every step. With reduced motion it still shows progress but jumps instead of gliding.</p>',
+};
+
+export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef };

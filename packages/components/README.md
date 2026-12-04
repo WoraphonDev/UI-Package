@@ -572,3 +572,142 @@ team.next(); team.prev(); team.today(); team.go('2027-01-01')
 team.addEvent({ id: 'c', title: 'Demo day', start: '2026-12-18' }); team.removeEvent('a'); team.events
 ```
 `size: 'sm'` (or a box narrower than 520px) shows thin colour bars instead of titles. Keyboard follows the ARIA grid pattern; Alt + arrow keys move a focused event.
+
+## Password strength
+Attach it to a password field. Four bars fill one after another and change colour together, the level word rolls
+(too weak → weak → okay → strong), each rule ticks itself off with a drawn tick, and a padlock clicks shut when the
+password is strong. `reveal: true` adds a show / hide eye (also on its own as `passwordToggle`).
+```js
+import { passwordMeter, passwordToggle } from '@tandem/components'
+
+const pw = passwordMeter(document.querySelector('#new-password'), {
+  min: 8,                 // the default length rule
+  minScore: 3,            // pw.valid from “okay” up
+  reveal: true,
+  // rules: [{ id: 'long', test: (v) => v.length >= 12, label: '12 or more characters' }],
+  // score: (value, met) => 0–4,  words: { tooWeak, weak, okay, strong, … },
+  onChange: ({ score, level, valid, rules }) => { save.disabled = !valid },
+})
+pw.score; pw.level; pw.valid; pw.check(); pw.destroy()
+
+const eye = passwordToggle(document.querySelector('#password'))   // just the eye
+```
+The level word and the rules describe the field (`aria-describedby`); a polite live region reads the level when it changes.
+Colour: `--pwm-c` per `.pwm[data-level]`.
+
+## Sign in / sign up
+A sign in / create account card. The switch slides between the two, the name (and confirm) field grows in for sign-up,
+the password has a show / hide eye and, on sign-up, a strength meter (`passwordMeter`); the submit label rolls.
+Each field is checked before sending (red, a message under it, a shake); `onSubmit` may return a Promise (spinner,
+error on reject). It sends nothing by itself.
+```js
+import { authForm } from '@tandem/components'
+
+const auth = authForm(document.querySelector('#auth'), {
+  mode: 'in',                                                   // or 'up'
+  fields: { name: true, confirm: false, remember: true, forgot: true },
+  meter: true,                                                  // or passwordMeter options
+  onSubmit: async (values, mode) => {
+    const res = await fetch(`/api/${mode === 'up' ? 'sign-up' : 'sign-in'}`, { method: 'POST', body: JSON.stringify(values) })
+    if (!res.ok) throw Object.assign(new Error('That password isn’t right.'), { field: 'password' })
+  },
+  onModeChange: (mode) => {}, onForgot: (email) => {},
+})
+auth.mode; auth.setMode('up'); auth.values; auth.setError('email', 'Taken'); auth.reset(); auth.destroy()
+```
+Every string is in `words` (the meter's in `words.meter`).
+
+## Donut chart
+Parts of a whole as a ring. Slices draw in one after another when the chart scrolls into view and the total
+counts up in the middle. Point at a slice or its legend row (or use the arrow keys) to lift it and see its
+value and share; click or Enter keeps it picked. `set()` morphs the slices to the new shares.
+```js
+import { donut } from '@tandem/components'
+
+const chart = donut(document.querySelector('#sales'), {
+  data: [
+    { label: 'Coffee', value: 2480 },
+    { label: 'Pastries', value: 1320, tone: 'amber' },   // 'accent' | 'good' | 'warn' | 'bad' | 'teal' | 'rose' | … or any CSS colour
+    { label: 'Tea', value: 760 },
+  ],
+  thickness: 26, gap: 3,
+  legend: 'right',                     // 'bottom' | false
+  sort: 'desc',                        // 'asc' | false
+  format: (v) => '$' + v.toLocaleString('en-US'),
+  label: 'Sales by category',
+  onSelect: (i, item) => {},           // i is -1 when nothing is picked
+})
+chart.set([{ label: 'Coffee', value: 2900 }, { label: 'Tea', value: 810 }])   // morphs; Pastries shrinks away
+// chart.select(0) · chart.select('Tea') · chart.data · chart.total · chart.destroy()
+```
+
+## Gauge
+One number against a range or a goal, on a half-circle dial. The arc fills, the needle swings to the value
+with a small overshoot and the number counts up; `set()` swings from where it is now. Add a `goal` tick and
+coloured `zones` if you like.
+```js
+import { gauge } from '@tandem/components'
+
+const sales = gauge(document.querySelector('#today'), {
+  value: 864, min: 0, max: 1500,
+  goal: 1200,                                   // a tick on the arc; "Goal reached" once it gets there
+  zones: [{ to: 600, tone: 'bad', label: 'Slow' }, { to: 1000, tone: 'warn' }, { to: 1500, tone: 'good' }],
+  format: (v) => '$' + Math.round(v).toLocaleString('en-US'),
+  label: 'Sales today',
+  needle: true,                                 // false: the number sits inside the arc
+})
+sales.set(1248)   // swings from 864
+// sales.value · sales.destroy()
+```
+
+## Heatmap
+Busy days at a glance: one square per day, weeks across and weekdays down, darker = busier, with month names on
+top and a “Less ▢▢▢▢ More” key. Squares grow in week by week when it scrolls into view, a small card glides from
+square to square on hover or with the arrow keys, and `set()` re-shades everything in a ripple.
+```js
+import { heatmap } from '@tandem/components'
+
+const busy = heatmap(document.querySelector('#busy'), {
+  data: [{ date: '2026-12-03', value: 14 }, { date: '2026-12-04', value: 21 }],   // or (date) => number | null
+  weeks: 26, weekStart: 1, levels: 4,          // or levels: [1, 10, 20, 30]
+  tone: 'teal', locale: 'en-GB',
+  words: { label: 'Bookings per day', count: (v, text) => (v == null ? 'No data' : `${text} bookings`) },
+  onSelect: (day) => showDay(day.date, day.value),   // { date, value, level }
+})
+busy.set(newData); busy.select('2026-12-03'); busy.value; busy.destroy()
+```
+An ARIA grid: ↑ ↓ a day, ← → a week, Home / End, Page Up / Page Down a month, Enter picks.
+
+## Leaderboard
+A ranked list with a bar for each value. On `set()` every row glides to its new rank, bars stretch, numbers count
+to their new value, climbers flash and show “▲2”, new rows slide in and rows that drop out fade away. A polite
+status tells screen readers who moved up.
+```js
+import { leaderboard } from '@tandem/components'
+
+const best = leaderboard(document.querySelector('#best'), {
+  items: [
+    { id: 'mug', label: 'Ceramic mug', sub: 'Kitchen', value: 88 },
+    { id: 'tote', label: 'Canvas tote', sub: 'Bags', value: 64, avatar: { name: 'Pim Wong', ini: 'PW', tone: 'indigo' } },
+  ],
+  max: 5,                     // rows shown (0 = all)
+  format: (v) => '฿' + v.toLocaleString('en-US'),
+  bars: true, medals: true,
+})
+best.set(newItems)            // matched by id
+best.items                    // [{ …item, rank }]
+```
+`--lbd-c` sets the bar colour.
+
+## Spinner
+An orbit loader: a comet with a glowing head sweeps round a faint ring. Pure CSS (keeps turning while scripts are busy),
+sized by `font-size` (the ring is 1em across). With reduced motion the comet stops and the ring breathes slowly.
+```js
+import { spinner } from '@tandem/components'
+
+list.innerHTML = spinner({ size: 36, label: 'Loading bookings…', stack: true })
+button.querySelector('svg').outerHTML = spinner({ size: '1.15em', tone: 'current', decorative: true })
+```
+Options: `size` (28), `tone` (`accent ink muted good warn bad current`), `speed` (s per lap), `track`, `label`, `stack`,
+`words: { loading }` (the hidden text when there is no label), `decorative`, `cls`. CSS: `--orb-c`, `--orb-track`,
+`--orb-w`, `--orb-head`, `--orb-speed`. It has `role="status"`, so the label (or a hidden "Loading…") is read out.

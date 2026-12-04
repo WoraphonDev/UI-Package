@@ -2,8 +2,21 @@
   "name": "@tandem/icons",
   "version": "0.3.0",
   "description": "Stroke icon set as inline SVG strings.",
+  "keywords": [
+    "vanilla-js",
+    "ui",
+    "icons",
+    "svg"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/icons"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "sideEffects": [
     "*.css"
   ],
@@ -15,5 +28,8 @@
     "*.css",
     "src/",
     "README.md"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

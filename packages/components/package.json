@@ -1,9 +1,23 @@
 {
   "name": "@tandem/components",
-  "version": "0.19.0",
-  "description": "Buttons, inputs, combobox, tags input, range slider, file drop, segmented, switch, tabs, pagination, breadcrumbs, tags, avatars, cards, tables, data grid, virtual list, tree view, calendar, line chart, code field, sliders, colour swatches, meters, rings, steps, wizard, skeleton, alerts.",
+  "version": "0.20.0",
+  "description": "Buttons, inputs, password strength, sign in / sign up, combobox, tags input, range slider, file drop, segmented, switch, tabs, pagination, breadcrumbs, tags, avatars, cards, tables, data grid, virtual list, tree view, calendar, heatmap, leaderboard, line, donut and gauge charts, code field, sliders, colour swatches, meters, rings, steps, wizard, skeleton, spinner, alerts.",
+  "keywords": [
+    "vanilla-js",
+    "ui",
+    "components",
+    "ui",
+    "gsap"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/components"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "sideEffects": [
     "*.css"
   ],
@@ -19,9 +33,12 @@
   ],
   "dependencies": {
     "@tandem/icons": "^0.3.0",
-    "@tandem/motion": "^0.7.0"
+    "@tandem/motion": "^0.8.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -59,8 +59,9 @@ export function createShell(cfg) {
   /* ---------------- sidebar ---------------- */
   const count = (n) => (typeof n.count === 'function' ? n.count() : n.count) ?? 0;
   const navItem = (n) => {
-    const on = n.id === route.page, c = count(n), subs = SUBS[n.id];
-    return `<div class="snav__wrap"><a class="snav__item" data-id="${n.id}" href="${href(n.id)}" ${on ? 'aria-current="page"' : ''} aria-label="${esc(n.label)}">${icon(n.icon)}<span class="snav__label">${esc(n.label)}</span>${c > 0 ? `<span class="snav__count">${c}</span>` : ''}${subs && !c ? icon(on ? 'down' : 'chevR', 'snav__chev') : ''}</a>${on && subs && !isRail() ? `<div class="snav__subs">${subs.map(([id, l]) => `<a href="${href(n.id, id)}" ${id === route.sub ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div>` : ''}</div>`;
+    const on = n.id === route.page, c = count(n), subs = SUBS[n.id], open = on && subs && !isRail();
+    const exp = open ? ` aria-expanded="${!subsShut}" aria-controls="snav-subs-${n.id}"` : '';
+    return `<div class="snav__wrap"><a class="snav__item" data-id="${n.id}" href="${href(n.id)}" ${on ? 'aria-current="page"' : ''}${exp} aria-label="${esc(n.label)}">${icon(n.icon)}<span class="snav__label">${esc(n.label)}</span>${c > 0 ? `<span class="snav__count">${c}</span>` : ''}${subs && !c ? icon('chevR', 'snav__chev') : ''}</a>${open ? `<div class="snav__subs" id="snav-subs-${n.id}"${subsShut ? ' hidden' : ''}>${subs.map(([id, l]) => `<a href="${href(n.id, id)}" ${id === route.sub ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div>` : ''}</div>`;
   };
   const brand = opt.brand || { name: 'App' };
   const user = opt.user;
@@ -75,7 +76,7 @@ export function createShell(cfg) {
     </nav>
     ${user ? `<div class="side__foot"><button type="button" class="side__me" aria-label="${esc(user.name)} — account">${C.av(user, '', user.online ?? true)}<span class="cell__text"><b>${esc(user.name)}</b>${user.role ? `<small>${esc(user.role)}</small>` : ''}</span>${icon('sort')}</button></div>` : ''}`;
 
-  let side, snav, pill, view, flyout = null, flyTimer = null, railTl = null;
+  let side, snav, pill, view, flyout = null, flyTimer = null, railTl = null, subsShut = false;
   const activeItem = () => snav?.querySelector(`.snav__item[data-id="${route.page}"]`);
   function renderSide(animatePill = true) {
     const tmp = document.createElement('div'); tmp.innerHTML = sideHTML();
@@ -86,7 +87,7 @@ export function createShell(cfg) {
     const me = side.querySelector('.side__me'); if (me) { me.toggleAttribute('data-tip', isRail()); if (isRail()) me.dataset.tip = user.name; }
     $$('.collapse, .side__me', side).forEach((x) => (isRail() ? (x.dataset.tipSide = 'right') : delete x.dataset.tipSide));
     const subs = side.querySelector('.snav__subs');
-    if (subs && !RM()) {
+    if (subs && !subs.hidden && !RM()) {
       g.fromTo(subs, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'height,opacity' });
       g.fromTo(subs.children, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out', stagger: 0.03, delay: 0.06, clearProps: 'transform,opacity' });
     }
@@ -99,7 +100,23 @@ export function createShell(cfg) {
       a.addEventListener('pointerenter', () => M.fine.matches && openFly(item, a));
       a.addEventListener('pointerleave', closeFlySoon);
       a.addEventListener('focus', () => openFly(item, a)); a.addEventListener('blur', closeFlySoon);
+      // clicking the open section folds / unfolds its sub-pages instead of jumping to its first page
+      if (a.hasAttribute('aria-expanded')) a.addEventListener('click', (e) => { e.preventDefault(); toggleSubs(a); });
     });
+  }
+  /** Fold or unfold the open section's sub-pages (height + fade; the chevron turns in CSS). */
+  function toggleSubs(a, open = subsShut) {
+    const subs = side.querySelector('.snav__subs'); if (!subs) return;
+    subsShut = !open; a.setAttribute('aria-expanded', String(open));
+    g.killTweensOf([subs, ...subs.children]);
+    if (RM()) { subs.hidden = !open; g.set(subs, { clearProps: 'height,opacity' }); return; }
+    if (open) {
+      subs.hidden = false;
+      g.fromTo(subs, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.4, ease: 'power3.out', clearProps: 'height,opacity' });
+      g.fromTo(subs.children, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.3, ease: 'power3.out', stagger: 0.03, delay: 0.05, clearProps: 'transform,opacity' });
+    } else {
+      g.to(subs, { height: 0, opacity: 0, duration: 0.28, ease: 'power3.inOut', onComplete: () => { subs.hidden = true; g.set(subs, { clearProps: 'height,opacity' }); } });
+    }
   }
   /* rail flyout: hover an icon in the rail to see its label and sub-pages */
   function openFly(item, a) {
@@ -175,7 +192,7 @@ export function createShell(cfg) {
   };
   let bellCount = T.bell?.count ?? 0;
   const topHTML = () => `<div class="top__in">
-      <button type="button" class="iconbtn top__menu" aria-label="Open menu">${icon('menu')}</button>
+      <button type="button" class="iconbtn top__menu" aria-label="Open menu">${M.burgerIcon()}</button>
       <nav class="crumbs" aria-label="Breadcrumb">${crumbs()}</nav>
       ${T.search !== false ? `<button type="button" class="search" aria-label="Search">${icon('search')}<span>${esc(T.search?.placeholder || 'Search…')}</span><kbd>⌘K</kbd></button>` : ''}
       ${T.html || ''}
@@ -255,10 +272,11 @@ export function createShell(cfg) {
   }
   function onHash() {
     const next = parse(); const prev = route;
-    root.classList.remove('is-sideopen');
+    setSideOpen(false);
     if (next.page === prev.page && next.sub === prev.sub) return;
     const dir = rank(next) >= rank(prev) ? 1 : -1;
-    route = next; closeFly(); O.closeAll('pop');
+    if (next.page !== prev.page) subsShut = false;
+    route = next; closeFly(); O.closeAll('pop'); O.closeAll('tour');
     renderSide(true);
     const cr = document.querySelector('.crumbs'); cr.innerHTML = crumbs(); M.slide(cr.children, { x: -6, y: 0, stagger: 0.02 });
     updateTabbar();
@@ -323,7 +341,7 @@ export function createShell(cfg) {
   const mountEl = typeof opt.mount === 'string' ? document.querySelector(opt.mount) : opt.mount;
   M.restoreTheme(KEY('theme'));
   mountEl.classList.add('t-app');
-  mountEl.innerHTML = `<aside class="side" aria-label="Sidebar">${sideHTML()}</aside><div class="t-main"><header class="top">${topHTML()}</header><main class="view" tabindex="-1"></main></div><nav class="tabbar" aria-label="Tabs">${tabbarHTML()}</nav><div class="side__scrim"></div>`;
+  mountEl.innerHTML = `<aside class="side" id="t-side" aria-label="Sidebar">${sideHTML()}</aside><div class="t-main"><header class="top">${topHTML()}</header><main class="view" tabindex="-1"></main></div><nav class="tabbar" aria-label="Tabs">${tabbarHTML()}</nav><div class="side__scrim"></div>`;
   side = mountEl.querySelector('.side'); snav = side.querySelector('.snav'); pill = snav.querySelector('.snav__pill'); view = mountEl.querySelector('.view');
   bindSide(); renderSide(false); M.trackIndicator(pill, activeItem, { radius: 14 });
   side.querySelector('.collapse').addEventListener('click', (e) => { M.pop(e.currentTarget); setRail(!isRail()); });
@@ -334,8 +352,10 @@ export function createShell(cfg) {
   top.querySelector('.top__theme')?.addEventListener('click', (e) => { M.pop(e.currentTarget); M.toggleTheme(e.currentTarget, { storageKey: KEY('theme') }); });
   top.querySelector('.top__bell')?.addEventListener('click', (e) => T.bell.onClick?.(e.currentTarget, api));
   top.querySelector('.top__new')?.addEventListener('click', (e) => T.primary.run?.(e.currentTarget, api));
-  top.querySelector('.top__menu').addEventListener('click', () => root.classList.toggle('is-sideopen'));
-  mountEl.querySelector('.side__scrim').addEventListener('click', () => root.classList.remove('is-sideopen'));
+  // mobile menu button: the three lines morph to ✕ while the sidebar drawer is open (aria-expanded follows)
+  const burgerApi = M.bindBurger(top.querySelector('.top__menu'), { controls: 't-side', escape: false, onToggle: (open) => root.classList.toggle('is-sideopen', open) });
+  function setSideOpen(open) { root.classList.toggle('is-sideopen', open); burgerApi?.set(open, { silent: true }); }
+  mountEl.querySelector('.side__scrim').addEventListener('click', () => setSideOpen(false));
   mountEl.querySelector('.tabbar [data-more]')?.addEventListener('click', (e) => O.menu(e.currentTarget, ALL.filter((n) => !TAB.includes(n.id)).map((n) => ({ icon: n.icon, label: n.label, run: () => go(href(n.id)) })), { align: 'end' }));
   O.initTips(); M.magnetic(top);
   render(route, true);
@@ -344,7 +364,7 @@ export function createShell(cfg) {
   addEventListener('hashchange', onHash);
   if (opt.shortcuts) addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.search')?.click(); return; }
-    if (e.key === 'Escape') { if (O.closeTop()) return; root.classList.remove('is-sideopen'); return; }
+    if (e.key === 'Escape') { if (O.closeTop()) return; if (root.classList.contains('is-sideopen')) { setSideOpen(false); top.querySelector('.top__menu')?.focus(); } return; }
     if (e.target.closest?.('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
     if (e.key === '/') { e.preventDefault(); top.querySelector('.search')?.click(); }
     else if (e.key === '?') shortcuts();

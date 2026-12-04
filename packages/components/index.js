@@ -179,6 +179,20 @@ export { virtualList } from './src/virtuallist.js';
 export { calendar } from './src/calendar.js';
 /** Wizard: a form in steps; panels slide, the progress line fills, Next checks each step (async too), a success panel draws its tick. See src/wizard.js. */
 export { wizard } from './src/wizard.js';
+/** Donut chart: slices draw in one by one, hover / focus lifts a slice and shows its share in the middle, set() morphs. See src/donut.js. */
+export { donut } from './src/donut.js';
+/** Goal gauge: half-circle dial, the arc fills, the needle swings with an overshoot and the number counts; set() swings from where it is. See src/gauge.js. */
+export { gauge } from './src/gauge.js';
+/** Password strength: bars that fill and change colour, rules that tick off, a padlock that clicks shut; passwordToggle is the show / hide eye. See src/password.js. */
+export { passwordMeter, passwordToggle } from './src/password.js';
+/** Sign in / create account card: sliding switch, fields that grow in for sign-up, strength meter, rolling submit label, checks + shake, busy spinner. See src/authform.js. */
+export { authForm } from './src/authform.js';
+/** spinner({ size, tone, speed, track, label, stack, words, decorative }) — orbit loader HTML: a comet with a glowing head circles a ring (pure CSS, breathes under reduced motion). See src/spinner.js. */
+export { spinner } from './src/spinner.js';
+/** Calendar heatmap: busy days as shaded squares (weeks × weekdays), a gliding hover card, grid keys, set() re-shades in a ripple. See src/heatmap.js. */
+export { heatmap } from './src/heatmap.js';
+/** Leaderboard: ranked rows with bars; set() glides rows to their new ranks, counts numbers, flashes climbers (“▲2”). See src/leaderboard.js. */
+export { leaderboard } from './src/leaderboard.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

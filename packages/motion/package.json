@@ -1,9 +1,23 @@
 {
   "name": "@tandem/motion",
-  "version": "0.7.0",
-  "description": "Animation helpers: stretchy indicator, page swap, text reveal, count-up, drag & drop, theme reveal and more.",
+  "version": "0.8.0",
+  "description": "Animation helpers: stretchy indicator, page swap, text reveal, count-up, odometer, confetti, burger morph, drag & drop, theme reveal and more.",
+  "keywords": [
+    "vanilla-js",
+    "ui",
+    "animation",
+    "gsap",
+    "motion"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/motion"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "sideEffects": [
     "*.css"
   ],
@@ -19,5 +33,8 @@
   ],
   "peerDependencies": {
     "gsap": "^3.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

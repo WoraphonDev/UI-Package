@@ -124,6 +124,57 @@ const FILES = [['image', 'beach.jpg'], ['image', 'team.png'], ['book', 'plan.pdf
 const THEME_KEY = 'tandem-pg:theme'; // the playground's own key, so the choice is remembered like the top-bar button
 const EASINGS = [['cubic-bezier(.65,0,.35,1)', 'In-out (default)'], ['cubic-bezier(.22,1,.36,1)', 'Ease out'], ['ease-in', 'Ease in'], ['linear', 'Linear']];
 
+/* ---------------- odometer: pricing plans (two languages) and KPIs ---------------- */
+const ODO_T = {
+  en: { locale: 'en-US', currency: 'USD', month: 'Monthly', year: 'Yearly', per: '/mo', popular: 'Popular', label: 'Billing period',
+    plans: [['Starter', 12, 9], ['Pro', 29, 23], ['Team', 79, 63]],
+    note: (period, y) => (period === 'month' ? 'billed monthly' : `$${y * 12} billed yearly`) },
+  th: { locale: 'th-TH', currency: 'THB', month: 'รายเดือน', year: 'รายปี', per: '/เดือน', popular: 'ยอดนิยม', label: 'รอบการชำระเงิน',
+    plans: [['เริ่มต้น', 390, 290], ['โปร', 990, 790], ['ทีม', 2490, 1990]],
+    note: (period, y) => (period === 'month' ? 'จ่ายรายเดือน' : `จ่ายปีละ ฿${(y * 12).toLocaleString('th-TH')}`) },
+};
+const odoMoney = (T) => ({ style: 'currency', currency: T.currency, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+const odoPlans = (T) => T.plans.map(([name], i) => `<section class="cp-odometer-plan${i === 1 ? ' is-pick' : ''}">
+  <h3>${esc(name)}${i === 1 ? `<small>${esc(T.popular)}</small>` : ''}</h3>
+  <p class="cp-odometer-price"><b data-plan="${i}"></b><small>${esc(T.per)}</small></p>
+  <p class="cp-odometer-note" data-note="${i}"></p>
+</section>`).join('');
+
+const ODO_KPIS = [
+  { label: 'Revenue today', v: 48250, gen: () => Math.round(20000 + Math.random() * 60000), fmt: "(v) => '฿' + v.toLocaleString('en-US')", f: (v) => '฿' + v.toLocaleString('en-US') },
+  { label: 'Orders', v: 1284, gen: () => Math.round(600 + Math.random() * 1500), fmt: '', f: null },
+  { label: 'Conversion', v: 0.034, gen: () => +(0.012 + Math.random() * 0.06).toFixed(3), fmt: "{ style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 }", f: { style: 'percent', minimumFractionDigits: 1, maximumFractionDigits: 1 } },
+];
+/** Roll every KPI to a new value; big = revenue jumps ten times (one more digit, so the width grows). */
+const odoKpis = (stage, c, big = false) => stage.querySelectorAll('[data-kpi]').forEach((el, i) => {
+  const k = ODO_KPIS[i], old = M.odometer.value(el) ?? k.v;
+  let next = big && i === 0 ? (old >= 100000 ? Math.round(old / 10) : old * 10) : k.gen();
+  if (next === old) next = k.gen();
+  M.odometer(el, next, { duration: c.duration, stagger: c.stagger, direction: c.direction });
+  const d = el.closest('.kpi').querySelector('.cp-odometer-delta'), up = next >= old;
+  d.textContent = `${up ? '▲' : '▼'} ${Math.abs(Math.round(((next - old) / (old || 1)) * 100))}%`;
+  d.classList.toggle('is-up', up); d.classList.toggle('is-down', !up);
+});
+
+/* ---------------- confetti: shape and colour sets for the demos ---------------- */
+const CF_SHAPES = { mix: ['rect', 'circle', 'strip'], paper: ['rect', 'strip'], dots: ['circle'], stars: ['star', 'circle'] };
+const CF_COLORS = { theme: null, warm: ['#ff7a45', '#ffb020', '#ff4d6d', '#ffd166'], accent: ['var(--accent)', 'var(--accent-2)', 'var(--accent-line)'] };
+const cfColorsCode = (k) => (k === 'theme' ? '' : `colors: [${CF_COLORS[k].map((x) => `'${x}'`).join(', ')}]`);
+/** Where the payment demo fires from: one burst, or a list of [origin, extra options]. */
+const cfFrom = (where, btn) => (where === 'corners'
+  ? [[{ x: 0, y: innerHeight }, { angle: 60, spread: 50, velocity: 1.35 }], [{ x: innerWidth, y: innerHeight }, { angle: 120, spread: 50, velocity: 1.35 }]]
+  : where === 'top' ? [0.1, 0.3, 0.5, 0.7, 0.9].map((f) => [{ x: innerWidth * f, y: -20 }, { angle: 270, spread: 140, velocity: 0.4, count: 40 }])
+    : [[btn, {}]]);
+
+/* ---------------- burger: the mobile menu in two languages ---------------- */
+const BG_T = {
+  en: { brand: 'Riverside Café', links: ['Menu', 'Locations', 'Our story', 'Careers'], cta: 'Book a table', words: null, hello: 'Fresh bread from 7 am', sub: 'Tap the three lines to open the menu.', picked: (l) => `Went to “${l}”` },
+  th: { brand: 'ริมน้ำ คาเฟ่', links: ['เมนู', 'สาขา', 'เรื่องราวของเรา', 'ร่วมงานกับเรา'], cta: 'จองโต๊ะ', words: { open: 'เปิดเมนู', close: 'ปิดเมนู' }, hello: 'ขนมปังอบใหม่ทุกเช้า 7 โมง', sub: 'แตะสามขีดเพื่อเปิดเมนู', picked: (l) => `ไปที่ “${l}”` },
+};
+/** Where each link starts before it arrives. */
+const BG_FROM = { rise: { opacity: 0, y: 16 }, slide: { opacity: 0, x: -24 }, fade: { opacity: 0 } };
+const bgFromCode = (k) => ({ rise: '{ opacity: 0, y: 16 }', slide: '{ opacity: 0, x: -24 }', fade: '{ opacity: 0 }' }[k]);
+
 export default {
   indicator: {
     title: 'Stretchy indicator',
@@ -1926,5 +1977,403 @@ liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' 
       ['--lq-h --lq-bub --lq-dot --lq-lift --lq-bg --lq-ink --lq-on --lq-on-ink', 'CSS variables for the bar height, bubble size, coloured circle, how far it sticks up and the colours.'],
     ],
     notes: '<p>The liquid look is an SVG “goo” filter: the bar, the bubble and the droplets are blurred together and then sharpened again, so shapes that touch melt into one surface. The active tab has <code>aria-current="page"</code>, the arrow keys and Home/End move between tabs, and icon-only bars keep their labels for screen readers. With reduced motion the bubble just jumps.</p>',
+  },
+  odometer: {
+    title: 'Odometer',
+    lead: 'Numbers roll <b>digit by digit</b>, like the meter in a car: each digit is a little reel that spins to its new digit, the reels start one after the other from the right, and digits that stay the same don’t move. When the number gets longer or shorter the width glides; commas, currency signs and suffixes stay put.',
+    examples: [
+      {
+        title: 'Pricing: monthly or yearly',
+        desc: 'Switch the billing period and every price rolls to its new digits. Try Thai: ฿2,490 → ฿1,990 rolls three reels and leaves the comma alone.',
+        stage: { height: 330 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'direction', label: 'Direction', options: [['auto', 'Auto'], ['up', 'Always up'], ['down', 'Always down']], value: 'auto' },
+          { type: 'range', key: 'duration', label: 'Roll duration', min: 0.3, max: 2, step: 0.1, value: 0.9, unit: ' s' },
+          { type: 'range', key: 'stagger', label: 'Delay between digits', min: 0, max: 0.2, step: 0.01, value: 0.06, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'flip', label: 'Switch period', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.cp-odometer-switch [aria-pressed="false"]')?.click() },
+        ],
+        html: (c) => {
+          const T = ODO_T[c.lang];
+          return `<div class="cp-odometer-pricing">
+            <div class="cp-odometer-switch" role="group" aria-label="${esc(T.label)}">${C.seg('period', [['month', T.month], ['year', T.year + ' −20%']], 'month')}</div>
+            <div class="cp-odometer-plans">${odoPlans(T)}</div>
+          </div>`;
+        },
+        mount: (stage, c) => {
+          const T = ODO_T[c.lang];
+          M.reduceMotion(c.rm ? true : null);
+          const prices = [...stage.querySelectorAll('[data-plan]')], notes = [...stage.querySelectorAll('[data-note]')];
+          const show = (period, first) => {
+            prices.forEach((el, i) => M.odometer(el, T.plans[i][period === 'month' ? 1 : 2], { format: odoMoney(T), locale: T.locale, duration: c.duration, stagger: c.stagger, direction: c.direction }));
+            notes.forEach((n, i) => {
+              const text = T.note(period, T.plans[i][2]);
+              if (first || M.RM()) { n.textContent = text; return; }
+              M.g.to(n, { opacity: 0, y: -4, duration: 0.15, onComplete: () => { n.textContent = text; M.g.fromTo(n, { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.25 }); } });
+            });
+          };
+          show('month', true);
+          C.bindSeg(stage.querySelector('.cp-odometer-switch .seg'), (name, period) => show(period));
+          return () => { prices.forEach((el) => M.odometer.clear(el)); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = ODO_T[c.lang];
+          const opts = [`format: { style: 'currency', currency: '${T.currency}', minimumFractionDigits: 0, maximumFractionDigits: 0 }`, `locale: '${T.locale}'`,
+            +c.duration !== 0.9 ? `duration: ${c.duration}` : '', +c.stagger !== 0.06 ? `stagger: ${c.stagger}` : '', c.direction !== 'auto' ? `direction: '${c.direction}'` : ''].filter(Boolean);
+          return [
+            JS(`import { odometer${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+import { seg, bindSeg } from '@tandem/components'
+${c.rm ? `
+reduceMotion(true)   // prices change straight away, no rolling
+` : ''}
+const plans = [${T.plans.map(([name, m, y], i) => `\n  { el: document.querySelector('#plan-${i + 1}'), month: ${m}, year: ${y} },   // ${name}`).join('')}
+]
+
+function show(period) {
+  plans.forEach((p) => odometer(p.el, p[period], {
+    ${opts.join(',\n    ')},
+  }))
+}
+show('month')            // the first call just draws the numbers
+
+periodBox.innerHTML = seg('period', [['month', ${q(T.month)}], ['year', ${q(T.year + ' −20%')}]], 'month')
+bindSeg(periodBox, (name, period) => show(period))   // ${c.direction === 'auto' ? 'cheaper → the digits roll down' : c.direction === 'up' ? 'the digits always roll up' : 'the digits always roll down'}`),
+            HTML(`<section class="plan">
+  <h3>${esc(T.plans[0][0])}</h3>
+  <p class="price"><b id="plan-1"></b><small>${esc(T.per)}</small></p>
+</section>
+<!-- odometer() fills #plan-1 with
+  <span class="odo__sr">${esc(new Intl.NumberFormat(T.locale, odoMoney(T)).format(T.plans[0][1]))}</span>   ← what screen readers hear
+  <span class="odo__vis" aria-hidden="true">…one column per digit…</span> -->`),
+            CSS(`/* .odo, .odo__col and .odo__reel come from @tandem/motion/motion.css */
+.price b { font-size: 44px; font-weight: 800; --odo-lh: 1.1; }   /* row height of the reels */
+.price small { color: var(--muted); }`),
+          ];
+        },
+      },
+      {
+        title: 'Numbers that change',
+        desc: '<b>Randomise</b> rolls every number at once; <b>Big jump</b> multiplies revenue by ten, so a new column (and a comma) grows in on the left. Each card keeps the format from its first call.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'duration', label: 'Roll duration', min: 0.3, max: 2, step: 0.1, value: 0.9, unit: ' s' },
+          { type: 'range', key: 'stagger', label: 'Delay between digits', min: 0, max: 0.2, step: 0.01, value: 0.06, unit: ' s' },
+          { type: 'seg', key: 'direction', label: 'Direction', options: [['auto', 'Auto'], ['up', 'Always up'], ['down', 'Always down']], value: 'auto' },
+          { type: 'switch', key: 'auto', label: 'Change by itself', value: false },
+          { type: 'button', key: 'rand', label: 'Randomise', icon: 'refresh', primary: true, run: (stage, c) => odoKpis(stage, c) },
+          { type: 'button', key: 'big', label: 'Big jump', icon: 'zap', run: (stage, c) => odoKpis(stage, c, true) },
+        ],
+        html: () => `<div class="mo-kpis">${ODO_KPIS.map((k) => C.kpi(k.label, '<span data-kpi></span>', '<span class="cp-odometer-delta">vs yesterday</span>')).join('')}</div>`,
+        mount: (stage, c) => {
+          const els = [...stage.querySelectorAll('[data-kpi]')];
+          els.forEach((el, i) => M.odometer(el, ODO_KPIS[i].v, { format: ODO_KPIS[i].f || undefined, from: 0, duration: c.duration * 1.4, stagger: c.stagger, direction: c.direction }));
+          let t = 0;
+          if (c.auto) { const loop = () => { if (!stage.isConnected) return; odoKpis(stage, c); t = setTimeout(loop, 2600); }; t = setTimeout(loop, 2000); }
+          return () => { clearTimeout(t); els.forEach((el) => M.odometer.clear(el)); };
+        },
+        code: (c) => {
+          const extra = [+c.duration !== 0.9 ? `duration: ${c.duration}` : '', +c.stagger !== 0.06 ? `stagger: ${c.stagger}` : '', c.direction !== 'auto' ? `direction: '${c.direction}'` : ''].filter(Boolean).join(', ');
+          return [
+            JS(`import { odometer } from '@tandem/motion'
+import { kpi } from '@tandem/components'
+
+grid.innerHTML = kpi('Revenue today', '<span id="revenue"></span>') + kpi('Orders', '<span id="orders"></span>') + kpi('Conversion', '<span id="conv"></span>')
+
+// first call: roll in from 0 and set the format once${extra ? ' (and the timing)' : ''}
+odometer('#revenue', 48250, { format: ${ODO_KPIS[0].fmt}, from: 0${extra ? ', ' + extra : ''} })
+odometer('#orders', 1284, { from: 0${extra ? ', ' + extra : ''} })                       // default: 1,284
+odometer('#conv', 0.034, { format: ${ODO_KPIS[2].fmt}, from: 0${extra ? ', ' + extra : ''} })
+
+// later: only the new value — the format and timing are remembered
+function update(data) {
+  odometer('#revenue', data.revenue)   // 48,250 → 51,900: only the reels that change spin
+  odometer('#orders', data.orders)
+  odometer('#conv', data.conversion)
+}
+${c.auto ? 'setInterval(async () => update(await getStats()), 2600)   // changes by itself' : "refreshButton.addEventListener('click', async () => update(await getStats()))"}`),
+            HTML(`<div class="kpi"><small>Revenue today</small><b><span id="revenue"></span></b></div>`),
+          ];
+        },
+      },
+    ],
+    api: [
+      ['odometer(el, value, options)', 'Roll <code>el</code> to <code>value</code> (a number, or a ready-made string). Returns the GSAP timeline. The first call draws the number straight away unless you pass <code>from</code>.'],
+      ['format · locale', '<code>Intl.NumberFormat</code> options (currency, percent, decimals…) or your own <code>(v) =&gt; text</code>. Only the digits 0–9 roll; everything else stays put.'],
+      ['duration · stagger · ease', 'Seconds one reel rolls (0.9), seconds between reels starting from the right (0.06), and the GSAP ease (<code>back.out(1.15)</code>, a small settle).'],
+      ['direction', "<code>'auto'</code> rolls up when the number grows and down when it shrinks; <code>'up'</code> / <code>'down'</code> always one way (9 → 0 carries over, like a real meter)."],
+      ['odometer.value(el) · odometer.clear(el)', 'The value it shows last, and back to plain text (the remembered options are forgotten).'],
+    ],
+    notes: '<p>Screen readers get the final text from a hidden copy (“$29”), never the columns, which are <code>aria-hidden</code>. Later calls remember <code>format</code>, <code>locale</code> and the timing from earlier ones. A new call while one is rolling finishes the old roll at once and starts from there. Row height comes from <code>--odo-lh</code> (default 1.15). With reduced motion the new number simply appears.</p>',
+  },
+  confetti: {
+    title: 'Confetti',
+    lead: 'A burst of paper shoots up from a button, slows in the air, then <b>flutters down over the page</b>: every piece spins, sways and turns over like real paper before it fades. It draws on one canvas laid over the page that ignores the mouse, and the canvas is removed as soon as the last piece lands.',
+    examples: [
+      {
+        title: 'Celebrate button',
+        desc: 'Press the button (press it a few times: the bursts share one canvas). Colours come from the theme, so they follow your brand and dark mode.',
+        stage: { height: 260 },
+        controls: [
+          { type: 'range', key: 'count', label: 'Pieces', min: 20, max: 400, step: 10, value: 120 },
+          { type: 'range', key: 'spread', label: 'Spread', min: 20, max: 360, step: 10, value: 100, unit: '°' },
+          { type: 'range', key: 'gravity', label: 'Gravity', min: 0.3, max: 2, step: 0.1, value: 1, unit: '×' },
+          { type: 'seg', key: 'shapes', label: 'Shapes', options: [['mix', 'Mixed'], ['paper', 'Paper'], ['dots', 'Dots'], ['stars', 'Stars']], value: 'mix' },
+          { type: 'seg', key: 'colors', label: 'Colours', options: [['theme', 'Theme'], ['warm', 'Warm'], ['accent', 'Brand only']], value: 'theme' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'fire', label: 'Fire', icon: 'sparkle', primary: true, run: (stage) => stage.querySelector('.cp-confetti-btn')?.click() },
+        ],
+        html: () => `<div class="cp-confetti-hero">${C.btn('Celebrate', { variant: 'primary', icon: 'sparkle', cls: 'cp-confetti-btn' })}<p class="mo-hint" aria-live="polite"></p></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const b = stage.querySelector('.cp-confetti-btn'), out = stage.querySelector('.mo-hint');
+          b.addEventListener('click', async () => {
+            M.pop(b.querySelector('svg'));
+            out.textContent = M.RM() ? 'Reduced motion: a few sparkles at the button instead' : '';
+            await M.confetti(b, { count: c.count, spread: c.spread, gravity: c.gravity, shapes: CF_SHAPES[c.shapes], colors: CF_COLORS[c.colors] });
+            if (b.isConnected && !M.RM()) out.textContent = 'All landed — the canvas is gone.';
+          });
+          return () => { M.confetti.clear(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [+c.count !== 120 ? `count: ${c.count}` : '', +c.spread !== 100 ? `spread: ${c.spread}` : '', +c.gravity !== 1 ? `gravity: ${c.gravity}` : '',
+            c.shapes !== 'mix' ? `shapes: [${CF_SHAPES[c.shapes].map((x) => `'${x}'`).join(', ')}]` : '', cfColorsCode(c.colors)].filter(Boolean);
+          return [
+            JS(`import { confetti, pop${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+import { btn } from '@tandem/components'
+${c.rm ? `
+reduceMotion(true)   // nothing flies: a few soft sparkles twinkle at the button for half a second
+` : ''}
+box.innerHTML = btn('Celebrate', { variant: 'primary', icon: 'sparkle' })
+const button = box.querySelector('.btn')
+
+button.addEventListener('click', () => {
+  pop(button.querySelector('svg'))
+  confetti(button${opts.length ? `, { ${opts.join(', ')} }` : ''})${opts.length ? '' : '   // 120 pieces, theme colours'}
+})`),
+            HTML(`<button type="button" class="btn btn--primary"><svg>…sparkle…</svg><span>Celebrate</span></button>
+<!-- while pieces are in the air confetti() adds this to <body> (and removes it afterwards):
+<canvas class="confetti-layer" aria-hidden="true"></canvas> -->`),
+            CSS(c.colors === 'theme' ? `/* the default colours are read from the theme where the burst starts:
+   --accent, --hue-amber, --hue-teal, --hue-rose, --hue-sky, --hue-violet, --good */
+:root { --accent: #5b4cf0; }` : `/* colors: 'var(--accent)' style values are read from the theme where the burst starts */
+.confetti-layer { /* from @tandem/motion/motion.css: fixed over the page, ignores the mouse */ }`),
+          ];
+        },
+      },
+      {
+        title: 'After a payment',
+        desc: 'Pay, wait a moment, and the burst says it worked. The promise <code>confetti()</code> returns waits until the last piece has landed, so the button can come back after.',
+        stage: { height: 280 },
+        controls: [
+          { type: 'seg', key: 'from', label: 'Fire from', options: [['button', 'The button'], ['corners', 'Both corners'], ['top', 'Rain from the top']], value: 'button' },
+          { type: 'range', key: 'duration', label: 'Pieces live for', min: 1.5, max: 6, step: 0.5, value: 3, unit: ' s' },
+          { type: 'switch', key: 'wait', label: 'Wait for it to land', value: true },
+        ],
+        html: () => `<div class="card cp-confetti-pay">
+          <div class="cp-confetti-pay__row"><span>${icon('box')}</span><div><b>Order #1048</b><small>2 items · pick-up Friday</small></div><b class="cp-confetti-pay__sum">฿1,290</b></div>
+          ${C.btn('Pay ฿1,290', { variant: 'dark', icon: 'card', block: true, cls: 'cp-confetti-pay__go' })}
+          <p class="mo-hint" aria-live="polite">Test card — nothing is charged</p>
+        </div>`,
+        mount: (stage, c) => {
+          const b = stage.querySelector('.cp-confetti-pay__go'), label = b.querySelector('span'), out = stage.querySelector('.mo-hint');
+          let t = 0;
+          b.addEventListener('click', () => {
+            if (b.disabled) return;
+            b.disabled = true; label.textContent = 'Paying…';
+            t = setTimeout(async () => {
+              if (!b.isConnected) return;
+              b.querySelector('svg').outerHTML = icon('check'); label.textContent = 'Paid'; M.pop(b); out.textContent = 'Payment received';
+              const bursts = cfFrom(c.from, b).map(([at, extra]) => M.confetti(at, { duration: c.duration, ...extra }));
+              if (c.wait) await Promise.all(bursts); else await new Promise((r) => { t = setTimeout(r, 600); });
+              if (!b.isConnected) return;
+              b.disabled = false; b.querySelector('svg').outerHTML = icon('card'); label.textContent = 'Pay ฿1,290'; out.textContent = 'Test card — nothing is charged';
+            }, 900);
+          });
+          return () => { clearTimeout(t); M.confetti.clear(); };
+        },
+        code: (c) => {
+          const d = +c.duration !== 3 ? `duration: ${c.duration}` : '';
+          const fire = c.from === 'corners'
+            ? `confetti({ x: 0, y: innerHeight }, { angle: 60, spread: 50, velocity: 1.35${d ? ', ' + d : ''} }),     // bottom left, up and right
+    confetti({ x: innerWidth, y: innerHeight }, { angle: 120, spread: 50, velocity: 1.35${d ? ', ' + d : ''} }),   // bottom right, up and left`
+            : c.from === 'top'
+              ? `...[0.1, 0.3, 0.5, 0.7, 0.9].map((f) =>        // five bursts across the top, shooting down
+      confetti({ x: innerWidth * f, y: -20 }, { angle: 270, spread: 140, velocity: 0.4, count: 40${d ? ', ' + d : ''} })),`
+              : `confetti(payButton${d ? `, { ${d} }` : ''}),`;
+          return [
+            JS(`import { confetti, pop } from '@tandem/motion'
+
+payButton.addEventListener('click', async () => {
+  payButton.disabled = true
+  text.textContent = 'Paying…'
+  await pay()                          // your own code
+  text.textContent = 'Paid'
+  pop(payButton)
+  const bursts = [
+    ${fire}
+  ]
+${c.wait ? `  await Promise.all(bursts)            // resolves when the last piece has landed
+  payButton.disabled = false` : `  payButton.disabled = false           // don't wait: the confetti keeps falling on its own
+  // bursts[0].stop() clears a burst early; confetti.clear() clears them all`}
+})`),
+            HTML(`<button type="button" class="btn btn--dark btn--block"><svg>…card…</svg><span>Pay ฿1,290</span></button>`),
+          ];
+        },
+      },
+    ],
+    api: [
+      ['confetti(origin, options)', 'Fire a burst. <code>origin</code> is an element or selector (from its centre) or <code>{ x, y }</code> in window pixels. Returns a promise that resolves when its last piece is gone.'],
+      ['count · spread · angle · velocity', 'Pieces (120, at most 600), width of the burst in degrees (100), which way it shoots (90 = up, 45 = up-right, 270 = down) and how hard (1).'],
+      ['colors · shapes', "Default colours: <code>--accent</code> and the theme hues. <code>'var(--name)'</code> values work. Shapes: <code>rect</code>, <code>circle</code>, <code>strip</code>, <code>star</code>."],
+      ['gravity · duration · zIndex', 'How fast it falls (1), seconds a piece lives at most (3; it fades at the end), and the canvas layer (9999).'],
+      ['reduced', "With reduced motion: <code>'sparkle'</code> (a few soft twinkles at the origin, nothing moves) or <code>'none'</code>."],
+      ['party.stop() · confetti.clear()', 'Clear one burst now, or every burst.'],
+    ],
+    notes: '<p>The canvas is <code>aria-hidden</code> and ignores the mouse, so the page stays usable while it falls; it is sized for sharp screens and follows window resizes. When the last piece lands the animation frame stops and the canvas is removed — nothing keeps running. A hidden tab pauses it without pieces jumping. With reduced motion nothing flies: nine soft sparkles fade in and out around the origin (pass <code>reduced: \'none\'</code> for nothing at all).</p>',
+  },
+  burger: {
+    title: 'Burger menu',
+    lead: 'The three-line menu icon turns into an ✕: the top and bottom lines <b>slide to the middle</b> while the middle one shrinks away, then they <b>turn and meet</b> as a cross with a small springy settle. Closing plays it backwards. The button’s <code>aria-expanded</code> and label follow.',
+    examples: [
+      {
+        title: 'Mobile menu',
+        desc: 'Tap the three lines: the menu unfolds and its links arrive one by one. Escape or a link closes it and puts focus back on the button.',
+        stage: { height: 430 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'arrive', label: 'Links arrive', options: [['rise', 'Rise'], ['slide', 'Slide in'], ['fade', 'Fade']], value: 'rise' },
+          { type: 'range', key: 'stagger', label: 'Delay between links', min: 0, max: 0.15, step: 0.01, value: 0.05, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'toggle', label: 'Open / close', icon: 'menu', primary: true, run: (stage) => stage.querySelector('.cp-burger-btn')?.click() },
+        ],
+        html: (c) => {
+          const T = BG_T[c.lang];
+          return `<div class="cp-burger-phone">
+            <header class="cp-burger-head"><b>${esc(T.brand)}</b><button type="button" class="iconbtn cp-burger-btn">${M.burgerIcon()}</button></header>
+            <div class="cp-burger-panel" id="cp-burger-menu" hidden>
+              <nav aria-label="${esc(T.brand)}">${T.links.map((l) => `<a href="#" data-i>${esc(l)}</a>`).join('')}</nav>
+              <a href="#" class="btn btn--primary btn--block cp-burger-cta" data-i>${esc(T.cta)}</a>
+            </div>
+            <div class="cp-burger-body"><h4>${esc(T.hello)}</h4><p>${esc(T.sub)}</p><div class="cp-burger-ph"></div><div class="cp-burger-ph"></div></div>
+            <p class="mo-hint cp-burger-out" aria-live="polite"></p>
+          </div>`;
+        },
+        mount: (stage, c) => {
+          const T = BG_T[c.lang], g = M.g;
+          M.reduceMotion(c.rm ? true : null);
+          const btn = stage.querySelector('.cp-burger-btn'), panel = stage.querySelector('.cp-burger-panel'), items = [...panel.querySelectorAll('[data-i]')], out = stage.querySelector('.cp-burger-out');
+          const show = (open) => {
+            g.killTweensOf([panel, ...items]);
+            panel.inert = !open;
+            if (M.RM()) { panel.hidden = !open; g.set(items, { clearProps: 'all' }); return; }
+            if (open) {
+              panel.hidden = false;
+              g.fromTo(panel, { height: 0 }, { height: 'auto', duration: 0.45, ease: 'power3.out' });
+              g.fromTo(items, BG_FROM[c.arrive], { opacity: 1, x: 0, y: 0, duration: 0.45, ease: 'back.out(1.6)', stagger: c.stagger, delay: 0.1 });
+            } else {
+              g.to(items, { opacity: 0, duration: 0.15 });
+              g.to(panel, { height: 0, duration: 0.35, ease: 'power3.inOut', onComplete: () => { panel.hidden = true; } });
+            }
+          };
+          const menu = M.bindBurger(btn, { controls: 'cp-burger-menu', words: T.words || undefined, onToggle: show });
+          items.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); out.textContent = T.picked(a.textContent); menu.set(false); btn.focus(); }));
+          return () => { menu.destroy(); g.killTweensOf([panel, ...items]); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = BG_T[c.lang];
+          return [
+            JS(`import { bindBurger, burgerIcon, gsap${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // the icon swaps at once and the menu just appears
+` : ''}
+menuButton.innerHTML = burgerIcon()
+const links = panel.querySelectorAll('a')
+
+const menu = bindBurger(menuButton, {
+  controls: 'main-menu',             // sets aria-controls${T.words ? `\n  words: { open: ${q(T.words.open)}, close: ${q(T.words.close)} },   // the button's label` : ''}
+  onToggle(open) {
+    panel.hidden = false
+    if (open) {
+      gsap.fromTo(panel, { height: 0 }, { height: 'auto', duration: 0.45, ease: 'power3.out' })
+      gsap.fromTo(links, ${bgFromCode(c.arrive)}, { opacity: 1, x: 0, y: 0, ease: 'back.out(1.6)', stagger: ${c.stagger}, delay: 0.1 })
+    } else {
+      gsap.to(panel, { height: 0, duration: 0.35, onComplete: () => (panel.hidden = true) })
+    }
+  },
+})
+links.forEach((a) => a.addEventListener('click', () => menu.set(false)))   // Escape closes it too`),
+            HTML(`<header class="top">
+  <b>${esc(T.brand)}</b>
+  <button type="button" class="iconbtn" aria-expanded="false" aria-label="${esc(T.words?.open || 'Open menu')}">
+    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+</header>
+<div class="menu" id="main-menu" hidden>
+  <nav>${T.links.map((l) => `\n    <a href="/">${esc(l)}</a>`).join('')}
+  </nav>
+  <a class="btn btn--primary btn--block" href="/book">${esc(T.cta)}</a>
+</div>`),
+            CSS(`/* .burger comes from @tandem/motion/motion.css */
+.menu { overflow: hidden; }   /* so the height can unfold */
+.menu nav a { display: block; padding: 12px 0; font-size: 22px; font-weight: 700; }`),
+          ];
+        },
+      },
+      {
+        title: 'The icon on its own',
+        desc: 'Any button can hold it: the lines take the text colour. Change the size, line weight and speed; <code>burger(button, open)</code> morphs it without wiring clicks.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']], value: 'md' },
+          { type: 'range', key: 't', label: 'Line weight', min: 1.5, max: 3.5, step: 0.25, value: 2, unit: ' px' },
+          { type: 'switch', key: 'round', label: 'Rounded ends', value: true },
+          { type: 'range', key: 'duration', label: 'Duration', min: 0.2, max: 1.2, step: 0.05, value: 0.45, unit: ' s' },
+          { type: 'button', key: 'all', label: 'Toggle all', icon: 'refresh', primary: true, run: (stage) => stage.querySelectorAll('.cp-burger-demo button').forEach((b) => b.click()) },
+        ],
+        html: (c) => {
+          const cls = c.size === 'md' ? '' : `burger--${c.size}`, st = `style="--burger-t:${c.t}px;--burger-r:${c.round ? '2px' : '0'}"`;
+          return `<div class="cp-burger-demo" ${st}>
+            <button type="button" class="iconbtn">${M.burgerIcon({ cls })}</button>
+            <button type="button" class="cp-burger-round">${M.burgerIcon({ cls })}</button>
+            <button type="button" class="btn">${M.burgerIcon({ cls })}<span>Menu</span></button>
+          </div>`;
+        },
+        mount: (stage, c) => {
+          const menus = [...stage.querySelectorAll('.cp-burger-demo button')].map((b) => M.bindBurger(b, { duration: c.duration, escape: false }));
+          return () => menus.forEach((m) => m.destroy());
+        },
+        code: (c) => {
+          const cls = c.size === 'md' ? '' : `{ cls: 'burger--${c.size}' }`;
+          return [
+            JS(`import { burgerIcon, burger, bindBurger } from '@tandem/motion'
+
+button.innerHTML = burgerIcon(${cls})
+bindBurger(button${+c.duration !== 0.45 ? `, { duration: ${c.duration} }` : ''})       // click toggles; label "Open menu" / "Close menu"
+
+// or drive it yourself
+burger(button, true${+c.duration !== 0.45 ? `, { duration: ${c.duration} }` : ''})    // ✕  (aria-expanded="true")
+burger(button, false)   // ☰`),
+            HTML(`<button type="button" class="iconbtn" aria-label="Open menu" aria-expanded="false">
+  <span class="burger${c.size === 'md' ? '' : ` burger--${c.size}`}" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>`),
+            CSS(`.burger {
+  --burger-w: ${{ sm: 16, md: 20, lg: 24 }[c.size]}px;   /* width */
+  --burger-h: ${{ sm: 11, md: 14, lg: 17 }[c.size]}px;   /* top line to bottom line */
+  --burger-t: ${c.t}px;    /* line weight */
+  --burger-r: ${c.round ? '2px' : '0'};${c.round ? '    /* rounded ends */' : '      /* square ends */'}
+}`),
+          ];
+        },
+      },
+    ],
+    api: [
+      ['burgerIcon({ cls })', 'The icon markup: <code>&lt;span class="burger"&gt;</code> with three lines in <code>currentColor</code>. Put it in any button. <code>burger--sm</code> / <code>burger--lg</code> for other sizes.'],
+      ['burger(button, open, { duration, words })', 'Morph to ✕ (<code>true</code>) or ☰ (<code>false</code>); leave <code>open</code> out to toggle. Sets <code>aria-expanded</code> (and <code>aria-label</code> when words are known). Returns the GSAP timeline.'],
+      ['bindBurger(button, options)', 'Wire clicks: <code>onToggle(open, button)</code>, <code>open</code>, <code>duration</code> (0.45), <code>words: { open, close }</code> for the label (<code>false</code> leaves it alone), <code>controls</code> (the menu id → <code>aria-controls</code>), <code>escape</code> (true: Escape closes and refocuses the button).'],
+      ['menu.open · menu.set(open, { silent }) · menu.toggle() · menu.destroy()', 'Read or change it from code; <code>silent</code> skips <code>onToggle</code>.'],
+      ['--burger-w · --burger-h · --burger-t · --burger-r', 'Width, height (top line to bottom line), line weight and corner radius of the lines.'],
+    ],
+    notes: '<p>The button keeps working as a normal button: Enter and Space toggle it, <code>aria-expanded</code> says whether the menu is open and the label changes between “Open menu” and “Close menu” (any language through <code>words</code>). Escape closes an open menu and puts focus back on the button. Showing and hiding the menu itself is yours, in <code>onToggle</code>. With reduced motion the icon swaps at once.</p>',
   },
 };

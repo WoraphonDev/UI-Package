@@ -774,6 +774,191 @@ const wzSignupSteps = (T, c, later) => [
       + `<label class="cp-wizard-opt cp-wizard-opt--sw">${C.sw(false, T.bookings, 'data-name="bookings"')}<span>${esc(T.bookings)}</span></label>` },
 ];
 
+/* donut chart page data */
+const DNT_SALES = [['Coffee', 2480], ['Pastries', 1320], ['Sandwiches', 940], ['Tea', 760], ['Merch', 410]];
+const DNT_EXTRA = ['Gift cards', 380];                  // "New data" adds / removes this one
+const dntUsd = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const dntJiggle = (rows) => rows.map(([label, v]) => ({ label, value: Math.round((v * (0.55 + Math.random() * 0.9)) / 10) * 10 }));
+const DNT_SORT = { none: false, desc: 'desc', asc: 'asc' };
+const DNT_TEAM = [[164, 'Kitchen', 'ครัว'], [212, 'Front of house', 'หน้าร้าน'], [96, 'Delivery', 'ส่งของ'], [72, 'Office', 'ออฟฟิศ'], [48, 'Cleaning', 'ทำความสะอาด']];
+const DNT_T = {
+  en: { title: 'Hours by team this week', label: 'Hours by team this week', unit: (v) => `${v.toLocaleString('en-US')} h`, centre: 'This week', words: null },
+  th: { title: 'ชั่วโมงทำงานแต่ละทีม สัปดาห์นี้', label: 'ชั่วโมงทำงานแต่ละทีม สัปดาห์นี้', unit: (v) => `${v.toLocaleString('th-TH')} ชม.`, centre: 'สัปดาห์นี้',
+    words: {
+      label: 'กราฟ', total: 'รวม', keys: 'กดลูกศรเพื่อไปทีละส่วน กด Enter เพื่อเลือก',
+      slice: (label, value, pct) => `${label}: ${value}, ${pct}`,
+      summary: (label, total, n) => `${label} มี ${n} ทีม รวม ${total}`,
+      selected: (label) => `เลือก${label}แล้ว`, cleared: 'ยกเลิกการเลือกแล้ว',
+      part: 'ทีม', value: 'ชั่วโมง', share: 'สัดส่วน',
+    } },
+};
+const dntTeam = (lang) => DNT_TEAM.map(([value, en, th]) => ({ label: lang === 'th' ? th : en, value }));
+
+/* gauge page data */
+const GGE_SALES = { value: 864, max: 1500, goal: 1200 };
+const ggeUsd = (v) => '$' + Math.round(v).toLocaleString('en-US');
+const ggeRandom = (lo, hi) => Math.round((lo + Math.random() * (hi - lo)) / 2) * 2;
+const GGE_T = {
+  en: { title: 'Customer score this month', label: 'Out of 100', zones: ['Low', 'Fair', 'Great'], words: null },
+  th: { title: 'คะแนนความพอใจของลูกค้าเดือนนี้', label: 'เต็ม 100', zones: ['ต่ำ', 'พอใช้', 'ดีมาก'],
+    words: {
+      label: 'มาตรวัด', goal: (goal) => `เป้า ${goal}`, reached: 'ถึงเป้าแล้ว',
+      valuetext: (value, goal, zone) => `${value}${zone ? ` (${zone})` : ''}${goal ? ` เป้า ${goal}` : ''}`,
+    } },
+};
+const ggeZones = (lang) => [[50, 'bad'], [75, 'warn'], [100, 'good']].map(([to, tone], k) => ({ to, tone, label: GGE_T[lang].zones[k] }));
+
+/* password strength page data */
+const PWM_TH = { empty: 'พิมพ์รหัสผ่าน', tooWeak: 'อ่อนมาก', weak: 'อ่อน', okay: 'พอใช้', strong: 'แข็งแรง',
+  strength: (l) => `ความปลอดภัยของรหัสผ่าน: ${l}`, needs: 'รหัสผ่านต้องมี:', met: 'ผ่านแล้ว', unmet: 'ยังไม่ผ่าน', show: 'แสดงรหัสผ่าน', hide: 'ซ่อนรหัสผ่าน' };
+const PWM_LEVEL = { empty: 'empty', tooWeak: 'too weak', weak: 'weak', okay: 'okay', strong: 'strong' };
+const PWM_NEED = [['2', 'Weak'], ['3', 'Okay'], ['4', 'Strong']];
+/* example 2: a team account with its own rules, in Thai or English */
+const PWM_TEAM = {
+  en: { label: 'Password for the team account', hint: 'The shop tablet signs in with this.', words: null,
+    rules: ['10 or more characters', 'Letters and numbers', 'Doesn’t contain your name (Somchai)', 'No spaces'] },
+  th: { label: 'รหัสผ่านบัญชีทีม', hint: 'แท็บเล็ตหน้าร้านจะใช้รหัสนี้เข้าระบบ', words: PWM_TH,
+    rules: ['อย่างน้อย 10 ตัวอักษร', 'มีทั้งตัวอักษรและตัวเลข', 'ไม่มีชื่อของคุณ (สมชาย)', 'ไม่มีช่องว่าง'] },
+};
+const PWM_TESTS = [
+  (v) => [...v].length >= 10,
+  (v) => /\p{L}/u.test(v) && /\p{Nd}/u.test(v),
+  (v) => !!v && !/somchai|สมชาย/i.test(v),
+  (v) => !!v && !/\s/.test(v),
+];
+const pwmTeamRules = (T) => ['long', 'mix', 'name', 'space'].map((id, i) => ({ id, test: PWM_TESTS[i], label: T.rules[i] }));
+/** Show the live state under a demo: “okay · valid”. */
+const pwmShow = (out, s) => { out.innerHTML = `<b>${PWM_LEVEL[s.level]}</b> · score ${s.score} / 4 · ${s.valid ? '<b class="cp-ok">valid</b>' : 'not valid yet'}`; };
+/** Type a password into the demo field one key at a time, so the meter can be watched filling up. */
+const pwmType = (stage, text) => {
+  const input = stage.querySelector('.cp-pwm input'); if (!input) return;
+  clearInterval(stage.__pwmT);
+  input.value = ''; input.dispatchEvent(new Event('input', { bubbles: true }));
+  let i = 0;
+  stage.__pwmT = setInterval(() => {
+    if (!input.isConnected || i >= text.length) { clearInterval(stage.__pwmT); return; }
+    input.value += text[i++]; input.dispatchEvent(new Event('input', { bubbles: true }));
+  }, M.RM() ? 0 : 90);
+};
+
+/* sign in / create account page data */
+const AUTH_RESULTS = [['ok', 'Works'], ['wrong', 'Wrong password'], ['down', 'Server down']];
+/** A pretend server: answers after a moment. Nothing is sent anywhere. */
+const authFake = (result, later, T) => (values, mode) => new Promise((done, fail) => later(() => {
+  if (result === 'down') fail(new Error(''));                                           // no message → words.failed
+  else if (result === 'wrong') fail(Object.assign(new Error(mode === 'up' ? T.taken : T.wrong), { field: mode === 'up' ? 'email' : 'password' }));
+  else done(mode === 'up' ? T.welcome((values.name || '').split(' ')[0]) : T.signed(values.email));
+}, 1200));
+/** Fill the demo card with sample values (as if typed). */
+const authFill = (stage) => {
+  const set = (n, v) => { const i = stage.querySelector(`.auth input[name="${n}"]`); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+  set('name', 'Ploy Chan'); set('email', 'ploy@example.com'); set('password', 'Blue-kettle-42'); set('confirm', 'Blue-kettle-42');
+};
+/** words as a JS literal for the code tab (functions print as written). */
+const authLit = (w, pad = '    ') => Object.entries(w).map(([k, v]) => (v && typeof v === 'object'
+  ? `${pad}${k}: {\n${authLit(v, pad + '  ')}\n${pad}},`
+  : `${pad}${k}: ${typeof v === 'function' ? String(v) : q(v)},`)).join('\n');
+const AUTH_T = {
+  en: { lead: 'Sign in to see your bookings.', words: null, wrong: 'That password isn’t right.', taken: 'That email already has an account.',
+    welcome: (n) => (n ? `Account created. Welcome, ${n}!` : 'Account created. Welcome!'), signed: (e) => `Signed in as ${e}.`, forgot: (e) => (e ? `A reset link would go to ${e}.` : 'Type your email first, then press “Forgot password?”.') },
+  th: { lead: 'เข้าสู่ระบบเพื่อดูการจองของคุณ', wrong: 'รหัสผ่านไม่ถูกต้อง', taken: 'อีเมลนี้มีบัญชีอยู่แล้ว',
+    welcome: (n) => `สร้างบัญชีแล้ว ยินดีต้อนรับ${n ? `คุณ${n}` : ''}`, signed: (e) => `เข้าสู่ระบบด้วย ${e} แล้ว`, forgot: (e) => (e ? `ระบบจะส่งลิงก์ตั้งรหัสใหม่ไปที่ ${e}` : 'พิมพ์อีเมลก่อน แล้วกด “ลืมรหัสผ่าน?”'),
+    words: {
+      signIn: 'เข้าสู่ระบบ', signUp: 'สร้างบัญชี', modes: 'เข้าสู่ระบบหรือสร้างบัญชีใหม่',
+      name: 'ชื่อ–นามสกุล', email: 'อีเมล', password: 'รหัสผ่าน', confirm: 'ยืนยันรหัสผ่าน',
+      emailPh: 'you@example.com', newPasswordPh: 'อย่างน้อย 8 ตัวอักษร', remember: 'จดจำฉันไว้', forgot: 'ลืมรหัสผ่าน?',
+      nameMissing: 'กรุณาใส่ชื่อ', emailMissing: 'กรุณาใส่อีเมล', emailBad: 'อีเมลยังไม่ครบ เช่น name@example.com',
+      passwordMissing: 'กรุณาใส่รหัสผ่าน', passwordWeak: 'รหัสผ่านยังไม่ปลอดภัยพอ ดูรายการด้านล่าง', passwordShort: (n) => `ใช้อย่างน้อย ${n} ตัวอักษร`,
+      confirmMissing: 'พิมพ์รหัสผ่านอีกครั้ง', confirmBad: 'รหัสผ่านสองช่องไม่ตรงกัน',
+      invalid: (n) => `กรุณาตรวจสอบ ${n} ช่องที่มีสีแดง`, busyIn: 'กำลังเข้าสู่ระบบ…', busyUp: 'กำลังสร้างบัญชี…',
+      doneIn: 'เข้าสู่ระบบแล้ว', doneUp: 'สร้างบัญชีแล้ว', failed: 'มีบางอย่างผิดพลาด ลองอีกครั้งนะ',
+      show: 'แสดงรหัสผ่าน', hide: 'ซ่อนรหัสผ่าน',
+      meter: { empty: 'พิมพ์รหัสผ่าน', tooWeak: 'อ่อนมาก', weak: 'อ่อน', okay: 'พอใช้', strong: 'แข็งแรง',
+        strength: (l) => `ความปลอดภัยของรหัสผ่าน: ${l}`, needs: 'รหัสผ่านต้องมี:', length: (n) => `อย่างน้อย ${n} ตัวอักษร`,
+        case: 'ตัวพิมพ์ใหญ่และตัวพิมพ์เล็ก', number: 'ตัวเลขอย่างน้อย 1 ตัว', symbol: 'สัญลักษณ์อย่างน้อย 1 ตัว เช่น ! หรือ #', met: 'ผ่านแล้ว', unmet: 'ยังไม่ผ่าน' },
+    } },
+};
+
+/* ---------------- spinner: a bookings list that reloads, in two languages ---------------- */
+const SPN_T = {
+  en: { title: 'Today’s bookings', refresh: 'Refresh', refreshing: 'Refreshing…', loading: 'Loading bookings…', short: 'Loading…', done: 'Up to date',
+    rows: [['09:00', 'Scooter 125', 'Somchai'], ['10:30', 'City bike', 'Anna K.'], ['13:00', 'Scooter 160', 'Nok'], ['16:15', 'Step-through 110', 'Tom']] },
+  th: { title: 'การจองวันนี้', refresh: 'รีเฟรช', refreshing: 'กำลังรีเฟรช…', loading: 'กำลังโหลดรายการจอง…', short: 'กำลังโหลด…', done: 'อัปเดตแล้ว',
+    rows: [['09:00', 'สกู๊ตเตอร์ 125', 'สมชาย'], ['10:30', 'จักรยาน', 'แอนนา'], ['13:00', 'สกู๊ตเตอร์ 160', 'นก'], ['16:15', 'รถครอบครัว 110', 'ต้อม']] },
+};
+/** Three or four of the rows (in time order), different each time so a refresh visibly changes something. */
+const spnRows = (T, drop = (Math.random() * (T.rows.length + 1)) | 0) => T.rows.filter((r, i) => i !== drop).map(([t, what, who]) => `<li><b>${t}</b><span>${esc(what)}</span><small>${esc(who)}</small></li>`).join('');
+const SPN_LABEL = { hidden: '', beside: 'Loading…', under: 'Loading…' };
+
+/* heatmap demo data (days relative to today, so the demo always looks current) */
+const hmapIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const hmapDay = (k) => { const d = new Date(); d.setDate(d.getDate() + k); return hmapIso(d); };
+/** A small repeatable random generator, so “New data” gives new numbers but each mount looks the same. */
+const hmapRand = (seed) => () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+// how busy each weekday is (Sun … Sat) for a small studio: weekends are busiest
+const HMAP_WEEK = [17, 6, 8, 9, 10, 15, 22];
+/** One { date, value } per day for the last 53 weeks; it gets busier towards today, a few days are closed. */
+const hmapBookings = (seed = 7) => {
+  const r = hmapRand(seed), out = [];
+  for (let k = -371; k <= 0; k++) {
+    const d = new Date(); d.setDate(d.getDate() + k);
+    const trend = 0.65 + 0.5 * ((k + 371) / 371), quiet = r() < 0.04;
+    out.push({ date: hmapIso(d), value: quiet ? 0 : Math.round(HMAP_WEEK[d.getDay()] * trend * (0.45 + r() * 1.1)) });
+  }
+  return out;
+};
+/** Shop orders as a function of the date (the heatmap asks for every day on show). */
+const hmapOrders = (seed, closedMondays) => (date) => {
+  if (closedMondays && date.getDay() === 1) return null;
+  const x = Math.sin(date.getFullYear() * 7.1 + date.getMonth() * 31.7 + date.getDate() * 3.3 + seed * 11.9) * 10000;
+  const r = x - Math.floor(x);
+  return Math.round([24, 9, 11, 12, 14, 19, 30][date.getDay()] * (0.5 + r));
+};
+const hmapBaht = (v) => `฿${Math.round(v * 180).toLocaleString('en-US')}`;   // about ฿180 an order
+const HMAP_T = {
+  en: { locale: 'en-GB', title: 'Bookings per day', sub: (w) => `Last ${w} weeks`, hint: 'Click a day, or Tab in and use the arrow keys.',
+    picked: (day, count) => `${day} — ${count}`, fmtDay: { weekday: 'long', day: 'numeric', month: 'long' },
+    words: { label: 'Bookings per day', count: (v, t) => (v == null ? 'No data' : `${t} ${v === 1 ? 'booking' : 'bookings'}`) } },
+  th: { locale: 'th-TH', title: 'การจองรายวัน', sub: (w) => `${w} สัปดาห์ล่าสุด`, hint: 'คลิกวันที่ หรือกด Tab แล้วใช้ลูกศร',
+    picked: (day, count) => `${day} — ${count}`, fmtDay: { weekday: 'long', day: 'numeric', month: 'long' },
+    words: { label: 'การจองรายวัน', keys: 'ลูกศรเลื่อนทีละวันหรือทีละสัปดาห์ Page Up / Page Down ทีละเดือน กด Enter เพื่อเลือกวัน',
+      less: 'น้อย', more: 'มาก', count: (v, t) => (v == null ? 'ไม่มีข้อมูล' : `${t} การจอง`),
+      summary: (label, from, to, total, best) => `${label} ${from} ถึง ${to} รวม ${total}${best ? ` วันที่ยุ่งที่สุด ${best}` : ''}`,
+      selected: (day) => `เลือก${day}แล้ว` } },
+};
+
+/* leaderboard demo data */
+// the team: [person index in people, Thai name, English role, Thai role]
+const LBD_TEAM = [[0, 'พิม', 'Design lead', 'หัวหน้าดีไซน์'], [1, 'อาทิตย์', 'Engineer', 'วิศวกร'], [2, 'มะลิ', 'Product', 'โปรดักต์'],
+  [3, 'นิรันดร์', 'Support', 'ซัพพอร์ต'], [4, 'กันยา', 'Marketing', 'การตลาด'], [5, 'ตะวัน', 'Sales', 'ฝ่ายขาย']];
+// tasks done per person, one row per week (same order as LBD_TEAM)
+const LBD_WEEKS = [[24, 31, 18, 27, 12, 20], [26, 29, 34, 22, 19, 28], [21, 33, 36, 30, 27, 17], [30, 25, 29, 35, 22, 24]];
+const lbdTeam = (lang, values) => LBD_TEAM.map(([p, th, role, thRole], i) => ({
+  id: `p${p}`, label: lang === 'th' ? th : people[p].name.split(' ')[0], sub: lang === 'th' ? thRole : role, value: values[i], avatar: people[p],
+}));
+const lbdShuffle = () => LBD_TEAM.map(() => 10 + Math.round(Math.random() * 30));
+const LBD_T = {
+  en: { title: 'Tasks done this week', week: (n) => `Week ${n}`,
+    words: { label: 'Tasks done this week' } },
+  th: { title: 'งานที่เสร็จสัปดาห์นี้', week: (n) => `สัปดาห์ที่ ${n}`,
+    words: { label: 'งานที่เสร็จสัปดาห์นี้', place: (n) => `อันดับ ${n}`, rank: (n) => `อันดับ ${n}:`,
+      up: (n) => `ขึ้น ${n} อันดับ`, down: (n) => `ลง ${n} อันดับ`, fresh: 'ใหม่', freshSr: 'เข้ามาใหม่',
+      movedUp: (label, place) => `${label} ขึ้นมา${place}`, joined: (label, place) => `${label} เข้ามาที่${place}`,
+      dropped: (label) => `${label} หลุดจากตาราง`, more: (n) => `และอีก ${n} รายการ` } },
+};
+// the shop: [id, name, category, units sold, price ฿]
+const LBD_SHOP = [
+  ['tote', 'Canvas tote', 'Bags', 64, 390], ['mug', 'Ceramic mug', 'Kitchen', 88, 250], ['note', 'Linen notebook', 'Paper', 52, 180],
+  ['candle', 'Scented candle', 'Home', 41, 320], ['cap', 'Cotton cap', 'Clothing', 37, 290], ['pen', 'Brass pen', 'Paper', 29, 450],
+  ['bottle', 'Steel bottle', 'Kitchen', 46, 420], ['socks', 'Wool socks', 'Clothing', 23, 160],
+];
+const LBD_EXTRA = ['lamp', 'Desk lamp', 'Home', 0, 890];   // “Add product” brings it in with a rush of sales
+const lbdShop = (units, show) => Object.entries(units).map(([id, n]) => {
+  const [, name, cat, , price] = [...LBD_SHOP, LBD_EXTRA].find((p) => p[0] === id);
+  return { id, label: name, sub: cat, value: show === 'baht' ? n * price : n };
+});
+const lbdBaht = (v) => `฿${v.toLocaleString('en-US')}`;
+
 /* Accordion demo data */
 const AC_SETTINGS = [
   { id: 'account', icon: 'user', title: 'Account', sub: 'Name, email and sign-in', body: '<p>Change the name people see, the email you sign in with, and turn on two-step sign-in.</p><p><a href="#">Edit account →</a></p>' },
@@ -3742,6 +3927,826 @@ const signup = wizard(document.querySelector('#signup'), {
       ['wz.next() → Promise&lt;boolean&gt; · wz.back() · wz.go(i) · wz.reset() · wz.setBusy(on) · wz.destroy()', '<code>go</code> moves without checking; <code>reset</code> puts the fields back as they started and goes to the first step.'],
     ],
     notes: '<p>Each panel is a <code>region</code> named by its heading. On every step change focus moves to the new heading and a live region says “Step 2 of 4: Delivery”. The steps along the top are buttons with <code>aria-current="step"</code> on the current one and “completed” / “not available yet” read after the name; the bar header is a <code>progressbar</code>. Enter in a text field works like Next (not while typing with an input method). With reduced motion panels swap at once and ticks appear without drawing.</p>',
+  },
+  donut: {
+    title: 'Donut chart',
+    lead: 'Parts of a whole — sales by category, hours by team. The slices <b>draw in one after another</b> and the total counts up in the middle. Point at a slice or its legend row and it <b>lifts out</b> while the middle shows its value and share. New data <b>morphs</b> the slices to their new shares instead of drawing again from zero.',
+    examples: [
+      {
+        title: 'Sales by category',
+        desc: 'Hover a slice or a legend row, or Tab to the ring and use the arrow keys. Click (or Enter) keeps a slice picked; click it again or press Esc to let go. “New data” morphs to a new week — and adds or removes “Gift cards”, which grows out of its neighbour or shrinks away.',
+        stage: { height: 380, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'legend', label: 'Legend', options: [['right', 'Right'], ['bottom', 'Bottom'], ['off', 'Off']], value: 'right' },
+          { type: 'seg', key: 'sort', label: 'Sort', options: [['none', 'As given'], ['desc', 'Biggest first'], ['asc', 'Smallest first']], value: 'none' },
+          { type: 'range', key: 'thickness', label: 'Thickness', min: 10, max: 60, step: 2, value: 26, unit: 'px' },
+          { type: 'range', key: 'gap', label: 'Gap', min: 0, max: 8, step: 1, value: 3, unit: 'px' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'new', label: 'New data', icon: 'refresh', primary: true, run: (stage) => stage.__dntNew?.() },
+        ],
+        html: () => '<div class="cp-dnt"><h4 class="cp-dnt__title">Sales by category<small>This week</small></h4><div class="cp-dnt__chart"></div><div class="cp-dnt__out">Picked: <b>nothing</b></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const out = stage.querySelector('.cp-dnt__out b');
+          let extra = false;
+          const chart = C.donut(stage.querySelector('.cp-dnt__chart'), {
+            data: DNT_SALES.map(([label, value]) => ({ label, value })),
+            thickness: c.thickness, gap: c.gap, legend: c.legend === 'off' ? false : c.legend, sort: DNT_SORT[c.sort],
+            format: dntUsd, label: 'Sales by category this week',
+            onSelect: (i, item) => { out.textContent = i < 0 ? 'nothing' : `${item.label} · ${dntUsd(item.value)} (${Math.round(item.share * 100)}%)`; },
+          });
+          stage.__dntNew = () => { extra = !extra; chart.set(dntJiggle(extra ? [...DNT_SALES, DNT_EXTRA] : DNT_SALES)); };
+          return () => { chart.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            `thickness: ${c.thickness},${c.thickness >= 50 ? '                  // a fat ring, close to a pie' : ''}`,
+            `gap: ${c.gap},${c.gap ? '' : '                         // slices touch'}`,
+            c.legend === 'off' ? 'legend: false,                  // no legend: point at the ring' : c.legend === 'bottom' ? "legend: 'bottom',               // rows under the ring" : "legend: 'right',                // drops under the ring when there is no room",
+            c.sort !== 'none' ? `sort: ${q(DNT_SORT[c.sort])},${c.sort === 'desc' ? '                  // biggest slice first' : '                   // smallest slice first'}` : '',
+          ].filter(Boolean);
+          return tabsOf(`import { donut } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // slices appear at once, changes jump\n" : ''}
+const chart = donut(document.querySelector('#sales'), {
+  data: [
+${DNT_SALES.map(([l, v]) => `    { label: ${q(l)}, value: ${v} },`).join('\n')}
+  ],
+  ${opts.join('\n  ')}
+  format: (v) => '$' + v.toLocaleString('en-US'),
+  label: 'Sales by category this week',
+  onSelect: (i, item) => showPicked(item),   // i is -1 when nothing is picked
+})
+
+// New data: slices morph to the new shares (matched by label)
+chart.set([
+  { label: 'Coffee', value: 2710 },
+  // …
+  { label: 'Gift cards', value: 380 },   // new: grows out of its neighbour; leave one out and it shrinks away
+])
+// chart.select('Tea') · chart.select(-1) · chart.data · chart.total · chart.destroy()`,
+          '<div id="sales"></div>',
+          `#sales { max-width: 620px; }
+#sales .dnt__slice { cursor: default; }   /* style the parts with CSS; each slice sets --c */`);
+        },
+      },
+      {
+        title: 'Hours by team (Thai or English)',
+        desc: 'Every text comes from <code>words</code>, the hours from <code>format</code>. <code>centre</code> sets the line under the total (or hides the middle). With the legend at the bottom the rows sit in a grid under the ring.',
+        stage: { height: 420, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'centre', label: 'Middle text', options: [['total', 'Total'], ['custom', 'This week'], ['off', 'None']], value: 'custom' },
+          { type: 'range', key: 'size', label: 'Size', min: 140, max: 260, step: 10, value: 200, unit: 'px' },
+        ],
+        html: (c) => `<div class="cp-dnt"><h4 class="cp-dnt__title">${esc(DNT_T[c.lang].title)}</h4><div class="cp-dnt__chart"></div></div>`,
+        mount: (stage, c) => {
+          const T = DNT_T[c.lang];
+          const chart = C.donut(stage.querySelector('.cp-dnt__chart'), {
+            data: dntTeam(c.lang), size: c.size, legend: 'bottom', sort: 'desc',
+            centre: c.centre === 'off' ? false : c.centre === 'custom' ? T.centre : undefined,
+            format: T.unit, label: T.label, ...(T.words ? { words: T.words } : {}),
+          });
+          return () => chart.destroy();
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = DNT_T[c.lang];
+          const centre = c.centre === 'off' ? '\n  centre: false,                 // nothing in the middle' : c.centre === 'custom' ? `\n  centre: ${q(T.centre)},          // the line under the total` : '';
+          return tabsOf(`import { donut } from '@tandem/components'
+
+donut(document.querySelector('#hours'), {
+  data: [
+${dntTeam(c.lang).map((d) => `    { label: ${q(d.label)}, value: ${d.value} },`).join('\n')}
+  ],
+  size: ${c.size},                       // px; shrinks with a narrow parent
+  legend: 'bottom',
+  sort: 'desc',${centre}
+  format: (v) => \`\${v.toLocaleString(${q(th ? 'th-TH' : 'en-US')})} ${th ? 'ชม.' : 'h'}\`,
+  label: ${q(T.label)},${th ? `
+  words: {
+    label: 'กราฟ', total: 'รวม', keys: 'กดลูกศรเพื่อไปทีละส่วน กด Enter เพื่อเลือก',
+    summary: (label, total, n) => \`\${label} มี \${n} ทีม รวม \${total}\`,
+    selected: (label) => \`เลือก\${label}แล้ว\`, cleared: 'ยกเลิกการเลือกแล้ว',
+    part: 'ทีม', value: 'ชั่วโมง', share: 'สัดส่วน',   // headings of the hidden table
+  },` : ''}
+})`,
+          '<div id="hours"></div>',
+          `#hours { max-width: 620px; }${c.size < 170 ? '\n#hours .dnt__val { font-size: 15px; }   /* a smaller number in a small ring */' : ''}`);
+        },
+      },
+    ],
+    api: [
+      ['donut(el, { data, size, thickness, gap, legend, sort, format, centre, label, words, onSelect })', "Each item is <code>{ label, value, tone }</code>. <code>tone</code> is <code>'accent' | 'good' | 'warn' | 'bad'</code>, a palette name (<code>'teal'</code>, <code>'rose'</code>, <code>'amber'</code>, <code>'sky'</code>, <code>'green'</code>, <code>'violet'</code>, <code>'slate'</code>, <code>'indigo'</code>) or any CSS colour; without one the colours follow the palette. <code>legend: 'right' | 'bottom' | false</code>, <code>sort: 'desc' | 'asc' | false</code>. <code>size</code>, <code>thickness</code> and <code>gap</code> are px. <code>centre</code> is the line under the total (<code>false</code> = nothing in the middle)."],
+      ['chart.set(data)', 'Slices morph from the shares on screen to the new ones and the total counts to its new value. Items are matched by <code>label</code>: a new one grows out of its neighbour, a missing one shrinks away.'],
+      ['chart.select(index | label | -1) · chart.data · chart.total · chart.selected', '<code>select</code> picks a slice from code (it does not call <code>onSelect</code>). <code>data</code> is <code>[{ label, value, share }]</code> with <code>share</code> from 0 to 1.'],
+      ['onSelect(index, { label, value, share }, chart)', 'Runs when someone picks a slice (click, Enter or a legend row); <code>index</code> is <code>-1</code> and the item <code>null</code> when nothing is picked.'],
+      ['words: { label, total, keys, pct, slice, summary, selected, cleared, part, value, share }', 'Every text a person can see or hear. <code>pct(n)</code>, <code>slice(label, value, pct)</code>, <code>summary(label, total, n)</code> and <code>selected(label)</code> are functions.'],
+      ['.dnt__slice · .dnt__key · .dnt__val · --c', 'Style the parts with CSS; each slice and legend row sets <code>--c</code> to its colour.'],
+    ],
+    notes: '<p>The slices are a <code>listbox</code> with one tab stop: ← → (and Home / End) move between them, Enter or Space picks one and Esc lets go. Each slice is read as “Coffee: $2,480, 43%”. Legend rows are buttons with <code>aria-pressed</code>. The full data, with a total row, is in a visually hidden <code>&lt;table&gt;</code>, and picking is announced. Colours come from the tone tokens, so they follow light and dark mode. With reduced motion the ring appears at once, the total does not count and changes jump to the new shares.</p>',
+  },
+  gauge: {
+    title: 'Gauge',
+    lead: 'One number against a goal — today’s sales, a customer score. The arc <b>fills</b>, the needle <b>swings to the value</b> and settles with a small overshoot, and the number <b>counts up</b>. A new value swings from where the needle is now, never from zero.',
+    examples: [
+      {
+        title: 'Daily sales goal',
+        desc: '“New value” swings to a random amount; “Reach the goal” goes past the tick, which pops while the line under the number turns to “Goal reached”. Turn the needle off and the number moves inside the arc.',
+        stage: { height: 340, pad: true, center: true },
+        controls: [
+          { type: 'switch', key: 'needle', label: 'Needle', value: true },
+          { type: 'switch', key: 'goal', label: 'Goal tick', value: true },
+          { type: 'switch', key: 'ends', label: 'Min / max labels', value: true },
+          { type: 'range', key: 'size', label: 'Size', min: 160, max: 320, step: 10, value: 260, unit: 'px' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'new', label: 'New value', icon: 'refresh', primary: true, run: (stage) => stage.__gge?.set(ggeRandom(150, 1150)) },
+          { type: 'button', key: 'hit', label: 'Reach the goal', icon: 'flag', run: (stage) => stage.__gge?.set(1248) },
+        ],
+        html: () => '<div class="cp-gge"><div class="cp-gge__chart"></div></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const chart = C.gauge(stage.querySelector('.cp-gge__chart'), {
+            value: GGE_SALES.value, min: 0, max: GGE_SALES.max, goal: c.goal ? GGE_SALES.goal : null,
+            needle: c.needle, ends: c.ends, size: c.size, format: ggeUsd, label: 'Sales today',
+          });
+          stage.__gge = chart;
+          return () => { chart.destroy(); stage.__gge = null; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            c.goal ? 'goal: 1200,                 // a tick on the arc + "Goal $1,200" under the number' : '',
+            !c.needle ? 'needle: false,              // no needle: the number sits inside the arc' : '',
+            !c.ends ? 'ends: false,                // no $0 / $1,500 under the ends' : '',
+            `size: ${c.size},                   // px; shrinks with a narrow parent`,
+          ].filter(Boolean);
+          return tabsOf(`import { gauge } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the arc, needle and number jump to the value\n" : ''}
+const sales = gauge(document.querySelector('#today'), {
+  value: ${GGE_SALES.value}, min: 0, max: ${GGE_SALES.max},
+  ${opts.join('\n  ')}
+  format: (v) => '$' + Math.round(v).toLocaleString('en-US'),
+  label: 'Sales today',
+})
+
+// later, when a sale comes in: swings from where the needle is now
+sales.set(${c.goal ? 1248 : 1040})${c.goal ? '   // past the goal: the tick pops, "Goal reached"' : ''}`,
+          '<div id="today"></div>',
+          `#today { max-width: ${c.size}px; margin: 0 auto; }
+#today .gge__fill { stroke: var(--good); }   /* style the parts; the fill uses --c */`);
+        },
+      },
+      {
+        title: 'Customer score with zones (Thai or English)',
+        desc: 'Coloured <code>zones</code> tint the track, and the filled arc takes the colour of the zone it reaches. Zone labels go into what screen readers hear. Every text comes from <code>words</code>.',
+        stage: { height: 360, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'zones', label: 'Zones', value: true },
+          { type: 'seg', key: 'tone', label: 'Fill (no zones)', options: [['accent', 'Accent'], ['teal', 'Teal'], ['good', 'Good']], value: 'accent' },
+          { type: 'button', key: 'new', label: 'New score', icon: 'refresh', primary: true, run: (stage) => stage.__gge?.set(ggeRandom(20, 98)) },
+        ],
+        html: (c) => `<div class="cp-gge"><h4 class="cp-gge__title">${esc(GGE_T[c.lang].title)}</h4><div class="cp-gge__chart"></div></div>`,
+        mount: (stage, c) => {
+          const T = GGE_T[c.lang];
+          const chart = C.gauge(stage.querySelector('.cp-gge__chart'), {
+            value: 82, min: 0, max: 100, goal: 80, zones: c.zones ? ggeZones(c.lang) : null, tone: c.tone,
+            size: 280, label: T.label, ...(T.words ? { words: T.words } : {}),
+          });
+          stage.__gge = chart;
+          return () => { chart.destroy(); stage.__gge = null; };
+        },
+        code: (c) => {
+          const th = c.lang === 'th', T = GGE_T[c.lang], z = ggeZones(c.lang);
+          return tabsOf(`import { gauge } from '@tandem/components'
+
+const score = gauge(document.querySelector('#score'), {
+  value: 82, min: 0, max: 100, goal: 80,${c.zones ? `
+  zones: [                                       // each runs from the one before (or min) up to 'to'
+${z.map((x) => `    { to: ${x.to}, tone: ${q(x.tone)}, label: ${q(x.label)} },`).join('\n')}
+  ],` : ''}${c.tone !== 'accent' ? `\n  tone: ${q(c.tone)},${c.zones ? '                                 // only used where no zone covers the value' : '                                 // colour of the filled arc'}` : ''}
+  size: 280,
+  label: ${q(T.label)},${th ? `
+  words: {
+    label: 'มาตรวัด', goal: (goal) => \`เป้า \${goal}\`, reached: 'ถึงเป้าแล้ว',
+    valuetext: (value, goal, zone) => \`\${value}\${zone ? \` (\${zone})\` : ''}\${goal ? \` เป้า \${goal}\` : ''}\`,
+  },` : ''}
+})
+score.set(64)   // swings back${c.zones ? ' and the arc turns to the warn colour' : ''}`,
+          '<div id="score"></div>',
+          `#score .gge__zone { stroke-opacity: .3; }   /* stronger zone tints */`);
+        },
+      },
+    ],
+    api: [
+      ['gauge(el, { value, min, max, goal, zones, tone, format, label, size, needle, ends, words })', "<code>zones</code> is <code>[{ to, tone, label }]</code>: each runs from the one before (or <code>min</code>) up to <code>to</code>. <code>tone</code> is <code>'accent' | 'good' | 'warn' | 'bad'</code>, a palette name (<code>'teal'</code>, <code>'rose'</code>, <code>'amber'</code>…) or any CSS colour. <code>goal</code> adds a tick and a line under the number. <code>needle: false</code> puts the number inside the arc; <code>ends: false</code> hides the min / max labels. <code>size</code> is the largest width in px."],
+      ['gg.set(value) · gg.value', 'Swings from where the needle is now: the arc fills or empties, the needle overshoots a little and settles, the number counts. Above <code>max</code> the arc stays full and the number keeps counting.'],
+      ['words: { label, goal, reached, valuetext }', '<code>goal(formattedGoal)</code> and <code>valuetext(value, goal, zone)</code> are functions; <code>reached</code> replaces the goal line once the value gets there.'],
+      ['gg.destroy()', 'Stops the motion and empties the element.'],
+      ['.gge__fill · .gge__zone · .gge__needle · .gge__num · --c', 'Style the parts with CSS; the filled arc and each zone set <code>--c</code>.'],
+    ],
+    notes: '<p>The dial is a <code>role="meter"</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> (kept inside the range) and <code>aria-valuetext</code> that says the formatted value, its zone and the goal. Each <code>set()</code> is read out by a polite live region. The drawing itself is hidden from screen readers. With reduced motion the arc, needle and number jump straight to the value.</p>',
+  },
+  password: {
+    title: 'Password strength',
+    lead: 'Attach it to a password field and people can see how strong their password is while they type. Four bars <b>fill one after another</b> and change colour together, the word beside them <b>rolls</b> to the new level, each rule in the list <b>ticks itself off</b> with a drawn tick, and a small padlock <b>clicks shut</b> when the password is strong. An eye button can show or hide the letters.',
+    examples: [
+      {
+        title: 'New password',
+        desc: 'Type a password, or press “Type a strong one” to watch it fill up. Try “summer”, then “Summer24”, then “Summer-24!”.',
+        stage: { height: 360 },
+        controls: [
+          { type: 'range', key: 'min', label: 'Shortest allowed', min: 6, max: 16, step: 1, value: 8, unit: ' characters' },
+          { type: 'seg', key: 'need', label: 'Good enough at', options: PWM_NEED, value: '3' },
+          { type: 'switch', key: 'reveal', label: 'Show / hide button', value: true },
+          { type: 'switch', key: 'list', label: 'Rules checklist', value: true },
+          { type: 'switch', key: 'lock', label: 'Padlock', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'type', label: 'Type a strong one', icon: 'key', primary: true, run: (stage) => pwmType(stage, 'Blue-kettle-42') },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => pwmType(stage, '') },
+        ],
+        html: (c) => `<div class="cp-form cp-pwm">
+          <div class="field"><label for="cp-pwm-new">New password</label>${C.input({ type: 'password', placeholder: `At least ${c.min} characters`, a: 'id="cp-pwm-new" autocomplete="new-password"' })}</div>
+          <p class="cp-note cp-pwm-out"></p></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const out = stage.querySelector('.cp-pwm-out');
+          const pw = C.passwordMeter(stage.querySelector('#cp-pwm-new'), {
+            min: c.min, minScore: +c.need, reveal: c.reveal, list: c.list, lock: c.lock, onChange: (s) => pwmShow(out, s),
+          });
+          pwmShow(out, pw.check());
+          return () => { clearInterval(stage.__pwmT); pw.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const lvl = { 2: 'weak', 3: 'okay', 4: 'strong' }[c.need];
+          const opts = [
+            c.min !== 8 ? `min: ${c.min},                          // the first rule: ${c.min} or more characters` : '',
+            +c.need !== 3 ? `minScore: ${c.need},                      // pw.valid from “${lvl}” up` : '',
+            c.reveal ? 'reveal: true,                     // eye button inside the field' : '',
+            !c.list ? 'list: false,                      // no checklist, just the bars' : '',
+            !c.lock ? 'lock: false,                      // no padlock' : '',
+            'onChange: (s) => { saveBtn.disabled = !s.valid },   // s = { score, level, valid, rules }',
+          ].filter(Boolean);
+          return tabsOf(`import { passwordMeter } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // bars, ticks and the padlock change at once\n" : ''}
+const pw = passwordMeter(document.querySelector('#new-password'), {
+  ${opts.join('\n  ')}
+})
+// pw.score (0–4) · pw.level ('tooWeak' … 'strong') · pw.valid · pw.rules
+// set input.value yourself? call pw.check()`,
+          `<div class="field">
+  <label for="new-password">New password</label>
+  <input class="input" id="new-password" type="password" autocomplete="new-password" placeholder="At least ${c.min} characters">
+</div>`,
+          `/* the meter is placed right after the field; colours follow the level */
+.pwm[data-level="strong"] { --pwm-c: var(--good); }${c.list ? '\n.pwm__rules { gap: 7px; }        /* space between the rules */' : ''}`);
+        },
+      },
+      {
+        title: 'Your own rules, in Thai or English',
+        desc: 'A team account with its own rules: try “somchai2024”, then “kettle2024”. Every word on screen and every word read out comes from <code>words</code> and the rule labels.',
+        stage: { height: 340 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'len', label: 'Score by length only', value: false },
+        ],
+        html: (c) => {
+          const T = PWM_TEAM[c.lang];
+          return `<div class="cp-form cp-pwm"><div class="field"><label for="cp-pwm-team">${esc(T.label)}</label>${C.input({ type: 'password', a: 'id="cp-pwm-team" autocomplete="new-password"' })}<small class="field__hint">${esc(T.hint)}</small></div></div>`;
+        },
+        mount: (stage, c) => {
+          const T = PWM_TEAM[c.lang];
+          const pw = C.passwordMeter(stage.querySelector('#cp-pwm-team'), {
+            rules: pwmTeamRules(T), reveal: true, words: T.words,
+            score: c.len ? (v) => Math.min(4, Math.floor([...v].length / 4)) : null,
+          });
+          return () => pw.destroy();
+        },
+        code: (c) => {
+          const T = PWM_TEAM[c.lang], th = c.lang === 'th';
+          return tabsOf(`import { passwordMeter } from '@tandem/components'
+
+const pw = passwordMeter(document.querySelector('#team-password'), {
+  rules: [
+    { id: 'long', test: (v) => [...v].length >= 10, label: ${q(T.rules[0])} },
+    { id: 'mix', test: (v) => /\\p{L}/u.test(v) && /\\p{Nd}/u.test(v), label: ${q(T.rules[1])} },
+    { id: 'name', test: (v) => !!v && !/somchai|สมชาย/i.test(v), label: ${q(T.rules[2])} },
+    { id: 'space', test: (v) => !!v && !/\\s/.test(v), label: ${q(T.rules[3])} },
+  ],${c.len ? `
+  score: (v) => Math.min(4, Math.floor([...v].length / 4)),   // only length counts: one bar per 4 characters` : `
+  // score: share of rules passed, at most 1 bar while the first rule fails`}
+  reveal: true,${th ? `
+  words: {
+    empty: 'พิมพ์รหัสผ่าน', tooWeak: 'อ่อนมาก', weak: 'อ่อน', okay: 'พอใช้', strong: 'แข็งแรง',
+    strength: (l) => \`ความปลอดภัยของรหัสผ่าน: \${l}\`,   // read out when the level changes
+    needs: 'รหัสผ่านต้องมี:', met: 'ผ่านแล้ว', unmet: 'ยังไม่ผ่าน', show: 'แสดงรหัสผ่าน', hide: 'ซ่อนรหัสผ่าน',
+  },` : ''}
+})`,
+          `<div class="field">
+  <label for="team-password">${esc(T.label)}</label>
+  <input class="input" id="team-password" type="password" autocomplete="new-password">
+  <small class="field__hint">${esc(T.hint)}</small>
+</div>`);
+        },
+      },
+      {
+        title: 'Show / hide on its own',
+        desc: 'Just the eye, for a sign-in field. A slash is drawn across it while the letters are visible; a mouse click keeps the cursor in the field.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Field size', options: [['md', 'Regular'], ['sm', 'Small']], value: 'md' },
+          { type: 'switch', key: 'shown', label: 'Start with letters visible', value: false },
+        ],
+        html: (c) => `<div class="cp-form cp-pwm"><div class="field"><label for="cp-pwm-in">Password</label><input class="input${c.size === 'sm' ? ' input--sm' : ''}" id="cp-pwm-in" type="password" autocomplete="current-password" value="kettle-2024"></div><p class="cp-note cp-pwm-out" aria-live="polite"></p></div>`,
+        mount: (stage, c) => {
+          const out = stage.querySelector('.cp-pwm-out');
+          const show = (on) => { out.innerHTML = on ? 'Letters <b>visible</b>' : 'Letters <b>hidden</b>'; };
+          const eye = C.passwordToggle(stage.querySelector('#cp-pwm-in'), { onToggle: show });
+          if (c.shown) eye.show(true);
+          show(eye.shown);
+          return () => eye.destroy();
+        },
+        code: (c) => tabsOf(`import { passwordToggle } from '@tandem/components'
+
+const eye = passwordToggle(document.querySelector('#password'), {
+  onToggle: (shown) => console.log(shown ? 'visible' : 'hidden'),
+})${c.shown ? `
+eye.show(true)          // start with the letters visible (the slash draws in)` : ''}
+// eye.shown · eye.show(false) · eye.destroy() puts the field back as it was`,
+        `<div class="field">
+  <label for="password">Password</label>
+  <input class="input${c.size === 'sm' ? ' input--sm' : ''}" id="password" type="password" autocomplete="current-password">
+</div>`,
+        c.size === 'sm' ? `/* the eye shrinks to fit a small field (already in @tandem/components/style.css) */
+.pwm__wrap > .input--sm ~ .pwm__eye { width: 28px; height: 28px; }` : ''),
+      },
+    ],
+    api: [
+      ['passwordMeter(input, { rules, min, minScore, score, reveal, list, lock, panel, words, onChange })', 'Puts the meter right after the field (or after its <code>&lt;label&gt;</code> when the input is inside one; <code>panel</code> picks another place). A rule is <code>{ id, test(value), label }</code>; the default four are length (<code>min</code>, 8), upper and lower case, a number and a symbol. <code>score(value, met)</code> returns 0–4 to replace the default scoring (the share of rules passed, at most 1 while the first rule fails). <code>minScore</code> (3) is the score <code>valid</code> needs.'],
+      ['pw.score · pw.level · pw.valid · pw.rules', '<code>level</code> is <code>\'empty\'</code>, <code>\'tooWeak\'</code>, <code>\'weak\'</code>, <code>\'okay\'</code> or <code>\'strong\'</code>; <code>rules</code> is <code>{ id: true | false }</code>. <code>onChange(state, pw)</code> gets the same four.'],
+      ['pw.check() · pw.reveal(on) · pw.destroy()', '<code>check</code> re-reads the field after you set its value in code (it also runs on the form’s reset). <code>destroy</code> removes the meter and the eye and puts the field back.'],
+      ['passwordToggle(input, { words: { show, hide }, onToggle })', 'Only the show / hide eye. Returns <code>{ shown, show(on), button, destroy() }</code>.'],
+      ['words', '<code>{ empty, tooWeak, weak, okay, strong, strength(level), needs, length(n), case, number, symbol, met, unmet, show, hide }</code>.'],
+      ['--pwm-c · .pwm[data-level]', 'The colour of the bars, word and padlock, set per level (red, amber, amber-green, green). Override it per level in your CSS.'],
+    ],
+    notes: '<p>The level word and the rules are linked to the field with <code>aria-describedby</code>, so a screen reader reads them when the field gets focus, and each rule says “done” or “not yet”. A polite live region reads the new level only when it changes, a moment after typing stops. The eye is a real button whose name switches between “Show password” and “Hide password”. With reduced motion the bars, ticks, word and padlock change at once.</p>',
+  },
+  auth: {
+    title: 'Sign in / sign up',
+    lead: 'One card for signing in and creating an account. The switch at the top <b>slides</b> between the two; for a new account the name field <b>grows open</b>, a strength meter grows in under the password and the button’s words <b>roll</b> to “Create account”. Sending checks each field first: a wrong one turns red, says why and the card gives a small <b>shake</b>. While your server answers, the button shows a spinner.',
+    examples: [
+      {
+        title: 'Sign in or create an account',
+        desc: 'Nothing is sent anywhere: a pretend server answers after a second. Pick what it says with “Pretend server”, press “Fill in” to skip the typing, or send it empty to see the checks.',
+        stage: { height: 640 },
+        controls: [
+          { type: 'seg', key: 'mode', label: 'Start on', options: [['in', 'Sign in'], ['up', 'Create account']], value: 'in' },
+          { type: 'seg', key: 'result', label: 'Pretend server', options: AUTH_RESULTS, value: 'ok' },
+          { type: 'switch', key: 'name', label: 'Name field', value: true },
+          { type: 'switch', key: 'confirm', label: 'Confirm password', value: false },
+          { type: 'switch', key: 'meter', label: 'Strength meter', value: true },
+          { type: 'switch', key: 'remember', label: 'Remember me', value: true },
+          { type: 'switch', key: 'forgot', label: 'Forgot password link', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'fill', label: 'Fill in', icon: 'edit', primary: true, run: (stage) => authFill(stage) },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.__auth?.reset() },
+        ],
+        html: () => '<div class="cp-auth"><div class="cp-auth__card"></div><p class="cp-note cp-auth-out"></p></div>',
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const timers = [], later = (fn, ms) => timers.push(setTimeout(fn, ms));
+          const T = AUTH_T.en, out = stage.querySelector('.cp-auth-out');
+          const show = (m) => { out.innerHTML = `auth.mode: <b>'${m}'</b>`; };
+          const f = stage.__auth = C.authForm(stage.querySelector('.cp-auth__card'), {
+            mode: c.mode, meter: c.meter,
+            fields: { name: c.name, confirm: c.confirm, remember: c.remember, forgot: c.forgot },
+            onSubmit: authFake(c.result, later, T),
+            onModeChange: show,
+            onForgot: (email) => say(T.forgot(email), { icon: 'mail' }),
+          });
+          show(f.mode);
+          return () => { timers.forEach(clearTimeout); f.destroy(); stage.__auth = null; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const fields = [!c.name && 'name: false', c.confirm && 'confirm: true', !c.remember && 'remember: false', !c.forgot && 'forgot: false'].filter(Boolean);
+          const answer = {
+            ok: `if (!res.ok) throw new Error(await res.text())    // shown in red under the button; the card shakes
+    return mode === 'up' ? 'Account created!' : \`Signed in as \${values.email}.\`   // shown in green`,
+            wrong: `if (res.status === 401) {
+      // name the field and it turns red with the message under it
+      throw Object.assign(new Error('That password isn’t right.'), { field: 'password' })
+    }`,
+            down: 'if (!res.ok) throw new Error()                    // no message → words.failed: “Something went wrong…”',
+          }[c.result];
+          const opts = [
+            c.mode === 'up' ? "mode: 'up',                              // start on “Create account”" : '',
+            fields.length ? `fields: { ${fields.join(', ')} },` : '',
+            !c.meter ? 'meter: false,                            // sign-up only checks the length (min: 8)' : '',
+            `onSubmit: async (values, mode) => {       // values = { ${[c.name && 'name', 'email', 'password', c.remember && 'remember'].filter(Boolean).join(', ')} }
+    const res = await fetch(\`/api/\${mode === 'up' ? 'sign-up' : 'sign-in'}\`, { method: 'POST', body: JSON.stringify(values) })
+    ${answer}
+  },`,
+            c.forgot ? 'onForgot: (email) => sendResetLink(email),' : '',
+            "onModeChange: (mode) => history.replaceState(null, '', mode === 'up' ? '#sign-up' : '#sign-in'),",
+          ].filter(Boolean);
+          return tabsOf(`import { authForm } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // fields appear at once, no roll, no shake\n" : ''}
+const auth = authForm(document.querySelector('#auth'), {
+  ${opts.join('\n  ')}
+})
+// auth.mode · auth.setMode('up') · auth.values · auth.setError('email', '…') · auth.reset() · auth.destroy()`,
+          '<div id="auth"></div>',
+          `/* the card is 380px wide at most; make it wider or narrower here */
+#auth .auth { width: min(${c.confirm ? 400 : 380}px, 100%); }${c.meter ? `
+/* the strength meter under the password (see Password strength) */
+#auth .pwm[data-level="strong"] { --pwm-c: var(--good); }` : ''}`);
+        },
+      },
+      {
+        title: 'In Thai',
+        desc: 'Every word on the card, every error and everything read out comes from <code>words</code> (the strength meter has its own <code>words.meter</code>). This one asks for the password twice.',
+        stage: { height: 680 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'mode', label: 'Start on', options: [['in', 'Sign in'], ['up', 'Create account']], value: 'up' },
+        ],
+        html: (c) => `<div class="cp-auth"><p class="cp-auth-lead">${esc(AUTH_T[c.lang].lead)}</p><div class="cp-auth__card"></div></div>`,
+        mount: (stage, c) => {
+          const timers = [], later = (fn, ms) => timers.push(setTimeout(fn, ms));
+          const T = AUTH_T[c.lang];
+          const f = C.authForm(stage.querySelector('.cp-auth__card'), {
+            mode: c.mode, words: T.words,
+            fields: { name: true, confirm: true, remember: false, forgot: true },
+            onSubmit: authFake('ok', later, T),
+            onForgot: (email) => say(T.forgot(email), { icon: 'mail' }),
+          });
+          return () => { timers.forEach(clearTimeout); f.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { authForm } from '@tandem/components'
+
+const auth = authForm(document.querySelector('#auth'), {${c.mode === 'up' ? `
+  mode: 'up',` : `
+  mode: 'in',                       // the default`}
+  fields: { confirm: true, remember: false },   // name and the forgot link stay on${th ? `
+  words: {
+${authLit(AUTH_T.th.words)}
+  },` : `
+  // English words are the default; pass words: { … } for any other language`}
+  onSubmit: (values, mode) => api.auth(mode, values),   // your own call; a Promise shows the spinner
+  onForgot: (email) => sendResetLink(email),
+})`,
+          `<p>${esc(AUTH_T[c.lang].lead)}</p>\n<div id="auth"></div>`);
+        },
+      },
+    ],
+    api: [
+      ['authForm(el, { mode, fields, meter, min, values, validate, words, onSubmit, onModeChange, onForgot })', "<code>mode</code> is <code>'in'</code> (default) or <code>'up'</code>. <code>fields</code>: <code>{ name: true, confirm: false, remember: true, forgot: true }</code> — <code>forgot</code> can also be a URL. <code>meter</code>: the strength meter on sign-up (<code>true</code>, <code>false</code>, or passwordMeter options like <code>{ min: 10, minScore: 4 }</code>); without it sign-up checks <code>min</code> characters. <code>values</code> fills in name, email and remember. <code>validate(values, mode)</code> may return <code>{ field: 'message' }</code> for checks of your own."],
+      ['onSubmit(values, mode, auth)', '<code>values</code> is <code>{ name, email, password, remember }</code> (name only on sign-up). Return a Promise to show the spinner; resolve with a string to show it in green, reject (or throw) to show the error in red. An error with <code>field: \'email\'</code> marks that field as well.'],
+      ['auth.mode · auth.setMode(m) · auth.values · auth.busy', '<code>setMode</code> slides the switch and grows or folds the extra fields; it does nothing while busy. <code>onModeChange(mode, auth)</code> runs when it changes.'],
+      ['auth.setError(field, message) · auth.reset() · auth.destroy()', '<code>setError</code> marks a field from outside (an empty message clears it). <code>reset</code> empties the form back to <code>values</code>.'],
+      ['words', '<code>signIn, signUp, modes, name, email, password, confirm, emailPh, newPasswordPh, remember, forgot, nameMissing, emailMissing, emailBad, passwordMissing, passwordWeak, passwordShort(n), confirmMissing, confirmBad, invalid(n), busyIn, busyUp, doneIn, doneUp, failed, show, hide, meter: { … }</code>'],
+    ],
+    notes: '<p>It is a real <code>&lt;form&gt;</code>, so Enter sends it and password managers see the right <code>autocomplete</code> values (<code>current-password</code> on sign in, <code>new-password</code> on sign-up). The switch is two buttons with <code>aria-pressed</code> (← → also move between them). A field with a problem gets <code>aria-invalid</code> and its message through <code>aria-describedby</code>, and the first one is focused; the line under the button is a polite live region for “Signing in…”, success and server errors. Folded fields are <code>inert</code>. With reduced motion the fields appear at once, the label swaps without rolling and the card does not shake. This component sends nothing by itself — <code>onSubmit</code> is where your own sign-in goes.</p>',
+  },
+  spinner: {
+    title: 'Spinner',
+    lead: 'An orbit loader: a comet sweeps round a faint ring, its tail fading from nothing to full colour behind a small <b>glowing head</b>. It is one CSS rotation, so it keeps turning even while the page is busy, and it is sized by <code>font-size</code>. With reduced motion it stops turning and breathes slowly instead.',
+    examples: [
+      {
+        title: 'Orbit loader',
+        desc: 'Size, colour, speed and label. Screen readers hear “Loading…” (or your label) once, from <code>role="status"</code>.',
+        stage: { height: 220 },
+        controls: [
+          { type: 'range', key: 'size', label: 'Size', min: 16, max: 96, step: 4, value: 40, unit: ' px' },
+          { type: 'seg', key: 'tone', label: 'Colour', options: [['accent', 'Brand'], ['ink', 'Ink'], ['good', 'Green'], ['warn', 'Amber'], ['bad', 'Red']], value: 'accent' },
+          { type: 'range', key: 'speed', label: 'One lap', min: 0.4, max: 3, step: 0.1, value: 1, unit: ' s' },
+          { type: 'switch', key: 'track', label: 'Ring behind', value: true },
+          { type: 'seg', key: 'label', label: 'Label', options: [['hidden', 'Hidden'], ['beside', 'Beside'], ['under', 'Under']], value: 'hidden' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: (c) => `<div class="cp-spinner-stage">${C.spinner({ size: c.size, tone: c.tone, speed: c.speed, track: c.track, label: SPN_LABEL[c.label], stack: c.label === 'under', cls: c.rm ? 'orb--still' : '' })}</div>`,
+        code: (c) => {
+          const o = [+c.size !== 28 ? `size: ${c.size}` : '', c.tone !== 'accent' ? `tone: '${c.tone}'` : '', +c.speed !== 1 ? `speed: ${c.speed}` : '', c.track ? '' : 'track: false',
+            c.label !== 'hidden' ? `label: 'Loading…'` : '', c.label === 'under' ? 'stack: true' : ''].filter(Boolean);
+          const opts = { size: c.size, tone: c.tone, speed: c.speed, track: c.track, label: SPN_LABEL[c.label], stack: c.label === 'under' };
+          return tabsOf(`import { spinner } from '@tandem/components'${c.rm ? `
+import { reduceMotion } from '@tandem/motion'
+
+reduceMotion(true)   // spinners built after this breathe instead of turning (the OS setting does this on its own)` : ''}
+
+box.innerHTML = spinner(${o.length ? `{ ${o.join(', ')} }` : ''})${c.label === 'hidden' ? '   // a hidden “Loading…” for screen readers' : ''}
+
+// when the data is here, replace it
+box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still' : '' }), `/* .orb comes from @tandem/components/style.css; the ring is 1em across */
+.orb {
+  --orb-c: var(--${c.tone === 'accent' ? 'accent' : c.tone});      /* set by tone */
+  --orb-w: .11em;          /* ring thickness */
+  --orb-head: .18em;       /* the glowing head */${c.track ? '' : '\n  /* track: false → .orb--bare, no ring behind */'}
+}${c.rm ? '\n/* reduced motion → .orb--still: the comet stays put and the ring breathes */' : ''}`);
+        },
+      },
+      {
+        title: 'Loading a list',
+        desc: 'Press Refresh: a small spinner takes the icon’s place in the button and a bigger one with a label covers the list until it is back.',
+        stage: { height: 340 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'switch', key: 'inBtn', label: 'Spinner in the button', value: true },
+          { type: 'range', key: 'wait', label: 'Loading takes', min: 0.5, max: 4, step: 0.5, value: 1.5, unit: ' s' },
+          { type: 'button', key: 'go', label: 'Refresh', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.cp-spinner-refresh')?.click() },
+        ],
+        html: (c) => {
+          const T = SPN_T[c.lang];
+          return `<div class="card card--flush cp-spinner-list">
+            <div class="cp-spinner-list__head"><b>${esc(T.title)}</b>${C.btn(T.refresh, { size: 'sm', icon: 'refresh', cls: 'cp-spinner-refresh' })}</div>
+            <div class="cp-spinner-list__body"><ul>${spnRows(T)}</ul></div>
+          </div>`;
+        },
+        mount: (stage, c) => {
+          const T = SPN_T[c.lang];
+          const b = stage.querySelector('.cp-spinner-refresh'), body = stage.querySelector('.cp-spinner-list__body');
+          let t = 0;
+          b.addEventListener('click', () => {
+            if (b.disabled) return;
+            b.disabled = true; b.querySelector('span').textContent = T.refreshing;
+            if (c.inBtn) b.querySelector('svg').outerHTML = C.spinner({ size: '1.15em', tone: 'current', decorative: true });
+            body.style.minHeight = body.offsetHeight + 'px';
+            body.innerHTML = `<div class="cp-spinner-cover">${C.spinner({ size: 36, label: T.loading, stack: true })}</div>`;
+            t = setTimeout(() => {
+              if (!b.isConnected) return;
+              body.innerHTML = `<ul>${spnRows(T)}</ul>`; body.style.minHeight = '';
+              M.rise(body.querySelectorAll('li'), { y: 10 });
+              b.disabled = false; b.querySelector('span').textContent = T.refresh;
+              b.querySelector('.orb')?.replaceWith(Object.assign(document.createElement('template'), { innerHTML: icon('refresh') }).content);
+              say(T.done, { tone: 'good' });
+            }, c.wait * 1000);
+          });
+          return () => clearTimeout(t);
+        },
+        code: (c) => {
+          const T = SPN_T[c.lang];
+          return tabsOf(`import { spinner, btn, icon } from '@tandem/components'
+
+const button = box.querySelector('.btn'), list = box.querySelector('.list')
+
+button.addEventListener('click', async () => {
+  button.disabled = true
+  button.querySelector('span').textContent = ${q(T.refreshing)}${c.inBtn ? `
+  // the icon becomes a spinner in the text colour; decorative: the button text already says it
+  button.querySelector('svg').outerHTML = spinner({ size: '1.15em', tone: 'current', decorative: true })` : ''}
+  list.innerHTML = spinner({ size: 36, label: ${q(T.loading)}, stack: true })   // the label is read out once
+
+  const rows = await loadBookings()          // about ${c.wait} s in this demo
+  list.innerHTML = renderRows(rows)
+  button.disabled = false
+  button.querySelector('span').textContent = ${q(T.refresh)}${c.inBtn ? `
+  button.querySelector('.orb').outerHTML = icon('refresh')` : ''}
+})`, C.spinner({ size: 36, label: T.loading, stack: true }), c.inBtn ? `/* tone: 'current' takes the button's text colour */
+.btn .orb { margin: 0 1px; }` : '');
+        },
+      },
+    ],
+    api: [
+      ['spinner(options) → HTML', 'The orbit loader as a string for <code>innerHTML</code>: <code>&lt;span class="orb" role="status"&gt;</code>. Remove or replace it when loading is done.'],
+      ['size · tone · speed', "Pixels or any CSS length (28; <code>'1.15em'</code> to match the text around it). Tones: accent · ink · muted · good · warn · bad · current (the text colour). Seconds per lap (1)."],
+      ['track · label · stack', 'The faint full ring behind (true). Text shown beside it, or under it with <code>stack</code>; without a label a hidden “Loading…” is read out.'],
+      ['words · decorative · cls', "<code>words: { loading }</code> for the hidden text. <code>decorative: true</code> hides it from screen readers (inside a button that already says “Saving…”)."],
+      ['--orb-c · --orb-track · --orb-w · --orb-head · --orb-speed', 'Colour, ring colour, ring thickness, head size and lap time in CSS.'],
+    ],
+    notes: '<p>The motion is pure CSS (one rotation for tail and head together), so it needs no JavaScript and keeps going while scripts are busy. With <code>prefers-reduced-motion</code>, or <code>reduceMotion(true)</code> before you build it (it adds <code>.orb--still</code>), the comet stops and the ring breathes slowly. Only one spinner per loading area should be a status; mark the others <code>decorative</code>.</p>',
+  },
+  heatmap: {
+    title: 'Heatmap',
+    lead: 'Busy days at a glance: one square per day, weeks across and weekdays down, the darker the busier. When it scrolls into view the squares <b>grow in week by week</b>; a small card <b>glides</b> from square to square as you hover or use the arrow keys, and new numbers <b>re-shade in a ripple</b> that spreads out from the day you are on.',
+    examples: [
+      {
+        title: 'Bookings per day',
+        desc: 'Hover a square, or Tab in and use the arrow keys: ↑ ↓ a day, ← → a week, Page Up / Page Down a month. Click or press Enter to pick a day. “New data” re-shades every square from the focused (or picked) day outwards.',
+        stage: { height: 330, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'weeks', label: 'Weeks', options: [['12', '12'], ['26', '26'], ['52', '52']], value: '26' },
+          { type: 'seg', key: 'week', label: 'Week starts', options: [['1', 'Monday'], ['0', 'Sunday']], value: '1' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'new', label: 'New data', icon: 'refresh', primary: true, run: (stage) => stage.__hmNew?.() },
+        ],
+        html: (c) => {
+          const T = HMAP_T[c.lang];
+          return `<div class="cp-heatmap"><div class="cp-heatmap__head"><b>${esc(T.title)}</b><small>${esc(T.sub(c.weeks))}</small></div>`
+            + `<div class="cp-heatmap__map"></div><p class="cp-heatmap__out" aria-live="polite">${esc(T.hint)}</p></div>`;
+        },
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = HMAP_T[c.lang], out = stage.querySelector('.cp-heatmap__out');
+          const nf = new Intl.NumberFormat(T.locale), day = new Intl.DateTimeFormat(T.locale, T.fmtDay);
+          let seed = 7;
+          const hm = C.heatmap(stage.querySelector('.cp-heatmap__map'), {
+            data: hmapBookings(seed), weeks: +c.weeks, weekStart: +c.week, locale: T.locale, words: T.words,
+            onSelect: (d) => { out.textContent = T.picked(day.format(d.date), T.words.count(d.value, d.value == null ? '' : nf.format(d.value))); M.flash(out); },
+          });
+          stage.__hmNew = () => { seed = (seed * 31 + 11) % 997 || 5; hm.set(hmapBookings(seed)); };
+          return () => { hm.destroy(); delete stage.__hmNew; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          const words = th ? `words: {
+    label: 'การจองรายวัน', less: 'น้อย', more: 'มาก',
+    keys: 'ลูกศรเลื่อนทีละวันหรือทีละสัปดาห์ Page Up / Page Down ทีละเดือน กด Enter เพื่อเลือกวัน',
+    count: (v, text) => (v == null ? 'ไม่มีข้อมูล' : text + ' การจอง'),
+    summary: (label, from, to, total, best) => label + ' ' + from + ' ถึง ' + to + ' รวม ' + total,
+    selected: (day) => 'เลือก' + day + 'แล้ว',
+  },` : `words: {
+    label: 'Bookings per day',
+    count: (v, text) => (v == null ? 'No data' : text + (v === 1 ? ' booking' : ' bookings')),   // “14 bookings”
+  },`;
+          return tabsOf(`import { heatmap } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // squares show at once, new data re-shades without the ripple\n" : ''}
+const bookings = [
+  { date: '${hmapDay(-2)}', value: 14 },
+  { date: '${hmapDay(-1)}', value: 9 },
+  { date: '${hmapDay(0)}', value: 21 },
+  // … one entry per day (a missing day counts as 0, value: null = no data)
+]
+const busy = heatmap(document.querySelector('#busy'), {
+  data: bookings,
+  weeks: ${c.weeks},                          // columns, ending with this week${c.weeks === '52' ? ' (scrolls sideways on a phone)' : ''}
+  weekStart: ${c.week},                       // ${c.week === '1' ? 'Monday' : 'Sunday'} is the top row
+  locale: '${HMAP_T[c.lang].locale}',${th ? '                 // Thai day and month names' : ''}
+  ${words}
+  onSelect: (day) => showDay(day.date, day.value),   // { date, value, level }
+})
+// busy.set(newBookings)   → every square re-shades in a ripple
+// busy.select('${hmapDay(0)}') · busy.value · busy.destroy()`,
+          `<h3>${HMAP_T[c.lang].title}</h3>\n<div id="busy"></div>`);
+        },
+      },
+      {
+        title: 'Shop orders: a function, a tone and fixed levels',
+        desc: '<code>data</code> can be a function that gets each day on show. Return <code>null</code> for “no data” (here: the shop is closed on Mondays) — those squares are drawn as outlines. Fixed <code>levels</code> keep the same shade for the same number whatever the busiest day is.',
+        stage: { height: 300, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Tone', options: [['accent', 'Accent'], ['teal', 'Teal'], ['good', 'Good'], ['rose', 'Rose']], value: 'teal' },
+          { type: 'seg', key: 'levels', label: 'Levels', options: [['auto', '4 (auto)'], ['fixed', '[1, 10, 20, 30]']], value: 'auto' },
+          { type: 'seg', key: 'show', label: 'Show', options: [['orders', 'Orders'], ['baht', 'Sales (฿)']], value: 'orders' },
+          { type: 'switch', key: 'closed', label: 'Closed on Mondays', value: true },
+          { type: 'button', key: 'shuffle', label: 'Shuffle', icon: 'refresh', run: (stage) => stage.__hmShuffle?.() },
+        ],
+        html: () => '<div class="cp-heatmap is-narrow"><div class="cp-heatmap__head"><b>Shop orders</b><small>Last 16 weeks</small></div><div class="cp-heatmap__map"></div></div>',
+        mount: (stage, c) => {
+          let seed = 3;
+          const opts = (s) => ({ data: hmapOrders(s, c.closed), weeks: 16, tone: c.tone, locale: 'en-GB',
+            levels: c.levels === 'fixed' ? [1, 10, 20, 30] : 4,
+            format: c.show === 'baht' ? hmapBaht : undefined,
+            words: { label: c.show === 'baht' ? 'Sales per day' : 'Orders per day', count: (v, t) => (v == null ? 'Closed' : c.show === 'baht' ? t : `${t} ${v === 1 ? 'order' : 'orders'}`) } });
+          const hm = C.heatmap(stage.querySelector('.cp-heatmap__map'), opts(seed));
+          stage.__hmShuffle = () => { seed += 1; hm.set(hmapOrders(seed, c.closed)); };
+          return () => { hm.destroy(); delete stage.__hmShuffle; };
+        },
+        code: (c) => tabsOf(`import { heatmap } from '@tandem/components'
+
+// asked once for every day on show
+const orders = (date) => ${c.closed ? '(date.getDay() === 1 ? null : countOrders(date))   // closed on Mondays → no data' : 'countOrders(date)'}
+
+heatmap(document.querySelector('#orders'), {
+  data: orders,
+  weeks: 16,
+  tone: '${c.tone}',${c.tone === 'accent' ? '                     // the default' : ''}
+  ${c.levels === 'fixed' ? 'levels: [1, 10, 20, 30],           // shade 1 from 1, 2 from 10, 3 from 20, 4 from 30' : 'levels: 4,                         // split up to the busiest day'}${c.show === 'baht' ? "\n  format: (v) => '฿' + (v * 180).toLocaleString('en-US'),   // about ฿180 an order" : ''}
+  locale: 'en-GB',
+  words: {
+    label: '${c.show === 'baht' ? 'Sales per day' : 'Orders per day'}',
+    count: (v, text) => (v == null ? 'Closed' : ${c.show === 'baht' ? 'text' : "text + (v === 1 ? ' order' : ' orders')"}),
+  },
+})`,
+        '<div id="orders"></div>',
+        `#orders .hmap { --hm-max: 18px; }   /* bigger squares (default 16px) */${c.tone === 'rose' ? '\n/* any CSS colour works too: tone: \'#e25577\' */' : ''}`),
+      },
+    ],
+    api: [
+      ['heatmap(el, { data, end, weeks, weekStart, levels, tone, format, locale, words, onSelect })', "<code>data</code> is a list of <code>{ date, value }</code> (a Date or <code>'YYYY-MM-DD'</code>; a missing day counts as 0, two entries on one day add up, <code>value: null</code> means no data) or a function <code>(date) =&gt; number | null</code>. <code>end</code> is the last day (default today); <code>weeks</code> columns lead up to it (default 26). <code>weekStart</code>: 1 = Monday on top (default), 0 = Sunday. <code>levels</code>: how many shades (default 4, split up to the busiest day) or thresholds like <code>[1, 10, 20, 30]</code>. <code>tone</code>: <code>accent good warn bad indigo teal rose amber violet green slate sky</code> or any CSS colour."],
+      ['words: { label, keys, less, more, count, tip, cell, range, summary, selected }', "<code>count(value, text)</code> turns a number into “14 bookings” (text is the formatted number); <code>tip(day, count)</code> is the hover card, <code>cell(day, count)</code> what a screen reader reads for a square, <code>summary(label, from, to, total, best)</code> the description of the whole grid, <code>range(lo, hi)</code> the hover text on the key squares."],
+      ['onSelect(day) · hm.select(date) · hm.value', 'A click, Enter or Space picks a day and calls <code>onSelect({ date, value, level })</code>. <code>select(date)</code> picks from code without calling it; <code>select(null)</code> clears. <code>value</code> is the picked day as a Date.'],
+      ['hm.set(data) · hm.destroy()', 'New numbers re-shade every square in a ripple from the focused (or picked, or last) day; squares that changed level pop.'],
+      ['--hm-c · --hm-max · --hm-min · --hm-gap · --hm-lab · --hm-empty', 'Colour, the largest (16px) and smallest (9px) square, the space between (3px), the width of the weekday names (30px) and the colour of an empty day. Squares shrink to fit the width; below <code>--hm-min</code> the weeks scroll sideways (the latest week starts in view).'],
+    ],
+    notes: '<p>The squares are an ARIA <code>grid</code>: weekdays are rows, each day a <code>gridcell</code> with its full date and count as its label, and only one day is in the Tab order. ↑ ↓ move a day, ← → a week, Home / End go to the start or end of that week, Ctrl + Home / End to the first or last day, Page Up / Page Down a month; Enter or Space picks the day and a polite status says so. The grid is described by a summary (dates, total, busiest day). The intro waits until the heatmap scrolls into view. With reduced motion the squares are there at once and new data re-shades without the ripple.</p>',
+  },
+  leaderboard: {
+    title: 'Leaderboard',
+    lead: 'A ranked list with a bar for each value — best sellers, the team’s week, the busiest rooms. When the numbers change every row <b>glides to its new place</b>, the bars stretch, the numbers <b>count</b> to their new value, rows that climbed <b>flash</b> and show “▲2”, new rows slide in and the ones that drop out fade away.',
+    examples: [
+      {
+        title: 'Team: tasks done this week',
+        desc: '“Next week” plays the next week’s numbers; “Shuffle” makes some up. Watch the climbers flash. Screen readers hear a short summary of what changed — it shows here as a toast too.',
+        stage: { height: 470, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'rows', label: 'Rows shown', options: [['0', 'All'], ['4', 'Top 4']], value: '0' },
+          { type: 'switch', key: 'medals', label: 'Medals', value: true },
+          { type: 'switch', key: 'bars', label: 'Bars', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'next', label: 'Next week', icon: 'arrowR', primary: true, run: (stage) => stage.__lbdNext?.() },
+          { type: 'button', key: 'shuffle', label: 'Shuffle', icon: 'refresh', run: (stage) => stage.__lbdShuffle?.() },
+        ],
+        html: (c) => `<div class="cp-lbd"><div class="cp-lbd__head"><b>${esc(LBD_T[c.lang].title)}</b><small class="cp-lbd__week">${esc(LBD_T[c.lang].week(1))}</small></div><div class="cp-lbd__board"></div></div>`,
+        mount: (stage, c) => {
+          M.reduceMotion(c.rm ? true : null);
+          const T = LBD_T[c.lang], weekEl = stage.querySelector('.cp-lbd__week');
+          let w = 0;
+          const lb = C.leaderboard(stage.querySelector('.cp-lbd__board'), {
+            items: lbdTeam(c.lang, LBD_WEEKS[0]), max: +c.rows, medals: c.medals, bars: c.bars, words: T.words,
+          });
+          const tell = () => { const t = lb.root.querySelector('[role="status"]').textContent; if (t) say(t, { icon: 'sort' }); };
+          stage.__lbdNext = () => {
+            w = (w + 1) % LBD_WEEKS.length;
+            lb.set(lbdTeam(c.lang, LBD_WEEKS[w]));
+            weekEl.textContent = T.week(w + 1); M.flash(weekEl); tell();
+          };
+          stage.__lbdShuffle = () => { lb.set(lbdTeam(c.lang, lbdShuffle())); tell(); };
+          return () => { lb.destroy(); delete stage.__lbdNext; delete stage.__lbdShuffle; M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          const items = LBD_TEAM.slice(0, 3).map(([p, thName, role, thRole], i) => `    { id: 'p${p}', label: ${q(th ? thName : people[p].name.split(' ')[0])}, sub: ${q(th ? thRole : role)}, value: ${LBD_WEEKS[0][i]}, avatar: ${pLit(people[p])} },`).join('\n');
+          const opts = [
+            c.rows !== '0' ? `max: ${c.rows},                       // only the top ${c.rows}; a climber from below slides in` : '',
+            c.medals ? '' : 'medals: false,                // plain numbers for the top three',
+            c.bars ? '' : 'bars: false,',
+            th ? `words: {
+    label: 'งานที่เสร็จสัปดาห์นี้',
+    place: (n) => 'อันดับ ' + n, rank: (n) => 'อันดับ ' + n + ':',
+    up: (n) => 'ขึ้น ' + n + ' อันดับ', down: (n) => 'ลง ' + n + ' อันดับ',
+    fresh: 'ใหม่', freshSr: 'เข้ามาใหม่',
+    movedUp: (label, place) => label + ' ขึ้นมา' + place,     // read out after set()
+    joined: (label, place) => label + ' เข้ามาที่' + place,
+    dropped: (label) => label + ' หลุดจากตาราง',
+    more: (n) => 'และอีก ' + n + ' รายการ',
+  },` : "words: { label: 'Tasks done this week' },   // name for screen readers",
+          ].filter(Boolean);
+          return tabsOf(`import { leaderboard } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows jump to their new place, numbers change at once\n" : ''}
+const team = leaderboard(document.querySelector('#team'), {
+  items: [
+${items}
+    // …
+  ],
+  ${opts.join('\n  ')}
+})
+
+// a new week: rows glide to their new ranks, numbers count, climbers flash and show ▲
+team.set(nextWeek)   // same shape; matched by id
+team.items           // [{ …item, rank }] in rank order`,
+          `<h3>${LBD_T[c.lang].title}</h3>\n<div id="team"></div>`);
+        },
+      },
+      {
+        title: 'Best sellers',
+        desc: '“New sales” adds to every product, so the order shifts. “Desk lamp” brings a new product in with a rush of sales (it slides in marked “New”) or takes it out again. With a <code>max</code>, a product pushed below the line fades out and one that climbs above it slides in.',
+        stage: { height: 470, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'show', label: 'Show', options: [['units', 'Units'], ['baht', 'Sales (฿)']], value: 'units' },
+          { type: 'seg', key: 'rows', label: 'Rows shown', options: [['5', 'Top 5'], ['8', 'Top 8']], value: '5' },
+          { type: 'button', key: 'sales', label: 'New sales', icon: 'plus', primary: true, run: (stage) => stage.__lbdSales?.() },
+          { type: 'button', key: 'lamp', label: 'Desk lamp in / out', icon: 'sparkle', run: (stage) => stage.__lbdLamp?.() },
+        ],
+        html: () => '<div class="cp-lbd is-shop"><div class="cp-lbd__head"><b>Best sellers</b><small>This month</small></div><div class="cp-lbd__board"></div></div>',
+        mount: (stage, c) => {
+          const units = Object.fromEntries(LBD_SHOP.map((p) => [p[0], p[3]]));
+          const lb = C.leaderboard(stage.querySelector('.cp-lbd__board'), {
+            items: lbdShop(units, c.show), max: +c.rows, format: c.show === 'baht' ? lbdBaht : undefined, words: { label: 'Best sellers this month' },
+          });
+          stage.__lbdSales = () => { Object.keys(units).forEach((id) => { units[id] += Math.round(Math.random() * 34); }); lb.set(lbdShop(units, c.show)); };
+          stage.__lbdLamp = () => {
+            if ('lamp' in units) delete units.lamp; else units.lamp = Math.max(...Object.values(units)) - 6;
+            lb.set(lbdShop(units, c.show));
+          };
+          return () => { lb.destroy(); delete stage.__lbdSales; delete stage.__lbdLamp; };
+        },
+        code: (c) => tabsOf(`import { leaderboard } from '@tandem/components'
+
+const best = leaderboard(document.querySelector('#best'), {
+  items: products.map((p) => ({
+    id: p.sku, label: p.name, sub: p.category,
+    value: ${c.show === 'baht' ? 'p.unitsSold * p.price,      // sales in baht' : 'p.unitsSold,'}
+  })),
+  max: ${c.rows},${c.rows === '5' ? '                     // the top 5; one that climbs in slides in marked “New”' : ''}${c.show === 'baht' ? "\n  format: (v) => '฿' + v.toLocaleString('en-US'),   // also gets in-between values while counting" : ''}
+  words: { label: 'Best sellers this month' },
+})
+
+// when new orders come in
+best.set(products.map(toItem))`,
+        '<div id="best"></div>',
+        '#best .lbd { --lbd-c: var(--hue-teal); }   /* bar colour (default var(--accent)) */'),
+      },
+    ],
+    api: [
+      ['leaderboard(el, { items, max, format, bars, medals, label, words })', 'An item is <code>{ id, label, value, sub, avatar }</code>; <code>avatar</code> is a person for <code>av()</code> — <code>{ name, ini, tone }</code>. Items are ranked by value (ties keep their last order). <code>max</code>: rows shown (0 = all). <code>format(v)</code> writes the number (it also gets the in-between values while counting, rounded to the decimals of the target). <code>bars</code> (default on): a bar under each row, the leader at full width. <code>medals</code> (default on): gold, silver and bronze marks on ranks 1–3.'],
+      ['lb.set(items)', 'Rows are matched by <code>id</code>. Each glides to its new rank (FLIP), bars stretch, numbers count; climbers flash and show “▲2”, fallers a quiet “▼1”, new rows slide in marked “New” and rows that drop out fade where they stood. A polite status sums it up (“Malee moved up to 1st”).'],
+      ['lb.items · lb.root · lb.destroy()', '<code>items</code>: every item in rank order with its <code>rank</code> (rows beyond <code>max</code> included).'],
+      ['words: { label, place, rank, up, down, fresh, freshSr, movedUp, joined, dropped, more }', '<code>place(n)</code> “1st” in announcements, <code>rank(n)</code> the hidden “1st place:” read before each row, <code>up(n)</code> / <code>down(n)</code> the hidden text beside ▲ / ▼, <code>fresh</code> / <code>freshSr</code> the visible and read “New” mark, <code>movedUp(label, place)</code>, <code>joined(label, place)</code>, <code>dropped(label)</code>, <code>more(n)</code> for the summary.'],
+      ['--lbd-c', 'Bar colour (default <code>var(--accent)</code>). Medal colours come from <code>--hue-amber</code> and <code>--hue-slate</code>.'],
+    ],
+    notes: '<p>The rows are an ordered list (<code>role="list"</code> is set, since the list style is removed). Each row reads as “1st place: Malee, Product, up 2, 36” — the rank, ▲ / ▼ and “New” marks have hidden text, and the bar is hidden from screen readers. After <code>set()</code> a polite status names who moved up, who joined and who dropped out (the first three, then “2 more changes”); it says nothing when only the numbers changed. With reduced motion rows jump to their place and numbers change at once.</p>',
   },
   carousel: {
     title: 'Carousel',

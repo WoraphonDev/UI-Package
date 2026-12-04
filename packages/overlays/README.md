@@ -53,3 +53,43 @@ const dd = dropdown(select, { size: 'sm' })  // → { button, open, close, sync 
 The real `<select>` stays (hidden) and keeps the value, so `change` listeners and forms keep working.
 Add `data-icon="name"` to an `<option>` for an icon; `<optgroup label>` becomes a group heading.
 
+## Product tour
+Walks someone through a screen one stop at a time. The page dims except for a spotlight around the thing
+being explained, and a bubble beside it says what it is. On Next the spotlight glides to the next stop with a
+small spring and the bubble travels along; off-screen stops are scrolled into view first, and stops whose
+target isn't on the page are skipped. ← → and Esc work, focus stays in the bubble and goes back when it ends.
+```js
+import { tour } from '@tandem/overlays'
+
+const t = tour([
+  { title: 'Welcome', text: 'A quick look around.' },              // no target: bubble in the middle
+  { target: '#search', title: 'Search anything', text: 'Orders, customers and products.' },
+  { target: '#new', title: 'Create in one click', text: 'Start a new order here.', placement: 'left' },
+], {
+  start: false,                                  // open it later with t.start()
+  words: { next: 'Next', back: 'Back', skip: 'Skip', done: 'Done', stepOf: 'Step {n} of {total}' },
+  onEnd: (finished) => localStorage.setItem('tour', finished ? 'done' : 'skipped'),
+})
+t.start()   // t.next() · t.prev() · t.go(i) · t.stop() · t.destroy() · t.index
+```
+Options: `placement` ('auto' | 'top' | 'bottom' | 'left' | 'right'), `padding`, `radius`, `backdrop: false` (only a
+ring, the page stays usable), `scroll: false`, `onStep(i, step)`.
+
+## Loading bar
+The thin line along the top of the page while something loads. It waits a moment first (quick loads never show
+it), then creeps forward on its own in smaller and smaller steps; on `done()` it shoots to the end and fades, on
+`fail()` it turns red. Every `start()` needs a `done()`, so overlapping loads finish together.
+```js
+import { loadingBar } from '@tandem/overlays'
+
+const bar = loadingBar({ height: 3, delay: 150 })   // fixed to the top of the window
+// const bar = loadingBar({ mount: '#panel' })       // or along the top edge of an element
+
+app.on('route', (route) => {                         // e.g. with createShell from @tandem/shell
+  bar.start()
+  loadPage(route).then(() => bar.done(), () => bar.fail())
+})
+// bar.set(0.5) · bar.inc(0.1) · bar.value · bar.loads · bar.destroy()
+```
+Options: `color`, `trickle` (`false` or a speed such as `0.5` / `2`), `words: { label, loading, done, failed }`.
+It is a `role="progressbar"` and says “Loading…” politely once per load.

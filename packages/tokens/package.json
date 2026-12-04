@@ -2,8 +2,22 @@
   "name": "@tandem/tokens",
   "version": "0.1.0",
   "description": "Design tokens (colours, type, radius, shadows) as CSS variables, light and dark, plus base styles.",
+  "keywords": [
+    "vanilla-js",
+    "ui",
+    "design-tokens",
+    "css-variables",
+    "dark-mode"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/tokens"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "sideEffects": [
     "*.css"
   ],
@@ -17,5 +31,8 @@
     "*.css",
     "src/",
     "README.md"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
 }

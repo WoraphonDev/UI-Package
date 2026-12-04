@@ -1,9 +1,24 @@
 {
   "name": "@tandem/overlays",
-  "version": "0.4.0",
-  "description": "Popover, menu, dropdown, modal, drawer, toast, tooltip, command palette, lightbox and context menu with motion.",
+  "version": "0.5.0",
+  "description": "Popover, menu, dropdown, modal, drawer, toast, tooltip, command palette, lightbox, context menu, product tour and loading bar with motion.",
+  "keywords": [
+    "vanilla-js",
+    "ui",
+    "modal",
+    "popover",
+    "toast",
+    "gsap"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/overlays"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
   "type": "module",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "sideEffects": [
     "*.css",
     "./index.js"
@@ -20,10 +35,13 @@
   ],
   "dependencies": {
     "@tandem/icons": "^0.3.0",
-    "@tandem/motion": "^0.7.0",
-    "@tandem/components": "^0.19.0"
+    "@tandem/motion": "^0.8.0",
+    "@tandem/components": "^0.20.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
   }
 }

@@ -323,3 +323,7 @@ export function bindEscape() { addEventListener('keydown', (e) => { if (e.key ==
 export { lightbox, lightboxAll } from './src/lightbox.js';
 /** Right-click / long-press / Shift+F10 menu that grows from the pointer, with submenus, ticks and full keyboard. See src/contextmenu.js. */
 export { contextMenu } from './src/contextmenu.js';
+/** Product tour: a spotlight glides from stop to stop and a bubble explains each one; keys, focus trap, scrolls targets into view. See src/tour.js. */
+export { tour } from './src/tour.js';
+/** Thin page-loading bar along the top: creeps forward on its own, shoots to the end on done, turns red on fail; nested loads. See src/loadingbar.js. */
+export { loadingBar } from './src/loadingbar.js';

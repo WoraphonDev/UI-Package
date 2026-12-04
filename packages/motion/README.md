@@ -31,3 +31,44 @@ import { indicator, rise, title, count, swap, drag, theme } from '@tandem/motion
 | `binEat(button, opts)` / `binEat.reset` | Delete button: the bin opens its lid and eats the word letter by letter, then “Deleted” rises in |
 | `sendOff(button, opts)` / `sendOff.reset` | Send button: the plane flies off (climb, straight or loop) with a dotted trail, then “Sent” and a drawn tick roll in |
 | `speed(x)`, `reduceMotion(bool)` | Global speed / force reduced motion |
+
+## Odometer
+Numbers roll digit by digit, like the meter in a car: every digit is a reel that spins to its new digit, the reels
+start one after the other from the right, and digits that stay the same don't move. When the number gets longer or
+shorter the width glides; commas, currency signs and suffixes stay put. Screen readers get only the final text.
+```js
+import { odometer } from '@tandem/motion'
+
+odometer(price, 29, { format: { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 } })
+odometer(price, 23)                 // later: rolls down to $23 (format is remembered)
+odometer(orders, 1284, { from: 0, duration: 1.2, stagger: 0.08, direction: 'up' })
+```
+Options: `format` (Intl options or a function), `locale`, `duration` (0.9), `stagger` (0.06), `direction` (`'auto'|'up'|'down'`),
+`ease`, `from`. Returns the GSAP timeline. Row height: `--odo-lh`. With reduced motion the number just changes.
+
+## Confetti
+A burst of paper shoots up from a button (or any point), slows in the air and flutters down over the page, each piece
+spinning, swaying and turning over before it fades. It draws on one fixed canvas that ignores the mouse; the canvas and
+its animation frame are removed when the last piece lands. Colours come from the theme (`--accent` and the hues).
+```js
+import { confetti } from '@tandem/motion'
+
+button.addEventListener('click', () => confetti(button))
+const party = confetti({ x: innerWidth / 2, y: innerHeight }, { count: 200, spread: 70, shapes: ['rect', 'star'] })
+await party          // resolves when the last piece is gone; party.stop() clears it now, confetti.clear() clears all
+```
+Options: `count` (120), `spread` (100°), `angle` (90 = up), `velocity`, `colors`, `shapes` (`rect circle strip star`),
+`gravity`, `duration` (3 s), `zIndex` (9999), `reduced` (`'sparkle'` = a few soft twinkles at the origin, or `'none'`).
+
+## Burger icon
+Three lines that turn into an ✕: the outer lines slide to the middle while the middle one shrinks away, then they turn
+and meet with a small springy settle; closing plays it backwards. `aria-expanded` and the button label follow.
+```js
+import { burgerIcon, burger, bindBurger } from '@tandem/motion'
+
+menuButton.innerHTML = burgerIcon()
+const menu = bindBurger(menuButton, { controls: 'main-menu', onToggle: (open) => { nav.hidden = !open } })
+burger(otherButton, true)     // just the morph: ✕ (and aria-expanded="true")
+```
+`bindBurger` options: `onToggle`, `open`, `duration` (0.45), `words: { open, close }` (the label), `controls`, `escape`
+(Escape closes and refocuses). Size with `--burger-w`, `--burger-h`, `--burger-t`, `--burger-r`, or `burger--sm` / `burger--lg`.

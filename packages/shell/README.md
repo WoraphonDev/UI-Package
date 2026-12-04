@@ -33,3 +33,7 @@ const app = createShell({
 
 app.go('#/projects/mine'); app.setRail(true); app.refresh({ swap: true }); app.setBell(5)
 ```
+The open section's sub-pages fold and unfold when you click the section again (`aria-expanded` on the item);
+moving to another section opens that one.
+On phones the topbar's menu button is the animated burger from `@tandem/motion` (☰ morphs to ✕ while the sidebar is open,
+with `aria-expanded`), and an open product tour closes when the page changes.

@@ -165,3 +165,43 @@
 @media (prefers-reduced-motion: reduce) {
   .ctx__hl, .ctx .ctx__item, .ctx .ctx__ck svg, .ctx .ctx__arrow { transition: none; }
 }
+
+/* ---------- product tour (tour) ---------- */
+.tour { --tour-dim: rgba(10, 12, 18, .55); }
+.tour [hidden] { display: none !important; }
+.tour__block { position: fixed; inset: 0; z-index: 91; }
+.tour__spot { position: fixed; left: 0; top: 0; z-index: 92; width: 0; height: 0; border-radius: 12px; pointer-events: none; box-shadow: 0 0 0 9999px var(--tour-dim); will-change: transform; }
+.tour__spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--accent), 0 0 0 7px var(--accent-soft); transition: opacity .25s; }
+.tour__spot.is-empty::after { opacity: 0; }
+.tour--bare .tour__spot { box-shadow: none; }
+.tour__pop { position: fixed; left: 0; top: 0; z-index: 93; width: min(320px, calc(100vw - 20px)); will-change: transform; }
+.tour__card { position: relative; padding: 14px 14px 12px; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow-3); outline: none; font-family: var(--font); }
+.tour__arrow { position: absolute; width: 12px; height: 12px; background: var(--card); border: 1px solid var(--line); transform: rotate(45deg); pointer-events: none; }
+[data-side="bottom"] .tour__arrow { top: -7px; left: calc(var(--a, 50%) - 6px); border-right: 0; border-bottom: 0; }
+[data-side="top"] .tour__arrow { bottom: -7px; left: calc(var(--a, 50%) - 6px); border-left: 0; border-top: 0; }
+[data-side="right"] .tour__arrow { left: -7px; top: calc(var(--a, 50%) - 6px); border-top: 0; border-right: 0; }
+[data-side="left"] .tour__arrow { right: -7px; top: calc(var(--a, 50%) - 6px); border-bottom: 0; border-left: 0; }
+[data-side="none"] .tour__arrow, [data-side="over"] .tour__arrow { display: none; }
+.tour__top { display: flex; align-items: center; gap: 10px; }
+.tour__step { flex: 1; min-width: 0; margin: 0; font-size: var(--fs-xs); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.tour__dots { display: flex; gap: 4px; flex: none; }
+.tour__dots i { width: 6px; height: 6px; border-radius: var(--r-full); background: var(--line-2); transition: width .3s cubic-bezier(.3, 1.4, .5, 1), background-color .3s; }
+.tour__dots i.is-done { background: var(--accent-line); }
+.tour__dots i.is-on { width: 16px; background: var(--accent); }
+.tour__title { margin: 6px 0 4px; font-size: var(--fs-md); font-weight: 700; line-height: 1.3; color: var(--ink); }
+.tour__text { margin: 0; font-size: var(--fs-sm); line-height: 1.5; color: var(--ink-2); }
+.tour__text:empty { display: none; }
+.tour__foot { display: flex; align-items: center; gap: 6px; margin-top: 14px; }
+.tour__fill { flex: 1; }
+.tour__skip { margin-left: -6px; color: var(--muted); }
+.tour__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tour__spot::after, .tour__dots i { transition: none; } }
+
+/* ---------- loading bar (loadingBar) ---------- */
+.lbar { --lbar-h: 3px; --lbar-c: var(--accent); position: absolute; left: 0; right: 0; top: 0; z-index: 5; height: var(--lbar-h); pointer-events: none; opacity: 0; clip-path: inset(0 0 -12px 0); }
+.lbar--fixed { position: fixed; z-index: 100; }
+.lbar__fill { position: absolute; inset: 0; background: var(--lbar-c); border-radius: 0 var(--r-full) var(--r-full) 0; transform: translateX(-100%); transition: background-color .25s; will-change: transform; }
+.lbar__tip { position: absolute; right: 0; top: 0; width: 72px; max-width: 100%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, transparent, color-mix(in srgb, #fff 45%, var(--lbar-c))); box-shadow: 0 0 10px var(--lbar-c), 0 0 3px var(--lbar-c); opacity: .9; }
+.lbar.is-bad .lbar__fill { --lbar-c: var(--bad); }   /* on the fill, so it wins over a colour set on the bar */
+.lbar__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .lbar__fill { transition: none; } }

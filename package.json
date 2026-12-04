@@ -2,8 +2,15 @@
   "name": "tandem-ui",
   "private": true,
   "description": "Tandem UI — motion, components and app shell as Vanilla JS packages, plus a playground.",
-  "workspaces": ["packages/*"],
+  "license": "MIT",
+  "workspaces": [
+    "packages/*"
+  ],
   "scripts": {
-    "dev": "python3 -m http.server 5180"
+    "dev": "python3 -m http.server 5180",
+    "rename-scope": "node scripts/rename-scope.mjs",
+    "pack:check": "npm pack --dry-run --workspaces",
+    "release:dry": "npm publish --dry-run --workspaces",
+    "release": "npm publish --workspaces"
   }
 }

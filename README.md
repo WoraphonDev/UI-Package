@@ -7,9 +7,9 @@ split into small packages so each project takes only what it needs.
 |---|---|
 | `@tandem/tokens` | Colours, type, radius, shadows as CSS variables · light + dark |
 | `@tandem/icons` | 90+ stroke icons (folders and files too) as SVG strings |
-| `@tandem/motion` | Stretchy indicator, page transition, text reveal, count-up, drag & drop, theme reveal, send button, delete button, download button, expanding search, liquid tab bar, hold to confirm… |
-| `@tandem/components` | Button, inputs, number stepper, rating, multi-select, combobox, tags input, range slider, file drop zone, switch, segmented, tabs, tags, avatar, card, accordion, carousel, tree view, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, month calendar, kanban board, notification feed, line chart, virtual list, pagination, breadcrumbs, wizard, skeleton, alerts, code field, signature pad, photo upload, meter, ring, steps |
-| `@tandem/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox, context menu |
+| `@tandem/motion` | Stretchy indicator, page transition, text reveal, count-up, odometer, confetti, burger menu, drag & drop, theme reveal, send button, delete button, download button, expanding search, liquid tab bar, hold to confirm… |
+| `@tandem/components` | Button, inputs, password strength, sign in / sign up, number stepper, rating, multi-select, combobox, tags input, range slider, file drop zone, switch, segmented, tabs, tags, avatar, card, accordion, carousel, tree view, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, month calendar, heatmap, leaderboard, kanban board, notification feed, line chart, donut chart, gauge, virtual list, pagination, breadcrumbs, wizard, skeleton, spinner, alerts, code field, signature pad, photo upload, meter, ring, steps |
+| `@tandem/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox, context menu, product tour, loading bar |
 | `@tandem/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 
 ## Try it
@@ -34,6 +34,7 @@ import { rise, indicator } from '@tandem/motion'
 import { bindAll } from '@tandem/components'
 ```
 Not on npm yet? Install from the folder: `npm install ../VanillaJS-Library/packages/motion`.
+Publishing steps (scope rename, licence, release commands) are in `PUBLISHING.md`.
 
 ## Folders
 - `packages/` — the library
@@ -41,3 +42,6 @@ Not on npm yet? Install from the folder: `npm install ../VanillaJS-Library/packa
 - `tandem/` — the original full demo app the library came from
 
 See `CLAUDE.md` for how to add a new motion, and `CHANGELOG.md` for versions.
+
+## Licence
+MIT — see `LICENSE`.

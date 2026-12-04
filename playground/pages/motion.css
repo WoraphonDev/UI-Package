@@ -255,3 +255,54 @@
 .mo-hold-row b { font-size: 13.5px; }
 .mo-hold-row small { font-size: 12.5px; color: var(--muted); }
 .mo-hold-row .btn { flex: none; }
+
+/* ---------- odometer ---------- */
+.cp-odometer-pricing { display: grid; justify-items: center; gap: 16px; width: 100%; max-width: 560px; }
+.cp-odometer-switch .seg button { white-space: nowrap; }
+.cp-odometer-plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+.cp-odometer-plan { min-width: 0; padding: 16px; border-radius: var(--r-lg); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-1); }
+.cp-odometer-plan.is-pick { border-color: transparent; box-shadow: 0 0 0 2px var(--accent), var(--shadow-2); }
+.cp-odometer-plan h3 { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 0; font-size: var(--fs-md); font-weight: 700; }
+.cp-odometer-plan h3 small { padding: 2px 8px; border-radius: var(--r-full); background: var(--accent-soft); color: var(--accent); font-size: var(--fs-xs); font-weight: 700; white-space: nowrap; }
+.cp-odometer-price { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px; margin: 12px 0 4px; }
+.cp-odometer-price b { --odo-lh: 1.1; font-size: clamp(26px, 6vw, 40px); font-weight: 800; letter-spacing: -.03em; color: var(--ink); }
+.cp-odometer-price small { color: var(--muted); font-size: var(--fs-sm); font-weight: 600; }
+.cp-odometer-note { min-height: 1.4em; margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.cp-odometer-delta { font-size: var(--fs-xs); font-weight: 650; color: var(--muted); }
+.cp-odometer-delta.is-up { color: var(--good); }
+.cp-odometer-delta.is-down { color: var(--bad); }
+@media (max-width: 520px) {
+  .cp-odometer-plans { grid-template-columns: 1fr; }
+  .cp-odometer-plan { display: grid; grid-template-columns: 1fr auto; align-items: baseline; column-gap: 10px; padding: 12px 14px; }
+  .cp-odometer-price { margin: 0; grid-row: span 2; }
+}
+
+/* ---------- confetti ---------- */
+.cp-confetti-hero { display: grid; justify-items: center; gap: 14px; }
+.cp-confetti-btn { height: 52px; padding: 0 24px 0 20px; border-radius: var(--r-full); font-size: var(--fs-md); }
+.cp-confetti-btn svg { width: 22px; height: 22px; }
+.cp-confetti-pay { display: grid; gap: 14px; width: 100%; max-width: 340px; padding: 18px; }
+.cp-confetti-pay__row { display: flex; align-items: center; gap: 12px; }
+.cp-confetti-pay__row > span { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--accent-soft); color: var(--accent); }
+.cp-confetti-pay__row > span svg { width: 20px; height: 20px; }
+.cp-confetti-pay__row > div { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.cp-confetti-pay__row small { color: var(--muted); font-size: var(--fs-sm); }
+.cp-confetti-pay__sum { font-size: var(--fs-md); font-variant-numeric: tabular-nums; }
+
+/* ---------- burger ---------- */
+.cp-burger-phone { position: relative; display: flex; flex-direction: column; width: 320px; max-width: 100%; height: 380px; overflow: hidden; border-radius: var(--r-xl); background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow-2); }
+.cp-burger-head { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex: none; height: 62px; padding: 0 9px 0 18px; background: var(--card); }
+.cp-burger-head b { font-size: var(--fs-md); font-weight: 800; letter-spacing: -.01em; }
+.cp-burger-btn { box-shadow: none; border-color: transparent; }
+.cp-burger-panel { position: relative; z-index: 1; flex: none; overflow: hidden; background: var(--card); box-shadow: 0 12px 20px -16px rgba(0, 0, 0, .35); }
+.cp-burger-panel nav { display: grid; margin: 0 18px; border-top: 1px solid var(--line); }
+.cp-burger-panel nav a { padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--ink); font-size: 21px; font-weight: 700; letter-spacing: -.01em; text-decoration: none; }
+.cp-burger-panel nav a:hover { color: var(--accent); }
+.cp-burger-cta { width: auto; margin: 14px 18px 18px; height: 46px; }
+.cp-burger-body { flex: 1; min-height: 0; display: grid; align-content: start; gap: 10px; padding: 8px 18px; }
+.cp-burger-body h4 { margin: 0; font-size: 20px; font-weight: 750; letter-spacing: -.02em; }
+.cp-burger-body p { margin: 0; color: var(--muted); font-size: var(--fs-sm); }
+.cp-burger-ph { height: 64px; border-radius: var(--r); background: var(--card-2); border: 1px solid var(--line); }
+.cp-burger-out { position: absolute; left: 0; right: 0; bottom: 10px; }
+.cp-burger-demo { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 18px; }
+.cp-burger-round { display: grid; place-items: center; width: 52px; height: 52px; border-radius: var(--r-full); background: var(--accent); color: var(--accent-ink); box-shadow: 0 8px 18px -10px var(--accent); }

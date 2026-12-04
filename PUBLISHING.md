@@ -1,0 +1,43 @@
+# Publishing to npm
+
+The six packages (`tokens`, `icons`, `motion`, `components`, `overlays`, `shell`) are ready to publish:
+each has `files`, `exports`, a repository link, the playground as homepage, `publishConfig.access: public` and the
+MIT licence (`LICENSE` in the repo root and a copy in every package folder, since npm only packs the package's own).
+`npm run pack:check` shows exactly what each package will contain.
+
+## Before the first publish (once)
+
+1. **Pick the scope.** `@tandem` on npm already belongs to someone else, so the packages need a scope you own:
+   your npm user name (`@your-name`) or an npm organization you create (free for public packages).
+   Rename everything in one go, then check the playground still works (`npm run dev`):
+   ```bash
+   npm run rename-scope -- @your-name --dry   # show what would change
+   npm run rename-scope -- @your-name         # do it
+   ```
+   It renames the packages, their imports, the playground (import map and the code shown on every page),
+   the READMEs and CLAUDE.md. CHANGELOG.md keeps the old names, with a note at the top.
+2. **Sign in to npm** in a terminal: `npm login` (opens the browser), then `npm whoami` to check.
+   Turn on two-factor authentication in your npm account settings.
+
+## Each release
+
+1. Bump the version of every package that changed (`packages/*/package.json`) and the ranges other
+   packages use for it (on 0.x a caret only allows patch updates: `^0.19.0` will not take 0.20.0).
+2. Add a CHANGELOG entry.
+3. Check, then publish:
+   ```bash
+   npm run pack:check
+   npm run release:dry
+   npm run release
+   ```
+   `npm run release` publishes all six. npm refuses a version that is already published, so if a package
+   did not change, publish only the ones that did: `npm publish -w packages/components`.
+4. Commit, tag (`git tag v0.26.0`) and push.
+
+## Using the published packages
+
+```bash
+npm install gsap @your-name/motion @your-name/components
+```
+Works with any bundler (Vite, webpack, esbuild…) or with a plain `<script type="importmap">` pointing at a CDN
+such as jsdelivr (`https://cdn.jsdelivr.net/npm/@your-name/motion@0.7/index.js`).
