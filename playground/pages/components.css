@@ -266,3 +266,12 @@
 .cp-up-field > small:first-child { font-size: 12px; font-weight: 600; color: var(--muted); }
 .cp-up-tip { font-size: 12px; color: var(--faint); }
 .cp-up-box { --pu-size: 96px; }
+
+/* multi-select demos */
+.cp-ms-wrap { width: min(440px, 100%); margin: 8px auto 0; align-self: start; display: grid; gap: 10px; }
+.cp-ms-out { margin: 0; font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.cp-ms-out code { font-size: 12px; color: var(--ink); }
+.cp-ms-form { width: min(460px, 100%); margin: 0 auto; align-self: start; display: grid; gap: 12px; padding: 18px; }
+.cp-ms-form h3 { margin: 0; font-size: var(--fs-lg); }
+.cp-ms-field { display: grid; gap: 6px; }
+.cp-ms-field > small { font-size: 12px; font-weight: 600; color: var(--muted); }

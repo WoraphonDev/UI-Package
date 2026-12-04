@@ -166,6 +166,24 @@ Without `upload` the files are kept and `up.value` gives the `File`s, ready for 
 still uploading aborts its `signal`. `onReject(file, 'type' | 'size' | 'count')`. Keyboard: arrows move between
 photos, Alt + arrows move one, Delete removes it. Sizes: `--pu-size` (112px), `--pu-ratio` (1), `--pu-gap` (10px).
 
+## Multi-select
+Pick several people, tags or options. Typing narrows the list; picked ones become chips.
+```js
+import { multiSelect } from '@tandem/components'
+
+const ms = multiSelect(document.querySelector('#who'), {
+  options: team.map((p) => ({ value: p.id, label: p.name, sub: p.role, person: p })),   // or ['A', 'B'] or { color: 'teal' }
+  value: ['pw'],
+  max: 3,                                   // optional limit
+  creatable: (text) => api.createLabel(text),   // optional: offer to create what was typed
+  name: 'who',                              // optional: hidden inputs for a plain <form>
+  onChange: (values) => save(values),
+})
+ms.value; ms.add('ab'); ms.remove('pw'); ms.set(['ab']); ms.clear(); ms.setOptions(list)
+```
+Backspace twice removes the last chip; Left walks along the chips. Pass `words` to translate it. List height:
+`--ms-list-h` (280px).
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

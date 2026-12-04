@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.16.0 — 2026-12-04
+- `@tandem/components` 0.11.0: new `multiSelect(el, { options, value, placeholder, max, creatable, closeOnSelect, name, disabled, words, onChange, onCreate })`.
+  Pick several people, tags or options. Typing narrows the list (accents and case ignored, matching letters marked);
+  picking one sends a chip flying from its row into the field while the other chips shuffle aside. Backspace in an
+  empty field marks the last chip, a second Backspace removes it. Options can show an avatar (`person`), a colour
+  dot (`color`) or an icon, and be grouped. `creatable` offers to create what was typed (sync or async), `max` dims
+  the rest of the list and shakes on one more, `name` adds hidden inputs for plain forms. The list opens up or down,
+  whichever has room inside the screen and any clipping box. Full keyboard: arrows, Enter, Escape, Left/Right along
+  the chips, Delete.
+- Packages that use `@tandem/components` now ask for `^0.11.0`.
+- Playground: Forms › Multi-select (people, coloured tags or plain options with every setting, and a task form in Thai or English).
+
 ## 0.15.0 — 2026-12-04
 - `@tandem/components` 0.10.0: new `photoUpload(el, { accept, max, maxSize, value, upload, concurrent, resize, cover, sortable, readOnly, capture, words, onChange, onReject, onUploaded, onError })`.
   Drop photos on it, click to choose or paste. Photos fly in from where they were dropped and sharpen as they load.

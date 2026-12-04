@@ -157,6 +157,21 @@ const PU_T = {
       tooBig: (n, mb) => `${n} ใหญ่เกิน ${mb} MB`, wrongType: (n) => `${n} ไม่ใช่ไฟล์รูป`, tooMany: (m) => `เพิ่มได้สูงสุด ${m} รูป`, added: (n) => `เพิ่ม ${n} รูปแล้ว`, removed: (n) => `ลบ ${n} แล้ว`, moved: (n, i, t) => `ย้าย ${n} ไปลำดับที่ ${i} จาก ${t}`, keys: 'Alt + ลูกศร เพื่อย้าย, Delete เพื่อลบ' } },
 };
 
+/* Multi-select demo data */
+const MS_PEOPLE = () => people.map((p) => ({ value: p.ini.toLowerCase(), label: p.name, sub: p.role, person: p }));
+const MS_TAGS = [
+  { value: 'design', label: 'Design', color: 'indigo', group: 'Work' }, { value: 'frontend', label: 'Front end', color: 'sky', group: 'Work' },
+  { value: 'backend', label: 'Back end', color: 'teal', group: 'Work' }, { value: 'research', label: 'Research', color: 'violet', group: 'Work' },
+  { value: 'bug', label: 'Bug', color: 'rose', group: 'Type' }, { value: 'feature', label: 'Feature', color: 'green', group: 'Type' },
+  { value: 'chore', label: 'Chore', color: 'slate', group: 'Type' }, { value: 'urgent', label: 'Urgent', color: 'amber', group: 'Type' },
+];
+const MS_PLAIN = ['Helmet', 'Rain jacket', 'Phone holder', 'Lock', 'Child seat', 'Top box', 'Gloves', 'Charger'];
+const MS_T = {
+  en: { title: 'New task', name: 'Task', task: 'Fix the login page on phones', who: 'Assign to', whoPh: 'Choose people…', tags: 'Labels', tagsPh: 'Add labels…', save: 'Create task', sent: 'Will send', none: 'nothing yet', words: {} },
+  th: { title: 'งานใหม่', name: 'ชื่องาน', task: 'แก้หน้าเข้าสู่ระบบบนมือถือ', who: 'มอบหมายให้', whoPh: 'เลือกคน…', tags: 'ป้ายกำกับ', tagsPh: 'เพิ่มป้าย…', save: 'สร้างงาน', sent: 'จะส่ง', none: 'ยังไม่มี',
+    words: { more: 'เพิ่มอีก…', empty: 'ไม่พบรายการ', create: (t) => `สร้าง “${t}”`, remove: 'นำออก', clear: 'ล้างทั้งหมด', added: (l) => `เพิ่ม ${l} แล้ว`, removed: (l) => `นำ ${l} ออกแล้ว`, max: (n) => `เลือกได้สูงสุด ${n}`, count: (n) => `เลือกแล้ว ${n}` } },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -841,6 +856,112 @@ input.addEventListener('input', () => {
   },
 
   /* ======================================================================= forms › dropdown */
+  multi: {
+    title: 'Multi-select',
+    lead: 'Pick several people, tags or options. Type to narrow the list; picking one <b>sends a chip flying up into the field</b> and the others shuffle aside. Backspace in an empty field marks the last chip, a second Backspace removes it. It can create new options, cap how many you pick, and works fully from the keyboard.',
+    examples: [
+      {
+        title: 'Pick several',
+        desc: 'Click the field or start typing. Try Backspace twice, the arrow keys, and Left to walk along the chips.',
+        stage: { height: 460, pad: true },
+        controls: [
+          { type: 'seg', key: 'kind', label: 'Options', options: [['people', 'People'], ['tags', 'Coloured tags'], ['plain', 'Plain']], value: 'people' },
+          { type: 'range', key: 'max', label: 'Most you can pick (0 = no limit)', min: 0, max: 6, step: 1, value: 0 },
+          { type: 'switch', key: 'create', label: 'Can create new ones', value: false },
+          { type: 'switch', key: 'close', label: 'Close after each pick', value: false },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => stage.querySelector('.cp-ms').__ms?.clear() },
+        ],
+        html: () => '<div class="cp-ms-wrap"><div class="cp-ms"></div><p class="cp-ms-out"></p></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-ms'), out = stage.querySelector('.cp-ms-out');
+          M.reduceMotion(c.rm ? true : null);
+          const data = { people: MS_PEOPLE(), tags: MS_TAGS, plain: MS_PLAIN }[c.kind];
+          const first = { people: ['pw', 'ab'], tags: ['design', 'bug'], plain: ['Helmet'] }[c.kind];
+          const show = (v) => { out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code>`; };
+          const ms = C.multiSelect(box, { options: data, value: +c.max ? first.slice(0, +c.max) : first, max: +c.max, creatable: c.create, closeOnSelect: c.close, placeholder: { people: 'Choose people…', tags: 'Add labels…', plain: 'Choose extras…' }[c.kind], onChange: show });
+          box.__ms = ms; show(ms.value);
+          return () => { ms.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const data = { people: `team.map((p) => ({ value: p.id, label: p.name, sub: p.role, person: p })),   // p: { name, ini?, tone? }`,
+            tags: `[
+    { value: 'design', label: 'Design', color: 'indigo', group: 'Work' },
+    { value: 'bug', label: 'Bug', color: 'rose', group: 'Type' },
+    // …
+  ],`, plain: `['Helmet', 'Rain jacket', 'Phone holder', 'Lock'],` }[c.kind];
+          const first = { people: "['pw', 'ab']", tags: "['design', 'bug']", plain: "['Helmet']" }[c.kind];
+          const extra = [+c.max ? `max: ${c.max},` : '', c.create ? 'creatable: true,                 // or (text) => ({ value, label }), even async' : '', c.close ? 'closeOnSelect: true,' : ''].filter(Boolean);
+          return tabsOf(`import { multiSelect } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // chips appear and leave without flying\n" : ''}
+const ms = multiSelect(document.querySelector('#pick'), {
+  options: ${data}
+  value: ${first},
+  placeholder: '${{ people: 'Choose people…', tags: 'Add labels…', plain: 'Choose extras…' }[c.kind]}',${extra.length ? `\n  ${extra.join('\n  ')}` : ''}
+  onChange: (values) => save(values),
+})
+// ms.value · ms.add('…') · ms.remove('…') · ms.set([…]) · ms.clear()`,
+          `<div id="pick"></div>`,
+          `/* it fills its box's width; the list is at most --ms-list-h tall */
+#pick { max-width: 420px; --ms-list-h: 280px; }`);
+        },
+      },
+      {
+        title: 'Task form',
+        desc: 'Two in one form: people (up to 3) and labels you can add to. With name set, a plain form sends the values as hidden inputs.',
+        stage: { height: 520, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+        ],
+        html: (c) => { const T = MS_T[c.lang]; return `<form class="card cp-ms-form"><h3>${esc(T.title)}</h3><label class="cp-ms-field"><small>${esc(T.name)}</small><input class="input" name="title" value="${esc(T.task)}"></label><div class="cp-ms-field"><small>${esc(T.who)}</small><div class="cp-ms-who"></div></div><div class="cp-ms-field"><small>${esc(T.tags)}</small><div class="cp-ms-tags"></div></div>${C.btn(T.save, { variant: 'primary', icon: 'check', type: 'submit', block: true })}<p class="cp-ms-out"></p></form>`; },
+        mount: (stage, c) => {
+          const T = MS_T[c.lang], form = stage.querySelector('.cp-ms-form'), out = form.querySelector('.cp-ms-out');
+          const show = () => { const d = new FormData(form); out.innerHTML = `${esc(T.sent)}: <code>${esc(JSON.stringify({ who: d.getAll('who'), tags: d.getAll('tags') }))}</code>`; };
+          const who = C.multiSelect(form.querySelector('.cp-ms-who'), { options: MS_PEOPLE(), value: ['pw'], max: 3, name: 'who', placeholder: T.whoPh, words: T.words, onChange: show });
+          const tags = C.multiSelect(form.querySelector('.cp-ms-tags'), { options: MS_TAGS.map((x) => ({ ...x, group: undefined })), value: ['bug'], creatable: true, name: 'tags', placeholder: T.tagsPh, words: T.words, onChange: show });
+          form.addEventListener('submit', (e) => { e.preventDefault(); show(); O.toast(`${T.save} ✓`); });
+          show();
+          return () => { who.destroy(); tags.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { multiSelect } from '@tandem/components'
+${th ? `
+const words = { more: 'เพิ่มอีก…', empty: 'ไม่พบรายการ', create: (t) => \`สร้าง “\${t}”\`, remove: 'นำออก',
+  clear: 'ล้างทั้งหมด', max: (n) => \`เลือกได้สูงสุด \${n}\`, count: (n) => \`เลือกแล้ว \${n}\` }
+` : ''}
+multiSelect(form.querySelector('.who'), {
+  options: team.map((p) => ({ value: p.id, label: p.name, sub: p.role, person: p })),
+  max: 3, name: 'who', placeholder: '${th ? 'เลือกคน…' : 'Choose people…'}',${th ? ' words,' : ''}
+})
+multiSelect(form.querySelector('.tags'), {
+  options: labels,                                  // [{ value, label, color }]
+  creatable: (text) => api.createLabel(text),       // → { value, label, color }
+  name: 'tags', placeholder: '${th ? 'เพิ่มป้าย…' : 'Add labels…'}',${th ? ' words,' : ''}
+})
+
+// name adds hidden inputs, so the values go with the form
+const data = new FormData(form)
+data.getAll('who')    // ['pw', …]
+data.getAll('tags')`,
+          `<form>
+  <input class="input" name="title">
+  <div class="who"></div>
+  <div class="tags"></div>
+  <button type="submit" class="btn btn--primary">${th ? 'สร้างงาน' : 'Create task'}</button>
+</form>`,
+          `/* nothing to add: it fills the width of its box */`);
+        },
+      },
+    ],
+    api: [
+      ['multiSelect(el, { options, value, placeholder, max, creatable, closeOnSelect, name, disabled, words, onChange, onCreate })', 'Options are strings or <code>{ value, label, sub, group, person, color, icon, disabled }</code>. <code>person: true</code> (or <code>{ name, ini, tone }</code>) shows an avatar, <code>color</code> a dot.'],
+      ['ms.value · ms.selected · ms.set(values) · ms.add(v) · ms.remove(v) · ms.clear()', '<code>value</code> is the chosen values in the order picked; <code>selected</code> the full options.'],
+      ['ms.open() · ms.close() · ms.focus() · ms.setOptions(list) · ms.destroy()', '<code>setOptions</code> swaps the list, e.g. after loading it from a server.'],
+      ['--ms-list-h', 'Tallest the list gets (280px). It opens upwards when there is no room below.'],
+    ],
+    notes: '<p>Keyboard: arrows move through the list, Enter picks, Escape closes, Backspace twice removes the last chip, Left walks along the chips (Delete removes one). Matching ignores accents and upper/lower case. The field is a combobox and the list a multi-select listbox for screen readers, and a hidden status line reads out what was added or removed. With reduced motion the chips appear and leave without flying.</p>',
+  },
   dropdown: {
     title: 'Dropdown',
     lead: 'Write a normal <code>&lt;select&gt;</code> and it becomes a dropdown that pops out of its button. Options slide in, a highlight stretches to follow the mouse or arrow keys, and the chosen text rolls into place.',
