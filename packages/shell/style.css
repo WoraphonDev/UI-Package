@@ -95,7 +95,8 @@ html.is-rail .side__me { justify-content: center; background: none; padding: 6px
   .side { transform: translateX(calc(-100% - 20px)); transition: transform .5s var(--ease); width: var(--side-w) !important; }
   html.is-sideopen .side { transform: none; box-shadow: var(--shadow-3); }
   html.is-sideopen .side__scrim { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(10, 12, 18, .3); }
-  html.is-rail .side .brand__text, html.is-rail .side .snav__label, html.is-rail .side .side__group { display: initial; }
+  html.is-rail .side .snav__label, html.is-rail .side .side__group { display: initial; }
+  html.is-rail .side .brand__text { display: flex; }   /* back to its two-line stack, so it stays inside the hidden drawer */
   html.is-rail .side .snav__item { justify-content: flex-start; padding: 0 12px; width: auto; margin: 0; }
   html.is-rail .side__head { flex-direction: row; }
   .t-main, html.is-rail .t-main { margin-left: 0; }

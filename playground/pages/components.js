@@ -163,6 +163,37 @@ const teamRow = (r, c) => `<tr>
 const teamRows = (list, c) => (list.length ? list.map((r) => teamRow(r, c)).join('')
   : `<tr><td colspan="4">${C.empty('people', 'Nobody here', 'Try another filter.')}</td></tr>`);
 const teamTable = (c, rows) => `<table class="table"><thead><tr>${COLS.map(([k, l]) => `<th class="${k === 'hours' ? 'r' : ''}"><button type="button" class="cp-sort ${k === 'name' ? 'is-on' : ''}" data-sort="${k}">${l}${icon('sort')}</button></th>`).join('')}</tr></thead><tbody>${teamRows(rows, c)}</tbody></table>`;
+/* data grid page data */
+const CATS = [['coffee', 'Coffee'], ['tea', 'Tea'], ['gear', 'Gear'], ['cups', 'Cups']];
+const STOCK = [
+  ['House blend, 250 g', 'CF-001', 'coffee', 412, 14, true], ['House blend, 1 kg', 'CF-002', 'coffee', 96, 46, true],
+  ['Night owl decaf', 'CF-010', 'coffee', 0, 15, false], ['Single origin Doi Chang', 'CF-021', 'coffee', 38, 19, true],
+  ['Jasmine green tea', 'TE-004', 'tea', 120, 9, true], ['Thai milk tea mix', 'TE-008', 'tea', 22, 11, true],
+  ['Ceramic dripper', 'GR-002', 'gear', 15, 28, true], ['Paper filters ×100', 'GR-011', 'gear', 240, 6, true],
+  ['Gooseneck kettle', 'GR-015', 'gear', 9, 64, true], ['Hand grinder', 'GR-020', 'gear', 4, 89, false],
+  ['Glass mug, 350 ml', 'CU-001', 'cups', 58, 12, true], ['Travel cup', 'CU-006', 'cups', 31, 24, true],
+].map(([name, sku, cat, stock, price, active], i) => ({ id: i + 1, name, sku, cat, stock, price, active }));
+const stockOpts = (c) => ({
+  rows: STOCK,
+  columns: [
+    { key: 'name', label: 'Product', edit: c.edit, validate: (v) => (String(v).trim() ? '' : 'Give it a name') },
+    { key: 'sku', label: 'SKU', wrap: false },
+    { key: 'cat', label: 'Category', type: 'select', options: CATS, edit: c.edit, filter: c.filter },
+    { key: 'stock', label: 'In stock', type: 'number', align: 'right', edit: c.edit, min: 0, validate: (v) => (v < 0 ? 'Stock can’t be below 0' : '') },
+    { key: 'price', label: 'Price', type: 'number', align: 'right', edit: c.edit, min: 0, step: 0.5, format: (v) => '$' + Number(v || 0).toFixed(2) },
+    { key: 'active', label: 'On sale', type: 'bool', edit: c.edit },
+  ],
+  search: c.search, searchPlaceholder: 'Search products…', pageSize: +c.page,
+  select: c.select, remove: c.select, add: c.add, addLabel: 'Add product',
+  newRow: () => ({ name: '', sku: 'NEW-' + String(Math.floor(Math.random() * 900) + 100), cat: 'coffee', stock: 0, price: 0, active: true }),
+  density: c.density, stripes: c.stripes,
+  onChange: (row, key, v) => say(`Saved ${row.name || 'new product'}`, { icon: 'check' }),
+  onRemove: (rows) => say(`Deleted ${rows.length} ${rows.length === 1 ? 'product' : 'products'}`, { icon: 'trash' }),
+});
+const ROTA_SHIFTS = [['early', 'Early 07–15'], ['day', 'Day 09–17'], ['late', 'Late 14–22'], ['off', 'Off']];
+const ROTA = [[0, 'day', 40, false], [1, 'early', 36, true], [2, 'late', 32, false], [3, 'early', 40, false], [4, 'off', 0, false], [5, 'day', 24, true]]
+  .map(([who, shift, hours, oncall], i) => ({ id: i + 1, who, shift, hours, oncall }));
+
 const DAYS = [['Monday', 3, 24], ['Tuesday', 4, 30], ['Wednesday', 4, 31], ['Thursday', 5, 38], ['Friday', 6, 46]];
 const dayTable = (c, rows = DAYS) => {
   const r = c.right ? ' class="r"' : '';
@@ -1888,6 +1919,140 @@ table.innerHTML = \`
       ['slide(els, { x, y, stagger })', 'From <code>@tandem/motion</code>: rows fade and slide into place.'],
       ['bindAll(root, { chips })', 'Pass handlers by name: <code>{ seg, tabs, chips, sw, chk }</code>.'],
     ],
+  },
+
+  /* ======================================================================= data › grid */
+  grid: {
+    title: 'Data grid',
+    lead: 'A table people can work in: search it, filter it, sort it, page through it and <b>edit cells in place</b>. Rows glide to their new spot when the order changes, new rows slide in, deleted rows fold away and a saved cell flashes green.',
+    examples: [
+      {
+        title: 'Stock list',
+        desc: 'Click a cell (or press Enter on it) to edit. Enter saves and moves down, Tab moves right, Esc cancels. Arrow keys walk between cells, and typing on a cell starts editing straight away. Try a stock below zero to see the check.',
+        stage: { height: 620, center: false, pad: true },
+        controls: [
+          { type: 'switch', key: 'edit', label: 'Edit in place', value: true },
+          { type: 'switch', key: 'search', label: 'Search box', value: true },
+          { type: 'switch', key: 'filter', label: 'Category filter', value: true },
+          { type: 'switch', key: 'select', label: 'Row checkboxes', value: true },
+          { type: 'switch', key: 'add', label: 'Add row button', value: true },
+          { type: 'select', key: 'page', label: 'Rows per page', options: [['5', '5'], ['8', '8'], ['0', 'All (no pages)']], value: '5' },
+          { type: 'seg', key: 'density', label: 'Density', options: [['comfy', 'Comfortable'], ['compact', 'Compact']], value: 'comfy' },
+          { type: 'switch', key: 'stripes', label: 'Striped rows', value: false },
+        ],
+        html: () => '<div class="card card--flush cp-grid"></div>',
+        mount: (stage, c) => {
+          const g = C.grid(stage.querySelector('.cp-grid'), stockOpts(c));
+          return () => g.destroy();
+        },
+        code: (c) => tabsOf(`import { grid } from '@tandem/components'
+import '@tandem/components/style.css'
+// optional: import '@tandem/overlays' to turn the filter into the animated dropdown
+
+const products = [
+  { id: 1, name: 'House blend, 250 g', sku: 'CF-001', cat: 'coffee', stock: 412, price: 14, active: true },
+  { id: 2, name: 'Paper filters', sku: 'AC-011', cat: 'gear', stock: 0, price: 6, active: false },
+  // …
+]
+
+const stock = grid(document.querySelector('#stock'), {
+  rows: products,
+  columns: [
+    { key: 'name', label: 'Product'${c.edit ? ", edit: true, validate: (v) => (v.trim() ? '' : 'Give it a name')" : ''} },
+    { key: 'sku', label: 'SKU', wrap: false },   // text wraps by default
+    { key: 'cat', label: 'Category', type: 'select', options: ${lit(CATS)}${c.edit ? ', edit: true' : ''}${c.filter ? ', filter: true' : ''} },
+    { key: 'stock', label: 'In stock', type: 'number', align: 'right'${c.edit ? ", edit: true, validate: (v) => (v < 0 ? 'Stock can’t be below 0' : '')" : ''} },
+    { key: 'price', label: 'Price', type: 'number', align: 'right', format: (v) => '$' + v.toFixed(2)${c.edit ? ', edit: true' : ''} },
+    { key: 'active', label: 'On sale', type: 'bool'${c.edit ? ', edit: true' : ''} },
+  ],
+${[
+  c.search ? "  search: true, searchPlaceholder: 'Search products…'," : '  search: false,',
+  `  pageSize: ${+c.page},${+c.page ? '' : '              // 0 = one long list, no pages'}`,
+  c.select ? '  select: true, remove: true,       // checkboxes + a Delete bar' : '',
+  c.add ? "  add: true, addLabel: 'Add product', newRow: () => ({ cat: 'coffee', stock: 0, price: 0, active: true })," : '',
+  c.density === 'compact' ? "  density: 'compact'," : '',
+  c.stripes ? '  stripes: true,' : '',
+].filter(Boolean).join('\n')}${c.edit ? `
+  onChange: (row, key, value, old) => save(row),   // send it to your server` : ''}
+})
+
+// later: stock.rows(), stock.visible(), stock.search('mug'), stock.filter('cat', 'gear'), stock.sort('price', -1)`,
+        `<!-- grid() fills an empty element; a flush card gives it a frame -->
+<div id="stock" class="card card--flush"></div>`,
+        c.density === 'compact' || c.stripes
+          ? `/* nothing to add: ${[c.density === 'compact' && "density: 'compact'", c.stripes && 'stripes: true'].filter(Boolean).join(' and ')} come${c.density === 'compact' && c.stripes ? '' : 's'} from @tandem/components/style.css.
+   to tune them in your own CSS: */
+${c.density === 'compact' ? '.gd--compact .table td { padding-top: 7px; padding-bottom: 7px; }\n' : ''}${c.stripes ? '.gd--stripes tbody tr:nth-child(even) { background: var(--card-2); }\n' : ''}`
+          : `/* no extra CSS: the grid's look comes with @tandem/components/style.css.
+   recolour it with the tokens, e.g. */
+:root { --accent: #5b4cf0; }`),
+      },
+      {
+        title: 'Rota with a running total',
+        desc: 'Cells can hold any HTML: here the person column shows an avatar. Each change updates the total under the grid, and hours above the limit are refused with a shake.',
+        stage: { height: 520, center: false, pad: true },
+        controls: [
+          { type: 'range', key: 'max', label: 'Most hours a week', min: 20, max: 60, step: 5, value: 40, unit: ' h' },
+          { type: 'switch', key: 'total', label: 'Running total', value: true },
+          { type: 'switch', key: 'remove', label: 'Delete buttons', value: true },
+        ],
+        html: (c) => `<div class="cp-rota"><div class="card card--flush cp-grid"></div>${c.total ? `<p class="cp-note cp-rota__total">Total this week: <b class="cp-out">0 h</b></p>` : ''}</div>`,
+        mount: (stage, c) => {
+          const out = stage.querySelector('.cp-rota__total b');
+          const showSum = (n) => M.count(out, n, (v) => `${Math.round(v)} h`, { duration: 0.6 });
+          const sum = (rows) => rows.reduce((t, r) => t + (+r.hours || 0), 0);
+          const g = C.grid(stage.querySelector('.cp-grid'), {
+            rows: ROTA, search: false, pageSize: 0, remove: c.remove,
+            columns: [
+              { key: 'who', label: 'Person', render: (v) => C.cell(people[v], people[v].role) },
+              { key: 'shift', label: 'Shift', type: 'select', options: ROTA_SHIFTS, edit: true },
+              { key: 'hours', label: 'Hours', type: 'number', align: 'right', edit: true, min: 0, max: c.max,
+                format: (v) => `${v} h`, validate: (v) => (v > c.max ? `${c.max} h at most` : v < 0 ? 'Not below 0' : '') },
+              { key: 'oncall', label: 'On call', type: 'bool', edit: true },
+            ],
+            onChange: (row, key, v) => { if (out) showSum(sum(g.rows())); if (key !== 'oncall') say(`${people[row.who].name}: ${key === 'hours' ? v + ' h' : labelOf(ROTA_SHIFTS, v)}`, { icon: 'check' }); },
+            onRemove: () => { if (out) showSum(sum(g.rows())); },
+          });
+          if (out) M.count(out, sum(ROTA), (v) => `${Math.round(v)} h`, { from: 0 });
+          return () => g.destroy();
+        },
+        code: (c) => tabsOf(`import { grid, cell } from '@tandem/components'${c.total ? `
+import { flash } from '@tandem/motion'` : ''}
+
+const MAX = ${c.max}   // most hours a week
+${c.total ? `const total = document.querySelector('#total')
+const sum = (rows) => rows.reduce((t, r) => t + r.hours, 0)
+const showTotal = () => { total.textContent = sum(rota.rows()) + ' h'; flash(total) }
+
+` : ''}const rota = grid(document.querySelector('#rota'), {
+  rows: shifts,   // [{ id, who, shift: 'early', hours: 32, oncall: false }, …]
+  search: false, pageSize: 0,${c.remove ? `
+  remove: true,   // a bin button on each row` : ''}
+  columns: [
+    // render() can return any HTML: here an avatar with the person's role
+    { key: 'who', label: 'Person', render: (id) => cell(people[id], people[id].role) },
+    { key: 'shift', label: 'Shift', type: 'select', options: ${lit(ROTA_SHIFTS)}, edit: true },
+    { key: 'hours', label: 'Hours', type: 'number', align: 'right', edit: true, max: MAX,
+      format: (v) => v + ' h',
+      validate: (v) => (v > MAX ? MAX + ' h at most' : '') },   // a message refuses the value
+    { key: 'oncall', label: 'On call', type: 'bool', edit: true },
+  ],${c.total ? `
+  onChange: showTotal,${c.remove ? `
+  onRemove: showTotal,` : ''}` : ''}
+})${c.total ? '\nshowTotal()' : ''}`,
+        `<div id="rota" class="card card--flush"></div>${c.total ? '\n<p>Total this week: <b id="total">0 h</b></p>' : ''}`),
+      },
+    ],
+    api: [
+      ['grid(el, options)', 'Draws the grid into an empty element and returns the API below. Options: <code>columns</code>, <code>rows</code>, <code>id</code> (row key, default <code>\'id\'</code>), <code>search</code>, <code>pageSize</code> (0 = no pages), <code>select</code>, <code>add</code>, <code>remove</code>, <code>density</code>, <code>stripes</code>, <code>newRow()</code>, <code>emptyText</code>.'],
+      ['columns: [{ … }]', '<code>key</code>, <code>label</code>, <code>type</code> (<code>text number select bool date</code>), <code>options</code> for select, <code>edit</code>, <code>filter</code> (adds a dropdown above), <code>align: \'right\'</code>, <code>width</code>, <code>wrap</code> (text wraps by default), <code>sort: false</code>, <code>format(v, row)</code>, <code>render(v, row)</code> → HTML, <code>validate(v, row)</code> → a message to refuse.'],
+      ['onChange(row, key, value, old)', 'Runs after a cell is saved. Also <code>onAdd(row)</code>, <code>onRemove(rows)</code>, <code>onView({ rows, total })</code>.'],
+      ['.rows() · .visible() · .selected()', 'Every row, the rows that pass the search and filters, or the ticked ones (copies, after edits).'],
+      ['.search(q) · .filter(key, v) · .sort(key, dir)', 'Drive it from your own controls. <code>.reset()</code> clears them all, <code>.page(n)</code> jumps to a page.'],
+      ['.add(row) · .remove(ids) · .setRows(rows)', 'Change the data from code. New rows open their first cell for editing.'],
+      ['Keyboard', 'Enter or F2 edits, Enter saves and moves down, Tab saves and moves right, Esc cancels, arrows move, typing starts editing.'],
+    ],
+    notes: '<p>The grid keeps its own copy of your rows. Use <code>onChange</code> to save to a server, and <code>.setRows()</code> when new data arrives. For thousands of rows, page them (<code>pageSize</code>) or fetch them from the server page by page.</p>',
   },
 
   /* ======================================================================= data › empty */

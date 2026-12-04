@@ -125,3 +125,5 @@ export const enhance = (fn) => { if (!enhancers.includes(fn)) enhancers.push(fn)
 export const bindAll = (root, h = {}) => { bindSeg(root, h.seg); bindTabs(root, h.tabs); bindChips(root, h.chips); bindSwitches(root, h.sw); bindChecks(root, h.chk); bindRanges(root); bindSwatches(root); M.lift(root); M.magnetic(root); enhancers.forEach((fn) => fn(root)); };
 
 export { icon };
+/** Data grid: search, filter, sort, pages and edit-in-place. See src/grid.js. */
+export { grid } from './src/grid.js';

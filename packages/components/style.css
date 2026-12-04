@@ -193,3 +193,87 @@ select.input { -webkit-appearance: none; appearance: none; padding-right: 36px; 
   .grid--2, .grid--3, .grid--4 { grid-template-columns: 1fr; }
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------------- data grid (grid()) ---------------- */
+.gd { display: flex; flex-direction: column; min-width: 0; }
+.gd__bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+.gd__search { min-width: 180px; }
+.gd__grow { flex: 1; }
+.gd__bar .dd, .gd__filter { width: auto; min-width: 150px; }
+.gd__sel { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--accent-line); font-size: 13px; font-weight: 650; color: var(--ink); }
+.gd__sel[hidden] { display: none; }
+.gd__clearsel { margin-left: auto; font-size: 12.5px; font-weight: 650; color: var(--accent); padding: 4px 6px; border-radius: 8px; }
+.gd__clearsel:hover { background: var(--card); }
+.gd__table td { white-space: nowrap; }
+.gd__table td.gd__wrap { white-space: normal; min-width: 9em; }
+.gd__table th { position: sticky; top: 0; z-index: 1; }
+.gd__sort { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; transition: color .2s, background .2s; }
+.gd__sort:hover { color: var(--ink); background: var(--card-2); }
+.gd__arrow { display: inline-grid; opacity: 0; transition: opacity .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.gd__arrow svg { width: 13px; height: 13px; }
+.gd__sort:hover .gd__arrow { opacity: .45; }
+th[aria-sort="ascending"] .gd__sort, th[aria-sort="descending"] .gd__sort { color: var(--ink); }
+th[aria-sort="ascending"] .gd__arrow { opacity: 1; transform: rotate(180deg); }
+th[aria-sort="descending"] .gd__arrow { opacity: 1; transform: rotate(0deg); }
+th.r .gd__sort { flex-direction: row-reverse; }
+.gd__ck { width: 44px; padding-right: 0 !important; }
+.gd__ck .check { width: 20px; height: 20px; border-radius: 6px; }
+.gd__ck .check svg { width: 13px; height: 13px; }
+.check[aria-checked="mixed"] { background: var(--accent); border-color: var(--accent); color: transparent; position: relative; }
+.check[aria-checked="mixed"]::after { content: ""; position: absolute; width: 9px; height: 2px; border-radius: 2px; background: var(--accent-ink); }
+.check:disabled { opacity: .55; cursor: default; }
+.gd__act { width: 52px; text-align: right; }
+.gd__rm { color: var(--faint); opacity: 0; transition: opacity .2s, color .2s, background .2s; }
+.gd tr:hover .gd__rm, .gd__rm:focus-visible { opacity: 1; }
+.gd__rm:hover { color: var(--bad); background: var(--bad-soft); }
+.gd tbody tr.is-sel { background: color-mix(in srgb, var(--accent-soft) 70%, transparent); }
+.gd tbody tr.is-new { animation: gd-new 1.4s var(--ease); }
+@keyframes gd-new { from { background: var(--accent-soft); } }
+/* editable cells */
+.gd__ed { position: relative; cursor: text; outline: none; }
+.gd__ed::after { content: ""; position: absolute; inset: 3px 6px; border-radius: 9px; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .2s, background .2s; pointer-events: none; }
+.gd__ed:hover::after { box-shadow: inset 0 0 0 1px var(--line-2); }
+.gd__ed:focus-visible::after { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent-soft) 45%, transparent); }
+.gd__ed.is-saved::after { animation: gd-saved .9s var(--ease); }
+@keyframes gd-saved { from { background: var(--good-soft); box-shadow: inset 0 0 0 1px var(--good); } }
+.gd__ed.is-editing { padding-top: 5px; padding-bottom: 5px; }
+.gd__ed.is-editing::after { display: none; }
+.gd__input { min-width: 90px; height: 32px; padding: 0 10px; margin: 0 -11px; width: calc(100% + 22px); }
+.gd__ed.r .gd__input { text-align: right; }
+.gd__ed.is-bad .gd__input { border-color: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
+.gd__blank { color: var(--faint); }
+.gd__none td { padding: 0; }
+.gd__none:hover { background: none !important; }
+/* footer + pager */
+.gd__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.gd__count b { color: var(--ink); font-weight: 700; }
+.gd__muted { color: var(--faint); }
+.gd__pager { display: flex; align-items: center; gap: 2px; }
+.gd__pager .iconbtn { width: 30px; height: 30px; }
+.gd__pager .iconbtn:disabled { opacity: .35; pointer-events: none; }
+.gd__pg { min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; font-weight: 650; font-size: 12.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; transition: background .2s, color .2s, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.gd__pg:hover { background: var(--card-2); }
+.gd__pg:active { transform: scale(.92); }
+.gd__pg[aria-current="page"] { background: var(--ink); color: var(--card); }
+.gd__gap { padding: 0 4px; color: var(--faint); }
+/* density + stripes */
+.gd--compact .table td { padding-top: 7px; padding-bottom: 7px; }
+.gd--compact .table th { padding-top: 8px; padding-bottom: 8px; }
+.gd--compact .gd__ed.is-editing { padding-top: 2px; padding-bottom: 2px; }
+.gd--stripes tbody tr:nth-child(even) { background: var(--card-2); }
+.gd .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) {
+  .gd__bar { padding: 12px; }
+  .gd__search { max-width: none; flex-basis: 100%; }
+  .gd__grow { display: none; }
+  .gd__bar .dd, .gd__filter { flex: 1; min-width: 0; }
+  .gd__foot { padding: 10px 12px; }
+  .gd__rm { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gd tbody tr.is-new, .gd__ed.is-saved::after { animation: none; }
+}
+.gd__err { position: absolute; left: 6px; top: calc(100% - 4px); z-index: 3; padding: 4px 8px; border-radius: 8px; background: var(--bad); color: #fff; font-size: 11.5px; font-weight: 650; white-space: nowrap; box-shadow: var(--shadow-2); pointer-events: none; animation: gd-err .3s var(--ease); }
+.gd__ed.r .gd__err { left: auto; right: 6px; }
+@keyframes gd-err { from { opacity: 0; transform: translateY(-4px); } }
+.gd tbody tr:last-child:not(:first-child) .gd__err { top: auto; bottom: calc(100% - 4px); }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0 — 2026-12-04
+- `@tandem/components` 0.3.0: new `grid(el, options)` data grid. Search, category-style filters, click-to-sort
+  headers, pages, row checkboxes with a Delete bar, an Add row button, and editing cells in place (text, number,
+  select, yes/no, date) with `validate()` messages. Rows glide to their new place when sorted or filtered, new rows
+  slide in, deleted rows fold away and a saved cell flashes green. Full keyboard support.
+- `@tandem/shell` 0.1.1: fix the hidden phone menu showing a sliver of the brand text at the top-left corner.
+- Playground: new Data display › Data grid page with two examples.
+
 ## 0.2.0 — 2026-12-04
 - `@tandem/overlays` 0.2.0: new `dropdown(select)` / `dropdowns(root)`. A normal `<select>` becomes an animated dropdown:
   the list pops out of the button, options slide in, a stretchy highlight follows the mouse and arrow keys, and the

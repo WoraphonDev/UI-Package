@@ -8,7 +8,7 @@ split into small packages so each project takes only what it needs.
 | `@tandem/tokens` | Colours, type, radius, shadows as CSS variables · light + dark |
 | `@tandem/icons` | 90+ stroke icons as SVG strings |
 | `@tandem/motion` | Stretchy indicator, page transition, text reveal, count-up, drag & drop, theme reveal… |
-| `@tandem/components` | Button, inputs, switch, segmented, tabs, tags, avatar, card, table, meter, ring, steps |
+| `@tandem/components` | Button, inputs, switch, segmented, tabs, tags, avatar, card, table, data grid (edit + filter), meter, ring, steps |
 | `@tandem/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette |
 | `@tandem/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 
