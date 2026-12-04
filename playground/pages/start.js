@@ -282,7 +282,109 @@ npm run dev` },
       ['@gecko-ui-kit/components', 'JS + <code>style.css</code>. Uses icons and motion.'],
       ['@gecko-ui-kit/overlays', 'JS + <code>style.css</code>. Uses icons, motion and components.'],
       ['@gecko-ui-kit/shell', 'JS + <code>style.css</code>. Uses all of the above.'],
+      ['@gecko-ui-kit/react', 'Every piece as a React component (Next.js ready). Uses all of the above; see <a href="#/start/react">React &amp; Next.js</a>.'],
     ],
+  },
+
+  /* ================= React & Next.js ================= */
+  react: {
+    title: 'React & Next.js',
+    lead: 'Every piece in this kit is also a React component in <code>@gecko-ui-kit/react</code>: same look, same motion, with TypeScript types. It is made for Next.js: components render on the server and wake up in the browser.',
+    examples: [
+      {
+        title: 'Install',
+        body: `<p>One package brings the rest of the kit with it. Your app already has <code>react</code> and <code>react-dom</code> (18 or newer).</p>
+          ${codeBlock([{ label: 'npm', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/react' }])}`,
+      },
+      {
+        title: 'Load the CSS once, in the root layout',
+        body: `<p>In Next.js that is <code>app/layout.tsx</code>. Keep this order; your own styles go last.</p>
+          ${codeBlock([{ label: 'app/layout.tsx', lang: 'js', code: `import '@gecko-ui-kit/tokens/style.css'      // variables + small reset (first)
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import '@gecko-ui-kit/overlays/style.css'
+import '@gecko-ui-kit/shell/style.css'       // only with the app shell
+import './globals.css'                       // your own styles last
+
+export default function RootLayout({ children }) {
+  return <html lang="th"><body>{children}</body></html>
+}` }])}`,
+      },
+      {
+        title: 'Use the components',
+        body: `<p>Import them anywhere, in server or client components. Pieces with a value work like React inputs: <code>value</code> + <code>onChange</code>, or <code>defaultValue</code>. A new value animates in place; it never rebuilds the piece.</p>
+          ${codeBlock([
+            { label: 'app/bikes/page.tsx', lang: 'js', code: `import { Card, Tag, Button } from '@gecko-ui-kit/react'
+
+export default function Bikes() {
+  return (
+    <Card title="Honda Click 125" sub="Plate 1กข 1234" right={<Tag tone="good">Available</Tag>}>
+      <Button variant="primary" icon="calendar">Book</Button>
+    </Card>
+  )
+}` },
+            { label: 'booking-form.tsx', lang: 'js', code: `'use client'
+import { useState } from 'react'
+import { DateRange, Stepper, Button, Modal, toast } from '@gecko-ui-kit/react'
+
+export function BookingForm() {
+  const [range, setRange] = useState(null)
+  const [helmets, setHelmets] = useState(1)
+  const [open, setOpen] = useState(false)
+  return <>
+    <DateRange value={range} onChange={setRange} />
+    <Stepper value={helmets} onChange={setHelmets} min={0} max={2} />
+    <Button variant="primary" onClick={() => setOpen(true)}>Confirm</Button>
+    <Modal open={open} onClose={() => setOpen(false)} title="Confirm booking"
+      footer={<Button variant="primary" onClick={() => { setOpen(false); toast('Booked!') }}>Book</Button>}>
+      <p>{helmets} helmet(s), any React content here.</p>
+    </Modal>
+  </>
+}` },
+            { label: 'app/(app)/layout.tsx', lang: 'js', code: `'use client'
+import Link from 'next/link'
+import { usePathname, useRouter } from 'next/navigation'
+import { AppShell } from '@gecko-ui-kit/react'
+
+const nav = [{ label: 'Rentals', items: [
+  { id: 'bookings', label: 'Bookings', icon: 'calendar', href: '/bookings' },
+  { id: 'bikes', label: 'Bikes', icon: 'bike', href: '/bikes' },
+] }]
+
+export default function Layout({ children }) {
+  const path = usePathname(), router = useRouter()
+  return <AppShell nav={nav} path={path} onNavigate={(href) => router.push(href)} link={Link}>
+    {children}
+  </AppShell>
+}` },
+          ])}`,
+      },
+      {
+        title: 'Good to know',
+        body: `<ul class="st-list">
+          <li><b>Same look as here.</b> Each component draws the same HTML as its piece on this site, or runs that piece inside an element React leaves alone, so every page of this playground shows what the React component looks like.</li>
+          <li><b>Your content is React.</b> Modal and drawer bodies, popovers, tooltips, slides, wizard steps, kanban cards take React nodes. Nothing asks you for HTML strings.</li>
+          <li><b>Refs.</b> Simple pieces give the element; built pieces (DataGrid, Calendar, Rating…) give their handle with the same methods as the plain-JS version: <code>ref.current.set(4)</code>.</li>
+          <li><b>Texts</b> come from a <code>words</code> prop, English by default: <code>words={{ loading: 'กำลังโหลด…' }}</code>.</li>
+          <li><b>Any other motion helper</b> runs on your own element with <code>useMotion</code>: <code>const ref = useMotion(rise, [])</code>.</li>
+          <li><b>Tested like an app.</b> Every component is drawn on the server, woken up in a browser in React StrictMode on a desktop and a phone, clicked through and removed again, on every push.</li>
+        </ul>`,
+      },
+    ],
+    api: [
+      ['Basics', 'Button · IconButton · Spinner · Tag · Badge · Avatar · AvatarGroup · Cell · Card · Kpi · Empty · Table · Meter · Ring · Steps · Bars · Field · Input · Textarea'],
+      ['Controls', 'Switch · Segmented · Checkbox · Tabs · Chips · Range · Swatch · SearchBox · Select · Otp'],
+      ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation'],
+      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert'],
+      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing'],
+      ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
+      ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
+      ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · useMotion'],
+      ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
+      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery'],
+      ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar']
+    ],
+    notes: '<p>Full list with props and examples: <code>packages/react/README.md</code>, also on the package page on npm.</p>',
   },
 
   /* ================= Theme & brand ================= */

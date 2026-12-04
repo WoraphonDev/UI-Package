@@ -55,7 +55,9 @@ for (const [dir, pj] of Object.entries(pkgs)) {
   if (pj.type !== 'module') bad(where, 'type should be "module"');
   if (!pj.repository?.url) bad(where, 'repository is missing');
   if (pj.private) bad(where, 'is marked private, npm will refuse it');
-  for (const [k, v] of Object.entries(pj.exports || {})) if (!existsSync(join(base, v))) bad(where, `exports "${k}" points at ${v}, which does not exist`);
+  const targets = (v) => (typeof v === 'string' ? [v] : Object.values(v || {}).flatMap(targets));
+  for (const [k, v] of Object.entries(pj.exports || {})) for (const t of targets(v)) if (!existsSync(join(base, t))) bad(where, `exports "${k}" points at ${t}, which does not exist`);
+  if (pj.types && !existsSync(join(base, pj.types))) bad(where, `types points at ${pj.types}, which does not exist`);
 
   const deps = { ...pj.dependencies, ...pj.peerDependencies };
   for (const [name, range] of Object.entries(pj.dependencies || {})) {
@@ -89,7 +91,7 @@ for (const f of walk(join(ROOT, 'playground'), new Set(['node_modules'])).filter
 
 /* Old names left behind after the rename. */
 const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.md', '.json']);
-for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude']))) {
+for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude', '.cache']))) {
   if (!TEXT.has(extname(f)) || f.endsWith('CHANGELOG.md') || f.endsWith('package-lock.json')) continue;
   const n = readFileSync(f, 'utf8').split('@tandem/').length - 1;
   if (n) bad(relative(ROOT, f), `still says @tandem/ ${n} time(s); the packages are ${scope}/*`);

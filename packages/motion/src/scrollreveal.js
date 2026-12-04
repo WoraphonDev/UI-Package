@@ -13,44 +13,52 @@ import { g, RM, D, $$ } from './core.js';
 const INTERACTIVE = 'a, button, input, select, textarea, [tabindex], [contenteditable]';
 
 /** Wrap every word of el's text in <span class="reveal__w"> (inline markup such as <b> or <a> survives).
-    Returns the word spans; a second call returns the same spans. */
+    Returns the word spans; a second call returns the same spans. The original nodes are kept (only their
+    text nodes are swapped for word spans), so unsplit() puts back the very same nodes: a framework that
+    owns them (React) never loses track of them. */
 const splitWords = (el) => {
   if (el.__words) return el.__words.list;
-  const html = el.innerHTML;
-  const words = [];
+  const words = [], swaps = [], kids = [...el.childNodes];
   const walk = (node) => [...node.childNodes].forEach((n) => {
     if (n.nodeType === 3) {
       if (!n.textContent.trim()) return;
-      const frag = document.createDocumentFragment();
+      const frag = document.createDocumentFragment(), parts = [];
       n.textContent.split(/(\s+)/).forEach((part) => {
         if (!part) return;
-        if (!part.trim()) { frag.append(part); return; }
-        const w = document.createElement('span');
-        w.className = 'reveal__w';
-        w.textContent = part;
-        words.push(w); frag.append(w);
+        let p;
+        if (!part.trim()) p = document.createTextNode(part);
+        else { p = document.createElement('span'); p.className = 'reveal__w'; p.textContent = part; words.push(p); }
+        parts.push(p); frag.append(p);
       });
       n.replaceWith(frag);
+      swaps.push([n, parts]);
     } else if (n.nodeType === 1 && !/^(svg|script|style|img|br)$/i.test(n.tagName)) walk(n);
   });
+  let moved = false;
   if (el.querySelector(INTERACTIVE)) {
     walk(el);                                   // links must stay reachable: split in place
   } else {
-    // a plain copy for screen readers, the split copy for the eyes
+    // a plain copy of the text for screen readers, the split words (the original nodes) for the eyes
     const text = el.textContent.replace(/\s+/g, ' ').trim();
     const shown = document.createElement('span');
     shown.setAttribute('aria-hidden', 'true');
-    shown.innerHTML = html;
+    shown.append(...kids);
     walk(shown);
     const sr = document.createElement('span');
     sr.className = 'reveal__sr';
     sr.textContent = text;
     el.replaceChildren(sr, shown);
+    moved = true;
   }
-  el.__words = { html, list: words };
+  el.__words = { list: words, swaps, kids, moved };
   return words;
 };
-const unsplit = (el) => { if (el.__words) { el.innerHTML = el.__words.html; delete el.__words; } };
+const unsplit = (el) => {
+  const w = el.__words; if (!w) return;
+  delete el.__words;
+  w.swaps.forEach(([text, parts]) => { if (parts[0]?.parentNode) parts[0].before(text); parts.forEach((p) => p.remove()); });
+  if (w.moved) el.replaceChildren(...w.kids);
+};
 
 /* ---------------- where each piece starts from ---------------- */
 const fromOf = (o, words) => {
@@ -178,6 +186,7 @@ export const scrollReveal = (targets, opts = {}) => {
  * { effect: 'blur', words: true } does the same when it scrolls into view).
  *   blurIn('.hero p', { blur: 12, stagger: 0.05, delay: 0.3 })
  * Options: blur (10 px), y (25 = a quarter of a line), duration (0.7), stagger (0.04), delay, ease ('power3.out').
+ * blurIn.clear(targets) stops it and joins the words again.
  */
 export const blurIn = (targets, { blur = 10, y = 25, duration = 0.7, stagger = 0.04, delay = 0, ease = 'power3.out' } = {}) => {
   const ws = $$(targets).flatMap(splitWords);
@@ -186,6 +195,12 @@ export const blurIn = (targets, { blur = 10, y = 25, duration = 0.7, stagger = 0
   return g.fromTo(ws, { opacity: 0, filter: `blur(${blur}px)`, yPercent: y },
     { opacity: 1, filter: 'blur(0px)', yPercent: 0, duration: D(duration), stagger: D(stagger), delay: D(delay), ease, clearProps: CLEAR });
 };
+/** blurIn.clear(targets): stop the blur and put the original text back (the words are joined again). */
+blurIn.clear = (targets) => $$(targets).forEach((el) => {
+  const ws = el.__words?.list || [];
+  g.killTweensOf(ws); g.set(ws, { clearProps: CLEAR });
+  unsplit(el);
+});
 
 /**
  * scrollProgress(bar, { root, onChange }) → { destroy() }

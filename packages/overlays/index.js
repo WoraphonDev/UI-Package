@@ -19,14 +19,17 @@ const lockScroll = () => document.documentElement.classList.toggle('is-locked', 
 const remove = (layer) => { const i = stack.indexOf(layer); if (i > -1) stack.splice(i, 1); lockScroll(); };
 
 /* ---------------- popover ---------------- */
-/** popover(anchorEl, html | (close) => html, { align: 'start'|'center'|'end', className, label, onMount(el, close) }) */
-export function popover(anchor, html, { align = 'start', className = '', label = '', onMount } = {}) {
+/** popover(anchorEl, html | (close) => html | element, { align: 'start'|'center'|'end', className, label, bind, onMount(el, close), onClose(el) })
+    html may also be a DOM element (it is moved inside); bind: false leaves its controls alone (no bindAll);
+    onClose runs once the popover is gone. */
+export function popover(anchor, html, { align = 'start', className = '', label = '', bind = true, onMount, onClose } = {}) {
   closeAll('pop');
   const el = document.createElement('div');
   el.className = `pop ${className}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', label);
   host().appendChild(el);
   const layer = { kind: 'pop', el, anchor, close: () => close() };
-  el.innerHTML = typeof html === 'function' ? html(() => close()) : html;
+  const content = typeof html === 'function' ? html(() => close()) : html;
+  if (content instanceof Node) el.append(content); else el.innerHTML = content ?? '';
   const a = anchor.getBoundingClientRect(), r = el.getBoundingClientRect();
   let left = align === 'end' ? a.right - r.width : align === 'center' ? a.left + a.width / 2 - r.width / 2 : a.left;
   left = Math.max(8, Math.min(left, innerWidth - r.width - 8));
@@ -36,14 +39,14 @@ export function popover(anchor, html, { align = 'start', className = '', label =
   M.popIn(el, `${a.left + a.width / 2 - left}px ${up ? '100%' : '0%'}`);
   anchor.setAttribute('aria-expanded', 'true');
   const out = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target)) close(); };
-  setTimeout(() => document.addEventListener('pointerdown', out), 0);
+  setTimeout(() => { if (!layer.closing) document.addEventListener('pointerdown', out); }, 0);
   addEventListener('resize', close, { once: true });
   function close() {
     if (layer.closing) return; layer.closing = true;
-    document.removeEventListener('pointerdown', out); anchor.setAttribute('aria-expanded', 'false');
-    remove(layer); M.popOut(el, () => el.remove());
+    document.removeEventListener('pointerdown', out); removeEventListener('resize', close); anchor.setAttribute('aria-expanded', 'false');
+    remove(layer); M.popOut(el, () => { el.remove(); onClose?.(el); });
   }
-  stack.push(layer); bindAll(el); onMount?.(el, close); focusFirst(el);
+  stack.push(layer); if (bind) bindAll(el); onMount?.(el, close); focusFirst(el);
   return layer;
 }
 
@@ -227,7 +230,8 @@ export function drawer({ title, sub = '', head = '', body = '', foot = '', side 
     el.innerHTML = `<div class="drawer__head"><div class="drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="iconbtn iconbtn--sm" data-close aria-label="Close">${icon('close')}</button></div><div class="drawer__body">${body}</div>${foot ? `<div class="drawer__foot">${foot}</div>` : ''}`;
     M.fadeIn(layer.scrim);
     g.fromTo(el, off(), { xPercent: 0, yPercent: 0, duration: D(0.6), ease: 'expo.out', clearProps: 'transform' });
-    if (!RM()) g.fromTo(el.querySelectorAll('.drawer__body > *'), { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
+    const kids = el.querySelectorAll('.drawer__body > *');
+    if (!RM() && kids.length) g.fromTo(kids, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
     layer.close = closer(layer, el, () => ({ ...off(), duration: 0.32, ease: 'power3.in' }));
     el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) layer.close(); });
     bindAll(el); animateBits(el); el.focus({ preventScroll: true });
@@ -315,8 +319,14 @@ export function palette({ placeholder = 'Search…', search = () => [], emptyTit
   });
 }
 
-/** Esc closes the newest overlay. Call once. */
-export function bindEscape() { addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTop(); }); }
+/** Esc closes the newest overlay. Safe to call more than once (one listener). An Escape that something
+    else already handled (preventDefault) is left alone, and one that closed an overlay is marked handled,
+    so a single press never closes two layers. */
+let escBound = false;
+export function bindEscape() {
+  if (escBound) return; escBound = true;
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !e.defaultPrevented && closeTop()) e.preventDefault(); });
+}
 
 /* ---------------- lightbox ---------------- */
 /** Full-screen images that grow out of their thumbnails; swipe, zoom, drag down to close. See src/lightbox.js. */

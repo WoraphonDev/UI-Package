@@ -2,10 +2,29 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.28.0 — 2026-12-05
+New package **`@gecko-ui-kit/react` 0.1.0**: every piece as a React component, made for Next.js (App Router), with
+TypeScript types. 123 components and hooks in 11 groups (basics, controls, forms, data, actions, charts, text, motion,
+effects, overlays, shell). Markup pieces render on the server and hydrate; pieces the vanilla code builds are mounted
+into an element React leaves alone, take `value` / `defaultValue`, update in place and clean up on unmount; app content
+(modal bodies, slides, steps, cards…) is React nodes through portals. `AppShell` works with Next's router
+(`path` + `onNavigate`, optional `link={Link}`). Not on npm yet.
+Small, backwards-compatible changes the React components needed:
+- `@gecko-ui-kit/motion` 0.9.1: `magnetic()` and `lift()` return `{ els, destroy() }`; `edgeProgress()` has `destroy()`;
+  `scrollReveal()` word splitting and `marquee()` keep the original child nodes when they undo; `blurIn.clear()`;
+  `swap()` no longer warns when the page has no cards or header.
+- `@gecko-ui-kit/components` 0.21.1: `tagsInput` `set(tags)`; `alert` body can be a DOM node; `swipeActions` `keepRows`.
+- `@gecko-ui-kit/overlays` 0.6.1: `popover()` takes a DOM element as content, `bind: false` and `onClose`; it removes
+  its resize listener; `bindEscape()` installs one listener and one Esc closes one layer; a tour step's `html` may be a node;
+  `drawer()` no longer warns when its body starts empty.
+- `@gecko-ui-kit/shell` 0.2.3: its Esc key skips an Esc something else already handled.
+- Checks: `npm run check:react` (types, exports, server render, then hydrate + check + unmount every fixture in
+  StrictMode on desktop and phone) runs in `npm test` and on GitHub.
+
 ## 0.27.0 — 2026-12-04
 Nineteen more pieces chosen from the owner's own Animated UI Kit (group 2), rewritten for the library (GSAP, theme
 tokens, `words`, reduced motion, accessible). `@gecko-ui-kit/motion` 0.9.0, `@gecko-ui-kit/components` 0.21.0,
-`@gecko-ui-kit/overlays` 0.6.0, `@gecko-ui-kit/shell` 0.2.2 (new dependency ranges only). Not on npm yet.
+`@gecko-ui-kit/overlays` 0.6.0, `@gecko-ui-kit/shell` 0.2.2 (new dependency ranges only). On npm.
 - `@gecko-ui-kit/motion`: `typewriter()` (types, deletes and retypes phrases with a caret; Thai-aware letters),
   `rotator()` (a word that rolls through a list, width glides), `shine()` (light sweep across text, also CSS-only),
   `highlighter()` (marker strokes draw behind `<mark>` on scroll), `scrollReveal()` / `blurIn()` / `scrollProgress()`

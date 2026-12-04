@@ -1,0 +1,450 @@
+import type * as React from 'react';
+
+/** An element, a ref to one, or (where it says so) a CSS selector. */
+export type AnchorLike = HTMLElement | React.RefObject<HTMLElement | null> | null | undefined;
+
+export interface ModalProps {
+  /** Open (true) or closed (false). It opens and closes with its animation. */
+  open: boolean;
+  /** Called when the modal closes itself (✕, scrim, Esc): set open to false here. */
+  onClose?: () => void;
+  /** The heading. Text or React nodes; may change while open. */
+  title?: React.ReactNode;
+  /** A smaller line under the heading. Text or React nodes; may change while open. */
+  sub?: React.ReactNode;
+  /** '' (540px), 'sm' (420px) or 'lg' (760px). */
+  size?: '' | 'sm' | 'lg';
+  /** The element it zooms out of: an element or a ref to one. */
+  anchor?: AnchorLike;
+  /** Buttons at the bottom. */
+  footer?: React.ReactNode;
+  /** The body. */
+  children?: React.ReactNode;
+}
+/** <Modal open={open} onClose={() => setOpen(false)} title="Edit">…</Modal> — zooms out of `anchor`; bottom sheet on phones. */
+export function Modal(props: ModalProps): React.ReactElement | null;
+
+export interface DrawerProps {
+  /** Open (true) or closed (false). */
+  open: boolean;
+  /** Called when the drawer closes itself (✕, scrim, Esc, another drawer opening): set open to false here. */
+  onClose?: () => void;
+  /** The heading. Text or React nodes. */
+  title?: React.ReactNode;
+  /** A smaller line under the heading. */
+  sub?: React.ReactNode;
+  /** Something before the heading, e.g. an avatar. */
+  head?: React.ReactNode;
+  /** Which side it slides in from (phones: always a bottom sheet). Default 'right'. */
+  side?: 'right' | 'left';
+  /** Buttons at the bottom. */
+  footer?: React.ReactNode;
+  /** The body; its children drift up one by one as it lands. */
+  children?: React.ReactNode;
+}
+/** <Drawer open={open} onClose={() => setOpen(false)} title="Somchai K.">…</Drawer> */
+export function Drawer(props: DrawerProps): React.ReactElement | null;
+
+export interface ConfirmOptions {
+  /** The question. Plain text. Default 'Are you sure?'. */
+  title?: string;
+  /** More detail under it. Plain text. */
+  body?: string;
+  /** The OK button's text. Default 'Confirm'. */
+  ok?: string;
+  /** The cancel button's text. Default 'Cancel'. */
+  cancel?: string;
+  /** A red OK button (for deleting). */
+  danger?: boolean;
+  /** The element it zooms out of. */
+  anchor?: AnchorLike;
+}
+/** const ok = await confirm({ title, body, ok: 'Delete', danger: true }) — true for OK, false otherwise. Text only (safe). */
+export function confirm(options?: ConfirmOptions): Promise<boolean>;
+/** const confirm = useConfirm(); — the same, and a dialog still open when the component unmounts is closed. */
+export function useConfirm(): (options?: ConfirmOptions) => Promise<boolean>;
+
+export interface PopoverHandle {
+  open(): void;
+  close(): void;
+  /** True while it is open. */
+  readonly isOpen: boolean;
+  /** The open panel (.pop), or null. */
+  readonly el: HTMLElement | null;
+}
+export interface PopoverProps {
+  /** What goes inside: React nodes, or (close) => nodes. */
+  content: React.ReactNode | ((close: () => void) => React.ReactNode);
+  /** Controlled: open or not. Leave it out to let a click on the trigger toggle it. */
+  open?: boolean;
+  /** Uncontrolled: start open. */
+  defaultOpen?: boolean;
+  /** Called with the new state when the trigger is clicked or it closes itself (click outside, Esc, resize). */
+  onOpenChange?: (open: boolean) => void;
+  /** Line it up with the trigger's start, center or end. Default 'start'. */
+  align?: 'start' | 'center' | 'end';
+  /** Extra class on the panel, e.g. 'pop--wide' (380px). */
+  className?: string;
+  /** Read out by screen readers. */
+  label?: string;
+  /** The trigger: one element (a button). */
+  children: React.ReactElement;
+}
+/** <Popover content={<ShareForm />}><Button>Share</Button></Popover> — pops out of its trigger. */
+export const Popover: React.ForwardRefExoticComponent<PopoverProps & React.RefAttributes<PopoverHandle>>;
+
+/** A menu row: '-' is a line, { section } a small heading, anything else an action. */
+export type MenuItem = '-' | { section: string } | {
+  /** Text of the row. */
+  label: string;
+  /** An icon name from @gecko-ui-kit/icons. */
+  icon?: string;
+  /** A shortcut hint shown on the right (bind the key yourself). */
+  kbd?: string;
+  /** Red text, for deleting. */
+  danger?: boolean;
+  /** Runs after the menu closed, with the trigger element. */
+  run?: (trigger: HTMLElement) => void;
+  /** Anything else you need back in onSelect. */
+  [key: string]: unknown;
+};
+export interface MenuHandle {
+  open(): void;
+  close(): void;
+  readonly isOpen: boolean;
+}
+export interface MenuProps {
+  /** The rows. */
+  items: MenuItem[];
+  /** Called after an action row is picked (after its run), with the item and its index in items. */
+  onSelect?: (item: Exclude<MenuItem, '-' | { section: string }>, index: number) => void;
+  /** Line it up with the trigger's start, center or end. Default 'start'. */
+  align?: 'start' | 'center' | 'end';
+  /** Extra class on the panel. */
+  className?: string;
+  /** Read out by screen readers. */
+  label?: string;
+  /** The trigger: one element (a button). */
+  children: React.ReactElement;
+}
+/** <Menu items={[…]} onSelect={…}><IconButton icon="more" label="More" /></Menu> */
+export const Menu: React.ForwardRefExoticComponent<MenuProps & React.RefAttributes<MenuHandle>>;
+
+/** A context-menu row: '-' / { sep: true } a line, { section } a heading, { items } a submenu, { checked } a tick. */
+export type ContextMenuItem = '-' | { sep: true } | { section: string } | {
+  /** Text of the row. */
+  label: string;
+  /** An icon name from @gecko-ui-kit/icons. */
+  icon?: string;
+  /** A shortcut hint shown on the right (bind the key yourself). */
+  kbd?: string;
+  /** A second, smaller line. */
+  hint?: string;
+  /** Greyed out; it shakes when clicked. */
+  disabled?: boolean;
+  /** Red text, for deleting. */
+  danger?: boolean;
+  /** A tick column; picking flips it (on a copy) before run / onSelect get the item. */
+  checked?: boolean;
+  /** A submenu. */
+  items?: ContextMenuItem[];
+  /** Runs after the menu closed, with the element that was right-clicked and the (copied) item. */
+  run?: (el: HTMLElement, item: any) => void;
+  [key: string]: unknown;
+};
+export interface ContextMenuHandle {
+  /** Open it at a point (viewport px), for the element el (default: the wrapper). */
+  open(x: number, y: number, el?: HTMLElement): boolean | undefined;
+  close(): void;
+  readonly isOpen: boolean;
+  /** The open menu, or null. */
+  readonly menu: HTMLElement | null;
+  /** The wrapper element. */
+  readonly el: HTMLElement | null;
+}
+export interface ContextMenuProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onSelect'> {
+  /** The rows, or (event, el) => rows on every open (event is null for ref.open()). Return [] for the browser's own menu. */
+  items: ContextMenuItem[] | ((event: Event | null, el: HTMLElement) => ContextMenuItem[] | null | undefined);
+  /** Called after a row is picked (after its run), with the (copied) item and the element. */
+  onSelect?: (item: any, el: HTMLElement) => void;
+  /** Called when it opens / closes, with the element. */
+  onOpen?: (el: HTMLElement) => void;
+  onClose?: (el: HTMLElement) => void;
+  /** Only elements inside that match open the menu (el = that element). */
+  selector?: string;
+  /** ms a finger must rest to open it on touch (0 = off). Default 500. */
+  longPress?: number;
+  /** Shift + right-click shows the browser's own menu. Default true. */
+  nativeOnShift?: boolean;
+  /** Show item icons. Default true. */
+  icons?: boolean;
+  /** Show kbd hints. Default true. */
+  shortcuts?: boolean;
+  /** label: the menu's name for screen readers (text or (el) => text). */
+  words?: { label?: string | ((el: HTMLElement) => string) };
+  /** The wrapper element. Default 'div'. */
+  as?: React.ElementType;
+  children?: React.ReactNode;
+}
+/** <ContextMenu items={…}>…</ContextMenu> — right-click / long-press / Shift+F10 menu that grows from the pointer. */
+export const ContextMenu: React.ForwardRefExoticComponent<ContextMenuProps & React.RefAttributes<ContextMenuHandle>>;
+
+export interface TooltipProps {
+  /** The label: text (a line break makes a second line) or React nodes. Empty = no tooltip. */
+  text: React.ReactNode;
+  /** 'below' (default) or 'right' (beside it, as in a collapsed sidebar). */
+  side?: 'below' | 'right';
+  /** Turn it off for now. */
+  disabled?: boolean;
+  /** The element it explains: one element. */
+  children: React.ReactElement;
+}
+/** <Tooltip text="Edit"><IconButton icon="edit" label="Edit" /></Tooltip> — on hover / focus; hidden on phones. */
+export function Tooltip(props: TooltipProps): React.ReactElement;
+
+export interface ToastOptions {
+  /** Shows an Undo button that calls this. */
+  undo?: () => void;
+  /** Colour of the icon: '' | 'good' | 'warn' | 'bad'. */
+  tone?: '' | 'good' | 'warn' | 'bad';
+  /** Old shortcut for tone: 'warn'. */
+  warn?: boolean;
+  /** An icon name. Default 'check' ('alert' for warn). */
+  icon?: string;
+  /** ms before it goes. Default 4200. */
+  duration?: number;
+  /** Text of the Undo button. Default 'Undo'. */
+  undoLabel?: string;
+  /** Toast shown after Undo. Default 'Undone'. */
+  undoneText?: string;
+}
+/** toast('Booking saved', { tone: 'good' }) → close(). Call it from anywhere in the browser. Plain text (safe). */
+export function toast(text: string, options?: ToastOptions): () => void;
+
+export interface CookieCategory {
+  /** Key in the choices object. */
+  id: string;
+  /** Name shown. */
+  label?: string;
+  /** A line about it. */
+  text?: string;
+  /** Always on and locked (e.g. necessary). */
+  required?: boolean;
+}
+export type CookieChoices = Record<string, boolean>;
+export interface CookieBannerHandle {
+  /** The saved choice, or null if none yet. */
+  readonly choices: CookieChoices | null;
+  /** True while it is on screen. */
+  readonly visible: boolean;
+  /** The banner element. */
+  readonly el: HTMLElement | null;
+  /** True when that type is allowed (required ones always are). */
+  allowed(id: string): boolean;
+  /** Bring it back (e.g. from a "Cookie settings" link). settings: open the switches too. */
+  open(options?: { settings?: boolean; focus?: boolean }): void;
+  close(): void;
+  /** Forget the saved choice. */
+  reset(): void;
+}
+export interface CookieBannerProps {
+  /** The cookie types. Default: necessary (locked on), analytics, marketing. */
+  categories?: CookieCategory[];
+  /** Where the choice is saved in localStorage ('' = not saved). Default 'gecko:consent'. */
+  storageKey?: string;
+  /** Raise it when the categories change: everyone is asked again. Default 1. */
+  version?: number;
+  /** 'auto' = show when there is no saved choice; false = only on ref.open(). */
+  show?: 'auto' | false;
+  /** 'bottom' (full-width bar) or 'start' / 'end' (a card in a bottom corner). */
+  position?: 'bottom' | 'start' | 'end';
+  /** Show it along the bottom of this element instead of the window. */
+  mount?: AnchorLike | string;
+  /** Link to your privacy policy. */
+  policy?: string;
+  /** Texts: label, title, text, accept, reject, settings, save, always, policy. */
+  words?: Partial<Record<'label' | 'title' | 'text' | 'accept' | 'reject' | 'settings' | 'save' | 'always' | 'policy', string>>;
+  /** Called after a choice, with every type → allowed, and { action: 'accept' | 'reject' | 'save', at }. */
+  onChange?: (choices: CookieChoices, info: { action: 'accept' | 'reject' | 'save'; at: number }) => void;
+}
+/** <CookieBanner policy="/privacy" onChange={…} /> — asks once which cookies are allowed, remembers it. */
+export const CookieBanner: React.ForwardRefExoticComponent<CookieBannerProps & React.RefAttributes<CookieBannerHandle>>;
+
+export interface LoadingBarOptions {
+  /** Element (or ref / selector) to run along the top of. Default: the window. */
+  mount?: AnchorLike | string;
+  /** Height in px (or any CSS length). Default 3. */
+  height?: number | string;
+  /** Any CSS colour. Default var(--accent). */
+  color?: string;
+  /** Creep forward on its own: true, a speed (0.5 slower, 2 faster) or false. */
+  trickle?: boolean | number;
+  /** ms to wait before showing; loads done sooner never show it. Default 150. */
+  delay?: number;
+  /** The progress bar's name for screen readers. */
+  label?: string;
+  /** Texts: label, and loading / done / failed (announced politely; '' = say nothing). */
+  words?: Partial<Record<'label' | 'loading' | 'done' | 'failed', string>>;
+}
+export interface LoadingBarHandle {
+  /** Start a load (every start needs its done). */
+  start(): LoadingBarHandle;
+  /** Finish a load; done(true) finishes even if other loads still run. */
+  done(all?: boolean): LoadingBarHandle;
+  /** Turn red, run to the end, fade. */
+  fail(): LoadingBarHandle;
+  /** Jump to 0..1 (starts it if it isn't running). */
+  set(value: number): LoadingBarHandle;
+  /** Move forward by n (starts it if it isn't running). */
+  inc(n?: number): LoadingBarHandle;
+  readonly value: number;
+  readonly loads: number;
+  readonly active: boolean;
+  readonly el: HTMLElement | null;
+}
+/** const bar = useLoadingBar(); bar.start(); … bar.done() — removed when the component unmounts. */
+export function useLoadingBar(options?: LoadingBarOptions): LoadingBarHandle;
+export interface LoadingBarProps extends LoadingBarOptions {
+  /** Starts the bar when it turns true, finishes it when it turns false. */
+  active?: boolean;
+}
+/** <LoadingBar active={isPending} /> — the thin loading line along the top. */
+export const LoadingBar: React.ForwardRefExoticComponent<LoadingBarProps & React.RefAttributes<LoadingBarHandle>>;
+
+export interface PaletteItem {
+  /** Main text. */
+  title: string;
+  /** Smaller line. */
+  sub?: string;
+  /** An icon name. Default 'arrowR'. */
+  icon?: string;
+  /** Runs after the palette closed. */
+  run?: () => void;
+  [key: string]: unknown;
+}
+export interface PaletteGroup {
+  /** Small heading over the group. */
+  label: string;
+  items: PaletteItem[];
+}
+export interface CommandPaletteProps {
+  /** Open (true) or closed (false). */
+  open: boolean;
+  /** Called when it closes itself (Esc, scrim, an item picked): set open to false here. */
+  onClose?: () => void;
+  /** Called after an item is picked (after its run). */
+  onSelect?: (item: PaletteItem) => void;
+  /** (q) → groups, called on every key with the trimmed, lowercased text ('' at first). */
+  search: (query: string) => PaletteGroup[];
+  /** Text in the empty field. Default 'Search…'. */
+  placeholder?: string;
+  /** Shown when nothing matches. */
+  emptyTitle?: string;
+  emptyBody?: string;
+}
+/** <CommandPalette open={open} onClose={…} search={(q) => groups} /> — the ⌘K search window. */
+export function CommandPalette(props: CommandPaletteProps): null;
+
+export interface TourStep {
+  /** What to point at: a ref, an element or a selector. Not on the page → skipped. Left out → bubble in the middle. */
+  target?: string | HTMLElement | React.RefObject<HTMLElement | null> | null;
+  /** Heading of the bubble. */
+  title?: string;
+  /** Text of the bubble. */
+  text?: string;
+  /** React nodes instead of text. */
+  content?: React.ReactNode;
+  /** Side for this step's bubble. */
+  placement?: 'auto' | 'top' | 'bottom' | 'left' | 'right';
+  /** px between the target and the spotlight's edge. */
+  padding?: number;
+  /** Spotlight corners in px. */
+  radius?: number | null;
+}
+export interface TourHandle {
+  /** Open on step i (default: the start prop). False when there is nothing to show. */
+  start(index?: number): boolean;
+  next(): void;
+  prev(): void;
+  go(index: number): void;
+  /** End it (onEnd(false)). */
+  stop(): void;
+  /** The step on screen, -1 when closed. */
+  readonly index: number;
+  readonly active: boolean;
+}
+export interface TourProps {
+  /** The stops. */
+  steps: TourStep[];
+  /** Running (true) or not. Setting it to false ends the tour without calling onEnd. */
+  open?: boolean;
+  /** The step it opens on. Default 0. */
+  start?: number;
+  /** After each step is shown. */
+  onStep?: (index: number, step: TourStep) => void;
+  /** When it ends by itself: finished = true when Done was pressed on the last step. Set open to false here. */
+  onEnd?: (finished: boolean) => void;
+  /** Default side for the bubble. Default 'auto'. */
+  placement?: 'auto' | 'top' | 'bottom' | 'left' | 'right';
+  /** px between the target and the spotlight's edge. Default 8. */
+  padding?: number;
+  /** Spotlight corners in px; null = the target's own + padding. */
+  radius?: number | null;
+  /** Dim the page and block clicks on it (default true); false = only a ring. */
+  backdrop?: boolean;
+  /** Scroll each target into view. Default true. */
+  scroll?: boolean;
+  /** Texts: label, next, back, skip, done, stepOf ('Step {n} of {total}' or (n, total) => text). */
+  words?: Partial<Record<'label' | 'next' | 'back' | 'skip' | 'done', string>> & { stepOf?: string | ((n: number, total: number) => string) };
+}
+/** <Tour open={touring} onEnd={() => setTouring(false)} steps={[…]} /> — spotlight walk-through. */
+export const Tour: React.ForwardRefExoticComponent<TourProps & React.RefAttributes<TourHandle>>;
+
+export interface LightboxImage {
+  /** The big image. */
+  src: string;
+  alt?: string;
+  caption?: string;
+  /** Its size, if known (sharper opening animation). */
+  w?: number;
+  h?: number;
+  /** The thumbnail it grows out of: an element, a ref or a selector. */
+  from?: string | AnchorLike;
+}
+export interface LightboxProps {
+  /** Image addresses or image objects. */
+  items: Array<string | LightboxImage>;
+  /** Open (true) or closed (false). */
+  open: boolean;
+  /** The image shown; changing it while open moves there. Default 0. */
+  index?: number;
+  /** Called when it closes itself (✕, Esc, drag down, a tap outside), with the last index: set open to false here. */
+  onClose?: (index: number) => void;
+  /** Called when another image comes on screen. */
+  onChange?: (index: number) => void;
+  /** Double-tap zoom. Default 2.5. */
+  zoom?: number;
+  /** The most a pinch may reach. Default 4. */
+  maxZoom?: number;
+  /** Texts: label, close, prev, next, zoomIn, zoomOut, count(i, n), image(i, n, caption). */
+  words?: Record<string, string | ((...a: any[]) => string)>;
+}
+/** <Lightbox open={i >= 0} index={i} items={…} onClose={() => setI(-1)} /> — full-screen images. */
+export function Lightbox(props: LightboxProps): null;
+
+export interface LightboxGalleryProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange'> {
+  /** Which elements open it. Default '[data-lightbox]'. */
+  selector?: string;
+  zoom?: number;
+  maxZoom?: number;
+  words?: LightboxProps['words'];
+  onChange?: (index: number) => void;
+  onClose?: (index: number) => void;
+  /** The wrapper element. Default 'div'. */
+  as?: React.ElementType;
+  children?: React.ReactNode;
+}
+/** <LightboxGallery>…<a href="big.jpg" data-lightbox="bikes"><img …/></a>…</LightboxGallery> */
+export const LightboxGallery: React.ForwardRefExoticComponent<LightboxGalleryProps & React.RefAttributes<HTMLElement>>;
+
+export {};

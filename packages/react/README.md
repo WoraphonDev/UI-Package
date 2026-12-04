@@ -1,0 +1,1824 @@
+# @gecko-ui-kit/react
+
+Every [Gecko UI Kit](https://woraphondev.github.io/UI-Package/playground/) piece as a React component: buttons, forms,
+pickers, data display, charts, text and scroll motion, overlays and the app shell. Made for Next.js (App Router):
+every component renders on the server and wakes up in the browser, and comes with TypeScript types.
+
+```bash
+npm install gsap @gecko-ui-kit/react
+```
+It brings the other Gecko packages with it. `react` and `react-dom` 18 or newer come from your app.
+
+## Set up (Next.js)
+
+Load the CSS once, in the root layout, in this order:
+
+```tsx
+// app/layout.tsx
+import '@gecko-ui-kit/tokens/style.css'      // variables + small reset (first)
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import '@gecko-ui-kit/overlays/style.css'
+import '@gecko-ui-kit/shell/style.css'       // only if you use the app shell
+import './globals.css'                       // your own styles last
+```
+
+Then use the components anywhere, in server or client components:
+
+```tsx
+// app/bikes/page.tsx
+import { Card, Tag, Button } from '@gecko-ui-kit/react'
+
+export default function Bikes() {
+  return (
+    <Card title="Honda Click 125" sub="Plate 1กข 1234" right={<Tag tone="good">Available</Tag>}>
+      <Button variant="primary" icon="calendar">Book</Button>
+    </Card>
+  )
+}
+```
+
+Pieces you control with state need a client component, as usual in Next.js:
+
+```tsx
+'use client'
+import { useState } from 'react'
+import { Segmented, DateRange, toast } from '@gecko-ui-kit/react'
+
+export function BookingFilters() {
+  const [view, setView] = useState('list')
+  return <>
+    <Segmented value={view} onChange={setView} options={[['list', 'List', 'list'], ['calendar', 'Calendar', 'calendar']]} />
+    <DateRange onChange={(range) => toast(`From ${range.start}`)} />
+  </>
+}
+```
+
+Works the same in Vite, Remix or any React 18+ app: just import the CSS in your entry file.
+
+## How the components behave
+
+- **Same look as the vanilla kit.** Each component draws the same HTML (same classes) as its vanilla piece, or runs the
+  vanilla piece inside an element React leaves alone, so the CSS, motion and accessibility are identical.
+- **Value props.** A piece with a value takes `value` + `onChange` (controlled) or `defaultValue` (uncontrolled).
+  A new `value` updates the piece in place (it animates to it); it does not rebuild it.
+- **Callbacks are always fresh.** Pass inline arrow functions freely: they never cause a rebuild, and the piece always
+  calls the latest one.
+- **Your content is React.** Titles, card bodies, modal and drawer bodies, popover and tooltip content, slides, steps,
+  kanban cards… take React nodes. Nothing asks you for HTML strings, except a few `render(value) → string` callbacks
+  for many small cells (data grid), which say so in their types.
+- **Refs.** Markup pieces give the DOM element. Pieces that the vanilla code builds (DataGrid, Calendar, Rating…) give
+  their handle (`ref.current.set(4)`, `ref.current.el`), the same methods as the vanilla API.
+- **Server rendering.** Markup pieces render fully on the server. Pieces the vanilla code builds render an empty slot on
+  the server and appear when the page wakes up. Nothing reads `window` or `localStorage` while rendering.
+- **Reduced motion** is honoured everywhere, as in the vanilla kit.
+- **Texts** shown by a piece come from a `words` prop (English by default), e.g. `words={{ loading: 'กำลังโหลด…' }}`.
+- **Any motion helper** without its own component can run on your own element with `useMotion`:
+  `const ref = useMotion(rise, [])` then `<ul ref={ref}>…</ul>`.
+
+## Components
+
+- [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
+- [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
+- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
+- [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
+- [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
+- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `useMotion`
+- [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
+- [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
+
+## Basics
+
+### Button
+A button with a look (variant), a size and an optional icon; `busy` locks it and shows a spinner while it works.
+```tsx
+<Button variant="primary" icon="check" busy={saving} busyText="Saving…" onClick={saveBooking}>Save booking</Button>
+```
+- `variant`: `primary` `dark` `ghost` `danger` · `size`: `sm` `lg`
+- `icon`, `iconRight`: an icon name or any node · `block`: full width · `magnetic`: leans toward the mouse
+- `busy`, `busyText`: working state (disabled, `aria-busy`, spinner) · every `<button>` prop works
+
+### IconButton
+A square button that shows only an icon; the label is read by screen readers.
+```tsx
+<IconButton icon="bell" label="Notifications" onClick={openInbox} />
+<IconButton icon="heart" label="Favourite bike" pressed={fav} onChange={setFav} size="sm" />
+```
+- `icon`, `label` (aria-label), `size: 'sm'`
+- `pressed` / `defaultPressed` + `onChange(pressed)`: an on/off button (`aria-pressed`, pops when pressed)
+
+### Spinner
+The orbit loader: a comet circling a faint ring; with reduced motion it breathes instead.
+```tsx
+{loading ? <Spinner size={36} label="Loading bookings…" stack /> : <BookingList />}
+```
+- `size` (px or CSS length, the ring is 1em), `tone` (`accent` `ink` `muted` `good` `warn` `bad` `current`), `speed` (s per lap)
+- `label`, `stack` (label under the ring), `track`, `decorative` (hidden from screen readers), `words: { loading }`
+
+### Tag
+A small coloured status label.
+```tsx
+<Tag tone={booking.paid ? 'good' : 'warn'}>{booking.paid ? 'Paid' : 'Unpaid'}</Tag>
+```
+- `tone`: `good` `warn` `bad` `accent` `plain` · `dot` (default true) · `icon` instead of the dot
+
+### Badge
+A small round count.
+```tsx
+<Button variant="ghost">Inbox <Badge tone="accent">{unread}</Badge></Button>
+```
+- `tone: 'accent'` · children: the number
+
+### Avatar
+A round avatar with initials in one of eight colours; without a name it is an empty "open slot".
+```tsx
+<Avatar name="Pim Wong" tone="teal" size="lg" online />
+<Avatar />  {/* nobody assigned yet */}
+```
+- `name` (tooltip, initials), `ini`, `tone` (`indigo` `teal` `rose` `amber` `violet` `green` `slate` `sky`)
+- `size`: `sm` `lg` · `online`: green dot
+
+### AvatarGroup
+Small overlapping avatars, then "+N".
+```tsx
+<AvatarGroup people={task.assignees} max={4} />
+```
+- `people`: `{ id?, name, ini?, tone? }[]` · `max` (default 4)
+
+### Cell
+An avatar with a name and a small line under it, for lists and table cells.
+```tsx
+<Cell name={rider.name} tone="rose" sub={rider.phone} />
+```
+- `name`, `ini`, `tone`, `online` · `sub`: any node
+
+### Card
+A white panel with an optional head (title, small line, things on the right); `lift` rises on hover.
+```tsx
+<Card title="Today" sub={`${bookings.length} bookings`} right={<Button size="sm" variant="ghost">See all</Button>} lift>
+  <BookingList items={bookings} />
+</Card>
+```
+- `title`, `sub`, `right`: any nodes (the head shows when `title` is set) · `flush`: no padding · `lift`
+- `CardHead` draws just the head row (`title`, `sub`, `right`)
+
+### Kpi
+A number tile: a caption, a big value and a small line.
+```tsx
+<div className="kpis">
+  <Kpi label="Bikes out" value={12} sub="of 20" />
+  <Kpi label="Revenue" value="฿48,250" sub="This month" tone="good" />
+</div>
+```
+- `label`, `value`, `sub`: any nodes · `tone`: `accent` `good` `bad`
+
+### Empty
+What to show when a list has nothing in it.
+```tsx
+<Empty icon="search" title={`No bikes match “${q}”`} body="Check the spelling or try a shorter word."
+  action={<Button size="sm" icon="close" onClick={() => setQ('')}>Clear search</Button>} />
+```
+- `icon`, `title`, `body`, `action`: nodes
+
+### Table
+A table styled by `.table`, inside `.table-wrap` so it scrolls sideways on phones. Give it columns and rows, or write the `<thead>`/`<tbody>` yourself.
+```tsx
+<Card title="Bookings" flush>
+  <Table rows={bookings} rowKey="id" slideRows columns={[
+    { key: 'rider', title: 'Rider', render: (b) => <Cell name={b.rider} sub={b.phone} /> },
+    { key: 'status', title: 'Status', render: (b) => <Tag tone={b.paid ? 'good' : 'warn'}>{b.paid ? 'Paid' : 'Unpaid'}</Tag> },
+    { key: 'days', title: 'Days', align: 'right' },
+  ]} />
+</Card>
+```
+- `columns`: `{ key, title, align: 'right', render(row) }[]` · `rows` · `rowKey` (field or function) · `foot`: `<tr>`s for a `<tfoot>`
+- `slideRows`: rows slide in when they first appear · `wrap` (default true)
+
+### Meter
+A thin bar that fills from zero, and glides when the value changes.
+```tsx
+<Meter value={task.done / task.total} tone={late ? 'warn' : undefined} />
+```
+- `value`: 0 to 1 · `tone`: `good` `warn` `bad` · `delay`
+
+### Ring
+A round progress ring with a label in the middle; it sweeps on from the last value.
+```tsx
+<Ring value={0.72} size={80} stroke={8} label="72%" />
+```
+- `value`: 0 to 1 · `size` (56), `stroke` (6) · `label`: any node
+
+### Steps
+A row of numbered steps: done ones get a tick, the bar fills up to the current one, the new dot pops.
+```tsx
+<Steps labels={['Bike', 'Dates', 'Extras', 'Pay']} now={step} />
+```
+- `labels`: nodes · `now`: the current step from 0
+
+### Bars
+A small column chart: bars grow up from the baseline, then morph when the values change.
+```tsx
+<Bars values={perDay} labels={['Mon', 'Tue', 'Wed', 'Thu', 'Fri']} showValues height={160} />
+```
+- `values`, `max` (default: the biggest), `labels`, `showValues`, `format(value)`
+- `highlightTop` (default true), `height` (210), `label` for screen readers
+
+### Field
+A label above a control and a small hint under it.
+```tsx
+<Field label="Phone" hint="We text the pick-up code here." invalid={!!error}>
+  <Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+</Field>
+```
+- `label`, `hint`: nodes · `invalid`: red border and hint
+
+### Input
+A text input with the kit's look; every `<input>` prop works.
+```tsx
+<Input type="email" placeholder="you@shop.com" size="sm" />
+```
+- `size: 'sm'` · all `<input>` props
+
+### Textarea
+A text area with the same look; `autoGrow` makes it taller with each line, up to a limit.
+```tsx
+<Field label="Note for the mechanic"><Textarea rows={1} autoGrow={6} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+```
+- `autoGrow`: `true` (6 lines) or a number of lines · `size: 'sm'` · all `<textarea>` props
+
+## Controls
+
+Each control works controlled (`value` / `checked` + `onChange`) or uncontrolled (`defaultValue` / `defaultChecked`).
+
+### Switch
+An on/off switch; the knob springs across.
+```tsx
+<Switch checked={settings.sms} onChange={(on) => save({ sms: on })} label="SMS reminders" />
+```
+- `checked` / `defaultChecked`, `onChange(checked, event)`, `label` (aria-label)
+
+### Segmented
+A row of options where exactly one is picked; the thumb stretches to the new choice.
+```tsx
+<Segmented options={[['list', 'List', 'list'], ['board', 'Board', 'cards']]} value={view} onChange={setView} />
+```
+- `options`: `[value, label, icon?]`, `{ value, label, icon, disabled }` or strings · `value` / `defaultValue` · `onChange(value)` · `size: 'sm'`
+
+### Checkbox
+A tick box that pops when ticked.
+```tsx
+<Checkbox checked={task.done} onChange={(done) => updateTask(task.id, { done })} label={task.title} />
+```
+- `checked` / `defaultChecked`, `onChange(checked, event)`, `label` (aria-label)
+
+### Tabs
+Tab buttons with a line that stretches to the selected one; a count shows as a badge.
+```tsx
+<Tabs items={[['all', 'All tasks'], ['mine', 'Mine', myCount], ['done', 'Done']]} value={tab} onChange={setTab} />
+```
+- `items`: `[value, label, count?]`, `{ value, label, count, disabled }` or strings · `value` / `defaultValue` · `onChange(value)` · `name`
+
+### Chips
+Pill buttons for filters: one picked, or several with `multi`.
+```tsx
+<Chips options={[['all', 'All'], ['scooter', 'Scooters', 'moto'], ['ebike', 'E-bikes', 'bike']]} value={kind} onChange={setKind} />
+<Chips multi options={['morning', 'day', 'late']} value={shifts} onChange={setShifts} />
+```
+- `options` (like Segmented) · `multi` · `value` / `defaultValue` (an array with `multi`) · `onChange(value | values)`
+
+### Range
+A slider with a filled track (it fills up from zero when first shown) and a springy thumb.
+```tsx
+<Field label="Days" hint={`${days} days`}><Range min={1} max={14} value={days} onChange={setDays} /></Field>
+```
+- `min`, `max`, `step` · `value` / `defaultValue` (number) · `onChange(value, event)`
+
+### Swatch
+A colour picker drawn as a round swatch; it pops when a colour is picked.
+```tsx
+<Swatch value={label.colour} onChange={(c) => setLabel({ ...label, colour: c })} aria-label="Label colour" />
+```
+- `value` / `defaultValue` (`'#rrggbb'`) · `onChange(value, event)`
+
+### SearchBox
+A text field with a magnifying glass; Enter searches, an empty box shakes.
+```tsx
+<SearchBox placeholder="Search bikes…" value={q} onChange={setQ} onSearch={(text) => router.push(`/bikes?q=${encodeURIComponent(text)}`)} />
+```
+- `placeholder` (also the aria-label) · `value` / `defaultValue` · `onChange(value)` · `onSearch(text)` · `size: 'sm'`
+- `className` / `style` go on the box, other props on the `<input>`; `ref` is the `<input>`
+
+### Select
+The animated dropdown: a real `<select>` (forms and `FormData` keep working) shown as a button whose list pops out, with a highlight that follows the mouse and the arrow keys.
+```tsx
+<Field label="Assign to">
+  <Select name="owner" value={owner} onChange={setOwner} options={[
+    { group: 'Design', options: [['pim', 'Pim Wong'], ['ann', 'Ann Ko']] },
+    { group: 'Engineering', options: [['tom', 'Tom Lee'], ['max', 'Max Ru']] },
+  ]} />
+</Field>
+```
+- `options`: `[value, label, icon?]`, `{ value, label, icon, disabled }`, strings, or `{ group, options }` (labels are text, icons are icon names)
+- `value` / `defaultValue` (default: the first option) · `onChange(value, event)` · `size: 'sm'` · `disabled`, `name`, …
+- `ref` is the `<select>`; `dropdown(ref.current)` from `@gecko-ui-kit/overlays` gives `{ open, close, sync }`
+
+### Otp
+A code field with one box per character: typing moves on, Backspace goes back, paste or the phone's code autofill fills every box. Return the answer from `onComplete` to play it.
+```tsx
+<Otp length={6} split autoFocus onComplete={async (code) => (await api.verifyPhone(code)).ok} />
+```
+- `length` (6), `split`, `mask` (PIN dots), `letters` (A–Z too), `label`, `name`
+- `onComplete(code, el)`: return / resolve `true` (green wave, then a tick) or `false` (shake, then clear) · `gather`, `clear`
+- `value` / `defaultValue`, `onChange(code)` · `disabled` · `ref` is the `.otp` element (`otpState` / `otpClear` work on it)
+
+## Forms
+
+Every piece with a value works two ways: pass `value` + `onChange` to control it, or `defaultValue` to let it keep its own.
+A new `value` is applied in place (the piece animates to it, nothing is rebuilt, and `onChange` is not called).
+`ref` gives the piece's handle (its methods, plus `el`). Changing an option that has no in-place method builds the piece again.
+
+### MultiSelect
+Pick several people, labels or options; each pick flies up into the field as a chip.
+```tsx
+const [who, setWho] = useState<string[]>(['ploy']);
+<MultiSelect
+  options={[{ value: 'ploy', label: 'Ploy', person: true }, { value: 'tom', label: 'Tom', person: true }]}
+  value={who} onChange={setWho} max={3} placeholder="Assign to…" />
+```
+- `options` (strings or `{ value, label, sub, group, person, color, icon, disabled }`), `value` / `defaultValue`
+- `max`, `creatable`, `closeOnSelect`, `name`, `disabled`, `words`
+- `onChange(values, options, ms)`, `onCreate(option, ms)`; ref: `set`, `add`, `remove`, `clear`, `open`, `setOptions`
+
+### Combobox
+A text field you type into to find one option; it can ask your server instead of a fixed list.
+```tsx
+<Combobox label="Pick-up branch" options={branches} value={branch} onChange={(v) => setBranch(v)} />
+<Combobox label="Customer" source={(q, { signal }) => fetch(`/api/customers?q=${q}`, { signal }).then((r) => r.json())} />
+```
+- `options` or `source(query, { signal })`, `value` / `defaultValue`
+- `clearable`, `allowCustom`, `minChars`, `debounce`, `maxResults`, `name`, `label`, `disabled`, `words`
+- `onChange(value, option, cb)`, `onInput(text, cb)`
+
+### TagsInput
+Type words and each one becomes a tag; a comma or Enter makes a tag, pasting a list makes many.
+```tsx
+<TagsInput value={labels} onChange={setLabels} suggestions={['bug', 'design', 'mobile']} max={5} />
+```
+- `value` / `defaultValue`, `suggestions`, `max`, `unique`, `separators`
+- `validate(text) → true | 'message'`, `transform(text)`, `name`, `disabled`, `words`
+- `onChange(tags, ti)`; ref: `add`, `remove`, `clear`, `set`
+
+### RangeSlider
+Two thumbs for a low and a high value, with an optional histogram behind the track.
+```tsx
+<RangeSlider label="Price per day" min={0} max={2000} step={50} value={price} onChange={setPrice}
+  format={(v) => `฿${v.toLocaleString()}`} histogram={[2, 5, 9, 4, 1]} />
+```
+- `min`, `max`, `step`, `value` / `defaultValue` (`[low, high]`), `minGap`
+- `format`, `parse`, `marks`, `histogram`, `inputs`, `name`, `label`, `disabled`, `words`
+- `onInput(value, rs)` while dragging, `onChange(value, rs)` when it settles
+
+### Stepper
+− and + around a number whose digits roll like an odometer.
+```tsx
+<Stepper value={days} onChange={setDays} min={1} max={30} unit={(n) => (n === 1 ? 'day' : 'days')} />
+```
+- `value` / `defaultValue`, `min`, `max` (applied in place), `step`
+- `unit`, `prefix`, `format`, `locale`, `size`, `name`, `disabled`, `words`
+- `onChange(value, st)`; ref: `set`, `stepBy`, `setRange`
+
+### Rating
+Stars (or hearts) to give a score, or to show one read-only.
+```tsx
+<Rating value={score} onChange={setScore} labels={['Bad', 'Poor', 'Okay', 'Good', 'Great']} />
+<Rating defaultValue={4.6} readOnly size="sm" />
+```
+- `value` / `defaultValue`, `max`, `half`, `readOnly` (applied in place), `clearable`
+- `icon`, `size`, `labels`, `showValue`, `name`, `disabled`, `words`
+- `onChange(value, r)`; ref: `set`, `setReadOnly`
+
+### RadioCards
+Choices drawn as cards (real radio buttons underneath), exactly one picked.
+```tsx
+<RadioCards label="Choose a bike" value={bike} onChange={setBike} options={[
+  { value: 'scoot', title: 'Scooter 125', desc: 'Easy in town', price: '฿350 / day', icon: 'moto' },
+  { value: 'big', title: 'Scooter 160', desc: 'For two', price: '฿550 / day', badge: 'Popular' },
+]} />
+```
+- `options` (`{ value, title, desc, price, icon, badge, disabled }`), `value` / `defaultValue`
+- `label`, `hideLabel`, `layout` (`list` | `grid`), `min`, `name`, `required`, `disabled`, `words`
+- `onChange(value, option, plan)`
+
+### SubscribeForm
+One email field and a button; the button grows into the thank-you message.
+```tsx
+<SubscribeForm icon="mail" words={{ button: 'Join the waitlist' }}
+  onSubmit={async (email) => { const r = await fetch('/api/waitlist', { method: 'POST', body: email }); if (!r.ok) throw new Error('Try again later.'); }} />
+```
+- `defaultValue`, `name`, `icon`, `layout` (`row` | `stack`), `validate(email)`, `resetAfter`, `words`
+- `onSubmit(email, sub)` — resolve (a string replaces the thanks text) or reject to show the error; ref: `setError`, `reset`, `state`
+
+### PasswordMeter
+A password field with the strength meter after it: bars, a checklist that ticks off and a padlock.
+```tsx
+const [pw, setPw] = useState('');
+<div className="field">
+  <label htmlFor="team-pw">Password for the team account</label>
+  <PasswordMeter id="team-pw" value={pw} onValueChange={setPw} reveal min={10} onChange={(s) => setCanSave(s.valid)} />
+</div>
+```
+- The meter: `rules` (`{ id, test, label }`), `min`, `minScore`, `score`, `reveal`, `list`, `lock`, `words`, `onChange({ score, level, valid, rules }, pw)`
+- The text: `value` / `defaultValue` + `onValueChange(text, event)`; every other prop (`id`, `name`, `placeholder`…) goes on the `<input>`
+- ref: `score`, `level`, `valid`, `rules`, `check()`, `reveal(on)`
+
+### PasswordToggle
+A password field with a show / hide eye inside it (drawn by React, so it renders fully on the server).
+```tsx
+<PasswordToggle name="password" autoComplete="current-password" onToggle={(shown) => track(shown)} />
+```
+- `shown` / `defaultShown`, `onToggle(shown)`, `words: { show, hide }`
+- Every other prop goes on the `<input>`; ref is the `<input>`
+
+### AuthForm
+One card for signing in and creating an account, with checks, a strength meter and a busy button.
+```tsx
+<AuthForm fields={{ confirm: true }} onForgot={(email) => sendResetLink(email)}
+  onSubmit={async (values, mode) => {
+    const r = await fetch(`/api/${mode === 'up' ? 'sign-up' : 'sign-in'}`, { method: 'POST', body: JSON.stringify(values) });
+    if (r.status === 401) throw Object.assign(new Error('That password isn’t right.'), { field: 'password' });
+  }} />
+```
+- `mode` / `defaultMode` (`in` | `up`), `fields`, `meter`, `min`, `values` (filled in when it mounts), `validate`, `words`
+- `onSubmit(values, mode, f)`, `onModeChange(mode, f)`, `onForgot(email, f)`; ref: `setMode`, `setError`, `reset`, `values`
+
+### SignaturePad
+Sign with a finger, pen or mouse; the ink is thinner when you move fast.
+```tsx
+const sig = useRef<Mounted<SignaturePadHandle>>(null);
+<SignaturePad ref={sig} onChange={(empty) => setSigned(!empty)} words={{ hint: 'Sign here' }} />
+<Button onClick={() => saveAgreement(sig.current!.toJSON(), sig.current!.toImage({ background: '#fff' }))}>Sign and send</Button>
+<SignaturePad readOnly tools={false} defaultValue={agreement.strokes} />
+```
+- `color`, `width`, `pressure`, `guide`, `tools`, `readOnly`, `defaultValue` (saved `toJSON()` data), `words`
+- `onChange(isEmpty, sig)`, `onEnd(sig)`; ref: `undo`, `clear`, `replay`, `toJSON`, `fromJSON`, `toImage`, `toSVG`
+- Changing `readOnly` or another option keeps what was signed
+
+### PhotoUpload
+Drop, pick or paste photos; each tile uploads with a ring and can be dragged to reorder (the first is the cover).
+```tsx
+<PhotoUpload max={8} defaultValue={bike.photos}
+  upload={(file, { progress, signal }) => uploadPhoto(file, { onProgress: progress, signal })}
+  onChange={(items) => setPhotos(items)} />
+```
+- `accept`, `max`, `maxSize` (MB), `value` / `defaultValue` (already uploaded: `[{ url }]`), `upload`, `concurrent`, `resize`
+- `cover`, `sortable`, `readOnly`, `capture`, `words`
+- `onChange(items, up)`, `onReject`, `onUploaded`, `onError`; ref: `value`, `settled()`, `add`, `remove`, `move`, `open`
+
+### FileDrop
+A drop zone that lists each file with its own progress bar, tick or error.
+```tsx
+<FileDrop accept=".pdf,image/*" maxSize={10 * 1024 * 1024} upload={(file, { progress, signal }) => sendReceipt(file, progress, signal)}
+  onChange={(files) => setReceipts(files)} />
+```
+- `accept`, `multiple`, `maxSize` (bytes), `maxFiles`, `upload`, `auto`, `concurrent`, `compact`, `words`
+- `onChange(files, fd)`, `onError(problem, fd)`; ref: `files`, `value`, `add`, `retry`, `cancel`, `clear`, `browse`, `upload()`
+
+### PricingToggle
+Plan cards with a monthly / yearly switch; every price rolls to its new number.
+```tsx
+<PricingToggle value={period} onChange={setPeriod} locale="th-TH" format={{ style: 'currency', currency: 'THB', maximumFractionDigits: 0 }}
+  plans={[{ id: 'shop', name: 'Shop', price: { month: 390, year: 290 }, features: ['20 bikes'], action: 'Choose Shop', featured: true }]}
+  onSelect={(plan, period) => router.push(`/checkout?plan=${plan.id}&period=${period}`)} />
+```
+- `plans`, `periods`, `value` / `defaultValue`, `format`, `locale`, `motion` (`roll` | `count`), `strike`, `words`
+- `onChange(periodId, prices)`, `onSelect(plan, periodId, prices)`
+- Plan texts are plain strings (the piece draws them)
+
+### DateRange
+A month calendar to pick a start and an end (or one date), counting the days or nights.
+```tsx
+<DateRange value={dates} onChange={(r) => setDates(r)} count="days" min={today} disabled={bookedDays} months={2} />
+```
+- `mode` (`range` | `single`), `value` / `defaultValue` (`{ start, end }` or one date; `'YYYY-MM-DD'` or `Date`)
+- `months`, `min`, `max`, `disabled`, `count`, `minDays`, `maxDays`, `blockSpan`, `presets`, `locale`, `weekStart`, `words`
+- `onChange({ start, end, count }, dp)` (end is null until it is picked), `onInvalid(reason, dp)`
+
+### TimePicker
+A wheel or a grid of time slots.
+```tsx
+<TimePicker look="slots" min="09:00" max="18:00" value={pickUp} onChange={setPickUp} disabled={takenSlots} />
+```
+- `look` (`wheel` | `slots`), `value` / `defaultValue` (`'HH:MM'`), `step`, `min`, `max`, `disabled` (applied in place), `hour12`, `words`
+- `onChange(value, tp)`; ref: `set`, `setDisabled`, `format`
+
+### Wizard
+A long form split into steps that slide sideways; each step's content is your own React.
+```tsx
+<Wizard words={{ finish: 'Book' }} onFinish={(values) => book(values)} steps={[
+  { id: 'bike', title: 'Bike', content: <BikePicker /> },
+  { id: 'rider', title: 'Rider', content: <><label className="field"><span>Phone</span><input className="input" name="phone" required /></label></> },
+  { id: 'pay', title: 'Payment', content: <PaymentStep />, validate: () => (paid ? true : 'Choose how to pay.') },
+]} />
+```
+- `steps` (`{ id, title, sub, content, optional, validate(panel, wz) }`), `index` (controlled) or `start`
+- `linear`, `header` (`steps` | `bar` | `none`), `level`, `label`, `words`
+- `onStep(index, wz)`, `onFinish(values, wz)`; ref: `next()`, `back()`, `go(i)`, `reset()`, `values`
+- Without `validate`, the browser's own checks run on the step's fields (`required`, `type="email"`…)
+
+### useValidation
+The red-field pattern from the Validation page (`.field.is-bad`, the reason in `.field__hint`, a small shake) as a hook.
+It is a pattern, not a piece: you draw the fields, the hook keeps the messages.
+```tsx
+const v = useValidation({
+  name: (x) => (x.trim() ? '' : 'Please type your name.'),
+  email: (x) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) ? '' : 'That email looks incomplete.'),
+});
+<label className={cx('field', v.errors.email && 'is-bad')}>
+  <span>Email</span>
+  <input className="input" type="email" {...v.field('email')} />
+  <small className="field__hint">{v.errors.email || 'We send one email when we launch.'}</small>
+</label>
+<Button variant="primary" onClick={() => v.validate() && join(v.values())}>Join the waitlist</Button>
+```
+- A rule gets `(value, values)` and returns `''` (fine) or the message
+- `v.field(name)` → `name`, `ref`, `onInput`, `aria-invalid` for the input; `v.validate()` marks and shakes the bad fields, true when all are fine
+- `v.errors`, `v.check(name)`, `v.setError(name, message)` (e.g. a server answer), `v.reset()`, `v.values()`
+- Options: `{ live: true }` re-checks a red field on every key, `{ shake: true }`
+
+## Data display
+
+These components wrap the vanilla data pieces. The vanilla code builds and animates each piece inside one
+element, and React draws your own content (panels, slides, cards, rows, messages) into it. Data that changes
+(rows, events, cards, items) is applied in place, so the piece's own motion plays: a new card grows in and a
+removed booking folds away. Pass a `ref` to get the piece's handle (its methods, plus `el`).
+
+### Accordion
+A list of headings that open to show more. The panel grows open and the chevron turns.
+
+```tsx
+<Accordion
+  defaultValue={['deposit']}
+  items={[
+    { id: 'helmet', title: 'Is a helmet included?', content: <p>Yes, two helmets come with every bike.</p> },
+    { id: 'deposit', title: 'Deposit', sub: 'Returned at drop-off', content: <DepositInfo bike={bike} /> },
+  ]}
+/>
+```
+- `items`: `{ id, title, sub, icon, badge, content, open, disabled }`. `content` and `title` can be any React content.
+- `value` / `defaultValue`: the open ids. `onChange(openIds)` · `onToggle(id, open)`.
+- `multiple`, `collapsible`, `look: 'lines' | 'cards'`, `marker: 'chevron' | 'plus'`, `level`.
+
+### Carousel
+Slides you swipe, drag or step through. The current dot stretches into a pill.
+
+```tsx
+<Carousel perView={{ 0: 1, 640: 2, 960: 3 }} peek={40} label="Bikes">
+  {bikes.map((b) => <BikeCard key={b.id} bike={b} />)}
+</Carousel>
+```
+- Each child is one slide. `value` / `defaultValue`: the slide index. `onChange(index)`.
+- `perView`, `gap`, `peek`, `focus`, `rewind`, `autoplay` (ms), `arrows`, `dots`, `label`, `words`.
+
+### BeforeAfter
+Two pictures on top of each other, with a divider you drag to wipe between them.
+
+```tsx
+<BeforeAfter
+  before={<img src="/repairs/42-before.jpg" alt="Scratched side panel" />}
+  after={<img src="/repairs/42-after.jpg" alt="Repaired side panel" />}
+  hint
+/>
+```
+- `before`, `after`: React content. `value` / `defaultValue`: 0–100 (default 50). `onChange(value)` while it moves.
+- `hover`, `hint`, `labels`, `ratio` ('4/3'), `step`, `words`.
+
+### Tree
+Nested items that open and close, like folders, with keyboard support and optional checkboxes.
+
+```tsx
+<Tree
+  label="Fleet"
+  items={[{ id: 'scooters', label: 'Scooters', open: true, children: [{ id: 'click', label: 'Honda Click' }] }]}
+  value={picked}
+  onSelect={(ids) => setPicked(ids)}
+/>
+```
+- `items`: `{ id, label, icon, badge, children, open, disabled }` (`children: true` loads with `load(item)`).
+- `value` / `defaultValue`: selected ids. `checked`: ticked ids (with `checkable`). Both change in place.
+- `select: 'single' | 'multiple' | 'none'`, `lines`, `icons`. `onSelect(ids, item)` · `onCheck(ids)` · `onToggle(id, open)` · `onActivate(item)`.
+
+### DataGrid
+A table people can search, filter, sort, page through and edit in place. Rows glide when the order changes.
+
+```tsx
+<DataGrid
+  columns={[
+    { key: 'plate', label: 'Plate' },
+    { key: 'model', label: 'Model', type: 'select', options: ['Click', 'NMAX'], filter: true },
+    { key: 'rate', label: 'Rate / day', type: 'number', align: 'right', edit: true },
+  ]}
+  rows={bikes}
+  onChange={(row, key, value) => saveBike(row.id, { [key]: value })}
+/>
+```
+- `rows` changes are applied in place with `setRows()`. Nothing happens when they already match what is on screen.
+- `search`, `pageSize`, `select`, `add`, `remove`, `density`, `stripes`. `onChange(row, key, value, old)` · `onAdd(row)` · `onRemove(rows)`.
+- `columns[].render(value, row)` returns trusted HTML. Escape app text yourself, or use `format` for plain text.
+
+### VirtualList
+Thousands of rows, but only the ones you can see are in the page.
+
+```tsx
+<VirtualList
+  items={customers}
+  rowHeight={56}
+  height={480}
+  selectable
+  renderItem={(c) => <CustomerRow customer={c} />}
+  onSelect={(c) => openCustomer(c.id)}
+/>
+```
+- `renderItem(item, index)` draws a row with React. You can also use `render(item, index)`, which returns trusted HTML or a Node.
+- `items` changes are applied in place with `update()`. `value` / `defaultValue`: the key of the picked row.
+- `rowHeight` (px or `'auto'`), `estimate`, `height`, `overscan`, `key(item)`, `label`. `onSelect(item, index)` · `onRange(range)`.
+
+### Timeline
+A booking timeline: rows of things you rent against days. Drag a bar to move it, or stretch it from either end.
+
+```tsx
+<Timeline
+  title="Bookings"
+  rows={bikes.map((b) => ({ id: b.id, label: b.name, sub: b.plate }))}
+  items={bookings}
+  days={14}
+  onChange={(booking) => saveBooking(booking)}
+/>
+```
+- `items`: `{ id, row, start, end, label, status, color, edit }`. Changes are applied in place (bars glide and grow).
+- `from`, `days`, `locale`, `edit`, `overlap`, `minDays`, `now`, `late`, `sub(item, days)`. `onChange(item, before)` · `onOpen(item)` · `onAdd({ row, start })` · `onClash(item, other)`.
+
+### Calendar
+A month calendar with events as small chips. It slides from month to month, and you can drag events to other days.
+
+```tsx
+<Calendar
+  events={bookings.map((b) => ({ id: b.id, title: b.bike, start: b.from, end: b.to, tone: 'good' }))}
+  value={day}
+  onDay={(date) => setDay(date)}
+  draggable
+  onMove={(ev, start, end) => moveBooking(ev.id, start, end)}
+/>
+```
+- `value` / `defaultValue`: the picked day. `month`: the month on show. `events`: applied with `setEvents()`. All three change in place.
+- `weekStart`, `locale` (`'th'` gives Thai with the Buddhist year), `maxPerDay`, `selectable`, `draggable`, `size`.
+- `onMonth(date)` · `onDay(date, events)` · `onEvent(event)` · `onMove(event, start, end)` (return false to put it back).
+
+### SwipeItem and SwipeActions
+List rows you slide sideways to show buttons behind them (archive, delete…). A long swipe runs the edge button.
+
+```tsx
+<SwipeActions className="card card--flush" onAction={(action, ctx) => {
+  if (action === 'cancel') toast('Booking cancelled', { undo: () => ctx.undo() });
+}}>
+  {bookings.map((b) => (
+    <SwipeItem key={b.id} id={b.id}
+      end={[{ id: 'cancel', label: 'Cancel', icon: 'trash', tone: 'bad', remove: true }, { id: 'call', label: 'Call', icon: 'phone' }]}>
+      <BookingRow booking={b} />
+    </SwipeItem>
+  ))}
+</SwipeActions>
+```
+- `SwipeItem`: `id`, `start` (pull right), `end` (pull left), `look: 'both' | 'icons' | 'labels'`, `label`. Children are the row.
+- `SwipeActions`: `full`, `fullAt`, `single`, `haptic`. `onAction(action, ctx)`: ctx is `{ row, id, action, undo() }`. `onOpen(row, side)` · `onClose(row)`.
+- A row with `remove: true` slides off and is hidden. Remove it from your list when you are done, or call `ctx.undo()` to bring it back.
+
+### Kanban
+Columns of cards you drag between columns or up and down. A picked-up card hangs from where you hold it.
+
+```tsx
+<Kanban
+  columns={[{ id: 'todo', title: 'To do' }, { id: 'doing', title: 'Doing', limit: 3 }, { id: 'done', title: 'Done' }]}
+  cards={tasks}
+  renderCard={(t) => <TaskCard task={t} />}
+  onMove={(card, { to, index }) => moveTask(card.id, to, index)}
+/>
+```
+- `renderCard(card)` draws each card with React. Leave it out to get the built-in card (`tags`, `title`, `text`).
+- `cards` changes are applied in place: new cards grow in, removed ones fold away, moved ones slide.
+- `strictLimit`, `canDrop(card, column)`. `onMove(card, { from, to, index })` (return false to put it back) · `onOpen(card)` · `onAdd(column)`.
+
+### Notifications
+A notification feed, newest first and grouped by day. New ones slide in at the top, and unread dots fade when read.
+
+```tsx
+<Notifications
+  items={notes}
+  onOpen={(n) => markRead(n.id)}
+  onAction={async (n, action) => { await api.answer(n.id, action); return action === 'accept' ? 'Accepted' : 'Declined'; }}
+/>
+```
+- `items`: `{ id, time, title, body, person, icon, tone, read, actions, href }`. Changes are applied in place.
+- `filter: 'all' | 'unread'`, `group`, `header`, `tabs`, `markAll`, `dismissible`, `height`, `plain`, `locale`.
+- `onOpen(item)` · `onAction(item, actionId)` · `onDismiss(item)` · `onChange(unreadCount)`.
+
+### Activity
+An activity timeline: who did what, and when. The line draws down, and new events push in at the top.
+
+```tsx
+<Activity
+  locale="th"
+  items={[{ id: 'a1', who: { name: 'Pim' }, what: 'returned the Honda Click', time: returnedAt, icon: 'check', tone: 'good' }]}
+/>
+```
+- `items`: `{ id, time, who, what, title, detail, icon, tone }`. New ones at the top are added with the push-down motion.
+- `marks: 'auto' | 'icon' | 'avatar' | 'dot'`, `latest`, `max`, `intro`, `locale`, `format(date)`, `refresh`.
+
+### Pagination
+Page numbers with previous and next arrows. The highlight stretches from number to number.
+
+```tsx
+<Pagination total={240} pageSize={size} value={page} onChange={(p, s) => { setPage(p); setSize(s); }} />
+```
+- `value` / `defaultValue`: the page (from 1). `total` changes are applied in place. `onChange(page, pageSize)`.
+- `pageSize`, `sizes`, `siblings`, `boundaries`, `info`, `look: 'numbers' | 'simple'`, `compact`, `words`.
+
+### Breadcrumbs
+The path to the current page. A long path folds its middle steps into “…”.
+
+```tsx
+<Breadcrumbs
+  items={[{ label: 'Fleet', href: '/fleet' }, { label: 'Scooters', href: '/fleet/scooters' }, { label: 'Honda Click' }]}
+  onNavigate={(item, i, e) => { if (item.href) { e.preventDefault(); router.push(item.href); } }}
+/>
+```
+- `items`: `{ label, href, icon, id }`. A new path is set like a route change: shared steps stay, new ones slide in.
+- `max`, `separator: 'chevron' | 'slash' | 'dot'`, `size`. `onNavigate(item, index, event)`.
+
+### Skeleton
+Grey placeholders in the shape of what is loading. When loading ends, the real rows rise into their place.
+
+```tsx
+<Skeleton look="list" rows={4} loading={!riders} label="Riders">
+  {riders && <RiderList riders={riders} />}
+</Skeleton>
+```
+- Children are the real content. When `loading` turns false the content is revealed. Set it back to true to show the placeholders again.
+- `look: 'list' | 'card' | 'text' | 'table' | 'custom'`, `rows`, `avatar`, `media`, `lines`, `cols`, `shimmer`, `label`.
+
+### Alert
+A message in the page: saved, couldn't save, a warning. Tone and text changes cross-fade and slide.
+
+```tsx
+<Alert tone="bad" title="Couldn't save the booking" dismissible open={showError} onClose={() => setShowError(false)}
+  actions={[{ label: 'Try again', primary: true, run: () => saveBooking() }]}>
+  The Honda Click is already booked on <b>4–6 Dec</b>.
+</Alert>
+```
+- Children are the message. `tone`, `title`, `icon` and `actions` change in place.
+- `open: false` folds it away, and `true` grows it back. `onClose()` runs after ✕ or Esc closes it.
+- `look: 'soft' | 'outline' | 'solid' | 'banner'`, `dismissible`, `words`.
+
+## Action buttons
+
+### LikeButton
+
+A like, star or bookmark button that pops (or fills) when it turns on, with a count that rolls up and down.
+
+```tsx
+'use client';
+import { LikeButton } from '@gecko-ui-kit/react';
+
+export function SaveBike({ bike }: { bike: { id: string; saved: boolean; saves: number } }) {
+  return (
+    <LikeButton
+      kind="bookmark"
+      defaultPressed={bike.saved}
+      count={bike.saves}
+      // return the request: if it fails, the button goes back and shakes
+      onChange={(on) => fetch(`/api/bikes/${bike.id}/save`, { method: on ? 'PUT' : 'DELETE' })
+        .then((r) => { if (!r.ok) throw new Error(String(r.status)); })}
+    />
+  );
+}
+```
+
+- `kind`: `'heart'` (default), `'star'` or `'bookmark'`.
+- `pressed` (controlled) or `defaultPressed`. Controlled: set it from `onChange`, and set it back yourself if your request fails.
+- `count`: a number shows a rolling count; a new value (for example from the server) rolls to it.
+- `label` / `onLabel`, `iconOnly`, `size` (`'sm'` `''` `'lg'`), `tone`, `format(n)`, `words`.
+- `onChange(pressed, count, handle)`: return a promise; if it fails, the button goes back with a shake.
+- `ref` → `{ pressed, count, set(on), toggle(), setCount(n), el }`.
+
+### BellSwitch
+
+A notification switch: turning it on rings the bell, turning it off draws a slash across it. `BellButton` is the same component.
+
+```tsx
+const [alerts, setAlerts] = useState(true);
+const bell = useRef<Mounted<BellHandle>>(null);
+useEffect(() => onNewBooking(() => bell.current?.ring()), []);
+
+<BellSwitch ref={bell} label="Booking alerts" on={alerts}
+  onChange={(on) => { setAlerts(on); return saveSetting('booking-alerts', on); }} />
+```
+
+- `on` (controlled) or `defaultOn`.
+- `label` (any React node; a string with `iconOnly`), `iconOnly`, `tone`, `words: { label, on, off }`.
+- `onChange(on, handle)`: return a promise; if it fails, it switches back with a shake.
+- `ref` → `{ on, set(on), toggle(), ring(), el }`: `ring()` when something new comes in.
+
+### PayButton
+
+A checkout button: a card swipes through, "Processing", then "Paid" with a tick, or red "Try again" when the payment fails.
+
+```tsx
+<PayButton
+  label={<>Pay <b>฿{total}</b></>}
+  block
+  onPay={async () => {
+    const r = await fetch('/api/checkout', { method: 'POST', body: JSON.stringify(cart) });
+    if (!r.ok) throw new Error('Card declined');
+    return r.json();            // resolves = paid
+  }}
+  onDone={(receipt) => router.push(`/bookings/${(receipt as { id: string }).id}`)}
+  onFail={(error) => setCardError(String(error))}
+/>
+```
+
+- `onPay(handle)`: resolve = paid; throw, reject or return `false` = failed.
+- `onDone(result, handle)`, `onFail(error, handle)`.
+- `label` (any React node), `variant` (`'dark'` default, `'primary'`), `size` (`'lg'` default), `block`, `icon` (`'card'`, `''` for none).
+- `card` (the swipe, default on), `minBusy` (1.4 s), `back` (3 s; `0` stays "Paid"), `words`.
+- `ref` → `{ state, pay(), reset(), el }`.
+
+### SpeedDial
+
+A round + button that fans out a few labelled quick actions.
+
+```tsx
+<SpeedDial
+  fixed
+  actions={[
+    { id: 'booking', label: 'New booking', icon: 'calendar' },
+    { id: 'bike', label: 'Add a bike', icon: 'plus' },
+    { id: 'note', label: 'Write a note', icon: 'edit' },
+  ]}
+  onSelect={(a) => router.push(`/new/${a.id}`)}
+/>
+```
+
+- `actions`: `{ id, label, icon }` (icon name or `<svg>` string); a new list is swapped in place.
+- `direction` (`'up'` / `'down'`), `side` (`'right'` / `'left'`), `labels`, `fixed`, `icon`, `words: { label, actions }`.
+- `onSelect(action, handle)`, `onToggle(open, handle)`.
+- `ref` → `{ isOpen, open(), close(), toggle(), setActions(list), el }`.
+
+### Typing
+
+Three bouncing dots in a chat bubble, with "Pim is typing…".
+
+```tsx
+<Typing visible={typingNames.length > 0} names={typingNames} />
+```
+
+- `visible`: shows or hides it in place (the row opens and closes, `collapse`).
+- `names`: `'Pim'` or `['Pim', 'Mali']`; changes in place.
+- `text`, `bubble`, `size` (`'sm'` `''` `'lg'`), `tone` (`'muted'` `'accent'` `'ink'`), `collapse`, `words: { anon, one, two, many }`.
+- `ref` → `{ visible, text, show(), hide(), set(names), el }`.
+
+## Charts
+
+New data never draws these charts again from zero: lines morph, slices change size, the needle swings and rows
+glide to their new places. Pass new arrays as props; that is all.
+
+### LineChart
+
+A line or area chart of one or more series over the same labels, with a crosshair, a tooltip and legend keys.
+
+```tsx
+<LineChart
+  label="Rental income by month"
+  labels={['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']}
+  series={[
+    { name: 'Walk-in', data: walkIn },
+    { name: 'Booked online', data: online, tone: 'teal' },
+  ]}
+  height={240}
+  format={(v) => `฿${v.toLocaleString()}`}
+/>
+```
+
+- `labels`, `series: [{ name, data, tone, hidden }]` (`null` in data leaves a gap): new ones morph in place.
+- `area`, `smooth`, `stacked`, `height`, `yMin`, `yMax`, `ticks`, `grid`, `dots` (`'hover'` / `true` / `false`), `tooltip`, `legend`.
+- `format(v)`, `axisFormat(v)`, `label`, `words`, `onPoint(index, info, handle)`.
+- `ref` → `{ labels, series, update(), highlight(i), toggle(name, on?), el }`.
+
+### Donut
+
+Parts of a whole as a ring of slices, with the total in the middle.
+
+```tsx
+<Donut
+  label="Bikes out today"
+  data={[
+    { label: 'Scooters', value: 48 },
+    { label: 'E-bikes', value: 20, tone: 'teal' },
+    { label: 'City bikes', value: 12 },
+  ]}
+  centre="Bikes"
+  onSelect={(i, item) => setFilter(item?.label ?? null)}
+/>
+```
+
+- `data: [{ label, value, tone }]`: new data morphs the slices (matched by label).
+- `size`, `thickness`, `gap`, `legend` (`'right'` / `'bottom'` / `false`), `sort`, `format(v)`, `centre`, `label`, `words`.
+- `onSelect(index, item, handle)` (index -1 when cleared).
+- `ref` → `{ data, total, selected, set(data), select(index | label | -1), el }`.
+
+### Gauge
+
+One number on a half-circle dial, like today's bookings against a daily goal.
+
+```tsx
+<Gauge
+  value={todaySales}
+  max={12000}
+  goal={10000}
+  label="Today's rentals"
+  format={(v) => `฿${v.toLocaleString()}`}
+  zones={[{ to: 4000, tone: 'bad' }, { to: 8000, tone: 'warn' }, { to: 12000, tone: 'good' }]}
+/>
+```
+
+- `value`: a new value swings the needle from where it is now.
+- `min`, `max`, `goal`, `zones: [{ to, tone, label }]`, `tone`, `format(v)`, `label`, `size`, `needle`, `ends`, `words`.
+- `ref` → `{ value, set(v), el }`.
+
+### Leaderboard
+
+A ranked list with a bar under each row; when the numbers change the rows glide to their new ranks.
+
+```tsx
+<Leaderboard
+  label="Tasks done this week"
+  max={5}
+  items={team.map((p) => ({ id: p.id, label: p.name, sub: p.role, value: p.done, avatar: { name: p.name } }))}
+/>
+```
+
+- `items: [{ id, label, value, sub, avatar }]`: new items glide, bars stretch and numbers count.
+- `max` (rows shown, 0 = all), `format(v)`, `bars`, `medals`, `label`, `words`.
+- `ref` → `{ items, set(items), el }`.
+
+### Heatmap
+
+A calendar of small squares, one per day, darker on busier days.
+
+```tsx
+const [day, setDay] = useState<Date | null>(null);
+
+<Heatmap
+  data={bookings.map((b) => ({ date: b.day, value: b.count }))}   // 'YYYY-MM-DD' or Date
+  weeks={26}
+  value={day}
+  onSelect={(d) => setDay(d.date)}
+  format={(v) => `${v} bookings`}
+/>
+```
+
+- `data: [{ date, value }]`: new data re-shades every square in a ripple. (A function `(date) => number` is read once at the start.)
+- `value` picks a day in place (`defaultValue` only at the start); `onSelect(day, handle)` with `day = { date, value, level }`.
+- `end` (default today), `weeks`, `weekStart`, `levels`, `tone`, `format(v)`, `locale`, `words`.
+- The scroll area reaches 4px past its box (room for the focus ring): give its container a little padding.
+- `ref` → `{ value, set(data), select(date | null), el }`.
+
+## Text & scroll motion
+
+Text that moves: letters that roll up, typed words, a word that keeps changing, a band of light, marker strokes,
+blocks that arrive on scroll, rolling numbers. Each component draws its first state on the server (so the text is
+in the HTML), then the motion takes over in the browser. Changing a prop (new text, new words, a new value)
+updates the piece in place. Every motion respects reduced motion.
+
+### TextReveal
+
+A headline whose letters roll up out of a mask, one after another (`title()`); a new text plays again in place.
+
+```tsx
+<TextReveal as="h1" stagger={0.022} tilt={6}>{`Bikes for every trip, ${city}`}</TextReveal>
+```
+
+- `children` — the text (a string). Changing it plays the reveal again (`retitle()`).
+- `delay`, `stagger` (0.022), `tilt` (6°), `duration` (0.85).
+- `as` — the element (`'span'` by default: use `'h1'`, `'h2'`…). ref → the element.
+
+### Typewriter
+
+Text typed letter by letter behind a caret; several phrases are deleted and typed in turn. Screen readers hear the whole list once.
+
+```tsx
+<h2>We rent <Typewriter phrases={['scooters', 'city bikes', 'e-bikes']} caret="bar" /></h2>
+<Typewriter as="p" loop={false} speed={0.03}>Your bike is booked for Friday at 9 am.</Typewriter>
+```
+
+- `phrases` — the list (or one phrase as children). A new list deletes the current phrase and types the new ones.
+- `speed` (0.06 s a letter), `jitter`, `eraseSpeed`, `erase` (`'backspace'` | `'select'`), `hold`, `gap`, `delay`, `loop`.
+- `caret` (`'bar'` | `'block'` | `'underscore'` | `false`), `locale`, `label`, `whenVisible`, `paused`.
+- `onPhrase(i, text)`. ref → `{ phrase, play(), pause(), restart(), set(list), el }`.
+
+### Rotator
+
+One word in a sentence keeps changing; its slot glides to the new width so the sentence moves over smoothly.
+
+```tsx
+<h2>Rent a <Rotator words={['scooter', 'city bike', 'e-bike']} effect="roll" pill /> by the hour</h2>
+```
+
+- `words` — the list. A new list starts again from the first word.
+- `effect` (`'roll'` | `'drop'` | `'slide'` | `'blur'` | `'letters'`), `every` (2.2 s), `duration`, `ease`, `stagger`.
+- `pill` — a soft highlight box behind the word. `index` — show this word; `auto={false}` to drive it yourself; `paused`.
+- `onChange(i, word)`. ref → `{ index, next(), go(i), play(), pause(), set(words), el }`.
+
+### Shine
+
+A slanted band of light sweeps across the letters, like light on a shiny sign. The text stays real text.
+
+```tsx
+<Shine as="h2" look="gradient" trigger="loop">Summer rides, 20% off</Shine>
+<Shine look="ink" trigger="hover" tabIndex={0}>Loading your bookings…</Shine>
+```
+
+- `look` (`'gradient'` | `'ink'` | `'color'`), `trigger` (`'loop'` | `'view'` | `'hover'`).
+- `duration` (1.4), `repeatDelay` (1.8), `delay`, `ease`, `angle` (110°), `width` (12), `color`.
+- CSS only, no React needed: `<span className="shine shine--ink shine--loop">…</span>`.
+
+### Highlighter
+
+A marker stroke draws behind the words in `<mark>`, one after another, when the paragraph scrolls into view.
+
+```tsx
+<Highlighter tone="amber">
+  Every rental comes with <mark>a free helmet</mark> and <mark>a lock</mark>.
+</Highlighter>
+```
+
+- `look` (`'marker'` | `'underline'`), `tone` (`accent amber green rose sky violet`) or `color`.
+- `trigger` (`'view'` | `'now'` | `'manual'`), `threshold` (0.6), `once`, `duration`, `stagger`, `delay`, `ease`, `selector`.
+- `active` — with `trigger="manual"`: `true` draws the strokes, `false` clears them.
+
+### ScrollReveal
+
+Blocks (or their words) wait out of sight and arrive as they scroll into view: fade, rise, slide, zoom or blur.
+
+```tsx
+<ScrollReveal effect="rise"><BookingSummary booking={b} /></ScrollReveal>
+
+<ScrollReveal items=":scope > article" effect="slide" x={-40}>
+  {steps.map((s) => <article key={s.id}><h4>{s.title}</h4><p>{s.text}</p></article>)}
+</ScrollReveal>
+
+<ScrollReveal as="p" words effect="blur">Pick a bike, choose your days and ride.</ScrollReveal>
+```
+
+- Without `items` the element itself is revealed (and hidden in the server HTML until then, no flash).
+  `items` — a selector inside: each match is revealed, top to bottom; items added later are revealed too.
+- `effect`, `words`, `y`, `x`, `scale`, `blur`, `duration`, `stagger`, `wordStagger`, `delay`, `ease`.
+- `once` (false = play every time), `threshold` (0.2), `rootMargin`, `root` (the scrolling box: element, ref or selector).
+- `onEnter(el)`, `onLeave(el)`. ref → the element.
+
+### BlurIn
+
+The words of a paragraph come into focus one after another, right away (for a hero already on screen).
+
+```tsx
+<BlurIn as="p" blur={12} stagger={0.05}>Slow mornings, fresh coffee and a bike waiting at the door.</BlurIn>
+```
+
+- `blur` (10 px), `y` (25), `duration` (0.7), `stagger` (0.04), `delay`, `ease`. A new text plays again.
+
+### ScrollProgress
+
+A thin line that fills as the page (or a scrolling box) is read.
+
+```tsx
+<ScrollProgress style={{ position: 'sticky', top: 0 }} />
+<ScrollProgress root={panelRef} onChange={(p) => setRead(Math.round(p * 100))} />
+```
+
+- `root` — the scrolling box (default the page). `onChange(progress)` with 0…1.
+- Colour and height: `--scroll-progress-c`, `--scroll-progress-h`.
+
+### Odometer
+
+A number that rolls digit by digit like a car's meter; only the digits that change spin.
+
+```tsx
+<Odometer value={yearly ? 1990 : 2490} format={{ style: 'currency', currency: 'THB', minimumFractionDigits: 0, maximumFractionDigits: 0 }} locale="th-TH" />
+```
+
+- `value` — a number (or a ready-made string). A new value rolls in place.
+- `format` (Intl options or `(v) => text`), `locale`, `duration` (0.9), `stagger` (0.06), `direction` (`'auto'` | `'up'` | `'down'`), `ease`.
+- `from` — roll in from this value on mount.
+
+### CountUp
+
+A number that counts up on mount, and from the number on screen to the new one when it changes.
+
+```tsx
+<div className="kpi"><small>Revenue today</small><b><CountUp value={stats.revenue} prefix="฿" tick /></b></div>
+<CountUp value={4.8} decimals={1} suffix=" / 5" />
+```
+
+- `value`, `from` (0), `duration` (1.2), `delay`.
+- `prefix`, `suffix`, `decimals`, `locale` ('en-US'), or your own `format(v)`.
+- `tick` — tint the number green going up, red going down.
+
+## Motion wrappers
+
+Motions that wrap elements you already have: entrances for lists and grids, hover effects, a 3D tilt, a spotlight
+across cards and an endless marquee. Hover effects only run with a mouse or trackpad, and nothing moves with reduced
+motion. Everything is cleaned up when the component unmounts.
+
+### Rise
+
+Lists and grids arrive one item after another; items added later arrive the same way.
+
+```tsx
+<Rise className="bike-grid" stagger={0.06}>
+  {bikes.map((b) => <BikeCard key={b.id} bike={b} />)}
+</Rise>
+
+<Rise kind="slide" x={-24}>{tasks.map((t) => <TaskRow key={t.id} task={t} />)}</Rise>
+<Rise kind="deal" tilt={4}>{shifts.map((s) => <ShiftCard key={s.id} shift={s} />)}</Rise>
+{open && <Rise kind="reveal"><p>Works mornings this week.</p></Rise>}
+```
+
+- `kind` — `'rise'` (fade in and float up), `'slide'` (from a side), `'deal'` (tilted cards), `'reveal'` (a small fade-down of the element itself).
+- `y`, `x`, `stagger`, `delay`, `duration`, `tilt`. `items` — a selector inside instead of the direct children.
+- `animateNew` (true) — children added later arrive too. To play everything again, change the `key`.
+
+### Magnetic
+
+The element leans toward the pointer while it hovers and springs back when it leaves.
+
+```tsx
+<Magnetic strength={0.3}><Button variant="primary" iconRight="arrowR">Book a bike</Button></Magnetic>
+<Magnetic as="a" href="/bikes" className="btn" magnet={1.5}>See all bikes</Magnetic>
+```
+
+- `strength` (0.2), `strengthY` (0.28), `magnet` — a multiplier for this element.
+- `<Button magnetic>` does the same for a single button.
+
+### Lift
+
+The element rises a few pixels while the pointer is over it: “you can click this”.
+
+```tsx
+<Lift as="article" y={-6} className="card project-card">…</Lift>
+```
+
+- `y` — px it moves (-4). Pair it with a deeper shadow in your CSS (`:hover { box-shadow: var(--shadow-2) }`).
+
+### Tilt
+
+The card leans toward the pointer in 3D with a soft glare; layers marked `data-depth` float above it.
+
+```tsx
+<Tilt as="article" className="card" max={12} glare>
+  <img data-depth="30" src="/bikes/e-bike.png" alt="" />
+  <h3 data-depth="14">City e-bike</h3>
+</Tilt>
+```
+
+- `max` (12°), `scale` (1.03), `perspective` (900), `glare` (true), `parallax` (0.25), `follow` (0.35), `spring` (1).
+- Keep `overflow` visible on the card, or the layers flatten.
+
+### Spotlight
+
+A soft light follows the pointer across a group of cards and lights up their edges; keyboard focus pulls it too.
+
+```tsx
+<Spotlight className="plans" size={300}>
+  {plans.map((p) => <div key={p.id} className="card">{p.name} · {p.price}</div>)}
+</Spotlight>
+```
+
+- `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true), `items` (default: the children).
+- Colour: `--spot-c`; edge: `--spot-ring`.
+
+### Marquee
+
+An endless sideways strip of logos or items; hover or focus slows it to a stop.
+
+```tsx
+const pause = useRef<HTMLButtonElement>(null);
+
+<Marquee aria-label="Shops that ride with us" speed={50} gap={48} button={pause}>
+  {partners.map((p) => <img key={p.id} src={p.logo} alt={p.name} height={28} />)}
+</Marquee>
+<button ref={pause} className="btn btn--sm">⏸</button>
+```
+
+- Each child becomes one item (`<li>` in a `<ul>`; `listAs` to change).
+- `speed` (50 px/s), `direction`, `gap`, `fade` change in place; `pauseOnHover` (true), `paused`.
+- `button` — a pause / play button (element, ref or selector); `words` — its labels.
+- ref → `{ play(), pause(), toggle(), paused, refresh(), el }`.
+
+### useMotion — any other helper
+
+Helpers without a component of their own (`flash`, `tick`, `pop`, `shake`, `wiggle`, `swap`, `count`, `retitle`,
+`indicator`…) run on an element you render with `useMotion` from the core. It runs after mount, again when the
+options (or deps) change, and stops the tween or handle on unmount.
+
+```tsx
+import { useMotion } from '@gecko-ui-kit/react';
+import { rise, shake, tilt } from '@gecko-ui-kit/motion';
+
+// a function of the element; the deps array plays it again
+const list = useMotion((el) => rise(el.querySelectorAll('.row'), { stagger: 0.04 }), [rows.length]);
+<div ref={list}>{rows.map((r) => <div key={r.id} className="row">{r.name}</div>)}</div>
+
+// play it when something happens
+const err = useMotion((el) => (error ? shake(el) : undefined), [error]);
+<p ref={err} className="field-error">{error}</p>
+
+// a helper that takes (el, options): options are compared by content
+const card = useMotion(tilt, { max: 8, glare: false });
+<article ref={card} className="card">…</article>
+```
+
+## Interactive effects
+
+### Indicator
+A highlight that stretches toward the newly active item, then snaps into place (sidebar pills, tab lines, segmented thumbs).
+
+```tsx
+import { Indicator } from '@gecko-ui-kit/react';
+
+const [page, setPage] = useState('bikes');
+<Indicator as="nav" active={page} radius={99} className="menu">
+  {['bikes', 'bookings', 'returns'].map((p) => (
+    <button key={p} aria-current={page === p ? 'page' : undefined} onClick={() => setPage(p)}>{p}</button>
+  ))}
+</Indicator>
+```
+- `active`: anything that changes when the active item changes; the pill goes to the child with `aria-current`, `aria-selected="true"`, `aria-pressed="true"` or `.is-active` (`selector` to change it).
+- `radius` (13; 99 = round ends), `line` (an underline), `lead` / `trail` / `cross` (seconds per edge).
+- `pillClassName` / `pillStyle` style the pill (default: the accent colour). `as` picks the element.
+- Hook form for your own markup: `const pill = useIndicator(page, { radius: 99 })`, then `<span ref={pill} className="menu__pill" />` as a child of the menu.
+
+### PageSwap
+A page transition: when `swapKey` changes, the old page steps back and fades, then the new one slides in from the side you are heading to.
+
+```tsx
+'use client';
+import { usePathname } from 'next/navigation';
+import { PageSwap } from '@gecko-ui-kit/react';
+
+export default function Template({ children }: { children: React.ReactNode }) {
+  const path = usePathname();
+  return <PageSwap swapKey={path} dir={1}>{children}</PageSwap>;
+}
+```
+- `swapKey`: the page's identity (route, tab id). `dir`: `1` forward, `-1` back.
+- `leave` (blocks that drop out: `.card, .kpi, .lane, [data-swap]`), `head` (header parts that lift away).
+- `timing`: `{ out, in, shift, enter }` for this swap only. `onSwap(view)` runs when the new page is in.
+
+### useFeedback · useFlash · useTick
+Tiny answers to what the user just did: a pop for a press, a shake for "no", a wiggle for a new alert, a flash or tint when a value changes.
+
+```tsx
+import { useFeedback, useFlash, useTick } from '@gecko-ui-kit/react';
+
+const fb = useFeedback<HTMLFormElement>();
+const totalRef = useFlash(days * 250);      // bounces when the price changes
+const daysRef = useTick(days);              // green when it goes up, red when down
+
+<form ref={fb.ref} onSubmit={(e) => { e.preventDefault(); if (!phone) fb.shake(); }}>
+  <button type="button" onClick={(e) => { fb.pop(e); setDays(days + 1); }}>+1 day</button>
+  <b ref={daysRef}>{days}</b> days · <b ref={totalRef}>฿{days * 250}</b>
+</form>
+```
+- `fb.pop()`, `fb.shake()`, `fb.wiggle()`, `fb.flash()`, `fb.tick(up)`: run on `fb.ref`, or on an element / ref / event you pass (`onClick={fb.pop}` pops the clicked button).
+- Tweens are stopped when the component unmounts. With reduced motion only the colour changes stay.
+
+### ConfettiButton · useConfetti
+A burst of paper that shoots up from a button and flutters down over the page (a few sparkles with reduced motion).
+
+```tsx
+import { ConfettiButton, useConfetti } from '@gecko-ui-kit/react';
+
+<ConfettiButton variant="primary" icon="sparkle" count={150} onClick={finishProject}>Mark as done</ConfettiButton>
+
+const fire = useConfetti({ spread: 120 });
+async function pay(e: React.MouseEvent) { await charge(); fire(e); }   // from the clicked button
+```
+- Options: `count` (120), `spread` (100°), `angle` (90 = up), `velocity`, `colors`, `shapes`, `gravity`, `duration` (3 s), `zIndex`, `reduced` (`'sparkle'` | `'none'`).
+- `ConfettiButton` takes every `Button` prop too; `onDone` runs when the last piece has landed. Call `event.preventDefault()` in `onClick` to skip the burst.
+- `confetti(origin, options)` is the vanilla function itself; bursts from `useConfetti` stop when the component unmounts.
+
+### Sortable
+A list you reorder by dragging (mouse at once, touch after a long press): the card lifts and tilts, the others slide aside, and it lands with a squash. React keeps the order.
+
+```tsx
+import { Sortable } from '@gecko-ui-kit/react';
+
+const [lanes, setLanes] = useState({ todo: tasksTodo, doing: [], done: [] });
+<div className="board">
+  {Object.entries(lanes).map(([id, tasks]) => (
+    <Sortable key={id} group="board" className="lane" items={tasks} getKey={(t) => t.id}
+      onReorder={(next) => setLanes((l) => ({ ...l, [id]: next }))}
+      renderItem={(t) => <div className="kcard">{t.title}</div>}>
+      <h3>{id}</h3>
+    </Sortable>
+  ))}
+</div>
+```
+- `items` + `onReorder(next, { item, from, to, fromList, toList })` (controlled) or `defaultItems`.
+- `getKey` (a stable key), `renderItem(item, index)`, `onItemClick(item)` (pressed without moving).
+- `group`: lists with the same group pass items to each other (kanban lanes); `children` are drawn inside the drop zone, before the items.
+- `lift` (`{ scale, rotation }` in your hand), `squash`, `rotate`, `handle` (a selector to drag from), `as` / `itemAs` / `itemClassName`.
+- Buttons, inputs and links inside a card do not start a drag. Give cards `cursor: grab; user-select: none` in your CSS.
+
+### ThemeToggle · useTheme
+A round moon / sun button that switches light ↔ dark with a circular reveal growing from the button, and a hook for your own controls.
+
+```tsx
+import { ThemeToggle, useTheme } from '@gecko-ui-kit/react';
+
+<ThemeToggle onChange={(t) => saveUserPref(t)} />
+
+const [theme, setTheme] = useTheme();
+<button onClick={(e) => setTheme(theme === 'dark' ? 'light' : 'dark', e)}>Night mode</button>
+```
+- `storageKey` (`'gecko:theme'`; `''` = don't save), `duration` (450 ms), `easing`, `label` (`'Switch theme'`).
+- `useTheme()` returns `'light'` on the server and the real theme in the browser (no mismatch); it also applies a saved choice if `<html>` has none.
+- To avoid a flash on load in Next.js, set it before React starts: `<html suppressHydrationWarning>` and in `<head>`
+  `<script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('gecko:theme');if(t)document.documentElement.dataset.theme=t}catch(e){}" }} />`.
+
+### SendButton
+A send button whose plane winds back and flies off with a dotted trail; the button turns green and "Sent" rolls in with a tick.
+
+```tsx
+import { SendButton } from '@gecko-ui-kit/react';
+
+<SendButton variant="primary" path="loop" onClick={sendReminder}>Send reminder</SendButton>
+
+// play it when the server says OK:
+<SendButton variant="primary" type="submit" sent={status === 'sent'}>Send</SendButton>
+```
+- A click plays it (unless `onClick` calls `preventDefault()`) and it comes back after `back` seconds (2.4; 0 = stays).
+- `sent` (controlled): `true` flies it off, `false` brings it back.
+- `done` ('Sent'), `path` (`'up'` | `'straight'` | `'loop'`), `trail`, `duration`, `onDone(button)`; plus `variant`, `size`, `icon` and any button prop.
+
+### DeleteButton
+A delete button whose bin opens its lid and eats its own label letter by letter, chews, and shows "Deleted".
+
+```tsx
+import { DeleteButton } from '@gecko-ui-kit/react';
+
+<DeleteButton variant="danger" size="sm" back={0} onDone={() => removeBooking(id)}>Delete</DeleteButton>
+```
+- The label is text (`children`, 'Delete'). A click plays it (unless `onClick` calls `preventDefault()`); `deleted` makes it controlled.
+- `done` ('Deleted'), `order` (`'first'` | `'last'` letter jumps first), `chew`, `back` (2.4 s; 0 = stays), `onDone(button)`.
+
+### DownloadButton
+A download button whose own outline is the progress bar; it glows, fills and draws a tick when done.
+
+```tsx
+import { DownloadButton } from '@gecko-ui-kit/react';
+
+const [p, setP] = useState<number | null | undefined>();
+const [state, setState] = useState<'done' | 'failed'>();
+<DownloadButton variant="primary" progress={p} state={state} onClick={() => startDownload(setP, setState)}>
+  Invoice PDF
+</DownloadButton>
+```
+- `progress`: 0–1 fills the outline, `null` = size unknown (a segment chases round), `undefined` = not started.
+- `state`: `'loading'` (default once `progress` is set), `'done'`, `'failed'` (red + shake), `'idle'` (back to start).
+- `label(p)` (the text while loading, default '40%'), `wait` ('Preparing…'), `done` ('Done'), `fail` ('Try again'), `back` (seconds after done before it resets), `width` (outline px).
+
+### HoldButton
+For actions that must not happen by accident: press and hold, colour floods the button, and only a full hold confirms.
+
+```tsx
+import { HoldButton } from '@gecko-ui-kit/react';
+
+<HoldButton tone="bad" icon="trash" hint="Hold to delete" done="Deleted" onConfirm={() => deleteBike(bike.id)}>
+  Delete bike
+</HoldButton>
+<HoldButton look="ring" tone="warn" icon="lock" onConfirm={signOutEverywhere}>Sign out everywhere</HoldButton>
+```
+- `onConfirm(button, handle)` instead of `onClick`; `onCancel(button, handle, progress)` when let go too early.
+- `duration` (1.2 s), `look` (`'fill'` | `'ring'`: a circle round a round icon button; the label becomes its accessible name), `tone` (`'bad'` | `'accent'` | `'good'` | `'warn'`).
+- `hint` ('Hold to confirm'), `done` ('Done'), `back` (seconds before it resets; 0 = stays), `haptic`, `confirmed` (controlled).
+
+### ExpandSearch
+A round magnifier that stretches into a search field, types its hint in and draws a close ×; Escape clears, then closes.
+
+```tsx
+import { ExpandSearch } from '@gecko-ui-kit/react';
+
+const [q, setQ] = useState('');
+<ExpandSearch placeholder="Search bikes…" width={280} shortcut="/" value={q} onChange={setQ} onSearch={(text) => router.push(`/bikes?q=${encodeURIComponent(text)}`)} />
+```
+- `value` / `defaultValue` + `onChange(text)`; `onSearch(text)` on Enter or a click on the magnifier.
+- `open` / `defaultOpen` + `onOpen` / `onClose`. `width` (260, or any CSS width), `typing`, `autoClose`, `shortcut` (a key that opens it from anywhere, e.g. `'/'`).
+- `look` (`'outline'` | `'quiet'`), `size` (`'md'` | `'sm'`), `label` ('Search'), `closeLabel`, `name` ('q').
+
+### LiquidTabs
+A tab bar where the bar and a bubble over the active tab move like one liquid; the active icon rides up into the bubble.
+
+```tsx
+import Link from 'next/link';
+import { LiquidTabs } from '@gecko-ui-kit/react';
+
+<LiquidTabs label="Main" linkAs={Link} value={active} onChange={setActive} items={[
+  { label: 'Home', icon: 'home', href: '/' },
+  { label: 'Bikes', icon: 'box', href: '/bikes' },
+  { label: 'Trips', icon: 'calendar', href: '/trips' },
+]} />
+```
+- `items`: `{ label, icon, href? }` (an `href` makes it a link; `linkAs={Link}` for Next.js).
+- `value` / `defaultValue`: the active index; `onChange(index, tabElement)` on click or arrow keys.
+- `mode` (`'dip'` | `'glide'`), `splash`, `labels` (false = icons only), `goo` (false = plain shapes), `label` (the nav's name).
+
+### Burger
+A menu button whose three lines turn into an ✕ and back; React owns `open`.
+
+```tsx
+import { Burger } from '@gecko-ui-kit/react';
+
+const [open, setOpen] = useState(false);
+<Burger open={open} onToggle={setOpen} controls="main-menu" words={{ open: 'เปิดเมนู', close: 'ปิดเมนู' }} />
+<nav id="main-menu" hidden={!open}>…</nav>
+```
+- `open` / `defaultOpen` + `onToggle(open, button)` (a click, or Escape when `escape` is on).
+- `words` (`{ open: 'Open menu', close: 'Close menu' }`), `duration` (0.45 s), `controls` (the menu's id), `size`, `iconClassName` (size the lines with `--burger-w`, `--burger-h`, `--burger-t`).
+
+## Overlays
+
+Things that pop up over the page. The vanilla `@gecko-ui-kit/overlays` code still opens, places, animates and
+stacks them; your React content is drawn inside. Esc closes the newest one (installed once, the first time one opens).
+
+### Modal
+
+A dialog in the middle of the screen that zooms out of the button that opened it (a bottom sheet on phones).
+
+```tsx
+const [open, setOpen] = useState(false);
+const editBtn = useRef<HTMLButtonElement>(null);
+
+<Button ref={editBtn} icon="edit" onClick={() => setOpen(true)}>Edit bike</Button>
+<Modal open={open} onClose={() => setOpen(false)} anchor={editBtn} title="Edit bike" sub="Honda Click · กข 1234"
+  footer={<><Button onClick={() => setOpen(false)}>Cancel</Button><Button variant="primary" onClick={save}>Save</Button></>}>
+  <BikeForm bike={bike} />
+</Modal>
+```
+
+- `open` / `onClose()` — closing from inside (✕, scrim, Esc) calls `onClose`; set `open` to false there.
+- `title`, `sub` — text or React nodes; they may change while it is open.
+- `size` — `''`, `'sm'` or `'lg'`. `anchor` — element or ref it zooms out of. `footer` — buttons at the bottom.
+
+### Drawer
+
+A panel that slides in from the side (a bottom sheet on phones); its content drifts up as it lands.
+
+```tsx
+<Drawer open={!!rider} onClose={() => setRider(null)} title={rider?.name} sub={`Rider since ${rider?.since}`}
+  head={<span className="av av--teal">{rider?.initials}</span>} footer={<Button variant="primary">Message</Button>}>
+  <RiderBookings id={rider?.id} />
+</Drawer>
+```
+
+- `open` / `onClose()`, `title`, `sub`, `footer` — as in Modal.
+- `head` — something before the title (an avatar). `side` — `'right'` (default) or `'left'`.
+- Opening a drawer closes any other drawer (its `onClose` runs).
+
+### confirm / useConfirm
+
+An “are you sure?” dialog you `await`: `true` for OK, `false` for Cancel, ✕, scrim or Esc.
+
+```tsx
+const confirm = useConfirm();
+
+async function cancelBooking(b: Booking) {
+  if (!(await confirm({ title: `Cancel booking #${b.id}?`, body: 'The rider gets a full refund.', ok: 'Cancel booking', danger: true }))) return;
+  await api.cancel(b.id);
+  toast('Booking cancelled', { tone: 'good' });
+}
+```
+
+- `title`, `body`, `ok`, `cancel` — plain text (safe for your data). `danger` — red OK button. `anchor` — zooms out of it.
+- `confirm()` works anywhere; `useConfirm()` also closes a dialog that is still open when the component unmounts.
+
+### Popover
+
+A small panel that pops out of its trigger (the one child), with its origin pointing back at it.
+
+```tsx
+<Popover align="end" label="Share" className="pop--wide"
+  content={(close) => <ShareBooking id={booking.id} onCopied={() => { close(); toast('Link copied', { icon: 'copy' }); }} />}>
+  <Button icon="send">Share</Button>
+</Popover>
+```
+
+- `content` — React nodes, or `(close) => nodes`.
+- Clicking the trigger toggles it; a click outside, Esc or a resize closes it.
+- `open` + `onOpenChange(open)` to control it, or `defaultOpen`. `align` — `'start' | 'center' | 'end'`. `className`, `label`.
+- `ref` → `{ open(), close(), isOpen, el }`.
+
+### Menu
+
+A popover with a ready-made list of actions that slide in; ↑ ↓ move between them.
+
+```tsx
+<Menu align="end" items={[
+  { section: 'Booking' },
+  { icon: 'edit', label: 'Edit', kbd: 'E', run: () => edit(b) },
+  { icon: 'copy', label: 'Duplicate', run: () => duplicate(b) },
+  '-',
+  { icon: 'trash', label: 'Cancel booking', danger: true, run: () => cancelBooking(b) },
+]}>
+  <Button icon="more" aria-label="More" />
+</Menu>
+```
+
+- `items` — `{ label, icon, kbd, danger, run(trigger) }`, `{ section: 'Heading' }`, or `'-'` for a line.
+- `onSelect(item, index)` — after any action (after its `run`). `align`, `className`, `label`. `ref` → `{ open(), close(), isOpen }`.
+
+### ContextMenu
+
+The menu you get with a right-click, a long-press on touch screens or Shift+F10. It grows from the pointer and has submenus and ticks.
+
+```tsx
+<ContextMenu as="tbody" selector="tr[data-id]"
+  items={(event, row) => [
+    { section: `Booking #${row.dataset.id}` },
+    { icon: 'edit', label: 'Edit', kbd: 'E', run: () => edit(row.dataset.id) },
+    { label: 'Move to', items: bikes.map((bike) => ({ label: bike.name, run: () => move(row.dataset.id, bike.id) })) },
+    { label: 'Paid', checked: isPaid(row.dataset.id), run: (_el, item) => setPaid(row.dataset.id, item.checked) },
+    '-',
+    { icon: 'trash', label: 'Cancel', danger: true, run: () => cancelBooking(row.dataset.id) },
+  ]}>
+  {bookings.map((b) => <tr key={b.id} data-id={b.id}>…</tr>)}
+</ContextMenu>
+```
+
+- `items` — a list, or `(event, el) => list` on every open (return `[]` to get the browser's own menu).
+  Rows: `{ label, icon, kbd, hint, disabled, danger, checked, items, run(el, item) }`, `{ section }`, `'-'`.
+- `checked` rows flip on a copy (never your data): `run` / `onSelect` get the new value in `item.checked`.
+- `selector`, `longPress` (ms, 0 = off), `nativeOnShift`, `icons`, `shortcuts`, `words: { label }`, `onSelect(item, el)`, `onOpen`, `onClose`.
+- `as` — the wrapper element (default `div`). `ref` → `{ open(x, y, el?), close(), isOpen, menu, el }`.
+
+### Tooltip
+
+A small label that fades in under (or beside) an element on hover or keyboard focus. Hidden on phones.
+
+```tsx
+<Tooltip text="Edit booking"><Button icon="edit" aria-label="Edit booking" /></Tooltip>
+<Tooltip text={<>Somchai K.<br />Mechanic</>} side="right"><span className="av av--teal" tabIndex={0}>SK</span></Tooltip>
+```
+
+- `text` — a string (a `\n` makes a second line) or React nodes. `side` — `'below'` (default) or `'right'`.
+- `disabled` — turn it off for now. Inside an element with `data-tips-right` it opens to the right.
+- For plain HTML elements you can still use `data-tip="…"` with `initTips()` from `@gecko-ui-kit/overlays`.
+
+### toast
+
+A short message that pops up at the bottom and goes away by itself. A plain function: call it from anywhere.
+
+```tsx
+toast('Booking saved', { tone: 'good' });
+toast('Bike moved to the workshop', { icon: 'tool', undo: () => moveBack(bike) });
+const close = toast('Uploading photos…', { duration: 60000 });   // close() when done
+```
+
+- `tone` — `''`, `'good'`, `'warn'` or `'bad'`. `icon` — an icon name. `duration` — ms (default 4200).
+- `undo` — adds an Undo button; `undoLabel`, `undoneText`. The text is shown as plain text (safe for your data).
+
+### CookieBanner
+
+Asks once which cookies a visitor allows, remembers the answer and stays away until you raise `version`.
+
+```tsx
+const cookies = useRef<CookieBannerHandle>(null);
+
+<CookieBanner ref={cookies} policy="/privacy" position="end"
+  onChange={(choices) => { if (choices.analytics) loadAnalytics(); }} />
+<footer><button onClick={() => cookies.current?.open({ settings: true })}>Cookie settings</button></footer>
+```
+
+- `categories` — `{ id, label, text, required }[]` (default: necessary, analytics, marketing). Optional ones start off.
+- `storageKey` (default `'gecko:consent'`, `''` = never saved), `version`, `show` (`'auto'` or `false`), `position` (`'bottom' | 'start' | 'end'`), `mount`, `policy`, `words`.
+- `onChange(choices, { action, at })`. `ref` → `{ choices, allowed(id), open({ settings }), close(), reset(), visible, el }`.
+
+### LoadingBar / useLoadingBar
+
+The thin line along the top of the page while something loads. Quick loads never show it.
+
+```tsx
+// with a state
+const [isPending, startTransition] = useTransition();
+<LoadingBar active={isPending} />
+
+// or by hand
+const bar = useLoadingBar({ color: 'var(--good)' });
+async function save() { bar.start(); try { await api.save(booking); bar.done(); } catch { bar.fail(); } }
+```
+
+- `<LoadingBar active>` starts when `active` turns true and finishes when it turns false.
+- `useLoadingBar(options)` → `{ start(), done(all?), fail(), set(0..1), inc(n), value, loads, active, el }`, the same object for the component's life.
+- Options: `mount` (element, ref or selector; default the window), `height`, `color`, `trickle`, `delay`, `label`, `words`.
+
+### CommandPalette
+
+The ⌘K search window: type, move with the arrow keys, Enter picks, Esc closes.
+
+```tsx
+<CommandPalette open={open} onClose={() => setOpen(false)} placeholder="Search bikes and riders…"
+  search={(q) => [
+    { label: 'Bikes', items: bikes.filter((b) => b.name.toLowerCase().includes(q)).map((b) => ({ title: b.name, sub: b.plate, icon: 'bike', run: () => router.push(`/bikes/${b.id}`) })) },
+    { label: 'Riders', items: riders.filter((r) => r.name.toLowerCase().includes(q)).map((r) => ({ title: r.name, sub: r.phone, icon: 'user', run: () => openRider(r) })) },
+  ]} />
+```
+
+- `search(q)` → groups `{ label, items: [{ title, sub, icon, run }] }`; `q` is trimmed and lowercased.
+- `open` / `onClose()`, `onSelect(item)`, `placeholder`, `emptyTitle`, `emptyBody`.
+- Inside `<AppShell>`, ⌘K already opens a palette with your pages; add groups with its `search` prop.
+
+### Tour
+
+A walk-through: the page dims except a spotlight around each stop, and a bubble explains it. ← → move, Esc ends.
+
+```tsx
+const searchRef = useRef<HTMLButtonElement>(null);
+
+<Tour open={touring} onEnd={(finished) => { setTouring(false); if (finished) markTourSeen(); }} steps={[
+  { title: 'Welcome to MotoRent', text: 'A one-minute look around.' },
+  { target: searchRef, title: 'Find a bike', text: 'Search by name or plate number.' },
+  { target: '#calendar', title: 'Bookings', content: <p>Drag a booking to <b>move</b> it to another bike.</p> },
+]} />
+```
+
+- `steps` — `{ target, title, text, content, placement, padding, radius }`. `target`: a ref, element or selector
+  (missing → skipped; none → bubble in the middle). `content`: React nodes instead of `text`.
+- `open`, `start`, `onStep(index, step)`, `onEnd(finished)` (setting `open` to false ends it quietly).
+- `placement`, `padding`, `radius`, `backdrop`, `scroll`, `words`. `ref` → `{ start(i), next(), prev(), go(i), stop(), index, active }`.
+
+### Lightbox
+
+Full-screen photos that grow out of their thumbnail and shrink back into it. Swipe, zoom, drag down to close.
+
+```tsx
+const thumbs = useRef<(HTMLImageElement | null)[]>([]);
+const [shown, setShown] = useState(-1);
+
+{bike.photos.map((p, i) => <img key={p.id} ref={(el) => { thumbs.current[i] = el; }} src={p.thumb} alt={p.alt} onClick={() => setShown(i)} />)}
+<Lightbox open={shown >= 0} index={Math.max(0, shown)} onChange={setShown} onClose={() => setShown(-1)}
+  items={bike.photos.map((p, i) => ({ src: p.big, alt: p.alt, caption: p.caption, from: thumbs.current[i] }))} />
+```
+
+- `items` — image addresses or `{ src, alt, caption, w, h, from }` (`from`: the thumbnail element, ref or selector).
+- `open`, `index` (changing it while open moves there), `onChange(index)`, `onClose(index)`, `zoom`, `maxZoom`, `words`.
+
+### LightboxGallery
+
+The no-state version: wrap links to big images and clicking one opens its whole group.
+
+```tsx
+<LightboxGallery className="photos">
+  {bike.photos.map((p) => <a key={p.id} href={p.big} data-lightbox="bike" data-caption={p.caption}><img src={p.thumb} alt={p.alt} /></a>)}
+</LightboxGallery>
+```
+
+- Elements with the same `data-lightbox` value form one gallery; image from `href`, `data-src` or the inner `<img>`.
+- `selector`, `zoom`, `maxZoom`, `words`, `onChange`, `onClose`, `as`.
+
+## App shell
+
+The app frame — sidebar, topbar, page header, phone tab bar — for a Next.js app. These components draw the same
+markup as `createShell()` (so they render on the server), but the router is Next's: you pass the current path and
+`onNavigate`, and your pages are ordinary React children.
+
+### AppShell
+
+The whole frame around your pages: Sidebar, Topbar, the page in `<main class="view">`, the phone tab bar, the ⌘K
+palette, keyboard shortcuts and the opening animation. When the path changes, the new page slides in from the
+direction of travel.
+
+```tsx
+// app/(app)/layout.tsx
+'use client';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { AppShell } from '@gecko-ui-kit/react';
+
+const nav = [
+  { label: 'Shop', items: [
+    { id: 'today', label: 'Today', icon: 'today', href: '/' },
+    { id: 'bikes', label: 'Bikes', icon: 'layers', subs: [['fleet', 'Fleet'], ['repairs', 'Repairs']] },   // /bikes/fleet, /bikes/repairs
+    { id: 'bookings', label: 'Bookings', icon: 'rota', count: () => pending.length },
+  ] },
+  { label: 'People', items: [{ id: 'riders', label: 'Riders', icon: 'people' }] },
+];
+
+export default function Layout({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  return (
+    <AppShell brand={{ name: 'MotoRent', sub: 'Chiang Mai' }} nav={nav} end={[{ id: 'settings', label: 'Settings', icon: 'settings' }]}
+      user={{ name: 'Pim Wong', role: 'Manager', menu: [{ icon: 'user', label: 'Profile', run: () => router.push('/profile') }] }}
+      path={usePathname()} onNavigate={(href) => router.push(href)} link={Link} storageKey="motorent"
+      top={{ search: { placeholder: 'Search bikes…' }, bell: { count: unread, onClick: openInbox }, primary: { label: 'New booking', run: newBooking } }}
+      search={(q) => [{ label: 'Bikes', items: findBikes(q).map((b) => ({ title: b.name, sub: b.plate, icon: 'layers', run: () => router.push(`/bikes/${b.id}`) })) }]}>
+      {children}
+    </AppShell>
+  );
+}
+```
+
+- `nav` (groups of `{ id, label, icon, href, count, subs, blurb, tabs }`), `end` (items pinned to the bottom), `brand`, `user`.
+  An item's address is `href`, else `/${id}` (`base` adds a prefix); a sub-page's is `/${id}/${subId}`.
+- `path` — the current path (`usePathname()`); `onNavigate(href)` — called by every link, menu, the palette and keys; `link` — e.g. Next's `Link`.
+- `top` — `{ search: { placeholder, onOpen } | false, theme, bell: { count, onClick }, primary: { label, icon, run }, extra }`. `crumbsRoot`.
+- `tabbar` (ids for the phone tab bar), `tabs`, `intro`, `shortcuts`, `keys: [{ key, label, run }]`, `search(q)`, `storageKey`, `railBreakpoint`, `mobile`, `words`.
+- `useShell()` inside it → `{ route, path, navigate, palette(), shortcuts(), intro(), setRail(b), isRail() }`.
+- Put `shellBootScript({ storageKey })` in an inline `<script>` in your `<head>` so the saved theme and rail are set before the first paint
+  (and add `suppressHydrationWarning` to `<html>`). Set the page title with Next's `metadata`.
+
+### Sidebar
+
+The main menu: a pill stretches to the current item, the open section unfolds its sub-pages, counts flash when
+they change, and it collapses to a rail of icons with a flyout on hover. On phones it is a drawer.
+
+```tsx
+<Sidebar brand={{ name: 'Friday', sub: 'Projects', icon: 'logo' }} nav={nav} end={end} user={me}
+  path={pathname} onNavigate={(href) => router.push(href)} storageKey="friday" />
+```
+
+- Same `nav`, `end`, `path`, `base`, `home`, `onNavigate`, `link`, `words` as AppShell; `brand`, `user`, `storageKey`, `railBreakpoint`, `mobile`.
+- Clicking the open item folds its sub-pages instead of navigating. The `[` key and the panel button switch the rail (inside AppShell).
+- `ref` → `{ setRail(rail), isRail(), el }`.
+
+### Topbar
+
+The bar above the page: breadcrumbs from the route, a search button, your own buttons, a theme switch that
+spreads from the button, a bell whose badge pops when the number goes up, and one main action.
+
+```tsx
+<Topbar nav={nav} path={pathname} onNavigate={router.push} crumbsRoot="Friday"
+  search={{ placeholder: 'Search projects…', onOpen: () => setSearching(true) }}
+  bell={{ count: unread, onClick: (button) => openInbox(button) }}
+  primary={{ label: 'New project', icon: 'plus', run: () => setCreating(true) }}>
+  <TimerButton />
+</Topbar>
+```
+
+- `crumbsRoot`, `search` (`false` hides it), `theme` (`false` hides it), `bell: { count, onClick(button) }`, `primary: { label, icon, tip, run(button) }`.
+- `children` go before the theme switch. The menu button (phones) opens the Sidebar drawer.
+
+### PageHeader
+
+The top of a page: an eyebrow, a big title whose letters roll up (again when it changes), a line of text,
+buttons on the right, and tabs with an underline that stretches to the chosen tab.
+
+```tsx
+// app/(app)/bikes/repairs/page.tsx — inside AppShell the Bikes sub-pages become link tabs by themselves
+<PageHeader eyebrow="Workshop" title="Repairs" sub="Bikes in the workshop this week."
+  actions={<Button variant="primary" icon="plus">Book a repair</Button>} counts={{ repairs: waiting.length }} />
+
+// your own tabs (buttons)
+<PageHeader title="Project Apollo" tabs={[['board', 'Board'], ['list', 'List'], ['files', 'Files', 4]]} value={view} onTabChange={setView} />
+```
+
+- `title` (text), `eyebrow`, `sub`, `actions` (React nodes).
+- `tabs` — `[{ id, label, count, href }]` or `[id, label, count?, href?]`; with `href` they are links, without they are buttons (`value` + `onTabChange(id)`).
+  Inside AppShell, leave it out to get the current item's sub-pages; `tabs={false}` hides them. `counts: { tabId: n }` adds badges.
+- Letters are split by grapheme, so Thai vowels and tone marks stay on their letter.
+
+### MobileTabbar
+
+On phones (760px and below) a tab bar at the bottom with your main sections; a soft highlight stretches to the
+current one and “More” lists the rest. Hidden on wider screens.
+
+```tsx
+<MobileTabbar nav={nav} end={end} path={pathname} onNavigate={router.push} tabbar={['today', 'bikes', 'bookings', 'riders']} />
+```
+
+- `tabbar` — ids that get a tab (default: the first four items). The rest go under “More” (`words.more`).
+
+## Helpers
+
+- `useMotion(fn, options | deps)`: run any `@gecko-ui-kit/motion` helper on an element you render; it is cleaned up
+  on unmount.
+- `useControllable(value, defaultValue, onChange)`: the controlled / uncontrolled pattern the components use.
+- `mounted(name, mountFn, spec)` and `enhancer(name, motionFn, spec)`: turn your own vanilla-style piece into a
+  component the same way this package does (see `src/core.js`).
+- `<Icon name="bike" />`: any icon from `@gecko-ui-kit/icons`.
+
+## Tests
+
+`npm run check:react` in the repo draws every component on the server, hydrates it in a browser inside React
+StrictMode on a desktop (light) and a phone (dark, reduced motion), clicks and types through it, unmounts it and checks
+nothing is left behind. It runs on every push.

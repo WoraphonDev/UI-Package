@@ -6,7 +6,7 @@
 .pg-ex__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 18px 18px 14px; }
 .pg-ex__head h2 { font-size: 16px; font-weight: 700; letter-spacing: -.01em; }
 .pg-ex__head p { color: var(--muted); font-size: 13px; margin-top: 3px; max-width: 640px; }
-.pg-ex__head p code, .pg-prose code, .pg-api code { background: var(--bg-2); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
+.pg-ex__head p code, .pg-prose :not(pre) > code, .pg-api code { background: var(--bg-2); padding: 1px 6px; border-radius: 6px; color: var(--ink); }
 .pg-ex__main { display: grid; grid-template-columns: minmax(0, 1fr) 260px; border-top: 1px solid var(--line); }
 .pg-ex__main.is-full { grid-template-columns: minmax(0, 1fr); }
 .pg-stage { position: relative; min-width: 0; overflow: hidden; background: var(--card-2); }

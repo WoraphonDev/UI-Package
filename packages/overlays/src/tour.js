@@ -60,7 +60,7 @@ const inView = (el) => {
  * steps: [{ target, title, text, html, placement, padding, radius }]
  *   target: element or selector. Not on the page (or hidden) → the step is skipped.
  *           Left out → the bubble sits in the middle of the screen and nothing is cut out.
- *   html: trusted HTML instead of text.
+ *   html: trusted HTML instead of text, or a DOM element to show (it is moved inside the bubble).
  * t.start(i) · t.next() · t.prev() · t.go(i) · t.stop() · t.destroy() · t.index (-1 when closed) · t.active
  */
 export function tour(steps, opts = {}) {
@@ -182,7 +182,7 @@ export function tour(steps, opts = {}) {
     const stepText = fmt(W.stepOf, pos + 1, total);
     R.stepEl.textContent = stepText;
     R.titleEl.textContent = s.title || ''; R.titleEl.hidden = !s.title;
-    if (s.html != null) R.textEl.innerHTML = s.html; else R.textEl.textContent = s.text || '';
+    if (s.html instanceof Node) R.textEl.replaceChildren(s.html); else if (s.html != null) R.textEl.innerHTML = s.html; else R.textEl.textContent = s.text || '';
     if (s.title) { R.card.setAttribute('aria-labelledby', `${id}-t`); R.card.removeAttribute('aria-label'); }
     else { R.card.removeAttribute('aria-labelledby'); R.card.setAttribute('aria-label', W.label); }
     if (R.dots.children.length !== total) R.dots.innerHTML = '<i></i>'.repeat(total);

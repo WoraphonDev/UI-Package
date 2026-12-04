@@ -11,6 +11,7 @@ split into small packages so each project takes only what it needs.
 | `@gecko-ui-kit/components` | Button, like & bookmark, notification bell, pay button, speed dial, inputs, radio cards, email subscribe, pricing toggle, password strength, sign in / sign up, number stepper, rating, multi-select, combobox, tags input, range slider, file drop zone, switch, segmented, tabs, tags, avatar, card, accordion, carousel, tree view, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, month calendar, heatmap, leaderboard, kanban board, notification feed, activity timeline, before / after, line chart, donut chart, gauge, virtual list, pagination, breadcrumbs, wizard, skeleton, spinner, typing indicator, alerts, code field, signature pad, photo upload, meter, ring, steps |
 | `@gecko-ui-kit/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox, context menu, product tour, loading bar, cookie banner |
 | `@gecko-ui-kit/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
+| `@gecko-ui-kit/react` | Every piece above as a React component (Next.js ready, TypeScript types) |
 
 ## Try it
 Online: **https://woraphondev.github.io/UI-Package/playground/**
@@ -33,6 +34,12 @@ import '@gecko-ui-kit/components/style.css'
 import { rise, indicator } from '@gecko-ui-kit/motion'
 import { bindAll } from '@gecko-ui-kit/components'
 ```
+Using React or Next.js? Install `@gecko-ui-kit/react` and use components instead:
+```tsx
+import { Button, DataGrid, Modal } from '@gecko-ui-kit/react'
+```
+See `packages/react/README.md` for setup and every component.
+
 The packages are on npm: https://www.npmjs.com/org/gecko-ui-kit
 Publishing steps (scope rename, licence, release commands) are in `PUBLISHING.md`.
 
@@ -48,6 +55,8 @@ npm test
 - `npm run check:smoke`: opens every playground page on desktop and on a phone in dark mode with reduced motion,
   fails on any JavaScript error or sideways scroll, and checks that every control changes the code shown under it
   (about a minute; `npm run check:smoke -- motion` checks only the motion pages)
+- `npm run check:react`: draws every React component on the server, hydrates it in StrictMode on desktop and phone,
+  runs its checks and unmounts it (about three minutes; `npm run check:react -- Rating` checks only some)
 
 ## Folders
 - `packages/` — the library

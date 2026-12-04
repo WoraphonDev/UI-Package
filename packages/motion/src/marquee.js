@@ -34,7 +34,7 @@ export const marquee = (el, opts = {}) => {
   if (!el) return noop;
   let o = { speed: 50, direction: 'left', pauseOnHover: true, gap: null, fade: true, button: null, words: null, ...opts };
   const words = { ...WORDS, ...(o.words || {}) };
-  const before = el.innerHTML;
+  const kids = [...el.childNodes];               // destroy() puts these very nodes back (not a copy)
 
   el.classList.add('marquee');
   el.classList.toggle('marquee--fade', !!o.fade);
@@ -43,6 +43,7 @@ export const marquee = (el, opts = {}) => {
   // the list, inside a track
   let list = el.children.length === 1 ? el.firstElementChild : null;
   if (!list) { list = document.createElement('div'); list.append(...el.childNodes); }
+  const listClass = list.classList.contains('marquee__list');
   list.classList.add('marquee__list');
   const track = document.createElement('div');
   track.className = 'marquee__track';
@@ -145,7 +146,8 @@ export const marquee = (el, opts = {}) => {
       if (btn) btn.hidden = false;
       el.classList.remove('marquee--fade', 'is-static');
       el.removeAttribute('tabindex');
-      el.innerHTML = before;
+      if (!listClass) list.classList.remove('marquee__list');
+      el.replaceChildren(...kids);
     },
   };
 };

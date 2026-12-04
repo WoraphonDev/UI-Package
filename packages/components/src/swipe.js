@@ -37,6 +37,8 @@ export const swipeItem = ({ body = '', start = [], end = [], id = '', look = 'bo
  *   fullAt: 0.55,      // how far (share of the row's width) a long swipe must go
  *   single: true,      // opening one row shuts the others
  *   haptic: true,      // a tiny buzz on phones when a long swipe is ready
+ *   keepRows: false,   // true: a removed row is hidden instead of taken out of the page (for React / Vue,
+ *                      // which own the rows: drop it from your list when you are done); undo() shows it again
  *   onAction(id, ctx, sw)   // ctx: { row, id (the row's data-id), action, undo() }. Return false to keep the row.
  *   onOpen(row, side), onClose(row)
  * })
@@ -49,7 +51,7 @@ export const swipeActions = (list, opts = {}) => {
   list = $$(list)[0];
   if (!list) return null;
   if (list.__swp) { Object.assign(list.__swp.opts, opts); return list.__swp; }
-  const o = { full: true, fullAt: 0.55, single: true, haptic: true, onAction: null, onOpen: null, onClose: null, ...opts };
+  const o = { full: true, fullAt: 0.55, single: true, haptic: true, keepRows: false, onAction: null, onOpen: null, onClose: null, ...opts };
 
   const rowOf = (r) => {
     if (!r) return null;
@@ -135,8 +137,9 @@ export const swipeActions = (list, opts = {}) => {
       row, id: row.dataset.id, action: btn.dataset.act,
       /** Put a removed row back where it was. */
       undo: () => {
-        if (!remove || row.isConnected) return false;
-        parent.insertBefore(row, next && next.parentNode === parent ? next : null);
+        if (!remove || (row.isConnected && !row.hidden)) return false;
+        if (row.hidden) row.hidden = false;
+        else parent.insertBefore(row, next && next.parentNode === parent ? next : null);
         const s = stOf(row); s.grow = 1; s.armed = false; btn.classList.remove('is-armed');
         if (RM()) { s.grow = 0; paint(s, 0); row.style.height = ''; return true; }
         paint(s, dir * row.offsetWidth);
@@ -150,7 +153,7 @@ export const swipeActions = (list, opts = {}) => {
     if (o.onAction?.(ctx.action, ctx, api) === false || !remove) { close(st); return; }
     // slide it off, then close the gap
     next = row.nextSibling; h = row.offsetHeight; st.open = null; row.classList.remove('is-open');
-    const gone = () => { row.remove(); row.style.height = ''; };
+    const gone = () => { if (o.keepRows) row.hidden = true; else row.remove(); row.style.height = ''; };
     if (RM()) { gone(); return; }
     const out = dir * row.offsetWidth;
     if (st.grow < 1) setGrow(st, 1);

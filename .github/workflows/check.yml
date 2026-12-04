@@ -28,7 +28,7 @@ jobs:
         run: npm pack --dry-run --workspaces
 
   playground:
-    name: Playground (every page, desktop + phone)
+    name: Playground + React (desktop + phone)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -40,5 +40,7 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
+      - name: React components (server render, hydrate, check, unmount)
+        run: npm run check:react
       - name: Open every page and try every control
         run: npm run check:smoke

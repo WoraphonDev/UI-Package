@@ -48,7 +48,7 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
  *   words: { label, placeholder, hint, remove, added, removed, duplicate, invalid, max, count, suggestions },
  *   onChange(tags, ti),
  * })
- * ti.value · ti.add(text) → true/false · ti.remove(text | index) · ti.clear() · ti.focus() · ti.destroy()
+ * ti.value · ti.add(text) → true/false · ti.remove(text | index) · ti.clear() · ti.set(tags) · ti.focus() · ti.destroy()
  */
 export const tagsInput = (el, opts = {}) => {
   el = $$(el)[0];
@@ -330,6 +330,13 @@ export const tagsInput = (el, opts = {}) => {
     disarm(); close();
   });
 
+  /** Add a tag quietly (no animation, no onChange): the first tags and set(). */
+  const put = (t) => {
+    let x = String(t ?? '').trim(); if (o.transform) x = String(o.transform(x) ?? '').trim();
+    if (!x || (o.unique && indexOf(x) >= 0) || full()) return;
+    tags.push(x); list.appendChild(make(x));
+  };
+
   const api = {
     el: root, opts: o,
     get value() { return [...tags]; },
@@ -350,6 +357,14 @@ export const tagsInput = (el, opts = {}) => {
       emit(); if (open) render();
       return api;
     },
+    /** Replace every tag from code (no onChange, no animation); each goes through transform, unique and max. */
+    set(next = []) {
+      [...list.children].forEach((x) => { g.killTweensOf(x); x.remove(); });
+      tags = []; armed = -1;
+      (next || []).forEach(put);
+      sync(); if (open) render();
+      return api;
+    },
     focus() { input.focus(); return api; },
     destroy() {
       ac.abort(); timers.forEach(clearTimeout); timers.clear();
@@ -359,11 +374,7 @@ export const tagsInput = (el, opts = {}) => {
   };
 
   // the first tags, without animation and without onChange
-  (o.value || []).forEach((t) => {
-    let x = String(t).trim(); if (o.transform) x = String(o.transform(x) ?? '').trim();
-    if (!x || (o.unique && indexOf(x) >= 0) || full()) return;
-    tags.push(x); list.appendChild(make(x));
-  });
+  (o.value || []).forEach(put);
   sync();
   return api;
 };

@@ -371,7 +371,7 @@ export function createShell(cfg) {
   addEventListener('hashchange', onHash);
   if (opt.shortcuts) addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.search')?.click(); return; }
-    if (e.key === 'Escape') { if (O.closeTop()) return; if (root.classList.contains('is-sideopen')) { setSideOpen(false); top.querySelector('.top__menu')?.focus(); } return; }
+    if (e.key === 'Escape') { if (e.defaultPrevented) return; if (O.closeTop()) { e.preventDefault(); return; } if (root.classList.contains('is-sideopen')) { setSideOpen(false); top.querySelector('.top__menu')?.focus(); } return; }
     if (e.target.closest?.('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
     if (e.key === '/') { e.preventDefault(); top.querySelector('.search')?.click(); }
     else if (e.key === '?') shortcuts();

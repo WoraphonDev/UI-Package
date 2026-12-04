@@ -23,6 +23,7 @@ const pct = (p) => `${Math.round(p * 100)}%`;
  * const dl = edgeProgress(button, { label: (p) => '40%', wait: 'Preparing…', done: 'Done', fail: 'Try again', back: 0, width: 2.5 })
  * dl.set(0.4)  — grow the outline to 40% (null = unknown size: a segment chases round the edge)
  * dl.done()    — finish: glow, fill, tick. dl.fail() — red outline and a shake. dl.reset() — back to normal.
+ * dl.destroy() — stop everything and take the outline off (the label goes back; the icon stays the arrow).
  * The button needs a <span> label; its icon is swapped for an arrow-and-tray that can turn into a tick.
  */
 export const edgeProgress = (btn, opts = {}) => {
@@ -38,7 +39,7 @@ export const edgeProgress = (btn, opts = {}) => {
   const text0 = label?.textContent ?? '';
   const sr = document.createElement('span'); sr.className = 'edge__sr'; sr.setAttribute('role', 'status'); btn.append(sr);
 
-  let ring = null, line = null, state = 'idle', bob = null, chase = null, lastSaid = -1;
+  let ring = null, line = null, state = 'idle', bob = null, chase = null, lastSaid = -1, backCall = null;
   const p = { v: 0 };
   const say = (t) => { sr.textContent = t; };
   const setLabel = (t) => { if (label) label.textContent = t; };
@@ -84,7 +85,7 @@ export const edgeProgress = (btn, opts = {}) => {
       if (state === 'done') return g.timeline();
       state = 'done'; stopChase(); bob?.kill(); g.killTweensOf(p);
       btn.removeAttribute('aria-busy'); say(text);
-      const tl = g.timeline({ onComplete: () => { if (api.opts.back > 0) g.delayedCall(api.opts.back, () => api.reset()); } });
+      const tl = g.timeline({ onComplete: () => { if (api.opts.back > 0) backCall = g.delayedCall(api.opts.back, () => api.reset()); } });
       if (RM()) { p.v = 1; draw(); btn.classList.add('is-done'); setLabel(text); g.set(arrow, { opacity: 0 }); g.set(tick, { attr: { 'stroke-dashoffset': 0 } }); return tl; }
       tl.to(p, { v: 1, duration: 0.3, ease: 'power2.out', onUpdate: () => { setLabel(api.opts.label(p.v)); draw(); } })
         .to(ring, { scale: 1.06, opacity: 0, duration: 0.5, ease: 'power2.out', transformOrigin: '50% 50%' })
@@ -105,6 +106,7 @@ export const edgeProgress = (btn, opts = {}) => {
     },
     /** Back to the start: outline gone, label and arrow back. */
     reset(quick = false) {
+      backCall?.kill(); backCall = null;
       stopChase(); bob?.kill(); g.killTweensOf([p, ring, arrow, tick, label]);
       state = 'idle'; p.v = 0; lastSaid = -1;
       btn.classList.remove('is-done', 'is-failed'); btn.removeAttribute('aria-busy');
@@ -120,6 +122,14 @@ export const edgeProgress = (btn, opts = {}) => {
       if (old && !RM() && !quick) g.to(old, { opacity: 0, duration: 0.2, onComplete: () => old.remove() }); else old?.remove();
       restore(); say('');
       return api;
+    },
+    /** Stop every tween and timer, remove the outline and the status text, forget the button. */
+    destroy() {
+      api.reset(true);
+      g.killTweensOf([btn, ring, arrow, tray, tick, label, p].filter(Boolean));
+      g.set(btn, { clearProps: 'transform,scale' }); g.set([arrow, tray].filter(Boolean), { clearProps: 'all' }); g.set(tick, { attr: { 'stroke-dashoffset': 1 } });
+      btn.classList.remove('edge'); btn.style.width = ''; sr.remove();
+      delete btn.__edge;
     },
   };
   btn.__edge = api;

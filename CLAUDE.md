@@ -26,6 +26,7 @@ packages/
   components/  CSS + HTML builders + behaviours (button, seg, switch, tabs, meter, ring…)
   overlays/    popover, menu, modal, drawer, toast, tooltip, command palette
   shell/       app shell: sidebar (+ rail + flyout), topbar, page header/tabs, router, mobile tabbar
+  react/       every piece as a React component (Next.js); src/<group>.js + .d.ts, tests in test/<group>.fixtures.tsx
 playground/    the try-it website (built with the packages themselves)
 tandem/        the original demo app (reference only, not a package)
 ```
@@ -37,10 +38,21 @@ tandem/        the original demo app (reference only, not a package)
 `npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open
 http://localhost:5180/playground/
 
+## React package (`packages/react`)
+The owner's apps (Moto_Rent, Friday_Manage) are Next.js, so **every new piece also gets its React component**:
+- Build it on `src/core.js`: markup pieces draw the same HTML as the vanilla builder; pieces the vanilla code builds use
+  `mounted(name, fn, { update })` (props = options, `value`/`defaultValue`, update in place, destroy on unmount);
+  motions around children use `enhancer()`; app content is React nodes (portals), never HTML strings.
+- Add its type to `src/<group>.d.ts`, at least one real fixture to `test/<group>.fixtures.tsx`, a section to
+  `packages/react/README.md`, and run `npm run check:react -- <Name>`.
+- No build step there either: plain ES modules with `createElement` (`h`), `'use client'` at the top of every file,
+  nothing that reads `window`/`document` while rendering.
+
 ## Checks (CI)
 `npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope)
++ `check:react` (every React fixture: server render, hydrate in StrictMode, check, unmount; desktop + phone)
 + `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
-sideways scroll, or a control that does not change its code). GitHub Actions runs both on every push
+sideways scroll, or a control that does not change its code). GitHub Actions runs all three on every push
 (`.github/workflows/check.yml`). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
 
 ## How to add a new motion (the owner will ask for this often)

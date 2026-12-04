@@ -1,7 +1,7 @@
 {
   "name": "gecko-ui-kit",
   "private": true,
-  "description": "Gecko UI Kit — motion, components and app shell as Vanilla JS packages, plus a playground.",
+  "description": "Gecko UI Kit \u2014 motion, components and app shell as Vanilla JS packages, plus a playground.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
@@ -15,9 +15,16 @@
     "release": "npm publish --workspaces",
     "check:packages": "node scripts/check-packages.mjs",
     "check:smoke": "node scripts/smoke.mjs",
-    "test": "npm run check:packages && npm run check:smoke"
+    "test": "npm run check:packages && npm run check:react && npm run check:smoke",
+    "check:react": "node scripts/check-react.mjs"
   },
   "devDependencies": {
-    "playwright": "^1.65.2"
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2"
   }
 }

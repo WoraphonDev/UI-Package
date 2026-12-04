@@ -18,7 +18,7 @@ const ICONS = { info: 'info', good: 'check', warn: 'alert', bad: 'close' };
  * const a = alert(el, {
  *   tone: 'info' | 'good' | 'warn' | 'bad',
  *   title: 'Saved',
- *   body: 'Your changes are live.',   // HTML (trusted)
+ *   body: 'Your changes are live.',   // HTML (trusted), or a Node to put in (kept as it is across update())
  *   icon: 'check',            // default per tone (info · check · alert · close); false for none
  *   look: 'soft' | 'outline' | 'solid' | 'banner',   // banner: a full-width bar
  *   dismissible: false,       // a close button (and Esc while focus is inside)
@@ -69,7 +69,9 @@ export const alert = (el, opts = {}) => {
   };
   const paintText = () => {
     title.textContent = s.title; title.hidden = !s.title;
-    body.innerHTML = s.body; body.hidden = !s.body;
+    if (s.body?.nodeType) { if (body.childNodes.length !== 1 || body.firstChild !== s.body) body.replaceChildren(s.body); }
+    else body.innerHTML = s.body;
+    body.hidden = !s.body;
   };
   const paintActs = () => {
     acts.innerHTML = s.actions.map((a, i) => `<button type="button" class="btn btn--sm al__act${a.primary ? ' al__act--primary' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('');

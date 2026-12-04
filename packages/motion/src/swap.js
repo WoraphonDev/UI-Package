@@ -11,8 +11,9 @@ export const swap = (view, dir, render, { leave = '.card, .kpi, .lane, [data-swa
   if (view.__swapping) { view.__pending = render; return view.__swapping; }
   const vh = innerHeight;
   const cards = $$(leave, view).filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < vh; });
-  g.to(cards, { opacity: 0, y: 8, scale: 0.985, duration: T.out, ease: 'power2.in', stagger: 0.008, overwrite: true });
-  g.to($$(head, view), { opacity: 0, y: -6, duration: T.out * 0.8, ease: 'power1.in' });
+  if (cards.length) g.to(cards, { opacity: 0, y: 8, scale: 0.985, duration: T.out, ease: 'power2.in', stagger: 0.008, overwrite: true });
+  const heads = $$(head, view);
+  if (heads.length) g.to(heads, { opacity: 0, y: -6, duration: T.out * 0.8, ease: 'power1.in' });
   view.__swapping = new Promise((res) => {
     g.to(view, { x: -dir * T.shift, duration: T.out, ease: 'power2.in', overwrite: true, onComplete: () => {
       const r = view.__pending || render; view.__pending = null; r();

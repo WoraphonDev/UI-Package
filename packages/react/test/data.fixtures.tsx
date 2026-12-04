@@ -1,0 +1,460 @@
+import { useState, useRef } from 'react';
+import {
+  Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
+  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert,
+} from '@gecko-ui-kit/react';
+import type { ActivityItem, AccordionHandle, CarouselHandle, Mounted, KanbanCard, PaginationHandle, VirtualListHandle } from '@gecko-ui-kit/react';
+import type { Fixture } from './fixture';
+
+type Log = (...a: unknown[]) => void;
+
+/* ---------- Accordion ---------- */
+const FAQ = [
+  { id: 'helmet', title: 'Is a helmet included?', content: <p className="faq-a">Yes, two helmets come with every bike.</p> },
+  { id: 'fuel', title: <span className="faq-t">Fuel policy</span>, sub: 'Full to full', content: <p>Bring it back with a full tank.</p> },
+  { id: 'deposit', title: 'Deposit', content: <p>฿3,000, returned at drop-off.</p> },
+];
+function AccControlled({ log }: { log: Log }) {
+  const [open, setOpen] = useState<(string | number)[]>(['helmet']);
+  const ref = useRef<Mounted<AccordionHandle>>(null);
+  return <>
+    <Accordion ref={ref} items={FAQ} value={open} onChange={(v) => { setOpen(v); log(v); }} />
+    <button type="button" className="go-deposit" onClick={() => setOpen(['deposit'])}>deposit</button>
+    <button type="button" className="close-ref" onClick={() => ref.current!.closeAll()}>close</button>
+    <output>{open.join(',')}</output>
+  </>;
+}
+
+/* ---------- Carousel ---------- */
+function CarouselDemo({ log }: { log: Log }) {
+  const [i, setI] = useState(0);
+  const ref = useRef<Mounted<CarouselHandle>>(null);
+  return <>
+    <Carousel ref={ref} value={i} onChange={(n) => { setI(n); log(n); }} label="Bikes">
+      {['Honda Click', 'Yamaha NMAX', 'Vespa Sprint'].map((b) => <div key={b} className="bike-slide" style={{ height: 120 }}><b>{b}</b></div>)}
+    </Carousel>
+    <button type="button" className="go2" onClick={() => setI(2)}>3</button>
+    <output>{i}</output>
+  </>;
+}
+
+/* ---------- Pagination ---------- */
+function PagerDemo({ log }: { log: Log }) {
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(240);
+  const ref = useRef<Mounted<PaginationHandle>>(null);
+  return <>
+    <Pagination ref={ref} total={total} value={page} onChange={(p) => { setPage(p); log(p); }} />
+    <button type="button" className="p5" onClick={() => setPage(5)}>5</button>
+    <button type="button" className="shrink" onClick={() => setTotal(25)}>shrink</button>
+    <output>{page}</output>
+  </>;
+}
+
+/* ---------- Kanban ---------- */
+const COLS = [{ id: 'todo', title: 'To do' }, { id: 'doing', title: 'Doing', limit: 3 }, { id: 'done', title: 'Done' }];
+const TASKS: KanbanCard[] = [
+  { id: 't1', column: 'todo', title: 'Service Honda Click' },
+  { id: 't2', column: 'todo', title: 'Replace NMAX tyres' },
+  { id: 't3', column: 'doing', title: 'Wash Vespa' },
+];
+function KanbanDemo({ log }: { log: Log }) {
+  const [cards, setCards] = useState(TASKS);
+  return <>
+    <Kanban columns={COLS} cards={cards} renderCard={(c) => <b className="task">{String(c.title)}</b>} onOpen={(c) => log('open', c.id)} />
+    <button type="button" className="add" onClick={() => setCards((cs) => [...cs, { id: 't4', column: 'done', title: 'Insurance renewed' }])}>add</button>
+    <button type="button" className="mv" onClick={() => setCards((cs) => cs.map((c) => (c.id === 't1' ? { ...c, column: 'done' } : c)))}>move</button>
+    <button type="button" className="ren" onClick={() => setCards((cs) => cs.map((c) => (c.id === 't2' ? { ...c, title: 'Tyres done' } : c)))}>rename</button>
+  </>;
+}
+
+/* ---------- Alert ---------- */
+function AlertDemo({ log }: { log: Log }) {
+  const [open, setOpen] = useState(true);
+  const [tone, setTone] = useState<'bad' | 'good'>('bad');
+  return <>
+    <Alert tone={tone} title={tone === 'bad' ? 'Could not save' : 'Saved'} dismissible open={open} onClose={() => { setOpen(false); log('closed'); }}
+      actions={[{ label: 'Try again', primary: true, run: () => log('retry') }]}>
+      <span className="msg">The bike is <b>already booked</b> on those days.</span>
+    </Alert>
+    <button type="button" className="tone" onClick={() => setTone('good')}>good</button>
+    <button type="button" className="reopen" onClick={() => setOpen(true)}>open</button>
+  </>;
+}
+
+/* ---------- Skeleton ---------- */
+function SkeletonDemo() {
+  const [loading, setLoading] = useState(true);
+  return <>
+    <Skeleton look="list" rows={3} loading={loading} label="Riders">
+      <ul className="riders"><li>Pim</li><li>Somchai</li><li>Anna</li></ul>
+    </Skeleton>
+    <button type="button" className="done" onClick={() => setLoading((v) => !v)}>toggle</button>
+  </>;
+}
+
+/* ---------- VirtualList ---------- */
+const RIDERS = Array.from({ length: 2000 }, (_, i) => ({ id: i + 1, name: `Rider ${i + 1}` }));
+function ListDemo({ log }: { log: Log }) {
+  const [items, setItems] = useState(RIDERS);
+  const [picked, setPicked] = useState<unknown>(3);
+  const ref = useRef<Mounted<VirtualListHandle>>(null);
+  return <>
+    <VirtualList ref={ref} items={items} height={240} rowHeight={40} selectable value={picked} label="Riders"
+      renderItem={(r) => <span className="rider">{r.name}</span>} onSelect={(r) => { setPicked(r.id); log(r.id); }} />
+    <button type="button" className="few" onClick={() => setItems(RIDERS.slice(0, 3))}>few</button>
+    <button type="button" className="pick5" onClick={() => setPicked(5)}>5</button>
+  </>;
+}
+
+/* ---------- Calendar ---------- */
+function CalendarDemo({ log }: { log: Log }) {
+  const [day, setDay] = useState<Date | string>('2026-12-04');
+  const [events, setEvents] = useState([{ id: 'e1', title: 'Pick-up: Click', start: '2026-12-04', tone: 'good' }]);
+  return <>
+    <Calendar month="2026-12-01" today="2026-12-05" value={day} events={events} onDay={(d) => { setDay(d); log(d.getDate()); }} />
+    <button type="button" className="add-ev" onClick={() => setEvents((e) => [...e, { id: 'e2', title: 'Return: NMAX', start: '2026-12-10', tone: 'bad' }])}>add</button>
+    <button type="button" className="d20" onClick={() => setDay('2026-12-20')}>20</button>
+  </>;
+}
+
+/* ---------- Timeline ---------- */
+function TimelineDemo() {
+  const [items, setItems] = useState([{ id: 'b1', row: 'click', start: '2026-12-03', end: '2026-12-06', label: 'Anna' }]);
+  return <>
+    <Timeline title="Fleet" rows={[{ id: 'click', label: 'Honda Click' }, { id: 'nmax', label: 'Yamaha NMAX' }]} items={items} from="2026-12-01" today="2026-12-02" days={10} />
+    <button type="button" className="add-b" onClick={() => setItems((x) => [...x, { id: 'b2', row: 'nmax', start: '2026-12-04', end: '2026-12-05', label: 'Ben' }])}>add</button>
+  </>;
+}
+
+/* ---------- Notifications / Activity / Breadcrumbs ---------- */
+const NOTES = [
+  { id: 'n1', title: 'New booking', body: 'Anna booked the Click for 3 days', time: Date.now() - 6e4 },
+  { id: 'n2', title: 'Late return', body: 'NMAX is 2 hours late', time: Date.now() - 36e5, read: true },
+];
+function NotesDemo({ log }: { log: Log }) {
+  const [items, setItems] = useState(NOTES);
+  return <>
+    <Notifications items={items} height={300} onOpen={(n) => log('open', n.id)} onChange={(n) => log('unread', n)} />
+    <button type="button" className="push" onClick={() => setItems((x) => [{ id: 'n3', title: 'Paid', body: '฿1,200 received', time: Date.now() }, ...x])}>push</button>
+    <button type="button" className="drop" onClick={() => setItems((x) => x.filter((n) => n.id !== 'n2'))}>drop</button>
+  </>;
+}
+function ActivityDemo() {
+  const [items, setItems] = useState<ActivityItem[]>([{ id: 'a1', who: 'Pim', what: 'checked the Click in', time: Date.now() - 6e5, icon: 'check', tone: 'good' }]);
+  return <>
+    <Activity items={items} intro />
+    <button type="button" className="more" onClick={() => setItems((x) => [{ id: 'a2', who: 'Somchai', what: 'took the NMAX out', time: Date.now() }, ...x])}>more</button>
+  </>;
+}
+function CrumbsDemo({ log }: { log: Log }) {
+  const [deep, setDeep] = useState(false);
+  const items = deep ? [{ label: 'Fleet' }, { label: 'Scooters' }, { label: 'Honda Click' }] : [{ label: 'Fleet' }, { label: 'Scooters' }];
+  return <>
+    <Breadcrumbs style={{ padding: 3 }} items={items} onNavigate={(it, i) => log(it.label, i)} />
+    <button type="button" className="deeper" onClick={() => setDeep(true)}>deeper</button>
+  </>;
+}
+
+/* ---------- Swipe ---------- */
+function SwipeDemo({ log }: { log: Log }) {
+  const [rows, setRows] = useState(['b1', 'b2']);
+  return <SwipeActions className="card card--flush" onAction={(a, ctx) => log(a, ctx.id)}>
+    {rows.map((id) => <SwipeItem key={id} id={id} start={[{ id: 'read', label: 'Read', icon: 'mail', tone: 'accent' }]}
+      end={[{ id: 'delete', label: 'Delete', icon: 'trash', tone: 'bad', remove: true }, { id: 'flag', label: 'Flag', icon: 'flag', tone: 'warn' }]}>
+      <div style={{ padding: 14 }} className="row-body">Booking {id}<button type="button" className="drop-row" onClick={() => setRows((r) => r.filter((x) => x !== id))}>x</button></div>
+    </SwipeItem>)}
+  </SwipeActions>;
+}
+
+const exp = (el: Element | null) => el?.getAttribute('aria-expanded');
+
+export default [
+  {
+    name: 'Accordion · controlled, React content',
+    render: ({ log }) => <AccControlled log={log} />,
+    check: async (root, t) => {
+      const btns = t.$$('.acc .acc__item .acc__btn');
+      if (btns.length !== 3 || !t.$('.acc.acc--lines.acc--chevron')) return 'markup differs from accordion()';
+      if (!t.$('.acc__item[data-id="helmet"] .acc__body .faq-a')) return 'content not inside the panel';
+      if (!t.$('.acc__item[data-id="fuel"] .acc__title .faq-t')) return 'React title not inside the heading';
+      if (exp(btns[0]) !== 'true' || exp(btns[1]) !== 'false') return 'value not applied';
+      const acc = t.$('.acc');
+      await t.click(btns[1]); await t.sleep(80);
+      if (t.$('output')!.textContent !== 'fuel' || JSON.stringify(t.logged.at(-1)?.[0]) !== '["fuel"]') return `click: onChange gave ${JSON.stringify(t.logged)}`;
+      await t.click('.go-deposit'); await t.sleep(80);
+      if (exp(btns[2]) !== 'true' || exp(btns[1]) !== 'false') return 'value change not applied';
+      if (t.$('.acc') !== acc) return 'remounted';
+      if (t.logged.length !== 1) return 'a value change from props called onChange';
+      await t.click('.close-ref'); await t.sleep(80);
+      if (exp(btns[2]) !== 'false') return 'ref.closeAll() did nothing';
+    },
+  },
+  {
+    name: 'Accordion · uncontrolled cards',
+    render: () => <Accordion look="cards" marker="plus" multiple defaultValue={['fuel']} items={FAQ} />,
+    check: async (root, t) => {
+      if (!t.$('.acc.acc--cards.acc--plus')) return 'look / marker not applied';
+      const b = t.$$('.acc__btn');
+      if (exp(b[1]) !== 'true') return 'defaultValue ignored';
+      await t.click(b[0]); await t.sleep(60);
+      if (exp(b[0]) !== 'true' || exp(b[1]) !== 'true') return 'multiple: both should be open';
+    },
+  },
+  {
+    name: 'Carousel · slides as children',
+    render: ({ log }) => <CarouselDemo log={log} />,
+    check: async (root, t) => {
+      const slides = t.$$('.cr .cr__track > .cr__slide');
+      if (slides.length !== 3 || !slides[1].querySelector('.bike-slide')) return 'children are not the slides';
+      if (t.$$('.cr__dot').length !== 3) return 'no dots';
+      const track = t.$('.cr__track');
+      await t.click('.cr__arrow--next'); await t.sleep(60);
+      if (t.$('output')!.textContent !== '1' || t.logged[0]?.[0] !== 1) return 'next did not call onChange(1)';
+      await t.click('.go2'); await t.sleep(60);
+      if (!t.$$('.cr__dot')[2].classList.contains('is-on')) return 'value change not applied';
+      if (t.$('.cr__track') !== track) return 'remounted';
+      if (t.logged.length !== 1) return 'prop change echoed onChange';
+    },
+  },
+  {
+    name: 'BeforeAfter',
+    render: ({ log }) => <BeforeAfter defaultValue={30} ratio="16/9" onChange={(v) => log(v)}
+      before={<div className="old" style={{ background: '#999', height: '100%' }}>old</div>} after={<div className="new" style={{ background: '#5b4cf0', height: '100%' }}>new</div>} />,
+    check: async (root, t) => {
+      if (!t.$('.ba .ba__before .old') || !t.$('.ba .ba__after .new')) return 'sides not drawn by React';
+      const hd = t.$('.ba__handle[role="slider"]')!;
+      if (hd.getAttribute('aria-valuenow') !== '30') return 'defaultValue ignored';
+      await t.key(hd, 'End'); await t.sleep(450);
+      if (hd.getAttribute('aria-valuenow') !== '100' || t.logged.at(-1)?.[0] !== 100) return 'End key did not move it';
+    },
+  },
+  {
+    name: 'Tree',
+    render: ({ log }) => <Tree label="Fleet" defaultValue="click" onSelect={(ids) => log(ids)}
+      items={[{ id: 'scooters', label: 'Scooters', open: true, children: [{ id: 'click', label: 'Honda Click' }, { id: 'nmax', label: 'Yamaha NMAX' }] }, { id: 'cars', label: 'Cars', children: [] }]} />,
+    check: async (root, t) => {
+      if (!t.$('.tv ul.tv__list[role="tree"]')) return 'markup differs from tree()';
+      const rows = t.$$('.tv [role="treeitem"]');
+      if (rows.length < 3) return `expected items, got ${rows.length}`;
+      const item = (txt: string) => t.$$('.tv__lb').find((l) => l.textContent === txt)!.closest('[role="treeitem"]')!;
+      const nmax = item('Yamaha NMAX');
+      if (item('Honda Click').getAttribute('aria-selected') !== 'true') return 'defaultValue not selected';
+      await t.click(nmax.querySelector('.tv__row') as HTMLElement); await t.sleep(60);
+      if (JSON.stringify(t.logged.at(-1)?.[0]) !== '["nmax"]') return `onSelect gave ${JSON.stringify(t.logged)}`;
+    },
+  },
+  {
+    name: 'DataGrid',
+    render: ({ log }) => <DataGrid pageSize={0} search={false} onChange={(r, k, v) => log(r.id, k, v)}
+      columns={[{ key: 'plate', label: 'Plate' }, { key: 'rate', label: 'Rate / day', type: 'number', align: 'right' }, { key: 'ok', label: 'Ready', type: 'bool', edit: true }]}
+      rows={[{ id: 'a', plate: 'กข 1234', rate: 250, ok: false }, { id: 'b', plate: 'ขค 5678', rate: 300, ok: true }]} />,
+    check: async (root, t) => {
+      if (!t.$('.gd table.gd__table tbody tr[data-id="a"]')) return 'markup differs from grid()';
+      if (t.$$('tbody tr[data-id]').length !== 2) return 'rows missing';
+      await t.click('tr[data-id="a"] .check[data-bool]'); await t.sleep(60);
+      if (JSON.stringify(t.logged[0]) !== '["a","ok",true]') return `onChange gave ${JSON.stringify(t.logged)}`;
+      await t.click('th[data-key="rate"] .gd__sort'); await t.sleep(60);
+      if (t.$('th[data-key="rate"]')!.getAttribute('aria-sort') !== 'ascending') return 'sort did not work';
+    },
+  },
+  {
+    name: 'DataGrid · rows update in place',
+    render: () => {
+      function D() {
+        const [rows, setRows] = useState([{ id: 'a', plate: 'A 1' }]);
+        return <><DataGrid search={false} columns={[{ key: 'plate', label: 'Plate' }]} rows={rows} />
+          <button type="button" className="more" onClick={() => setRows((r) => [...r, { id: 'b', plate: 'B 2' }])}>more</button></>;
+      }
+      return <D />;
+    },
+    check: async (root, t) => {
+      const table = t.$('table');
+      await t.click('.more'); await t.sleep(80);
+      if (t.$$('tbody tr[data-id]').length !== 2) return 'new rows not shown';
+      if (t.$('table') !== table) return 'remounted';
+    },
+  },
+  {
+    name: 'VirtualList · React rows',
+    render: ({ log }) => <ListDemo log={log} />,
+    check: async (root, t) => {
+      const vp = t.$('.vl .vl__vp[role="listbox"]');
+      if (!vp) return 'markup differs from virtualList()';
+      const n = t.$$('.vl__row').length;
+      if (n < 5 || n > 30) return `expected only visible rows, got ${n}`;
+      if (!t.$('.vl__row .rider')) return 'renderItem not drawn';
+      if (t.$('.vl__row[data-i="2"]')!.getAttribute('aria-selected') !== 'true') return 'value not picked';
+      await t.click('.vl__row[data-i="0"]'); await t.sleep(60);
+      if (t.logged.at(-1)?.[0] !== 1) return `onSelect gave ${JSON.stringify(t.logged)}`;
+      await t.click('.pick5'); await t.sleep(60);
+      if (t.$('.vl__row[data-i="4"]')!.getAttribute('aria-selected') !== 'true') return 'value change not applied';
+      vp.scrollTop = 4000; vp.dispatchEvent(new Event('scroll')); await t.sleep(120);
+      const first = t.$('.vl__row:not([style*="opacity: 0"]) .rider');
+      if (!t.$$('.vl__row .rider').some((x) => /Rider 1\d\d/.test(x.textContent || ''))) return `scrolled rows not drawn (${first?.textContent})`;
+      await t.click('.few'); await t.sleep(80);
+      if (t.$$('.vl__row').length !== 3 || t.$('.vl') !== vp.parentElement) return 'items update not in place';
+    },
+  },
+  {
+    name: 'VirtualList · auto height, string render',
+    render: () => <VirtualList items={50} rowHeight="auto" height={200} render={(i: number) => `Row ${i + 1}`} />,
+    check: (root, t) => (t.$('.vl.vl--auto .vl__row')?.textContent === 'Row 1' ? '' : 'string render not drawn'),
+  },
+  {
+    name: 'Timeline',
+    render: () => <TimelineDemo />,
+    check: async (root, t) => {
+      if (!t.$('.tl')) return 'markup differs from timeline()';
+      if (!t.$('.tl')!.textContent!.includes('Fleet') || t.$('[title="Fleet"]')) return 'title should be the timeline heading, not a tooltip';
+      const bars = () => t.$$('.tl__bar');
+      if (bars().length !== 1) return `expected 1 bar, got ${bars().length}`;
+      const tl = t.$('.tl');
+      await t.click('.add-b'); await t.sleep(80);
+      if (bars().length !== 2) return 'added booking not drawn';
+      if (t.$('.tl') !== tl) return 'remounted';
+    },
+  },
+  {
+    name: 'Calendar',
+    render: ({ log }) => <CalendarDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('.cal [role="grid"]')) return 'markup differs from calendar()';
+      if (!t.$('.cal')!.textContent!.includes('Pick-up: Click')) return 'event not shown';
+      const cal = t.$('.cal');
+      await t.click('.add-ev'); await t.sleep(80);
+      if (!t.$('.cal')!.textContent!.includes('Return: NMAX')) return 'new event not shown';
+      if (t.$('.cal') !== cal) return 'remounted';
+      await t.click('.d20'); await t.sleep(80);
+      if (t.$('.cal') !== cal) return 'remounted on value';
+      const sel = t.$('.cal [aria-selected="true"]');
+      if (!sel || !/20/.test(sel.textContent || '')) return 'value change not selected';
+    },
+  },
+  {
+    name: 'Swipe actions',
+    render: ({ log }) => <SwipeDemo log={log} />,
+    check: async (root, t) => {
+      const rows = t.$$('.swp');
+      if (rows.length !== 2 || !t.$('.swp[data-id="b1"] > .swp__main[tabindex="0"] .row-body')) return 'markup differs from swipeItem()';
+      if (t.$$('.swp[data-id="b1"] .swp__acts--end .swp__act').map((b) => b.dataset.act).join() !== 'flag,delete') return 'end actions not reversed like swipeItem()';
+      const main = t.$('.swp[data-id="b1"] .swp__main')!;
+      await t.key(main, 'ArrowLeft'); await t.sleep(500);
+      if (!rows[0].classList.contains('is-open')) return 'ArrowLeft did not open the row';
+      await t.click(t.$('.swp[data-id="b1"] [data-act="delete"]')); await t.sleep(900);
+      if (JSON.stringify(t.logged[0]) !== '["delete","b1"]') return `onAction gave ${JSON.stringify(t.logged)}`;
+      if (!rows[0].hidden) return 'removed row should be hidden';
+      await t.click('.swp[data-id="b2"] .drop-row'); await t.sleep(60);
+      if (t.$$('.swp').length !== 1) return 'React could not drop a row';
+    },
+  },
+  {
+    name: 'Kanban · React cards, in-place updates',
+    render: ({ log }) => <KanbanDemo log={log} />,
+    check: async (root, t) => {
+      if (t.$$('.kb .kb__col').length !== 3) return 'markup differs from kanban()';
+      if (t.$$('.kb__card .task').length !== 3) return 'renderCard not drawn in the cards';
+      const board = t.$('.kb');
+      const t1 = t.$('.kb__card[data-id="t1"]');
+      await t.click(t1); await t.sleep(60);
+      if (JSON.stringify(t.logged[0]) !== '["open","t1"]') return `onOpen gave ${JSON.stringify(t.logged)}`;
+      await t.click('.add'); await t.sleep(500);
+      if (!t.$('.kb__col[data-col="done"] .kb__card[data-id="t4"] .task')) return 'added card not drawn';
+      await t.click('.mv'); await t.sleep(500);
+      if (!t.$('.kb__col[data-col="done"] .kb__card[data-id="t1"] .task')) return 'moved card not in its new column';
+      if (t.$('.kb__card[data-id="t1"]') !== t1) return 'moved card was drawn again instead of moved';
+      await t.click('.ren'); await t.sleep(100);
+      if (t.$('.kb__card[data-id="t2"] .task')?.textContent !== 'Tyres done') return 'card content not updated';
+      if (t.$('.kb') !== board) return 'remounted';
+    },
+  },
+  {
+    name: 'Kanban · built-in card',
+    render: () => <Kanban columns={COLS} cards={[{ id: 'x', column: 'doing', title: 'Oil change', text: 'Click #12', tags: ['Service'] }]} />,
+    check: (root, t) => (t.$('.kb__card .kb__title')?.textContent === 'Oil change' ? '' : 'built-in card not drawn'),
+  },
+  {
+    name: 'Notifications',
+    render: ({ log }) => <NotesDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('.nf .nf__groups')) return 'markup differs from notifications()';
+      const nf = t.$('.nf');
+      if (!nf!.textContent!.includes('New booking')) return 'items not shown';
+      await t.click('.push'); await t.sleep(600);
+      if (!t.$('.nf')!.textContent!.includes('฿1,200 received')) return 'new item not added';
+      await t.click('.drop'); await t.sleep(700);
+      if (t.$('.nf')!.textContent!.includes('NMAX is 2 hours late')) return 'removed item still there';
+      if (t.$('.nf') !== nf) return 'remounted';
+    },
+  },
+  {
+    name: 'Activity',
+    render: () => <ActivityDemo />,
+    check: async (root, t) => {
+      if (!t.$('.act ol.act__list')) return 'markup differs from activity()';
+      const ol = t.$('.act__list');
+      await t.click('.more'); await t.sleep(600);
+      if (!t.$('.act')!.textContent!.includes('took the NMAX out')) return 'new event not added';
+      if (t.$('.act__list') !== ol) return 'remounted';
+    },
+  },
+  {
+    name: 'Pagination · controlled',
+    render: ({ log }) => <PagerDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('nav.pgn .pgn__nums .pgn__list')) return 'markup differs from pagination()';
+      const nav = t.$('nav.pgn');
+      await t.click('.pgn__next'); await t.sleep(60);
+      if (t.$('output')!.textContent !== '2' || t.logged[0]?.[0] !== 2) return 'next did not call onChange(2)';
+      await t.click('.p5'); await t.sleep(60);
+      if (t.$('.pgn__num[aria-current="page"]')?.textContent !== '5') return 'value change not applied';
+      if (t.logged.length !== 1) return 'prop change echoed onChange';
+      await t.click('.shrink'); await t.sleep(60);
+      if (t.$('output')!.textContent !== '3') return 'shrinking total did not report the clamped page';
+      if (t.$('nav.pgn') !== nav) return 'remounted';
+    },
+  },
+  {
+    name: 'Breadcrumbs',
+    render: ({ log }) => <CrumbsDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('nav.bc ol.bc__list')) return 'markup differs from breadcrumbs()';
+      const nav = t.$('nav.bc');
+      await t.click('.deeper'); await t.sleep(80);
+      if (t.$('.bc__cur')?.textContent !== 'Honda Click') return 'items change not applied';
+      if (t.$('nav.bc') !== nav) return 'remounted';
+      await t.click('button.bc__crumb'); await t.sleep(40);
+      if (t.logged[0]?.[0] !== 'Fleet') return `onNavigate gave ${JSON.stringify(t.logged)}`;
+    },
+  },
+  {
+    name: 'Skeleton',
+    render: () => <SkeletonDemo />,
+    check: async (root, t) => {
+      if (!t.$('.sk.sk--list .sk__ph .sk__item')) return 'placeholders missing';
+      if (!t.$('.sk__real .riders')) return 'children not inside the content box';
+      if (t.$('.sk__real')!.hidden !== true) return 'content should wait while loading';
+      await t.click('.done'); await t.sleep(900);
+      if (t.$('.sk__real')!.hidden || !t.$('.sk__ph')!.hidden) return 'loading=false did not reveal';
+      await t.click('.done'); await t.sleep(600);
+      if (t.$('.sk__ph')!.hidden) return 'loading=true did not bring placeholders back';
+    },
+  },
+  {
+    name: 'Alert',
+    render: ({ log }) => <AlertDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('.al.al--soft.al--bad .al__body .msg b')) return 'message not inside the alert';
+      const al = t.$('.al');
+      await t.click('.al__act'); await t.sleep(40);
+      if (t.logged[0]?.[0] !== 'retry') return 'action did not run';
+      await t.click('.tone'); await t.sleep(700);
+      if (!t.$('.al.al--good') || t.$('.al__title')!.textContent !== 'Saved') return 'tone / title not updated';
+      if (t.$('.al') !== al || !t.$('.al__body .msg')) return 'remounted or lost the message';
+      await t.click('.al__x'); await t.sleep(700);
+      if (t.$('.al') || t.logged.at(-1)?.[0] !== 'closed') return 'did not close';
+      await t.click('.reopen'); await t.sleep(700);
+      if (!t.$('.al .al__body .msg')) return 'open=true did not bring it back with its message';
+    },
+  },
+] satisfies Fixture[];
