@@ -42,6 +42,27 @@ stock.rows()          // every row after edits; also .visible(), .selected(), .s
 Keys: Enter or F2 edits, Enter saves and moves down, Tab moves right, Esc cancels, arrows move, typing starts editing.
 Load `@tandem/overlays` too and the filter becomes the animated dropdown.
 
+## Booking timeline
+Rows of things people book (bikes, rooms, staff) against days. Drag a bar to another day or row, stretch it from
+either end; it snaps to whole days, refuses a clash with a shake, and every change can be undone.
+```js
+import { timeline } from '@tandem/components'
+
+const cal = timeline(document.querySelector('#bikes'), {
+  rows: bikes.map((b) => ({ id: b.id, label: b.plate, sub: b.model })),
+  items: rentals.map((r) => ({ id: r.id, row: r.bikeId, start: r.startAt, end: r.dueAt, label: r.customer,
+    status: r.status,                         // 'booked' | 'out' | 'done' | 'service' ('out' past its end shows late)
+    edit: r.status === 'out' ? 'end' : true })),  // a bike already out can only be made longer
+  days: 14, locale: 'th-TH', title: 'ปฏิทินรถ',
+  onChange: (item, before) => save(item),     // after a drag or arrow-key move
+  onOpen: (item) => showDetails(item),        // a tap on a bar
+  onAdd: ({ row, start }) => newBooking(row, start),   // a tap on an empty day
+})
+cal.go(7); cal.today(); cal.undo(); cal.update(id, { status: 'done' })
+```
+On a phone, hold a bar for a moment to pick it up (a quick swipe still scrolls). Arrow keys move a focused bar,
+Shift+arrows change its length, Up/Down change its row.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

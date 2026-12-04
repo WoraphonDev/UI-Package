@@ -179,3 +179,15 @@
 .cp-link:hover { text-decoration: underline; }
 .cp-ok { color: var(--good); }
 .cp-bad { color: var(--bad); }
+/* Booking timeline page */
+.cp-tl-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0 0 12px; font-size: 12.5px; color: var(--muted); }
+.cp-tl-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cp-tl-legend i { width: 18px; height: 10px; border-radius: 4px; background: color-mix(in srgb, var(--accent) 15%, var(--card)); border: 1px solid color-mix(in srgb, var(--accent) 38%, transparent); }
+.cp-tl-legend i.is-out { background: var(--accent); border-color: transparent; }
+.cp-tl-legend i.is-late { background: var(--bad); border-color: transparent; }
+.cp-tl-legend i.is-done { background: var(--card-2); border: 1px dashed var(--muted); }
+.cp-tl-legend i.is-service { background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--warn) 30%, var(--card)) 0 3px, color-mix(in srgb, var(--warn) 10%, var(--card)) 3px 6px); border-color: color-mix(in srgb, var(--warn) 40%, transparent); }
+.cp-tl2 .tl__ic b { font-size: 11px; }
+.cp-tl-dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0; font-size: 14px; }
+.cp-tl-dl dt { color: var(--muted); }
+.cp-tl-dl dd { margin: 0; font-weight: 600; }

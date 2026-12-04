@@ -29,6 +29,59 @@ const ddOptions = (c) => {
 };
 const ddSelect = (c) => `<select class="input${c.size ? ' input--sm' : ''}"${c.disabled ? ' disabled' : ''}>${ddOptions(c)}</select>`;
 
+/* booking timeline page data: dates are relative to today so the demo always looks current */
+const tlFmt = (d, time) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}${time ? `T${time}` : ''}`;
+const tlDay = (k, time) => { const d = new Date(); d.setDate(d.getDate() + k); return tlFmt(d, time); };
+const tlShift = (s, k) => { const d = new Date(s.length > 10 ? s : `${s}T00:00`); d.setDate(d.getDate() + k); return tlFmt(d, s.length > 10 ? s.slice(11, 16) : ''); };
+const TL_BIKES = [['b1', '1กข 2041', 'Scooter 125'], ['b2', '2กข 1187', 'Scooter 125'], ['b3', '3กค 5520', 'Scooter 160'], ['b4', '1กง 7731', 'Big scooter 160'],
+  ['b5', '4กข 9014', 'Step-through 110'], ['b6', '2กจ 3365', 'Step-through 110'], ['b7', '5กค 4408', 'Adventure 160'], ['b8', '1กฉ 6612', 'Scooter 125']];
+// [id, bike, from day, from time, to day, to time, customer, status]
+const TL_RENT = [
+  ['r1', 'b1', -2, '10:00', 1, '10:00', 'Somchai', 'out'], ['r2', 'b1', 2, '09:00', 5, '09:00', 'Anna K.', 'booked'],
+  ['r3', 'b2', -4, '09:00', -1, '18:00', 'Mark T.', 'out'], ['r4', 'b2', 3, '10:00', 6, '10:00', 'Ploy', 'booked'],
+  ['r5', 'b3', -6, '11:00', -3, '11:00', 'Ken', 'done'], ['r6', 'b3', -1, '14:00', 4, '14:00', 'Nok', 'out'],
+  ['r7', 'b4', -1, '08:00', 1, '17:00', '', 'service'], ['r8', 'b4', 4, '10:00', 9, '10:00', 'Lee W.', 'booked'],
+  ['r9', 'b5', 0, '15:00', 2, '15:00', 'Sara', 'booked'], ['r10', 'b6', -3, '11:00', 3, '11:00', 'Tom', 'out'],
+  ['r11', 'b7', 1, '09:00', 3, '09:00', 'Yui', 'booked'], ['r12', 'b7', 6, '10:00', 8, '10:00', 'Max B.', 'booked'],
+  ['r13', 'b8', -5, '10:00', -2, '10:00', 'Jun', 'done'], ['r14', 'b8', 2, '13:00', 7, '13:00', 'Mei', 'booked'],
+];
+const TL_T = {
+  th: { title: 'ปฏิทินรถ', locale: 'th-TH', day: 'วัน', days: 'วัน', service: 'ซ่อม: น้ำมันเครื่อง + ยาง', newOne: 'จองใหม่', added: 'เพิ่มการจองแล้ว (2 วัน)', undo: 'ย้อนกลับ', undone: 'ย้อนกลับแล้ว', nothing: 'ไม่มีอะไรให้ย้อนกลับ',
+    moved: (n) => `ย้าย ${n} แล้ว`, clash: (n) => `ชนกับ ${n} เลยไม่ได้ย้าย`,
+    legend: [['booked', 'จองแล้ว'], ['out', 'เช่าอยู่'], ['late', 'เลยกำหนด'], ['done', 'คืนแล้ว'], ['service', 'ซ่อม']],
+    act: { extend: 'ต่อ 1 วัน', returned: 'คืนรถแล้ว', picked: 'รับรถแล้ว', cancel: 'ยกเลิกการจอง', bike: 'รถ', from: 'รับ', to: 'คืน' },
+    words: { day: 'วัน', days: 'วัน', clash: (n) => `ชนกับ ${n}`, clashBack: (n) => `ชนกับ ${n} เลยกลับที่เดิม`, picked: (n) => `หยิบ ${n} แล้ว ลากไปวางได้เลย`, undone: (n) => `ย้อนกลับ ${n} แล้ว`, booking: 'การจอง' } },
+  en: { title: 'Bikes', locale: 'en-GB', day: 'day', days: 'days', service: 'Service: oil + tyres', newOne: 'New booking', added: 'Booking added (2 days)', undo: 'Undo', undone: 'Undone', nothing: 'Nothing to undo',
+    moved: (n) => `${n} moved`, clash: (n) => `That clashes with ${n}, so it stayed put`,
+    legend: [['booked', 'Booked'], ['out', 'Out now'], ['late', 'Late'], ['done', 'Returned'], ['service', 'Service']],
+    act: { extend: 'Extend 1 day', returned: 'Returned', picked: 'Picked up', cancel: 'Cancel booking', bike: 'Bike', from: 'Pick-up', to: 'Return' },
+    words: undefined },
+};
+const tlBookings = (lang) => TL_RENT.map(([id, row, a, ta, b, tb, who, status]) => ({ id, row, start: tlDay(a, ta), end: tlDay(b, tb), label: status === 'service' ? TL_T[lang].service : who, status, edit: status === 'out' ? 'end' : undefined }));
+const tlLegend = (lang) => `<div class="cp-tl-legend">${TL_T[lang].legend.map(([k, l]) => `<span><i class="is-${k}"></i>${l}</span>`).join('')}</div>`;
+/** Click on a bar: a drawer (a bottom sheet on phones) with what you can do next. */
+const tlOpen = (tl, it, T) => {
+  const A = T.act, out = it.status === 'out' || it.status === 'late', when = (s) => new Date(s.length > 10 ? s : `${s}T00:00`).toLocaleString(T.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const acts = out ? [['extend', A.extend, 'plus', 'primary'], ['returned', A.returned, 'check', '']] : it.status === 'booked' ? [['picked', A.picked, 'bike', 'primary'], ['cancel', A.cancel, 'close', 'ghost']] : [];
+  O.drawer({
+    title: it.label || T.title, sub: `${A.bike} ${TL_BIKES.find((b) => b[0] === it.row)?.[1] ?? ''}`,
+    body: `<dl class="cp-tl-dl"><dt>${A.from}</dt><dd>${when(it.start)}</dd><dt>${A.to}</dt><dd>${when(it.end)}</dd></dl>`,
+    foot: acts.map(([k, l, ic, v]) => C.btn(l, { icon: ic, variant: v, attrs: `data-act="${k}"` })).join(''),
+    onMount: (el, close) => el.addEventListener('click', (e) => {
+      const k = e.target.closest('[data-act]')?.dataset.act; if (!k) return;
+      if (k === 'extend') tl.update(it.id, { end: tlShift(it.end, 1) });
+      if (k === 'returned') tl.update(it.id, { status: 'done', edit: false });
+      if (k === 'picked') tl.update(it.id, { status: 'out', edit: 'end' });
+      if (k === 'cancel') tl.remove(it.id);
+      close();
+    }),
+  });
+};
+const TL_MOD = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706', Ops: '#e0464c' };
+// [id, person, from day, to day, task, module]
+const TL_TASKS = [['t1', 'PW', -3, 1, 'Booking screens', 'Booking'], ['t2', 'PW', 2, 6, 'Calendar polish', 'Booking'], ['t3', 'AB', -2, 3, 'API: rentals', 'Booking'], ['t4', 'AB', 4, 9, 'Payment links', 'Payments'],
+  ['t5', 'MC', -1, 2, 'Write specs', 'Ops'], ['t6', 'MC', 3, 5, 'Review round 3', 'Ops'], ['t7', 'NS', 0, 4, 'Phone tab bar', 'Mobile'], ['t8', 'NS', 6, 10, 'Offline mode', 'Mobile'], ['t9', 'KP', 1, 7, 'Receipts', 'Payments']];
+
 /* Pretty-print builder output for the HTML tab: tidy class lists, one element per line. */
 const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'col']);
 const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -2142,6 +2195,130 @@ const showTotal = () => { total.textContent = sum(rota.rows()) + ' h'; flash(tot
   },
 
   /* ======================================================================= data › empty */
+  timeline: {
+    title: 'Booking timeline',
+    lead: 'Rows of things people book (bikes, rooms, staff) against days. <b>Drag a booking</b> to another day or bike, <b>stretch it</b> from either end, and it snaps to whole days. A dashed outline shows where it will land and turns red on a clash, which springs the bar back. Every change can be undone. On a phone, hold a bar for a moment to pick it up.',
+    examples: [
+      {
+        title: 'Bike calendar',
+        desc: 'Drag a future booking to another day or bike. A bike that is already out can only be made longer (drag its right end). Click a bar for its actions, click an empty day to add a booking. Arrow keys move a focused bar, Shift + arrows change its length.',
+        stage: { height: 620, center: false, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'days', label: 'Days shown', options: [['7', '7'], ['14', '14']], value: '14' },
+          { type: 'range', key: 'w', label: 'Day width', min: 40, max: 72, step: 2, value: 56, unit: ' px' },
+          { type: 'switch', key: 'edit', label: 'Drag to change', value: true },
+          { type: 'switch', key: 'now', label: '“Now” line', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'prev', label: '‹ 7 days', run: (stage) => stage.querySelector('.cp-tl').__tl?.go(-7) },
+          { type: 'button', key: 'today', label: 'Today', icon: 'calendar', run: (stage) => stage.querySelector('.cp-tl').__tl?.today() },
+          { type: 'button', key: 'next', label: '7 days ›', run: (stage) => stage.querySelector('.cp-tl').__tl?.go(7) },
+          { type: 'button', key: 'undo', label: 'Undo', icon: 'refresh', primary: true, run: (stage, c) => { const t = stage.querySelector('.cp-tl').__tl; if (t && !t.undo()) O.toast(TL_T[c.lang].nothing, { icon: 'info' }); } },
+        ],
+        html: (c) => `${tlLegend(c.lang)}<div class="card card--flush cp-tl"></div>`,
+        mount: (stage, c) => {
+          const T = TL_T[c.lang], box = stage.querySelector('.cp-tl');
+          M.reduceMotion(c.rm ? true : null);
+          const tl = C.timeline(box, {
+            title: T.title, locale: T.locale, days: +c.days, dayWidth: c.w, edit: c.edit, now: c.now, from: tlDay(-2),
+            rows: TL_BIKES.map(([id, plate, model]) => ({ id, label: plate, sub: model, icon: icon('bike') })),
+            items: tlBookings(c.lang),
+            sub: (it, n) => `${n} ${n === 1 ? T.day : T.days}`, words: T.words,
+            onChange: (it, before) => O.toast(T.moved(esc(it.label)), { undo: () => tl.undo(), undoLabel: T.undo, undoneText: T.undone }),
+            onClash: (it, other) => O.toast(T.clash(esc(other.label)), { warn: true }),
+            onOpen: (it) => tlOpen(tl, it, T),
+            onAdd: ({ row, start }) => { const added = tl.add({ id: `n${Date.now()}`, row, start, end: tlShift(start, 2), label: T.newOne, status: 'booked' }); if (added) O.toast(T.added); },
+          });
+          box.__tl = tl;
+          return () => { tl.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const T = TL_T[c.lang];
+          const opts = [
+            `title: ${q(T.title)}`, c.lang === 'th' ? "locale: 'th-TH'" : '', +c.days !== 14 ? `days: ${c.days}` : '', c.w !== 56 ? `dayWidth: ${c.w}` : '',
+            c.edit ? '' : 'edit: false', c.now ? '' : 'now: false',
+          ].filter(Boolean);
+          return tabsOf(`import { timeline } from '@tandem/components'
+import { toast${c.edit ? '' : ''} } from '@tandem/overlays'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // bars jump instead of gliding\n" : ''}
+const cal = timeline(document.querySelector('#bikes'), {
+  ${opts.join(', ')},
+  rows: bikes.map((b) => ({ id: b.id, label: b.plate, sub: b.model })),
+  items: rentals.map((r) => ({
+    id: r.id, row: r.assetId, label: r.customerName,
+    start: r.startAt, end: r.dueAt,                       // '2026-12-04T10:00' (times are kept)
+    status: r.returnedAt ? 'done' : r.pickedUp ? 'out' : 'booked',   // 'out' past its end turns red by itself
+    edit: r.pickedUp ? 'end' : true,                      // a bike already out can only be extended
+  })),${c.lang === 'th' ? `
+  sub: (item, days) => days + ' วัน',
+  words: { clash: (name) => 'ชนกับ ' + name, booking: 'การจอง' /* … */ },` : ''}${c.edit ? `
+  onChange: async (item, before) => {
+    await api.patch('/rentals/' + item.id, { assetId: item.row, startAt: item.start, dueAt: item.end })
+    toast(item.label + ' ${c.lang === 'th' ? 'ย้ายแล้ว' : 'moved'}', { undo: () => cal.undo() })
+  },
+  onClash: (item, other) => toast('${c.lang === 'th' ? 'ชนกับ' : 'Clashes with'} ' + other.label, { warn: true }),
+  onAdd: ({ row, start }) => openNewBooking(row, start),` : ''}
+  onOpen: (item) => openRental(item.id),
+})
+
+// cal.go(7) · cal.today() · cal.undo() · cal.update(id, { status: 'done' }) · cal.add({ … }) · cal.items()`,
+          `<!-- timeline() fills an empty element; a flush card gives it a frame -->
+<div id="bikes" class="card card--flush"></div>`,
+          c.w !== 56
+            ? `/* dayWidth: ${c.w} sets --tl-day on this timeline. To size every timeline at once: */
+.tl { --tl-day: ${c.w}px; }
+@media (max-width: 640px) { .tl { --tl-day: 46px; } }   /* phones: narrower days */`
+            : `/* the look comes with @tandem/components/style.css. Tune it with: */
+.tl { --tl-day: 56px; --tl-row: 58px; --tl-label: 172px; }
+.tl__bar.is-out { --tl-c: var(--accent); }   /* colour of a bike that is out */`);
+        },
+      },
+      {
+        title: 'Team plan',
+        desc: 'The same timeline for a project team: one row per person, one bar per task, coloured by module. Dates only, no times.',
+        stage: { height: 420, center: false, pad: true },
+        controls: [
+          { type: 'switch', key: 'edit', label: 'Drag to change', value: true },
+          { type: 'seg', key: 'days', label: 'Days shown', options: [['14', '14'], ['21', '21']], value: '14' },
+          { type: 'seg', key: 'colour', label: 'Colour', options: [['module', 'By module'], ['one', 'One colour']], value: 'module' },
+        ],
+        html: () => '<div class="card card--flush cp-tl2"></div>',
+        mount: (stage, c) => {
+          const tl = C.timeline(stage.querySelector('.cp-tl2'), {
+            title: 'Team', days: +c.days, edit: c.edit, from: tlDay(-3),
+            rows: people.slice(0, 5).map((p) => ({ id: p.ini, label: p.name, sub: p.role, icon: `<b>${p.ini}</b>` })),
+            items: TL_TASKS.map(([id, row, a, b, label, mod]) => ({ id, row, start: tlDay(a), end: tlDay(b), label, sub: mod, color: c.colour === 'module' ? TL_MOD[mod] : undefined })),
+            sub: (it, n) => `${it.sub} · ${n}d`,
+            onChange: (it) => O.toast(`${esc(it.label)} → ${it.start}`, { undo: () => tl.undo() }),
+          });
+          return () => tl.destroy();
+        },
+        code: (c) => tabsOf(`import { timeline } from '@tandem/components'
+
+timeline(document.querySelector('#plan'), {
+  title: 'Team'${+c.days !== 14 ? `, days: ${c.days}` : ''}${c.edit ? '' : ', edit: false'},
+  rows: members.map((m) => ({ id: m.id, label: m.name, sub: m.role })),
+  items: tasks.map((t) => ({
+    id: t.id, row: t.assigneeId, label: t.title, start: t.startDate, end: t.dueDate,   // dates only${c.colour === 'module' ? `
+    color: moduleColour[t.module],                     // any CSS colour` : ''}
+  })),
+  sub: (item, days) => item.module + ' · ' + days + 'd',${c.edit ? `
+  onChange: (item) => api.patch('/tasks/' + item.id, { assigneeId: item.row, startDate: item.start, dueDate: item.end }),` : ''}
+})`, '<div id="plan" class="card card--flush"></div>', c.colour === 'module' ? `/* item.color sets --tl-c on that bar; the tint and border follow it */
+const moduleColour = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706', Ops: '#e0464c' }` : ''),
+      },
+    ],
+    api: [
+      ['const tl = timeline(el, options)', 'Draws the timeline into <code>el</code>. Options: <code>rows</code> <code>[{ id, label, sub, icon }]</code>, <code>items</code> <code>[{ id, row, start, end, label, status, color, edit }]</code>, <code>from</code>, <code>days</code>, <code>locale</code> (<code>th-TH</code> shows Thai dates), <code>title</code>, <code>edit</code>, <code>overlap</code>, <code>minDays</code>, <code>now</code>, <code>late</code>, <code>dayWidth</code>, <code>rowHeight</code>, <code>labelWidth</code>, <code>sub(item, days)</code>, <code>words</code>.'],
+      ['start / end', '<code>\'2026-12-04\'</code> or <code>\'2026-12-04T10:00\'</code>. The end is when it comes back, so 4 → 7 is three days. Times are kept when a booking moves a whole day.'],
+      ['status · edit (per item)', 'Status <code>booked</code>, <code>out</code> (in use now), <code>late</code>, <code>done</code>, <code>service</code>; <code>out</code> past its end shows as late by itself. <code>edit: \'end\'</code> = can only be made longer; <code>false</code> = locked (done bookings are locked unless you say otherwise).'],
+      ['onChange(item, before) · onClash(item, other)', 'After a drag or arrow-key move, and when a move was refused because it would clash.'],
+      ['onOpen(item, bar) · onAdd({ row, start })', 'A click on a bar, and a click on an empty day.'],
+      ['tl.go(+7 | date) · tl.today() · tl.undo()', 'Move the days shown (the days slide), and put the last change back.'],
+      ['tl.add(item) · tl.update(id, patch) · tl.remove(id) · tl.items() · tl.setItems(list)', 'Change bookings from your code; <code>update</code> glides the bar to its new place.'],
+    ],
+    notes: '<p>Every bar is a button: Tab reaches it, Enter opens it, the arrow keys move it and a hidden status line reads out each change. The names column and the day header stay in place while you scroll. On a phone a quick swipe scrolls the timeline; hold a bar for a moment to pick it up. With reduced motion, bars jump instead of gliding.</p>',
+  },
   empty: {
     title: 'Empty state',
     lead: 'What to show when a list has nothing in it yet: an icon, a short title, one line of help and, if it makes sense, a button to fix it.',

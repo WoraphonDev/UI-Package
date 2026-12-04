@@ -127,6 +127,8 @@ export const bindAll = (root, h = {}) => { bindSeg(root, h.seg); bindTabs(root, 
 export { icon };
 /** Data grid: search, filter, sort, pages and edit-in-place. See src/grid.js. */
 export { grid } from './src/grid.js';
+/** Booking timeline: rows × days, bars you drag, stretch and undo. See src/timeline.js. */
+export { timeline } from './src/timeline.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

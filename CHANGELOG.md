@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.9.0 — 2026-12-04
+- `@tandem/components` 0.5.0: new `timeline(el, { rows, items, from, days, locale, edit, onChange, onOpen, onAdd, onClash })`.
+  A booking calendar: rows (bikes, rooms, people) against days, with a bar per booking. Drag a bar to another day
+  or row, or stretch it from either end; it snaps to whole days and a dashed outline shows where it will land,
+  turning red on a clash (letting go there springs the bar back with a shake). Bars glide to their new place,
+  every change can be undone, and a red line marks now. Real pick-up and return times (not just dates), statuses
+  booked / out / late / done / service, `edit: 'end'` for a rental already out (only longer), Thai dates via
+  `locale: 'th-TH'`. On a phone, hold a bar to pick it up; a quick swipe still scrolls. Arrow keys move a bar.
+- Playground: Components › Data display › Booking timeline (a bike rental calendar in Thai or English with a
+  details drawer, and a team plan).
+
 ## 0.8.0 — 2026-12-04
 - `@tandem/motion` 0.6.0: new `liquidTabs(el, { mode, splash, onChange })` and `liquidBar(items, { active, labels, goo })`.
   A phone tab bar where the bar and the bubble over the active tab are one liquid (an SVG goo filter). Picking a tab:
