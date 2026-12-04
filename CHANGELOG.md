@@ -8,7 +8,7 @@ TypeScript types. 123 components and hooks in 11 groups (basics, controls, forms
 effects, overlays, shell). Markup pieces render on the server and hydrate; pieces the vanilla code builds are mounted
 into an element React leaves alone, take `value` / `defaultValue`, update in place and clean up on unmount; app content
 (modal bodies, slides, steps, cards…) is React nodes through portals. `AppShell` works with Next's router
-(`path` + `onNavigate`, optional `link={Link}`). Not on npm yet.
+(`path` + `onNavigate`, optional `link={Link}`). On npm.
 Small, backwards-compatible changes the React components needed:
 - `@gecko-ui-kit/motion` 0.9.1: `magnetic()` and `lift()` return `{ els, destroy() }`; `edgeProgress()` has `destroy()`;
   `scrollReveal()` word splitting and `marquee()` keep the original child nodes when they undo; `blurIn.clear()`;
