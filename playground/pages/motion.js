@@ -14,6 +14,12 @@ const HTML = (code) => ({ label: 'HTML', lang: 'html', code });
 const CSS = (code) => ({ label: 'CSS', lang: 'css', code });
 const hoverHint = () => (M.fine.matches ? '' : '<p class="mo-hint">Hover effects need a mouse or trackpad, so they stay still on touch screens.</p>');
 /** Force reduced motion for this one call only, then follow the OS again. */
+/* hold to confirm: the settings list in two languages */
+const HOLD_T = {
+  en: { hint: 'Keep holding', rows: [['Archive project', 'Hidden from everyone; you can bring it back.', 'Archive', 'archive', 'accent', 'Archived'], ['Sign out everywhere', 'Every phone and computer has to sign in again.', 'Sign out', 'signout', 'warn', 'Signed out'], ['Delete 12 files', 'They cannot be brought back.', 'Delete', 'delete', 'bad', 'Deleted']] },
+  th: { hint: 'กดค้างไว้', rows: [['เก็บโปรเจกต์', 'ซ่อนจากทุกคน เอากลับมาได้', 'เก็บ', 'archive', 'accent', 'เก็บแล้ว'], ['ออกจากระบบทุกเครื่อง', 'ทุกเครื่องต้องเข้าสู่ระบบใหม่', 'ออกจากระบบ', 'signout', 'warn', 'ออกแล้ว'], ['ลบ 12 ไฟล์', 'ลบแล้วเอากลับมาไม่ได้', 'ลบ', 'delete', 'bad', 'ลบแล้ว']] },
+};
+
 const scopedRM = (on, fn) => { M.reduceMotion(on ? true : null); try { return fn(); } finally { M.reduceMotion(null); } };
 
 /* ---------------- bin: files for the list demo ---------------- */
@@ -1710,6 +1716,108 @@ expandSearch(menu.querySelector('.xs'), {
       ['s.clear() · s.isOpen · s.input · s.destroy()', 'Empty the field, read whether it is open, reach the &lt;input&gt;, or remove every listener.'],
     ],
     notes: '<p>It is a real <code>&lt;form role="search"&gt;</code>, so Enter submits and the phone keyboard shows a Search key. The magnifier button says whether the field is open (<code>aria-expanded</code>); while closed the field cannot be reached with Tab. Escape clears the text first, then closes, and focus goes back to the magnifier. With reduced motion it just appears open or closed.</p>',
+  },
+  hold: {
+    title: 'Hold to confirm',
+    lead: 'For actions that should not happen by accident. <b>Press and hold</b>: colour floods the button from the left (the label turns white where it has passed), the button sinks in and the icon trembles harder as it nears the end. Let go early and the colour drains away with a small shake and a reminder. Hold to the end and it bursts, and the icon turns into a tick.',
+    examples: [
+      {
+        title: 'Hold to confirm',
+        desc: 'Press and hold the button (or focus it and hold Space). Let go early to see it drain and remind you.',
+        stage: { height: 240 },
+        controls: [
+          { type: 'range', key: 'dur', label: 'Hold for', min: 0.5, max: 3, step: 0.1, value: 1.2, unit: ' s' },
+          { type: 'seg', key: 'look', label: 'Look', options: [['fill', 'Colour fills it'], ['ring', 'Ring round it']], value: 'fill' },
+          { type: 'seg', key: 'tone', label: 'Colour', options: [['bad', 'Red'], ['accent', 'Brand'], ['good', 'Green']], value: 'bad' },
+          { type: 'text', key: 'hint', label: 'Reminder', value: 'Hold to delete' },
+          { type: 'text', key: 'done', label: 'Done text', value: 'Deleted' },
+          { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.querySelector('.hold')?.__hold?.reset() },
+        ],
+        html: (c) => `<div class="mo-hold">${c.look === 'ring' ? C.iconBtn('trash', 'Delete', { cls: 'mo-hold__round' }) : C.btn('Delete account', { icon: 'trash', cls: 'mo-hold__btn' })}<small class="mo-hint" aria-live="polite">Press and hold</small></div>`,
+        mount: (stage, c) => {
+          const b = stage.querySelector('.mo-hold > button'), out = stage.querySelector('.mo-hold .mo-hint');
+          M.reduceMotion(c.rm ? true : null);
+          const h = M.holdConfirm(b, {
+            duration: c.dur, look: c.look, tone: c.tone, hint: c.hint, done: c.done, back: c.back,
+            onConfirm: () => { out.textContent = 'Confirmed'; },
+            onCancel: (btn, api, p) => { out.textContent = `Let go at ${Math.round(p * 100)}%`; },
+          });
+          return () => { h.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [+c.dur !== 1.2 ? `duration: ${c.dur}` : '', c.look === 'ring' ? "look: 'ring'" : '', c.tone !== 'bad' ? `tone: '${c.tone}'` : '',
+            c.hint !== 'Hold to confirm' ? `hint: ${q(c.hint)}` : '', c.done !== 'Done' ? `done: ${q(c.done)}` : '', +c.back ? `back: ${c.back}` : ''].filter(Boolean);
+          return [
+            JS(`import { ${c.look === 'ring' ? 'iconBtn' : 'btn'} } from '@tandem/components'
+import { holdConfirm${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+${c.rm ? `
+reduceMotion(true)   // the colour still fills (it shows how long to hold), but nothing shakes or bursts
+` : ''}
+box.innerHTML = ${c.look === 'ring' ? "iconBtn('trash', 'Delete')" : "btn('Delete account', { icon: 'trash' })"}
+holdConfirm(box.querySelector('button'), {
+  ${opts.length ? opts.join(', ') + ',\n  ' : ''}onConfirm: () => api.deleteAccount(),       // use this instead of a click listener
+  onCancel: (button, h, progress) => {},        // let go early (progress 0–1)
+})${+c.back ? '' : `
+
+// back: 0 → stays "${c.done}"; call h.reset() to bring the button back`}`),
+            HTML(c.look === 'ring' ? `<!-- a round icon button: the circle fills round it -->
+<button type="button" class="iconbtn" aria-label="Delete"><svg>…trash…</svg></button>` : `<!-- any button with an icon and a <span> label -->
+<button type="button" class="btn"><svg>…trash…</svg><span>Delete account</span></button>`),
+            CSS(`/* holdConfirm() uses .hold, .hold__fill, .hold__ring and .is-done from @tandem/motion/motion.css.
+   The colour comes from --hold-c (set by tone); your own: */
+.hold--${c.tone} { --hold-c: ${c.tone === 'bad' ? '#e0464c' : c.tone === 'good' ? '#16a36a' : '#5b4cf0'}; }${c.look === 'ring' ? `
+.iconbtn.hold { width: 64px; height: 64px; border-radius: 50%; }` : ''}`),
+          ];
+        },
+      },
+      {
+        title: 'Settings list',
+        desc: 'Each risky action needs a hold; each one has its own colour and words. Buttons come back after a moment.',
+        stage: { height: 300 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'range', key: 'dur', label: 'Hold for', min: 0.6, max: 2.5, step: 0.1, value: 1, unit: ' s' },
+        ],
+        html: (c) => {
+          const T = HOLD_T[c.lang];
+          return `<div class="card card--flush mo-hold-list">${T.rows.map(([title, sub, label, ic]) => `<div class="mo-hold-row"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div>${C.btn(label, { icon: { archive: 'box', signout: 'lock', delete: 'trash' }[ic], size: 'sm' })}</div>`).join('')}</div>`;
+        },
+        mount: (stage, c) => {
+          const T = HOLD_T[c.lang];
+          const hs = [...stage.querySelectorAll('.mo-hold-row .btn')].map((b, i) => M.holdConfirm(b, { duration: c.dur, tone: T.rows[i][4], hint: T.hint, done: T.rows[i][5], back: 2.5 }));
+          return () => hs.forEach((h) => h.destroy());
+        },
+        code: (c) => {
+          const T = HOLD_T[c.lang];
+          return [
+            JS(`import { holdConfirm } from '@tandem/motion'
+
+const rows = [${T.rows.map((r) => `\n  ['#${r[3]}', '${r[4]}', ${q(r[5])}]`).join(',')},
+]
+rows.forEach(([selector, tone, done]) => holdConfirm(document.querySelector(selector), {
+  tone, done, back: 2.5,${+c.dur !== 1 ? ` duration: ${c.dur},` : ' duration: 1,'}
+  hint: ${q(T.hint)},
+  onConfirm: (button) => run(button.id),
+}))`),
+            HTML(`<div class="row"><div><b>${esc(T.rows[0][0])}</b><small>${esc(T.rows[0][1])}</small></div>
+  <button type="button" id="${T.rows[0][3]}" class="btn btn--sm"><svg>…</svg><span>${esc(T.rows[0][2])}</span></button>
+</div>
+<!-- … -->`),
+            CSS('/* the buttons keep their own look until held; the colour floods in from --hold-c */'),
+          ];
+        },
+      },
+    ],
+    api: [
+      ['holdConfirm(button, options)', 'Wire a button. It needs an icon and/or a <code>&lt;span&gt;</code> label (a round icon button works with <code>look: \'ring\'</code>). Returns a controller.'],
+      ['duration · look · tone', 'Seconds to hold (1.2). <code>fill</code> floods the button with colour, <code>ring</code> fills a circle round it. Tones: bad · accent · good · warn.'],
+      ['hint · done · back', 'The reminder after letting go early, the label afterwards, and seconds before it resets (<code>0</code> = stays).'],
+      ['onConfirm(button, h) · onCancel(button, h, progress)', 'Use <code>onConfirm</code> instead of a click listener: a normal click does nothing on its own.'],
+      ['h.confirm() · h.reset() · h.progress · h.state · h.destroy()', 'Finish or reset from code, read how far it got, or remove it.'],
+    ],
+    notes: '<p>Holding Space or Enter works the same as holding the pointer, and sliding a finger off the button lets go. The reminder and the done text are read out by screen readers, and the button title explains it needs a hold. Phones that can buzz give a tiny tap at the start and a double tap at the end. With reduced motion the colour still fills (it shows how long to hold), but nothing shakes, trembles or bursts.</p>',
   },
   liquid: {
     title: 'Liquid tab bar',

@@ -1,6 +1,6 @@
 {
   "name": "@tandem/motion",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Animation helpers: stretchy indicator, page swap, text reveal, count-up, drag & drop, theme reveal and more.",
   "type": "module",
   "license": "UNLICENSED",

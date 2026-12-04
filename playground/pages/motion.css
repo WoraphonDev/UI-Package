@@ -242,3 +242,16 @@
 .mo-phone__card b { display: block; height: 7px; width: 34%; border-radius: 4px; background: var(--line-2); }
 .mo-phone .lq { flex: none; margin-top: 30px; }
 .mo-lqfloat { width: 100%; max-width: 320px; padding: 40px 0 10px; }
+
+/* hold to confirm */
+.mo-hold { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.mo-hold .btn { height: 44px; padding: 0 18px; }
+.mo-hold .mo-hold__round { width: 72px; height: 72px; border-radius: 50%; }
+.mo-hold .mo-hold__round > svg:not(.hold__ring) { width: 24px; height: 24px; }
+.mo-hold-list { width: min(520px, 100%); }
+.mo-hold-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.mo-hold-row + .mo-hold-row { border-top: 1px solid var(--line); }
+.mo-hold-row > div { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.mo-hold-row b { font-size: 13.5px; }
+.mo-hold-row small { font-size: 12.5px; color: var(--muted); }
+.mo-hold-row .btn { flex: none; }

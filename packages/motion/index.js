@@ -16,3 +16,4 @@ export { binEat, binIcon } from './src/bin.js';
 export { edgeProgress, downloadIcon } from './src/edge.js';
 export { expandSearch, searchField } from './src/search.js';
 export { liquidTabs, liquidBar } from './src/liquid.js';
+export { holdConfirm } from './src/hold.js';

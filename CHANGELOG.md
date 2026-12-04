@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.13.0 — 2026-12-04
+- `@tandem/motion` 0.7.0: new `holdConfirm(button, { duration, look, tone, hint, done, back, haptic, onConfirm, onCancel })`.
+  For actions that should not happen by accident. While held, colour floods the button from the left (the label
+  turns white where it has passed), the button sinks in and the icon trembles harder near the end. Letting go
+  early drains the colour with a small shake and a reminder ("Hold to confirm"). Holding to the end bursts a ring
+  out, turns the icon into a tick that draws itself and changes the label. `look: 'ring'` fills a circle round a
+  round icon button instead. Space or Enter held works the same, sliding a finger off lets go, phones buzz.
+  With reduced motion the fill still shows how long to hold, but nothing shakes or bursts.
+- Packages that use `@tandem/motion` now ask for `^0.7.0`.
+- Playground: Motion › Hold to confirm (one button with every option, and a settings list in English or Thai).
+
 ## 0.12.0 — 2026-12-04
 - `@tandem/components` 0.8.0: new `kanban(el, { columns, cards, render, strictLimit, canDrop, onMove, onOpen, onAdd, words })`.
   Columns of cards you drag between columns or up and down. The picked-up card lifts off the board, hangs from

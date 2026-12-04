@@ -87,3 +87,22 @@ body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select:
 .lq--icons .lq__lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .lq__tab:focus-visible { outline: none; }
 .lq__tab:focus-visible .lq__lb, .lq--icons .lq__tab:focus-visible .lq__ic { outline: 2px solid var(--accent, #5b4cf0); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- hold to confirm (holdConfirm) ----------
+   Colour: --hold-c (set by the tone class) on the button or any parent. */
+.hold { position: relative; isolation: isolate; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; font-variant-numeric: tabular-nums; }
+.hold--bad { --hold-c: var(--bad, #e0464c); }
+.hold--accent { --hold-c: var(--accent, #5b4cf0); }
+.hold--good { --hold-c: var(--good, #16a36a); }
+.hold--warn { --hold-c: var(--warn, #d97706); }
+.hold__fill { position: absolute; inset: -1px; z-index: 1; border-radius: inherit; overflow: hidden; background: var(--hold-c); color: #fff; clip-path: inset(0 100% 0 0); pointer-events: none; }
+.hold__face { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: inherit; padding: inherit; }
+.hold__face > svg { flex: none; }
+.hold.is-done { background: var(--hold-c) !important; border-color: transparent !important; color: #fff !important; }
+.hold > svg.hold__ring { position: absolute; inset: -6px; width: calc(100% + 12px) !important; height: calc(100% + 12px) !important;   /* !important: page rules like 'button svg { width: 20px }' must not shrink the ring */
+  transform: rotate(-90deg); overflow: visible; pointer-events: none; fill: none; stroke-width: 4; stroke-linecap: round; }
+.hold__track { stroke: color-mix(in srgb, var(--hold-c) 16%, transparent); }
+.hold__arc { stroke: var(--hold-c); }
+.hold--ring.is-done > svg.hold__ring { opacity: 0; transition: opacity .3s; }
+.hold__burst { position: absolute; inset: -1px; z-index: -1; border-radius: inherit; background: var(--hold-c); pointer-events: none; }
+.hold__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
