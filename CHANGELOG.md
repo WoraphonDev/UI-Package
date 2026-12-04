@@ -2,6 +2,15 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.26.2 — 2026-12-04
+The kit is now called **Gecko UI Kit** everywhere you can see it (no package changed, nothing new on npm).
+- Playground: name in the sidebar, tab titles and the demo app; "Hello, Gecko" on the Install page.
+- Install page: no longer says the packages are not on npm; the "No bundler" example now loads everything from the
+  jsDelivr CDN (`@gecko-ui-kit/motion@0.8` …), tested in a browser.
+- `check:packages` also fails when a CDN link in the playground pins an old version.
+- README, CLAUDE.md and the root package name follow. The `tandem/` reference app and the hidden storage keys keep
+  their old names.
+
 ## 0.26.1 — 2026-12-04
 Checks for every push (no package changed, nothing new on npm). First npm release is tagged `v0.26.0`.
 - `npm run check:packages`: names, versions, licence, public access, imports declared, sibling version ranges,

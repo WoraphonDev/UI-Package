@@ -54,7 +54,7 @@ export default {
   /* ================= Introduction ================= */
   intro: {
     title: 'Introduction',
-    lead: 'Tandem UI is a small kit for building web apps that feel alive: motion, styles, components and a ready-made app frame. It is plain JavaScript, so it works in any project, with or without a framework.',
+    lead: 'Gecko UI Kit is a small kit for building web apps that feel alive: motion, styles, components and a ready-made app frame. It is plain JavaScript, so it works in any project, with or without a framework.',
     examples: [
       {
         title: 'What you get',
@@ -151,18 +151,8 @@ card.querySelectorAll('.meter > i').forEach((bar, i) => meter(bar, [0.82, 0.64, 
     lead: 'Add the packages you need, load the CSS in the right order, and you are ready to go. It works with a bundler such as Vite, or with no build tools at all.',
     examples: [
       {
-        title: 'Before you start',
-        body: `<p><b>The packages are not on npm yet.</b> Until they are, you have two easy options:</p>
-          <ul>
-            <li>Copy the <code>packages/</code> folder from this repo into your project, and point to it (see “No bundler” below).</li>
-            <li>Or install straight from the folder on your computer. Install the packages you use <em>and</em> the ones they depend on, in one go:</li>
-          </ul>
-          ${codeBlock(`npm install gsap ../tandem-ui/packages/tokens ../tandem-ui/packages/icons ../tandem-ui/packages/motion ../tandem-ui/packages/components`, 'sh')}
-          <p>Change <code>../tandem-ui</code> to wherever this repo lives on your computer.</p>`,
-      },
-      {
         title: 'Install with npm',
-        body: `<p>Once the packages are published, this is all you need. <code>gsap</code> is listed separately because the motion runs on it, and your project should own its copy.</p>
+        body: `<p>The packages are on npm under <a href="https://www.npmjs.com/org/gecko-ui-kit" target="_blank" rel="noopener">@gecko-ui-kit</a>. Install the ones you need. <code>gsap</code> is listed separately because the motion runs on it, and your project should own its copy.</p>
           ${codeBlock([
             { label: 'Everything', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/icons @gecko-ui-kit/motion @gecko-ui-kit/components @gecko-ui-kit/overlays @gecko-ui-kit/shell' },
             { label: 'Just motion', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/motion' },
@@ -191,11 +181,11 @@ import './my-styles.css'               // your own styles and brand last` },
           <p>Want only the variables without the reset? Use <code>@gecko-ui-kit/tokens/tokens.css</code> instead of <code>style.css</code>.</p>`,
       },
       {
-        title: 'Hello, Tandem',
+        title: 'Hello, Gecko',
         desc: 'The smallest useful page: a card that rises in, and a button that shows a toast. Click it.',
         stage: { height: 220 },
         html: () => `<div class="card st-hello">
-          <h3>Hello, Tandem</h3>
+          <h3>Hello, Gecko</h3>
           <p class="muted">Your first card, with motion.</p>
           ${C.btn('Say hi', { variant: 'primary', icon: 'sparkle', magnetic: true })}
         </div>`,
@@ -215,7 +205,7 @@ import { toast } from '@gecko-ui-kit/overlays'
 
 const app = document.querySelector('#app')
 app.innerHTML = \`<div class="card">
-  <h3>Hello, Tandem</h3>
+  <h3>Hello, Gecko</h3>
   <p class="muted">Your first card, with motion.</p>
   \${btn('Say hi', { variant: 'primary', icon: 'sparkle', magnetic: true })}
 </div>\`
@@ -243,16 +233,16 @@ npm run dev` },
       },
       {
         title: 'No bundler? Use an import map',
-        body: `<p>You can skip build tools entirely. Load the CSS with <code>&lt;link&gt;</code> tags, then tell the browser where each package lives with an <em>import map</em>. GSAP can come from a CDN. This playground works exactly this way.</p>
+        body: `<p>You can skip build tools entirely. Load the CSS with <code>&lt;link&gt;</code> tags, then tell the browser where each package lives with an <em>import map</em>. Here everything comes from the jsDelivr CDN, so there is nothing to install. This playground works the same way.</p>
           ${codeBlock(`<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="./vendor/tandem/tokens/style.css">
-  <link rel="stylesheet" href="./vendor/tandem/motion/motion.css">
-  <link rel="stylesheet" href="./vendor/tandem/components/style.css">
-  <link rel="stylesheet" href="./vendor/tandem/overlays/style.css">
-  <link rel="stylesheet" href="./vendor/tandem/shell/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.1/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.8/motion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.20/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.5/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.2/style.css">
 
   <!-- Tell the browser where "@gecko-ui-kit/…" and "gsap" live -->
   <script type="importmap">
@@ -260,11 +250,11 @@ npm run dev` },
     "imports": {
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
-      "@gecko-ui-kit/icons": "./vendor/tandem/icons/index.js",
-      "@gecko-ui-kit/motion": "./vendor/tandem/motion/index.js",
-      "@gecko-ui-kit/components": "./vendor/tandem/components/index.js",
-      "@gecko-ui-kit/overlays": "./vendor/tandem/overlays/index.js",
-      "@gecko-ui-kit/shell": "./vendor/tandem/shell/index.js"
+      "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.3/index.js",
+      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.8/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.20/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.5/index.js",
+      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.2/index.js"
     }
   }
   </script>
@@ -282,7 +272,7 @@ npm run dev` },
   </script>
 </body>
 </html>`, 'html')}
-          <p>Here <code>vendor/tandem/</code> is the copied <code>packages/</code> folder. Because it uses ES modules, open the page through a local server (for example <code>python3 -m http.server</code>), not by double-clicking the file.</p>`,
+          <p><code>@0.8</code> and the like pin a version: you get its bug fixes, but nothing that could break your page. Prefer your own copy? Put the <code>packages/</code> folder from GitHub next to your page and point the links at it instead. Because it uses ES modules, open the page through a local server (for example <code>python3 -m http.server</code>), not by double-clicking the file.</p>`,
       },
     ],
     api: [
@@ -340,7 +330,7 @@ npm run dev` },
         code: (c) => {
           const v = themeVars(c);
           return [
-            { label: 'CSS', lang: 'css', code: `/* your-brand.css — load it after the Tandem CSS files */
+            { label: 'CSS', lang: 'css', code: `/* your-brand.css — load it after the Gecko UI Kit CSS files */
 :root {
   --accent: ${c.accent};
   --accent-2: ${v['--accent-2']};      /* hover */
@@ -409,7 +399,7 @@ addEventListener('themechange', (e) => console.log('now', e.detail, getTheme()))
       {
         title: 'Three ways to theme',
         body: `<ol>
-            <li><b>Whole site.</b> Put your variables in <code>:root</code>, in a CSS file you load after the Tandem files. This is what most projects need.</li>
+            <li><b>Whole site.</b> Put your variables in <code>:root</code>, in a CSS file you load after the Gecko UI Kit files. This is what most projects need.</li>
             <li><b>Just one section.</b> Put them on a class instead, like <code>.promo { --accent: #0f9f9a; }</code>. Everything inside picks them up. If you change <code>--accent</code> there, set <code>--accent-grad</code> there too, because it is built from the accent.</li>
             <li><b>Dark mode.</b> Add <code>data-theme="dark"</code> to <code>&lt;html&gt;</code>, or let <code>theme()</code> do it with the circle reveal. Override dark values inside <code>[data-theme="dark"] { … }</code>.</li>
           </ol>

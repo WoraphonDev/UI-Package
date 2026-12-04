@@ -1,4 +1,4 @@
-# Tandem UI — motion & component library
+# Gecko UI Kit — motion & component library
 
 A library of motion, CSS styles, sidebar/navbar and components that other projects
 install as npm packages. Each project picks only the packages it needs. It began as the motion

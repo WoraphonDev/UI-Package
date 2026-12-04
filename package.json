@@ -1,7 +1,7 @@
 {
-  "name": "tandem-ui",
+  "name": "gecko-ui-kit",
   "private": true,
-  "description": "Tandem UI — motion, components and app shell as Vanilla JS packages, plus a playground.",
+  "description": "Gecko UI Kit — motion, components and app shell as Vanilla JS packages, plus a playground.",
   "license": "MIT",
   "type": "module",
   "workspaces": [

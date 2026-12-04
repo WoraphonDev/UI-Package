@@ -36,10 +36,10 @@ const speed = C.seg('speed', [['0.4', 'Slow'], ['1', '1×'], ['2', 'Fast']], '1'
 const app = createShell({
   mount: '#app',
   storageKey: 'tandem-pg',
-  brand: { name: 'Tandem UI', sub: 'Motion & components', icon: 'logo', href: '#/start/intro' },
+  brand: { name: 'Gecko UI Kit', sub: 'Motion & components', icon: 'logo', href: '#/start/intro' },
   nav: groups,
   crumbsRoot: 'Playground',
-  titleSuffix: ' · Tandem UI',
+  titleSuffix: ' · Gecko UI Kit',
   top: { search: { placeholder: 'Search components…' }, html: `<div class="pg-speed" data-tip="Animation speed">${speed}</div>` },
   pages,
   tabbar: ['start', 'motion', 'forms', 'overlays'],

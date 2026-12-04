@@ -8,6 +8,7 @@
   - every file a package imports exists, and every package it imports is in its dependencies
   - packages that use each other ask for a version range the sibling's current version fits
   - every .js file parses (node --check)
+  - CDN links in the playground pin the current x.y of each package
   - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
   Exits with 1 and a list of problems if anything is wrong.
 */
@@ -73,6 +74,16 @@ for (const [dir, pj] of Object.entries(pkgs)) {
     }
     try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
     catch (e) { bad(rel, `does not parse:\n    ${String(e.stderr).trim().split('\n').slice(0, 4).join('\n    ')}`); }
+  }
+}
+
+/* CDN links in the docs pin a version (…/@scope/motion@0.8/…): it must still match the package's x.y. */
+for (const f of walk(join(ROOT, 'playground'), new Set(['node_modules'])).filter((f) => /\.(js|html|md)$/.test(f))) {
+  const re = new RegExp(`cdn\\.jsdelivr\\.net/npm/${scope}/([a-z-]+)@(\\d+\\.\\d+)(?:\\.\\d+)?/`, 'g');
+  for (const [, name, pinned] of readFileSync(f, 'utf8').matchAll(re)) {
+    const now = versionOf[`${scope}/${name}`];
+    if (!now) bad(relative(ROOT, f), `CDN link to ${scope}/${name}, which is not one of the packages`);
+    else if (!now.startsWith(pinned + '.')) bad(relative(ROOT, f), `CDN link pins ${scope}/${name}@${pinned}, but the package is now ${now} (change it to @${now.split('.').slice(0, 2).join('.')})`);
   }
 }
 

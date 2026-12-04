@@ -5509,7 +5509,7 @@ bindOtp(box, async (code, el) => {      // runs when the last box is filled
           { type: 'switch', key: 'gather', label: 'Gather into a tick', value: false },
           { type: 'button', key: 'again', label: 'Try again', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.otp')) },
         ],
-        html: (c) => `<div class="cp-col">${C.otp({ length: +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })}<p class="cp-note cp-otp__msg" aria-live="polite">${c.letters ? 'Try TANDEM or PLAY42' : 'Numbers only'}</p></div>`,
+        html: (c) => `<div class="cp-col">${C.otp({ length: +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })}<p class="cp-note cp-otp__msg" aria-live="polite">${c.letters ? 'Try GECKO7 or PLAY42' : 'Numbers only'}</p></div>`,
         mount: (stage, c) => {
           const msg = stage.querySelector('.cp-otp__msg');
           C.bindOtp(stage, (code, el) => { C.otpState(el, 'good', { gather: c.gather }); msg.innerHTML = `Invite <b>${esc(code)}</b> accepted`; M.flash(msg.querySelector('b')); });

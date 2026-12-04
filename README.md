@@ -1,4 +1,4 @@
-# Tandem UI
+# Gecko UI Kit
 
 Motion, components, sidebar and navbar for any website — written in plain JavaScript (no framework),
 split into small packages so each project takes only what it needs.
@@ -52,7 +52,7 @@ npm test
 ## Folders
 - `packages/` — the library
 - `playground/` — the try-it site (uses the packages itself)
-- `tandem/` — the original full demo app the library came from
+- `tandem/` — the original full demo app the library grew out of (kept for reference)
 - `scripts/` — the checks, and the scope rename
 
 See `CLAUDE.md` for how to add a new motion, and `CHANGELOG.md` for versions.
