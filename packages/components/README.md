@@ -202,6 +202,22 @@ tp.value; tp.set('13:30'); tp.setDisabled(booked); tp.format()   // '09:30' or '
 Pass `words` for the group names (morning, afternoon, evening) and other text. Wheel size: `--tp-item`, `--tp-rows`;
 slots: `--tp-slot`.
 
+## Number stepper
+A number with − and +; the digits roll like an odometer. Hold a button to count fast; click the number to type.
+```js
+import { stepper } from '@tandem/components'
+
+const days = stepper(document.querySelector('#days'), {
+  value: 3, min: 1, max: 30,
+  unit: (n) => (n === 1 ? 'day' : 'days'),   // or a string; prefix: '฿' goes before
+  size: 'sm',                                // 'sm' | 'lg'
+  onChange: (n) => updateTotal(n),
+})
+days.value; days.set(7); days.stepBy(1); days.setRange({ max: 14 })
+```
+`step: 0.5` shows one decimal; `format` replaces the default grouping; `name` adds a hidden input. Sizes:
+`--st-h`, `--st-fs`.
+
 ## Code field (one-time code / PIN)
 ```js
 import { otp, bindOtp, otpState } from '@tandem/components'

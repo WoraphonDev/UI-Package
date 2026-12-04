@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.18.0 — 2026-12-04
+- `@tandem/components` 0.13.0: new `stepper(el, { value, min, max, step, unit, prefix, format, locale, size, name, disabled, words, onChange })`.
+  A number with − and +. Its digits roll like an odometer, up when it goes up and down when it goes down, and only
+  the digits that change; a new digit drops in (9 → 10) and a lost one drops away. Holding a button repeats,
+  faster and faster. At a limit the number gives a small elastic nudge and a status line says why. Click the
+  number (or type a digit on it) to type a value. `unit` can follow the number (`(n) => n === 1 ? 'day' : 'days'`),
+  `step: 0.5` shows a decimal, `name` adds a hidden input. Keyboard: arrows, Page Up/Down, Home/End, Enter.
+- Packages that use `@tandem/components` now ask for `^0.13.0`.
+- Playground: Forms › Number stepper (sizes, steps, ranges and labels, and a booking summary in Thai or English).
+
 ## 0.17.0 — 2026-12-04
 - `@tandem/components` 0.12.0: new `timePicker(el, { look, value, step, min, max, disabled, hour12, words, onChange })` and `formatTime()`.
   Two looks. `wheel`: hour and minute columns (and AM/PM) you scroll, drag or flick like a phone's clock; the

@@ -180,6 +180,13 @@ const TP_T = {
     words: { label: 'เวลา', morning: 'ช่วงเช้า', afternoon: 'ช่วงบ่าย', evening: 'ช่วงเย็น', taken: 'ไม่ว่าง', none: 'ไม่มีเวลาว่างแล้ว' } },
 };
 
+/* Number stepper demo text */
+const ST_T = {
+  en: { title: 'Your booking', days: 'Days', daysSub: '฿350 a day', helmets: 'Extra helmets', helmetsSub: '฿40 a day each', total: 'Total', book: 'Book now', done: (t) => `Booked: ${t}`, day: (n) => (n === 1 ? 'day' : 'days'), words: {} },
+  th: { title: 'รายการจอง', days: 'จำนวนวัน', daysSub: 'วันละ ฿350', helmets: 'หมวกกันน็อกเพิ่ม', helmetsSub: 'ใบละ ฿40 ต่อวัน', total: 'รวม', book: 'จองเลย', done: (t) => `จองแล้ว ${t}`, day: () => 'วัน',
+    words: { label: 'จำนวน', less: 'ลด', more: 'เพิ่ม', min: (n) => `น้อยสุด ${n}`, max: (n) => `มากสุด ${n}` } },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -1054,6 +1061,96 @@ form.addEventListener('submit', (e) => {
   },
 
   /* ======================================================================= forms › slider */
+  stepper: {
+    title: 'Number stepper',
+    lead: 'A number with − and +. Its digits <b>roll like an odometer</b> — up when it goes up, down when it goes down, only the ones that change. Hold a button and it keeps counting, faster and faster; at the limit the number gives a small elastic nudge. Click the number to type one in.',
+    examples: [
+      {
+        title: 'Stepper',
+        desc: 'Click, or hold + to count fast up to the limit. Click the number to type. Keyboard: arrows, Page Up/Down for ten steps, Home/End.',
+        stage: { height: 260, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium'], ['lg', 'Large']], value: 'lg' },
+          { type: 'seg', key: 'step', label: 'Step', options: [['1', '1'], ['5', '5'], ['0.5', '0.5']], value: '1' },
+          { type: 'seg', key: 'range', label: 'Range', options: [['10', '0 – 10'], ['999', '0 – 999'], ['none', 'No limit']], value: '999' },
+          { type: 'seg', key: 'unit', label: 'Label', options: [['none', 'None'], ['kg', 'kg after'], ['baht', '฿ before']], value: 'none' },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'jump', label: 'Set to 98', icon: 'zap', run: (stage) => stage.querySelector('.cp-st').__st?.set(98) },
+        ],
+        html: () => '<div class="cp-st-wrap"><div class="cp-st"></div><p class="cp-st-out"></p></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-st'), out = stage.querySelector('.cp-st-out');
+          M.reduceMotion(c.rm ? true : null);
+          const show = (v) => { out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code>`; };
+          const st = C.stepper(box, { value: 9, step: +c.step, size: c.size, ...(c.range !== 'none' ? { min: 0, max: +c.range } : {}), unit: c.unit === 'kg' ? 'kg' : '', prefix: c.unit === 'baht' ? '฿' : '', onChange: show });
+          box.__st = st; show(st.value);
+          return () => { st.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = ['value: 9,', c.range !== 'none' ? `min: 0, max: ${c.range},` : '', +c.step !== 1 ? `step: ${c.step},${c.step === '0.5' ? '                 // one decimal shown: 9.5' : ''}` : '', c.unit === 'kg' ? "unit: 'kg',                // or (n) => (n === 1 ? 'day' : 'days')" : '', c.unit === 'baht' ? "prefix: '฿'," : '', c.size ? `size: '${c.size}',` : ''].filter(Boolean);
+          return tabsOf(`import { stepper } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // digits change without rolling\n" : ''}
+const st = stepper(document.querySelector('#qty'), {
+  ${opts.join('\n  ')}
+  onChange: (value) => save(value),
+})
+// st.value · st.set(98) · st.stepBy(1) · st.setRange({ max: 5 })`,
+          `<div id="qty"></div>`,
+          `/* sizes: size: 'sm' | 'lg', or set your own */
+#qty .st { --st-h: ${c.size === 'lg' ? 56 : c.size === 'sm' ? 36 : 44}px; --st-fs: ${c.size === 'lg' ? 24 : c.size === 'sm' ? 14 : 17}px; }`);
+        },
+      },
+      {
+        title: 'Booking',
+        desc: 'Two steppers in a booking summary. The unit changes with the number (1 day, 2 days) and the total counts up.',
+        stage: { height: 470, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'seg', key: 'maxd', label: 'Longest booking', options: [['7', '7 days'], ['30', '30 days']], value: '30' },
+        ],
+        html: (c) => { const T = ST_T[c.lang]; return `<div class="card cp-st-card"><h3>${esc(T.title)}</h3><div class="cp-st-row"><span><b>${esc(T.days)}</b><small>${esc(T.daysSub)}</small></span><div class="cp-st-days"></div></div><div class="cp-st-row"><span><b>${esc(T.helmets)}</b><small>${esc(T.helmetsSub)}</small></span><div class="cp-st-hel"></div></div><div class="cp-st-total"><span>${esc(T.total)}</span><b class="cp-st-sum">฿0</b></div>${C.btn(T.book, { variant: 'primary', icon: 'check', block: true })}</div>`; },
+        mount: (stage, c) => {
+          const T = ST_T[c.lang], card = stage.querySelector('.cp-st-card'), sum = card.querySelector('.cp-st-sum');
+          const money = (v) => `฿${Math.round(v).toLocaleString('en-US')}`;
+          const total = () => days.value * 350 + hel.value * 40 * days.value;
+          const update = () => M.count(sum, total(), money, { duration: 0.5 });
+          const days = C.stepper(card.querySelector('.cp-st-days'), { value: 3, min: 1, max: +c.maxd, unit: T.day, size: 'sm', words: T.words, onChange: update });
+          const hel = C.stepper(card.querySelector('.cp-st-hel'), { value: 0, min: 0, max: 2, size: 'sm', words: T.words, onChange: update });
+          M.count(sum, total(), money, { duration: 0.6, from: 0 });
+          card.querySelector('.btn').addEventListener('click', () => O.toast(T.done(money(total())), { icon: 'check' }));
+          return () => { days.destroy(); hel.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { stepper } from '@tandem/components'
+import { count } from '@tandem/motion'
+
+const days = stepper(card.querySelector('.days'), {
+  value: 3, min: 1, max: ${c.maxd}, size: 'sm',
+  unit: ${th ? "'วัน'" : "(n) => (n === 1 ? 'day' : 'days')"},${th ? `
+  words: { less: 'ลด', more: 'เพิ่ม', min: (n) => \`น้อยสุด \${n}\`, max: (n) => \`มากสุด \${n}\` },` : ''}
+  onChange: update,
+})
+const helmets = stepper(card.querySelector('.helmets'), { value: 0, min: 0, max: 2, size: 'sm', onChange: update })
+
+function update() {
+  const total = days.value * 350 + helmets.value * 40 * days.value
+  count(sumEl, total, (v) => '฿' + Math.round(v).toLocaleString(), { duration: 0.5 })
+}`,
+          `<div class="days"></div>
+<div class="helmets"></div>
+<b class="sum">฿0</b>`,
+          `/* nothing to add */`);
+        },
+      },
+    ],
+    api: [
+      ["stepper(el, { value, min, max, step, unit, prefix, format, locale, size, name, disabled, words, onChange })", "<code>unit</code> can be a function: <code>(n) => (n === 1 ? 'day' : 'days')</code>. <code>step: 0.5</code> shows one decimal. <code>format</code> replaces the default grouping (1,250)."],
+      ['st.value · st.set(n) · st.stepBy(±1) · st.setRange({ min, max })', '<code>stepBy</code> returns false at the limit (after the nudge). <code>setRange</code> pulls the value inside the new limits.'],
+      ['--st-h · --st-fs', 'Height (44px) and number size (17px); <code>size: \'sm\' | \'lg\'</code> sets both.'],
+    ],
+    notes: '<p>The number is a spinbutton: arrows step, Page Up/Down step ten times, Home/End go to the limits, Enter or typing a digit lets you type a value (Enter keeps it, Escape cancels). The buttons repeat while held. A hidden status line says when a limit is reached. With reduced motion the digits change without rolling.</p>',
+  },
   slider: {
     title: 'Slider',
     lead: 'Drag to pick a number between a low and a high end. The track fills behind the thumb, and the thumb grows a little while you hold it.',
