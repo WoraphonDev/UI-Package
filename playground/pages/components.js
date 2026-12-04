@@ -286,6 +286,19 @@ const RT_T = {
 };
 const RT_COUNTS = [212, 64, 21, 8, 5];   // 5★ … 1★
 
+/* Carousel demo data */
+const CR_CARDS = [['indigo', 'Plan the week', 'calendar'], ['teal', 'Cover the gaps', 'people'], ['rose', 'Keep in touch', 'chat'], ['amber', 'Count the money', 'wallet'], ['violet', 'Ship it', 'send'], ['sky', 'Take a break', 'coffee'], ['green', 'Grow the team', 'sparkle']];
+const crCard = ([tone, title, ic], i) => `<div class="cp-cr-card" style="--c: var(--hue-${tone})"><span>${icon(ic)}</span><b>${String(i + 1).padStart(2, '0')}</b><h4>${esc(title)}</h4><small>Slide ${i + 1} of ${CR_CARDS.length}</small></div>`;
+let crPhotos = null;
+const crPics = () => (crPhotos ||= [7, 2, 9, 4, 11].map((k) => puArt(k, 800, 560).toDataURL('image/jpeg', 0.82)));
+const CR_T = {
+  en: { name: 'Scooter 125', sub: 'Automatic · 2 helmets · phone holder', per: '/ day', book: 'Book this bike', booked: 'Added to your booking', alt: (i) => `Photo ${i} of the scooter`,
+    words: {}, rate: { label: 'Rating', of: (v, m) => `${v} out of ${m}` }, reviews: '128 reviews' },
+  th: { name: 'สกู๊ตเตอร์ 125', sub: 'ออโต้ · หมวก 2 ใบ · ที่วางมือถือ', per: '/ วัน', book: 'จองคันนี้', booked: 'เพิ่มลงรายการจองแล้ว', alt: (i) => `รูปที่ ${i} ของสกู๊ตเตอร์`,
+    words: { label: 'รูปรถ', prev: 'รูปก่อนหน้า', next: 'รูปถัดไป', slide: (i, n) => `${i} จาก ${n}`, goTo: (i) => `ไปรูปที่ ${i}`, pause: 'หยุด', play: 'เล่น' },
+    rate: { label: 'คะแนน', of: (v, m) => `${v} จาก ${m} ดาว` }, reviews: '128 รีวิว' },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -1506,6 +1519,108 @@ accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { $
       ['--acc-pad', 'Side padding of headings and panels (16px).'],
     ],
     notes: '<p>Each heading is a real heading with a button inside (<code>aria-expanded</code>, <code>aria-controls</code>); each panel is a region named by its heading. ↑ ↓ Home End move between headings. Closed panels use <code>hidden="until-found"</code> where the browser supports it, so Ctrl/⌘ F finds text inside and opens the panel. With reduced motion panels open at once.</p>',
+  },
+  carousel: {
+    title: 'Carousel',
+    lead: 'Slides you swipe, drag or step through. A flick carries on to the next slide, and past the ends the track gives like a rubber band. The current dot <b>stretches into a pill</b> — with autoplay it fills up like a progress bar until the next slide.',
+    examples: [
+      {
+        title: 'Carousel',
+        desc: 'Drag or flick the slides (or use the arrows, dots, or ← → after clicking them). Try “By width” and make the window narrower. Autoplay pauses while you hover, focus or drag.',
+        stage: { height: 380, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'view', label: 'In view', options: [['1', 'One'], ['2', 'Two'], ['auto', 'By width']], value: '1' },
+          { type: 'switch', key: 'peek', label: 'Peek at the next', value: true },
+          { type: 'switch', key: 'focus', label: 'Focus look', value: true },
+          { type: 'switch', key: 'rewind', label: 'Rewind at the end', value: false },
+          { type: 'seg', key: 'auto', label: 'Autoplay', options: [['0', 'Off'], ['3000', '3 s'], ['5000', '5 s']], value: '0' },
+          { type: 'switch', key: 'arrows', label: 'Arrows', value: true },
+          { type: 'switch', key: 'dots', label: 'Dots', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+        ],
+        html: () => '<div class="cp-cr"></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-cr');
+          M.reduceMotion(c.rm ? true : null);
+          const cr = C.carousel(box, { slides: CR_CARDS.map(crCard), perView: c.view === 'auto' ? { 0: 1, 560: 2, 860: 3 } : +c.view, peek: c.peek ? 48 : 0, focus: c.focus, rewind: c.rewind, autoplay: +c.auto, arrows: c.arrows, dots: c.dots });
+          return () => { cr.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            "slides: cards,                 // HTML strings or nodes — or leave out to use the children",
+            c.view === 'auto' ? 'perView: { 0: 1, 560: 2, 860: 3 },   // by the carousel\'s own width' : c.view !== '1' ? `perView: ${c.view},` : '',
+            c.peek ? 'peek: 48,                      // px of the next slide left showing' : '',
+            c.focus ? 'focus: true,                   // the slides beside the current one shrink back' : '',
+            c.rewind ? 'rewind: true,                  // next on the last slide goes back to the first' : '',
+            c.auto !== '0' ? `autoplay: ${c.auto},               // ms per slide; pauses on hover, focus and drag` : '',
+            !c.arrows ? 'arrows: false,' : '',
+            !c.dots ? 'dots: false,' : '',
+            'onChange: (i) => track(i),',
+          ].filter(Boolean);
+          return tabsOf(`import { carousel } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // slides change at once; autoplay stays off\n" : ''}
+const slider = carousel(document.querySelector('#tips'), {
+  ${opts.join('\n  ')}
+})
+// slider.go(2) · slider.next() · slider.prev() · slider.index${c.auto !== '0' ? ' · slider.pause() · slider.play()' : ''}`,
+          `<div id="tips"></div>`,
+          `#tips .cr__slide > * { height: 220px; border-radius: 16px; }${c.focus ? '\n/* focus look: .cr--focus — the scale comes from the script */' : ''}`);
+        },
+      },
+      {
+        title: 'Bike gallery',
+        desc: 'A photo carousel on a product card. The thumbnails follow the carousel, and clicking one jumps there.',
+        stage: { height: 560, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'thumbs', label: 'Thumbnails', value: true },
+          { type: 'switch', key: 'auto', label: 'Autoplay', value: false },
+        ],
+        html: (c) => {
+          const T = CR_T[c.lang];
+          return `<div class="card cp-cr-shop"><div class="cp-cr-photos"></div>${c.thumbs ? `<div class="cp-cr-thumbs">${crPics().map((u, i) => `<button type="button" aria-label="${esc(T.alt(i + 1))}"><img src="${u}" alt=""></button>`).join('')}</div>` : ''}`
+            + `<div class="cp-cr-info"><div><h3>${esc(T.name)}</h3><small>${esc(T.sub)}</small><div class="cp-cr-rate"><span class="cp-cr-stars"></span><small>4.8 · ${esc(T.reviews)}</small></div></div>`
+            + `<div class="cp-cr-price"><b>฿350</b><small>${esc(T.per)}</small></div></div>${C.btn(T.book, { variant: 'primary', icon: 'calendar', block: true })}</div>`;
+        },
+        mount: (stage, c) => {
+          const T = CR_T[c.lang], thumbs = [...stage.querySelectorAll('.cp-cr-thumbs button')];
+          const mark = (i) => thumbs.forEach((b, k) => { b.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+          const cr = C.carousel(stage.querySelector('.cp-cr-photos'), { slides: crPics().map((u, i) => `<img src="${u}" alt="${esc(T.alt(i + 1))}">`), gap: 0, autoplay: c.auto ? 4000 : 0, dots: !c.thumbs || c.auto, label: T.name, words: T.words, onChange: (i) => { mark(i); thumbs[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
+          thumbs.forEach((b, i) => b.addEventListener('click', () => { M.pop(b); cr.go(i); }));
+          mark(0);
+          const stars = C.rating(stage.querySelector('.cp-cr-stars'), { readOnly: true, value: 4.8, size: 'sm', words: T.rate });
+          stage.querySelector('.cp-cr-shop > .btn').addEventListener('click', () => O.toast(T.booked, { icon: 'check' }));
+          return () => { cr.destroy(); stars.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { carousel } from '@tandem/components'
+
+const thumbs = [...card.querySelectorAll('.thumbs button')]
+const photos = carousel(card.querySelector('.photos'), {
+  slides: bike.photos.map((url, i) => \`<img src="\${url}" alt="${th ? 'รูปที่ ${i + 1}' : 'Photo ${i + 1}'}">\`),
+  gap: 0,${c.auto ? '\n  autoplay: 4000,' : ''}${c.thumbs && !c.auto ? '\n  dots: false,                       // the thumbnails do that job' : ''}
+  label: ${th ? "'สกู๊ตเตอร์ 125'" : "'Scooter 125'"},${th ? "\n  words: { prev: 'รูปก่อนหน้า', next: 'รูปถัดไป', slide: (i, n) => `${i} จาก ${n}`, goTo: (i) => `ไปรูปที่ ${i}` }," : ''}
+  onChange: (i) => thumbs.forEach((b, k) => b.classList.toggle('is-on', k === i)),
+})${c.thumbs ? "\nthumbs.forEach((b, i) => b.addEventListener('click', () => photos.go(i)))" : ''}`,
+          `<div class="card">
+  <div class="photos"></div>${c.thumbs ? `
+  <div class="thumbs">
+    <button aria-label="${th ? 'รูปที่ 1' : 'Photo 1'}"><img src="…" alt=""></button>
+    …
+  </div>` : ''}
+</div>`,
+          `.photos .cr__vp { border-radius: 14px; aspect-ratio: 10 / 7; }
+.photos img { width: 100%; height: 100%; object-fit: cover; }${c.thumbs ? '\n.thumbs button.is-on { outline: 2px solid var(--accent); }' : ''}`);
+        },
+      },
+    ],
+    api: [
+      ['carousel(el, { slides, perView, gap, peek, focus, rewind, autoplay, arrows, dots, start, label, words, onChange })', "<code>slides</code> are HTML strings or nodes; leave it out and the children of <code>el</code> are used. <code>perView</code> is a number or <code>{ minWidth: count }</code> by the carousel's own width. More than 12 positions show “3 / 20” instead of dots."],
+      ['c.index · c.count · c.positions · c.go(i) · c.next() · c.prev() · c.play() · c.pause() · c.update()', '<code>next</code>/<code>prev</code> return false at an end (after a small nudge) unless <code>rewind</code>. <code>update()</code> measures again after you change the layout yourself.'],
+      ['.cr__vp · .cr__slide · .cr__dot', 'Style the frame, the slides and the dots; slide width is set by the script.'],
+    ],
+    notes: '<p>The carousel is a region with slide groups (“2 of 5”); slides out of view are <code>inert</code>, so Tab skips them. ← → Home End work when the slides have focus. Autoplay pauses on hover, focus, drag and hidden tabs, has a pause button, and stays off with reduced motion. Vertical swipes scroll the page as usual; a drag that moved does not click links inside the slide.</p>',
   },
   notifications: {
     title: 'Notification feed',

@@ -818,3 +818,41 @@ th.r .gd__sort { flex-direction: row-reverse; }
 .rt__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
 .rt__burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--rt-on); }
 .rt__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- carousel (carousel) ----------
+   Slide width comes from JS (--cr-w). Arrows sit over the sides; dots below. */
+.cr { position: relative; min-width: 0; }
+.cr__stage { position: relative; }
+.cr__vp { position: relative; overflow: hidden; border-radius: var(--r-lg); outline: none; touch-action: pan-y; }
+.cr__vp:focus-visible { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.cr__track { display: flex; will-change: transform; -webkit-user-select: none; user-select: none; }
+.cr.is-drag .cr__track { cursor: grabbing; }
+.cr__slide { flex: none; width: var(--cr-w, 100%); min-width: 0; }
+.cr__slide img { display: block; max-width: 100%; -webkit-user-drag: none; }
+.cr__arrow { position: absolute; z-index: 2; top: calc(50% - 20px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--card) 88%, transparent); color: var(--ink); border: 1px solid var(--line); box-shadow: var(--shadow-1); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .2s, background-color .15s; }
+.cr__arrow--prev { left: 10px; } .cr__arrow--next { right: 10px; }
+.cr__arrow svg { width: 18px !important; height: 18px !important; }
+.cr__arrow:hover:not(:disabled) { background: var(--card); }
+.cr__arrow:disabled { opacity: 0; pointer-events: none; }
+.cr__arrow:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.cr__arrow[hidden] { display: none; }
+@media (hover: hover) { .cr__arrow:not(:focus-visible) { opacity: 0; } .cr:hover .cr__arrow:not(:disabled), .cr:focus-within .cr__arrow:not(:disabled) { opacity: 1; } }
+.cr__bar { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 28px; margin-top: 12px; }
+.cr__bar[hidden] { display: none; }
+.cr__dots { display: flex; align-items: center; gap: 2px; }
+.cr__dots[hidden] { display: none; }
+.cr__dot { display: grid; place-items: center; height: 24px; padding: 0 3px; border-radius: 99px; }
+.cr__dot i { position: relative; display: block; width: 7px; height: 7px; border-radius: 99px; overflow: hidden; background: var(--line-2); transition: width .35s cubic-bezier(.3, 1.4, .5, 1), background-color .25s; }
+.cr__dot b { position: absolute; inset: 0; border-radius: inherit; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+.cr__dot:hover i { background: var(--muted); }
+.cr__dot.is-on i { width: 24px; background: var(--accent); }
+.cr:not(.is-paused) .cr__dot.is-on i { background: color-mix(in oklab, var(--accent) 30%, var(--line-2)); }
+.cr__dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; }
+.cr__count { font-size: 12.5px; font-weight: 650; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cr__play { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); border: 1px solid var(--line-2); }
+.cr__play:hover { color: var(--ink); }
+.cr__play svg { width: 13px !important; height: 13px !important; }
+.cr__play:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.cr--focus .cr__slide { transform-origin: 50% 50%; }
+.cr__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .cr__dot i { transition: none; } }

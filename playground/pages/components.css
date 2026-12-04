@@ -342,3 +342,29 @@
 .cp-rt-bar span svg { width: 12px; height: 12px; color: var(--hue-amber); fill: currentColor; }
 .cp-rt-bar .meter > i { background: var(--hue-amber); }
 .cp-rt-bar em { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Carousel demos */
+.cp-cr { max-width: 760px; margin: 0 auto; }
+.cp-cr-card { position: relative; height: 230px; padding: 22px; border-radius: 18px; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; color: #fff; overflow: hidden;
+  background: radial-gradient(120% 90% at 85% 0%, color-mix(in oklab, var(--c) 55%, #fff) 0%, transparent 60%), linear-gradient(150deg, var(--c), color-mix(in oklab, var(--c) 55%, #000)); }
+.cp-cr-card > span { position: absolute; top: 20px; left: 20px; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,255,255,.2); }
+.cp-cr-card > span svg { width: 22px; height: 22px; }
+.cp-cr-card b { position: absolute; top: 12px; right: 20px; font-size: 64px; font-weight: 800; opacity: .25; letter-spacing: -.04em; }
+.cp-cr-card h4 { margin: 0; font-size: 20px; }
+.cp-cr-card small { opacity: .8; }
+.cp-cr-shop { max-width: 420px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+.cp-cr-photos .cr__vp { border-radius: 14px; aspect-ratio: 10 / 7; }
+.cp-cr-photos .cr__track, .cp-cr-photos .cr__slide { height: 100%; }
+.cp-cr-photos img { width: 100%; height: 100%; object-fit: cover; }
+.cp-cr-photos .cr__bar { margin-top: 8px; }
+.cp-cr-thumbs { display: flex; gap: 8px; overflow-x: auto; padding: 2px; scrollbar-width: none; }
+.cp-cr-thumbs button { flex: none; width: 64px; height: 46px; padding: 0; border-radius: 9px; overflow: hidden; opacity: .6; transition: opacity .2s, box-shadow .2s; }
+.cp-cr-thumbs button img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cp-cr-thumbs button:hover { opacity: .9; }
+.cp-cr-thumbs button.is-on { opacity: 1; box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.cp-cr-info { display: flex; justify-content: space-between; gap: 12px; padding: 0 4px; }
+.cp-cr-info h3 { margin: 0; font-size: 17px; }
+.cp-cr-info small { color: var(--muted); }
+.cp-cr-rate { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.cp-cr-price { text-align: right; white-space: nowrap; }
+.cp-cr-price b { font-size: 22px; }

@@ -151,6 +151,8 @@ export { notifications } from './src/notifications.js';
 export { accordion } from './src/accordion.js';
 /** Rating: pick or show a score with stars or hearts; halves, hover preview, drag on touch, partial fill read-only. See src/rating.js. */
 export { rating } from './src/rating.js';
+/** Carousel: swipe, drag or step through slides; stretchy dots that fill with autoplay; peek and focus looks. See src/carousel.js. */
+export { carousel } from './src/carousel.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

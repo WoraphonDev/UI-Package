@@ -233,6 +233,22 @@ rating(avgEl, { readOnly: true, value: 4.3 })      // the fifth star filled by a
 ```
 `icon: 'heart'`, `showValue: true`, `clearable: false`. Colours and size: `--rt-on`, `--rt-off`, `--rt-size`.
 
+## Carousel
+Swipe, drag or step through slides; the current dot stretches and fills with autoplay.
+```js
+import { carousel } from '@tandem/components'
+
+const slider = carousel(document.querySelector('#photos'), {
+  slides: photos.map((url) => `<img src="${url}" alt="">`),   // or leave out: el's children
+  perView: { 0: 1, 600: 2 },     // by the carousel's own width
+  peek: 40, focus: true,         // show part of the next one; shrink the ones beside
+  autoplay: 4000,                // pauses on hover, focus and drag; a pause button is added
+  onChange: (i) => console.log(i),
+})
+slider.go(2); slider.next(); slider.prev(); slider.index
+```
+`rewind: true` goes from the last slide back to the first; `arrows: false`, `dots: false`.
+
 ## Accordion
 Headings that open to show more — one at a time or many, chevron or plus, lines or cards.
 ```js

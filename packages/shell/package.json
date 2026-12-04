@@ -20,7 +20,7 @@
   "dependencies": {
     "@tandem/icons": "^0.1.0",
     "@tandem/motion": "^0.7.0",
-    "@tandem/components": "^0.16.0",
+    "@tandem/components": "^0.17.0",
     "@tandem/overlays": "^0.2.0"
   },
   "peerDependencies": {

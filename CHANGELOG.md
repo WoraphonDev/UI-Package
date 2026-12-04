@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.22.0 — 2026-12-04
+- `@tandem/components` 0.17.0: new `carousel(el, { slides, perView, gap, peek, focus, rewind, autoplay, arrows, dots, start, label, words, onChange })`.
+  Slides you swipe, drag or step through. A flick carries on to the next slide; past the ends the track gives
+  like a rubber band, and an arrow pressed at an end gives a small nudge. The current dot stretches into a
+  pill; with autoplay it fills like a progress bar, pausing on hover, focus, drag and hidden tabs (with a pause
+  button, and off under reduced motion). One or several slides in view, by the carousel's own width; `peek`
+  shows part of the next one; `focus` shrinks the slides beside the current one. Slides out of view are
+  `inert`; ← → Home End move; vertical swipes still scroll the page; a drag never clicks a link inside.
+- Packages that use `@tandem/components` now ask for `^0.17.0`.
+- Playground: Data display › Carousel (options, and a bike photo gallery with thumbnails, in Thai or English).
+
 ## 0.21.0 — 2026-12-04
 - `@tandem/components` 0.16.0: new `rating(el, { value, max, half, readOnly, clearable, icon, size, labels, showValue, name, disabled, words, onChange })`.
   Stars (or hearts, or any icon) to pick a score or to show one. Moving over them fills a preview; picking
