@@ -758,3 +758,40 @@ th.r .gd__sort { flex-direction: row-reverse; }
 .nf__empty[hidden] { display: none; }
 .nf__empty .empty { padding: 36px 16px 40px; }
 .nf__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- accordion (accordion) ----------
+   .acc--lines: one card with dividers · .acc--cards: a card per item. */
+.acc { --acc-pad: 16px; display: flex; flex-direction: column; color: var(--ink); }
+.acc--lines { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.acc--lines > .acc__item + .acc__item { border-top: 1px solid var(--line); }
+.acc--cards { gap: 8px; }
+.acc--cards > .acc__item { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg); transition: border-color .25s, box-shadow .25s; }
+.acc--cards > .acc__item.is-open { border-color: color-mix(in oklab, var(--accent) 35%, var(--line)); box-shadow: var(--shadow-1); }
+.acc__item { overflow: clip; }
+.acc__item[hidden] { display: none; }
+.acc__h { margin: 0; font: inherit; }
+.acc__btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px var(--acc-pad); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: inherit; transition: background-color .15s; }
+.acc--lines > .acc__item:first-child .acc__btn { border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.acc--lines > .acc__item:last-child:not(.is-open) .acc__btn { border-radius: 0 0 var(--r-lg) var(--r-lg); }
+.acc--lines > .acc__item:only-child:not(.is-open) .acc__btn { border-radius: var(--r-lg); }
+.acc__btn:hover:not(:disabled) { background: var(--bg-2); }
+.acc__btn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.acc__btn:disabled { cursor: not-allowed; opacity: .5; }
+.acc__lead { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); }
+.acc__lead svg { width: 17px !important; height: 17px !important; }
+.acc__t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.acc__title { font-size: 14.5px; font-weight: 650; line-height: 1.35; }
+.acc__sub { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
+.acc__badge { flex: none; min-width: 20px; height: 20px; padding: 0 7px; border-radius: 99px; display: inline-grid; place-items: center; background: var(--bg-2); color: var(--ink-2); font-size: 11px; font-weight: 700; }
+.acc__mk { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); transition: background-color .2s, color .2s; }
+.acc__mk svg { width: 18px !important; height: 18px !important; }
+.acc__item.is-open > .acc__h .acc__mk { color: var(--accent); background: var(--accent-soft); }
+.acc__panel { overflow: clip; }
+.acc__body { padding: 0 var(--acc-pad) 16px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+.acc__item:has(.acc__lead) .acc__body { padding-left: calc(var(--acc-pad) + 46px); }
+.acc__body > :first-child { margin-top: 0; }
+.acc__body > :last-child { margin-bottom: 0; }
+.acc__body p { margin: 0 0 10px; }
+.acc__body a { color: var(--accent); }
+.acc__body .acc { margin-top: 4px; }
+.acc__hit { background: color-mix(in oklab, var(--warn) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }

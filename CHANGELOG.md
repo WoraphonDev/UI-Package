@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.20.0 — 2026-12-04
+- `@tandem/components` 0.15.0: new `accordion(el, { items, multiple, collapsible, look, marker, level, onToggle })`.
+  Headings that open to show more. The panel grows to its height while its content drops in; the chevron turns
+  with a small overshoot, or a plus folds into a minus. One at a time (default) or many; `collapsible: false`
+  keeps one open. When one closes above the one you open, the heading you clicked stays where it was on screen.
+  `filter(text, { open })` hides items that don't match, marks the words and returns the count (for FAQ search).
+  Without `items` it upgrades the `<details>` already in the page. Closed panels use `hidden="until-found"`, so
+  find-in-page opens them. Real headings and buttons; ↑ ↓ Home End move between headings.
+- Packages that use `@tandem/components` now ask for `^0.15.0`.
+- Playground: Data display › Accordion (options, a FAQ with search in Thai or English, and upgrading `<details>`).
+
 ## 0.19.0 — 2026-12-04
 - `@tandem/components` 0.14.0: new `notifications(el, { items, group, filter, header, tabs, markAll, dismissible, height, plain, locale, when, words, onOpen, onAction, onDismiss, onChange })`.
   A notification feed, newest first, grouped into Today, Yesterday and Earlier with sticky headings. Unread rows

@@ -147,6 +147,8 @@ export { timePicker, formatTime } from './src/timepicker.js';
 export { stepper } from './src/stepper.js';
 /** Notification feed: grouped by day, unread dots, mark all as read, new ones slide in, row buttons. See src/notifications.js. */
 export { notifications } from './src/notifications.js';
+/** Accordion: headings that open to show more; one or many open, find-in-page, filter with highlights. See src/accordion.js. */
+export { accordion } from './src/accordion.js';
 /** Code field (one-time code / PIN). See src/otp.js. */
 export { otp, bindOtp, otpState, otpClear, otpValue } from './src/otp.js';
 import { bindOtp as _bindOtp } from './src/otp.js';

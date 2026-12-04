@@ -21,7 +21,7 @@
   "dependencies": {
     "@tandem/icons": "^0.1.0",
     "@tandem/motion": "^0.7.0",
-    "@tandem/components": "^0.14.0"
+    "@tandem/components": "^0.15.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"

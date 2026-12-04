@@ -250,6 +250,33 @@ const NF_T = {
 /** Pretend server: answers after a short wait. */
 const nfServer = (ms = 900) => () => new Promise((ok) => setTimeout(ok, ms));
 
+/* Accordion demo data */
+const AC_SETTINGS = [
+  { id: 'account', icon: 'user', title: 'Account', sub: 'Name, email and sign-in', body: '<p>Change the name people see, the email you sign in with, and turn on two-step sign-in.</p><p><a href="#">Edit account →</a></p>' },
+  { id: 'alerts', icon: 'bell', title: 'Notifications', sub: 'What we tell you, and where', badge: 3, body: '<p>Choose which updates reach you by email, by push, or not at all. Quiet hours keep the phone still at night.</p>' },
+  { id: 'privacy', icon: 'lock', title: 'Privacy', sub: 'Who can see your work', body: '<p>Pick who can find you, see when you are online, and mention you. Download everything we keep about you at any time.</p>' },
+  { id: 'billing', icon: 'card', title: 'Billing', sub: 'Plan, invoices and card', body: '<p>You are on the Team plan. Invoices are sent on the 1st of each month to the billing email.</p>' },
+  { id: 'danger', icon: 'trash', title: 'Delete workspace', sub: 'Ask an owner', disabled: true, body: '' },
+];
+const AC_FAQ = {
+  en: { search: 'Search questions…', count: (n) => (n === 1 ? '1 answer' : `${n} answers`), none: 'No answers match. Try another word.', items: [
+    ['What do I need to rent a bike?', '<p>A driving licence that covers motorbikes and a passport or ID card. We take a photo of both; we never keep the passport.</p>'],
+    ['Is a helmet included?', '<p>Yes, one helmet comes with every bike. A second helmet is ฿40 a day.</p>'],
+    ['Can I return the bike somewhere else?', '<p>Yes, at either of our two shops. Returning to a hotel costs ฿150 and must be booked the day before.</p>'],
+    ['What happens if it rains?', '<p>Every bike has two rain jackets under the seat. If you would rather not ride, you can move your booking for free up to 2 hours before.</p>'],
+    ['How do I pay the deposit?', '<p>By card or QR. The deposit is ฿3,000 and goes back the moment the bike is checked on return.</p>'],
+    ['What if the bike breaks down?', '<p>Call the number on the key tag. Inside the city we bring a new bike within an hour, day or night.</p>'],
+  ] },
+  th: { search: 'ค้นหาคำถาม…', count: (n) => `พบ ${n} คำตอบ`, none: 'ไม่พบคำตอบที่ตรงกัน ลองคำอื่นดูนะ', items: [
+    ['เช่ารถต้องใช้อะไรบ้าง', '<p>ใบขับขี่รถจักรยานยนต์ และบัตรประชาชนหรือพาสปอร์ต เราถ่ายรูปไว้เท่านั้น ไม่เก็บพาสปอร์ตตัวจริง</p>'],
+    ['มีหมวกกันน็อกให้ไหม', '<p>มีให้ 1 ใบกับรถทุกคัน ถ้าต้องการใบที่สองคิดวันละ ฿40</p>'],
+    ['คืนรถที่อื่นได้ไหม', '<p>ได้ที่ร้านทั้งสองสาขา ถ้าให้ไปรับที่โรงแรมคิด ฿150 และต้องแจ้งล่วงหน้า 1 วัน</p>'],
+    ['ถ้าฝนตกทำอย่างไร', '<p>ใต้เบาะมีเสื้อกันฝน 2 ตัว ถ้าไม่อยากขี่ เลื่อนการจองได้ฟรีก่อนเวลารับรถ 2 ชั่วโมง</p>'],
+    ['จ่ายเงินมัดจำอย่างไร', '<p>จ่ายด้วยบัตรหรือสแกน QR มัดจำ ฿3,000 คืนทันทีหลังตรวจรถตอนคืน</p>'],
+    ['ถ้ารถเสียระหว่างทาง', '<p>โทรเบอร์ที่ติดอยู่กับพวงกุญแจ ในเมืองเราเอารถคันใหม่ไปให้ภายใน 1 ชั่วโมง ทั้งกลางวันและกลางคืน</p>'],
+  ] },
+};
+
 /* Swipe actions demo data */
 const SW_MAIL = [
   ['m1', 0, 'Your order has shipped', 'It should arrive on Friday. Track it any time from your account.', '09:41', true],
@@ -1213,6 +1240,136 @@ function update() {
       ['--st-h · --st-fs', 'Height (44px) and number size (17px); <code>size: \'sm\' | \'lg\'</code> sets both.'],
     ],
     notes: '<p>The number is a spinbutton: arrows step, Page Up/Down step ten times, Home/End go to the limits, Enter or typing a digit lets you type a value (Enter keeps it, Escape cancels). The buttons repeat while held. A hidden status line says when a limit is reached. With reduced motion the digits change without rolling.</p>',
+  },
+  accordion: {
+    title: 'Accordion',
+    lead: 'Headings that open to show more. The panel grows while its content drops in, and the chevron turns with a small overshoot (or a plus folds into a minus). With <b>one at a time</b>, the open one closes as the next opens — and the heading you clicked <b>stays where it was</b> instead of jumping up the page.',
+    examples: [
+      {
+        title: 'Accordion',
+        desc: 'Open one, then another further down: the first closes and the second stays under your pointer. Keyboard: ↑ ↓ Home End between headings, Enter or Space to open.',
+        stage: { height: 420, pad: true },
+        controls: [
+          { type: 'switch', key: 'one', label: 'One at a time', value: true },
+          { type: 'switch', key: 'always', label: 'Always one open', value: false },
+          { type: 'seg', key: 'look', label: 'Look', options: [['lines', 'Lines'], ['cards', 'Cards']], value: 'lines' },
+          { type: 'seg', key: 'marker', label: 'Marker', options: [['chevron', 'Chevron'], ['plus', 'Plus']], value: 'chevron' },
+          { type: 'switch', key: 'icons', label: 'Icons & subtitles', value: true },
+          { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
+          { type: 'button', key: 'all', label: 'Open all', icon: 'layers', run: (stage, c, b) => { const a = stage.querySelector('.cp-acc').__acc; if (!a?.openAll()) { M.shake(b); O.toast('Open all needs “One at a time” off', { icon: 'info' }); } } },
+          { type: 'button', key: 'none', label: 'Close all', icon: 'minus', run: (stage) => stage.querySelector('.cp-acc').__acc?.closeAll() },
+        ],
+        html: () => '<div class="cp-acc-wrap"><div class="cp-acc"></div></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-acc');
+          M.reduceMotion(c.rm ? true : null);
+          const items = AC_SETTINGS.map((it, i) => ({ ...it, ...(c.icons ? {} : { icon: undefined, sub: undefined }), open: i === 0 }));
+          box.__acc = C.accordion(box, { items, multiple: !c.one, collapsible: !c.always, look: c.look, marker: c.marker });
+          return () => { box.__acc.destroy(); M.reduceMotion(null); };
+        },
+        code: (c) => {
+          const opts = [
+            "items,                    // [{ id, title, sub, icon, badge, body, open, disabled }]",
+            !c.one ? 'multiple: true,           // open as many as you like' : '',
+            c.always ? 'collapsible: false,       // one always stays open' : '',
+            c.look !== 'lines' ? `look: '${c.look}',` : '',
+            c.marker !== 'chevron' ? `marker: '${c.marker}',` : '',
+            "onToggle: (id, open) => save(id, open),",
+          ].filter(Boolean);
+          const item = c.icons
+            ? "{ id: 'account', icon: 'user', title: 'Account', sub: 'Name, email and sign-in', body: '<p>…</p>', open: true }"
+            : "{ id: 'account', title: 'Account', body: '<p>…</p>', open: true }";
+          return tabsOf(`import { accordion } from '@tandem/components'
+${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // panels open at once, no sliding\n" : ''}
+const items = [
+  ${item},
+  { id: 'billing', title: 'Billing', body: '<p>…</p>' },
+  { id: 'danger', title: 'Delete workspace', disabled: true },
+]
+const acc = accordion(document.querySelector('#settings'), {
+  ${opts.join('\n  ')}
+})
+// acc.open('billing') · acc.close(id) · acc.toggle(id) · acc.value${!c.one ? ' · acc.openAll()' : ''} · acc.closeAll()`,
+          `<div id="settings"></div>`,
+          `#settings { max-width: 560px; }
+#settings .acc { --acc-pad: 16px; }   /* side padding */${c.look === 'cards' ? '\n/* cards: each item is its own card; the open one is lifted */' : ''}`);
+        },
+      },
+      {
+        title: 'FAQ with search',
+        desc: 'Type to keep only the questions that match; the words are marked in the questions and answers. With “Open matches” on, the first match opens as you type.',
+        stage: { height: 520, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'auto', label: 'Open matches', value: true },
+          { type: 'seg', key: 'marker', label: 'Marker', options: [['plus', 'Plus'], ['chevron', 'Chevron']], value: 'plus' },
+        ],
+        html: (c) => { const T = AC_FAQ[c.lang]; return `<div class="cp-acc-wrap cp-acc-faq">${C.searchbox(T.search)}<p class="cp-acc-count" aria-live="polite"></p><div class="cp-acc"></div></div>`; },
+        mount: (stage, c) => {
+          const T = AC_FAQ[c.lang], box = stage.querySelector('.cp-acc'), input = stage.querySelector('.searchbox input'), count = stage.querySelector('.cp-acc-count');
+          const acc = C.accordion(box, { items: T.items.map(([title, body], i) => ({ id: `q${i + 1}`, title, body })), look: 'cards', marker: c.marker });
+          let t = 0;
+          const run = () => {
+            const q = input.value.trim(), n = acc.filter(q, { open: c.auto && q.length > 1 });
+            count.textContent = q ? (n ? T.count(n) : T.none) : '';
+            count.classList.toggle('is-none', !!q && !n);
+          };
+          input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
+          return () => { clearTimeout(t); acc.destroy(); };
+        },
+        code: (c) => {
+          const th = c.lang === 'th';
+          return tabsOf(`import { accordion } from '@tandem/components'
+
+const faq = accordion(document.querySelector('#faq'), {
+  items: questions.map((q) => ({ id: q.slug, title: q.question, body: q.answerHtml })),
+  look: 'cards',${c.marker !== 'chevron' ? `\n  marker: '${c.marker}',` : ''}
+})
+
+search.addEventListener('input', () => {
+  const text = search.value.trim()
+  const found = faq.filter(text${c.auto ? ', { open: text.length > 1 }' : ''})   // hides the rest, marks the words${c.auto ? ', opens the first match' : ''}
+  count.textContent = text ? (found ? ${th ? '`พบ ${found} คำตอบ`' : '`${found} answers`'} : ${th ? "'ไม่พบคำตอบที่ตรงกัน'" : "'No answers match'"}) : ''
+})`,
+          `<input id="search" class="input" placeholder="${th ? 'ค้นหาคำถาม…' : 'Search questions…'}">
+<p id="count" aria-live="polite"></p>
+<div id="faq"></div>`,
+          `/* the marked words */
+#faq .acc__hit { background: color-mix(in oklab, var(--warn) 30%, transparent); }`);
+        },
+      },
+      {
+        title: 'From existing HTML',
+        desc: 'No items? Plain <code>&lt;details&gt;</code> already in the page are turned into an accordion — the page still works if the script never runs.',
+        stage: { height: 300, pad: true },
+        controls: [
+          { type: 'seg', key: 'look', label: 'Look', options: [['lines', 'Lines'], ['cards', 'Cards']], value: 'lines' },
+          { type: 'switch', key: 'many', label: 'Many open', value: false },
+        ],
+        html: () => `<div class="cp-acc-wrap"><div class="cp-acc">
+<details open><summary>Opening hours</summary><p>Every day, 08:00 – 20:00. Public holidays 09:00 – 17:00.</p></details>
+<details><summary>Where to park</summary><p>Free parking behind the shop for up to two hours.</p></details>
+<details><summary>Can I bring my dog?</summary><p>Yes — water bowls are by the door.</p></details></div></div>`,
+        mount: (stage, c) => { const box = stage.querySelector('.cp-acc'); const a = C.accordion(box, { look: c.look, multiple: c.many }); return () => a.destroy(); },
+        code: (c) => tabsOf(`import { accordion } from '@tandem/components'
+
+// reads the <details> inside #info — their <summary> becomes the heading
+accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { ${[c.look !== 'lines' ? `look: '${c.look}'` : '', c.many ? 'multiple: true' : ''].filter(Boolean).join(', ')} }` : ''})`,
+        `<div id="info">
+  <details open><summary>Opening hours</summary><p>Every day, 08:00 – 20:00.</p></details>
+  <details><summary>Where to park</summary><p>Free parking behind the shop.</p></details>
+  <details><summary>Can I bring my dog?</summary><p>Yes — water bowls are by the door.</p></details>
+</div>`,
+        `/* nothing to add${c.look === 'cards' ? ' — look: \'cards\' gives each item its own card' : ''} */`),
+      },
+    ],
+    api: [
+      ["accordion(el, { items, multiple, collapsible, look, marker, level, onToggle })", "An item is <code>{ id, title, sub, icon, badge, body, content, open, disabled }</code>. <code>body</code> is HTML (trusted); <code>content</code> is a Node moved in. Without <code>items</code>, the <code>&lt;details&gt;</code> inside <code>el</code> are used. <code>look: 'lines' | 'cards'</code>, <code>marker: 'chevron' | 'plus'</code>, <code>level</code> is the heading level (3)."],
+      ['acc.value · acc.isOpen(id) · acc.open(id) · acc.close(id) · acc.toggle(id) · acc.openAll() · acc.closeAll()', '<code>openAll</code> needs <code>multiple: true</code>. With <code>collapsible: false</code> the last open item will not close (its marker gives a small shake).'],
+      ['acc.filter(text, { open })', 'Hides items that do not contain the text, marks the hits with <code>&lt;mark class="acc__hit"&gt;</code> and returns how many match. <code>open: true</code> opens the matches (the first one when one at a time). An empty text shows everything again.'],
+      ['--acc-pad', 'Side padding of headings and panels (16px).'],
+    ],
+    notes: '<p>Each heading is a real heading with a button inside (<code>aria-expanded</code>, <code>aria-controls</code>); each panel is a region named by its heading. ↑ ↓ Home End move between headings. Closed panels use <code>hidden="until-found"</code> where the browser supports it, so Ctrl/⌘ F finds text inside and opens the panel. With reduced motion panels open at once.</p>',
   },
   notifications: {
     title: 'Notification feed',

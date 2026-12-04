@@ -218,6 +218,22 @@ days.value; days.set(7); days.stepBy(1); days.setRange({ max: 14 })
 `step: 0.5` shows one decimal; `format` replaces the default grouping; `name` adds a hidden input. Sizes:
 `--st-h`, `--st-fs`.
 
+## Accordion
+Headings that open to show more — one at a time or many, chevron or plus, lines or cards.
+```js
+import { accordion } from '@tandem/components'
+
+const acc = accordion(document.querySelector('#faq'), {
+  items: [{ id: 'hours', title: 'Opening hours', body: '<p>Every day, 08:00 – 20:00.</p>', open: true },
+          { id: 'park', title: 'Where to park', sub: 'Behind the shop', icon: 'pin', body: '<p>…</p>' }],
+  multiple: false,            // opening one closes the others
+  look: 'cards',              // 'lines' | 'cards'
+  marker: 'plus',             // 'chevron' | 'plus'
+})
+acc.open('park'); acc.value; acc.filter('park', { open: true })   // FAQ search: hides the rest, marks the words
+```
+No `items`? The `<details>` inside the element become the accordion. Side padding: `--acc-pad`.
+
 ## Notification feed
 Newest first, grouped by day, unread dots, All / Unread tabs, "Mark all as read", row buttons and dismiss.
 ```js
