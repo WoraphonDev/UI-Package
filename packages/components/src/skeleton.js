@@ -4,7 +4,7 @@
    rise into their place with a stagger, and the box grows or shrinks from the skeleton's height to
    the real height, so nothing below it jumps. loading(true) puts the placeholders back over the
    content at the same height. With reduced motion the sweep stops and everything swaps at once. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

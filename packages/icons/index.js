@@ -1,4 +1,4 @@
-/* @tandem/icons — 24×24 stroke icons as inline SVG strings.
+/* @gecko-ui-kit/icons — 24×24 stroke icons as inline SVG strings.
    icon('search') → '<svg …>' ; ICONS → every name ; register(name, pathData) to add your own. */
 export const PATHS = {
   logo: '<path d="M7 17c3-1 5-4 5-10 0 6 2 9 5 10"/><circle cx="12" cy="12" r="9.5"/>',

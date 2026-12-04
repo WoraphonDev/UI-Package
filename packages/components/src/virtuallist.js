@@ -5,8 +5,8 @@
    On first paint the rows on screen rise in with a short stagger. scrollTo() glides to any row.
    With selectable: true it is a listbox: ↑ ↓ PageUp PageDown Home End move the active row (the
    highlight slides to it and it is kept in view), Enter or Space picks it. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

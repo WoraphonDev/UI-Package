@@ -4,8 +4,8 @@
    text slides up and away while the new text slides in, and the height follows. close() folds it
    away smoothly and empties the element; show() grows it back. shake() nudges it to say "look here".
    With reduced motion it changes at once. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

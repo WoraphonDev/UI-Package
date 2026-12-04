@@ -1,10 +1,10 @@
-# @tandem/components
+# @gecko-ui-kit/components
 
 Small HTML builders + the behaviour that brings them to life.
 
 ```js
-import '@tandem/components/style.css'
-import { btn, seg, sw, tabs, meter, bindAll, animateBits } from '@tandem/components'
+import '@gecko-ui-kit/components/style.css'
+import { btn, seg, sw, tabs, meter, bindAll, animateBits } from '@gecko-ui-kit/components'
 
 el.innerHTML = btn('Save', { variant: 'primary', icon: 'check' }) + seg('view', [['list', 'List'], ['grid', 'Grid']], 'list')
 bindAll(el, { seg: (name, value) => console.log(name, value) })   // stretchy thumbs, switches, tabs, hover
@@ -24,7 +24,7 @@ bindAll(root)                                      // keeps the slider's filled 
 ## Data grid
 A table people can search, filter, sort, page through and edit in place.
 ```js
-import { grid } from '@tandem/components'
+import { grid } from '@gecko-ui-kit/components'
 
 const stock = grid(document.querySelector('#stock'), {
   rows: products,
@@ -40,13 +40,13 @@ const stock = grid(document.querySelector('#stock'), {
 stock.rows()          // every row after edits; also .visible(), .selected(), .search(q), .filter(key, v), .sort(key, dir)
 ```
 Keys: Enter or F2 edits, Enter saves and moves down, Tab moves right, Esc cancels, arrows move, typing starts editing.
-Load `@tandem/overlays` too and the filter becomes the animated dropdown.
+Load `@gecko-ui-kit/overlays` too and the filter becomes the animated dropdown.
 
 ## Booking timeline
 Rows of things people book (bikes, rooms, staff) against days. Drag a bar to another day or row, stretch it from
 either end; it snaps to whole days, refuses a clash with a shake, and every change can be undone.
 ```js
-import { timeline } from '@tandem/components'
+import { timeline } from '@gecko-ui-kit/components'
 
 const cal = timeline(document.querySelector('#bikes'), {
   rows: bikes.map((b) => ({ id: b.id, label: b.plate, sub: b.model })),
@@ -67,7 +67,7 @@ Shift+arrows change its length, Up/Down change its row.
 Slide a list row sideways to show buttons behind it. Past half way the row stays open; a long pull runs the
 edge button straight away. An action can remove the row, and `ctx.undo()` puts it back.
 ```js
-import { swipeItem, swipeActions } from '@tandem/components'
+import { swipeItem, swipeActions } from '@gecko-ui-kit/components'
 
 list.innerHTML = items.map((it) => swipeItem({
   id: it.id,
@@ -93,7 +93,7 @@ A month calendar for one date or a start and an end. A band and a small tag foll
 days (or nights); the band fills in like ink when the end is picked. Taken days are struck out and a range
 cannot run across them.
 ```js
-import { dateRange, formatRange } from '@tandem/components'
+import { dateRange, formatRange } from '@gecko-ui-kit/components'
 
 const dp = dateRange(document.querySelector('#dates'), {
   months: 2,                                  // drops to one when the box is narrow
@@ -106,14 +106,14 @@ const dp = dateRange(document.querySelector('#dates'), {
 })
 dp.value; dp.set({ start, end }); dp.clear(); dp.go(+1)
 ```
-`mode: 'single'` picks one date. It sits inline: put it in a pop-over or a bottom sheet from `@tandem/overlays`.
+`mode: 'single'` picks one date. It sits inline: put it in a pop-over or a bottom sheet from `@gecko-ui-kit/overlays`.
 Keyboard: arrows move a day or a week, Page Up / Page Down a month, Enter picks.
 
 ## Kanban board
 Columns of cards you drag between columns or up and down. A picked-up card hangs from where you hold it and
 swings as you move; a gap opens where it will land and the other cards slide aside.
 ```js
-import { kanban } from '@tandem/components'
+import { kanban } from '@gecko-ui-kit/components'
 
 const board = kanban(document.querySelector('#board'), {      // give #board a height
   columns: [{ id: 'todo', title: 'To do' }, { id: 'doing', title: 'In progress', limit: 3 }, { id: 'done', title: 'Done' }],
@@ -131,7 +131,7 @@ up, arrows move, Space drops, Escape cancels. Column width: `--kb-col` (280px).
 ## Signature pad
 Sign with a finger, a pen or the mouse. The line gets thinner when you move fast and thicker when you slow down.
 ```js
-import { signaturePad } from '@tandem/components'
+import { signaturePad } from '@gecko-ui-kit/components'
 
 const sig = signaturePad(document.querySelector('#sign'), {
   // color: '#1f3a93',      default: the text colour (readable in dark mode)
@@ -151,7 +151,7 @@ Pass `words` to translate the hint, buttons and screen-reader text.
 Drop photos on it, click to choose or paste. Each one shows its upload progress; drag them to reorder (the first is
 the cover).
 ```js
-import { photoUpload } from '@tandem/components'
+import { photoUpload } from '@gecko-ui-kit/components'
 
 const up = photoUpload(document.querySelector('#photos'), {
   max: 8, maxSize: 10,                       // photos, MB each
@@ -169,7 +169,7 @@ photos, Alt + arrows move one, Delete removes it. Sizes: `--pu-size` (112px), `-
 ## Multi-select
 Pick several people, tags or options. Typing narrows the list; picked ones become chips.
 ```js
-import { multiSelect } from '@tandem/components'
+import { multiSelect } from '@gecko-ui-kit/components'
 
 const ms = multiSelect(document.querySelector('#who'), {
   options: team.map((p) => ({ value: p.id, label: p.name, sub: p.role, person: p })),   // or ['A', 'B'] or { color: 'teal' }
@@ -187,7 +187,7 @@ Backspace twice removes the last chip; Left walks along the chips. Pass `words` 
 ## Time picker
 A wheel like a phone's clock, or a grid of time slots.
 ```js
-import { timePicker } from '@tandem/components'
+import { timePicker } from '@gecko-ui-kit/components'
 
 const tp = timePicker(document.querySelector('#time'), {
   look: 'wheel',                         // or 'slots'
@@ -205,7 +205,7 @@ slots: `--tp-slot`.
 ## Number stepper
 A number with − and +; the digits roll like an odometer. Hold a button to count fast; click the number to type.
 ```js
-import { stepper } from '@tandem/components'
+import { stepper } from '@gecko-ui-kit/components'
 
 const days = stepper(document.querySelector('#days'), {
   value: 3, min: 1, max: 30,
@@ -221,7 +221,7 @@ days.value; days.set(7); days.stepBy(1); days.setRange({ max: 14 })
 ## Rating
 Stars (or hearts) to pick or show a score.
 ```js
-import { rating } from '@tandem/components'
+import { rating } from '@gecko-ui-kit/components'
 
 const stars = rating(document.querySelector('#score'), {
   value: 0, half: true, size: 'lg',
@@ -236,7 +236,7 @@ rating(avgEl, { readOnly: true, value: 4.3 })      // the fifth star filled by a
 ## Carousel
 Swipe, drag or step through slides; the current dot stretches and fills with autoplay.
 ```js
-import { carousel } from '@tandem/components'
+import { carousel } from '@gecko-ui-kit/components'
 
 const slider = carousel(document.querySelector('#photos'), {
   slides: photos.map((url) => `<img src="${url}" alt="">`),   // or leave out: el's children
@@ -253,7 +253,7 @@ slider.go(2); slider.next(); slider.prev(); slider.index
 Nested items that open and close: folders and files, categories, an org chart. The selection highlight
 stretches from row to row; checkboxes tick a whole branch; branches can load their children when opened.
 ```js
-import { tree } from '@tandem/components'
+import { tree } from '@gecko-ui-kit/components'
 
 const files = tree(document.querySelector('#files'), {
   items: [
@@ -279,7 +279,7 @@ Keyboard follows the ARIA tree pattern: ↑ ↓ Home End, → / ← open, close 
 ## Accordion
 Headings that open to show more — one at a time or many, chevron or plus, lines or cards.
 ```js
-import { accordion } from '@tandem/components'
+import { accordion } from '@gecko-ui-kit/components'
 
 const acc = accordion(document.querySelector('#faq'), {
   items: [{ id: 'hours', title: 'Opening hours', body: '<p>Every day, 08:00 – 20:00.</p>', open: true },
@@ -295,7 +295,7 @@ No `items`? The `<details>` inside the element become the accordion. Side paddin
 ## Notification feed
 Newest first, grouped by day, unread dots, All / Unread tabs, "Mark all as read", row buttons and dismiss.
 ```js
-import { notifications } from '@tandem/components'
+import { notifications } from '@gecko-ui-kit/components'
 
 const nf = notifications(document.querySelector('#inbox'), {
   items: [{ id: 1, time: new Date(), person: { name: 'Pim Wong' }, icon: 'chat',
@@ -313,7 +313,7 @@ nf.readAll(); nf.read(id); nf.remove(id); nf.setFilter('unread'); nf.unread
 
 ## Code field (one-time code / PIN)
 ```js
-import { otp, bindOtp, otpState } from '@tandem/components'
+import { otp, bindOtp, otpState } from '@gecko-ui-kit/components'
 
 box.innerHTML = otp({ length: 6, split: true })        // mask: true for a PIN, letters: true for A–Z too
 bindOtp(box, async (code, el) => {                     // runs when every box is filled
@@ -327,7 +327,7 @@ Page numbers with previous / next. The highlight on the current page stretches f
 the “…” moves, the numbers glide and new ones slide in from the side you are heading. Optional “21–30 of 240”
 line and page-size list. It turns compact on its own at narrow widths.
 ```js
-import { pagination } from '@tandem/components'
+import { pagination } from '@gecko-ui-kit/components'
 
 const pager = pagination(document.querySelector('#pager'), {
   total: 240,
@@ -342,14 +342,14 @@ const pager = pagination(document.querySelector('#pager'), {
 pager.go(3); pager.next(); pager.prev(); pager.setTotal(180); pager.page; pager.pages
 ```
 Every word comes from `words` (`label`, `prev`, `next`, `perPage`, `none`, `page(n)`, `pageOf(n, pages)`, `info(from, to, total)`, `num(n)`).
-`--pgn-size` sets the button size. Call `dropdowns(pager.root)` from `@tandem/overlays` for an animated page-size list.
+`--pgn-size` sets the button size. Call `dropdowns(pager.root)` from `@gecko-ui-kit/overlays` for an animated page-size list.
 
 ## Breadcrumbs
 The path to the current page, each step a way back up. A long path folds its middle steps into “…” (press it
 to open them in place), and more fold on their own when space is tight. `set(items)` moves like a route
 change: shared steps stay, old ones fade out, new ones slide in from the right.
 ```js
-import { breadcrumbs } from '@tandem/components'
+import { breadcrumbs } from '@gecko-ui-kit/components'
 
 const crumbs = breadcrumbs(document.querySelector('#crumbs'), {
   items: [
@@ -370,7 +370,7 @@ Two thumbs on one track pick a low and a high value: a price filter, opening hou
 track to send the nearest thumb there, or drag the filled middle to move both. Optional histogram behind the
 track (bars inside the range light up), marks under it and two number boxes.
 ```js
-import { rangeSlider } from '@tandem/components'
+import { rangeSlider } from '@gecko-ui-kit/components'
 
 const price = rangeSlider(document.querySelector('#price'), {
   min: 0, max: 10000, step: 100,
@@ -394,7 +394,7 @@ Type words (emails, topics, skills) and each one becomes a tag. A comma or Enter
 "a, b, c" makes three. Backspace twice removes the last tag; ← → walk along them. Optional suggestions under
 the field, a limit, no repeats and a check of your own.
 ```js
-import { tagsInput } from '@tandem/components'
+import { tagsInput } from '@gecko-ui-kit/components'
 
 const to = tagsInput(document.querySelector('#to'), {
   value: ['nok@example.com'],
@@ -416,7 +416,7 @@ A text field you type into to find one option. The matching letters are marked, 
 row, and the pick settles into the field. Options come from a list or from your server (`source`, with older
 searches cancelled). Full ARIA 1.2 combobox keyboard.
 ```js
-import { combobox } from '@tandem/components'
+import { combobox } from '@gecko-ui-kit/components'
 
 const where = combobox(document.querySelector('#country'), {
   label: 'Ship to',
@@ -434,7 +434,7 @@ Drop files on it, click it (a real button) or paste. Each file becomes a row wit
 its size and a progress bar; failed uploads can be retried, and files that are too big, of the wrong type or too
 many get a row that says why. Without an `upload` function the files are only listed.
 ```js
-import { fileDrop } from '@tandem/components'
+import { fileDrop } from '@gecko-ui-kit/components'
 
 const invoices = fileDrop(document.querySelector('#invoices'), {
   accept: '.pdf,image/*',
@@ -452,7 +452,7 @@ soft light that sweeps across all blocks at once. `reveal()` fades the placehold
 rise in, and the height moves from the skeleton's to the real one. With `look: 'custom'` every element marked
 `data-sk` in your own markup becomes a block of its own size (one bar per line of text).
 ```js
-import { skeleton, skeletonHtml } from '@tandem/components'
+import { skeleton, skeletonHtml } from '@gecko-ui-kit/components'
 
 const team = skeleton(document.querySelector('#team'), { look: 'list', rows: 5, label: 'Team' })
 await team.reveal(html)      // an HTML string, a Node, or (box) => …
@@ -466,7 +466,7 @@ Colours and speed: `--sk-base`, `--sk-hi`, `--sk-speed`, `--sk-gap`, `--sk-card`
 A message that sits in the page. It grows open while its icon pops in; `update()` changes it in place (colours
 cross-fade, the icon swaps with a pop, the text slides, the height follows); `close()` folds it away.
 ```js
-import { alert } from '@tandem/components'
+import { alert } from '@gecko-ui-kit/components'
 
 const note = alert(document.querySelector('#save-note'), {
   tone: 'info',                         // 'info' | 'good' | 'warn' | 'bad'
@@ -485,7 +485,7 @@ Colours: `--al-c`, `--al-soft`, `--al-on`.
 A long form split into steps. Panels slide the way you go while the box resizes; Next checks the step first
 (a message, a shake, a spinner while a server answers); finishing shows a success panel that draws its tick.
 ```js
-import { wizard, field, input } from '@tandem/components'
+import { wizard, field, input } from '@gecko-ui-kit/components'
 
 const checkout = wizard(document.querySelector('#checkout'), {
   steps: [
@@ -509,7 +509,7 @@ Numbers over time, one or more series. Lines draw themselves in, a crosshair sna
 with a card that follows, legend keys hide a series (the axis rescales smoothly) and `update()` morphs every
 point to its new value. Smooth lines never overshoot; `null` leaves a gap. Keyboard ← → reads each point.
 ```js
-import { lineChart } from '@tandem/components'
+import { lineChart } from '@gecko-ui-kit/components'
 
 const chart = lineChart(document.querySelector('#revenue'), {
   labels: ['Jan', 'Feb', 'Mar', 'Apr'],
@@ -532,7 +532,7 @@ Thousands of rows with only the visible ones (plus a few either side) in the pag
 as you scroll. Rows have one height or `'auto'` (measured as they show). `selectable` makes it a listbox
 with an active row you move with the keys; `scrollTo` glides to any row.
 ```js
-import { virtualList } from '@tandem/components'
+import { virtualList } from '@gecko-ui-kit/components'
 
 const list = virtualList(document.querySelector('#contacts'), {
   items: contacts,                     // or a count: 10000
@@ -555,7 +555,7 @@ list.select(2500)
 A month with its events: chips on each day, a bar across the days for anything longer, “+2 more” when a day is full.
 Months slide the way you go; with `draggable` an event lifts and lands on another day.
 ```js
-import { calendar } from '@tandem/components'
+import { calendar } from '@gecko-ui-kit/components'
 
 const team = calendar(document.querySelector('#team'), {
   events: [
@@ -578,7 +578,7 @@ Attach it to a password field. Four bars fill one after another and change colou
 (too weak → weak → okay → strong), each rule ticks itself off with a drawn tick, and a padlock clicks shut when the
 password is strong. `reveal: true` adds a show / hide eye (also on its own as `passwordToggle`).
 ```js
-import { passwordMeter, passwordToggle } from '@tandem/components'
+import { passwordMeter, passwordToggle } from '@gecko-ui-kit/components'
 
 const pw = passwordMeter(document.querySelector('#new-password'), {
   min: 8,                 // the default length rule
@@ -601,7 +601,7 @@ the password has a show / hide eye and, on sign-up, a strength meter (`passwordM
 Each field is checked before sending (red, a message under it, a shake); `onSubmit` may return a Promise (spinner,
 error on reject). It sends nothing by itself.
 ```js
-import { authForm } from '@tandem/components'
+import { authForm } from '@gecko-ui-kit/components'
 
 const auth = authForm(document.querySelector('#auth'), {
   mode: 'in',                                                   // or 'up'
@@ -622,7 +622,7 @@ Parts of a whole as a ring. Slices draw in one after another when the chart scro
 counts up in the middle. Point at a slice or its legend row (or use the arrow keys) to lift it and see its
 value and share; click or Enter keeps it picked. `set()` morphs the slices to the new shares.
 ```js
-import { donut } from '@tandem/components'
+import { donut } from '@gecko-ui-kit/components'
 
 const chart = donut(document.querySelector('#sales'), {
   data: [
@@ -646,7 +646,7 @@ One number against a range or a goal, on a half-circle dial. The arc fills, the 
 with a small overshoot and the number counts up; `set()` swings from where it is now. Add a `goal` tick and
 coloured `zones` if you like.
 ```js
-import { gauge } from '@tandem/components'
+import { gauge } from '@gecko-ui-kit/components'
 
 const sales = gauge(document.querySelector('#today'), {
   value: 864, min: 0, max: 1500,
@@ -665,7 +665,7 @@ Busy days at a glance: one square per day, weeks across and weekdays down, darke
 top and a “Less ▢▢▢▢ More” key. Squares grow in week by week when it scrolls into view, a small card glides from
 square to square on hover or with the arrow keys, and `set()` re-shades everything in a ripple.
 ```js
-import { heatmap } from '@tandem/components'
+import { heatmap } from '@gecko-ui-kit/components'
 
 const busy = heatmap(document.querySelector('#busy'), {
   data: [{ date: '2026-12-03', value: 14 }, { date: '2026-12-04', value: 21 }],   // or (date) => number | null
@@ -683,7 +683,7 @@ A ranked list with a bar for each value. On `set()` every row glides to its new 
 to their new value, climbers flash and show “▲2”, new rows slide in and rows that drop out fade away. A polite
 status tells screen readers who moved up.
 ```js
-import { leaderboard } from '@tandem/components'
+import { leaderboard } from '@gecko-ui-kit/components'
 
 const best = leaderboard(document.querySelector('#best'), {
   items: [
@@ -703,7 +703,7 @@ best.items                    // [{ …item, rank }]
 An orbit loader: a comet with a glowing head sweeps round a faint ring. Pure CSS (keeps turning while scripts are busy),
 sized by `font-size` (the ring is 1em across). With reduced motion the comet stops and the ring breathes slowly.
 ```js
-import { spinner } from '@tandem/components'
+import { spinner } from '@gecko-ui-kit/components'
 
 list.innerHTML = spinner({ size: 36, label: 'Loading bookings…', stack: true })
 button.querySelector('svg').outerHTML = spinner({ size: '1.15em', tone: 'current', decorative: true })

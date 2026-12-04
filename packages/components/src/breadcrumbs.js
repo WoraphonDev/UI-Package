@@ -4,8 +4,8 @@
    How it moves: set(items) treats a new path like a route change — the steps both paths share
    stay put, the steps that are no longer there fade and slide away, and the new steps slide in
    from the right one after another. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

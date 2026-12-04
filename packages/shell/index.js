@@ -1,4 +1,4 @@
-/* @tandem/shell — a full app frame from one config object.
+/* @gecko-ui-kit/shell — a full app frame from one config object.
    Sidebar (stretchy pill, sub-menu accordion, collapse to rail with FLIP, hover flyout),
    topbar (breadcrumbs, search → palette, theme reveal, bell, primary action),
    page header (split-letter title, tabs with a stretchy underline), hash router with
@@ -12,10 +12,10 @@
      pages: { home: { head: (sub) => ({ title: 'Home', sub: 'Hello' }), body: (sub) => '<div class="card">…</div>', mount: (el, sub, app) => {} } },
    });
 */
-import { icon } from '@tandem/icons';
-import * as M from '@tandem/motion';
-import * as C from '@tandem/components';
-import * as O from '@tandem/overlays';
+import { icon } from '@gecko-ui-kit/icons';
+import * as M from '@gecko-ui-kit/motion';
+import * as C from '@gecko-ui-kit/components';
+import * as O from '@gecko-ui-kit/overlays';
 
 const { g, D, RM, $$, esc } = M;
 

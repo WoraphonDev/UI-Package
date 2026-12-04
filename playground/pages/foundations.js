@@ -1,5 +1,5 @@
 /* Foundations pages. Each key is a sub-page id from nav.js. See kit.js for the definition format. */
-import { ICONS } from '@tandem/icons';
+import { ICONS } from '@gecko-ui-kit/icons';
 import { M, C, O, icon, esc } from '../kit.js';
 
 /* ---------------- shared helpers ---------------- */
@@ -195,7 +195,7 @@ export default {
         html: (c) => `<h1 class="fd-title">${esc(c.text)}</h1>`,
         mount: (stage, c) => { M.title(stage.querySelector('.fd-title'), { stagger: c.stagger, tilt: c.tilt, duration: c.duration }); },
         code: (c) => [
-          { label: 'JS', lang: 'js', code: `import { title, retitle } from '@tandem/motion'
+          { label: 'JS', lang: 'js', code: `import { title, retitle } from '@gecko-ui-kit/motion'
 
 const h1 = document.querySelector('h1')
 title(h1, { stagger: ${c.stagger}, tilt: ${c.tilt}, duration: ${c.duration} })
@@ -203,7 +203,7 @@ title(h1, { stagger: ${c.stagger}, tilt: ${c.tilt}, duration: ${c.duration} })
 // later: change the words and play it again
 retitle(h1, 'See you tomorrow')` },
           { label: 'HTML', lang: 'html', code: `<h1>${esc(c.text)}</h1>` },
-          { label: 'CSS', lang: 'css', code: `/* already in @tandem/motion/motion.css */
+          { label: 'CSS', lang: 'css', code: `/* already in @gecko-ui-kit/motion/motion.css */
 .word { display: inline-block; overflow: hidden; }
 .ch   { display: inline-block; }` },
         ],
@@ -316,10 +316,10 @@ retitle(h1, 'See you tomorrow')` },
           { label: 'CSS', lang: 'css', code: `.card  { box-shadow: var(--shadow-1); transition: box-shadow .3s; }
 ${c.grow ? '.card:hover { box-shadow: var(--shadow-2); }\n' : ''}.menu  { box-shadow: var(--shadow-2); }
 .modal { box-shadow: var(--shadow-3); }` },
-          { label: 'JS', lang: 'js', code: `import { lift } from '@tandem/motion'
+          { label: 'JS', lang: 'js', code: `import { lift } from '@gecko-ui-kit/motion'
 
 lift(document)   // every [data-lift] rises on hover (mouse and trackpad only)
-// bindAll(root) from @tandem/components does this for you` },
+// bindAll(root) from @gecko-ui-kit/components does this for you` },
         ],
       },
     ],
@@ -368,7 +368,7 @@ lift(document)   // every [data-lift] rises on hover (mouse and trackpad only)
         },
         update: (stage, c) => applyIcons(stage, c),
         code: (c) => [
-          { label: 'JS', lang: 'js', code: `import { icon, ICONS, register } from '@tandem/icons'
+          { label: 'JS', lang: 'js', code: `import { icon, ICONS, register } from '@gecko-ui-kit/icons'
 
 button.innerHTML = icon('search', '', { stroke: ${c.stroke} }) + '<span>Search</span>'
 

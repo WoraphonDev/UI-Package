@@ -5,8 +5,8 @@
    a tick; a failed one shows why with Retry. Files that are too big, of the wrong type or one too
    many get a row that says why, the zone shakes and a screen reader hears it. Removed rows fold
    away. You bring the upload function; without one the files are only listed, ready for a form. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

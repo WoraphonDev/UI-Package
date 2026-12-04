@@ -209,7 +209,7 @@ export default {
           return stop;
         },
         code: (c) => [
-          { label: 'JS', lang: 'js', code: `import { indicator, trackIndicator } from '@tandem/motion'
+          { label: 'JS', lang: 'js', code: `import { indicator, trackIndicator } from '@gecko-ui-kit/motion'
 
 const nav = document.querySelector('.menu')
 const pill = nav.querySelector('.menu__pill')
@@ -293,7 +293,7 @@ nav.addEventListener('click', (e) => {
           stage.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => { M.pop(b); const d = +b.dataset.go; go(cur + d, d); }));
         },
         code: (c) => [
-          JS(`import { swap, swapTiming${c.rise ? ', rise' : ''} } from '@tandem/motion'
+          JS(`import { swap, swapTiming${c.rise ? ', rise' : ''} } from '@gecko-ui-kit/motion'
 
 // timing shared by every swap: seconds for out / in, pixels for shift / enter
 Object.assign(swapTiming, { out: ${c.out}, in: ${c.in}, shift: ${c.shift}, enter: ${c.enter} })
@@ -362,7 +362,7 @@ prevBtn.addEventListener('click', () => go(page - 1, -1))`),
           if (k === 'text') M.retitle(h, c.text, titleOpts(c)); else M.title(h, titleOpts(c));
         },
         code: (c) => [
-          JS(`import { title, retitle } from '@tandem/motion'
+          JS(`import { title, retitle } from '@gecko-ui-kit/motion'
 
 const h = document.querySelector('.hero')
 const opts = { stagger: ${c.stagger}, tilt: ${c.tilt}, duration: ${c.duration} }
@@ -377,7 +377,7 @@ retitle(h, ${q(c.text)}, opts)`),
 <h2 class="hero" aria-label="…">
   <span class="word" aria-hidden="true"><span class="ch">M</span>…</span> …
 </h2> -->`),
-          CSS(`/* already in @tandem/motion/motion.css */
+          CSS(`/* already in @gecko-ui-kit/motion/motion.css */
 .word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
 .ch { display: inline-block; will-change: transform; }`),
         ],
@@ -406,7 +406,7 @@ retitle(h, ${q(c.text)}, opts)`),
           return () => clearTimeout(t);
         },
         code: (c) => [
-          JS(`import { title, retitle } from '@tandem/motion'
+          JS(`import { title, retitle } from '@gecko-ui-kit/motion'
 
 const word = document.querySelector('.rotating')
 const words = [${wordList(c).map(q).join(', ')}]
@@ -426,7 +426,7 @@ setInterval(() => {
       ['title(el, opts)', 'Split the text into letters and roll them up. Options: <code>delay</code>, <code>stagger</code> (0.022), <code>tilt</code> (6°), <code>duration</code> (0.85). Returns the tween.'],
       ['retitle(el, text, opts)', 'Replace the text, then play <code>title()</code> again.'],
       ['split(el)', 'Wrap each word in <code>.word</code> and each letter in <code>.ch</code>, and set <code>aria-label</code>. Only splits again when the text changes. Returns the letters.'],
-      ['motion.css', '<code>.word</code> is the mask and <code>.ch</code> is the moving letter. Include <code>@tandem/motion/motion.css</code>.'],
+      ['motion.css', '<code>.word</code> is the mask and <code>.ch</code> is the moving letter. Include <code>@gecko-ui-kit/motion/motion.css</code>.'],
     ],
   },
 
@@ -449,7 +449,7 @@ setInterval(() => {
         html: () => `<div class="mo-grid">${TILES.map(tile).join('')}</div>`,
         mount: (stage, c) => { M.rise(stage.querySelectorAll('.mo-tile'), { y: c.y, stagger: c.stagger, duration: c.duration, delay: c.delay }); },
         code: (c) => [
-          JS(`import { rise } from '@tandem/motion'
+          JS(`import { rise } from '@gecko-ui-kit/motion'
 
 rise('.grid .tile', { y: ${c.y}, stagger: ${c.stagger}, duration: ${c.duration}, delay: ${c.delay} })`),
           HTML(`<div class="grid">
@@ -485,7 +485,7 @@ rise('.grid .tile', { y: ${c.y}, stagger: ${c.stagger}, duration: ${c.duration},
           });
         },
         code: (c) => { const { x, y } = slideXY(c); return [
-          JS(`import { slide, reveal } from '@tandem/motion'
+          JS(`import { slide, reveal } from '@gecko-ui-kit/motion'
 
 slide('.list .row', { x: ${x}, y: ${y}, stagger: ${c.stagger} })
 
@@ -516,7 +516,7 @@ reveal(more)                     // a small fade-down`),
         html: () => `<div class="mo-deal">${DEAL.map(([ic, l, h]) => `<div class="mo-dealcard" style="--c:var(--hue-${h})">${icon(ic)}<span><b>${l}</b><small>Shift</small></span></div>`).join('')}</div>`,
         mount: (stage, c) => { M.deal(stage.querySelectorAll('.mo-dealcard'), { tilt: c.tilt, stagger: c.stagger }); },
         code: (c) => [
-          JS(`import { deal } from '@tandem/motion'
+          JS(`import { deal } from '@gecko-ui-kit/motion'
 
 deal('.hand .card', { tilt: ${c.tilt}, stagger: ${c.stagger} })`),
           HTML(`<div class="hand">
@@ -559,8 +559,8 @@ deal('.hand .card', { tilt: ${c.tilt}, stagger: ${c.stagger} })`),
           return () => clearTimeout(t);
         },
         code: (c) => [
-          JS(`import { countAll, count, tick, flash } from '@tandem/motion'
-import { kpi, num } from '@tandem/components'
+          JS(`import { countAll, count, tick, flash } from '@gecko-ui-kit/motion'
+import { kpi, num } from '@gecko-ui-kit/components'
 
 grid.innerHTML =
   kpi('Revenue', num(48250, '฿')) +
@@ -615,7 +615,7 @@ ${c.auto ? `setInterval(() => update(getRevenue()), 2600)   // changes by itself
           return () => clearTimeout(t);
         },
         code: (c) => [
-          JS(`import { count, tick } from '@tandem/motion'
+          JS(`import { count, tick } from '@gecko-ui-kit/motion'
 
 const fmt = (v) => Math.round(v).toLocaleString('en-US')
 count(totalEl, 2539, fmt, { from: 0 })     // first time: count up from 0
@@ -639,7 +639,7 @@ ${c.running ? `const timer = setInterval(update, ${ms(c.every)})   // stop with 
     api: [
       ['count(el, to, format, opts)', 'Count the text in <code>el</code> to <code>to</code>, starting from the value it showed last. <code>format(v)</code> turns the number into text (default <code>Math.round</code>). Options: <code>duration</code> (1.2), <code>delay</code>, <code>from</code>.'],
       ['countAll(root, selector)', 'Count up every <code>[data-count]</code> inside <code>root</code> from 0 with a small stagger. Reads <code>data-pre</code>, <code>data-suf</code> and <code>data-dec</code>.'],
-      ['num(value, pre, suf, dec)', 'From <code>@tandem/components</code>: the <code>&lt;span data-count&gt;</code> markup that <code>countAll</code> looks for.'],
+      ['num(value, pre, suf, dec)', 'From <code>@gecko-ui-kit/components</code>: the <code>&lt;span data-count&gt;</code> markup that <code>countAll</code> looks for.'],
       ['tick(el, up)', 'Tint the text green (<code>true</code>) or red (<code>false</code>) for a moment.'],
       ['flash(el)', 'A small bounce in the accent colour: “this just changed”.'],
     ],
@@ -676,7 +676,7 @@ ${c.running ? `const timer = setInterval(update, ${ms(c.every)})   // stop with 
           stage.__shuffle = () => show(false);
         },
         code: (c) => [
-          JS(`import { bars } from '@tandem/motion'
+          JS(`import { bars } from '@gecko-ui-kit/motion'
 
 const els = chart.querySelectorAll('.bar')     // ${c.n} bars
 let values = [${MONTHS.slice(0, c.n).map(() => rint(12, 100)).join(', ')}]
@@ -715,7 +715,7 @@ shuffleBtn.addEventListener('click', () => {
           M.growX(stage.querySelectorAll('.mo-hbar i'), { duration: c.duration });
         },
         code: (c) => [
-          JS(`import { growY, growX } from '@tandem/motion'
+          JS(`import { growY, growX } from '@gecko-ui-kit/motion'
 
 growY('.hist i', { ease: ${q(c.ease)}, stagger: ${c.stagger}, duration: ${c.duration} })
 growX('.channels i', { duration: ${c.duration} })`),
@@ -759,8 +759,8 @@ growX('.channels i', { duration: ${c.duration} })`),
           stage.__step = (d) => { const n = Math.max(0, Math.min(STEPS.length, now + d)); if (n !== now) show(n); };
         },
         code: (c) => [
-          JS(`import { meter, ring, steps, count } from '@tandem/motion'
-import { meter as meterHTML, ring as ringHTML, steps as stepsHTML } from '@tandem/components'
+          JS(`import { meter, ring, steps, count } from '@gecko-ui-kit/motion'
+import { meter as meterHTML, ring as ringHTML, steps as stepsHTML } from '@gecko-ui-kit/components'
 
 box.innerHTML = ringHTML(0, 104, 10, '<span class="pct">0</span>%')
   + meterHTML(0${c.tone === 'accent' ? '' : `, ${q(c.tone)}`})
@@ -821,7 +821,7 @@ count(box.querySelector('.pct'), 50)`),
           M.magnetic(stage, { strength: c.sx, strengthY: c.sy });
         },
         code: (c) => [
-          JS(`import { magnetic } from '@tandem/motion'
+          JS(`import { magnetic } from '@gecko-ui-kit/motion'
 
 // call it before bindAll() if you want your own strength:
 // each element is wired once and keeps its first settings
@@ -843,7 +843,7 @@ magnetic(document, { strength: ${c.sx}, strengthY: ${c.sy} })`),
           M.magnetic(stage, { strength: 0.25, strengthY: 0.35 });
         },
         code: (c) => [
-          JS(`import { magnetic } from '@tandem/motion'
+          JS(`import { magnetic } from '@gecko-ui-kit/motion'
 
 magnetic(document.querySelector('.dock'), { strength: 0.25, strengthY: 0.35 })`),
           HTML(`<nav class="dock">
@@ -880,7 +880,7 @@ magnetic(document.querySelector('.dock'), { strength: 0.25, strengthY: 0.35 })`)
         html: (c) => `<div class="mo-lifts ${c.shadow ? 'has-shadow' : ''}">${PROJECTS.map(([t, h, d, ppl]) => `<article class="mo-liftcard" data-lift="${c.y}"><span class="mo-liftcard__cover" style="--c:var(--hue-${h})"></span><b>${t}</b><span class="mo-liftcard__meta">${C.avs(ppl.map((i) => people[i]))}<small>${d}</small></span></article>`).join('')}</div>${hoverHint()}`,
         mount: (stage, c) => { M.lift(stage, c.y); },
         code: (c) => [
-          JS(`import { lift } from '@tandem/motion'
+          JS(`import { lift } from '@gecko-ui-kit/motion'
 
 lift(document, ${c.y})        // every [data-lift] inside rises ${Math.abs(c.y)}px on hover`),
           HTML(`<article class="project" data-lift>…</article>
@@ -951,7 +951,7 @@ lift(document, ${c.y})        // every [data-lift] inside rises ${Math.abs(c.y)}
           });
         },
         code: (c) => [
-          JS(`import { pop, wiggle, shake, flash${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+          JS(`import { pop, wiggle, shake, flash${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)     // every helper below now skips its motion (null = follow the OS again)
 ` : ''}
@@ -1004,7 +1004,7 @@ form.addEventListener('submit', (e) => {
           });
         },
         code: (c) => [
-          JS(`import { pop, tick, flash, shake${c.count ? ', count' : ''} } from '@tandem/motion'
+          JS(`import { pop, tick, flash, shake${c.count ? ', count' : ''} } from '@gecko-ui-kit/motion'
 
 const money = (v) => '฿' + Math.round(v).toLocaleString('en-US')
 let qty = 2
@@ -1021,7 +1021,7 @@ stepper.addEventListener('click', (e) => {
   ${c.count ? 'count(totalEl, qty * 320, money, { duration: 0.5 })' : 'totalEl.textContent = money(qty * 320)'}
   flash(totalEl)
 })`),
-          CSS(`/* already in @tandem/motion/motion.css */
+          CSS(`/* already in @gecko-ui-kit/motion/motion.css */
 .is-flash { animation: t-flash 1s var(--ease, ease); display: inline-block; }
 .tick-up { animation: t-tick-up 1.1s var(--ease, ease); }
 .tick-down { animation: t-tick-down 1.1s var(--ease, ease); }`),
@@ -1082,7 +1082,7 @@ stepper.addEventListener('click', (e) => {
           M.sortable(board, { items: '[data-drag]', zones: '[data-drop]', onChange: () => counts(true) });
         },
         code: [
-          JS(`import { sortable, landFrom } from '@tandem/motion'
+          JS(`import { sortable, landFrom } from '@gecko-ui-kit/motion'
 
 const board = document.querySelector('.board')
 
@@ -1107,7 +1107,7 @@ landFrom(card, from, { rotate: 4 })`),
   <div class="lane" data-drop><h3>Done</h3></div>
 </div>`),
           CSS(`.kcard { cursor: grab; user-select: none; }
-/* from @tandem/motion/motion.css: the card in your hand and the lane under it */
+/* from @gecko-ui-kit/motion/motion.css: the card in your hand and the lane under it */
 .is-drag { position: relative; z-index: 50; cursor: grabbing !important; box-shadow: var(--shadow-3) !important; }
 .is-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft) !important; }`),
         ],
@@ -1144,7 +1144,7 @@ landFrom(card, from, { rotate: 4 })`),
           });
         },
         code: (c) => [
-          JS(`import { drag, landFrom, pop, gsap } from '@tandem/motion'
+          JS(`import { drag, landFrom, pop, gsap } from '@gecko-ui-kit/motion'
 
 folders.addEventListener('pointerdown', (e) => {
   const file = e.target.closest('.file')
@@ -1206,7 +1206,7 @@ folders.addEventListener('pointerdown', (e) => {
           return () => removeEventListener('themechange', on);
         },
         code: (c) => [
-          JS(`import { toggleTheme, getTheme, restoreTheme } from '@tandem/motion'
+          JS(`import { toggleTheme, getTheme, restoreTheme } from '@gecko-ui-kit/motion'
 
 restoreTheme('my-app:theme')       // as early as possible, so the saved theme shows without a flash
 
@@ -1226,10 +1226,10 @@ window.addEventListener('themechange', (e) => {
   <svg class="i-moon">…</svg>
   <svg class="i-sun">…</svg>
 </button>`),
-          CSS(`/* already in @tandem/motion/motion.css: let the circle do the work */
+          CSS(`/* already in @gecko-ui-kit/motion/motion.css: let the circle do the work */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
-/* the theme is just an attribute on <html>; @tandem/tokens swaps the colours */
+/* the theme is just an attribute on <html>; @gecko-ui-kit/tokens swaps the colours */
 .theme-btn .i-sun, [data-theme="dark"] .theme-btn .i-moon { display: none; }
 [data-theme="dark"] .theme-btn .i-sun { display: block; }`),
         ],
@@ -1254,7 +1254,7 @@ window.addEventListener('themechange', (e) => {
             }
           });
         },
-        code: `import { theme, getTheme, shake } from '@tandem/motion'
+        code: `import { theme, getTheme, shake } from '@gecko-ui-kit/motion'
 
 lightBtn.addEventListener('click', () => {
   if (getTheme() === 'light') return shake(lightBtn)   // already light
@@ -1314,8 +1314,8 @@ darkBtn.addEventListener('click', () => {
         code: (c) => {
           const opts = [`path: ${q(c.path)}`, c.trail ? '' : 'trail: false', c.done !== 'Sent' ? `done: ${q(c.done)}` : '', `back: ${c.back}`].filter(Boolean);
           return [
-            JS(`import { btn } from '@tandem/components'
-import { sendOff${c.rm ? ', reduceMotion' : ''}, shake } from '@tandem/motion'
+            JS(`import { btn } from '@gecko-ui-kit/components'
+import { sendOff${c.rm ? ', reduceMotion' : ''}, shake } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // the button just switches to "${c.done}" — no flight
 ` : ''}
@@ -1334,7 +1334,7 @@ form.addEventListener('submit', async (e) => {
   <!-- any button with an <svg> plane and a <span> label works -->
   <button type="submit" class="btn btn--${c.variant}"><svg>…send icon…</svg><span>Send</span></button>
 </form>`),
-            CSS(`/* sendOff() needs the CSS in @tandem/motion/motion.css:
+            CSS(`/* sendOff() needs the CSS in @gecko-ui-kit/motion/motion.css:
    .fly (lets the plane leave the button), .fly__done, .fly__dot and .fly.is-sent.
    change the "sent" colour with the token: */
 :root { --good: #16a36a; }
@@ -1365,7 +1365,7 @@ ${c.trail ? '/* trail dots use --accent */\n.fly__dot { background: var(--accent
           });
         },
         code: (c) => [
-          JS(`import { sendOff } from '@tandem/motion'
+          JS(`import { sendOff } from '@gecko-ui-kit/motion'
 
 form.addEventListener('submit', (e) => {
   e.preventDefault()
@@ -1416,8 +1416,8 @@ form.addEventListener('submit', (e) => {
         code: (c) => {
           const opts = [c.order === 'last' ? "order: 'last'" : '', c.chew ? '' : 'chew: false', c.done !== 'Deleted' ? `done: ${q(c.done)}` : '', `back: ${c.back}`].filter(Boolean);
           return [
-            JS(`import { btn } from '@tandem/components'
-import { binEat${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+            JS(`import { btn } from '@gecko-ui-kit/components'
+import { binEat${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // the label just changes to "${c.done}"
 ` : ''}
@@ -1429,7 +1429,7 @@ del.addEventListener('click', () => {
 })`),
             HTML(`<!-- any button with a <span> label works; its icon is swapped for a bin with a lid -->
 <button type="button" class="btn btn--${c.variant}"><svg>…trash icon…</svg><span>Delete</span></button>`),
-            CSS(`/* binEat() uses .bin-eat, .bin__ch and .is-eaten from @tandem/motion/motion.css */
+            CSS(`/* binEat() uses .bin-eat, .bin__ch and .is-eaten from @gecko-ui-kit/motion/motion.css */
 ${c.variant === 'danger' ? '.btn--danger.is-eaten { background: color-mix(in srgb, var(--bad) 78%, #000); }   /* a darker red once eaten */' : `.bin-eat:not(.btn--danger).is-eaten { color: var(--bad); }   /* the ${c.variant} button turns red once eaten */`}`),
           ];
         },
@@ -1467,7 +1467,7 @@ ${c.variant === 'danger' ? '.btn--danger.is-eaten { background: color-mix(in srg
           return () => stage.removeEventListener('mo-refill', refill);
         },
         code: (c) => [
-          JS(`import { binEat${c.fold ? ', g' : ''} } from '@tandem/motion'
+          JS(`import { binEat${c.fold ? ', g' : ''} } from '@gecko-ui-kit/motion'
 
 list.addEventListener('click', (e) => {
   const del = e.target.closest('.btn')
@@ -1546,8 +1546,8 @@ ${c.ask ? `
         code: (c) => {
           const opts = [c.done !== 'Done' ? `done: ${q(c.done)}` : '', +c.back ? `back: ${c.back}` : ''].filter(Boolean);
           return [
-            JS(`import { btn } from '@tandem/components'
-import { edgeProgress${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+            JS(`import { btn } from '@gecko-ui-kit/components'
+import { edgeProgress${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // the outline and label just jump to each value
 ` : ''}
@@ -1575,7 +1575,7 @@ box.querySelector('.btn').addEventListener('click', async () => {${c.unknown ? `
 // the demo fakes the download: it takes about ${c.secs} s`),
             HTML(`<!-- any button with a <span> label; the icon becomes an arrow-and-tray -->
 <button type="button" class="btn${c.variant === 'plain' ? '' : ' btn--primary'}"><svg>…download icon…</svg><span>Download</span></button>`),
-            CSS(`/* edgeProgress() uses .edge, .edge__ring, .edge__line, .is-done and .is-failed from @tandem/motion/motion.css */
+            CSS(`/* edgeProgress() uses .edge, .edge__ring, .edge__line, .is-done and .is-failed from @gecko-ui-kit/motion/motion.css */
 ${c.variant === 'plain' ? '.edge__line { stroke: var(--accent); }   /* the growing line on a plain button */' : '.btn--primary.edge .edge__line { stroke: #fff; }   /* white line on the brand button */'}
 .edge.is-done { background: var(--good); }`),
           ];
@@ -1602,7 +1602,7 @@ ${c.variant === 'plain' ? '.edge__line { stroke: var(--accent); }   /* the growi
           return () => stops.forEach((f) => f());
         },
         code: (c) => [
-          JS(`import { edgeProgress } from '@tandem/motion'
+          JS(`import { edgeProgress } from '@gecko-ui-kit/motion'
 
 document.querySelectorAll('.file .btn').forEach((button) => {
   const mb = +button.dataset.mb
@@ -1669,7 +1669,7 @@ document.querySelectorAll('.file .btn').forEach((button) => {
           const field = [`placeholder: ${q(c.ph)}`, c.look === 'quiet' ? "look: 'quiet'" : '', c.size === 'sm' ? "size: 'sm'" : ''].filter(Boolean).join(', ');
           const opts = [`width: ${c.width}`, c.typing ? '' : 'typing: false', c.auto ? '' : 'autoClose: false', c.key ? "key: '/'" : ''].filter(Boolean);
           return [
-            JS(`import { expandSearch, searchField${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+            JS(`import { expandSearch, searchField${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // it just appears open or closed, no stretching
 ` : ''}
@@ -1688,7 +1688,7 @@ ${c.key ? '\n// press / anywhere on the page to open it (not while typing in ano
   <input class="xs__input" type="search" name="q" aria-label="Search" placeholder="${esc(c.ph)}">
   <button type="button" class="xs__close" aria-label="Close search"><svg>…×…</svg></button>
 </form>`),
-            CSS(`/* expandSearch() uses .xs, .xs__btn, .xs__input, .xs__close and .is-open from @tandem/motion/motion.css */
+            CSS(`/* expandSearch() uses .xs, .xs__btn, .xs__input, .xs__close and .is-open from @gecko-ui-kit/motion/motion.css */
 .xs { --xs-h: ${c.size === 'sm' ? 36 : 44}px; }   /* height of the round button${c.size === 'sm' ? ' (xs--sm)' : ''} */
 ${c.look === 'quiet' ? '.xs--quiet:not(.is-open) { background: transparent; border-color: transparent; }   /* just the icon until it opens */' : '.xs.is-open:focus-within { border-color: var(--accent); }   /* the open field gets the accent ring */'}`),
           ];
@@ -1724,7 +1724,7 @@ ${c.look === 'quiet' ? '.xs--quiet:not(.is-open) { background: transparent; bord
           return () => s.destroy();
         },
         code: (c) => [
-          JS(`import { expandSearch, g, D } from '@tandem/motion'
+          JS(`import { expandSearch, g, D } from '@gecko-ui-kit/motion'
 
 const rows = [...menu.querySelectorAll('li')]
 ${c.mark ? `const mark = (name, s) => {   // wrap the matching part in <mark>
@@ -1801,8 +1801,8 @@ expandSearch(menu.querySelector('.xs'), {
           const opts = [+c.dur !== 1.2 ? `duration: ${c.dur}` : '', c.look === 'ring' ? "look: 'ring'" : '', c.tone !== 'bad' ? `tone: '${c.tone}'` : '',
             c.hint !== 'Hold to confirm' ? `hint: ${q(c.hint)}` : '', c.done !== 'Done' ? `done: ${q(c.done)}` : '', +c.back ? `back: ${c.back}` : ''].filter(Boolean);
           return [
-            JS(`import { ${c.look === 'ring' ? 'iconBtn' : 'btn'} } from '@tandem/components'
-import { holdConfirm${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+            JS(`import { ${c.look === 'ring' ? 'iconBtn' : 'btn'} } from '@gecko-ui-kit/components'
+import { holdConfirm${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // the colour still fills (it shows how long to hold), but nothing shakes or bursts
 ` : ''}
@@ -1816,7 +1816,7 @@ holdConfirm(box.querySelector('button'), {
             HTML(c.look === 'ring' ? `<!-- a round icon button: the circle fills round it -->
 <button type="button" class="iconbtn" aria-label="Delete"><svg>…trash…</svg></button>` : `<!-- any button with an icon and a <span> label -->
 <button type="button" class="btn"><svg>…trash…</svg><span>Delete account</span></button>`),
-            CSS(`/* holdConfirm() uses .hold, .hold__fill, .hold__ring and .is-done from @tandem/motion/motion.css.
+            CSS(`/* holdConfirm() uses .hold, .hold__fill, .hold__ring and .is-done from @gecko-ui-kit/motion/motion.css.
    The colour comes from --hold-c (set by tone); your own: */
 .hold--${c.tone} { --hold-c: ${c.tone === 'bad' ? '#e0464c' : c.tone === 'good' ? '#16a36a' : '#5b4cf0'}; }${c.look === 'ring' ? `
 .iconbtn.hold { width: 64px; height: 64px; border-radius: 50%; }` : ''}`),
@@ -1843,7 +1843,7 @@ holdConfirm(box.querySelector('button'), {
         code: (c) => {
           const T = HOLD_T[c.lang];
           return [
-            JS(`import { holdConfirm } from '@tandem/motion'
+            JS(`import { holdConfirm } from '@gecko-ui-kit/motion'
 
 const rows = [${T.rows.map((r) => `\n  ['#${r[3]}', '${r[4]}', ${q(r[5])}]`).join(',')},
 ]
@@ -1915,8 +1915,8 @@ rows.forEach(([selector, tone, done]) => holdConfirm(document.querySelector(sele
           const opts = [c.mode === 'glide' ? "mode: 'glide'" : '', c.splash ? '' : 'splash: false'].filter(Boolean);
           const vars = [c.skin === 'colour' ? `--lq-bg: ${c.color}; --lq-ink: rgba(255, 255, 255, .72); --lq-on: #fff; --lq-on-ink: ${c.color}; --lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--lq-on: ${c.color};` : ''].filter(Boolean);
           return [
-            JS(`import { icon } from '@tandem/icons'
-import { liquidBar, liquidTabs${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+            JS(`import { icon } from '@gecko-ui-kit/icons'
+import { liquidBar, liquidTabs${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // the bubble just jumps to the new tab
 ` : ''}
@@ -1936,7 +1936,7 @@ liquidTabs(phone.querySelector('.lq'), {
   <a class="lq__tab is-on" href="#/home" aria-current="page"><span class="lq__ic"><svg>…</svg></span><span class="lq__lb">Home</span></a>
   …
 </nav>`),
-            CSS(`/* liquidTabs() uses the .lq classes from @tandem/motion/motion.css. Restyle it with these: */
+            CSS(`/* liquidTabs() uses the .lq classes from @gecko-ui-kit/motion/motion.css. Restyle it with these: */
 .lq {
   --lq-h: 64px;      /* bar height */
   --lq-bub: 56px;    /* bubble size */
@@ -1957,7 +1957,7 @@ liquidTabs(phone.querySelector('.lq'), {
         html: (c) => `<div class="mo-lqfloat" style="--lq-bub: ${c.bub}px; --lq-dot: ${c.bub - 14}px; --lq-lift: ${c.lift}px">${M.liquidBar(LQ_ICONS.map(([label, ic]) => ({ label, icon: icon(ic) })), { label: 'Quick tabs', labels: false, active: 1 })}</div>`,
         mount: (stage, c) => { const bar = M.liquidTabs(stage.querySelector('.lq'), { mode: c.mode }); return () => bar.destroy(); },
         code: (c) => [
-          JS(`import { liquidBar, liquidTabs } from '@tandem/motion'
+          JS(`import { liquidBar, liquidTabs } from '@gecko-ui-kit/motion'
 
 box.innerHTML = liquidBar(tabs, { labels: false, active: 1 })   // labels stay for screen readers
 liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' }"})`),
@@ -2022,8 +2022,8 @@ liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' 
           const opts = [`format: { style: 'currency', currency: '${T.currency}', minimumFractionDigits: 0, maximumFractionDigits: 0 }`, `locale: '${T.locale}'`,
             +c.duration !== 0.9 ? `duration: ${c.duration}` : '', +c.stagger !== 0.06 ? `stagger: ${c.stagger}` : '', c.direction !== 'auto' ? `direction: '${c.direction}'` : ''].filter(Boolean);
           return [
-            JS(`import { odometer${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
-import { seg, bindSeg } from '@tandem/components'
+            JS(`import { odometer${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+import { seg, bindSeg } from '@gecko-ui-kit/components'
 ${c.rm ? `
 reduceMotion(true)   // prices change straight away, no rolling
 ` : ''}
@@ -2046,7 +2046,7 @@ bindSeg(periodBox, (name, period) => show(period))   // ${c.direction === 'auto'
 <!-- odometer() fills #plan-1 with
   <span class="odo__sr">${esc(new Intl.NumberFormat(T.locale, odoMoney(T)).format(T.plans[0][1]))}</span>   ← what screen readers hear
   <span class="odo__vis" aria-hidden="true">…one column per digit…</span> -->`),
-            CSS(`/* .odo, .odo__col and .odo__reel come from @tandem/motion/motion.css */
+            CSS(`/* .odo, .odo__col and .odo__reel come from @gecko-ui-kit/motion/motion.css */
 .price b { font-size: 44px; font-weight: 800; --odo-lh: 1.1; }   /* row height of the reels */
 .price small { color: var(--muted); }`),
           ];
@@ -2075,8 +2075,8 @@ bindSeg(periodBox, (name, period) => show(period))   // ${c.direction === 'auto'
         code: (c) => {
           const extra = [+c.duration !== 0.9 ? `duration: ${c.duration}` : '', +c.stagger !== 0.06 ? `stagger: ${c.stagger}` : '', c.direction !== 'auto' ? `direction: '${c.direction}'` : ''].filter(Boolean).join(', ');
           return [
-            JS(`import { odometer } from '@tandem/motion'
-import { kpi } from '@tandem/components'
+            JS(`import { odometer } from '@gecko-ui-kit/motion'
+import { kpi } from '@gecko-ui-kit/components'
 
 grid.innerHTML = kpi('Revenue today', '<span id="revenue"></span>') + kpi('Orders', '<span id="orders"></span>') + kpi('Conversion', '<span id="conv"></span>')
 
@@ -2139,8 +2139,8 @@ ${c.auto ? 'setInterval(async () => update(await getStats()), 2600)   // changes
           const opts = [+c.count !== 120 ? `count: ${c.count}` : '', +c.spread !== 100 ? `spread: ${c.spread}` : '', +c.gravity !== 1 ? `gravity: ${c.gravity}` : '',
             c.shapes !== 'mix' ? `shapes: [${CF_SHAPES[c.shapes].map((x) => `'${x}'`).join(', ')}]` : '', cfColorsCode(c.colors)].filter(Boolean);
           return [
-            JS(`import { confetti, pop${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
-import { btn } from '@tandem/components'
+            JS(`import { confetti, pop${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
+import { btn } from '@gecko-ui-kit/components'
 ${c.rm ? `
 reduceMotion(true)   // nothing flies: a few soft sparkles twinkle at the button for half a second
 ` : ''}
@@ -2157,7 +2157,7 @@ button.addEventListener('click', () => {
             CSS(c.colors === 'theme' ? `/* the default colours are read from the theme where the burst starts:
    --accent, --hue-amber, --hue-teal, --hue-rose, --hue-sky, --hue-violet, --good */
 :root { --accent: #5b4cf0; }` : `/* colors: 'var(--accent)' style values are read from the theme where the burst starts */
-.confetti-layer { /* from @tandem/motion/motion.css: fixed over the page, ignores the mouse */ }`),
+.confetti-layer { /* from @gecko-ui-kit/motion/motion.css: fixed over the page, ignores the mouse */ }`),
           ];
         },
       },
@@ -2202,7 +2202,7 @@ button.addEventListener('click', () => {
       confetti({ x: innerWidth * f, y: -20 }, { angle: 270, spread: 140, velocity: 0.4, count: 40${d ? ', ' + d : ''} })),`
               : `confetti(payButton${d ? `, { ${d} }` : ''}),`;
           return [
-            JS(`import { confetti, pop } from '@tandem/motion'
+            JS(`import { confetti, pop } from '@gecko-ui-kit/motion'
 
 payButton.addEventListener('click', async () => {
   payButton.disabled = true
@@ -2283,7 +2283,7 @@ ${c.wait ? `  await Promise.all(bursts)            // resolves when the last pie
         code: (c) => {
           const T = BG_T[c.lang];
           return [
-            JS(`import { bindBurger, burgerIcon, gsap${c.rm ? ', reduceMotion' : ''} } from '@tandem/motion'
+            JS(`import { bindBurger, burgerIcon, gsap${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
 ${c.rm ? `
 reduceMotion(true)   // the icon swaps at once and the menu just appears
 ` : ''}
@@ -2314,7 +2314,7 @@ links.forEach((a) => a.addEventListener('click', () => menu.set(false)))   // Es
   </nav>
   <a class="btn btn--primary btn--block" href="/book">${esc(T.cta)}</a>
 </div>`),
-            CSS(`/* .burger comes from @tandem/motion/motion.css */
+            CSS(`/* .burger comes from @gecko-ui-kit/motion/motion.css */
 .menu { overflow: hidden; }   /* so the height can unfold */
 .menu nav a { display: block; padding: 12px 0; font-size: 22px; font-weight: 700; }`),
           ];
@@ -2346,7 +2346,7 @@ links.forEach((a) => a.addEventListener('click', () => menu.set(false)))   // Es
         code: (c) => {
           const cls = c.size === 'md' ? '' : `{ cls: 'burger--${c.size}' }`;
           return [
-            JS(`import { burgerIcon, burger, bindBurger } from '@tandem/motion'
+            JS(`import { burgerIcon, burger, bindBurger } from '@gecko-ui-kit/motion'
 
 button.innerHTML = burgerIcon(${cls})
 bindBurger(button${+c.duration !== 0.45 ? `, { duration: ${c.duration} }` : ''})       // click toggles; label "Open menu" / "Close menu"

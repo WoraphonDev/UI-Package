@@ -1,7 +1,7 @@
-/* Playground — built with @tandem/shell itself, so the menu you click is the library's sidebar. */
-import { createShell } from '@tandem/shell';
-import * as M from '@tandem/motion';
-import * as C from '@tandem/components';
+/* Playground — built with @gecko-ui-kit/shell itself, so the menu you click is the library's sidebar. */
+import { createShell } from '@gecko-ui-kit/shell';
+import * as M from '@gecko-ui-kit/motion';
+import * as C from '@gecko-ui-kit/components';
 import * as kit from './kit.js';
 import { SECTIONS } from './nav.js';
 import start from './pages/start.js';

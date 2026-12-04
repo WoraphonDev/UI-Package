@@ -1,5 +1,5 @@
 {
-  "name": "@tandem/icons",
+  "name": "@gecko-ui-kit/icons",
   "version": "0.3.0",
   "description": "Stroke icon set as inline SVG strings.",
   "keywords": [

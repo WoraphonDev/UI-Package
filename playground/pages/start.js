@@ -3,12 +3,12 @@ import { M, C, O, icon, esc, people, codeBlock } from '../kit.js';
 
 /* ---------------- shared bits ---------------- */
 const PACKAGES = [
-  ['@tandem/tokens', 'droplet', 'Colours, type sizes, radius, spacing and shadows as CSS variables, in light and dark. Plus a tiny reset.'],
-  ['@tandem/icons', 'star', 'Simple line icons. <code>icon(\'search\')</code> gives you an SVG you can drop into any HTML.'],
-  ['@tandem/motion', 'sparkle', 'Every animation: stretchy indicator, page swap, text reveal, rise, count-up, drag &amp; drop, theme reveal and more.'],
-  ['@tandem/components', 'layers', 'Buttons, inputs, segmented, switch, tabs, tags, avatars, cards, tables, meters and rings, already wired to the motion.'],
-  ['@tandem/overlays', 'window', 'Things that pop up: tooltip, popover, menu, modal, drawer, toast and a command palette.'],
-  ['@tandem/shell', 'sidebar', 'A whole app frame from one config: sidebar with rail and flyout, topbar, page header, router and mobile tab bar.'],
+  ['@gecko-ui-kit/tokens', 'droplet', 'Colours, type sizes, radius, spacing and shadows as CSS variables, in light and dark. Plus a tiny reset.'],
+  ['@gecko-ui-kit/icons', 'star', 'Simple line icons. <code>icon(\'search\')</code> gives you an SVG you can drop into any HTML.'],
+  ['@gecko-ui-kit/motion', 'sparkle', 'Every animation: stretchy indicator, page swap, text reveal, rise, count-up, drag &amp; drop, theme reveal and more.'],
+  ['@gecko-ui-kit/components', 'layers', 'Buttons, inputs, segmented, switch, tabs, tags, avatars, cards, tables, meters and rings, already wired to the motion.'],
+  ['@gecko-ui-kit/overlays', 'window', 'Things that pop up: tooltip, popover, menu, modal, drawer, toast and a command palette.'],
+  ['@gecko-ui-kit/shell', 'sidebar', 'A whole app frame from one config: sidebar with rail and flyout, topbar, page header, router and mobile tab bar.'],
 ];
 
 /* Numbers for the intro demo, per time range */
@@ -98,8 +98,8 @@ export default {
           });
         },
         code: [
-          { label: 'JS', lang: 'js', code: `import { title, rise, slide, count, meter } from '@tandem/motion'
-import { seg, kpi, bindAll } from '@tandem/components'
+          { label: 'JS', lang: 'js', code: `import { title, rise, slide, count, meter } from '@gecko-ui-kit/motion'
+import { seg, kpi, bindAll } from '@gecko-ui-kit/components'
 
 const card = document.querySelector('.overview')
 bindAll(card)                                    // makes the seg's thumb stretchy
@@ -164,10 +164,10 @@ card.querySelectorAll('.meter > i').forEach((bar, i) => meter(bar, [0.82, 0.64, 
         title: 'Install with npm',
         body: `<p>Once the packages are published, this is all you need. <code>gsap</code> is listed separately because the motion runs on it, and your project should own its copy.</p>
           ${codeBlock([
-            { label: 'Everything', lang: 'sh', code: 'npm install gsap @tandem/tokens @tandem/icons @tandem/motion @tandem/components @tandem/overlays @tandem/shell' },
-            { label: 'Just motion', lang: 'sh', code: 'npm install gsap @tandem/tokens @tandem/motion' },
-            { label: 'Components', lang: 'sh', code: 'npm install gsap @tandem/tokens @tandem/components' },
-            { label: 'App shell', lang: 'sh', code: 'npm install gsap @tandem/tokens @tandem/shell' },
+            { label: 'Everything', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/icons @gecko-ui-kit/motion @gecko-ui-kit/components @gecko-ui-kit/overlays @gecko-ui-kit/shell' },
+            { label: 'Just motion', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/motion' },
+            { label: 'Components', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/components' },
+            { label: 'App shell', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/shell' },
           ])}
           <p>Packages bring the ones they depend on with them: <code>components</code> brings <code>icons</code> and <code>motion</code>, <code>overlays</code> adds <code>components</code>, and <code>shell</code> brings all of them.</p>`,
       },
@@ -175,20 +175,20 @@ card.querySelectorAll('.meter > i').forEach((bar, i) => meter(bar, [0.82, 0.64, 
         title: 'Load the CSS, in this order',
         body: `<p>Each package that has styles ships one CSS file. Load them in this order, because later files build on earlier ones. Skip any package you did not install.</p>
           ${codeBlock([
-            { label: 'JS (bundler)', lang: 'js', code: `import '@tandem/tokens/style.css'      // variables + small reset (always first)
-import '@tandem/motion/motion.css'     // what the animations need
-import '@tandem/components/style.css'  // buttons, inputs, cards…
-import '@tandem/overlays/style.css'    // popovers, modals, toasts…
-import '@tandem/shell/style.css'       // sidebar, topbar, page header
+            { label: 'JS (bundler)', lang: 'js', code: `import '@gecko-ui-kit/tokens/style.css'      // variables + small reset (always first)
+import '@gecko-ui-kit/motion/motion.css'     // what the animations need
+import '@gecko-ui-kit/components/style.css'  // buttons, inputs, cards…
+import '@gecko-ui-kit/overlays/style.css'    // popovers, modals, toasts…
+import '@gecko-ui-kit/shell/style.css'       // sidebar, topbar, page header
 import './my-styles.css'               // your own styles and brand last` },
-            { label: 'HTML', lang: 'html', code: `<link rel="stylesheet" href="node_modules/@tandem/tokens/style.css">
-<link rel="stylesheet" href="node_modules/@tandem/motion/motion.css">
-<link rel="stylesheet" href="node_modules/@tandem/components/style.css">
-<link rel="stylesheet" href="node_modules/@tandem/overlays/style.css">
-<link rel="stylesheet" href="node_modules/@tandem/shell/style.css">
+            { label: 'HTML', lang: 'html', code: `<link rel="stylesheet" href="node_modules/@gecko-ui-kit/tokens/style.css">
+<link rel="stylesheet" href="node_modules/@gecko-ui-kit/motion/motion.css">
+<link rel="stylesheet" href="node_modules/@gecko-ui-kit/components/style.css">
+<link rel="stylesheet" href="node_modules/@gecko-ui-kit/overlays/style.css">
+<link rel="stylesheet" href="node_modules/@gecko-ui-kit/shell/style.css">
 <link rel="stylesheet" href="my-styles.css">` },
           ])}
-          <p>Want only the variables without the reset? Use <code>@tandem/tokens/tokens.css</code> instead of <code>style.css</code>.</p>`,
+          <p>Want only the variables without the reset? Use <code>@gecko-ui-kit/tokens/tokens.css</code> instead of <code>style.css</code>.</p>`,
       },
       {
         title: 'Hello, Tandem',
@@ -204,14 +204,14 @@ import './my-styles.css'               // your own styles and brand last` },
           stage.querySelector('.btn').addEventListener('click', (e) => { M.pop(e.currentTarget); O.toast('Hi there!', { icon: 'sparkle' }); });
         },
         code: [
-          { label: 'main.js', lang: 'js', code: `import '@tandem/tokens/style.css'
-import '@tandem/motion/motion.css'
-import '@tandem/components/style.css'
-import '@tandem/overlays/style.css'
+          { label: 'main.js', lang: 'js', code: `import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import '@gecko-ui-kit/overlays/style.css'
 
-import { rise } from '@tandem/motion'
-import { btn, bindAll } from '@tandem/components'
-import { toast } from '@tandem/overlays'
+import { rise } from '@gecko-ui-kit/motion'
+import { btn, bindAll } from '@gecko-ui-kit/components'
+import { toast } from '@gecko-ui-kit/overlays'
 
 const app = document.querySelector('#app')
 app.innerHTML = \`<div class="card">
@@ -237,7 +237,7 @@ app.querySelector('.btn').addEventListener('click', () => toast('Hi there!', { i
 </html>` },
           { label: 'Terminal', lang: 'sh', code: `npm create vite@latest hello -- --template vanilla
 cd hello
-npm install gsap @tandem/tokens @tandem/motion @tandem/components @tandem/overlays
+npm install gsap @gecko-ui-kit/tokens @gecko-ui-kit/motion @gecko-ui-kit/components @gecko-ui-kit/overlays
 npm run dev` },
         ],
       },
@@ -254,17 +254,17 @@ npm run dev` },
   <link rel="stylesheet" href="./vendor/tandem/overlays/style.css">
   <link rel="stylesheet" href="./vendor/tandem/shell/style.css">
 
-  <!-- Tell the browser where "@tandem/…" and "gsap" live -->
+  <!-- Tell the browser where "@gecko-ui-kit/…" and "gsap" live -->
   <script type="importmap">
   {
     "imports": {
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
-      "@tandem/icons": "./vendor/tandem/icons/index.js",
-      "@tandem/motion": "./vendor/tandem/motion/index.js",
-      "@tandem/components": "./vendor/tandem/components/index.js",
-      "@tandem/overlays": "./vendor/tandem/overlays/index.js",
-      "@tandem/shell": "./vendor/tandem/shell/index.js"
+      "@gecko-ui-kit/icons": "./vendor/tandem/icons/index.js",
+      "@gecko-ui-kit/motion": "./vendor/tandem/motion/index.js",
+      "@gecko-ui-kit/components": "./vendor/tandem/components/index.js",
+      "@gecko-ui-kit/overlays": "./vendor/tandem/overlays/index.js",
+      "@gecko-ui-kit/shell": "./vendor/tandem/shell/index.js"
     }
   }
   </script>
@@ -272,8 +272,8 @@ npm run dev` },
 <body>
   <div id="app"></div>
   <script type="module">
-    import { rise } from '@tandem/motion'
-    import { btn, bindAll } from '@tandem/components'
+    import { rise } from '@gecko-ui-kit/motion'
+    import { btn, bindAll } from '@gecko-ui-kit/components'
 
     const app = document.querySelector('#app')
     app.innerHTML = '<div class="card">' + btn('Hello', { variant: 'primary' }) + '</div>'
@@ -286,12 +286,12 @@ npm run dev` },
       },
     ],
     api: [
-      ['@tandem/tokens', 'CSS only. <code>style.css</code> = variables + reset, <code>tokens.css</code> = variables only, <code>base.css</code> = reset only.'],
-      ['@tandem/icons', 'JS only: <code>icon</code>, <code>ICONS</code>, <code>register</code>.'],
-      ['@tandem/motion', 'JS + <code>motion.css</code>. Needs <code>gsap</code>.'],
-      ['@tandem/components', 'JS + <code>style.css</code>. Uses icons and motion.'],
-      ['@tandem/overlays', 'JS + <code>style.css</code>. Uses icons, motion and components.'],
-      ['@tandem/shell', 'JS + <code>style.css</code>. Uses all of the above.'],
+      ['@gecko-ui-kit/tokens', 'CSS only. <code>style.css</code> = variables + reset, <code>tokens.css</code> = variables only, <code>base.css</code> = reset only.'],
+      ['@gecko-ui-kit/icons', 'JS only: <code>icon</code>, <code>ICONS</code>, <code>register</code>.'],
+      ['@gecko-ui-kit/motion', 'JS + <code>motion.css</code>. Needs <code>gsap</code>.'],
+      ['@gecko-ui-kit/components', 'JS + <code>style.css</code>. Uses icons and motion.'],
+      ['@gecko-ui-kit/overlays', 'JS + <code>style.css</code>. Uses icons, motion and components.'],
+      ['@gecko-ui-kit/shell', 'JS + <code>style.css</code>. Uses all of the above.'],
     ],
   },
 
@@ -355,7 +355,7 @@ npm run dev` },
 [data-theme="dark"] {
   --accent: ${c.accent};
 }` },
-            { label: 'JS', lang: 'js', code: `import { restoreTheme, theme } from '@tandem/motion'
+            { label: 'JS', lang: 'js', code: `import { restoreTheme, theme } from '@gecko-ui-kit/motion'
 
 restoreTheme()                    // use the saved choice before the page shows
 theme('${c.mode}', button)            // switch to ${c.mode}, with a circle reveal from the button` },
@@ -387,7 +387,7 @@ theme('${c.mode}', button)            // switch to ${c.mode}, with a circle reve
           return () => removeEventListener('themechange', sync);
         },
         code: [
-          { label: 'JS', lang: 'js', code: `import { theme, toggleTheme, getTheme, restoreTheme } from '@tandem/motion'
+          { label: 'JS', lang: 'js', code: `import { theme, toggleTheme, getTheme, restoreTheme } from '@gecko-ui-kit/motion'
 
 restoreTheme('my-app:theme')       // early, so there is no flash of the wrong theme
 

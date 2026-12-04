@@ -5,7 +5,7 @@
    red (--bad), runs to the end, holds a beat and fades. A soft glow rides on its leading edge.
    Loads can overlap: every start() needs its done(), and the bar only finishes when the last one
    is done. With reduced motion the bar still shows progress, but jumps instead of gliding. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Page loading', loading: 'Loading…', done: '', failed: 'Loading failed' };

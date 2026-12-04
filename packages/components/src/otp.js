@@ -3,7 +3,7 @@
    fills every box at once. Each character pops in. When the code is checked, otpState()
    plays the answer: 'good' turns the boxes green in a wave, then gathers them into a tick;
    'bad' shakes them red and clears them for another try. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, D, RM, $$ } = M;

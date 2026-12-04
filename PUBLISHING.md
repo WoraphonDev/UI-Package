@@ -7,7 +7,7 @@ MIT licence (`LICENSE` in the repo root and a copy in every package folder, sinc
 
 ## Before the first publish (once)
 
-1. **Pick the scope.** `@tandem` on npm already belongs to someone else, so the packages need a scope you own:
+1. **Pick the scope** (done: `@gecko-ui-kit`, the owner's npm organization). `@tandem` on npm belongs to someone else, so the packages need a scope you own:
    your npm user name (`@your-name`) or an npm organization you create (free for public packages).
    Rename everything in one go, then check the playground still works (`npm run dev`):
    ```bash

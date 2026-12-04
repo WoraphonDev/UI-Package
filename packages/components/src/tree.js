@@ -4,8 +4,8 @@
    sidebar pill). Checkboxes can tick a whole branch and show “some” on the branches above it.
    A branch can load its children the first time it opens. filter(text) keeps the matches and the
    branches that lead to them. Full keyboard support (the ARIA tree pattern) with type-to-jump. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

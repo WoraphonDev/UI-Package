@@ -1,5 +1,5 @@
 {
-  "name": "@tandem/motion",
+  "name": "@gecko-ui-kit/motion",
   "version": "0.8.0",
   "description": "Animation helpers: stretchy indicator, page swap, text reveal, count-up, odometer, confetti, burger morph, drag & drop, theme reveal and more.",
   "keywords": [

@@ -1,9 +1,9 @@
-/* @tandem/components — HTML builders + behaviours.
+/* @gecko-ui-kit/components — HTML builders + behaviours.
    Builders return HTML strings (drop them into innerHTML). After inserting, call bindAll(root)
    to wire up segmented controls, switches, checkboxes, tabs and hover effects, and
    animateBits(root) to play meters, rings, steps and count-ups. */
-import { icon } from '@tandem/icons';
-import * as M from '@tandem/motion';
+import { icon } from '@gecko-ui-kit/icons';
+import * as M from '@gecko-ui-kit/motion';
 
 const { $$ } = M;
 export const esc = M.esc;
@@ -118,7 +118,7 @@ export const bindSwatches = (root) => $$(root.matches?.('.swatch') ? [root] : $$
   if (s.__swt) return; s.__swt = true;
   s.addEventListener('change', () => M.pop(s));
 });
-/** Extra binders other packages plug in (e.g. @tandem/overlays upgrades <select> into an animated dropdown). */
+/** Extra binders other packages plug in (e.g. @gecko-ui-kit/overlays upgrades <select> into an animated dropdown). */
 export const enhancers = [];
 export const enhance = (fn) => { if (!enhancers.includes(fn)) enhancers.push(fn); };
 /** Wire everything inside root. handlers: { seg, tabs, chips, sw, chk, otp } */

@@ -5,8 +5,8 @@
    riding with your finger; let go there and it runs straight away. An action can remove the row
    (it slides off and the gap closes), and ctx.undo() brings it back. Rows scroll up and down as
    usual: only a sideways move picks one up. Arrow keys open a focused row, Escape shuts it. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

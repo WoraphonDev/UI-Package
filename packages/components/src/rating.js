@@ -2,8 +2,8 @@
    picking pops the filled stars one after another and throws a few sparks from the last one.
    Drag along them on a phone. Half steps if you like, and click the same score again to clear.
    Read-only shows any number, so 4.3 fills the fifth star by a third. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

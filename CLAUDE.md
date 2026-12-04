@@ -11,10 +11,11 @@ system of the "Tandem" demo app (`tandem/`), which stays in the repo as a full r
   scratch**. Never copy their code, branding, assets or data.
 - Core is **Vanilla JS** (plain ES modules, no framework) so it works in any project.
   React/Vue wrappers can come later if the owner asks.
-- Distributed as **npm packages** under the placeholder scope `@tandem/*` (the owner may rename it).
+- Distributed as **npm packages** under the scope `@gecko-ui-kit/*` (the owner's npm organization; it was the placeholder `@tandem`,
+  which is taken on npm). `npm run rename-scope -- @name` renames it everywhere if the owner wants another.
 - **GSAP 3** is a peer dependency. Import it as `gsap` and `gsap/Flip.js` (with the `.js`, so it
   works in browsers through an import map, in Node, and in bundlers).
-- Every motion respects `prefers-reduced-motion` (use `RM()` / `D()` from `@tandem/motion`).
+- Every motion respects `prefers-reduced-motion` (use `RM()` / `D()` from `@gecko-ui-kit/motion`).
 
 ## Layout
 ```

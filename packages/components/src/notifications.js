@@ -3,8 +3,8 @@
    A new notification slides in at the top. If the reader has scrolled down, the list stays still
    and a "2 new" pill waits at the top instead. Rows can carry buttons (Accept / Decline) that show
    their own progress and then turn into a short result ("Accepted"), and rows can be dismissed. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, bindTabs } from '../index.js';
 
 const { g, RM, $$ } = M;

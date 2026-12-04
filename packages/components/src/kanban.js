@@ -5,8 +5,8 @@
    amber when full and, if strict, the column refuses more cards (it tints red, the gap stays put).
    On a phone, hold a card for a moment to pick it up; a plain swipe still scrolls the board.
    Keyboard: Space picks a focused card up, the arrow keys move it, Space drops it, Escape puts it back. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc, tag } from '../index.js';
 
 const { g, RM, $$ } = M;

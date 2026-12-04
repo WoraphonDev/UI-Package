@@ -4,8 +4,8 @@
    upload turns red with a Retry button. Drag tiles to reorder them (the first one is the cover);
    the others slide out of the way. Too big, wrong type or too many: the box shakes and says why.
    You bring the upload function; without one the files are just kept, ready for a form. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, D, $$ } = M;

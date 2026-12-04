@@ -1,4 +1,4 @@
-/* Harbor demo app — page styles only (the frame comes from @tandem/shell). Prefix da-. */
+/* Harbor demo app — page styles only (the frame comes from @gecko-ui-kit/shell). Prefix da-. */
 .page__body { display: flex; flex-direction: column; gap: var(--gap); }
 
 /* list rows */

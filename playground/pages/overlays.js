@@ -2,7 +2,7 @@
    Every demo opens real overlays from buttons in the stage, so what you see is the library itself. */
 import { M, C, O, icon, esc, people } from '../kit.js';
 
-const IMPORT = "import * as O from '@tandem/overlays'";
+const IMPORT = "import * as O from '@gecko-ui-kit/overlays'";
 const say = (text, opts) => O.toast(text, opts);
 
 /* ======================================================================= */
@@ -34,7 +34,7 @@ const tooltip = {
 
 <!-- icon-only buttons need a label for screen readers too -->
 <button class="iconbtn" aria-label="Edit" data-tip="Edit"${c.side === 'right' ? ' data-tip-side="right"' : ''}>…</button>` },
-        { label: 'JS', lang: 'js', code: `import { initTips } from '@tandem/overlays'
+        { label: 'JS', lang: 'js', code: `import { initTips } from '@gecko-ui-kit/overlays'
 
 // once, when the app starts. It listens on the whole document,
 // so elements added later get tooltips too.
@@ -271,7 +271,7 @@ button.addEventListener('click', () => O.modal({
       },
       code: [
         { label: 'JS', lang: 'js', code: `${IMPORT}
-import { shake } from '@tandem/motion'
+import { shake } from '@gecko-ui-kit/motion'
 
 O.modal({
   title: 'New project',
@@ -391,7 +391,7 @@ const drawer = {
         stage.firstElementChild.addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) openProfile(people[+b.dataset.p], stats[+b.dataset.p], c.side); });
       },
       code: (c) => `${IMPORT}
-import * as C from '@tandem/components'
+import * as C from '@gecko-ui-kit/components'
 
 O.drawer({
   title: person.name,
@@ -664,8 +664,8 @@ const lightboxDef = {
         const stop = O.lightboxAll(stage, { zoom: +c.zoom });
         return () => { stop(); O.closeAll('lightbox'); M.reduceMotion(null); };
       },
-      code: (c) => tabsOf(`import { lightboxAll } from '@tandem/overlays'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // opens and closes at once, no growing\n" : ''}
+      code: (c) => tabsOf(`import { lightboxAll } from '@gecko-ui-kit/overlays'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // opens and closes at once, no growing\n" : ''}
 // every link with the same data-lightbox opens as one gallery
 lightboxAll(document.querySelector('#trip')${c.zoom !== '2.5' ? `, { zoom: ${c.zoom} }` : ''})
 
@@ -702,8 +702,8 @@ lightboxAll(document.querySelector('#trip')${c.zoom !== '2.5' ? `, { zoom: ${c.z
       },
       code: (c) => {
         const th = c.lang === 'th';
-        return tabsOf(`import { carousel } from '@tandem/components'
-import { lightbox } from '@tandem/overlays'
+        return tabsOf(`import { carousel } from '@gecko-ui-kit/components'
+import { lightbox } from '@gecko-ui-kit/overlays'
 
 const slider = carousel(el, { slides: photos.map((p) => \`<button><img src="\${p.small}" alt="\${p.name}"></button>\`) })
 
@@ -879,7 +879,7 @@ const contextMenuDef = {
       },
       code: (c) => {
         const T = CTX_T[c.lang], th = c.lang === 'th', q = (s) => `'${s}'`;
-        return tabsOf(`import { contextMenu } from '@tandem/overlays'
+        return tabsOf(`import { contextMenu } from '@gecko-ui-kit/overlays'
 
 const list = document.querySelector('#files')
 
@@ -1030,8 +1030,8 @@ moreButton.addEventListener('click', () => {
         });
         return () => { cm.destroy(); M.reduceMotion(null); };
       },
-      code: (c) => tabsOf(`import { contextMenu } from '@tandem/overlays'${c.rm ? `
-import { reduceMotion } from '@tandem/motion'
+      code: (c) => tabsOf(`import { contextMenu } from '@gecko-ui-kit/overlays'${c.rm ? `
+import { reduceMotion } from '@gecko-ui-kit/motion'
 
 reduceMotion(true)   // the menu appears and goes at once, no growing or sliding` : ''}
 
@@ -1183,8 +1183,8 @@ const tourDef = {
         const T = TOUR_T[c.lang], th = c.lang === 'th';
         const steps = T.steps.map((s) => `  { ${s.t ? `target: '#${s.t}', ` : ''}title: '${tourQ(s.title)}', text: '${tourQ(s.text)}' },${s.t ? '' : th ? '   // ไม่มี target: บับเบิลอยู่กลางจอ' : '   // no target: the bubble sits in the middle'}`).join('\n');
         const W = T.words;
-        return tabsOf(`import { tour } from '@tandem/overlays'${c.rm ? `
-import { reduceMotion } from '@tandem/motion'
+        return tabsOf(`import { tour } from '@gecko-ui-kit/overlays'${c.rm ? `
+import { reduceMotion } from '@gecko-ui-kit/motion'
 
 reduceMotion(true)   // the spotlight and the bubble jump from stop to stop` : ''}
 
@@ -1233,7 +1233,7 @@ document.querySelector('#tour-btn').addEventListener('click', () => t.start())
         stage.querySelector('.cp-tour-start').addEventListener('click', () => t.start());
         return () => { t.destroy(); delete stage.__tour; };
       },
-      code: (c) => tabsOf(`import { tour } from '@tandem/overlays'
+      code: (c) => tabsOf(`import { tour } from '@gecko-ui-kit/overlays'
 
 const t = tour([
 ${TOUR_TOOLS.map(([, id, title, text]) => `  { target: '#${id}', title: '${title}', text: '${text}' },`).join('\n')}${c.share ? '' : '   // #share isn’t on this page: skipped, “Step 3 of 3”'}
@@ -1328,7 +1328,7 @@ const loadbarDef = {
       },
       code: (c) => {
         const col = LBAR_COLORS[c.color];
-        return tabsOf(`import { loadingBar } from '@tandem/overlays'
+        return tabsOf(`import { loadingBar } from '@gecko-ui-kit/overlays'
 
 const bar = loadingBar({
   mount: '#page',          // leave out to pin it to the top of the window${c.h !== 3 ? `
@@ -1397,8 +1397,8 @@ try {
       },
       code: (c) => {
         const W = LBAR_T.th.words;
-        return tabsOf(`import { createShell } from '@tandem/shell'
-import { loadingBar } from '@tandem/overlays'
+        return tabsOf(`import { createShell } from '@gecko-ui-kit/shell'
+import { loadingBar } from '@gecko-ui-kit/overlays'
 
 const bar = loadingBar(${c.lang === 'th' ? `{ words: { label: '${W.label}', loading: '${W.loading}', failed: '${W.failed}' } }` : ''})   // fixed along the top of the window
 const app = createShell({ /* brand, nav, pages… */ })

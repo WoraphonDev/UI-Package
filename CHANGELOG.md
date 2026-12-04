@@ -1,5 +1,7 @@
 # Changelog
 
+> The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
+
 ## 0.26.0 — 2026-12-04
 Twelve pieces chosen from the owner's own Animated UI Kit, rewritten for the library (GSAP, theme tokens, `words`,
 reduced motion). `@tandem/motion` 0.8.0, `@tandem/components` 0.20.0, `@tandem/overlays` 0.5.0, `@tandem/shell` 0.2.0.

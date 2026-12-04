@@ -2,7 +2,7 @@
    grid(el, { columns, rows, … }) draws everything into el and returns a small API.
    Rows glide to their new place when the list is sorted or filtered (FLIP), new rows
    slide in, deleted rows fold away, and a saved cell gives a small flash. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { icon, esc, chk, empty, btn, enhancers } from '../index.js';
 
 const { g, D, RM, $$ } = M;
@@ -57,7 +57,7 @@ export const grid = (el, opts = {}) => {
     <div class="gd__foot"><span class="gd__count"></span><span class="gd__pager"></span></div>`;
   const $ = (s) => el.querySelector(s);
   const tbody = $('tbody'), selBar = $('.gd__sel');
-  enhancers.forEach((fn) => fn(el)); // filter <select>s become the animated dropdown when @tandem/overlays is loaded
+  enhancers.forEach((fn) => fn(el)); // filter <select>s become the animated dropdown when @gecko-ui-kit/overlays is loaded
 
   /* ---------- what is shown ---------- */
   const view = () => {

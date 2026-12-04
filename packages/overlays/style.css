@@ -1,4 +1,4 @@
-/* @tandem/overlays/style.css — needs @tandem/tokens (+ @tandem/components for buttons) */
+/* @gecko-ui-kit/overlays/style.css — needs @gecko-ui-kit/tokens (+ @gecko-ui-kit/components for buttons) */
 #t-layers { position: relative; z-index: 80; }
 .scrim { position: fixed; inset: 0; background: rgba(10, 12, 18, .38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 80; }
 

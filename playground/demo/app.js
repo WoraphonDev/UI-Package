@@ -1,12 +1,12 @@
-/* Harbor — a small made-up team app built with @tandem/shell.
+/* Harbor — a small made-up team app built with @gecko-ui-kit/shell.
    The playground's Layout pages show it in an iframe so the shell motions can be seen for real:
    sidebar pill, sub-menu accordion, rail + flyout, page swaps, tabs, counts, bell, palette.
    URL options are read in app.html before first paint; see the comment there. */
-import { createShell } from '@tandem/shell';
-import * as M from '@tandem/motion';
-import * as C from '@tandem/components';
-import * as O from '@tandem/overlays';
-import { icon } from '@tandem/icons';
+import { createShell } from '@gecko-ui-kit/shell';
+import * as M from '@gecko-ui-kit/motion';
+import * as C from '@gecko-ui-kit/components';
+import * as O from '@gecko-ui-kit/overlays';
+import { icon } from '@gecko-ui-kit/icons';
 
 const { esc } = M;
 const q = new URLSearchParams(location.search);

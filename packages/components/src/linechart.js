@@ -7,7 +7,7 @@
    removed fade in and out. Smooth lines use a monotone curve, so they never overshoot between points.
    A missing value (null) leaves a gap. Screen readers get a summary, the full data as a hidden table,
    and each point read out as the crosshair moves. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

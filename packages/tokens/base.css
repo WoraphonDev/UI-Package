@@ -1,4 +1,4 @@
-/* @tandem/tokens/base.css — small reset + body defaults. Optional. */
+/* @gecko-ui-kit/tokens/base.css — small reset + body defaults. Optional. */
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 html.is-locked { overflow: hidden; }

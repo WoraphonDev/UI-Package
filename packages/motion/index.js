@@ -1,4 +1,4 @@
-/* @tandem/motion — every animation helper. Needs GSAP 3 (peer dependency). */
+/* @gecko-ui-kit/motion — every animation helper. Needs GSAP 3 (peer dependency). */
 export { g, gsap, RM, D, $$, esc, fine, ready, reduceMotion, speed } from './src/core.js';
 export { split, title, retitle } from './src/text.js';
 export { rise, slide, deal, reveal } from './src/enter.js';

@@ -1,4 +1,4 @@
-/* @tandem/components/style.css — needs @tandem/tokens */
+/* @gecko-ui-kit/components/style.css — needs @gecko-ui-kit/tokens */
 
 /* ---------------- buttons ---------------- */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 12px; font-weight: 650; font-size: 13.5px; background: var(--card); border: 1px solid var(--line-2); color: var(--ink); white-space: nowrap; transition: background .2s, border-color .2s, box-shadow .2s; }
@@ -27,7 +27,7 @@
 /* small size */
 .input--sm { height: 34px; border-radius: 10px; font-size: 13px; }
 textarea.input { height: auto; padding: 10px 12px; resize: vertical; }
-/* native <select> fallback (before @tandem/overlays upgrades it into a dropdown) */
+/* native <select> fallback (before @gecko-ui-kit/overlays upgrades it into a dropdown) */
 select.input { -webkit-appearance: none; appearance: none; padding-right: 36px; cursor: pointer; background-repeat: no-repeat; background-position: right 12px center; background-size: 16px;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238b90a0' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E"); }
 .input:hover:not(:focus):not(:disabled) { border-color: color-mix(in srgb, var(--accent) 30%, var(--line-2)); }

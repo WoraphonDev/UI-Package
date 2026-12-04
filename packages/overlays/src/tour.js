@@ -8,8 +8,8 @@
    page are skipped; a step without a target shows the bubble in the middle (a welcome step).
    ← → move, Esc ends, Tab stays inside the bubble, focus goes back where it was when the tour ends.
    With reduced motion everything jumps into place. */
-import * as M from '@tandem/motion';
-import { esc } from '@tandem/components';
+import * as M from '@gecko-ui-kit/motion';
+import { esc } from '@gecko-ui-kit/components';
 import { stack } from '../index.js';
 
 const { g, RM } = M;

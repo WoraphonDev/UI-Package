@@ -24,10 +24,10 @@
      notes: 'HTML shown at the end (optional)',
    }
    A "prose" example has { title, body: '<p>…</p>' } and no stage. */
-import { icon } from '@tandem/icons';
-import * as M from '@tandem/motion';
-import * as C from '@tandem/components';
-import * as O from '@tandem/overlays';
+import { icon } from '@gecko-ui-kit/icons';
+import * as M from '@gecko-ui-kit/motion';
+import * as C from '@gecko-ui-kit/components';
+import * as O from '@gecko-ui-kit/overlays';
 
 const { esc } = M;
 

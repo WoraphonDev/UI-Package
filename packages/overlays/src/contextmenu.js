@@ -6,9 +6,9 @@
    Picking an item makes its row blink once, then the menu closes and the item runs.
    Full ARIA menu keyboard: ↑ ↓ Home End (wrapping), → opens a submenu, ← closes it, type-ahead,
    Enter / Space run, Esc closes the top submenu first. Focus goes back where it came from. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
-import { esc } from '@tandem/components';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
+import { esc } from '@gecko-ui-kit/components';
 import { stack, closeAll } from '../index.js';
 
 const { g, RM, $$ } = M;

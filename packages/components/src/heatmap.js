@@ -8,7 +8,7 @@
    Keyboard: the ARIA grid pattern with one day in the Tab order — ↑ ↓ a day, ← → a week,
    Home / End the start or end of that week, Ctrl + Home / End the first or last day,
    Page Up / Page Down a month, Enter or Space picks the day. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

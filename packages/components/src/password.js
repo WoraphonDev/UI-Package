@@ -6,7 +6,7 @@
    only when it changes) and the rules are linked to the field as its description.
    passwordToggle() is the show / hide eye on its own: the slash is drawn across the eye while the
    letters are visible. passwordMeter(…, { reveal: true }) adds it for you. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

@@ -6,7 +6,7 @@
    change can be undone. A line marks "now", and a booking still out after its end time turns
    red by itself. On a phone, hold a bar for a moment to pick it up (a plain swipe still scrolls).
    Arrow keys move a focused bar, Shift + arrows change its length. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

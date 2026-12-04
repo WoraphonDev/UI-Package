@@ -4,7 +4,7 @@
    is allowed (outside opening hours or taken times are dimmed and skipped).
    'slots': a grid of time buttons in Morning / Afternoon / Evening. The highlight slides from the
    old time to the new one, stretching a little on the way; taken times are crossed out. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

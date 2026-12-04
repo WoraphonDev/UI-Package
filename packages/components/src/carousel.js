@@ -3,8 +3,8 @@
    into a pill, and with autoplay it fills up like a progress bar until the next slide.
    One or several slides in view (by container width), a peek of the next one, an optional
    "focus" look where the slides beside the current one shrink back. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

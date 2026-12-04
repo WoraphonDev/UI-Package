@@ -1,8 +1,8 @@
-# @tandem/overlays
+# @gecko-ui-kit/overlays
 
 ```js
-import '@tandem/overlays/style.css'
-import { toast, modal, drawer, menu, popover, confirm, palette, initTips, bindEscape } from '@tandem/overlays'
+import '@gecko-ui-kit/overlays/style.css'
+import { toast, modal, drawer, menu, popover, confirm, palette, initTips, bindEscape } from '@gecko-ui-kit/overlays'
 
 initTips(); bindEscape()
 toast('Saved', { undo: () => restore() })
@@ -16,7 +16,7 @@ palette({ search: (q) => [{ label: 'Pages', items: [{ title: 'Home', icon: 'home
 ## Lightbox
 Images full screen that grow out of their thumbnails and shrink back into them.
 ```js
-import { lightbox, lightboxAll } from '@tandem/overlays'
+import { lightbox, lightboxAll } from '@gecko-ui-kit/overlays'
 
 lightboxAll(document.querySelector('#gallery'))   // <a href="big.jpg" data-lightbox="trip" data-caption="…"><img src="small.jpg"></a>
 lightbox([{ src: 'big.jpg', caption: 'Front', from: thumbImg }, 'second.jpg'], { start: 0, onChange: (i) => … })
@@ -28,7 +28,7 @@ A right-click menu (also a long-press on touch screens and Shift+F10 / the Menu 
 point you clicked. Rows can have icons, shortcut hints, ticks, a red “danger” look and submenus; the menu stays
 inside the screen and submenus flip near the edges. Full ARIA menu keyboard; Esc closes the top submenu first.
 ```js
-import { contextMenu } from '@tandem/overlays'
+import { contextMenu } from '@gecko-ui-kit/overlays'
 
 const menu = contextMenu('#files', (event, row) => [
   { label: 'Rename', icon: 'edit', kbd: 'F2', run: (row) => rename(row) },
@@ -42,11 +42,11 @@ const menu = contextMenu('#files', (event, row) => [
 Shift + right-click still shows the browser's own menu (`nativeOnShift: false` to change that).
 
 ## Dropdown
-Write a normal `<select>`. Once `@tandem/overlays` is imported, `bindAll(root)` from `@tandem/components`
+Write a normal `<select>`. Once `@gecko-ui-kit/overlays` is imported, `bindAll(root)` from `@gecko-ui-kit/components`
 turns every `<select>` inside `root` into an animated dropdown. You can also upgrade by hand:
 
 ```js
-import { dropdown, dropdowns } from '@tandem/overlays'
+import { dropdown, dropdowns } from '@gecko-ui-kit/overlays'
 dropdowns(form)                              // every <select> in form (add data-native to skip one)
 const dd = dropdown(select, { size: 'sm' })  // → { button, open, close, sync }
 ```
@@ -59,7 +59,7 @@ being explained, and a bubble beside it says what it is. On Next the spotlight g
 small spring and the bubble travels along; off-screen stops are scrolled into view first, and stops whose
 target isn't on the page are skipped. ← → and Esc work, focus stays in the bubble and goes back when it ends.
 ```js
-import { tour } from '@tandem/overlays'
+import { tour } from '@gecko-ui-kit/overlays'
 
 const t = tour([
   { title: 'Welcome', text: 'A quick look around.' },              // no target: bubble in the middle
@@ -80,12 +80,12 @@ The thin line along the top of the page while something loads. It waits a moment
 it), then creeps forward on its own in smaller and smaller steps; on `done()` it shoots to the end and fades, on
 `fail()` it turns red. Every `start()` needs a `done()`, so overlapping loads finish together.
 ```js
-import { loadingBar } from '@tandem/overlays'
+import { loadingBar } from '@gecko-ui-kit/overlays'
 
 const bar = loadingBar({ height: 3, delay: 150 })   // fixed to the top of the window
 // const bar = loadingBar({ mount: '#panel' })       // or along the top edge of an element
 
-app.on('route', (route) => {                         // e.g. with createShell from @tandem/shell
+app.on('route', (route) => {                         // e.g. with createShell from @gecko-ui-kit/shell
   bar.start()
   loadPage(route).then(() => bar.done(), () => bar.fail())
 })

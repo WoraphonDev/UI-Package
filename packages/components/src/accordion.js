@@ -3,8 +3,8 @@
    With one-at-a-time, the open one closes as the next opens, and the heading you clicked stays
    where it was on screen instead of jumping up. Closed panels use hidden="until-found", so the
    browser's find-in-page can still open them. filter(text) hides what doesn't match and marks hits. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

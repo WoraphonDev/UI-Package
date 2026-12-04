@@ -2,9 +2,9 @@
    (cropped the same way, then opening up to the whole image) and shrinks back into it on close.
    Swipe or use the arrows between images; double-tap, pinch or Ctrl/⌘ + wheel to zoom and drag to
    look around; drag down to close. The thumbnail of the image on screen is left empty meanwhile. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
-import { esc } from '@tandem/components';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
+import { esc } from '@gecko-ui-kit/components';
 import { stack } from '../index.js';
 
 const { g, RM } = M;

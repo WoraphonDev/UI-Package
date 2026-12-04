@@ -6,7 +6,7 @@
    the new value, rows that climbed flash and show “▲2” (rows that fell show a quiet “▼1”), rows that
    are new to the list slide in with a “New” mark and rows that leave fade away where they stood.
    The list's height follows. A polite live region sums up what changed (“Malee moved up to 1st”). */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc, av } from '../index.js';
 
 const { g, RM, $$ } = M;

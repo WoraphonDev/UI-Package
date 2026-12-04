@@ -1,14 +1,14 @@
-# @tandem/motion
+# @gecko-ui-kit/motion
 
 Every animation helper, built on GSAP 3 (peer dependency). All of them respect
 `prefers-reduced-motion`.
 
 ```bash
-npm install gsap @tandem/motion
+npm install gsap @gecko-ui-kit/motion
 ```
 ```js
-import '@tandem/motion/motion.css'
-import { indicator, rise, title, count, swap, drag, theme } from '@tandem/motion'
+import '@gecko-ui-kit/motion/motion.css'
+import { indicator, rise, title, count, swap, drag, theme } from '@gecko-ui-kit/motion'
 ```
 
 | Helper | What it does |
@@ -37,7 +37,7 @@ Numbers roll digit by digit, like the meter in a car: every digit is a reel that
 start one after the other from the right, and digits that stay the same don't move. When the number gets longer or
 shorter the width glides; commas, currency signs and suffixes stay put. Screen readers get only the final text.
 ```js
-import { odometer } from '@tandem/motion'
+import { odometer } from '@gecko-ui-kit/motion'
 
 odometer(price, 29, { format: { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 0 } })
 odometer(price, 23)                 // later: rolls down to $23 (format is remembered)
@@ -51,7 +51,7 @@ A burst of paper shoots up from a button (or any point), slows in the air and fl
 spinning, swaying and turning over before it fades. It draws on one fixed canvas that ignores the mouse; the canvas and
 its animation frame are removed when the last piece lands. Colours come from the theme (`--accent` and the hues).
 ```js
-import { confetti } from '@tandem/motion'
+import { confetti } from '@gecko-ui-kit/motion'
 
 button.addEventListener('click', () => confetti(button))
 const party = confetti({ x: innerWidth / 2, y: innerHeight }, { count: 200, spread: 70, shapes: ['rect', 'star'] })
@@ -64,7 +64,7 @@ Options: `count` (120), `spread` (100°), `angle` (90 = up), `velocity`, `colors
 Three lines that turn into an ✕: the outer lines slide to the middle while the middle one shrinks away, then they turn
 and meet with a small springy settle; closing plays it backwards. `aria-expanded` and the button label follow.
 ```js
-import { burgerIcon, burger, bindBurger } from '@tandem/motion'
+import { burgerIcon, burger, bindBurger } from '@gecko-ui-kit/motion'
 
 menuButton.innerHTML = burgerIcon()
 const menu = bindBurger(menuButton, { controls: 'main-menu', onToggle: (open) => { nav.hidden = !open } })

@@ -3,8 +3,8 @@
    out with the first stroke. Undo lifts the last stroke off, Clear dissolves the whole signature,
    and replay() draws it again stroke by stroke at the speed it was signed. Export it as a PNG
    (trimmed, any background) or an SVG, or save the strokes as JSON and load them back. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

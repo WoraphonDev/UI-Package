@@ -1,4 +1,4 @@
-# @tandem/shell
+# @gecko-ui-kit/shell
 
 A whole app frame from one config: sidebar with a stretchy pill and sub-menus, collapse to a rail
 (`[` key) with hover flyouts, topbar with breadcrumbs / search palette (⌘K) / theme reveal / bell,
@@ -6,12 +6,12 @@ page header with a letter-roll title and tabs, hash router with direction-aware 
 mobile tab bar and an intro animation.
 
 ```js
-import '@tandem/tokens/style.css'
-import '@tandem/motion/motion.css'
-import '@tandem/components/style.css'
-import '@tandem/overlays/style.css'
-import '@tandem/shell/style.css'
-import { createShell } from '@tandem/shell'
+import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import '@gecko-ui-kit/overlays/style.css'
+import '@gecko-ui-kit/shell/style.css'
+import { createShell } from '@gecko-ui-kit/shell'
 
 const app = createShell({
   mount: '#app',
@@ -35,5 +35,5 @@ app.go('#/projects/mine'); app.setRail(true); app.refresh({ swap: true }); app.s
 ```
 The open section's sub-pages fold and unfold when you click the section again (`aria-expanded` on the item);
 moving to another section opens that one.
-On phones the topbar's menu button is the animated burger from `@tandem/motion` (☰ morphs to ✕ while the sidebar is open,
+On phones the topbar's menu button is the animated burger from `@gecko-ui-kit/motion` (☰ morphs to ✕ while the sidebar is open,
 with `aria-expanded`), and an open product tour closes when the page changes.

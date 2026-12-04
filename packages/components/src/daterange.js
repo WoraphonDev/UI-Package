@@ -4,8 +4,8 @@
    end like ink. Days that cannot be picked are struck out, and a range may not run across them:
    the tag turns red and the day gives a shake. Months slide in from the side they come from.
    Arrow keys move day by day, Page Up / Page Down month by month. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

@@ -9,8 +9,8 @@
    Keyboard: the ARIA grid pattern — arrow keys move day by day (into the next or last month),
    Home / End to the start or end of the week, Page Up / Page Down month by month, Enter picks a day,
    and Alt + arrow keys move a focused event. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

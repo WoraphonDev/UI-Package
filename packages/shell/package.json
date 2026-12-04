@@ -1,5 +1,5 @@
 {
-  "name": "@tandem/shell",
+  "name": "@gecko-ui-kit/shell",
   "version": "0.2.0",
   "description": "App shell: sidebar with rail and flyout, topbar, page header with tabs, hash router, mobile tabbar.",
   "keywords": [
@@ -33,10 +33,10 @@
     "README.md"
   ],
   "dependencies": {
-    "@tandem/icons": "^0.3.0",
-    "@tandem/motion": "^0.8.0",
-    "@tandem/components": "^0.20.0",
-    "@tandem/overlays": "^0.5.0"
+    "@gecko-ui-kit/icons": "^0.3.0",
+    "@gecko-ui-kit/motion": "^0.8.0",
+    "@gecko-ui-kit/components": "^0.20.0",
+    "@gecko-ui-kit/overlays": "^0.5.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"

@@ -35,10 +35,10 @@ const cAccent = () => ({ type: 'color', key: 'accent', label: 'Accent colour', v
 const cPage = (value = 'today') => ({ type: 'select', key: 'page', label: 'Start page', options: PAGES, value });
 const cOpen = () => ({ type: 'button', key: 'open', label: 'Open in a new tab', icon: 'external', run: (stage, c) => window.open(demoSrc(c), '_blank', 'noopener') });
 
-const SHELL_IMPORT = "import { createShell } from '@tandem/shell'";
+const SHELL_IMPORT = "import { createShell } from '@gecko-ui-kit/shell'";
 /** How the chosen theme looks in the page's HTML (Match = no attribute). */
 const themeHTML = (c) => c.theme === 'light' || c.theme === 'dark'
-  ? `<!-- always ${c.theme}: set it on <html> (or call theme('${c.theme}') from @tandem/motion) -->
+  ? `<!-- always ${c.theme}: set it on <html> (or call theme('${c.theme}') from @gecko-ui-kit/motion) -->
 <html data-theme="${c.theme}">`
   : `<!-- Match: no data-theme, so it uses the saved choice, else the system setting -->
 <html>`;
@@ -110,7 +110,7 @@ app.refreshCounts()` },
   ],
   api: [
     ['nav: [{ label, items }]', 'Groups of menu items. <code>label</code> is the small heading above a group (optional).'],
-    ['item.id / label / icon', 'The route (<code>#/id</code>), the text and an icon name from <code>@tandem/icons</code>.'],
+    ['item.id / label / icon', 'The route (<code>#/id</code>), the text and an icon name from <code>@gecko-ui-kit/icons</code>.'],
     ['item.subs: [[id, label]]', 'Sub-pages (<code>#/id/sub</code>). They unfold under the item when it is open, and appear as tabs in the page header.'],
     ['item.count', 'A number or a function. Shown as a badge; call <code>app.refreshCounts()</code> after it changes.'],
     ['item.blurb', 'A short line shown in the rail flyout and the search palette.'],
@@ -197,7 +197,7 @@ const topbar = {
       update,
       code: (c) => [
         { label: 'JS', lang: 'js', code: `${SHELL_IMPORT}
-import * as O from '@tandem/overlays'
+import * as O from '@gecko-ui-kit/overlays'
 
 let unread = 2
 
@@ -314,8 +314,8 @@ createShell({
     },
   },
 })` },
-        { label: 'On its own', lang: 'js', code: `import { title, slide, swap } from '@tandem/motion'
-import { tabs, bindTabs } from '@tandem/components'
+        { label: 'On its own', lang: 'js', code: `import { title, slide, swap } from '@gecko-ui-kit/motion'
+import { tabs, bindTabs } from '@gecko-ui-kit/components'
 
 el.innerHTML = \`
   <header class="phead">
@@ -346,8 +346,8 @@ bindTabs(el, (name, value) => {                     // the line stretches by its
     ['headMount(header, sub, app)', 'Wire the header buttons. Also runs when only the sub-page changes, so bind once.'],
     ['counts() → { subId: n }', 'Number badges on the tabs. <code>app.refreshCounts()</code> updates them.'],
     ['tabs (shell option)', '<code>true</code> by default. <code>false</code> hides sub-page tabs everywhere; <code>item.tabs</code> sets it per item.'],
-    ['title(h1) / retitle(h1, text)', 'From <code>@tandem/motion</code>: roll the letters up; change the text and roll again.'],
-    ['tabs(items, value) + bindTabs(root, onChange)', 'From <code>@tandem/components</code>: tab buttons with a stretchy underline.'],
+    ['title(h1) / retitle(h1, text)', 'From <code>@gecko-ui-kit/motion</code>: roll the letters up; change the text and roll again.'],
+    ['tabs(items, value) + bindTabs(root, onChange)', 'From <code>@gecko-ui-kit/components</code>: tab buttons with a stretchy underline.'],
   ],
 };
 
@@ -398,8 +398,8 @@ ${themeHTML(c)}` },
 /* Full app shell                                                          */
 /* ======================================================================= */
 const shellCode = (c) => `${SHELL_IMPORT}
-import * as C from '@tandem/components'
-import * as O from '@tandem/overlays'
+import * as C from '@gecko-ui-kit/components'
+import * as O from '@gecko-ui-kit/overlays'
 
 const app = createShell({
   mount: '#app',
@@ -465,11 +465,11 @@ const shellHTML = (c) => `<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <!-- order matters: tokens, motion, components, overlays, shell, then your own -->
-  <link rel="stylesheet" href="node_modules/@tandem/tokens/style.css">
-  <link rel="stylesheet" href="node_modules/@tandem/motion/motion.css">
-  <link rel="stylesheet" href="node_modules/@tandem/components/style.css">
-  <link rel="stylesheet" href="node_modules/@tandem/overlays/style.css">
-  <link rel="stylesheet" href="node_modules/@tandem/shell/style.css">
+  <link rel="stylesheet" href="node_modules/@gecko-ui-kit/tokens/style.css">
+  <link rel="stylesheet" href="node_modules/@gecko-ui-kit/motion/motion.css">
+  <link rel="stylesheet" href="node_modules/@gecko-ui-kit/components/style.css">
+  <link rel="stylesheet" href="node_modules/@gecko-ui-kit/overlays/style.css">
+  <link rel="stylesheet" href="node_modules/@gecko-ui-kit/shell/style.css">
   <link rel="stylesheet" href="app.css">${c.accent.toLowerCase() !== DEFAULT_ACCENT ? `
   <style>:root { --accent: ${c.accent}; }</style>` : ''}
   <script>

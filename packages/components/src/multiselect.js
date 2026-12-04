@@ -4,8 +4,8 @@
    Backspace removes it. With `creatable`, a row offers to create what you typed. With `max`, the
    rest of the list dims and trying for more gives a small shake. Works fully from the keyboard:
    arrows, Enter, Escape, and Left/Right to walk along the chips. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
 
 const { g, RM, $$ } = M;

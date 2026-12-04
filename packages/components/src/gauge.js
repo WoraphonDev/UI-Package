@@ -5,7 +5,7 @@
    track, and the filled arc takes the colour of the zone it has reached. An optional goal tick marks the
    target; once the value reaches it the line under the number says so. Past the maximum the arc stays
    full and the number keeps counting. It is a role="meter" with the value read out as text. */
-import * as M from '@tandem/motion';
+import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;

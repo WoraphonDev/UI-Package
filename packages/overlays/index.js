@@ -1,9 +1,9 @@
-/* @tandem/overlays — popover, menu, modal, drawer, toast, tooltip, command palette, lightbox.
+/* @gecko-ui-kit/overlays — popover, menu, modal, drawer, toast, tooltip, command palette, lightbox.
    Every overlay goes into one layer host (created on demand) and is tracked in `stack`,
    so Esc / closeTop() always closes the newest one. */
-import { icon } from '@tandem/icons';
-import * as M from '@tandem/motion';
-import { bindAll, animateBits, empty, esc, enhance } from '@tandem/components';
+import { icon } from '@gecko-ui-kit/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { bindAll, animateBits, empty, esc, enhance } from '@gecko-ui-kit/components';
 
 const { g, D, RM, $$ } = M;
 export const stack = [];
@@ -170,7 +170,7 @@ export const dropdowns = (root = document, opts) => {
   const list = root.matches?.('select') ? [root] : [...root.querySelectorAll('select:not([data-native]):not([multiple])')];
   return list.map((s) => dropdown(s, opts));
 };
-// any bindAll(root) from @tandem/components now upgrades the <select>s inside root too
+// any bindAll(root) from @gecko-ui-kit/components now upgrades the <select>s inside root too
 enhance((root) => dropdowns(root));
 
 /* ---------------- scrim layers ---------------- */

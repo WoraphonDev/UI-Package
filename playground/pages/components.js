@@ -1268,7 +1268,7 @@ export default {
         },
         code: (c) => {
           const o = { variant: c.variant, size: c.size, [c.side === 'right' ? 'iconRight' : 'icon']: c.icon, magnetic: c.magnetic, attrs: c.disabled ? 'disabled' : '' };
-          return tabsOf(`import { btn, bindAll } from '@tandem/components'
+          return tabsOf(`import { btn, bindAll } from '@gecko-ui-kit/components'
 
 const box = document.querySelector('#actions')
 box.innerHTML = btn(${q(c.label)}${arg(o)})
@@ -1294,7 +1294,7 @@ box.querySelector('.btn').addEventListener('click', save)`,
           if (b.hasAttribute('data-cancel')) say('Cancelled', { icon: 'close' });
           else say(c.danger ? 'Deleted “Summer menu”' : 'Changes saved', { tone: c.danger ? 'warn' : 'good' });
         }),
-        code: (c) => tabsOf(`import { btn } from '@tandem/components'
+        code: (c) => tabsOf(`import { btn } from '@gecko-ui-kit/components'
 
 footer.innerHTML =
   btn('Cancel'${arg({ variant: 'ghost', size: c.size })}) +
@@ -1335,7 +1335,7 @@ main.addEventListener('click', ${c.danger ? 'removeItem' : 'save'})`,
           b.dataset.i === 'bell' ? M.wiggle(b.querySelector('svg')) : M.pop(b);
           say(b.getAttribute('aria-label'), { icon: b.dataset.i });
         }),
-        code: (c) => tabsOf(`import { iconBtn } from '@tandem/components'
+        code: (c) => tabsOf(`import { iconBtn } from '@gecko-ui-kit/components'
 
 toolbar.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(ICON_BTNS, c.icon))}${arg({ size: c.size })})`,
         C.iconBtn(c.icon, labelOf(ICON_BTNS, c.icon), { size: c.size })),
@@ -1358,8 +1358,8 @@ toolbar.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(ICON_BTNS, c.icon))}${arg(
             out.textContent = on ? 'on' : 'off'; M.flash(out);
           });
         },
-        code: (c) => tabsOf(`import { iconBtn } from '@tandem/components'
-import { pop } from '@tandem/motion'
+        code: (c) => tabsOf(`import { iconBtn } from '@gecko-ui-kit/components'
+import { pop } from '@gecko-ui-kit/motion'
 
 el.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(TOGGLE_ICONS, c.icon))}, { ${c.size ? "size: 'sm', " : ''}attrs: 'aria-pressed="${c.on}"' })
 const b = el.querySelector('.iconbtn')
@@ -1377,7 +1377,7 @@ b.addEventListener('click', () => {
     api: [
       ['iconBtn(icon, label, opts)', 'A square icon-only button. <code>label</code> becomes the <code>aria-label</code>. Options: <code>size: \'sm\'</code>, <code>cls</code>, <code>attrs</code>.'],
       ['aria-pressed', 'For on / off buttons. Set it to <code>"true"</code> or <code>"false"</code> and style the “on” look with <code>.iconbtn[aria-pressed="true"]</code>.'],
-      ['pop(el) / wiggle(el)', 'From <code>@tandem/motion</code>: a small bounce, or a bell-like wiggle, when the button is pressed.'],
+      ['pop(el) / wiggle(el)', 'From <code>@gecko-ui-kit/motion</code>: a small bounce, or a bell-like wiggle, when the button is pressed.'],
     ],
   },
 
@@ -1410,9 +1410,9 @@ b.addEventListener('click', () => {
           });
           return () => timers.forEach(clearTimeout);
         },
-        code: (c) => tabsOf(`import { btn } from '@tandem/components'
-import { pop, shake } from '@tandem/motion'
-import { toast } from '@tandem/overlays'
+        code: (c) => tabsOf(`import { btn } from '@gecko-ui-kit/components'
+import { pop, shake } from '@gecko-ui-kit/motion'
+import { toast } from '@gecko-ui-kit/overlays'
 
 box.innerHTML = btn('Publish', { variant: ${q(c.variant)}, icon: 'send', block: true })
 const b = box.querySelector('.btn'), text = b.querySelector('span')
@@ -1451,8 +1451,8 @@ b.addEventListener('click', async () => {
           });
           return () => clearTimeout(timer);
         },
-        code: (c) => tabsOf(`import { btn, icon } from '@tandem/components'
-import { pop } from '@tandem/motion'
+        code: (c) => tabsOf(`import { btn, icon } from '@gecko-ui-kit/components'
+import { pop } from '@gecko-ui-kit/motion'
 
 box.innerHTML = btn(${q(c.label)}${arg({ variant: c.variant, icon: 'copy' })})
 const b = box.querySelector('.btn'), text = b.querySelector('span')
@@ -1474,8 +1474,8 @@ b.addEventListener('click', async () => {
     api: [
       ['btn(label, { block: true })', '<code>block</code> makes the button fill its row, which suits a single main action.'],
       ['button.disabled = true', 'Locks the button while it works, so it can’t be clicked twice. <code>.btn:disabled</code> fades it.'],
-      ['pop(el) / shake(el)', 'From <code>@tandem/motion</code>: a happy bounce when it worked, a “no” shake when it didn’t.'],
-      ['toast(text, { tone })', 'From <code>@tandem/overlays</code>: a short message at the bottom of the screen.'],
+      ['pop(el) / shake(el)', 'From <code>@gecko-ui-kit/motion</code>: a happy bounce when it worked, a “no” shake when it didn’t.'],
+      ['toast(text, { tone })', 'From <code>@gecko-ui-kit/overlays</code>: a short message at the bottom of the screen.'],
     ],
   },
 
@@ -1496,7 +1496,7 @@ b.addEventListener('click', async () => {
         ],
         html: (c) => `<div class="cp-form">${C.field(esc(c.label), C.input({ type: c.type, placeholder: c.placeholder }), c.hint ? 'We only use it for shift reminders.' : '')}</div>`,
         mount: (stage, c) => stage.querySelector('.input').addEventListener('change', (e) => { if (e.target.value) say(`${c.label} saved`); }),
-        code: (c) => tabsOf(`import { field, input } from '@tandem/components'
+        code: (c) => tabsOf(`import { field, input } from '@gecko-ui-kit/components'
 
 form.innerHTML = field(
   ${q(c.label)},
@@ -1516,7 +1516,7 @@ form.querySelector('.input').addEventListener('change', (e) => save(e.target.val
           { type: 'seg', key: 'state', label: 'State', options: [['', 'Normal'], ['readonly', 'Read-only'], ['disabled', 'Disabled']], value: '' },
         ],
         html: (c) => `<div class="cp-form">${C.field('Full name', sized(C.input({ value: c.value, a: c.state }), c.size), STATE_HINT[c.state])}</div>`,
-        code: (c) => tabsOf(`import { field, input } from '@tandem/components'
+        code: (c) => tabsOf(`import { field, input } from '@gecko-ui-kit/components'
 
 form.innerHTML = field('Full name', input({ value: ${q(c.value)}${c.state ? `, a: ${q(c.state)}` : ''} }), ${q(STATE_HINT[c.state])})
 ${c.size ? `// the builder has no size option, so add the small class yourself
@@ -1553,7 +1553,7 @@ form.querySelector('.input').classList.add('input--sm')` : `// want it smaller? 
           const ta = stage.querySelector('textarea'), hint = ta.closest('.field').querySelector('.field__hint');
           ta.addEventListener('input', () => { if (!hint) return; hint.textContent = `${ta.value.length} / ${c.max}`; hint.classList.toggle('cp-near', ta.value.length > c.max * 0.85); });
         },
-        code: (c) => tabsOf(`import { field } from '@tandem/components'
+        code: (c) => tabsOf(`import { field } from '@gecko-ui-kit/components'
 
 // there is no textarea builder — the .input class styles <textarea> too
 form.innerHTML = field('Note', '<textarea class="input" rows="${c.rows}" maxlength="${c.max}"></textarea>'${c.counter ? `, '0 / ${c.max}'` : ''})${c.counter ? `
@@ -1586,7 +1586,7 @@ note.addEventListener('input', () => {
           };
           ta.addEventListener('input', fit); fit();
         },
-        code: (c) => tabsOf(`import { field } from '@tandem/components'
+        code: (c) => tabsOf(`import { field } from '@gecko-ui-kit/components'
 
 form.innerHTML = field('Message', '<textarea class="input" rows="${c.min}" style="resize: none"></textarea>')
 const ta = form.querySelector('textarea')
@@ -1633,8 +1633,8 @@ fit()`, C.field('Message', `<textarea class="input" rows="${c.min}" style="resiz
             search.value.trim() ? say(`Searching for “${search.value.trim()}”`, { icon: 'search' }) : M.shake(search.closest('.searchbox'));
           });
         },
-        code: (c) => tabsOf(`import { searchbox } from '@tandem/components'
-import { shake } from '@tandem/motion'
+        code: (c) => tabsOf(`import { searchbox } from '@gecko-ui-kit/components'
+import { shake } from '@gecko-ui-kit/motion'
 
 bar.innerHTML = searchbox(${q(c.ph)})
 const input = bar.querySelector('input')
@@ -1667,7 +1667,7 @@ input.addEventListener('keydown', (e) => {
             none.hidden = n > 0;
           });
         },
-        code: (c) => tabsOf(`import { searchbox } from '@tandem/components'
+        code: (c) => tabsOf(`import { searchbox } from '@gecko-ui-kit/components'
 
 bar.innerHTML = searchbox('Filter people…')
 const input = bar.querySelector('input')
@@ -1686,7 +1686,7 @@ input.addEventListener('input', () => {
     api: [
       ['searchbox(placeholder)', 'A <code>&lt;label class="searchbox"&gt;</code> with a search icon and an <code>.input</code> inside. The placeholder is also used as the <code>aria-label</code>.'],
       ['.searchbox', 'Stops at 320px wide. Set <code>max-width: none</code> to let it fill its row.'],
-      ['shake(el)', 'From <code>@tandem/motion</code>: a quick “no” shake when there is nothing to search for.'],
+      ['shake(el)', 'From <code>@gecko-ui-kit/motion</code>: a quick “no” shake when there is nothing to search for.'],
       ['el.hidden = true', 'The simplest way to hide rows that don’t match — no extra CSS needed.'],
     ],
   },
@@ -1728,8 +1728,8 @@ input.addEventListener('input', () => {
   ],`, plain: `['Helmet', 'Rain jacket', 'Phone holder', 'Lock'],` }[c.kind];
           const first = { people: "['pw', 'ab']", tags: "['design', 'bug']", plain: "['Helmet']" }[c.kind];
           const extra = [+c.max ? `max: ${c.max},` : '', c.create ? 'creatable: true,                 // or (text) => ({ value, label }), even async' : '', c.close ? 'closeOnSelect: true,' : ''].filter(Boolean);
-          return tabsOf(`import { multiSelect } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // chips appear and leave without flying\n" : ''}
+          return tabsOf(`import { multiSelect } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // chips appear and leave without flying\n" : ''}
 const ms = multiSelect(document.querySelector('#pick'), {
   options: ${data}
   value: ${first},
@@ -1761,7 +1761,7 @@ const ms = multiSelect(document.querySelector('#pick'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { multiSelect } from '@tandem/components'
+          return tabsOf(`import { multiSelect } from '@gecko-ui-kit/components'
 ${th ? `
 const words = { more: 'เพิ่มอีก…', empty: 'ไม่พบรายการ', create: (t) => \`สร้าง “\${t}”\`, remove: 'นำออก',
   clear: 'ล้างทั้งหมด', max: (n) => \`เลือกได้สูงสุด \${n}\`, count: (n) => \`เลือกแล้ว \${n}\` }
@@ -1823,13 +1823,13 @@ data.getAll('tags')`,
 ${ddOptions(c).split('\n').map((l) => '    ' + l).join('\n')}
   </select>
 </label>` },
-          { label: 'JS', lang: 'js', code: `import { bindAll } from '@tandem/components'
-import '@tandem/overlays'          // loading overlays plugs the dropdown into bindAll()
+          { label: 'JS', lang: 'js', code: `import { bindAll } from '@gecko-ui-kit/components'
+import '@gecko-ui-kit/overlays'          // loading overlays plugs the dropdown into bindAll()
 
 bindAll(form)                      // every <select> inside form becomes a dropdown
 
 // or upgrade by hand
-import { dropdown, dropdowns } from '@tandem/overlays'
+import { dropdown, dropdowns } from '@gecko-ui-kit/overlays'
 dropdowns(form)                    // all <select>s inside form (skip one with data-native)
 const dd = dropdown(form.querySelector('select')${c.size ? ", { size: 'sm' }" : ''})
 
@@ -1856,8 +1856,8 @@ dd.sync()` },
             say(`${labelOf(TEAMS, d.get('team'))} · ${d.get('shift')} shift · ${d.get('hours')} h`, { icon: 'check' });
           });
         },
-        code: () => tabsOf(`import { field, select, range, btn, bindAll } from '@tandem/components'
-import '@tandem/overlays'
+        code: () => tabsOf(`import { field, select, range, btn, bindAll } from '@gecko-ui-kit/components'
+import '@gecko-ui-kit/overlays'
 
 form.innerHTML =
   field('Team', select(${lit(TEAMS)}, 'eng', 'name="team"')) +
@@ -1873,8 +1873,8 @@ form.addEventListener('submit', (e) => {
     ],
     api: [
       ['select(options, value, a)', 'Builds the <code>&lt;select class="input"&gt;</code>. Options are <code>\'id\'</code> or <code>[\'id\', \'Label\']</code>; <code>a</code> is extra attributes, e.g. <code>\'name="team"\'</code>.'],
-      ['<select class="input">', 'A normal select. With <code>@tandem/overlays</code> loaded, <code>bindAll()</code> turns it into a dropdown. Without it, it still gets the same look with a chevron.'],
-      ['dropdown(select, { size })', 'From <code>@tandem/overlays</code>. Upgrades one select and returns <code>{ button, open, close, sync }</code>. Use <code>sync()</code> after changing the value from code.'],
+      ['<select class="input">', 'A normal select. With <code>@gecko-ui-kit/overlays</code> loaded, <code>bindAll()</code> turns it into a dropdown. Without it, it still gets the same look with a chevron.'],
+      ['dropdown(select, { size })', 'From <code>@gecko-ui-kit/overlays</code>. Upgrades one select and returns <code>{ button, open, close, sync }</code>. Use <code>sync()</code> after changing the value from code.'],
       ['dropdowns(root)', 'Upgrades every select inside <code>root</code>. Add <code>data-native</code> to a select to leave it as the browser’s own.'],
       ['&lt;option data-icon="sun"&gt;', 'Shows that icon next to the option in the list. <code>&lt;optgroup label="…"&gt;</code> becomes a small group heading.'],
       ['Keys', '<kbd>↑</kbd> <kbd>↓</kbd> open and move · <kbd>↵</kbd> pick · <kbd>Esc</kbd> close · type a letter to jump.'],
@@ -1909,8 +1909,8 @@ form.addEventListener('submit', (e) => {
         },
         code: (c) => {
           const opts = ['value: 9,', c.range !== 'none' ? `min: 0, max: ${c.range},` : '', +c.step !== 1 ? `step: ${c.step},${c.step === '0.5' ? '                 // one decimal shown: 9.5' : ''}` : '', c.unit === 'kg' ? "unit: 'kg',                // or (n) => (n === 1 ? 'day' : 'days')" : '', c.unit === 'baht' ? "prefix: '฿'," : '', c.size ? `size: '${c.size}',` : ''].filter(Boolean);
-          return tabsOf(`import { stepper } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // digits change without rolling\n" : ''}
+          return tabsOf(`import { stepper } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // digits change without rolling\n" : ''}
 const st = stepper(document.querySelector('#qty'), {
   ${opts.join('\n  ')}
   onChange: (value) => save(value),
@@ -1943,8 +1943,8 @@ const st = stepper(document.querySelector('#qty'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { stepper } from '@tandem/components'
-import { count } from '@tandem/motion'
+          return tabsOf(`import { stepper } from '@gecko-ui-kit/components'
+import { count } from '@gecko-ui-kit/motion'
 
 const days = stepper(card.querySelector('.days'), {
   value: 3, min: 1, max: ${c.maxd}, size: 'sm',
@@ -2011,8 +2011,8 @@ function update() {
             !c.ro ? "name: 'score',            // a hidden input for plain forms" : '',
             !c.ro ? 'onChange: (value) => save(value),' : '',
           ].filter(Boolean);
-          return tabsOf(`import { rating } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // stars fill without popping\n" : ''}
+          return tabsOf(`import { rating } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // stars fill without popping\n" : ''}
 const stars = rating(document.querySelector('#score'), {
   ${opts.join('\n  ')}
 })
@@ -2064,7 +2064,7 @@ const stars = rating(document.querySelector('#score'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { rating } from '@tandem/components'
+          return tabsOf(`import { rating } from '@gecko-ui-kit/components'
 
 const pick = rating(form.querySelector('.stars'), {
   size: 'lg',${c.half ? '\n  half: true,' : ''}
@@ -2137,8 +2137,8 @@ form.addEventListener('submit', async (e) => {
           const item = c.icons
             ? "{ id: 'account', icon: 'user', title: 'Account', sub: 'Name, email and sign-in', body: '<p>…</p>', open: true }"
             : "{ id: 'account', title: 'Account', body: '<p>…</p>', open: true }";
-          return tabsOf(`import { accordion } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // panels open at once, no sliding\n" : ''}
+          return tabsOf(`import { accordion } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // panels open at once, no sliding\n" : ''}
 const items = [
   ${item},
   { id: 'billing', title: 'Billing', body: '<p>…</p>' },
@@ -2177,7 +2177,7 @@ const acc = accordion(document.querySelector('#settings'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { accordion } from '@tandem/components'
+          return tabsOf(`import { accordion } from '@gecko-ui-kit/components'
 
 const faq = accordion(document.querySelector('#faq'), {
   items: questions.map((q) => ({ id: q.slug, title: q.question, body: q.answerHtml })),
@@ -2209,7 +2209,7 @@ search.addEventListener('input', () => {
 <details><summary>Where to park</summary><p>Free parking behind the shop for up to two hours.</p></details>
 <details><summary>Can I bring my dog?</summary><p>Yes — water bowls are by the door.</p></details></div></div>`,
         mount: (stage, c) => { const box = stage.querySelector('.cp-acc'); const a = C.accordion(box, { look: c.look, multiple: c.many }); return () => a.destroy(); },
-        code: (c) => tabsOf(`import { accordion } from '@tandem/components'
+        code: (c) => tabsOf(`import { accordion } from '@gecko-ui-kit/components'
 
 // reads the <details> inside #info — their <summary> becomes the heading
 accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { ${[c.look !== 'lines' ? `look: '${c.look}'` : '', c.many ? 'multiple: true' : ''].filter(Boolean).join(', ')} }` : ''})`,
@@ -2289,8 +2289,8 @@ accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { $
             'onSelect: (ids) => showPath(ids),',
             'onActivate: (item) => openFile(item.id),  // double-click or Enter on a file',
           ].filter(Boolean);
-          return tabsOf(`import { tree } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // branches open at once, the pill jumps\n" : ''}
+          return tabsOf(`import { tree } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // branches open at once, the pill jumps\n" : ''}
 const items = [
   { id: 'src', label: 'src', open: true, children: [
     { id: 'src/components', label: 'components', children: [
@@ -2334,7 +2334,7 @@ ${c.search ? "\nsearch.addEventListener('input', () => files.filter(search.value
         },
         code: (c) => {
           const th = c.lang === 'th', T = TV_PERMS[c.lang], [gid, glabel, gic, perms] = T.groups[0];
-          return tabsOf(`import { tree } from '@tandem/components'
+          return tabsOf(`import { tree } from '@gecko-ui-kit/components'
 
 const perms = tree(document.querySelector('#perms'), {
   items: [
@@ -2375,7 +2375,7 @@ const perms = tree(document.querySelector('#perms'), {
           });
           return () => t.destroy();
         },
-        code: (c) => tabsOf(`import { tree } from '@tandem/components'
+        code: (c) => tabsOf(`import { tree } from '@gecko-ui-kit/components'
 
 const org = tree(document.querySelector('#org'), {
   items: departments.map((d) => ({ id: d.id, label: d.name, icon: 'layers', children: true })),   // true → load later
@@ -2451,7 +2451,7 @@ const org = tree(document.querySelector('#org'), {
             'onInput: ([lo, hi]) => showCount(lo, hi),   // while dragging',
             'onChange: ([lo, hi]) => search(lo, hi),     // when the thumb is let go',
           ].filter(Boolean);
-          return tabsOf(`import { rangeSlider } from '@tandem/components'
+          return tabsOf(`import { rangeSlider } from '@gecko-ui-kit/components'
 
 const baht = (v) => (v >= 10000 ? '฿10,000+' : '฿' + v.toLocaleString('en-US'))
 
@@ -2504,8 +2504,8 @@ const price = rangeSlider(document.querySelector('#price'), {
             c.disabled ? 'disabled: true,' : '',
             'onChange: ([from, to]) => saveWindow(clock(from), clock(to)),',
           ].filter(Boolean);
-          return tabsOf(`import { rangeSlider } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the thumbs jump, no spring, no glide\n" : ''}
+          return tabsOf(`import { rangeSlider } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the thumbs jump, no spring, no glide\n" : ''}
 ${clock}
 
 const hours = rangeSlider(document.querySelector('#hours'), {
@@ -2566,7 +2566,7 @@ hours.set([13 * 60, 17 * 60])   // glides to 13:00 – 17:00`,
             "words: { label: 'To', hint: 'Press Enter, a comma or a space to add.' },",
             'onChange: (emails) => saveDraft({ to: emails }),',
           ].filter(Boolean);
-          return tabsOf(`import { tagsInput } from '@tandem/components'
+          return tabsOf(`import { tagsInput } from '@gecko-ui-kit/components'
 ${c.validate ? '\nconst isEmail = (t) => /^[^\\s@]+@[^\\s@]+\\.[^\\s@]{2,}$/.test(t)\n' : ''}
 const to = tagsInput(document.querySelector('#to'), {
   ${opts.join('\n  ')}
@@ -2613,8 +2613,8 @@ const to = tagsInput(document.querySelector('#to'), {
             th ? 'words,' : '',
             'onChange: (topics) => saveDraft({ topics }),',
           ].filter(Boolean);
-          return tabsOf(`import { tagsInput } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // tags appear and go without popping or sliding\n" : ''}${th ? `
+          return tabsOf(`import { tagsInput } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // tags appear and go without popping or sliding\n" : ''}${th ? `
 const words = {
   label: 'หัวข้อ', hint: 'กด Enter หรือจุลภาคเพื่อเพิ่ม กด Backspace เพื่อลบอันล่าสุด',
   remove: (t) => 'ลบ ' + t, added: (t) => 'เพิ่ม ' + t + ' แล้ว', removed: (t) => 'ลบ ' + t + ' แล้ว',
@@ -2683,8 +2683,8 @@ const topics = tagsInput(form.querySelector('.topics'), {
             !c.info ? 'info: false,                       // no “1–5 of 240”' : '',
             'onChange: (page, pageSize) => loadOrders(page, pageSize),',
           ].filter(Boolean);
-          return tabsOf(`import { pagination } from '@tandem/components'
-${c.sizes ? "import { dropdowns } from '@tandem/overlays'\n" : ''}${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the highlight jumps and the numbers change at once\n" : ''}
+          return tabsOf(`import { pagination } from '@gecko-ui-kit/components'
+${c.sizes ? "import { dropdowns } from '@gecko-ui-kit/overlays'\n" : ''}${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the highlight jumps and the numbers change at once\n" : ''}
 const pager = pagination(document.querySelector('#pager'), {
   ${opts.join('\n  ')}
 })${c.sizes ? '\ndropdowns(pager.root)   // optional: the page-size list as an animated dropdown' : ''}
@@ -2720,7 +2720,7 @@ const pager = pagination(document.querySelector('#pager'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { pagination } from '@tandem/components'
+          return tabsOf(`import { pagination } from '@gecko-ui-kit/components'
 
 const pager = pagination(document.querySelector('#pager'), {
   total: results.length,
@@ -2800,8 +2800,8 @@ pager.setTotal(newResults.length)`,
             '  showFolder(item.id)',
             '},',
           ].filter(Boolean);
-          return tabsOf(`import { breadcrumbs } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // steps appear and go at once\n" : ''}
+          return tabsOf(`import { breadcrumbs } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // steps appear and go at once\n" : ''}
 let path = [
   { id: 'home', label: 'Home', icon: 'home' },   // no href → each step is a button
   { id: 'projects', label: 'Projects' },
@@ -2851,7 +2851,7 @@ function openFolder(folder) {
         code: (c) => {
           const th = c.lang === 'th', T = BC_SHOP[c.lang], keys = BC_ROUTES.brakes;
           const items = keys.map((k, i) => `{ label: ${q(T[k])}, href: '/${keys.slice(1, i + 1).join('/')}'${c.icons && BC_ICONS[k] ? `, icon: '${BC_ICONS[k]}'` : ''} },`);
-          return tabsOf(`import { breadcrumbs } from '@tandem/components'
+          return tabsOf(`import { breadcrumbs } from '@gecko-ui-kit/components'
 
 const crumbs = breadcrumbs(document.querySelector('#crumbs'), {
   items: [
@@ -2924,8 +2924,8 @@ router.on('change', (route) => crumbs.set(route.crumbs))`,
     { value: 'pkt', label: 'Phuket', sub: 'ภูเก็ต', icon: 'pin'${grp('South')} },
     // …   (sub is searched too)`;
           const extra = [c.clearable ? '' : 'clearable: false,                 // no × and Escape won’t clear', c.custom ? 'allowCustom: true,                // Enter keeps what was typed (the option gets custom: true)' : ''].filter(Boolean);
-          return tabsOf(`import { combobox } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the list appears at once and the highlight jumps\n" : ''}
+          return tabsOf(`import { combobox } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the list appears at once and the highlight jumps\n" : ''}
 const place = combobox(document.querySelector('#${ctry ? 'country' : 'province'}'), {
   label: '${ctry ? 'Ship to' : 'Province'}',
   options: [${c.groups ? '                                       // rows with the same group sit under one heading' : ''}
@@ -2960,7 +2960,7 @@ ${rows}
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { combobox } from '@tandem/components'
+          return tabsOf(`import { combobox } from '@gecko-ui-kit/components'
 ${th ? `
 const words = { empty: 'ไม่พบรายชื่อ', loading: 'กำลังค้นหา…', error: 'ค้นหาไม่สำเร็จ', retry: 'ลองอีกครั้ง',
   clear: 'ล้าง', min: (n) => \`พิมพ์อย่างน้อย \${n} ตัวอักษร\`, results: (n) => \`พบ \${n} คน\`,
@@ -3025,8 +3025,8 @@ const who = combobox(document.querySelector('#assignee'), {
             c.multiple ? '' : 'multiple: false,                    // one file: a new one replaces it',
             c.max ? 'maxSize: 2 * 1024 * 1024,           // bytes: 2 MB a file' : '',
             c.compact ? 'compact: true,                      // a slim one-line zone' : ''].filter(Boolean);
-          return tabsOf(`import { fileDrop } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows appear and leave at once; the bar still shows progress\n" : ''}
+          return tabsOf(`import { fileDrop } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // rows appear and leave at once; the bar still shows progress\n" : ''}
 const invoices = fileDrop(document.querySelector('#invoices'), {
   ${opts.join('\n  ')}
   upload: (file, { progress, signal }) => new Promise((ok, fail) => {
@@ -3071,7 +3071,7 @@ const invoices = fileDrop(document.querySelector('#invoices'), {
         },
         code: (c) => {
           const th = c.lang === 'th', later = c.when === 'send';
-          return tabsOf(`import { fileDrop } from '@tandem/components'
+          return tabsOf(`import { fileDrop } from '@gecko-ui-kit/components'
 
 const receipts = fileDrop(form.querySelector('.receipts'), {
   accept: '.pdf,image/*',
@@ -3153,8 +3153,8 @@ form.addEventListener('submit', async (e) => {
             !c.shimmer ? 'shimmer: false,                 // still blocks, no sweeping light' : '',
             "label: 'Team',                   // screen readers hear “Team: Loading…”",
           ].filter(Boolean);
-          return tabsOf(`import { skeleton } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // no sweep; the content swaps in at once\n" : ''}
+          return tabsOf(`import { skeleton } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no sweep; the content swaps in at once\n" : ''}
 const team = skeleton(document.querySelector('#team'), {
   ${opts.join('\n  ')}
 })
@@ -3214,7 +3214,7 @@ document.querySelector('#reload').addEventListener('click', () => { team.loading
           const css = `#shop .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
 #shop .sk { --sk-card: 150px; }   /* placeholder cards as wide as the real ones */`;
           if (c.mode === 'custom') {
-            return tabsOf(`import { skeleton } from '@tandem/components'
+            return tabsOf(`import { skeleton } from '@gecko-ui-kit/components'
 
 // #shop already holds the cards with sample text; data-sk marks what turns grey
 const shop = skeleton(document.querySelector('#shop'), {
@@ -3240,7 +3240,7 @@ ${c.media ? '      <img data-sk src="product.jpg" alt="" width="300" height="188
   </div>
 </div>`, css);
           }
-          return tabsOf(`import { skeleton } from '@tandem/components'
+          return tabsOf(`import { skeleton } from '@gecko-ui-kit/components'
 
 const shop = skeleton(document.querySelector('#shop'), {
   look: 'card',
@@ -3306,8 +3306,8 @@ shop.reveal(\`<div class="grid">\${products.map((p) => \`
             c.dismiss ? 'dismissible: true,               // × button (and Esc)' : '',
             c.acts ? `actions: [                       // a run() that returns a Promise makes its button wait\n${alActsCode(c.tone)}\n  ],` : '',
           ].filter(Boolean);
-          return tabsOf(`import { alert } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // it changes, opens and closes at once\n" : ''}
+          return tabsOf(`import { alert } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // it changes, opens and closes at once\n" : ''}
 const note = alert(document.querySelector('#save-note'), {
   ${opts.join('\n  ')}
 })
@@ -3381,7 +3381,7 @@ form.addEventListener('submit', async (e) => {
             c.retry ? `actions: [{ label: '${T.retry}', run: () => sync() }],   // the button waits for sync()` : '',
             th ? "words: { close: 'ปิด' },          // the close button’s name" : '',
           ].filter(Boolean);
-          return tabsOf(`import { alert } from '@tandem/components'
+          return tabsOf(`import { alert } from '@gecko-ui-kit/components'
 
 const net = alert(document.querySelector('#net'), {
   ${opts.join('\n  ')}
@@ -3461,8 +3461,8 @@ addEventListener('online', () => {
             c.dots === 'always' ? 'dots: true,                          // a dot on every point' : c.dots === 'off' ? 'dots: false,                         // no dots, even on hover' : '',
             !c.legend ? "legend: false,                       // hide / show from code: chart.toggle('Last year')" : '',
           ].filter(Boolean);
-          return tabsOf(`import { lineChart } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // lines appear at once, the crosshair jumps\n" : ''}
+          return tabsOf(`import { lineChart } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // lines appear at once, the crosshair jumps\n" : ''}
 const usd = (v) => '$' + v.toLocaleString('en-US')
 
 const chart = lineChart(document.querySelector('#revenue'), {
@@ -3513,7 +3513,7 @@ chart.update({ series: [
         },
         code: (c) => {
           const th = c.lang === 'th', T = LC_T[c.lang];
-          return tabsOf(`import { lineChart } from '@tandem/components'
+          return tabsOf(`import { lineChart } from '@gecko-ui-kit/components'
 
 const income = lineChart(document.querySelector('#income'), {
   labels: ${lit(LC_MONTHS[c.lang])},
@@ -3586,7 +3586,7 @@ const income = lineChart(document.querySelector('#income'), {
         },
         code: (c) => {
           const auto = c.rowh === 'auto';
-          return tabsOf(`import { virtualList } from '@tandem/components'
+          return tabsOf(`import { virtualList } from '@gecko-ui-kit/components'
 
 const row = (p) => \`<span class="av">\${p.ini}</span>
   <span class="who"><b>\${p.name}</b><small>\${p.role} · \${p.city}</small>${auto ? "${p.note ? `<em>${p.note}</em>` : ''}" : ''}</span>\`
@@ -3649,8 +3649,8 @@ search.addEventListener('input', () => {
         },
         code: (c) => {
           const th = c.lang === 'th', T = VL_T[c.lang];
-          return tabsOf(`import { virtualList } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // scrollTo jumps, the rows and the highlight appear at once\n" : ''}
+          return tabsOf(`import { virtualList } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // scrollTo jumps, the rows and the highlight appear at once\n" : ''}
 const list = virtualList(document.querySelector('#bookings'), {
   items: bookings,                      // 5,000 rows
   rowHeight: 52,
@@ -3741,8 +3741,8 @@ jumpForm.addEventListener('submit', async (e) => {
             'onEvent: (event) => openDetails(event.id),',
             c.drag ? 'onMove: (event, start, end) => save(event.id, start, end),   // return false to put it back' : '',
           ].filter(Boolean);
-          return tabsOf(`import { calendar } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // months swap at once, events land without the bounce\n" : ''}
+          return tabsOf(`import { calendar } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // months swap at once, events land without the bounce\n" : ''}
 const events = [
   { id: 'e3', title: '${th ? 'ดีไซน์สปรินต์' : 'Design sprint'}', start: '2026-12-01', end: '2026-12-03', tone: 'teal' },   // a bar across 3 days
   { id: 'e5', title: '${th ? 'ประชุมเช้า' : 'Stand-up'}', start: '2026-12-07', allDay: false, time: '10:00' },          // a dot and the time
@@ -3779,8 +3779,8 @@ const team = calendar(document.querySelector('#team'), {
           calBookList(list, today, cal.events.filter((e) => e.start === calDay(0)).sort((x, y) => (x.time || '').localeCompare(y.time || '')));
           return () => { cal.destroy(); M.reduceMotion(null); };
         },
-        code: (c) => tabsOf(`import { calendar } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)\n" : ''}
+        code: (c) => tabsOf(`import { calendar } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)\n" : ''}
 const studio = calendar(document.querySelector('#studio'), {
   events: bookings,              // [{ id, title, start: '2026-12-04', allDay: false, time: '09:00', tone: 'teal' }, …]
   locale: 'en-GB',${c.size === 'sm' ? "\n  size: 'sm',                    // short days with thin bars (also when the calendar is narrow)" : ''}${c.max !== '3' ? `\n  maxPerDay: ${c.max},` : ''}
@@ -3835,8 +3835,8 @@ const studio = calendar(document.querySelector('#studio'), {
           C.bindAll(box);   // the quantity dropdowns and the gift-wrap checkbox
           return () => { timers.forEach(clearTimeout); wz?.destroy(); M.reduceMotion(null); };
         },
-        code: (c) => tabsOf(`import { wizard, field, input } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // panels swap at once, ticks appear without drawing\n" : ''}
+        code: (c) => tabsOf(`import { wizard, field, input } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // panels swap at once, ticks appear without drawing\n" : ''}
 const checkout = wizard(document.querySelector('#checkout'), {
   steps: [
     { id: 'cart', title: 'Cart', sub: '2 items', content: cartHtml },
@@ -3887,7 +3887,7 @@ const checkout = wizard(document.querySelector('#checkout'), {
         },
         code: (c) => {
           const th = c.lang === 'th', T = WZ_T[c.lang];
-          return tabsOf(`import { wizard, field, input, sw } from '@tandem/components'
+          return tabsOf(`import { wizard, field, input, sw } from '@gecko-ui-kit/components'
 
 const signup = wizard(document.querySelector('#signup'), {
   steps: [
@@ -3965,8 +3965,8 @@ const signup = wizard(document.querySelector('#signup'), {
             c.legend === 'off' ? 'legend: false,                  // no legend: point at the ring' : c.legend === 'bottom' ? "legend: 'bottom',               // rows under the ring" : "legend: 'right',                // drops under the ring when there is no room",
             c.sort !== 'none' ? `sort: ${q(DNT_SORT[c.sort])},${c.sort === 'desc' ? '                  // biggest slice first' : '                   // smallest slice first'}` : '',
           ].filter(Boolean);
-          return tabsOf(`import { donut } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // slices appear at once, changes jump\n" : ''}
+          return tabsOf(`import { donut } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // slices appear at once, changes jump\n" : ''}
 const chart = donut(document.querySelector('#sales'), {
   data: [
 ${DNT_SALES.map(([l, v]) => `    { label: ${q(l)}, value: ${v} },`).join('\n')}
@@ -4011,7 +4011,7 @@ chart.set([
         code: (c) => {
           const th = c.lang === 'th', T = DNT_T[c.lang];
           const centre = c.centre === 'off' ? '\n  centre: false,                 // nothing in the middle' : c.centre === 'custom' ? `\n  centre: ${q(T.centre)},          // the line under the total` : '';
-          return tabsOf(`import { donut } from '@tandem/components'
+          return tabsOf(`import { donut } from '@gecko-ui-kit/components'
 
 donut(document.querySelector('#hours'), {
   data: [
@@ -4078,8 +4078,8 @@ ${dntTeam(c.lang).map((d) => `    { label: ${q(d.label)}, value: ${d.value} },`)
             !c.ends ? 'ends: false,                // no $0 / $1,500 under the ends' : '',
             `size: ${c.size},                   // px; shrinks with a narrow parent`,
           ].filter(Boolean);
-          return tabsOf(`import { gauge } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // the arc, needle and number jump to the value\n" : ''}
+          return tabsOf(`import { gauge } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // the arc, needle and number jump to the value\n" : ''}
 const sales = gauge(document.querySelector('#today'), {
   value: ${GGE_SALES.value}, min: 0, max: ${GGE_SALES.max},
   ${opts.join('\n  ')}
@@ -4116,7 +4116,7 @@ sales.set(${c.goal ? 1248 : 1040})${c.goal ? '   // past the goal: the tick pops
         },
         code: (c) => {
           const th = c.lang === 'th', T = GGE_T[c.lang], z = ggeZones(c.lang);
-          return tabsOf(`import { gauge } from '@tandem/components'
+          return tabsOf(`import { gauge } from '@gecko-ui-kit/components'
 
 const score = gauge(document.querySelector('#score'), {
   value: 82, min: 0, max: 100, goal: 80,${c.zones ? `
@@ -4185,8 +4185,8 @@ score.set(64)   // swings back${c.zones ? ' and the arc turns to the warn colour
             !c.lock ? 'lock: false,                      // no padlock' : '',
             'onChange: (s) => { saveBtn.disabled = !s.valid },   // s = { score, level, valid, rules }',
           ].filter(Boolean);
-          return tabsOf(`import { passwordMeter } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // bars, ticks and the padlock change at once\n" : ''}
+          return tabsOf(`import { passwordMeter } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // bars, ticks and the padlock change at once\n" : ''}
 const pw = passwordMeter(document.querySelector('#new-password'), {
   ${opts.join('\n  ')}
 })
@@ -4222,7 +4222,7 @@ const pw = passwordMeter(document.querySelector('#new-password'), {
         },
         code: (c) => {
           const T = PWM_TEAM[c.lang], th = c.lang === 'th';
-          return tabsOf(`import { passwordMeter } from '@tandem/components'
+          return tabsOf(`import { passwordMeter } from '@gecko-ui-kit/components'
 
 const pw = passwordMeter(document.querySelector('#team-password'), {
   rules: [
@@ -4264,7 +4264,7 @@ const pw = passwordMeter(document.querySelector('#team-password'), {
           show(eye.shown);
           return () => eye.destroy();
         },
-        code: (c) => tabsOf(`import { passwordToggle } from '@tandem/components'
+        code: (c) => tabsOf(`import { passwordToggle } from '@gecko-ui-kit/components'
 
 const eye = passwordToggle(document.querySelector('#password'), {
   onToggle: (shown) => console.log(shown ? 'visible' : 'hidden'),
@@ -4275,7 +4275,7 @@ eye.show(true)          // start with the letters visible (the slash draws in)` 
   <label for="password">Password</label>
   <input class="input${c.size === 'sm' ? ' input--sm' : ''}" id="password" type="password" autocomplete="current-password">
 </div>`,
-        c.size === 'sm' ? `/* the eye shrinks to fit a small field (already in @tandem/components/style.css) */
+        c.size === 'sm' ? `/* the eye shrinks to fit a small field (already in @gecko-ui-kit/components/style.css) */
 .pwm__wrap > .input--sm ~ .pwm__eye { width: 28px; height: 28px; }` : ''),
       },
     ],
@@ -4347,8 +4347,8 @@ eye.show(true)          // start with the letters visible (the slash draws in)` 
             c.forgot ? 'onForgot: (email) => sendResetLink(email),' : '',
             "onModeChange: (mode) => history.replaceState(null, '', mode === 'up' ? '#sign-up' : '#sign-in'),",
           ].filter(Boolean);
-          return tabsOf(`import { authForm } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // fields appear at once, no roll, no shake\n" : ''}
+          return tabsOf(`import { authForm } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // fields appear at once, no roll, no shake\n" : ''}
 const auth = authForm(document.querySelector('#auth'), {
   ${opts.join('\n  ')}
 })
@@ -4382,7 +4382,7 @@ const auth = authForm(document.querySelector('#auth'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { authForm } from '@tandem/components'
+          return tabsOf(`import { authForm } from '@gecko-ui-kit/components'
 
 const auth = authForm(document.querySelector('#auth'), {${c.mode === 'up' ? `
   mode: 'up',` : `
@@ -4429,15 +4429,15 @@ ${authLit(AUTH_T.th.words)}
           const o = [+c.size !== 28 ? `size: ${c.size}` : '', c.tone !== 'accent' ? `tone: '${c.tone}'` : '', +c.speed !== 1 ? `speed: ${c.speed}` : '', c.track ? '' : 'track: false',
             c.label !== 'hidden' ? `label: 'Loading…'` : '', c.label === 'under' ? 'stack: true' : ''].filter(Boolean);
           const opts = { size: c.size, tone: c.tone, speed: c.speed, track: c.track, label: SPN_LABEL[c.label], stack: c.label === 'under' };
-          return tabsOf(`import { spinner } from '@tandem/components'${c.rm ? `
-import { reduceMotion } from '@tandem/motion'
+          return tabsOf(`import { spinner } from '@gecko-ui-kit/components'${c.rm ? `
+import { reduceMotion } from '@gecko-ui-kit/motion'
 
 reduceMotion(true)   // spinners built after this breathe instead of turning (the OS setting does this on its own)` : ''}
 
 box.innerHTML = spinner(${o.length ? `{ ${o.join(', ')} }` : ''})${c.label === 'hidden' ? '   // a hidden “Loading…” for screen readers' : ''}
 
 // when the data is here, replace it
-box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still' : '' }), `/* .orb comes from @tandem/components/style.css; the ring is 1em across */
+box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still' : '' }), `/* .orb comes from @gecko-ui-kit/components/style.css; the ring is 1em across */
 .orb {
   --orb-c: var(--${c.tone === 'accent' ? 'accent' : c.tone});      /* set by tone */
   --orb-w: .11em;          /* ring thickness */
@@ -4485,7 +4485,7 @@ box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still'
         },
         code: (c) => {
           const T = SPN_T[c.lang];
-          return tabsOf(`import { spinner, btn, icon } from '@tandem/components'
+          return tabsOf(`import { spinner, btn, icon } from '@gecko-ui-kit/components'
 
 const button = box.querySelector('.btn'), list = box.querySelector('.list')
 
@@ -4559,8 +4559,8 @@ button.addEventListener('click', async () => {
     label: 'Bookings per day',
     count: (v, text) => (v == null ? 'No data' : text + (v === 1 ? ' booking' : ' bookings')),   // “14 bookings”
   },`;
-          return tabsOf(`import { heatmap } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // squares show at once, new data re-shades without the ripple\n" : ''}
+          return tabsOf(`import { heatmap } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // squares show at once, new data re-shades without the ripple\n" : ''}
 const bookings = [
   { date: '${hmapDay(-2)}', value: 14 },
   { date: '${hmapDay(-1)}', value: 9 },
@@ -4602,7 +4602,7 @@ const busy = heatmap(document.querySelector('#busy'), {
           stage.__hmShuffle = () => { seed += 1; hm.set(hmapOrders(seed, c.closed)); };
           return () => { hm.destroy(); delete stage.__hmShuffle; };
         },
-        code: (c) => tabsOf(`import { heatmap } from '@tandem/components'
+        code: (c) => tabsOf(`import { heatmap } from '@gecko-ui-kit/components'
 
 // asked once for every day on show
 const orders = (date) => ${c.closed ? '(date.getDay() === 1 ? null : countOrders(date))   // closed on Mondays → no data' : 'countOrders(date)'}
@@ -4683,8 +4683,8 @@ heatmap(document.querySelector('#orders'), {
     more: (n) => 'และอีก ' + n + ' รายการ',
   },` : "words: { label: 'Tasks done this week' },   // name for screen readers",
           ].filter(Boolean);
-          return tabsOf(`import { leaderboard } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows jump to their new place, numbers change at once\n" : ''}
+          return tabsOf(`import { leaderboard } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // rows jump to their new place, numbers change at once\n" : ''}
 const team = leaderboard(document.querySelector('#team'), {
   items: [
 ${items}
@@ -4722,7 +4722,7 @@ team.items           // [{ …item, rank }] in rank order`,
           };
           return () => { lb.destroy(); delete stage.__lbdSales; delete stage.__lbdLamp; };
         },
-        code: (c) => tabsOf(`import { leaderboard } from '@tandem/components'
+        code: (c) => tabsOf(`import { leaderboard } from '@gecko-ui-kit/components'
 
 const best = leaderboard(document.querySelector('#best'), {
   items: products.map((p) => ({
@@ -4785,8 +4785,8 @@ best.set(products.map(toItem))`,
             !c.dots ? 'dots: false,' : '',
             'onChange: (i) => track(i),',
           ].filter(Boolean);
-          return tabsOf(`import { carousel } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // slides change at once; autoplay stays off\n" : ''}
+          return tabsOf(`import { carousel } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // slides change at once; autoplay stays off\n" : ''}
 const slider = carousel(document.querySelector('#tips'), {
   ${opts.join('\n  ')}
 })
@@ -4822,7 +4822,7 @@ const slider = carousel(document.querySelector('#tips'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { carousel } from '@tandem/components'
+          return tabsOf(`import { carousel } from '@gecko-ui-kit/components'
 
 const thumbs = [...card.querySelectorAll('.thumbs button')]
 const photos = carousel(card.querySelector('.photos'), {
@@ -4890,8 +4890,8 @@ const photos = carousel(card.querySelector('.photos'), {
             "onAction: (item, action) => api.answer(item.id, action),   // a Promise; the button spins until it settles",
             'onChange: (unread) => bell.setCount(unread),',
           ].filter(Boolean);
-          return tabsOf(`import { notifications } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows appear and go without sliding\n" : ''}
+          return tabsOf(`import { notifications } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // rows appear and go without sliding\n" : ''}
 const nf = notifications(document.querySelector('#inbox'), {
   ${opts.join('\n  ')}
 })
@@ -4946,9 +4946,9 @@ nf.add({
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { notifications } from '@tandem/components'
-import { popover } from '@tandem/overlays'
-import { wiggle } from '@tandem/motion'
+          return tabsOf(`import { notifications } from '@gecko-ui-kit/components'
+import { popover } from '@gecko-ui-kit/overlays'
+import { wiggle } from '@gecko-ui-kit/motion'
 
 let items = await api.notifications(), feed = null
 ${th ? `const words = {
@@ -5014,7 +5014,7 @@ function setBadge(count) {
           const r = stage.querySelector('.range'), o = stage.querySelector('output');
           r.addEventListener('input', () => { o.textContent = r.value; });
         },
-        code: (c) => tabsOf(`import { field, range, bindAll } from '@tandem/components'
+        code: (c) => tabsOf(`import { field, range, bindAll } from '@gecko-ui-kit/components'
 
 form.innerHTML = field('Volume', range({ min: 0, max: 100, step: ${c.step}, value: 60${c.disabled ? ", a: 'disabled'" : ''} }), '<output>60</output>%')
 bindAll(form)   // keeps the filled part of the track in step with the thumb
@@ -5043,7 +5043,7 @@ slider.addEventListener('input', () => { out.textContent = slider.value })
         },
         code: (c) => {
           const mid = Math.round((c.min + c.max) / 2);
-          return tabsOf(`import { field, range, bindAll } from '@tandem/components'
+          return tabsOf(`import { field, range, bindAll } from '@gecko-ui-kit/components'
 
 box.innerHTML = field('Text size', range({ min: ${c.min}, max: ${c.max}, value: ${mid} }), '<output>${mid}</output> px')
 bindAll(box)
@@ -5085,7 +5085,7 @@ slider.addEventListener('input', () => {
             chip.style.setProperty('--chip', s.value); if (c.hex) chip.querySelector('span').textContent = s.value; M.flash(chip);
           }));
         },
-        code: (c) => tabsOf(`import { swatch, bindAll } from '@tandem/components'
+        code: (c) => tabsOf(`import { swatch, bindAll } from '@gecko-ui-kit/components'
 
 box.innerHTML = swatch(${q(c.value)}, 'aria-label="Label colour"')
 bindAll(box)   // the swatch pops when a colour is picked
@@ -5113,7 +5113,7 @@ box.querySelector('.swatch').addEventListener('input', (e) => {
           const box = stage.querySelector('.cp-brand'), hex = stage.querySelector('.cp-hex');
           stage.querySelector('.swatch').addEventListener('input', (e) => { box.style.cssText = brandVars(e.target.value, c.soft); hex.textContent = e.target.value; });
         },
-        code: (c) => tabsOf(`import { swatch, bindAll } from '@tandem/components'
+        code: (c) => tabsOf(`import { swatch, bindAll } from '@gecko-ui-kit/components'
 
 picker.innerHTML = swatch(${q(c.value)}, 'aria-label="Brand colour"')
 bindAll(picker)
@@ -5159,7 +5159,7 @@ picker.querySelector('.swatch').addEventListener('input', (e) => {
           rowToggle(stage);
           watch(M.$$('.switch', stage), isOn, (on, el) => say(`${el.getAttribute('aria-label')} ${on ? 'on' : 'off'}`, { icon: on ? 'check' : 'minus' }));
         },
-        code: (c) => tabsOf(`import { sw, bindSwitches } from '@tandem/components'
+        code: (c) => tabsOf(`import { sw, bindSwitches } from '@gecko-ui-kit/components'
 
 list.innerHTML = [
   [${q(c.label)}, ${c.on}],
@@ -5191,7 +5191,7 @@ bindSwitches(list, (button, on) => saveSetting(button.getAttribute('aria-label')
             say(`Notifications ${on ? 'on' : 'off'}`, { icon: on ? 'bell' : 'minus' });
           });
         },
-        code: (c) => tabsOf(`import { sw, bindSwitches } from '@tandem/components'${c.hide === 'hide' ? "\nimport { gsap } from '@tandem/motion'" : ''}
+        code: (c) => tabsOf(`import { sw, bindSwitches } from '@gecko-ui-kit/components'${c.hide === 'hide' ? "\nimport { gsap } from '@gecko-ui-kit/motion'" : ''}
 
 const on = ${c.on}
 box.innerHTML = \`
@@ -5214,7 +5214,7 @@ bindSwitches(box, (button, on) => {
     api: [
       ['sw(on, label, attrs)', 'A switch. <code>label</code> becomes the <code>aria-label</code>; pass <code>\'disabled\'</code> as attrs to lock it.'],
       ['bindSwitches(root, onChange)', 'Flips <code>aria-checked</code> and springs the knob. <code>onChange(button, on)</code>.'],
-      ['switchKnob(button, on, animate)', 'From <code>@tandem/motion</code>: move the knob yourself after changing the state in code.'],
+      ['switchKnob(button, on, animate)', 'From <code>@gecko-ui-kit/motion</code>: move the knob yourself after changing the state in code.'],
     ],
   },
 
@@ -5257,7 +5257,7 @@ bindSwitches(box, (button, on) => {
           const done = TASKS.map((_, i) => c.start === 'some' && i < 2), n = done.filter(Boolean).length;
           const data = TASKS.map((t, i) => `  { title: ${q(t)}, done: ${done[i]} },`).join('\n');
           const row = '`<div class="row">${chk(t.done, t.title)}<span>${t.title}</span></div>`';
-          const js = c.all ? `import { chk, bindChecks } from '@tandem/components'
+          const js = c.all ? `import { chk, bindChecks } from '@gecko-ui-kit/components'
 
 const tasks = [
 ${data}
@@ -5274,7 +5274,7 @@ bindChecks(list, (button, on) => {
   const done = items.filter((b) => b.getAttribute('aria-checked') === 'true').length
   list.querySelector('[data-all]').setAttribute('aria-checked', done === items.length)
   counter.textContent = \`\${done} of \${items.length} done\`
-})` : `import { chk, bindChecks } from '@tandem/components'
+})` : `import { chk, bindChecks } from '@gecko-ui-kit/components'
 
 const tasks = [
 ${data}
@@ -5309,7 +5309,7 @@ bindChecks(list, (button, on) => {
           });
           go.addEventListener('click', () => { M.pop(go); say('Welcome aboard', { tone: 'good' }); });
         },
-        code: (c) => tabsOf(`import { chk, btn, bindChecks } from '@tandem/components'
+        code: (c) => tabsOf(`import { chk, btn, bindChecks } from '@gecko-ui-kit/components'
 
 box.innerHTML =
   \`<div class="row">\${chk(false, ${q(c.label)})}<span>${esc(c.label)}</span></div>\` +${c.hint ? `
@@ -5369,7 +5369,7 @@ bindChecks(box, (button, on) => {
           stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-rule]')) submit(); });
           stage.addEventListener('input', (e) => { const i = e.target; if (c.live && i.matches('[data-rule]') && i.closest('.field').classList.contains('is-bad')) check(i, false); });
         },
-        code: (c) => tabsOf(`import { field, input, btn } from '@tandem/components'${c.shake ? "\nimport { shake } from '@tandem/motion'" : ''}
+        code: (c) => tabsOf(`import { field, input, btn } from '@gecko-ui-kit/components'${c.shake ? "\nimport { shake } from '@gecko-ui-kit/motion'" : ''}
 
 const hint = 'We will send one email when we launch.'
 form.innerHTML =
@@ -5392,7 +5392,7 @@ email.addEventListener('input', () => {
 })` : `
 // errors stay red until the button is pressed again`}`,
         `${C.field('Email', C.input({ type: 'email', placeholder: 'you@company.com' }), 'We will send one email when we launch.')}${C.btn('Join the waitlist', { variant: 'primary', block: true })}`,
-        `/* error state: add .is-bad to the .field (already in @tandem/components/style.css) */
+        `/* error state: add .is-bad to the .field (already in @gecko-ui-kit/components/style.css) */
 .field.is-bad .input { border-color: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
 .field.is-bad .field__hint { color: var(--bad); }`),
       },
@@ -5418,8 +5418,8 @@ email.addEventListener('input', () => {
             pw.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show); M.pop(b);
           });
         },
-        code: (c) => tabsOf(`import { field, input, meter${c.show ? ', iconBtn' : ''} } from '@tandem/components'
-import { gsap } from '@tandem/motion'
+        code: (c) => tabsOf(`import { field, input, meter${c.show ? ', iconBtn' : ''} } from '@gecko-ui-kit/components'
+import { gsap } from '@gecko-ui-kit/motion'
 
 form.innerHTML = field('New password',
   '<span class="pw">' + input({ type: 'password' })${c.show ? " + iconBtn('eye', 'Show password', { size: 'sm' })" : ''} + '</span>' + meter(0, 'bad'),
@@ -5448,7 +5448,7 @@ form.querySelector('.iconbtn').addEventListener('click', () => {
     api: [
       ['.field.is-bad', 'Add this class to a <code>.field</code> to turn its border and hint red. Remove it when the value is fixed.'],
       ['.field__hint', 'The small line under the field. Swap its text for the reason, then put the normal hint back.'],
-      ['shake(el)', 'From <code>@tandem/motion</code>: a quick “no” shake for a field with an error.'],
+      ['shake(el)', 'From <code>@gecko-ui-kit/motion</code>: a quick “no” shake for a field with an error.'],
       ['meter(fraction, tone)', 'A bar from 0 to 1. Tones <code>bad</code> <code>warn</code> <code>good</code> — handy for strength.'],
     ],
   },
@@ -5489,7 +5489,7 @@ form.querySelector('.iconbtn').addEventListener('click', () => {
         },
         code: (c) => {
           const o = obj({ length: +c.length === 6 ? '' : +c.length, split: c.split, mask: c.mask });
-          return tabsOf(`import { otp, bindOtp, otpState } from '@tandem/components'
+          return tabsOf(`import { otp, bindOtp, otpState } from '@gecko-ui-kit/components'
 
 box.innerHTML = otp(${o})${+c.length === 6 ? '   // 6 boxes unless you pass length' : ''}${c.mask ? '\n// mask: true shows dots, like a PIN pad' : ''}
 
@@ -5514,7 +5514,7 @@ bindOtp(box, async (code, el) => {      // runs when the last box is filled
           const msg = stage.querySelector('.cp-otp__msg');
           C.bindOtp(stage, (code, el) => { C.otpState(el, 'good', { gather: c.gather }); msg.innerHTML = `Invite <b>${esc(code)}</b> accepted`; M.flash(msg.querySelector('b')); });
         },
-        code: (c) => tabsOf(`import { otp, bindOtp, otpState } from '@tandem/components'
+        code: (c) => tabsOf(`import { otp, bindOtp, otpState } from '@gecko-ui-kit/components'
 
 box.innerHTML = otp(${obj({ length: +c.length === 6 ? '' : +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })})${c.letters ? '   // A–Z and 0–9, typed letters become capitals' : '   // digits only'}
 bindOtp(box, (code, el) => otpState(el, 'good'${c.gather ? '' : ', { gather: false }'}))`,
@@ -5554,7 +5554,7 @@ bindOtp(box, (code, el) => otpState(el, 'good'${c.gather ? '' : ', { gather: fal
         },
         code: (c) => {
           const opts = RANGES.slice(0, +c.count).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
-          return tabsOf(`import { seg, bindSeg } from '@tandem/components'
+          return tabsOf(`import { seg, bindSeg } from '@gecko-ui-kit/components'
 
 bar.innerHTML = seg('range', ${lit(opts)}, 'week'${arg({ size: c.size })})
 
@@ -5577,8 +5577,8 @@ bindSeg(bar, (name, value, button) => loadRange(value))`, C.seg('range', opts, '
             M.rise(views.children, { y: 10, stagger: 0.03, duration: 0.5 });
           });
         },
-        code: (c) => tabsOf(`import { seg, bindSeg } from '@tandem/components'
-import { rise } from '@tandem/motion'
+        code: (c) => tabsOf(`import { seg, bindSeg } from '@gecko-ui-kit/components'
+import { rise } from '@gecko-ui-kit/motion'
 
 toolbar.innerHTML = seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], ${q(c.start)})
 
@@ -5619,8 +5619,8 @@ bindSeg(toolbar, (name, value) => {
         },
         code: (c) => {
           const items = TAB_ITEMS.map(([id, l, n]) => (c.counts && n ? [id, l, n] : [id, l]));
-          return tabsOf(`import { tabs, bindTabs } from '@tandem/components'
-import { rise } from '@tandem/motion'
+          return tabsOf(`import { tabs, bindTabs } from '@gecko-ui-kit/components'
+import { rise } from '@gecko-ui-kit/motion'
 
 head.innerHTML = tabs(${lit(items)}, ${q(c.start)}, { name: 'project' })
 
@@ -5646,7 +5646,7 @@ bindTabs(head, (name, value) => {
             out.textContent = v === 'all' ? 'All areas' : labelOf(AREAS, v); M.flash(out);
           });
         },
-        code: (c) => tabsOf(`import { tabs, bindTabs } from '@tandem/components'
+        code: (c) => tabsOf(`import { tabs, bindTabs } from '@gecko-ui-kit/components'
 
 // .tabs scrolls sideways by itself when the tabs don't fit (the scrollbar is hidden)
 head.innerHTML = tabs(${lit(areaTabs(c))}, 'all', { name: 'area' })
@@ -5695,7 +5695,7 @@ bindTabs(head, (name, value, button) => {
         code: (c) => {
           const items = (c.multi ? SHIFTS.slice(1) : SHIFTS).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
           const val = c.multi ? ['morning'] : 'all';
-          return tabsOf(`import { chips, bindChips } from '@tandem/components'
+          return tabsOf(`import { chips, bindChips } from '@gecko-ui-kit/components'
 
 filters.innerHTML = chips(${lit(items)}, ${lit(val)}, { name: 'shift'${c.multi ? ', multi: true' : ''} })
 
@@ -5716,8 +5716,8 @@ bindChips(filters, (name, value) => showShifts(value))`, C.chips(items, val, { n
           const list = stage.querySelector('.cp-chiplist');
           watch(stage.querySelector('.chips'), pressed, (v) => { list.innerHTML = teamList(v); M.rise(list.children, { y: 10, stagger: 0.04, duration: 0.5 }); });
         },
-        code: (c) => tabsOf(`import { chips, cell, bindChips } from '@tandem/components'
-import { rise } from '@tandem/motion'
+        code: (c) => tabsOf(`import { chips, cell, bindChips } from '@gecko-ui-kit/components'
+import { rise } from '@gecko-ui-kit/motion'
 
 bar.innerHTML = chips(${lit(teamChips(c))}, ${q(c.all ? 'all' : 'design')}, { name: 'team' })
 
@@ -5732,7 +5732,7 @@ bindChips(bar, (name, team) => {
     api: [
       ['chips(items, value, { name, multi })', 'Filter chips. Items are <code>[\'id\', \'Label\']</code> or <code>[\'id\', \'Label\', \'icon\']</code>. With <code>multi</code>, value is an array.'],
       ['bindChips(root, onChange)', 'Toggles <code>aria-pressed</code> with a pop. <code>onChange(name, value, button)</code>.'],
-      ['rise(els, { y })', 'From <code>@tandem/motion</code>: bring the filtered items in gently.'],
+      ['rise(els, { y })', 'From <code>@gecko-ui-kit/motion</code>: bring the filtered items in gently.'],
     ],
   },
 
@@ -5752,7 +5752,7 @@ bindChips(bar, (name, team) => {
         ],
         html: (c) => `<div class="cp-col"><div class="cp-zoom">${C.tag(c.text, c.tone, c.dot)}</div><div class="cp-row">${TONES.map(([t, l]) => C.tag(l, t, c.dot)).join('')}</div></div>`,
         mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) M.pop(t); }),
-        code: (c) => tabsOf(`import { tag } from '@tandem/components'
+        code: (c) => tabsOf(`import { tag } from '@gecko-ui-kit/components'
 
 cell.innerHTML = tag(${q(c.text)}, ${q(c.tone)}${c.dot ? '' : ', false'})`, C.tag(c.text, c.tone, c.dot)),
       },
@@ -5766,7 +5766,7 @@ cell.innerHTML = tag(${q(c.text)}, ${q(c.tone)}${c.dot ? '' : ', false'})`, C.ta
         ],
         html: (c) => `<div class="cp-box cp-list">${INVOICES.map(([n, who, s]) => `<div class="cp-set cp-inv"><span><b>${n}</b> <small class="cp-note">${esc(who)}</small></span>${invTag(s, c)}</div>`).join('')}</div>`,
         mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) M.pop(t); }),
-        code: (c) => tabsOf(c.icons ? `import { icon, esc } from '@tandem/components'
+        code: (c) => tabsOf(c.icons ? `import { icon, esc } from '@gecko-ui-kit/components'
 
 const status = {
   paid: ['Paid', 'good', 'check'],
@@ -5779,7 +5779,7 @@ const statusTag = (s) => {
   const [label, tone, name] = status[s]
   return \`<span class="tag tag--\${tone}">\${icon(name)}\${esc(label)}</span>\`
 }
-cell.innerHTML = statusTag(invoice.status)` : `import { tag } from '@tandem/components'
+cell.innerHTML = statusTag(invoice.status)` : `import { tag } from '@gecko-ui-kit/components'
 
 const status = {
   paid: ['Paid', 'good'],
@@ -5823,8 +5823,8 @@ cell.innerHTML = statusTag(invoice.status)`, INVOICES.slice(0, 2).map(([, , s]) 
           stage.querySelector('[data-add]').addEventListener('click', (e) => { n++; show(); badges.forEach(M.flash); M.wiggle(stage.querySelector('.iconbtn svg')); M.pop(e.currentTarget); });
           stage.querySelector('.iconbtn').addEventListener('click', () => { if (!n) return; n = 0; show(); say('All caught up', { icon: 'bell' }); });
         },
-        code: (c) => tabsOf(`import { iconBtn, btn, badge } from '@tandem/components'
-import { flash } from '@tandem/motion'
+        code: (c) => tabsOf(`import { iconBtn, btn, badge } from '@gecko-ui-kit/components'
+import { flash } from '@gecko-ui-kit/motion'
 
 // bell is a <span class="notify"> (see the CSS tab)
 bell.innerHTML = iconBtn('bell', 'Notifications') + badge(${c.n > 99 ? "'99+'" : c.n}${c.tone ? `, ${q(c.tone)}` : ''})
@@ -5856,7 +5856,7 @@ flash(b)`, `<span class="notify">${C.iconBtn('bell', 'Notifications')}${C.badge(
           }
           say(`Opened ${name}`, { icon: 'check' });
         }),
-        code: (c) => tabsOf(`import { badge, icon } from '@tandem/components'
+        code: (c) => tabsOf(`import { badge, icon } from '@gecko-ui-kit/components'
 
 const items = [
 ${MENU.map(([, l, ic, n]) => `  { label: ${q(l)}, icon: ${q(ic)}, count: ${n} },`).join('\n')}
@@ -5873,7 +5873,7 @@ menu.innerHTML = items.map((it) => \`<button type="button" class="menu-item">
     api: [
       ['badge(n, tone)', 'A small round count. <code>tone: \'accent\'</code> for the brand colour. <code>n</code> can be text, like <code>\'99+\'</code>.'],
       ['tabs([[id, label, count]])', 'Tabs add a badge for you when you give them a count — see <a href="#/pickers/tabs">Tabs</a>.'],
-      ['flash(el)', 'From <code>@tandem/motion</code>: a quick bump when a number changes.'],
+      ['flash(el)', 'From <code>@gecko-ui-kit/motion</code>: a quick bump when a number changes.'],
     ],
   },
 
@@ -5903,7 +5903,7 @@ menu.innerHTML = items.map((it) => \`<button type="button" class="menu-item">
         code: (c) => {
           const p = people[+c.who];
           const call = c.open ? `av(null${c.size ? `, ${q(c.size)}` : ''})` : `av(${pLit(p)}${c.size || c.online ? `, ${q(c.size)}` : ''}${c.online ? ', true' : ''})`;
-          return tabsOf(`import { av, initials } from '@tandem/components'
+          return tabsOf(`import { av, initials } from '@gecko-ui-kit/components'
 
 el.innerHTML = ${call}
 ${c.open ? '// null = an empty “open slot” with a plus' : `// no ini? it is worked out from the name: initials(${q(p.name)}) → ${q(p.ini)}`}`,
@@ -5920,7 +5920,7 @@ ${c.open ? '// null = an empty “open slot” with a plus' : `// no ini? it is 
         ],
         html: (c) => `<div class="cp-col"><div class="cp-zoom">${C.avs(people.slice(0, c.count), c.max)}</div><small class="cp-note">${c.count} ${c.count === 1 ? 'person' : 'people'} · showing ${Math.min(c.count, c.max)}</small></div>`,
         mount: (stage) => { M.slide(stage.querySelectorAll('.avs .av'), { x: -10, y: 0, stagger: 0.05 }); },
-        code: (c) => tabsOf(`import { avs } from '@tandem/components'
+        code: (c) => tabsOf(`import { avs } from '@gecko-ui-kit/components'
 
 // people = [{ name, ini, tone }, …] — here ${c.count} ${c.count === 1 ? 'person' : 'people'}
 el.innerHTML = avs(people, ${c.max})${c.count > c.max ? `   // shows ${c.max}, then “+${c.count - c.max}”` : ''}`, C.avs(people.slice(0, c.count), c.max)),
@@ -5948,13 +5948,13 @@ el.innerHTML = avs(people, ${c.max})${c.count > c.max ? `   // shows ${c.max}, t
         code: (c) => {
           const p = people[0], sub = c.sub === 'role' ? p.role : c.sub === 'status' ? 'Away' : undefined;
           const js = c.online
-            ? `import { av, esc } from '@tandem/components'
+            ? `import { av, esc } from '@gecko-ui-kit/components'
 
 // cell() has no online dot, so build the same markup around av(person, '', true)
 row.innerHTML = \`<span class="cell">\${av(person, '', true)}<span class="cell__text">
   <b>\${esc(person.name)}</b>${sub ? `<small>${sub}</small>` : ''}
 </span></span>\``
-            : `import { cell } from '@tandem/components'
+            : `import { cell } from '@gecko-ui-kit/components'
 
 row.innerHTML = cell(${pLit(p)}${sub ? `, ${q(sub)}` : ''})`;
           const html = c.online
@@ -5994,7 +5994,7 @@ row.innerHTML = cell(${pLit(p)}${sub ? `, ${q(sub)}` : ''})`;
         },
         code: (c) => {
           const right = c.right === 'button' ? `btn('Open', { size: 'sm', iconRight: 'arrowR' })` : c.right === 'tag' ? `tag('On track', 'good')` : '';
-          return tabsOf(`import { card, btn, tag, bindAll } from '@tandem/components'
+          return tabsOf(`import { card, btn, tag, bindAll } from '@gecko-ui-kit/components'
 
 box.innerHTML = card({
   title: ${q(c.title)},${c.sub ? `\n  sub: ${q(c.sub)},` : ''}${right ? `\n  right: ${right},` : ''}
@@ -6021,7 +6021,7 @@ bindAll(box)   // ${c.lift ? 'turns on the hover lift' : 'wires behaviours insid
           M.slide(stage.querySelectorAll('.cp-rows > div'), { y: 8, stagger: 0.04 });
           stage.querySelector('.chead .btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say('Opening all shifts', { icon: 'arrowR' }); });
         },
-        code: (c) => tabsOf(`import { card, cell, tag, btn } from '@tandem/components'
+        code: (c) => tabsOf(`import { card, cell, tag, btn } from '@gecko-ui-kit/components'
 
 // shifts = [{ person, time, status, tone }, …] — here ${c.count}
 const row = (s) => \`<div class="list-row">\${cell(s.person, s.time)}\${tag(s.status, s.tone)}</div>\`
@@ -6073,7 +6073,7 @@ box.innerHTML = card({${c.head ? `
         code: (c) => {
           const list = KPIS.slice(0, +c.cols);
           const tiles = list.map(([l, v, pre, suf, dec, sub, cls], i) => { const k = kpiCls(c, i, cls); return `  \${kpi(${q(l)}, ${numCall(v, pre, suf, dec)}, ${q(sub)}${k ? `, ${q(k)}` : ''})}`; }).join('\n');
-          return tabsOf(`import { kpi, num, animateBits } from '@tandem/components'
+          return tabsOf(`import { kpi, num, animateBits } from '@gecko-ui-kit/components'
 
 row.innerHTML = \`<div class="kpis${KPI_COLS[c.cols] ? ' ' + KPI_COLS[c.cols] : ''}">
 ${tiles}
@@ -6095,7 +6095,7 @@ animateBits(row)   // every num() counts up from 0`,
         mount: (stage) => { C.animateBits(stage); },
         code: (c) => {
           const [t, tone, cls] = TREND[c.trend];
-          return tabsOf(`import { kpi, num, tag, animateBits } from '@tandem/components'
+          return tabsOf(`import { kpi, num, tag, animateBits } from '@gecko-ui-kit/components'
 
 tile.innerHTML = kpi(
   'Sales today',
@@ -6111,7 +6111,7 @@ animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), 
       ['.kpis / .kpis--3 / .kpis--2', 'Wrap tiles in <code>.kpis</code> for 4 columns, or add <code>kpis--3</code> / <code>kpis--2</code>. On phones they fall to 2 columns.'],
       ['num(value, prefix, suffix, decimals)', 'A number that counts up when <code>animateBits</code> runs.'],
       ['animateBits(root)', 'Plays count-ups, meters, rings and steps inside root.'],
-      ['count(el, to, format)', 'From <code>@tandem/motion</code>: count an element from its current value to a new one.'],
+      ['count(el, to, format)', 'From <code>@gecko-ui-kit/motion</code>: count an element from its current value to a new one.'],
     ],
   },
 
@@ -6156,8 +6156,8 @@ animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), 
         },
         code: (c) => {
           const compact = c.density === 'compact';
-          return tabsOf(`import { card, chips, cell, tag, meter, bindAll, animateBits } from '@tandem/components'
-import { slide } from '@tandem/motion'
+          return tabsOf(`import { card, chips, cell, tag, meter, bindAll, animateBits } from '@gecko-ui-kit/components'
+import { slide } from '@gecko-ui-kit/motion'
 
 const tones = { active: 'good', away: 'warn', off: 'plain' }
 const row = (r) => \`<tr>
@@ -6221,7 +6221,7 @@ table.innerHTML = \`
       ['<table class="table">', 'The table style. Wrap it in <code>.table-wrap</code> so it scrolls sideways on small screens. <code>td.r</code> / <code>th.r</code> right-aligns numbers.'],
       ['card({ flush: true })', 'A card without padding, so the table reaches the edges.'],
       ['cell / tag / meter', 'The person, status and load columns. See their own pages.'],
-      ['slide(els, { x, y, stagger })', 'From <code>@tandem/motion</code>: rows fade and slide into place.'],
+      ['slide(els, { x, y, stagger })', 'From <code>@gecko-ui-kit/motion</code>: rows fade and slide into place.'],
       ['bindAll(root, { chips })', 'Pass handlers by name: <code>{ seg, tabs, chips, sw, chk }</code>.'],
     ],
   },
@@ -6250,9 +6250,9 @@ table.innerHTML = \`
           const g = C.grid(stage.querySelector('.cp-grid'), stockOpts(c));
           return () => g.destroy();
         },
-        code: (c) => tabsOf(`import { grid } from '@tandem/components'
-import '@tandem/components/style.css'
-// optional: import '@tandem/overlays' to turn the filter into the animated dropdown
+        code: (c) => tabsOf(`import { grid } from '@gecko-ui-kit/components'
+import '@gecko-ui-kit/components/style.css'
+// optional: import '@gecko-ui-kit/overlays' to turn the filter into the animated dropdown
 
 const products = [
   { id: 1, name: 'House blend, 250 g', sku: 'CF-001', cat: 'coffee', stock: 412, price: 14, active: true },
@@ -6285,10 +6285,10 @@ ${[
         `<!-- grid() fills an empty element; a flush card gives it a frame -->
 <div id="stock" class="card card--flush"></div>`,
         c.density === 'compact' || c.stripes
-          ? `/* nothing to add: ${[c.density === 'compact' && "density: 'compact'", c.stripes && 'stripes: true'].filter(Boolean).join(' and ')} come${c.density === 'compact' && c.stripes ? '' : 's'} from @tandem/components/style.css.
+          ? `/* nothing to add: ${[c.density === 'compact' && "density: 'compact'", c.stripes && 'stripes: true'].filter(Boolean).join(' and ')} come${c.density === 'compact' && c.stripes ? '' : 's'} from @gecko-ui-kit/components/style.css.
    to tune them in your own CSS: */
 ${c.density === 'compact' ? '.gd--compact .table td { padding-top: 7px; padding-bottom: 7px; }\n' : ''}${c.stripes ? '.gd--stripes tbody tr:nth-child(even) { background: var(--card-2); }\n' : ''}`
-          : `/* no extra CSS: the grid's look comes with @tandem/components/style.css.
+          : `/* no extra CSS: the grid's look comes with @gecko-ui-kit/components/style.css.
    recolour it with the tokens, e.g. */
 :root { --accent: #5b4cf0; }`),
       },
@@ -6321,8 +6321,8 @@ ${c.density === 'compact' ? '.gd--compact .table td { padding-top: 7px; padding-
           if (out) M.count(out, sum(ROTA), (v) => `${Math.round(v)} h`, { from: 0 });
           return () => g.destroy();
         },
-        code: (c) => tabsOf(`import { grid, cell } from '@tandem/components'${c.total ? `
-import { flash } from '@tandem/motion'` : ''}
+        code: (c) => tabsOf(`import { grid, cell } from '@gecko-ui-kit/components'${c.total ? `
+import { flash } from '@gecko-ui-kit/motion'` : ''}
 
 const MAX = ${c.max}   // most hours a week
 ${c.total ? `const total = document.querySelector('#total')
@@ -6404,9 +6404,9 @@ const showTotal = () => { total.textContent = sum(rota.rows()) + ' h'; flash(tot
             `title: ${q(T.title)}`, c.lang === 'th' ? "locale: 'th-TH'" : '', +c.days !== 14 ? `days: ${c.days}` : '', c.w !== 56 ? `dayWidth: ${c.w}` : '',
             c.edit ? '' : 'edit: false', c.now ? '' : 'now: false',
           ].filter(Boolean);
-          return tabsOf(`import { timeline } from '@tandem/components'
-import { toast${c.edit ? '' : ''} } from '@tandem/overlays'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // bars jump instead of gliding\n" : ''}
+          return tabsOf(`import { timeline } from '@gecko-ui-kit/components'
+import { toast${c.edit ? '' : ''} } from '@gecko-ui-kit/overlays'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // bars jump instead of gliding\n" : ''}
 const cal = timeline(document.querySelector('#bikes'), {
   ${opts.join(', ')},
   rows: bikes.map((b) => ({ id: b.id, label: b.plate, sub: b.model })),
@@ -6434,7 +6434,7 @@ const cal = timeline(document.querySelector('#bikes'), {
             ? `/* dayWidth: ${c.w} sets --tl-day on this timeline. To size every timeline at once: */
 .tl { --tl-day: ${c.w}px; }
 @media (max-width: 640px) { .tl { --tl-day: 46px; } }   /* phones: narrower days */`
-            : `/* the look comes with @tandem/components/style.css. Tune it with: */
+            : `/* the look comes with @gecko-ui-kit/components/style.css. Tune it with: */
 .tl { --tl-day: 56px; --tl-row: 58px; --tl-label: 172px; }
 .tl__bar.is-out { --tl-c: var(--accent); }   /* colour of a bike that is out */`);
         },
@@ -6459,7 +6459,7 @@ const cal = timeline(document.querySelector('#bikes'), {
           });
           return () => tl.destroy();
         },
-        code: (c) => tabsOf(`import { timeline } from '@tandem/components'
+        code: (c) => tabsOf(`import { timeline } from '@gecko-ui-kit/components'
 
 timeline(document.querySelector('#plan'), {
   title: 'Team'${+c.days !== 14 ? `, days: ${c.days}` : ''}${c.edit ? '' : ', edit: false'},
@@ -6513,8 +6513,8 @@ const moduleColour = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706
         code: (c) => {
           const opts = [`value: '09:30',`, +c.step !== 5 ? `step: ${c.step},` : '', c.h12 === '12' ? 'hour12: true,                       // shows 9:30 AM; the value stays 24-hour' : '',
             c.hours === 'open' ? "min: '08:00', max: '20:00'," : '', c.lunch ? "disabled: (t) => t >= '12:00' && t < '13:00',   // or a list: ['12:00', '12:30']" : ''].filter(Boolean);
-          return tabsOf(`import { timePicker } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // no drum curve, it jumps instead of gliding\n" : ''}
+          return tabsOf(`import { timePicker } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no drum curve, it jumps instead of gliding\n" : ''}
 const tp = timePicker(document.querySelector('#time'), {
   ${opts.join('\n  ')}
   onChange: (value) => save(value),   // '09:30'
@@ -6546,7 +6546,7 @@ const tp = timePicker(document.querySelector('#time'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { timePicker } from '@tandem/components'
+          return tabsOf(`import { timePicker } from '@gecko-ui-kit/components'
 
 const tp = timePicker(document.querySelector('#slots'), {
   look: 'slots',
@@ -6613,8 +6613,8 @@ tp.setDisabled(await api.bookedTimes(day))`,
             c.mode === 'single' ? "mode: 'single'" : '', +c.months !== 1 ? `months: ${c.months}` : '', c.count === 'nights' ? "count: 'nights'" : '',
             +c.week === 0 ? 'weekStart: 0' : '', c.lang === 'th' ? "locale: 'th-TH'" : '', c.minDays > 1 ? `minDays: ${c.minDays}` : '',
           ].filter(Boolean);
-          return tabsOf(`import { dateRange, formatRange } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // no ink fill or sliding months\n" : ''}
+          return tabsOf(`import { dateRange, formatRange } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no ink fill or sliding months\n" : ''}
 const dp = dateRange(document.querySelector('#dates'), {
   ${opts.length ? opts.join(', ') + ',\n  ' : ''}min: today,                                  // 'YYYY-MM-DD'; earlier days can't be picked${c.taken ? `
   disabled: ['2026-12-07', '2026-12-08', { start: '2026-12-16', end: '2026-12-17' }],   // or (date) => isTaken(date)` : ''}
@@ -6670,8 +6670,8 @@ const dp = dateRange(document.querySelector('#dates'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { dateRange, formatRange } from '@tandem/components'
-import { popover, modal, config } from '@tandem/overlays'
+          return tabsOf(`import { dateRange, formatRange } from '@gecko-ui-kit/components'
+import { popover, modal, config } from '@gecko-ui-kit/overlays'
 
 let value = { start: null, end: null }
 
@@ -6744,9 +6744,9 @@ field.addEventListener('click', () => {
           box.__kb = kb; box.__reset = () => kb.setCards(cards());
           return () => { kb.destroy(); M.reduceMotion(null); };
         },
-        code: (c) => tabsOf(`import { kanban } from '@tandem/components'
-import { toast } from '@tandem/overlays'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // cards jump instead of flying\n" : ''}
+        code: (c) => tabsOf(`import { kanban } from '@gecko-ui-kit/components'
+import { toast } from '@gecko-ui-kit/overlays'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // cards jump instead of flying\n" : ''}
 const board = kanban(document.querySelector('#board'), {
   columns: [
     { id: 'todo', title: 'To do', color: '#94a3b8' },
@@ -6792,7 +6792,7 @@ const board = kanban(document.querySelector('#board'), {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { kanban } from '@tandem/components'
+          return tabsOf(`import { kanban } from '@gecko-ui-kit/components'
 
 kanban(document.querySelector('#bikes'), {
   columns: [{ id: 'wait', title: '${th ? 'รอรับรถ' : 'Waiting for pick-up'}' }, { id: 'out', title: '${th ? 'กำลังเช่า' : 'Out now'}' } /* … */],
@@ -6851,8 +6851,8 @@ kanban(document.querySelector('#bikes'), {
         code: (c) => {
           const opts = [c.ink !== 'auto' ? `color: '${c.ink}'` : '', +c.max !== 3.6 ? `width: [${+(Math.max(0.8, c.max / 3)).toFixed(1)}, ${c.max}]` : '', c.pressure ? '' : 'pressure: false',
             c.guide ? '' : 'guide: false', c.tools ? '' : 'tools: false', c.hint !== 'Sign here' ? `words: { hint: ${q(c.hint)} }` : ''].filter(Boolean);
-          return tabsOf(`import { signaturePad } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // undo, clear and replay happen at once\n" : ''}
+          return tabsOf(`import { signaturePad } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // undo, clear and replay happen at once\n" : ''}
 const sig = signaturePad(document.querySelector('#sign'), {${opts.length ? `\n  ${opts.join(',\n  ')},` : ''}
   onChange: (isEmpty) => { sendBtn.disabled = isEmpty },
 })
@@ -6897,7 +6897,7 @@ sig.fromJSON(data, { animate: true })                  // …and show it again l
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { signaturePad } from '@tandem/components'
+          return tabsOf(`import { signaturePad } from '@gecko-ui-kit/components'
 
 // the pad's shape comes from CSS: --sig-ratio: ${c.ratio} (${c.ratio === '2 / 1' ? 'taller, easier on a phone' : 'wide and short'})
 const sig = signaturePad(form.querySelector('.pad'), {${th ? `
@@ -6975,8 +6975,8 @@ signaturePad(box, { readOnly: true, tools: false }).fromJSON(saved.strokes, { an
           const opts = [+c.max !== 8 ? `max: ${c.max}` : '', +c.size !== 10 ? `maxSize: ${c.size},                       // MB` : '', send && +c.conc !== 2 ? `concurrent: ${c.conc},` : '',
             c.resize ? 'resize: { max: 2000, quality: 0.85 },   // big photos are made smaller before they are sent' : '', c.cover ? '' : 'cover: false,', c.sortable ? '' : 'sortable: false,']
             .filter(Boolean).map((x) => (/,|\/\//.test(x) ? x : x + ','));
-          return tabsOf(`import { photoUpload } from '@tandem/components'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // tiles appear and move without animation\n" : ''}
+          return tabsOf(`import { photoUpload } from '@gecko-ui-kit/components'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // tiles appear and move without animation\n" : ''}
 const up = photoUpload(document.querySelector('#photos'), {${opts.length ? `\n  ${opts.join('\n  ')}` : ''}${send ? `
   upload: (file, { progress, signal }) => new Promise((ok, fail) => {
     const xhr = new XMLHttpRequest()               // fetch can't report upload progress yet
@@ -7028,7 +7028,7 @@ form.addEventListener('submit', (e) => {
         },
         code: (c) => {
           const th = c.lang === 'th';
-          return tabsOf(`import { photoUpload } from '@tandem/components'
+          return tabsOf(`import { photoUpload } from '@gecko-ui-kit/components'
 
 // tile shape comes from CSS: --pu-ratio: ${c.ratio} (${c.ratio === '1' ? 'square' : 'like most phone photos'})
 const up = photoUpload(form.querySelector('.photos'), {
@@ -7108,9 +7108,9 @@ form.addEventListener('submit', async (e) => {
         },
         code: (c) => {
           const opts = [c.full ? '' : 'full: false', c.single ? '' : 'single: false'].filter(Boolean);
-          return tabsOf(`import { swipeItem, swipeActions } from '@tandem/components'
-import { toast } from '@tandem/overlays'
-${c.rm ? "import { reduceMotion } from '@tandem/motion'\n\nreduceMotion(true)   // rows jump open and shut instead of gliding\n" : ''}
+          return tabsOf(`import { swipeItem, swipeActions } from '@gecko-ui-kit/components'
+import { toast } from '@gecko-ui-kit/overlays'
+${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // rows jump open and shut instead of gliding\n" : ''}
 const list = document.querySelector('#inbox')
 list.innerHTML = messages.map((m) => swipeItem({
   id: m.id,${c.look !== 'both' ? `\n  look: '${c.look}',` : ''}
@@ -7180,7 +7180,7 @@ sw.peek()   // a small nudge the first time, so people know rows can be swiped`,
         },
         code: (c) => {
           const T = SW_T[c.lang];
-          return tabsOf(`import { swipeItem, swipeActions } from '@tandem/components'
+          return tabsOf(`import { swipeItem, swipeActions } from '@gecko-ui-kit/components'
 
 list.innerHTML = tasks.map((t) => swipeItem({
   id: t.id, label: t.title,${c.look !== 'both' ? ` look: '${c.look}',          // labels stay for screen readers` : ''}
@@ -7241,7 +7241,7 @@ swipeActions(list, {${c.full ? '' : '\n  full: false,                           
             O.toast('Project created', { undo: () => { if (!box.isConnected) return; box.innerHTML = emptyOf(c); M.rise(box.children, { y: 12 }); } });
           });
         },
-        code: (c) => tabsOf(`import { empty, btn } from '@tandem/components'
+        code: (c) => tabsOf(`import { empty, btn } from '@gecko-ui-kit/components'
 
 list.innerHTML = empty(
   ${q(c.icon)},
@@ -7271,7 +7271,7 @@ list.innerHTML = empty(
           input.addEventListener('input', filter);
           out.addEventListener('click', (e) => { if (!e.target.closest('[data-clear]')) return; input.value = ''; filter(); input.focus(); say('Search cleared', { icon: 'refresh' }); });
         },
-        code: (c) => tabsOf(`import { empty, btn } from '@tandem/components'
+        code: (c) => tabsOf(`import { empty, btn } from '@gecko-ui-kit/components'
 
 input.addEventListener('input', () => {
   const hits = projects.filter((p) => p.includes(input.value))
@@ -7284,7 +7284,7 @@ input.addEventListener('input', () => {
     ],
     api: [
       ['empty(icon, title, body, action)', 'A centred empty state. <code>title</code> and <code>body</code> are HTML (escape user text). <code>action</code> is any HTML, usually a <code>btn()</code>.'],
-      ['rise(els, { y })', 'From <code>@tandem/motion</code>: bring the new content in gently when the list fills.'],
+      ['rise(els, { y })', 'From <code>@gecko-ui-kit/motion</code>: bring the new content in gently when the list fills.'],
     ],
   },
 
@@ -7310,7 +7310,7 @@ input.addEventListener('input', () => {
           M.count(stage.querySelector('[data-count]'), c.value, (v) => `${Math.round(v)}%`, { duration: 0.6 });
           stage.querySelector('.cp-gb').textContent = gb(c.value);
         },
-        code: (c) => tabsOf(`import { meter, animateBits } from '@tandem/components'
+        code: (c) => tabsOf(`import { meter, animateBits } from '@gecko-ui-kit/components'
 
 bar.innerHTML = meter(${c.value / 100}${c.tone ? `, ${q(c.tone)}` : ''})
 animateBits(bar)   // fills from 0 to ${c.value}%`, C.meter(c.value / 100, c.tone)),
@@ -7325,7 +7325,7 @@ animateBits(bar)   // fills from 0 to ${c.value}%`, C.meter(c.value / 100, c.ton
         ],
         html: (c) => `<div class="cp-box cp-stack">${BUDGET.map((b) => budgetRow(b, c, 'cp-budget')).join('')}</div>`,
         mount: (stage) => { C.animateBits(stage); },
-        code: (c) => tabsOf(`import { meter, animateBits } from '@tandem/components'
+        code: (c) => tabsOf(`import { meter, animateBits } from '@gecko-ui-kit/components'
 ${c.auto ? `
 const tone = (f) => (f > 0.9 ? 'bad' : f > 0.75 ? 'warn' : 'good')   // colour by level` : ''}
 // teams = [{ name: 'Kitchen', used: 0.42 }, …]
@@ -7341,7 +7341,7 @@ animateBits(list)   // the bars fill one after another`,
     api: [
       ['meter(fraction, tone)', 'A bar from 0 to 1. Tones: <code>good</code> <code>warn</code> <code>bad</code> (default is the accent).'],
       ['animateBits(root)', 'Fills every meter inside root (one after another), and plays count-ups.'],
-      ['meter(bar, f) — motion', 'From <code>@tandem/motion</code>: fill one bar yourself, e.g. after the value changes.'],
+      ['meter(bar, f) — motion', 'From <code>@gecko-ui-kit/motion</code>: fill one bar yourself, e.g. after the value changes.'],
     ],
   },
 
@@ -7368,7 +7368,7 @@ animateBits(list)   // the bars fill one after another`,
           M.ring(circ, c.value / 100, { from: prev, delay: 0 });
           M.count(stage.querySelector('[data-count]'), c.value, (v) => `${Math.round(v)}%`, { duration: 0.6 });
         },
-        code: (c) => tabsOf(`import { ring, num, animateBits } from '@tandem/components'
+        code: (c) => tabsOf(`import { ring, num, animateBits } from '@gecko-ui-kit/components'
 
 // ring(fraction, size, stroke, label)
 el.innerHTML = ring(${c.value / 100}, ${c.size}, ${c.stroke}, num(${c.value}, '', '%'))
@@ -7384,7 +7384,7 @@ animateBits(el)   // sweeps the circle and counts the label up`, C.ring(c.value 
         ],
         html: (c) => `<div class="cp-row cp-rings">${GOALS.map(([l, f]) => `<div class="cp-col cp-col--tight">${C.ring(f, c.size, ringStroke(c.size), c.label ? C.num(Math.round(f * 100), '', '%') : '')}<small class="cp-note">${l}</small></div>`).join('')}</div>`,
         mount: (stage) => { C.animateBits(stage); },
-        code: (c) => tabsOf(`import { ring, num, animateBits } from '@tandem/components'
+        code: (c) => tabsOf(`import { ring, num, animateBits } from '@gecko-ui-kit/components'
 
 // goals = [{ name: 'Shifts filled', done: 0.92 }, …]
 row.innerHTML = goals.map((g) => \`<div class="goal">
@@ -7399,7 +7399,7 @@ animateBits(row)   // every ring sweeps${c.label ? ' and its number counts up' :
     api: [
       ['ring(fraction, size = 56, stroke = 6, label)', 'A circular progress. <code>label</code> is HTML in the middle — <code>num()</code> makes it count.'],
       ['animateBits(root)', 'Sweeps every ring inside root and plays count-ups.'],
-      ['ring(circle, f, { from }) — motion', 'From <code>@tandem/motion</code>: sweep one ring (<code>.ring__fg</code>) to a new value yourself.'],
+      ['ring(circle, f, { from }) — motion', 'From <code>@gecko-ui-kit/motion</code>: sweep one ring (<code>.ring__fg</code>) to a new value yourself.'],
     ],
   },
 
@@ -7445,8 +7445,8 @@ animateBits(row)   // every ring sweeps${c.label ? ' and its number counts up' :
           back.addEventListener('click', () => go(now - 1));
           next.addEventListener('click', () => { M.pop(next); go(now + 1); });
         },
-        code: (c) => tabsOf(`import { steps, meter, btn } from '@tandem/components'
-import { steps as playSteps, gsap } from '@tandem/motion'
+        code: (c) => tabsOf(`import { steps, meter, btn } from '@gecko-ui-kit/components'
+import { steps as playSteps, gsap } from '@gecko-ui-kit/motion'
 
 const labels = ${lit(STEP_SETS[c.count])}
 let now = 0
@@ -7483,7 +7483,7 @@ backButton.addEventListener('click', () => go(now - 1))`, C.steps(STEP_SETS[c.co
         mount: (stage) => { C.animateBits(stage); },
         code: (c) => {
           const labels = STEP_ROW[c.set], i = Math.min(c.now, labels.length) - 1;
-          return tabsOf(`import { steps, animateBits } from '@tandem/components'
+          return tabsOf(`import { steps, animateBits } from '@gecko-ui-kit/components'
 
 // steps(labels, now) — now counts from 0, so ${i} is step ${i + 1} (“${labels[i]}”)
 bar.innerHTML = steps(${lit(labels)}, ${i})
@@ -7494,7 +7494,7 @@ animateBits(bar)   // fills the bars up to the current step`, C.steps(labels, i)
     api: [
       ['steps(labels, now)', 'Numbered steps. Steps before <code>now</code> are done (ticked), <code>now</code> is current. <code>now</code> counts from 0.'],
       ['animateBits(root)', 'Fills the bars between the finished steps.'],
-      ['steps(ol, now, prev) — motion', 'From <code>@tandem/motion</code> (import it under another name): animate a step change after you update the <code>is-done</code> / <code>is-now</code> classes.'],
+      ['steps(ol, now, prev) — motion', 'From <code>@gecko-ui-kit/motion</code> (import it under another name): animate a step change after you update the <code>is-done</code> / <code>is-now</code> classes.'],
     ],
   },
 };

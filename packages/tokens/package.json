@@ -1,5 +1,5 @@
 {
-  "name": "@tandem/tokens",
+  "name": "@gecko-ui-kit/tokens",
   "version": "0.1.0",
   "description": "Design tokens (colours, type, radius, shadows) as CSS variables, light and dark, plus base styles.",
   "keywords": [

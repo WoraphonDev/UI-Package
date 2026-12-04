@@ -5,8 +5,8 @@
    the field. Options can come from a list or from your server (`source`), with a spinner while
    it searches, older requests cancelled, and a “Try again” row when it fails. With `allowCustom`,
    Enter keeps what was typed. ARIA 1.2 combobox with a listbox popup. */
-import * as M from '@tandem/motion';
-import { icon } from '@tandem/icons';
+import * as M from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;
