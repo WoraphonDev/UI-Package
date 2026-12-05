@@ -10,7 +10,7 @@ Vue words: the main value is `v-model`, open state is `v-model:open`, callbacks 
 (modal bodies, footers, table cells, slides…) is slots. Pieces the vanilla code builds take changes in place, including
 changes inside arrays and objects (`items.value[2].value = 60`). `AppShell` works with Nuxt's router
 (`path` + `@navigate`, optional `:link="NuxtLink"`). Tried in a real Nuxt 4 app (build, server render, hydrate, click
-through, change page) on desktop and phone. Not on npm yet.
+through, change page) on desktop and phone. On npm.
 - Checks: `npm run check:vue` (types, exports, server render, then hydrate + check + unmount + mount again for 176
   fixtures on desktop and phone) runs in `npm test` and on GitHub.
 - Playground: new page Getting started → Vue & Nuxt.

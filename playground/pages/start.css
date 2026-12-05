@@ -60,3 +60,18 @@
   .st-demo__kpis { grid-template-columns: 1fr 1fr; }
   .st-demo__list li { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* Works with (intro) */
+.st-stacks { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 4px 0 14px; }
+@media (min-width: 560px) { .st-stacks { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1280px) { .st-stacks { grid-template-columns: repeat(4, 1fr); } }
+.st-stack { display: flex; flex-direction: column; gap: 4px; padding: 14px; border-radius: var(--r); background: var(--card-2); border: 1px solid var(--line); color: inherit; text-decoration: none; transition: border-color .2s, transform .2s; }
+.st-stack:hover { border-color: var(--accent); transform: translateY(-2px); }
+.st-stack:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.st-stack__icon { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 6px; }
+.st-stack b { color: var(--ink); font-size: 14px; }
+.st-stack code { align-self: flex-start; font-size: 12px; }
+.st-stack p { margin: 2px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); flex: 1; }
+.st-stack__go { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--accent); }
+.st-stack__go svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: reduce) { .st-stack, .st-stack:hover { transition: none; transform: none; } }

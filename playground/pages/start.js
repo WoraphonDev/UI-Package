@@ -11,6 +11,14 @@ const PACKAGES = [
   ['@gecko-ui-kit/shell', 'sidebar', 'A whole app frame from one config: sidebar with rail and flyout, topbar, page header, router and mobile tab bar.'],
 ];
 
+/* What the kit works with (intro page): [name, icon, what to install, line, guide link] */
+const STACKS = [
+  ['Plain JavaScript', 'code', '@gecko-ui-kit/*', 'Any website, any framework. Plain ES modules and CSS, no build step needed.', '#/start/install'],
+  ['React & Next.js', 'layers', '@gecko-ui-kit/react', 'Every piece as a React component. React 18 or newer, Next.js App Router, server rendering.', '#/start/react'],
+  ['Vue & Nuxt', 'sparkle', '@gecko-ui-kit/vue', 'Every piece as a Vue 3 component, with v-model and slots. Vue 3.5 or newer, Nuxt, server rendering.', '#/start/vue'],
+  ['TypeScript', 'type', 'types included', 'The React and Vue packages ship their own types, so your editor suggests every prop.', '#/start/react'],
+];
+
 /* Numbers for the intro demo, per time range */
 const RANGES = {
   week: { hours: 312, shifts: 48, cover: 96, f: [0.82, 0.64, 0.91] },
@@ -54,11 +62,39 @@ export default {
   /* ================= Introduction ================= */
   intro: {
     title: 'Introduction',
-    lead: 'Gecko UI Kit is a small kit for building web apps that feel alive: motion, styles, components and a ready-made app frame. It is plain JavaScript, so it works in any project, with or without a framework.',
+    lead: 'Gecko UI Kit is a small kit for building web apps that feel alive: motion, styles, components and a ready-made app frame. Use it with plain JavaScript, React & Next.js, or Vue & Nuxt.',
     examples: [
       {
+        title: 'Works with',
+        body: `<p>The same pieces, the same look and the same motion, whichever way you build your app:</p>
+          <div class="st-stacks">${STACKS.map(([name, ic, pkg, txt, href]) => `<a class="st-stack" href="${href}">
+            <span class="st-stack__icon">${icon(ic)}</span>
+            <b>${name}</b><code>${pkg}</code><p>${txt}</p>
+            <span class="st-stack__go">Guide ${icon('arrowR')}</span></a>`).join('')}</div>
+          <p>Here is one button written three ways. It looks and moves the same in all three:</p>
+          ${codeBlock([
+            { label: 'JavaScript', lang: 'js', code: `import { btn, bindAll } from '@gecko-ui-kit/components'
+
+const app = document.querySelector('#app')
+app.innerHTML = btn('Book a bike', { variant: 'primary', icon: 'calendar' })
+bindAll(app)` },
+            { label: 'React', lang: 'js', code: `import { Button } from '@gecko-ui-kit/react'
+
+export default function Book() {
+  return <Button variant="primary" icon="calendar" onClick={book}>Book a bike</Button>
+}` },
+            { label: 'Vue', lang: 'html', code: `<script setup>
+import { Button } from '@gecko-ui-kit/vue'
+</script>
+
+<template>
+  <Button variant="primary" icon="calendar" @click="book">Book a bike</Button>
+</template>` },
+          ])}`,
+      },
+      {
         title: 'What you get',
-        body: `<p>Everything is split into six small packages. Use only the ones you need: a landing page might take just the tokens and the motion, while a full app can take all six.</p>
+        body: `<p>Everything is split into six small packages. Use only the ones you need: a landing page might take just the tokens and the motion, while a full app can take all six. On React or Vue, one package (<code>@gecko-ui-kit/react</code> or <code>@gecko-ui-kit/vue</code>) brings all six with it.</p>
           <div class="st-pkgs">${PACKAGES.map(([name, ic, txt]) => `<div class="st-pkg"><span class="st-pkg__icon">${icon(ic)}</span><div><b>${name}</b><p>${txt}</p></div></div>`).join('')}</div>
           <p>Every animation runs on <a href="https://gsap.com" target="_blank" rel="noopener">GSAP</a>, and every one of them steps aside when someone has turned on <em>reduce motion</em> on their device.</p>`,
       },
@@ -129,7 +165,7 @@ card.querySelectorAll('.meter > i').forEach((bar, i) => meter(bar, [0.82, 0.64, 
         title: 'How the pages are organised',
         body: `<p>The menu on the left follows the way you build something:</p>
           <ul>
-            <li><b>Getting started</b>: this page, how to install, and how to put your own brand on it.</li>
+            <li><b>Getting started</b>: this page, how to install, the React &amp; Next.js and Vue &amp; Nuxt guides, and how to put your own brand on it.</li>
             <li><b>Foundations</b>: the colours, type sizes, spacing, shadows and icons everything else is made from.</li>
             <li><b>Motion</b>: each animation helper on its own, so you can see exactly what it does.</li>
             <li><b>Components</b>, <b>Overlays</b> and <b>Layout</b>: ready-made pieces, from a single button up to a whole app frame.</li>
