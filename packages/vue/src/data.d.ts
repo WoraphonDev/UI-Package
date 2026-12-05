@@ -1,0 +1,754 @@
+import type { VNodeChild } from 'vue';
+import type { GeckoComponent, ModelProps, IconLike, DateLike } from './core.js';
+
+type Words<K extends string> = Partial<Record<K, string | ((...a: any[]) => string)>>;
+/** An avatar: a name (initials come from it), or initials and a colour. */
+type Person = { name?: string; ini?: string; tone?: 'indigo' | 'teal' | 'rose' | 'amber' | 'violet' | 'green' | 'slate' | 'sky' | (string & {}) };
+
+/* ---------------- Accordion ---------------- */
+export interface AccordionItem {
+  /** Defaults to its position (1, 2, 3…). */
+  id?: string | number;
+  /** The heading text (or the #title slot). */
+  title?: string;
+  /** A small line under the title. */
+  sub?: string;
+  /** An icon before the title. */
+  icon?: string;
+  /** A small count or word at the end of the heading. */
+  badge?: string | number;
+  /** Text the panel shows when open (or the #content slot). */
+  content?: string;
+  /** Starts open (when neither v-model nor default-value is given). */
+  open?: boolean;
+  disabled?: boolean;
+  [key: string]: unknown;
+}
+export interface AccordionHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  /** The open ids. */
+  readonly value: string[];
+  isOpen(id: string | number): boolean;
+  open(id: string | number): boolean;
+  close(id: string | number): boolean;
+  toggle(id: string | number): boolean;
+  /** Only with multiple. */
+  openAll(): boolean;
+  closeAll(): void;
+  /** Hide what doesn't match and mark hits; returns how many match. (Marks split the text a #title slot drew: clear it before that text changes.) */
+  filter(text: string, options?: { open?: boolean }): number;
+  destroy(): void;
+}
+export interface AccordionProps extends ModelProps<(string | number)[]> {
+  items: AccordionItem[];
+  /** false: opening one closes the others. */
+  multiple?: boolean;
+  /** false: one always stays open. */
+  collapsible?: boolean;
+  look?: 'lines' | 'cards';
+  marker?: 'chevron' | 'plus';
+  /** Heading level around each button (3). */
+  level?: 1 | 2 | 3 | 4 | 5 | 6;
+  /** After a click, with every open id. */
+  onChange?: (value: string[], acc: AccordionHandle) => void;
+  /** For every item that opens or closes. */
+  onToggle?: (id: string, open: boolean, acc: AccordionHandle) => void;
+}
+export interface AccordionSlots {
+  /** Each open panel's content. */
+  content?: (scope: { item: AccordionItem; index: number }) => VNodeChild;
+  /** Each heading (instead of the title text). */
+  title?: (scope: { item: AccordionItem; index: number }) => VNodeChild;
+}
+/** <Accordion v-model="open" :items="faq"><template #content="{ item }">…</template></Accordion> — template ref → AccordionHandle */
+export const Accordion: GeckoComponent<AccordionProps, AccordionSlots>;
+
+/* ---------------- Carousel ---------------- */
+export interface CarouselHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly index: number;
+  readonly count: number;
+  readonly positions: number;
+  go(index: number): boolean;
+  next(): boolean;
+  prev(): boolean;
+  play(): void;
+  pause(): void;
+  /** Measure again (after the box changed size in a way it could not see). */
+  update(): void;
+  destroy(): void;
+}
+export interface CarouselProps extends ModelProps<number> {
+  /** Slides in view, or by the carousel's own width: { 0: 1, 600: 2, 960: 3 }. */
+  perView?: number | Record<number, number>;
+  /** px between slides (12). */
+  gap?: number;
+  /** px of the next slide left showing. */
+  peek?: number;
+  /** Slides beside the current one shrink back (one in view). */
+  focus?: boolean;
+  /** Next at the end goes back to the first. */
+  rewind?: boolean;
+  /** ms per slide (0 = off); pauses on hover, focus and drag. */
+  autoplay?: number;
+  arrows?: boolean;
+  dots?: boolean;
+  /** Name for screen readers. */
+  label?: string;
+  words?: Words<'label' | 'prev' | 'next' | 'slide' | 'goTo' | 'pause' | 'play'>;
+  onChange?: (index: number, c: CarouselHandle) => void;
+}
+/** <Carousel v-model="slide"><BikeCard v-for="b in bikes" :key="b.id" :bike="b" /></Carousel> — each child is a slide */
+export const Carousel: GeckoComponent<CarouselProps, { default?: () => VNodeChild }>;
+
+/* ---------------- BeforeAfter ---------------- */
+export interface BeforeAfterHandle { readonly el: HTMLElement; readonly root: HTMLElement; readonly value: number; set(value: number, animate?: boolean): BeforeAfterHandle; destroy(): void }
+export interface BeforeAfterProps extends ModelProps<number> {
+  /** The "before" side as text (or the #before slot, e.g. an <img>). */
+  before?: string;
+  /** The "after" side as text (or the #after slot). */
+  after?: string;
+  /** The divider follows the mouse without pressing. */
+  hover?: boolean;
+  /** Sweep once when it first scrolls into view. */
+  hint?: boolean;
+  /** The “Before” / “After” tags. */
+  labels?: boolean;
+  /** Aspect ratio of the frame ('4/3'; '' = as tall as the content). */
+  ratio?: string;
+  /** Arrow-key step in % (Shift × 4). */
+  step?: number;
+  words?: Words<'before' | 'after' | 'label' | 'value'>;
+  /** 0–100, while it moves. */
+  onChange?: (value: number, ba: BeforeAfterHandle) => void;
+}
+/** <BeforeAfter><template #before><img …/></template><template #after><img …/></template></BeforeAfter> */
+export const BeforeAfter: GeckoComponent<BeforeAfterProps, { before?: () => VNodeChild; after?: () => VNodeChild }>;
+
+/* ---------------- Tree ---------------- */
+export interface TreeItem {
+  id: string | number;
+  label: string;
+  icon?: string;
+  iconOpen?: string;
+  badge?: string | number;
+  /** Nested items, or true: loaded with load() the first time it opens. */
+  children?: TreeItem[] | true;
+  open?: boolean;
+  selected?: boolean;
+  checked?: boolean;
+  disabled?: boolean;
+  [key: string]: unknown;
+}
+export interface TreeInfo { id: string; label: string; item: TreeItem; depth: number; parent: string | null; open: boolean; selected: boolean; checked: boolean | 'mixed'; branch: boolean; loaded: boolean }
+export interface TreeHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly value: string[];
+  readonly checked: string[];
+  readonly checkedLeaves: string[];
+  get(id: string | number): TreeInfo | null;
+  select(ids: string | number | (string | number)[] | null): boolean;
+  check(id: string | number, on?: boolean): boolean;
+  open(id: string | number): boolean;
+  close(id: string | number): boolean;
+  toggle(id: string | number): boolean;
+  expandAll(): void;
+  collapseAll(): void;
+  reveal(id: string | number, options?: { select?: boolean; focus?: boolean }): boolean;
+  filter(text: string): number;
+  add(parentId: string | number | null, item: TreeItem, index?: number): string | null;
+  remove(id: string | number): boolean;
+  rename(id: string | number, label: string): boolean;
+  destroy(): void;
+}
+export interface TreeProps extends ModelProps<string | number | (string | number)[] | null> {
+  items: TreeItem[];
+  select?: 'single' | 'multiple' | 'none';
+  /** Checkboxes; a branch ticks everything inside it. */
+  checkable?: boolean;
+  /** Guide lines down each open branch. */
+  lines?: boolean;
+  /** Folder / open folder / file when an item has no icon. */
+  icons?: boolean;
+  /** Clicking a branch's row opens or closes it. */
+  openOnClick?: boolean;
+  /** px per level. */
+  indent?: number;
+  /** Ticked ids (v-model:checked; applied with check()). */
+  checked?: (string | number)[];
+  'onUpdate:checked'?: (ids: string[]) => void;
+  /** Children of a branch with children: true. */
+  load?: (item: TreeItem, t: TreeHandle) => Promise<TreeItem[]> | TreeItem[];
+  /** Name for screen readers. */
+  label?: string;
+  words?: Words<'label' | 'loading' | 'empty' | 'error' | 'retry' | 'loaded'>;
+  onSelect?: (ids: string[], item: TreeInfo | null, t: TreeHandle) => void;
+  onCheck?: (ids: string[], t: TreeHandle) => void;
+  onToggle?: (id: string, open: boolean, t: TreeHandle) => void;
+  /** Enter or double click on an item. */
+  onActivate?: (item: TreeInfo, t: TreeHandle) => void;
+}
+/** <Tree v-model="picked" :items="folders" @activate="open" /> — template ref → TreeHandle */
+export const Tree: GeckoComponent<TreeProps>;
+
+/* ---------------- DataGrid ---------------- */
+export type Row = Record<string, any>;
+export interface GridColumn<R extends Row = Row> {
+  key: string;
+  label: string;
+  type?: 'text' | 'number' | 'select' | 'bool' | 'date';
+  /** For select: [value, label] pairs or plain values. */
+  options?: (string | number | [string | number, string])[];
+  /** Editable in place. */
+  edit?: boolean;
+  /** A filter list above the grid (select / bool columns). */
+  filter?: boolean;
+  filterLabel?: string;
+  align?: 'left' | 'right';
+  width?: string;
+  wrap?: boolean;
+  /** Trusted HTML for the cell — escape app text yourself. */
+  render?: (value: any, row: R) => string;
+  /** Text for the cell (escaped for you). */
+  format?: (value: any, row: R) => string | number;
+  /** An error message, or '' when fine. */
+  validate?: (value: any, row: R) => string | void;
+  sort?: false;
+  min?: number; max?: number; step?: number;
+}
+export interface DataGridHandle<R extends Row = Row> {
+  readonly el: HTMLElement;
+  rows(): R[];
+  visible(): R[];
+  setRows(rows: R[]): void;
+  search(q: string): void;
+  filter(key: string, value?: string): void;
+  sort(key: string, dir?: 1 | -1): void;
+  page(p: number): void;
+  reset(): void;
+  add(row?: Partial<R>): R;
+  remove(ids: string | string[]): void;
+  selected(): R[];
+  destroy(): void;
+}
+export interface DataGridProps<R extends Row = Row> {
+  columns: GridColumn<R>[];
+  /** Applied in place with setRows() when it changes. */
+  rows: R[];
+  /** The id field (vanilla `id`, default 'id'). */
+  rowKey?: string;
+  search?: boolean;
+  searchPlaceholder?: string;
+  /** Rows per page (0 = no pages). */
+  pageSize?: number;
+  /** Row checkboxes. */
+  select?: boolean;
+  /** An "Add row" button. */
+  add?: boolean;
+  addLabel?: string;
+  /** Delete buttons. */
+  remove?: boolean;
+  density?: 'comfy' | 'compact';
+  stripes?: boolean;
+  newRow?: () => Partial<R>;
+  emptyText?: string;
+  onChange?: (row: R, key: string, value: any, old: any) => void;
+  onAdd?: (row: R) => void;
+  onRemove?: (rows: R[]) => void;
+  onView?: (view: { rows: R[]; total: number }) => void;
+}
+/** <DataGrid :columns="…" :rows="bikes" @change="save" /> — template ref → DataGridHandle */
+export const DataGrid: GeckoComponent<DataGridProps>;
+
+/* ---------------- VirtualList ---------------- */
+export interface VirtualListHandle<T = any> {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly range: { start: number; end: number; rendered: number; count: number };
+  readonly count: number;
+  readonly selected: number;
+  readonly active: number;
+  item(index: number): T;
+  update(items: T[] | number): VirtualListHandle<T>;
+  scrollTo(index: number, options?: { align?: 'start' | 'center' | 'end' | 'auto'; smooth?: boolean }): Promise<void>;
+  select(index: number, options?: { scroll?: boolean }): boolean;
+  refresh(): VirtualListHandle<T>;
+  destroy(): void;
+}
+export interface VirtualListProps<T = any> extends ModelProps<unknown> {
+  /** An array, or just a count (the item is then its index). Applied in place with update(). */
+  items: T[] | number;
+  /** Or instead of the #item slot: trusted HTML / a Node for each row. */
+  render?: (item: T, index: number) => string | Node;
+  /** px for every row, or 'auto' (measured as rows show). */
+  rowHeight?: number | 'auto';
+  /** With 'auto': the guess for rows not measured yet. */
+  estimate?: number;
+  /** Viewport height (px or CSS length); leave out to fill the element. */
+  height?: number | string;
+  /** Extra rows kept above and below the view. */
+  overscan?: number;
+  /** A row's key (vanilla `key`): keeps heights, selection and scroll place across item changes (default item.id ?? item.key ?? index). */
+  itemKey?: (item: T, index: number) => unknown;
+  /** A listbox with an active row and one picked row (v-model is its key). */
+  selectable?: boolean;
+  /** Name for screen readers. */
+  label?: string;
+  words?: Words<'label' | 'empty' | 'count'>;
+  onSelect?: (item: T, index: number, list: VirtualListHandle<T>) => void;
+  onRange?: (range: { start: number; end: number; rendered: number; count: number }, list: VirtualListHandle<T>) => void;
+}
+/** <VirtualList :items="riders" :row-height="56"><template #item="{ item }">…</template></VirtualList> */
+export const VirtualList: GeckoComponent<VirtualListProps, { item?: (scope: { item: any; index: number }) => VNodeChild }>;
+
+/* ---------------- Timeline ---------------- */
+export interface TimelineRow { id: string | number; label: string; sub?: string; icon?: string }
+export interface Booking {
+  id: string | number;
+  row: string | number;
+  /** '2026-12-04' or '2026-12-04T10:00'. */
+  start: DateLike;
+  /** When it comes back. */
+  end: DateLike;
+  label?: string;
+  status?: 'booked' | 'out' | 'late' | 'done' | 'service';
+  color?: string;
+  /** false: locked; 'end': can only be made longer. */
+  edit?: boolean | 'end';
+  [key: string]: unknown;
+}
+export interface TimelineHandle {
+  readonly el: HTMLElement;
+  readonly from: string;
+  items(): (Booking & { start: string; end: string })[];
+  setItems(items: Booking[]): TimelineHandle;
+  add(item: Booking): Booking | null;
+  update(id: string | number, patch: Partial<Booking>): Booking | null;
+  remove(id: string | number): TimelineHandle;
+  undo(): boolean;
+  go(where: DateLike | number): TimelineHandle;
+  today(): TimelineHandle;
+  destroy(): void;
+}
+export interface TimelineProps {
+  rows: TimelineRow[];
+  /** Applied in place (add / update / remove) when it changes. */
+  items: Booking[];
+  /** First day shown (default today). */
+  from?: DateLike;
+  days?: number;
+  locale?: string;
+  /** The heading over the rows (not a tooltip). */
+  title?: string;
+  today?: DateLike;
+  edit?: boolean;
+  /** true lets bookings share a row. */
+  overlap?: boolean;
+  minDays?: number;
+  /** A line at the current time. */
+  now?: boolean;
+  /** 'out' past its end shows as late. */
+  late?: boolean;
+  dayWidth?: number;
+  rowHeight?: number;
+  labelWidth?: number;
+  /** The second line on each bar. */
+  sub?: (item: Booking, days: number) => string;
+  words?: Words<'day' | 'days' | 'clash' | 'clashBack' | 'picked' | 'undone' | 'booking'>;
+  onChange?: (item: Booking, before: Booking) => void;
+  onOpen?: (item: Booking, bar: HTMLElement) => void;
+  onAdd?: (at: { row: string; start: string }) => void;
+  onClash?: (item: Booking, other: Booking) => void;
+}
+/** <Timeline :rows="bikes" :items="bookings" /> — template ref → TimelineHandle */
+export const Timeline: GeckoComponent<TimelineProps>;
+
+/* ---------------- Calendar ---------------- */
+export interface CalendarEvent {
+  id?: string | number;
+  title: string;
+  start: DateLike;
+  end?: DateLike;
+  /** accent good warn bad indigo teal rose amber violet green slate sky, or any CSS colour. */
+  tone?: string;
+  /** false: a dot and the time instead of a bar. */
+  allDay?: boolean;
+  time?: string;
+  [key: string]: unknown;
+}
+export interface CalendarHandle {
+  readonly el: HTMLElement;
+  readonly month: Date;
+  readonly value: Date | null;
+  readonly events: CalendarEvent[];
+  go(date: DateLike): CalendarHandle;
+  next(): CalendarHandle;
+  prev(): CalendarHandle;
+  today(): CalendarHandle;
+  select(date: DateLike | null): CalendarHandle;
+  setEvents(events: CalendarEvent[]): CalendarHandle;
+  addEvent(event: CalendarEvent): CalendarHandle;
+  removeEvent(id: string | number): CalendarHandle;
+  destroy(): void;
+}
+export interface CalendarProps {
+  /** The picked day (v-model; applied with select()). A click gives a Date. */
+  modelValue?: DateLike | null;
+  /** The picked day to start with. */
+  defaultValue?: DateLike | null;
+  'onUpdate:modelValue'?: (day: Date) => void;
+  events?: CalendarEvent[];
+  /** The month on show (v-model:month; applied with go()). */
+  month?: DateLike;
+  'onUpdate:month'?: (month: Date) => void;
+  /** 1 = Monday, 0 = Sunday. */
+  weekStart?: number;
+  /** Month and day names through Intl ('th' gives Thai with the Buddhist year). */
+  locale?: string;
+  today?: DateLike;
+  /** Chips shown per day; the rest go under “+2 more”. */
+  maxPerDay?: number;
+  selectable?: boolean;
+  /** Drag an event to another day. */
+  draggable?: boolean;
+  size?: '' | 'sm';
+  label?: string;
+  words?: Words<'label' | 'prev' | 'next' | 'today' | 'todayMark' | 'count' | 'more' | 'moreLabel' | 'close' | 'moveHint' | 'moved'>;
+  onMonth?: (date: Date, cal: CalendarHandle) => void;
+  onDay?: (date: Date, events: CalendarEvent[], cal: CalendarHandle) => void;
+  onEvent?: (event: CalendarEvent, cal: CalendarHandle) => void;
+  /** Return false to put it back. */
+  onMove?: (event: CalendarEvent, start: DateLike, end: DateLike, cal: CalendarHandle) => boolean | void;
+}
+/** <Calendar v-model="day" :events="bookings" @move="move" /> — template ref → CalendarHandle */
+export const Calendar: GeckoComponent<CalendarProps>;
+
+/* ---------------- Swipe ---------------- */
+export interface SwipeAction {
+  id: string;
+  label?: string;
+  /** An icon name, a component or a VNode. */
+  icon?: IconLike;
+  tone?: 'good' | 'bad' | 'warn' | 'accent' | 'neutral';
+  /** Running it slides the row off (and hides it). */
+  remove?: boolean;
+}
+export interface SwipeItemProps {
+  /** data-id (ctx.id in @action). */
+  id?: string | number;
+  /** Shown when the row is pulled right (first = at the edge). */
+  start?: SwipeAction[];
+  /** Shown when the row is pulled left (first = at the edge, the one a long swipe runs). */
+  end?: SwipeAction[];
+  look?: 'both' | 'icons' | 'labels';
+  /** Accessible name for the row (otherwise its text is read). */
+  label?: string;
+}
+/** <SwipeItem id="b1" :end="[…]">row</SwipeItem> — the template ref's $el is the row */
+export const SwipeItem: GeckoComponent<SwipeItemProps, { default?: () => VNodeChild }>;
+
+export interface SwipeContext { row: HTMLElement; id?: string; action: string; undo(): boolean }
+export interface SwipeHandle {
+  readonly el: HTMLElement;
+  readonly openRow: HTMLElement | null;
+  open(row: Element | string, side?: 'start' | 'end'): SwipeHandle;
+  close(row?: Element | string): SwipeHandle;
+  peek(row?: Element | string, side?: 'start' | 'end'): SwipeHandle;
+}
+export interface SwipeActionsProps {
+  /** The element to render (default div). */
+  as?: string;
+  /** A long swipe runs the edge action. */
+  full?: boolean;
+  /** How far (share of the row's width) a long swipe must go. */
+  fullAt?: number;
+  /** Opening one row shuts the others. */
+  single?: boolean;
+  /** A tiny buzz on phones when a long swipe is ready. */
+  haptic?: boolean;
+  /** A removed row is hidden, not taken out of the page (default true here: Vue owns the rows). */
+  keepRows?: boolean;
+  /** Return false to keep a row whose action has remove: true. */
+  onAction?: (action: string, ctx: SwipeContext, sw: SwipeHandle) => boolean | void;
+  onOpen?: (row: HTMLElement, side: 'start' | 'end', sw: SwipeHandle) => void;
+  onClose?: (row: HTMLElement, sw: SwipeHandle) => void;
+}
+/** <SwipeActions @action="…"><SwipeItem v-for="…" /></SwipeActions> — template ref → SwipeHandle */
+export const SwipeActions: GeckoComponent<SwipeActionsProps, { default?: () => VNodeChild }>;
+
+/* ---------------- Kanban ---------------- */
+export interface KanbanColumn { id: string | number; title: string; color?: string; limit?: number }
+export interface KanbanCard {
+  id: string | number;
+  column: string | number;
+  title?: string;
+  text?: string;
+  tags?: (string | { label: string; tone?: string })[];
+  /** Trusted HTML (built-in card only). */
+  meta?: string;
+  color?: string;
+  [key: string]: unknown;
+}
+export interface KanbanMove { from: string; to: string; index: number; fromIndex: number }
+export interface KanbanHandle {
+  readonly el: HTMLElement;
+  cards(): KanbanCard[];
+  add(card: KanbanCard, index?: number): KanbanCard | null;
+  update(id: string | number, patch: Partial<KanbanCard>): KanbanCard | null;
+  remove(id: string | number): KanbanHandle;
+  move(id: string | number, column: string | number, index?: number): KanbanHandle;
+  setCards(cards: KanbanCard[]): KanbanHandle;
+  destroy(): void;
+}
+export interface KanbanProps<T extends KanbanCard = KanbanCard> {
+  columns: KanbanColumn[];
+  /** In the order they show. Applied in place when it changes. */
+  cards: T[];
+  /** Or instead of the #card slot: trusted HTML for each card. */
+  render?: (card: T) => string;
+  /** A full column takes no more cards. */
+  strictLimit?: boolean;
+  canDrop?: (card: T, columnId: string) => boolean;
+  /** After a drop; return false to put it back. */
+  onMove?: (card: T, move: KanbanMove, kb: KanbanHandle) => boolean | void;
+  onOpen?: (card: T, el: HTMLElement, kb: KanbanHandle) => void;
+  /** Shows an "Add card" button under each column. */
+  onAdd?: (columnId: string, kb: KanbanHandle) => void;
+  words?: Words<'empty' | 'add' | 'hint' | 'grabbed' | 'moving' | 'dropped' | 'cancelled' | 'refused' | 'full'>;
+}
+/** <Kanban :columns="…" :cards="tasks"><template #card="{ card }">…</template></Kanban> — template ref → KanbanHandle */
+export const Kanban: GeckoComponent<KanbanProps<any>, { card?: (scope: { card: any }) => VNodeChild }>;
+
+/* ---------------- Notifications ---------------- */
+export interface NotificationItem {
+  id?: string | number;
+  /** Date | ms | ISO string (default: now). */
+  time?: Date | number | string;
+  title?: string;
+  body?: string;
+  /** A small word after the time. */
+  meta?: string;
+  person?: Person;
+  icon?: string;
+  tone?: string;
+  /** Trusted markup instead of person + title. */
+  html?: string;
+  /** The row becomes a link. */
+  href?: string;
+  read?: boolean;
+  actions?: { id: string; label: string; variant?: string; done?: string }[];
+  dismissible?: boolean;
+  [key: string]: unknown;
+}
+export interface NotificationsHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly items: NotificationItem[];
+  readonly unread: number;
+  readonly filter: 'all' | 'unread';
+  add(item: NotificationItem | NotificationItem[]): void;
+  update(id: string | number, patch: Partial<NotificationItem>): boolean;
+  read(ids: string | number | (string | number)[], read?: boolean): number;
+  readAll(): void;
+  remove(id: string | number): void;
+  setFilter(filter: 'all' | 'unread'): void;
+  setItems(items: NotificationItem[]): void;
+  destroy(): void;
+}
+export interface NotificationsProps {
+  /** Applied in place when it changes. */
+  items: NotificationItem[];
+  /** Today · Yesterday · Earlier. */
+  group?: boolean;
+  /** Applied in place with setFilter(). */
+  filter?: 'all' | 'unread';
+  header?: boolean;
+  tabs?: boolean;
+  markAll?: boolean;
+  dismissible?: boolean;
+  /** The list scrolls past this; 0 = grow with the list. */
+  height?: number | string;
+  /** No border or background. */
+  plain?: boolean;
+  locale?: string;
+  /** Your own time text. */
+  when?: (date: Date) => string;
+  emptyIcon?: string;
+  words?: Words<'title' | 'all' | 'unread' | 'markAll' | 'today' | 'yesterday' | 'earlier' | 'now' | 'empty' | 'emptyBody' | 'emptyUnread' | 'emptyUnreadBody' | 'newer' | 'dismiss' | 'unreadMark' | 'fresh' | 'allRead' | 'dismissed' | 'failed'>;
+  onOpen?: (item: NotificationItem, nf: NotificationsHandle) => void;
+  /** Resolve to a short result ("Accepted"), false to undo, or nothing. */
+  onAction?: (item: NotificationItem, actionId: string, nf: NotificationsHandle) => Promise<string | false | void> | string | false | void;
+  onDismiss?: (item: NotificationItem, nf: NotificationsHandle) => void;
+  /** The unread count, after it changed. */
+  onChange?: (unread: number, nf: NotificationsHandle) => void;
+}
+/** <Notifications :items="notes" @open="…" /> — template ref → NotificationsHandle */
+export const Notifications: GeckoComponent<NotificationsProps>;
+
+/* ---------------- Activity ---------------- */
+export interface ActivityItem {
+  id?: string | number;
+  time?: Date | number | string;
+  /** Bold before the text; an object also gives an avatar. */
+  who?: string | Person;
+  what?: string;
+  /** Bold text instead of the name. */
+  title?: string;
+  detail?: string;
+  icon?: string;
+  tone?: string;
+  /** Trusted markup instead of who + what. */
+  html?: string;
+  [key: string]: unknown;
+}
+export interface ActivityHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly items: ActivityItem[];
+  add(item: ActivityItem | ActivityItem[]): void;
+  remove(id: string | number): ActivityHandle;
+  set(items: ActivityItem[]): ActivityHandle;
+  play(): ActivityHandle;
+  destroy(): void;
+}
+export interface ActivityProps {
+  /** Newest first. New ones at the top are added with the push-down motion. */
+  items: ActivityItem[];
+  marks?: 'auto' | 'icon' | 'avatar' | 'dot';
+  /** Halo on the newest mark. */
+  latest?: boolean;
+  /** Keep at most this many (0 = all). */
+  max?: number;
+  /** Draw the line + rise in: when it scrolls into view, at once, or not at all. */
+  intro?: 'view' | boolean;
+  locale?: string;
+  format?: (date: Date) => string;
+  /** Seconds between time updates (0 = never). */
+  refresh?: number;
+  label?: string;
+  words?: Words<'label' | 'now' | 'added' | 'more'>;
+}
+/** <Activity :items="events" /> — template ref → ActivityHandle */
+export const Activity: GeckoComponent<ActivityProps>;
+
+/* ---------------- Pagination ---------------- */
+export interface PaginationHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly page: number;
+  readonly pageSize: number;
+  readonly pages: number;
+  readonly total: number;
+  go(page: number): boolean;
+  next(): boolean;
+  prev(): boolean;
+  setTotal(total: number): number;
+  destroy(): void;
+}
+export interface PaginationProps extends ModelProps<number> {
+  /** Number of items. */
+  total: number;
+  /** Items per page (v-model:page-size follows the size list). */
+  pageSize?: number;
+  'onUpdate:pageSize'?: (size: number) => void;
+  /** Numbers either side of the current one. */
+  siblings?: number;
+  /** Numbers always shown at each end. */
+  boundaries?: number;
+  /** A page-size list; null for none. */
+  sizes?: number[] | null;
+  /** “21–30 of 240”. */
+  info?: boolean;
+  look?: 'numbers' | 'simple';
+  compact?: boolean | 'auto';
+  compactAt?: number;
+  words?: Words<'label' | 'prev' | 'next' | 'perPage' | 'none' | 'page' | 'pageOf' | 'info' | 'num'>;
+  onChange?: (page: number, pageSize: number, p: PaginationHandle) => void;
+}
+/** <Pagination v-model="page" :total="240" /> — template ref → PaginationHandle */
+export const Pagination: GeckoComponent<PaginationProps>;
+
+/* ---------------- Breadcrumbs ---------------- */
+export interface Crumb { label: string; href?: string; icon?: string; id?: string | number }
+export interface BreadcrumbsHandle { readonly el: HTMLElement; readonly root: HTMLElement; readonly items: Crumb[]; set(items: Crumb[], options?: { animate?: boolean }): void; expand(): void; destroy(): void }
+export interface BreadcrumbsProps {
+  /** No href → a button; the last one is the current page. Set in place when it changes. */
+  items: Crumb[];
+  /** More steps than this fold into “…” (0: only when the row does not fit). */
+  max?: number;
+  separator?: 'chevron' | 'slash' | 'dot';
+  size?: '' | 'sm' | 'lg';
+  words?: Words<'label' | 'more'>;
+  /** A click on a step (call e.preventDefault() for links you route yourself). */
+  onNavigate?: (item: Crumb, index: number, event: MouseEvent) => void;
+}
+/** <Breadcrumbs :items="crumbs" @navigate="…" /> — template ref → BreadcrumbsHandle */
+export const Breadcrumbs: GeckoComponent<BreadcrumbsProps>;
+
+/* ---------------- Skeleton ---------------- */
+export interface SkeletonHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly content: HTMLElement;
+  readonly busy: boolean;
+  reveal(content?: undefined, options?: { stagger?: boolean }): Promise<void>;
+  loading(on?: boolean): Promise<void>;
+  destroy(options?: { keep?: boolean }): void;
+}
+export interface SkeletonProps {
+  /** true: placeholders; false: the content rises into place (default true). */
+  loading?: boolean;
+  /** custom: every element in the content with data-sk becomes a grey block of its own size. */
+  look?: 'list' | 'card' | 'text' | 'table' | 'custom';
+  rows?: number;
+  avatar?: boolean;
+  media?: boolean;
+  lines?: number;
+  cols?: number;
+  /** The light that sweeps across the blocks. */
+  shimmer?: boolean;
+  /** Added to what screen readers hear: “Team: Loading…”. */
+  label?: string;
+  words?: Words<'loading' | 'loaded'>;
+}
+/** <Skeleton :loading="!riders"><RiderList :riders="riders" /></Skeleton> — template ref → SkeletonHandle */
+export const Skeleton: GeckoComponent<SkeletonProps, { default?: () => VNodeChild }>;
+
+/* ---------------- Alert ---------------- */
+export interface AlertAction { label: string; primary?: boolean; run?: (a: AlertHandle, button: HTMLButtonElement) => unknown }
+export interface AlertHandle {
+  readonly el: HTMLElement;
+  readonly root: HTMLElement;
+  readonly open: boolean;
+  readonly tone: 'info' | 'good' | 'warn' | 'bad';
+  update(next: { tone?: 'info' | 'good' | 'warn' | 'bad'; title?: string; icon?: string | false; actions?: AlertAction[] }): AlertHandle;
+  close(): Promise<void>;
+  show(): Promise<void>;
+  shake(): AlertHandle;
+  destroy(): void;
+}
+export interface AlertProps {
+  tone?: 'info' | 'good' | 'warn' | 'bad';
+  /** The heading (not a tooltip). */
+  title?: string;
+  /** Default per tone (info · check · alert · close); false for none. */
+  icon?: string | false;
+  look?: 'soft' | 'outline' | 'solid' | 'banner';
+  /** A close button (and Esc while focus is inside). */
+  dismissible?: boolean;
+  /** run may return a Promise: the button waits until it settles. */
+  actions?: AlertAction[];
+  /** v-model:open — false folds it away; true grows it back (default true). */
+  open?: boolean;
+  'onUpdate:open'?: (open: boolean) => void;
+  words?: Words<'close'>;
+  /** After it closed from inside (✕ or Esc), after v-model:open turned false. */
+  onClose?: (a: AlertHandle) => void;
+}
+/** <Alert tone="good" title="Saved" v-model:open="show">Your booking is confirmed.</Alert> — template ref → AlertHandle */
+export const Alert: GeckoComponent<AlertProps, { default?: () => VNodeChild }>;
+
+export {};

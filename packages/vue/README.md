@@ -1,0 +1,2017 @@
+# @gecko-ui-kit/vue
+
+Every [Gecko UI Kit](https://woraphondev.github.io/UI-Package/playground/) piece as a Vue 3 component: buttons, forms,
+pickers, data display, charts, text and scroll motion, overlays and the app shell. Made for Nuxt: every component
+renders on the server and wakes up in the browser, and comes with TypeScript types.
+
+```bash
+npm install gsap @gecko-ui-kit/vue
+```
+It brings the other Gecko packages with it. `vue` 3.5 or newer comes from your app.
+
+## Set up (Nuxt)
+
+Load the CSS once, in this order, and register the components with a small plugin:
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: [
+    '@gecko-ui-kit/tokens/style.css',      // variables + small reset (first)
+    '@gecko-ui-kit/motion/motion.css',
+    '@gecko-ui-kit/components/style.css',
+    '@gecko-ui-kit/overlays/style.css',
+    '@gecko-ui-kit/shell/style.css',       // only if you use the app shell
+    '~/assets/main.css',                   // your own styles last
+  ],
+})
+```
+
+```ts
+// plugins/gecko.ts
+import { GeckoUI } from '@gecko-ui-kit/vue'
+export default defineNuxtPlugin((nuxt) => {
+  nuxt.vueApp.use(GeckoUI)                       // <Button>, <Rating>, <Modal>… in every template
+  // nuxt.vueApp.use(GeckoUI, { prefix: 'G' })   // → <GButton>, <GRating>…
+})
+```
+
+Then use them in any page or component:
+
+```vue
+<!-- pages/bikes.vue -->
+<template>
+  <Card title="Honda Click 125" sub="Plate 1กข 1234">
+    <template #right><Tag tone="good">Available</Tag></template>
+    <Segmented v-model="view" :options="[['list', 'List', 'list'], ['calendar', 'Calendar', 'calendar']]" />
+    <Button variant="primary" icon="calendar" @click="open = true">Book</Button>
+  </Card>
+  <Modal v-model:open="open" title="Confirm booking">
+    <DateRange v-model="range" />
+    <template #footer><Button variant="primary" @click="book">Book</Button></template>
+  </Modal>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { toast } from '@gecko-ui-kit/vue'
+const view = ref('list'), open = ref(false), range = ref(null)
+function book() { open.value = false; toast('Booked!') }
+</script>
+```
+
+**Plain Vue (Vite):** import the same CSS files in `main.ts` and call `app.use(GeckoUI)`, or import each component
+where you use it: `import { Button, Modal } from '@gecko-ui-kit/vue'`.
+
+## How the components behave
+
+- **Same look as the vanilla kit.** Each component draws the same HTML (same classes) as its vanilla piece, or runs the
+  vanilla piece inside an element Vue leaves alone, so the CSS, motion and accessibility are identical.
+- **v-model.** A piece with a value takes `v-model` (or `default-value` to let it keep its own). A new value updates the
+  piece in place (it animates to it); it does not rebuild it. Changes inside arrays and objects you pass
+  (`rows.value.push(…)`) are noticed too. Overlays use `v-model:open`.
+- **Events** are the vanilla callbacks with the same arguments: `@change`, `@select`, `@close`… (declared as `onX`
+  props, so a handler may also return a value, e.g. a promise).
+- **Your content is Vue.** Titles, card bodies, modal and drawer bodies, popover and tooltip content, slides, steps,
+  kanban cards… are slots (`#title`, `#footer`, scoped slots like `#cell="{ row }"`). Nothing asks you for HTML
+  strings, except a few `render(value) → string` callbacks for many small cells (data grid), which say so in their types.
+- **Template refs.** Pieces that the vanilla code builds (DataGrid, Calendar, Rating…) give their handle
+  (`rating.value.set(4)`, `rating.value.el`), the same methods as the vanilla API. Markup pieces give the component
+  (`.$el` is the element).
+- **Booleans** work as attributes: `<Rating half read-only />`. A boolean you leave out keeps the piece's own default.
+- **Server rendering.** Markup pieces render fully on the server. Pieces the vanilla code builds render an empty slot on
+  the server and appear when the page wakes up. Nothing reads `window` or `localStorage` during setup or render.
+- **Reduced motion** is honoured everywhere, as in the vanilla kit.
+- **Texts** shown by a piece come from a `words` prop (English by default), e.g. `:words="{ loading: 'กำลังโหลด…' }"`.
+- **Any motion helper** without its own component runs on your own element with `useMotion`:
+  `const list = useMotion(rise)` then `<ul ref="list">…</ul>`.
+
+## Components
+
+- [Basics](#basics): `Spinner`, `Button`, `IconButton`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `CardHead`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
+- [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
+- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
+- [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
+- [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
+- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `useMotion`
+- [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
+- [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
+
+## Basics
+
+### Spinner
+The orbit loader: a small spinning comet on a faint ring.
+```vue
+<Spinner :size="36" label="Loading bookings…" stack />
+```
+- `size` (px or any CSS length), `tone` (`accent` `ink` `muted` `good` `warn` `bad` `current`), `speed` (seconds per lap)
+- `label`, `stack` (label under the ring), `track` (default true), `decorative` (hidden from screen readers), `words`
+
+### Button
+A button with a look (variant), a size and an optional icon; `busy` locks it and shows a spinner while it works.
+```vue
+<Button variant="primary" icon="check" :busy="saving" busy-text="Saving…" @click="saveBooking">Save booking</Button>
+```
+- `variant`: `primary` `dark` `ghost` `danger` · `size`: `sm` `lg`
+- `icon`, `icon-right`: an icon name, a component or a VNode · `block`: full width · `magnetic`: leans toward the mouse
+- `busy`, `busy-text`: working state (disabled, `aria-busy`, spinner) · every other attribute and listener goes on the `<button>`
+
+### IconButton
+A square button that shows only an icon; the label is read by screen readers.
+```vue
+<IconButton icon="bell" label="Notifications" @click="openInbox" />
+<IconButton icon="heart" label="Favourite bike" v-model:pressed="fav" size="sm" />
+```
+- `icon`, `label` (aria-label), `size: 'sm'` · default slot: anything after the icon
+- `v-model:pressed` (or `default-pressed`): an on/off button (`aria-pressed`, pops when pressed) · `@change(pressed, event)`
+
+### Tag
+A small coloured status label.
+```vue
+<Tag :tone="booking.paid ? 'good' : 'warn'">{{ booking.paid ? 'Paid' : 'Unpaid' }}</Tag>
+```
+- `tone`: `good` `warn` `bad` `accent` `plain` · `dot` (default true; `:dot="false"` hides it) · `icon` instead of the dot
+
+### Badge
+A small round count.
+```vue
+<Button variant="ghost">Inbox <Badge tone="accent">{{ unread }}</Badge></Button>
+```
+- `tone: 'accent'` · default slot: the number
+
+### Avatar
+A round avatar with initials in one of eight colours; without a name it is an empty "open slot".
+```vue
+<Avatar name="Pim Wong" tone="teal" size="lg" online />
+<Avatar />  <!-- nobody assigned yet -->
+```
+- `name` (tooltip, initials), `ini`, `tone` (`indigo` `teal` `rose` `amber` `violet` `green` `slate` `sky`)
+- `size`: `sm` `lg` · `online`: green dot
+
+### AvatarGroup
+Small overlapping avatars, then "+N".
+```vue
+<AvatarGroup :people="task.assignees" :max="4" />
+```
+- `people`: `{ id?, name, ini?, tone? }[]` · `max` (default 4)
+
+### Cell
+An avatar with a name and a small line under it, for lists and table cells.
+```vue
+<Cell :name="rider.name" tone="rose" :sub="rider.phone" />
+<Cell :name="rider.name"><template #sub><a :href="`tel:${rider.phone}`">{{ rider.phone }}</a></template></Cell>
+```
+- `name`, `ini`, `tone`, `online` · `sub`: text, or the `#sub` slot
+
+### CardHead
+Just the head row of a card: a title, a small line and things on the right.
+```vue
+<CardHead title="Today" :sub="`${bookings.length} bookings`">
+  <template #right><Button size="sm" variant="ghost">See all</Button></template>
+</CardHead>
+```
+- `title`, `sub`, `right`: text props, or `#title` / `#sub` / `#right` slots
+
+### Card
+A white panel with an optional head (title, small line, things on the right); `lift` rises on hover.
+```vue
+<Card title="Today" :sub="`${bookings.length} bookings`" lift>
+  <template #right><Button size="sm" variant="ghost" @click="openAll">See all</Button></template>
+  <BookingList :items="bookings" />
+</Card>
+```
+- `title`, `sub`, `right`: text props or `#title` / `#sub` / `#right` slots (the head shows when there is a title)
+- `flush`: no padding (tables, lists) · `lift` · default slot: the body
+
+### Kpi
+A number tile: a caption, a big value and a small line.
+```vue
+<div class="kpis">
+  <Kpi label="Bikes out" :value="12" sub="of 20" />
+  <Kpi label="Revenue" value="฿48,250" sub="This month" tone="good" />
+</div>
+```
+- `label`, `value`, `sub`: text props or `#label` / `#value` / `#sub` slots · `tone`: `accent` `good` `bad`
+
+### Empty
+What to show when a list has nothing in it.
+```vue
+<Empty icon="search" :title="`No bikes match “${q}”`" body="Check the spelling or try a shorter word.">
+  <template #action><Button size="sm" icon="close" @click="q = ''">Clear search</Button></template>
+</Empty>
+```
+- `icon` (default `inbox`), `title`, `body`: props or `#title` / `#body` slots · `#action`: a button under the text
+
+### Table
+A table styled by `.table`, inside `.table-wrap` so it scrolls sideways on phones. Give it columns and rows (and draw cells with slots), or write the `<thead>`/`<tbody>` yourself.
+```vue
+<script setup>
+const columns = [{ key: 'rider', title: 'Rider' }, { key: 'status', title: 'Status' }, { key: 'days', title: 'Days', align: 'right' }];
+</script>
+<template>
+  <Card title="Bookings" flush>
+    <Table :rows="bookings" :columns="columns" row-key="id" slide-rows>
+      <template #cell-rider="{ row }"><Cell :name="row.rider" :sub="row.phone" /></template>
+      <template #cell-status="{ row }"><Tag :tone="row.paid ? 'good' : 'warn'">{{ row.paid ? 'Paid' : 'Unpaid' }}</Tag></template>
+      <template #foot><tr><td>Total</td><td></td><td class="r">{{ totalDays }}</td></tr></template>
+    </Table>
+  </Card>
+</template>
+```
+- `columns`: `{ key, title, align: 'right', class, render(row, i) }[]` · `rows` · `row-key` (field or function)
+- slots: `#cell-<key>="{ row, column, value, index }"` for one column, `#cell="{ … }"` for any column (when it renders nothing the plain value shows), `#head-<key>` / `#head="{ column }"`, `#foot` (`<tr>`s for a `<tfoot>`)
+- without `columns`: the default slot is the table's content · `slide-rows`: rows slide in when they first appear · `:wrap="false"` · attributes go on the `<table>`
+
+### Meter
+A thin bar that fills from zero, and glides when the value changes.
+```vue
+<Meter :value="task.done / task.total" :tone="late ? 'warn' : undefined" />
+```
+- `value`: 0 to 1 · `tone`: `good` `warn` `bad` · `delay`
+
+### Ring
+A round progress ring with a label in the middle; it sweeps on from the last value.
+```vue
+<Ring :value="0.72" :size="80" :stroke="8" label="72%" />
+```
+- `value`: 0 to 1 · `size` (56), `stroke` (6) · `label` or the `#label` slot
+
+### Steps
+A row of numbered steps: done ones get a tick, the bar fills up to the current one, the new dot pops.
+```vue
+<Steps :labels="['Bike', 'Dates', 'Extras', 'Pay']" :now="step" />
+```
+- `labels` · `now`: the current step from 0 · `#label="{ label, index }"` to draw a label yourself
+
+### Bars
+A small column chart: bars grow up from the baseline, then morph when the values change.
+```vue
+<Bars :values="perDay" :labels="['Mon', 'Tue', 'Wed', 'Thu', 'Fri']" show-values :height="160" :format="(v) => v + ' h'" />
+```
+- `values`, `max` (default: the biggest), `labels`, `show-values`, `format(value, index)`
+- `highlight-top` (default true), `height` (210 px, or any CSS length), `label` for screen readers
+
+### Field
+A label above a control and a small hint under it.
+```vue
+<Field label="Phone" hint="We text the pick-up code here." :invalid="!!error">
+  <Input v-model="phone" type="tel" />
+</Field>
+```
+- `label`, `hint`: text props or `#label` / `#hint` slots · `invalid`: red border and hint · default slot: the control
+
+### Input
+A text box with the kit's look: an `<input class="input">`.
+```vue
+<Input v-model.trim="email" type="email" placeholder="you@shop.com" size="sm" @blur="checkEmail" />
+```
+- `v-model` works like on a native input (`.lazy`, `.trim`, `.number`, waits for Thai/IME typing to finish) · or `default-value`
+- `size: 'sm'` · `type` (default `text`) · every other attribute and listener (`placeholder`, `name`, `@input`, `@change`…) goes on the `<input>`
+
+### Textarea
+A text area with the same look; `auto-grow` makes it taller with each line, up to a limit.
+```vue
+<Field label="Note for the mechanic"><Textarea v-model="note" :rows="1" :auto-grow="6" /></Field>
+```
+- `v-model` like a native `<textarea>` · `auto-grow`: `true` (6 lines) or a number of lines · `size: 'sm'` · all `<textarea>` attributes
+
+## Controls
+
+### Switch
+An on/off switch; the knob springs across.
+```vue
+<Switch v-model="settings.sms" label="SMS reminders" @change="(on) => save({ sms: on })" />
+```
+- `v-model` (boolean) or `default-value` · `@change(checked, event)` · `label` (aria-label)
+
+### Segmented
+A row of options where exactly one is picked; the thumb stretches to the new choice.
+```vue
+<Segmented v-model="view" :options="[['list', 'List', 'list'], ['board', 'Board', 'cards']]" />
+```
+- `options`: `[value, label, icon?]`, `{ value, label, icon, disabled }` or strings · `v-model` / `default-value` · `@change(value, event)` · `size: 'sm'`
+
+### normOption
+Turns any option form (`['id', 'Label', 'icon']`, `{ value, label }`, `'id'`) into `{ value, label, icon, disabled }`, for your own option lists.
+```js
+const list = bikes.map(normOption);
+```
+
+### Checkbox
+A tick box that pops when ticked.
+```vue
+<Checkbox v-model="task.done" :label="task.title" @change="(done) => updateTask(task.id, { done })" />
+```
+- `v-model` (boolean) or `default-value` · `@change(checked, event)` · `label` (aria-label)
+
+### Tabs
+Tab buttons with a line that stretches to the selected one; a count shows as a badge.
+```vue
+<Tabs v-model="tab" :items="[['all', 'All tasks'], ['mine', 'Mine', myCount], ['done', 'Done']]" />
+```
+- `items`: `[value, label, count?]`, `{ value, label, count, disabled }` or strings · `v-model` / `default-value` · `@change(value, event)` · `name`
+
+### Chips
+Pill buttons for filters: one picked, or several with `multi`.
+```vue
+<Chips v-model="kind" :options="[['all', 'All'], ['scooter', 'Scooters', 'moto'], ['ebike', 'E-bikes', 'bike']]" />
+<Chips v-model="shifts" multi :options="['morning', 'day', 'late']" />
+```
+- `options` (like Segmented) · `multi` · `v-model` / `default-value` (an array with `multi`) · `@change(value | values, event)` · `name`
+
+### Range
+A slider with a filled track (it fills up from zero when first shown) and a springy thumb.
+```vue
+<Field label="Days" :hint="`${days} days`"><Range v-model="days" :min="1" :max="14" /></Field>
+```
+- `min`, `max`, `step` · `v-model` (a number) or `default-value` (default: halfway) · `@change(value, event)` while it moves
+
+### Swatch
+A colour picker drawn as a round swatch; it pops when a colour is picked.
+```vue
+<Swatch v-model="label.colour" aria-label="Label colour" />
+```
+- `v-model` / `default-value` (`'#rrggbb'`, default `#5b4cf0`) · `@change(value, event)` while the colour changes
+
+### SearchBox
+A text field with a magnifying glass; Enter searches, an empty box shakes.
+```vue
+<SearchBox v-model="q" placeholder="Search bikes…" @search="(text) => router.push({ path: '/bikes', query: { q: text } })" />
+```
+- `placeholder` (also the aria-label) · `v-model` / `default-value` · `@change(value, event)` as it is typed · `@search(text, event)` · `size: 'sm'`
+- `class` / `style` go on the box; every other attribute and listener (`name`, `@keydown`…) goes on the `<input>`
+
+### Select
+The animated dropdown: a real `<select>` (forms and `FormData` keep working) shown as a button whose list pops out, with a highlight that follows the mouse and the arrow keys.
+```vue
+<Field label="Assign to">
+  <Select v-model="owner" name="owner" :options="[
+    { group: 'Design', options: [['pim', 'Pim Wong'], ['ann', 'Ann Ko']] },
+    { group: 'Engineering', options: [['tom', 'Tom Lee'], ['max', 'Max Ru']] },
+  ]" />
+</Field>
+```
+- `options`: `[value, label, icon?]`, `{ value, label, icon, disabled }`, strings, or `{ group, options }` (labels are text, icons are icon names)
+- `v-model` / `default-value` (default: the first option) · `@change(value, event)` · `size: 'sm'` · `disabled`, `name`, `aria-label`… go on the `<select>`
+- the template ref's `$el.querySelector('select')` is the `<select>`; `dropdown(select)` from `@gecko-ui-kit/overlays` gives `{ open, close, sync }`
+
+### Otp
+A code field with one box per character: typing moves on, Backspace goes back, paste or the phone's code autofill fills every box. Return the answer from `@complete` to play it.
+```vue
+<Otp v-model="code" :length="6" split autofocus @complete="async (c) => (await api.verifyPhone(c)).ok" />
+```
+- `length` (6), `split`, `mask` (PIN dots), `letters` (A–Z too), `label`, `name`
+- `@complete(code, el)`: return / resolve `true` (green wave, then a tick) or `false` (shake, then clear) · `gather`, `clear`
+- `v-model` / `default-value`, `@change(code)` as it is typed · `disabled` · `autofocus` · the template ref's `$el` is the `.otp` element (`otpState` / `otpClear` work on it)
+
+## Forms
+
+### MultiSelect
+Pick several people, labels or options; each pick flies up into the field as a chip.
+```vue
+<script setup>
+const who = ref(['ploy'])
+const team = [{ value: 'ploy', label: 'Ploy', person: true }, { value: 'tom', label: 'Tom', person: true }]
+</script>
+<template>
+  <MultiSelect v-model="who" :options="team" :max="3" placeholder="Assign to…" />
+</template>
+```
+- `v-model` (or `default-value`): the picked values; a new value or new `options` are applied in place
+- `options` (strings or `{ value, label, sub, group, person, color, icon, disabled }`), `max`, `creatable`, `close-on-select`, `name`, `disabled`, `words`
+- `@change(values, options, ms)`, `@create(option, ms)`; ref: `set`, `add`, `remove`, `clear`, `open`, `setOptions`
+
+### Combobox
+A text field you type into to find one option; it can ask your server instead of a fixed list.
+```vue
+<Combobox v-model="branch" label="Pick-up branch" :options="branches" />
+<Combobox v-model="customer" label="Customer" :source="(q, { signal }) => $fetch('/api/customers', { query: { q }, signal })" />
+```
+- `v-model` (or `default-value`): the picked value (or `{ value, label }` with a source); gets the value or `null`
+- `options` or `source(query, { signal })`, `clearable`, `allow-custom`, `min-chars`, `debounce`, `max-results`, `name`, `label`, `disabled`, `words`
+- `@change(value, option, cb)`, `@input(text, cb)`
+
+### TagsInput
+Type words and each one becomes a tag; a comma or Enter makes a tag, pasting a list makes many.
+```vue
+<TagsInput v-model="labels" :suggestions="['bug', 'design', 'mobile']" :max="5" />
+```
+- `v-model` (or `default-value`): the tags, applied in place
+- `suggestions`, `max`, `unique`, `separators`, `validate(text) → true | 'message'`, `transform(text)`, `name`, `disabled`, `words`
+- `@change(tags, ti)`; ref: `add`, `remove`, `clear`, `set`
+
+### RangeSlider
+Two thumbs for a low and a high value, with an optional histogram behind the track.
+```vue
+<RangeSlider v-model="price" label="Price per day" :min="0" :max="2000" :step="50"
+  :format="(v) => `฿${v.toLocaleString()}`" :histogram="[2, 5, 9, 4, 1]" />
+```
+- `v-model` (or `default-value`): `[low, high]`; the thumbs glide to a new value
+- `min`, `max`, `step`, `min-gap`, `format`, `parse`, `marks`, `histogram`, `inputs`, `name`, `label`, `disabled`, `words`
+- `@input(value, rs)` while dragging, `@change(value, rs)` when it settles (v-model follows `@change`)
+
+### Stepper
+− and + around a number whose digits roll like an odometer.
+```vue
+<Stepper v-model="days" :min="1" :max="30" :unit="(n) => (n === 1 ? 'day' : 'days')" />
+```
+- `v-model` (or `default-value`), `min`, `max` (applied in place; a value outside is pulled in), `step`
+- `unit`, `prefix`, `format`, `locale`, `size`, `name`, `disabled`, `words`
+- `@change(value, st)`; ref: `set`, `stepBy`, `setRange`
+
+### Rating
+Stars (or hearts) to give a score, or to show one read-only.
+```vue
+<Rating v-model="score" :labels="['Bad', 'Poor', 'Okay', 'Good', 'Great']" />
+<Rating :default-value="4.6" read-only size="sm" />
+```
+- `v-model` (or `default-value`), `max`, `half`, `read-only` (applied in place), `clearable`
+- `icon`, `size`, `labels`, `show-value`, `name`, `disabled`, `words`
+- `@change(value, r)`; ref: `set`, `setReadOnly`
+
+### RadioCards
+Choices drawn as cards (real radio buttons underneath), exactly one picked.
+```vue
+<RadioCards v-model="bike" label="Choose a bike" :options="[
+  { value: 'scoot', title: 'Scooter 125', desc: 'Easy in town', price: '฿350 / day', icon: 'moto' },
+  { value: 'big', title: 'Scooter 160', desc: 'For two', price: '฿550 / day', badge: 'Popular' },
+]" />
+```
+- `v-model` (or `default-value`), `options` (`{ value, title, desc, price, icon, badge, disabled }`)
+- `label`, `hide-label`, `layout` (`list` | `grid`), `min`, `name`, `required`, `disabled`, `words`
+- `@change(value, option, plan)`
+
+### SubscribeForm
+One email field and a button; the button grows into the thank-you message.
+```vue
+<script setup>
+async function join(email) {
+  await $fetch('/api/waitlist', { method: 'POST', body: { email } })   // throw to show the error
+}
+</script>
+<template>
+  <SubscribeForm icon="mail" :words="{ button: 'Join the waitlist' }" @submit="join" />
+</template>
+```
+- `default-value`, `name`, `icon`, `layout` (`row` | `stack`), `validate(email)`, `reset-after`, `words`
+- `@submit(email, sub)`: resolve (a string replaces the thanks text) or reject to show the error; ref: `setError`, `reset`, `state`
+
+### PasswordMeter
+A password field with the strength meter after it: bars, a checklist that ticks off and a padlock.
+```vue
+<div class="field">
+  <label for="team-pw">Password for the team account</label>
+  <PasswordMeter id="team-pw" v-model="pw" reveal :min="10" @change="(s) => (canSave = s.valid)" />
+</div>
+```
+- The meter: `rules` (`{ id, test, label }`), `min`, `min-score`, `score`, `reveal`, `list`, `lock`, `words`, `@change({ score, level, valid, rules }, pw)`
+- The text: `v-model` (or `default-value`) and `@value-change(text, event)`; every other attribute (`id`, `name`, `placeholder`…) goes on the `<input>`
+- ref: `score`, `level`, `valid`, `rules`, `check()`, `reveal(on)`
+
+### PasswordToggle
+A password field with a show / hide eye inside it (drawn by Vue, so it renders fully on the server).
+```vue
+<PasswordToggle v-model="password" name="password" autocomplete="current-password" @toggle="(shown) => track(shown)" />
+```
+- `v-model` (or `default-value`): the text; `v-model:shown` (or `default-shown`) and `@toggle(shown)`: the eye; `words: { show, hide }`
+- Every other attribute goes on the `<input>`; ref: `input`, `focus()`
+
+### AuthForm
+One card for signing in and creating an account, with checks, a strength meter and a busy button.
+```vue
+<script setup>
+const mode = ref('in')
+async function submit(values, mode) {
+  const r = await fetch(`/api/${mode === 'up' ? 'sign-up' : 'sign-in'}`, { method: 'POST', body: JSON.stringify(values) })
+  if (r.status === 401) throw Object.assign(new Error('That password isn’t right.'), { field: 'password' })
+}
+</script>
+<template>
+  <AuthForm v-model:mode="mode" :fields="{ confirm: true }" @forgot="(email) => sendResetLink(email)" @submit="submit" />
+</template>
+```
+- `v-model:mode` (or `default-mode`): `in` | `up`, applied in place; `fields`, `meter`, `min`, `values` (filled in when it mounts), `validate`, `words`
+- `@submit(values, mode, f)`, `@mode-change(mode, f)`, `@forgot(email, f)`; ref: `setMode`, `setError`, `reset`, `values`
+
+### SignaturePad
+Sign with a finger, pen or mouse; the ink is thinner when you move fast.
+```vue
+<script setup>
+const sig = ref(null)
+const send = () => saveAgreement(sig.value.toJSON(), sig.value.toImage({ background: '#fff' }))
+</script>
+<template>
+  <SignaturePad ref="sig" :words="{ hint: 'Sign here' }" @change="(empty) => (signed = !empty)" />
+  <Button variant="primary" @click="send">Sign and send</Button>
+  <SignaturePad read-only :tools="false" :default-value="agreement.strokes" />
+</template>
+```
+- `color`, `width`, `pressure`, `guide`, `tools`, `read-only`, `default-value` (saved `toJSON()` data), `words`
+- `@change(isEmpty, sig)`, `@end(sig)`; ref: `undo`, `clear`, `replay`, `toJSON`, `fromJSON`, `toImage`, `toSVG`
+- Changing `read-only` or another option keeps what was signed
+
+### PhotoUpload
+Drop, pick or paste photos; each tile uploads with a ring and can be dragged to reorder (the first is the cover).
+```vue
+<PhotoUpload v-model="bike.photos" :max="8"
+  :upload="(file, { progress, signal }) => uploadPhoto(file, { onProgress: progress, signal })" />
+```
+- `v-model` (or `default-value`): photos already uploaded (`[{ url }]` or URLs); after every change it gets each photo's upload result, in order
+- `accept`, `max`, `max-size` (MB), `upload`, `concurrent`, `resize`, `cover`, `sortable`, `read-only`, `capture`, `words`
+- `@change(items, up)`, `@reject`, `@uploaded`, `@error`; ref: `value`, `settled()`, `add`, `remove`, `move`, `open`
+
+### FileDrop
+A drop zone that lists each file with its own progress bar, tick or error.
+```vue
+<FileDrop accept=".pdf,image/*" :max-size="10 * 1024 * 1024"
+  :upload="(file, { progress, signal }) => sendReceipt(file, progress, signal)" @change="(files) => (receipts = files)" />
+```
+- `accept`, `multiple`, `max-size` (bytes), `max-files`, `upload`, `auto`, `concurrent`, `compact`, `words`
+- `@change(files, fd)`, `@error(problem, fd)`; ref: `files`, `value`, `add`, `retry`, `cancel`, `clear`, `browse`, `upload()`
+
+### PricingToggle
+Plan cards with a monthly / yearly switch; every price rolls to its new number.
+```vue
+<PricingToggle v-model="period" locale="th-TH" :format="{ style: 'currency', currency: 'THB', maximumFractionDigits: 0 }"
+  :plans="[{ id: 'shop', name: 'Shop', price: { month: 390, year: 290 }, features: ['20 bikes'], action: 'Choose Shop', featured: true }]"
+  @select="(plan, period) => navigateTo(`/checkout?plan=${plan.id}&period=${period}`)" />
+```
+- `v-model` (or `default-value`): the period id; `plans`, `periods`, `format`, `locale`, `motion` (`roll` | `count`), `strike`, `words`
+- `@change(periodId, prices)`, `@select(plan, periodId, prices)`
+- Plan texts are plain strings (the piece draws them)
+
+### DateRange
+A month calendar to pick a start and an end (or one date), counting the days or nights.
+```vue
+<script setup>
+const dates = ref({ start: '2026-12-04', end: '2026-12-07' })
+</script>
+<template>
+  <DateRange v-model="dates" count="days" :min="today" :disabled="bookedDays" :months="2" />
+</template>
+```
+- `v-model` (or `default-value`): `{ start, end }` or one date (`'YYYY-MM-DD'` or `Date`); it gets `{ start, end, count }` back (end is `null` until it is picked)
+- `mode` (`range` | `single`), `months`, `min`, `max`, `disabled`, `count`, `min-days`, `max-days`, `block-span`, `presets`, `locale`, `week-start`, `words`
+- `@change(value, dp)`, `@invalid(reason, dp)`
+
+### TimePicker
+A wheel or a grid of time slots.
+```vue
+<TimePicker v-model="pickUp" look="slots" min="09:00" max="18:00" :disabled="takenSlots" />
+```
+- `v-model` (or `default-value`): `'HH:MM'`; `look` (`wheel` | `slots`), `step`, `min`, `max`, `disabled` (applied in place), `hour12`, `words`
+- `@change(value, tp)`; ref: `set`, `setDisabled`, `format`
+
+### Wizard
+A long form split into steps that slide sideways; each step's content is your own Vue, in a slot named after the step's id.
+```vue
+<script setup>
+const steps = [
+  { id: 'bike', title: 'Bike' },
+  { id: 'rider', title: 'Rider' },
+  { id: 'pay', title: 'Payment', validate: () => (paid.value ? true : 'Choose how to pay.') },
+]
+</script>
+<template>
+  <Wizard :steps="steps" :words="{ finish: 'Book' }" @finish="(values) => book(values)">
+    <template #bike><BikePicker /></template>
+    <template #rider><label class="field"><span>Phone</span><input class="input" name="phone" required /></label></template>
+    <template #pay><PaymentStep /></template>
+  </Wizard>
+</template>
+```
+- `steps` (`{ id, title, sub, optional, validate(panel, wz), content }`); slots: `#<id>` per step, or `#step="{ step, index }"` for every step (`content` is plain text when there is no slot)
+- `v-model:index` (applied with `go()`, without checking) or `start`; `linear`, `header` (`steps` | `bar` | `none`), `level`, `label`, `words`
+- `@step(index, wz)`, `@finish(values, wz)`; ref: `next()`, `back()`, `go(i)`, `reset()`, `values`
+- Without `validate`, the browser's own checks run on the step's fields (`required`, `type="email"`…)
+
+### useValidation
+The red-field pattern from the Validation page (`.field.is-bad`, the reason in `.field__hint`, a small shake) as a composable.
+It is a pattern, not a piece: you draw the fields, the composable keeps the messages.
+```vue
+<script setup>
+import { useValidation } from '@gecko-ui-kit/vue'
+const v = useValidation({
+  name: (x) => (x.trim() ? '' : 'Please type your name.'),
+  email: (x) => (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) ? '' : 'That email looks incomplete.'),
+})
+</script>
+<template>
+  <label :class="['field', { 'is-bad': v.errors.email }]">
+    <span>Email</span>
+    <input class="input" type="email" v-bind="v.field('email')" />
+    <small class="field__hint">{{ v.errors.email || 'We send one email when we launch.' }}</small>
+  </label>
+  <Button variant="primary" @click="v.validate() && join(v.values())">Join the waitlist</Button>
+</template>
+```
+- A rule gets `(value, values)` and returns `''` (fine) or the message; call it in `setup()`
+- `v-bind="v.field(name)"` puts `name`, a ref, `@input` and `aria-invalid` on the input; `v.validate()` marks and shakes the bad fields, true when all are fine
+- `v.errors` (reactive), `v.check(name)`, `v.setError(name, message)` (e.g. a server answer), `v.reset()`, `v.values()`
+- Options: `{ live: true }` re-checks a red field on every key, `{ shake: true }`
+
+## Data display
+
+### Accordion
+A list of headings that open to show more. The panel grows open and the chevron turns.
+
+```vue
+<script setup>
+const open = ref(['deposit'])
+const faq = [
+  { id: 'helmet', title: 'Is a helmet included?', content: 'Yes, two helmets come with every bike.' },
+  { id: 'deposit', title: 'Deposit', sub: 'Returned at drop-off' },
+]
+</script>
+
+<template>
+  <Accordion v-model="open" :items="faq">
+    <template #content="{ item }">
+      <DepositInfo v-if="item.id === 'deposit'" :bike="bike" />
+      <p v-else>{{ item.content }}</p>
+    </template>
+  </Accordion>
+</template>
+```
+- `items`: `{ id, title, sub, icon, badge, content, open, disabled }`. `content` and `title` are text.
+- Slots: `#content="{ item, index }"` draws each panel, `#title="{ item, index }"` draws every heading.
+- `v-model` (or `default-value`): the open ids. `@change(openIds)` · `@toggle(id, open)`.
+- `multiple`, `collapsible`, `look: 'lines' | 'cards'`, `marker: 'chevron' | 'plus'`, `level`. Template ref: `open`, `close`, `closeAll`, `filter`…
+
+### Carousel
+Slides you swipe, drag or step through. The current dot stretches into a pill.
+
+```vue
+<Carousel v-model="slide" :per-view="{ 0: 1, 640: 2, 960: 3 }" :peek="40" label="Bikes">
+  <BikeCard v-for="b in bikes" :key="b.id" :bike="b" />
+</Carousel>
+```
+- Each child of the default slot is one slide (a `v-for` works). `v-model` (or `default-value`): the slide index. `@change(index)`.
+- `per-view`, `gap`, `peek`, `focus`, `rewind`, `autoplay` (ms), `arrows`, `dots`, `label`, `words`. Template ref: `go(i)`, `next()`, `prev()`, `play()`, `pause()`.
+
+### BeforeAfter
+Two pictures on top of each other, with a divider you drag to wipe between them.
+
+```vue
+<BeforeAfter hint>
+  <template #before><img src="/repairs/42-before.jpg" alt="Scratched side panel" /></template>
+  <template #after><img src="/repairs/42-after.jpg" alt="Repaired side panel" /></template>
+</BeforeAfter>
+```
+- Slots `#before` and `#after` (or the `before` / `after` text props).
+- `v-model` (or `default-value`): 0–100 (default 50). `@change(value)` while it moves.
+- `hover`, `hint`, `labels`, `ratio` ('4/3'), `step`, `words`.
+
+### Tree
+Nested items that open and close, like folders, with keyboard support and optional checkboxes.
+
+```vue
+<Tree
+  v-model="picked"
+  v-model:checked="ticked"
+  :items="[{ id: 'scooters', label: 'Scooters', children: [{ id: 'click', label: 'Honda Click' }, { id: 'nmax', label: 'Yamaha NMAX' }] }]"
+  checkable
+  label="Fleet"
+  @activate="(item) => openBike(item.id)"
+/>
+```
+- `items`: `{ id, label, icon, badge, children, open, disabled }`; `children: true` loads them with `load(item)` when it first opens.
+- `v-model` (or `default-value`): the selected ids. `v-model:checked`: the ticked ids. Both change in place.
+- `select: 'single' | 'multiple' | 'none'`, `checkable`, `lines`, `icons`, `open-on-click`. `@select(ids, item)` · `@check(ids)` · `@toggle(id, open)` · `@activate(item)`.
+
+### DataGrid
+A table people can search, filter, sort, page through and edit in place. Rows glide when the order changes.
+
+```vue
+<DataGrid
+  :columns="[
+    { key: 'plate', label: 'Plate' },
+    { key: 'model', label: 'Model', type: 'select', options: ['Click', 'NMAX'], filter: true },
+    { key: 'rate', label: 'Rate / day', type: 'number', align: 'right', edit: true },
+  ]"
+  :rows="bikes"
+  @change="(row, key, value) => saveBike(row.id, { [key]: value })"
+/>
+```
+- A new `rows` is applied in place with `setRows()`. Nothing happens when it already matches what is on screen.
+- `search`, `page-size`, `select`, `add`, `remove`, `density`, `stripes`, `row-key` (the id field, default `'id'`). `@change(row, key, value, old)` · `@add(row)` · `@remove(rows)`.
+- `columns[].render(value, row)` returns trusted HTML. Escape app text yourself, or use `format` for plain text.
+
+### VirtualList
+Thousands of rows, but only the ones you can see are in the page.
+
+```vue
+<VirtualList v-model="pickedId" :items="customers" :row-height="56" :height="480" selectable label="Customers">
+  <template #item="{ item }"><CustomerRow :customer="item" /></template>
+</VirtualList>
+```
+- Slot `#item="{ item, index }"` draws each row on screen (or `render(item, index)` → trusted HTML).
+- `items`: an array or a count. A new `items` is applied in place. `row-height`: px or `'auto'` (measured).
+- `v-model` (or `default-value`): the key of the picked row (`selectable`). `item-key(item, index)`. `@select(item, index)` · `@range(range)`. Template ref: `scrollTo(i)`, `select(i)`, `refresh()`.
+
+### Timeline
+Bookings as bars on a row per bike, room or person. Drag a bar to move it, pull its end to make it longer.
+
+```vue
+<Timeline
+  title="Fleet"
+  :rows="bikes.map((b) => ({ id: b.id, label: b.name }))"
+  :items="bookings"
+  from="2026-12-01"
+  :days="14"
+  @change="(booking) => saveBooking(booking)"
+  @add="({ row, start }) => newBooking(row, start)"
+/>
+```
+- `items`: `{ id, row, start, end, label, status, color, edit }`. Changes are applied in place (bars glide and grow).
+- `from`, `days`, `locale`, `edit`, `overlap`, `now`, `late`, `sub(item, days)`. `@change(item, before)` · `@open(item, bar)` · `@add({ row, start })` · `@clash(item, other)`.
+
+### Calendar
+A month of days with your events on them. Drag an event to another day.
+
+```vue
+<Calendar v-model="day" v-model:month="month" :events="bookings" draggable locale="th"
+  @move="(ev, start, end) => moveBooking(ev.id, start, end)" />
+```
+- `events`: `{ id, title, start, end, tone, allDay, time }`. A new `events` is applied in place.
+- `v-model` (or `default-value`): the picked day (a click gives a `Date`). `v-model:month`: the month on show.
+- `week-start`, `max-per-day`, `selectable`, `draggable`, `size: 'sm'`. `@day(date, events)` · `@event(event)` · `@month(date)` · `@move(event, start, end)` (return false to put it back).
+
+### SwipeItem and SwipeActions
+Rows you swipe left or right to show actions behind them, like a phone's mail app.
+
+```vue
+<SwipeActions class="card card--flush" @action="(action, ctx) => action === 'cancel' && cancelBooking(ctx.id)">
+  <SwipeItem v-for="b in bookings" :key="b.id" :id="b.id"
+    :start="[{ id: 'call', label: 'Call', icon: 'phone', tone: 'accent' }]"
+    :end="[{ id: 'cancel', label: 'Cancel', icon: 'trash', tone: 'bad', remove: true }]">
+    <BookingRow :booking="b" />
+  </SwipeItem>
+</SwipeActions>
+```
+- `SwipeItem`: the default slot is the row. `start` (pulled right) and `end` (pulled left) actions `{ id, label, icon, tone, remove }`, listed from the edge inward. `look: 'icons' | 'labels'`, `label`.
+- `SwipeActions`: `@action(action, ctx)` (ctx: `{ row, id, undo() }`; return false to keep the row) · `@open(row, side)` · `@close(row)`. A row with `remove: true` slides off and is hidden: drop it from your list when you are done.
+- `full`, `full-at`, `single`, `haptic`, `as`. Template ref: `open(row, side)`, `close()`, `peek()`.
+
+### Kanban
+Columns of cards you drag between columns or up and down. A picked-up card hangs from where you hold it.
+
+```vue
+<Kanban
+  :columns="[{ id: 'todo', title: 'To do' }, { id: 'doing', title: 'Doing', limit: 3 }, { id: 'done', title: 'Done' }]"
+  :cards="tasks"
+  @move="(card, { to, index }) => moveTask(card.id, to, index)"
+>
+  <template #card="{ card }"><TaskCard :task="card" /></template>
+</Kanban>
+```
+- Slot `#card="{ card }"` draws each card. Leave it out to get the built-in card (`tags`, `title`, `text`).
+- A new `cards` is applied in place: new cards grow in, removed ones fold away, moved ones slide.
+- `strict-limit`, `can-drop(card, column)`. `@move(card, { from, to, index })` (return false to put it back) · `@open(card)` · `@add(column)`.
+
+### Notifications
+A notification feed, newest first and grouped by day. New ones slide in at the top, and unread dots fade when read.
+
+```vue
+<Notifications
+  :items="notes"
+  :height="420"
+  @open="(n) => markRead(n.id)"
+  @action="async (n, action) => { await api.answer(n.id, action); return action === 'accept' ? 'Accepted' : 'Declined' }"
+/>
+```
+- `items`: `{ id, time, title, body, person, icon, tone, read, actions, href }`. Changes are applied in place.
+- `group`, `filter: 'all' | 'unread'`, `header`, `tabs`, `mark-all`, `dismissible`, `plain`. `@open(item)` · `@action(item, id)` · `@dismiss(item)` · `@change(unreadCount)`.
+
+### Activity
+A timeline of what happened, newest first, with a line that draws down through the marks.
+
+```vue
+<Activity :items="[{ id: 1, who: 'Pim', what: 'checked the Click in', icon: 'check', tone: 'good', time: returnedAt }]" marks="auto" locale="th" />
+```
+- `items`: `{ id, time, who, what, title, detail, icon, tone }`. New ones at the top push the list down; others are set in place.
+- `marks: 'auto' | 'icon' | 'avatar' | 'dot'`, `latest`, `max`, `intro` (`'view'`, true or false), `refresh` (s).
+
+### Pagination
+Page numbers with previous / next, a page-size list and “21–30 of 240”.
+
+```vue
+<Pagination v-model="page" v-model:page-size="pageSize" :total="bookingsTotal" />
+```
+- `v-model` (or `default-value`): the page, from 1. `v-model:page-size` follows the size list. A smaller `total` moves to the last page and reports it.
+- `siblings`, `boundaries`, `sizes`, `info`, `look: 'numbers' | 'simple'`, `compact`. `@change(page, pageSize)`.
+
+### Breadcrumbs
+The path to the current page. Steps slide in and out when the path changes.
+
+```vue
+<Breadcrumbs :items="[{ label: 'Fleet', href: '/fleet' }, { label: 'Scooters', href: '/fleet/scooters' }, { label: 'Honda Click' }]"
+  @navigate="(item, i, e) => { e.preventDefault(); router.push(item.href) }" />
+```
+- `items`: `{ label, href, icon }`; the last one is the current page. A new `items` is set in place.
+- `max`, `separator: 'chevron' | 'slash' | 'dot'`, `size`. `@navigate(item, index, event)`.
+
+### Skeleton
+Grey placeholders in the shape of what is loading; the real content rises into place when it is ready.
+
+```vue
+<Skeleton look="list" :rows="4" :loading="!riders" label="Riders">
+  <RiderList v-if="riders" :riders="riders" />
+</Skeleton>
+```
+- The default slot is the real content. `loading` (default true): false reveals it, true brings the placeholders back.
+- `look: 'list' | 'card' | 'text' | 'table' | 'custom'`, `rows`, `avatar`, `media`, `lines`, `cols`, `shimmer`.
+
+### Alert
+A message box in the page: info, success, warning or error, with actions and a close button.
+
+```vue
+<Alert v-model:open="showError" tone="bad" title="Couldn't save the booking" dismissible
+  :actions="[{ label: 'Try again', primary: true, run: () => saveBooking() }]">
+  The bike is already booked on those days.
+</Alert>
+```
+- The default slot is the message. `tone`, `title`, `icon` and `actions` change in place (colours cross-fade, the text slides).
+- `v-model:open`: false folds it away, true grows it back. Closing from inside (✕ or Esc) sets it to false and calls `@close`.
+- `look: 'soft' | 'outline' | 'solid' | 'banner'`, `dismissible`, `icon` (false for none).
+
+## Action buttons
+
+### LikeButton
+
+A like, star or bookmark button that pops (or fills) when it turns on, with a count that rolls up and down.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const props = defineProps({ bike: Object });
+const saved = ref(props.bike.saved);
+const saves = ref(props.bike.saves);
+// return the request: if it fails, the button (and saved / saves) goes back and shakes
+const save = (on) => fetch(`/api/bikes/${props.bike.id}/save`, { method: on ? 'PUT' : 'DELETE' })
+  .then((r) => { if (!r.ok) throw new Error(String(r.status)); });
+</script>
+
+<template>
+  <LikeButton kind="bookmark" v-model="saved" v-model:count="saves" @change="save" />
+</template>
+```
+
+- `kind`: `'heart'` (default), `'star'` or `'bookmark'`.
+- `v-model`: on or off (or `default-value` without v-model). `v-model:count` keeps your number in step.
+- `count`: a number shows a rolling count; a new value (for example from the server) rolls to it.
+- `label` / `on-label`, `icon-only`, `size` (`'sm'` `''` `'lg'`), `tone`, `format(n)`, `words`.
+- `@change(pressed, count, handle)`: return a promise; if it fails, the button goes back with a shake (v-model too).
+- Template ref → `{ pressed, count, set(on), toggle(), setCount(n), el }`.
+
+### BellSwitch
+
+A notification switch: turning it on rings the bell, turning it off draws a slash across it. `BellButton` is the same component.
+
+```vue
+<script setup>
+import { ref, onMounted } from 'vue';
+const alerts = ref(true);
+const bell = ref(null);
+onMounted(() => onNewBooking(() => bell.value?.ring()));
+</script>
+
+<template>
+  <BellSwitch ref="bell" v-model="alerts" label="Booking alerts" @change="(on) => saveSetting('booking-alerts', on)" />
+</template>
+```
+
+- `v-model`: on or off (or `default-value`).
+- `label` (text, or the `#label` slot; text with `icon-only`), `icon-only`, `tone`, `words: { label, on, off }`.
+- `@change(on, handle)`: return a promise; if it fails, it switches back with a shake (v-model too).
+- Template ref → `{ on, set(on), toggle(), ring(), el }`: `ring()` when something new comes in.
+
+### PayButton
+
+A checkout button: a card swipes through, "Processing", then "Paid" with a tick, or red "Try again" when the payment fails.
+
+```vue
+<script setup>
+const checkout = async () => {
+  const r = await fetch('/api/checkout', { method: 'POST', body: JSON.stringify(cart.value) });
+  if (!r.ok) throw new Error('Card declined');
+  return r.json();            // resolves = paid
+};
+</script>
+
+<template>
+  <PayButton block @pay="checkout" @done="(receipt) => router.push(`/bookings/${receipt.id}`)" @fail="(e) => (cardError = String(e))">
+    Pay <b>฿{{ total }}</b>
+  </PayButton>
+</template>
+```
+
+- `@pay(handle)`: resolve = paid; throw, reject or return `false` = failed.
+- `@done(result, handle)`, `@fail(error, handle)`.
+- The label: the default slot, the `#label` slot or the `label` text. `variant` (`'dark'` default, `'primary'`), `size` (`'lg'` default), `block`, `icon` (`'card'`, `''` for none).
+- `card` (the swipe, default on), `min-busy` (1.4 s), `back` (3 s; `0` stays "Paid"), `words`.
+- Template ref → `{ state, pay(), reset(), el }`.
+
+### SpeedDial
+
+A round + button that fans out a few labelled quick actions.
+
+```vue
+<template>
+  <SpeedDial
+    fixed
+    :actions="[
+      { id: 'booking', label: 'New booking', icon: 'calendar' },
+      { id: 'bike', label: 'Add a bike', icon: 'plus' },
+      { id: 'note', label: 'Write a note', icon: 'edit' },
+    ]"
+    @select="(a) => router.push(`/new/${a.id}`)"
+  />
+</template>
+```
+
+- `actions`: `{ id, label, icon }` (icon name or `<svg>` string); a new list is swapped in place.
+- `direction` (`'up'` / `'down'`), `side` (`'right'` / `'left'`), `labels`, `fixed`, `icon`, `words: { label, actions }`.
+- `@select(action, handle)`, `@toggle(open, handle)`.
+- Template ref → `{ isOpen, open(), close(), toggle(), setActions(list), el }`.
+
+### Typing
+
+Three bouncing dots in a chat bubble, with "Pim is typing…".
+
+```vue
+<template>
+  <Typing :visible="typingNames.length > 0" :names="typingNames" />
+</template>
+```
+
+- `visible`: shows or hides it in place (the row opens and closes, `collapse`).
+- `names`: `'Pim'` or `['Pim', 'Mali']`; changes in place.
+- `text`, `bubble`, `size` (`'sm'` `''` `'lg'`), `tone` (`'muted'` `'accent'` `'ink'`), `collapse`, `words: { anon, one, two, many }`.
+- Template ref → `{ visible, text, show(), hide(), set(names), el }`.
+
+## Charts
+
+### LineChart
+A line or area chart of one or more series over the same labels, with a crosshair, a tooltip and legend keys.
+```vue
+<LineChart
+  label="Rental income by month"
+  :labels="['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']"
+  :series="[{ name: 'Walk-in', data: walkIn }, { name: 'Booked online', data: online, tone: 'teal' }]"
+  :height="240"
+  :format="(v) => `฿${v.toLocaleString()}`"
+/>
+```
+- `labels`, `series: [{ name, data, tone, hidden }]` (`null` in data leaves a gap): new ones morph in place
+- `area`, `smooth`, `stacked`, `height`, `y-min`, `y-max`, `ticks`, `grid`, `dots` (`'hover'` / `true` / `false`), `tooltip`, `legend`
+- `format(v)`, `axis-format(v)`, `label`, `words`, `@point(index, info, chart)`
+- ref: `labels`, `series`, `update()`, `highlight(i)`, `toggle(name, on?)`, `el`
+
+### Donut
+Parts of a whole as a ring of slices, with the total in the middle.
+```vue
+<Donut
+  label="Bikes out today"
+  :data="[{ label: 'Scooters', value: 48 }, { label: 'E-bikes', value: 20, tone: 'teal' }, { label: 'City bikes', value: 12 }]"
+  centre="Bikes"
+  @select="(i, item) => (filter = item ? item.label : null)"
+/>
+```
+- `data: [{ label, value, tone }]`: new data morphs the slices (matched by label)
+- `size`, `thickness`, `gap`, `legend` (`'right'` / `'bottom'` / `false`), `sort`, `format(v)`, `centre`, `label`, `words`
+- `@select(index, item, donut)` (index -1 when cleared); ref: `data`, `total`, `selected`, `set(data)`, `select(index | label | -1)`, `el`
+
+### Gauge
+One number on a half-circle dial, like today's bookings against a daily goal.
+```vue
+<Gauge
+  :value="todaySales" :max="12000" :goal="10000" label="Today's rentals"
+  :format="(v) => `฿${v.toLocaleString()}`"
+  :zones="[{ to: 4000, tone: 'bad' }, { to: 8000, tone: 'warn' }, { to: 12000, tone: 'good' }]"
+/>
+```
+- `value` (a plain prop, not v-model: the gauge only shows it): a new value swings the needle from where it is now
+- `min`, `max`, `goal`, `zones: [{ to, tone, label }]`, `tone`, `format(v)`, `label`, `size`, `needle`, `ends`, `words`
+- ref: `value`, `set(v)`, `el`
+
+### Leaderboard
+A ranked list with a bar under each row; when the numbers change the rows glide to their new ranks.
+```vue
+<Leaderboard
+  label="Tasks done this week" :max="5"
+  :items="team.map((p) => ({ id: p.id, label: p.name, sub: p.role, value: p.done, avatar: { name: p.name } }))"
+/>
+```
+- `items: [{ id, label, value, sub, avatar }]`: new items glide, bars stretch and numbers count
+- `max` (rows shown, 0 = all), `format(v)`, `bars`, `medals`, `label`, `words`
+- ref: `items`, `set(items)`, `el`
+
+### Heatmap
+A calendar of small squares, one per day, darker on busier days.
+```vue
+<script setup>
+const day = ref(null)   // 'YYYY-MM-DD'
+</script>
+<template>
+  <div style="padding: 4px">
+    <Heatmap v-model="day" :data="bookings.map((b) => ({ date: b.day, value: b.count }))" :weeks="26"
+      :format="(v) => `${v} bookings`" />
+  </div>
+</template>
+```
+- `data: [{ date, value }]` (`'YYYY-MM-DD'` or `Date`): new data re-shades every square in a ripple. (A function `(date) => number` is read once at the start.)
+- `v-model`: the picked day; a new value picks it in place, a click sets it to `'YYYY-MM-DD'` (`default-value` only at the start)
+- `@select(day, hm)` with `day = { date, value, level }`; `end` (default today), `weeks`, `week-start`, `levels`, `tone`, `format(v)`, `locale`, `words`
+- The scroll area reaches 4px past its box (room for the focus ring): give its container a little padding
+- ref: `value`, `set(data)`, `select(date | null)`, `el`
+
+## Text & scroll motion
+
+### TextReveal
+
+A headline whose letters roll up out of a mask, one after another (`title()`); a new text plays again in place.
+
+```vue
+<template>
+  <TextReveal as="h1" :stagger="0.022" :tilt="6">Bikes for every trip, {{ city }}</TextReveal>
+</template>
+```
+
+- The default slot is the text (or the `text` prop). A new text plays the reveal again (`retitle()`), on the same element.
+- `delay`, `stagger` (0.022), `tilt` (6°), `duration` (0.85).
+- `as` — the element (`'span'` by default: use `'h1'`, `'h2'`…).
+
+### Typewriter
+
+Text typed letter by letter behind a caret; several phrases are deleted and typed in turn. Screen readers hear the whole list once.
+
+```vue
+<template>
+  <h2>We rent <Typewriter :phrases="['scooters', 'city bikes', 'e-bikes']" caret="bar" /></h2>
+  <Typewriter as="p" :loop="false" :speed="0.03">Your bike is booked for {{ day }} at 9 am.</Typewriter>
+</template>
+```
+
+- `phrases` — the list (or one phrase as the default slot). A new list (or slot text) deletes the current phrase and types the new one.
+- `speed` (0.06 s a letter), `jitter`, `erase-speed`, `erase` (`'backspace'` | `'select'`), `hold`, `gap`, `delay`, `loop`.
+- `caret` (`'bar'` | `'block'` | `'underscore'` | `false`), `locale`, `label`, `when-visible`, `paused`.
+- `@phrase(i, text)`. Template ref → `{ phrase, play(), pause(), restart(), set(list), el }`.
+
+### Rotator
+
+One word in a sentence keeps changing; its slot glides to the new width so the sentence moves over smoothly.
+
+```vue
+<template>
+  <h2>Rent a <Rotator :words="['scooter', 'city bike', 'e-bike']" effect="roll" pill /> by the hour</h2>
+</template>
+```
+
+- `words` — the list. A new list starts again from the first word.
+- `effect` (`'roll'` | `'drop'` | `'slide'` | `'blur'` | `'letters'`), `every` (2.2 s), `duration`, `ease`, `stagger`.
+- `pill` — a soft highlight box behind the word. `index` — show this word; `:auto="false"` to drive it yourself; `paused`.
+- `@change(i, word)`. Template ref → `{ index, next(), go(i), play(), pause(), set(words), el }`.
+
+### Shine
+
+A slanted band of light sweeps across the letters, like light on a shiny sign. The text stays real text.
+
+```vue
+<template>
+  <Shine as="h2" look="gradient" trigger="loop">Summer rides, 20% off</Shine>
+  <Shine look="ink" trigger="hover" tabindex="0">Loading your bookings…</Shine>
+</template>
+```
+
+- `look` (`'gradient'` | `'ink'` | `'color'`), `trigger` (`'loop'` | `'view'` | `'hover'`).
+- `duration` (1.4), `repeat-delay` (1.8), `delay`, `ease`, `angle` (110°), `width` (12), `color`, `as` (`'span'`).
+- CSS only, no Vue needed: `<span class="shine shine--ink shine--loop">…</span>`.
+
+### Highlighter
+
+A marker stroke draws behind the words in `<mark>`, one after another, when the paragraph scrolls into view.
+
+```vue
+<template>
+  <Highlighter tone="amber">
+    Every rental comes with <mark>a free helmet</mark> and <mark>a lock</mark>.
+  </Highlighter>
+</template>
+```
+
+- `look` (`'marker'` | `'underline'`), `tone` (`accent amber green rose sky violet`) or `color`.
+- `trigger` (`'view'` | `'now'` | `'manual'`), `threshold` (0.6), `once`, `duration`, `stagger`, `delay`, `ease`, `selector`, `as` (`'p'`).
+- `active` — with `trigger="manual"`: `true` draws the strokes, `false` clears them. A new slot text is marked again.
+
+### ScrollReveal
+
+Blocks (or their words) wait out of sight and arrive as they scroll into view: fade, rise, slide, zoom or blur.
+
+```vue
+<template>
+  <ScrollReveal effect="rise"><BookingSummary :booking="b" /></ScrollReveal>
+
+  <ScrollReveal items=":scope > article" effect="slide" :x="-40">
+    <article v-for="s in steps" :key="s.id"><h4>{{ s.title }}</h4><p>{{ s.text }}</p></article>
+  </ScrollReveal>
+
+  <ScrollReveal as="p" words effect="blur">Pick a bike, choose your days and ride.</ScrollReveal>
+</template>
+```
+
+- Without `items` the element itself is revealed (and hidden in the server HTML until then, no flash).
+  `items` — a selector inside: each match is revealed, top to bottom; items added later are revealed too.
+- `effect`, `words`, `y`, `x`, `scale`, `blur`, `duration`, `stagger`, `word-stagger`, `delay`, `ease`.
+  With `words`, a new slot text is joined back before Vue draws it, then split and revealed again (links inside keep their `@click`).
+- `once` (false = play every time), `threshold` (0.2), `root-margin`, `root` (the scrolling box: element, template ref or selector).
+- `@enter(el)`, `@leave(el)`.
+
+### BlurIn
+
+The words of a paragraph come into focus one after another, right away (for a hero already on screen).
+
+```vue
+<template>
+  <BlurIn as="p" :blur="12" :stagger="0.05">Slow mornings, fresh coffee and a bike waiting at the door.</BlurIn>
+</template>
+```
+
+- `blur` (10 px), `y` (25), `duration` (0.7), `stagger` (0.04), `delay`, `ease`, `as` (`'p'`). A new text plays again.
+
+### ScrollProgress
+
+A thin line that fills as the page (or a scrolling box) is read.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const panel = ref(null);
+const read = ref(0);
+</script>
+
+<template>
+  <ScrollProgress style="position: sticky; top: 0" />
+  <div ref="panel" class="panel">…</div>
+  <ScrollProgress :root="panel" @change="(p) => (read = Math.round(p * 100))" />
+</template>
+```
+
+- `root` — the scrolling box (element, template ref or selector; default the page). `@change(progress)` with 0…1.
+- Colour and height: `--scroll-progress-c`, `--scroll-progress-h`.
+
+### Odometer
+
+A number that rolls digit by digit like a car's meter; only the digits that change spin.
+
+```vue
+<template>
+  <Odometer :value="yearly ? 1990 : 2490" :format="{ style: 'currency', currency: 'THB', minimumFractionDigits: 0, maximumFractionDigits: 0 }" locale="th-TH" />
+</template>
+```
+
+- `value` — a number (or a ready-made string). A new value rolls in place.
+- `format` (Intl options or `(v) => text`), `locale`, `duration` (0.9), `stagger` (0.06), `direction` (`'auto'` | `'up'` | `'down'`), `ease`.
+- `from` — roll in from this value on mount.
+
+### CountUp
+
+A number that counts up on mount, and from the number on screen to the new one when it changes.
+
+```vue
+<template>
+  <div class="kpi"><small>Revenue today</small><b><CountUp :value="stats.revenue" prefix="฿" tick /></b></div>
+  <CountUp :value="4.8" :decimals="1" suffix=" / 5" />
+</template>
+```
+
+- `value`, `from` (0), `duration` (1.2), `delay`.
+- `prefix`, `suffix`, `decimals`, `locale` ('en-US'), or your own `format(v)`.
+- `tick` — tint the number green going up, red going down.
+
+## Motion wrappers
+
+### Rise
+
+Children that arrive one after another: they fade in and float up (or slide, or drop in like dealt cards).
+
+```vue
+<template>
+  <Rise class="grid" :stagger="0.05">
+    <BikeCard v-for="bike in bikes" :key="bike.id" :bike="bike" />
+  </Rise>
+
+  <Rise kind="slide" :x="-24" as="ul" class="list">
+    <li v-for="b in bookings" :key="b.id">{{ b.rider }} · {{ b.bike }}</li>
+  </Rise>
+</template>
+```
+
+- `kind`: `rise` (default) · `slide` · `deal` · `reveal` (a small fade-down of the element itself, e.g. an accordion body).
+- `y`, `x`, `stagger`, `delay`, `duration`, `tilt` (deal) — the same options as `rise()` / `slide()` / `deal()`.
+- Children added later (a new booking in the list) arrive the same way; `:animate-new="false"` turns that off.
+- `items` — a selector inside to animate instead of the direct children; `as` — the element (`div`).
+
+### Magnetic
+
+The element leans toward the pointer and springs back when it leaves (mouse and trackpad only).
+
+```vue
+<template>
+  <Magnetic :strength="0.3">
+    <Button variant="primary" icon-right="arrowR">Book a bike</Button>
+  </Magnetic>
+</template>
+```
+
+- `strength` (0.2) and `strength-y` (0.28): how far it follows the pointer; `magnet` multiplies it for this element.
+- It renders an inline-block `<span class="magnetic">` around your content; `as="a"` makes the element itself magnetic.
+
+### Lift
+
+The element rises a few pixels while the pointer is over it (mouse and trackpad only).
+
+```vue
+<template>
+  <Lift as="article" :y="-6" class="card">
+    <h3>Old town tour</h3>
+    <p>2 hours · 3 stops</p>
+  </Lift>
+</template>
+```
+
+- `y` — pixels it moves (-4); `as` — the element (`div`).
+
+### Tilt
+
+A card that leans toward the pointer in 3D, with a soft glare; children with `data-depth` float above it.
+
+```vue
+<template>
+  <Tilt :max="10" glare as="article" class="card">
+    <img data-depth="40" :src="bike.photo" :alt="bike.name" />
+    <h3 data-depth="20">{{ bike.name }}</h3>
+  </Tilt>
+</template>
+```
+
+- `max` (12°), `scale` (1.03), `perspective` (900), `glare` (true), `parallax` (0.25), `follow` (0.35 s), `spring` (1 s).
+- Mouse and trackpad only; with reduced motion it stays still.
+
+### Spotlight
+
+A soft light follows the pointer across a group of cards and lights up their edges.
+
+```vue
+<template>
+  <Spotlight class="plans" :size="300">
+    <div v-for="plan in plans" :key="plan.id" class="card">
+      <h3>{{ plan.name }}</h3>
+      <p>{{ plan.price }} ฿ / day</p>
+    </div>
+  </Spotlight>
+</template>
+```
+
+- `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true: a focused card pulls the light onto itself).
+- `items` — a selector (or elements) for the cards; by default the children.
+
+### Marquee
+
+An endless sideways strip of logos or items; hover or focus slows it to a stop.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const pause = ref(null);
+const strip = ref(null);      // strip.value.pause(), .play(), .toggle(), .paused, .refresh(), .el
+</script>
+
+<template>
+  <Marquee ref="strip" aria-label="Shops that ride with us" :speed="50" :gap="48" :button="pause">
+    <img v-for="p in partners" :key="p.id" :src="p.logo" :alt="p.name" height="28" />
+  </Marquee>
+  <button ref="pause" class="btn btn--sm">⏸</button>
+</template>
+```
+
+- Each child becomes one item (`<li>` in a `<ul>`; `list-as` to change). New items are measured again.
+- `speed` (50 px/s), `direction`, `gap`, `fade` change in place; `pause-on-hover` (true), `paused`.
+- `button` — a pause / play button (element, template ref or selector); `words` — its labels.
+- Template ref → `{ play(), pause(), toggle(), paused, refresh(), el }`.
+
+## Interactive effects
+
+### Indicator
+
+A box with a stretchy pill (or an underline) that slides to the active item when `active` changes.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const page = ref('bikes');
+</script>
+
+<template>
+  <Indicator as="nav" :active="page" :radius="99" class="menu" style="display: flex; gap: 4px">
+    <button v-for="p in ['today', 'bikes', 'returns']" :key="p" type="button"
+      :aria-current="page === p ? 'page' : undefined" @click="page = p">{{ p }}</button>
+  </Indicator>
+</template>
+```
+
+- The active item is the child with `aria-current`, `aria-selected="true"`, `aria-pressed="true"` or `.is-active` (`selector` to change).
+- `radius` (13; 99 = round ends), `line` (an underline), `lead` / `trail` / `cross` (seconds per edge).
+- `pill-class` / `pill-style` style the pill (with `pill-class` the accent background is left off).
+
+### useIndicator
+
+The same pill on a menu you draw yourself: put the returned template ref on a `<span>` inside it.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+import { useIndicator } from '@gecko-ui-kit/vue';
+const view = ref('week');
+const pill = useIndicator(view, { radius: 99 });
+</script>
+
+<template>
+  <nav class="menu">
+    <span ref="pill" class="menu__pill" />
+    <button v-for="v in ['day', 'week', 'month']" :key="v" :aria-pressed="String(view === v)" @click="view = v">{{ v }}</button>
+  </nav>
+</template>
+```
+
+- `useIndicator(active, options)` — `active` is a ref or getter; options as for `Indicator` (an object, ref or getter).
+
+### PageSwap
+
+A page transition: when `swap-key` changes, the old page steps back and fades, then the new one slides in.
+
+```vue
+<template>
+  <PageSwap :swap-key="route.path" :dir="forward ? 1 : -1" @swap="(view) => rise(view.querySelectorAll('.card'))">
+    <RouterView />
+  </PageSwap>
+</template>
+```
+
+- `dir` — 1 forward (new page from the right), -1 back.
+- `leave` — blocks that fade and drop on the way out (`.card, .kpi, .lane, [data-swap]`); `head` — header parts that lift away.
+- `timing` — `{ out, in, shift, enter }` for this swap only. `@swap(view)` runs once the new page is in.
+
+### useFeedback · useFlash · useTick
+
+Small reactions: pop a pressed button, shake a form, bounce a total that changed, tint a number up or down.
+
+```vue
+<script setup>
+import { ref, computed } from 'vue';
+import { useFeedback, useFlash, useTick } from '@gecko-ui-kit/vue';
+const days = ref(2);
+const total = computed(() => days.value * 320);
+const { ref: form, shake, pop } = useFeedback();
+const totalEl = useFlash(total);
+const daysEl = useTick(days);
+</script>
+
+<template>
+  <form ref="form" @submit.prevent="days > 14 && shake()">
+    <button type="button" @click="(e) => { pop(e); days++ }">+1 day</button>
+    <b ref="daysEl">{{ days }}</b> days · <b ref="totalEl">฿{{ total }}</b>
+  </form>
+</template>
+```
+
+- `useFeedback()` → `{ ref, pop, shake, wiggle, flash, tick(up) }`; each runs on `ref`, or on what you pass (an element, a template ref or an event).
+- `useFlash(value)` / `useTick(value)` — a ref or getter; they return the template ref to put on the element.
+
+### ConfettiButton · useConfetti · confetti
+
+A burst of paper confetti from a button (or from any element or point).
+
+```vue
+<script setup>
+import { useConfetti } from '@gecko-ui-kit/vue';
+const fire = useConfetti({ count: 150 });
+</script>
+
+<template>
+  <ConfettiButton variant="primary" icon="sparkle" :count="150" @click="pay">Pay ฿640</ConfettiButton>
+  <Button @click="(e) => fire(e)">Celebrate</Button>
+</template>
+```
+
+- `ConfettiButton` is a `Button` (same props); call `event.preventDefault()` in `@click` to skip the burst; `@done` when it has landed.
+- Options: `count`, `spread`, `angle`, `velocity`, `colors`, `shapes`, `gravity`, `duration`, `z-index`, `reduced`.
+- `useConfetti(options)` → `fire(origin?, options?)`; bursts still flying stop on unmount. `confetti(origin, options)` is the plain function.
+
+### Sortable
+
+A list you reorder by dragging (mouse at once, touch after a long press); the card lifts, the others slide aside, it lands with a squash.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const lanes = ref({ todo: [{ id: 't1', title: 'Check brakes' }], done: [] });
+</script>
+
+<template>
+  <Sortable v-for="(tasks, lane) in lanes" :key="lane" v-model="lanes[lane]" group="board" :get-key="(t) => t.id" class="lane">
+    <h4>{{ lane }}</h4>
+    <template #item="{ item }"><TaskCard :task="item" /></template>
+  </Sortable>
+</template>
+```
+
+- `v-model` is the list (or `default-value` to let it keep its own order); `@reorder(next, { item, from, to, fromList, toList })`.
+- `#item="{ item, index }"` draws one item; the default slot is drawn before the items, inside the drop zone (a lane title).
+- `group` — lists with the same group pass items to each other; `@item-click(item)` — a press without moving.
+- `get-key`, `as` / `item-as` / `item-class`, `lift`, `squash` (true), `rotate` (3), `handle` (a grip selector).
+
+### ThemeToggle · useTheme
+
+A round moon / sun button that switches light ↔ dark with a circular reveal from the button, and saves the choice.
+
+```vue
+<script setup>
+import { useTheme } from '@gecko-ui-kit/vue';
+const [theme, setTheme] = useTheme();
+</script>
+
+<template>
+  <ThemeToggle @change="(t) => saveSetting('theme', t)" />
+  <Button @click="(e) => setTheme('dark', e)">Night mode</Button>
+  <span>{{ theme }}</span>
+</template>
+```
+
+- `storage-key` (`gecko:theme`; `''` = don't save), `duration` (450 ms), `easing`, `label`, `size`.
+- `useTheme(options)` → `[theme, setTheme(next | (current) => next, fromElementOrEvent?)]`; `theme` is `'light'` on the server and the real theme once mounted.
+
+### SendButton
+
+The plane winds back and flies off, then "Sent" rolls in with a tick.
+
+```vue
+<template>
+  <SendButton variant="primary" @click="sendInvoice">Send invoice</SendButton>
+  <SendButton :sent="status === 'sent'" type="submit" />
+</template>
+```
+
+- A click plays it and it comes back after `back` seconds (2.4; 0 = stays). With `sent` it follows the prop instead.
+- `done` (Sent), `path` (`up` · `straight` · `loop`), `trail`, `duration`, `icon`; `@done(button)`.
+
+### DeleteButton
+
+The bin opens and eats its own label letter by letter, chews, and "Deleted" rises in.
+
+```vue
+<template>
+  <DeleteButton variant="danger" :back="0" @done="removeBooking(id)">Delete</DeleteButton>
+</template>
+```
+
+- The slot is the label (text). `deleted` follows a prop instead of the click; `done`, `order` (`first` · `last`), `chew`, `back`.
+- `@done(button)` when "Deleted" is in: remove the row there.
+
+### DownloadButton
+
+The button's own outline is the progress bar; it glows and ticks when done, shakes red when it fails.
+
+```vue
+<template>
+  <DownloadButton variant="primary" :progress="progress" :state="failed ? 'failed' : progress === 1 ? 'done' : undefined"
+    @click="downloadReport">Download report</DownloadButton>
+</template>
+```
+
+- `progress` 0–1 (null = size unknown: a segment chases round); `state` `idle` · `loading` · `done` · `failed`.
+- `label(progress)`, `wait` (Preparing…), `done`, `fail`, `back`, `width`.
+
+### HoldButton
+
+Press and hold to confirm: colour floods the button and only a full hold runs the action.
+
+```vue
+<template>
+  <HoldButton tone="bad" hint="Hold to delete" done="Deleted" @confirm="deleteBike(bike.id)">Delete bike</HoldButton>
+  <HoldButton look="ring" tone="accent" icon="trash">Remove</HoldButton>
+</template>
+```
+
+- `look` (`fill` · `ring`: a circle round a round icon button), `tone` (`bad` · `accent` · `good` · `warn`), `duration` (1.2 s).
+- `hint`, `done`, `back`, `haptic`, `icon`; `confirmed` confirms or resets it from a prop.
+- `@confirm(button, handle)`; `@cancel(button, handle, progress)` when let go too early.
+
+### ExpandSearch
+
+A round magnifier that stretches into a search field, types its hint in and draws a ×.
+
+```vue
+<template>
+  <ExpandSearch v-model="query" placeholder="Search bikes…" :width="280" shortcut="/" @search="findBikes" />
+</template>
+```
+
+- `v-model` (or `default-value`) is the text, `@change(text)` on every change; `@search(text)` on Enter.
+- `v-model:open` (or `default-open`), `@open`, `@close`. Escape clears, then closes.
+- `width`, `typing`, `auto-close`, `look` (`outline` · `quiet`), `size` (`md` · `sm`), `name`, `label`, `close-label`.
+
+### LiquidTabs
+
+A phone tab bar where a liquid bubble moves to the active tab.
+
+```vue
+<template>
+  <LiquidTabs v-model="tab" label="Main" :items="[
+    { label: 'Home', icon: 'home' }, { label: 'Bikes', icon: 'box' },
+    { label: 'Trips', icon: 'calendar' }, { label: 'Me', icon: 'user' },
+  ]" />
+</template>
+```
+
+- `v-model` is the active index (or `default-value`); `@change(index, tabElement)`.
+- `mode` (`dip` · `glide`), `splash`, `labels` (false: icons only), `goo`.
+- Items with `href` are links; `:link-as="NuxtLink"` renders them with your router (it gets `to`). `#label="{ item, index }"` draws a label.
+
+### Burger
+
+Three lines that turn into an ✕ and back, for the button that opens a phone menu.
+
+```vue
+<template>
+  <Burger v-model:open="menuOpen" controls="main-menu" />
+  <nav id="main-menu" :hidden="!menuOpen">…</nav>
+</template>
+```
+
+- `v-model:open` (or `default-open`); a click or Escape asks for the other state (`@toggle(open, button)`).
+- `words` (`{ open, close }` labels), `duration` (0.45), `escape` (true), `size`, `icon-class`.
+
+## Overlays
+
+Things that pop up over the page. The vanilla `@gecko-ui-kit/overlays` code still opens, places, animates and
+stacks them; your slot content is teleported inside. Open state is `v-model:open`: when an overlay closes itself
+(✕, scrim, Esc), `open` turns false first and then its event (`@close`, `@end`…) runs. Esc closes the newest one
+(installed once, the first time one opens). Nothing is drawn on the server; they wake up in the browser.
+
+### Modal
+
+A dialog in the middle of the screen that zooms out of the button that opened it (a bottom sheet on phones).
+
+```vue
+<script setup>
+const open = ref(false);
+const editBtn = ref(null);
+</script>
+
+<template>
+  <Button ref="editBtn" icon="edit" @click="open = true">Edit bike</Button>
+  <Modal v-model:open="open" :anchor="editBtn" title="Edit bike" sub="Honda Click · กข 1234">
+    <BikeForm :bike="bike" />
+    <template #footer>
+      <Button @click="open = false">Cancel</Button>
+      <Button variant="primary" @click="save">Save</Button>
+    </template>
+  </Modal>
+</template>
+```
+
+- `v-model:open`, `@close` — closing from inside (✕, scrim, Esc) sets `open` to false, then calls `@close`.
+- `title`, `sub` — text props, or `#title` / `#sub` slots for richer content; they may change while it is open.
+- `size` — `''`, `'sm'` or `'lg'`. `anchor` — element, template ref or component it zooms out of.
+- Slots: default (the body), `#footer` (buttons at the bottom), `#title`, `#sub`.
+
+### Drawer
+
+A panel that slides in from the side (a bottom sheet on phones); its content drifts up as it lands.
+
+```vue
+<Drawer v-model:open="riderOpen" :title="rider.name" :sub="'Rider since ' + rider.since" side="right">
+  <template #head><span class="av av--teal">{{ rider.initials }}</span></template>
+  <RiderBookings :id="rider.id" />
+  <template #footer><Button variant="primary">Message</Button></template>
+</Drawer>
+```
+
+- `v-model:open`, `@close`, `title`, `sub` — as in Modal.
+- `head` — something before the title (text prop, or the `#head` slot for an avatar). `side` — `'right'` (default) or `'left'`.
+- Opening a drawer closes any other drawer (its `open` turns false and its `@close` runs).
+- Slots: default (the body), `#head`, `#title`, `#sub`, `#footer`.
+
+### confirm / useConfirm
+
+An “are you sure?” dialog you `await`: `true` for OK, `false` for Cancel, ✕, scrim or Esc.
+
+```vue
+<script setup>
+import { useConfirm, toast } from '@gecko-ui-kit/vue';
+const confirm = useConfirm();
+
+async function cancelBooking(b) {
+  if (!(await confirm({ title: `Cancel booking #${b.id}?`, body: 'The rider gets a full refund.', ok: 'Cancel booking', danger: true }))) return;
+  await api.cancel(b.id);
+  toast('Booking cancelled', { tone: 'good' });
+}
+</script>
+```
+
+- `title`, `body`, `ok`, `cancel` — plain text (safe for your data). `danger` — red OK button. `anchor` — zooms out of it.
+- `confirm()` works anywhere in the browser; `useConfirm()` (call it in `setup`) also closes a dialog that is still
+  open when the component unmounts.
+
+### Popover
+
+A small panel that pops out of its trigger (the default slot: one element), with its origin pointing back at it.
+
+```vue
+<Popover align="end" label="Share" class-name="pop--wide">
+  <Button icon="send">Share</Button>
+  <template #content="{ close }">
+    <ShareBooking :id="booking.id" @copied="close" />
+  </template>
+</Popover>
+```
+
+- `#content` slot (gets `{ close }`), or a `content` text prop.
+- Clicking the trigger toggles it; a click outside, Esc or a resize closes it.
+- `v-model:open` to control it, or `default-open`. `@open-change(open)` after every change.
+- `align` — `'start' | 'center' | 'end'`. `class-name` (a class on the panel, e.g. `pop--wide`), `label`.
+- Template ref → `{ open(), close(), isOpen, el }`.
+
+### Menu
+
+A popover with a ready-made list of actions that slide in; ↑ ↓ move between them.
+
+```vue
+<Menu align="end" :items="[
+  { section: 'Booking' },
+  { icon: 'edit', label: 'Edit', kbd: 'E', run: () => edit(b) },
+  { icon: 'copy', label: 'Duplicate', run: () => duplicate(b) },
+  '-',
+  { icon: 'trash', label: 'Cancel booking', danger: true, run: () => cancelBooking(b) },
+]">
+  <IconButton icon="more" label="More" />
+</Menu>
+```
+
+- `items` — `{ label, icon, kbd, danger, run(trigger) }`, `{ section: 'Heading' }`, or `'-'` for a line. Labels are plain text.
+- `@select(item, index)` — after any action (after its `run`). `align`, `class-name`, `label`.
+- Template ref → `{ open(), close(), isOpen }`.
+
+### ContextMenu
+
+The menu you get with a right-click, a long-press on touch screens or Shift+F10. It grows from the pointer and has submenus and ticks.
+
+```vue
+<script setup>
+const rowMenu = (event, row) => [
+  { section: `Booking #${row.dataset.id}` },
+  { icon: 'edit', label: 'Edit', kbd: 'E', run: () => edit(row.dataset.id) },
+  { label: 'Move to', items: bikes.value.map((bike) => ({ label: bike.name, run: () => move(row.dataset.id, bike.id) })) },
+  { label: 'Paid', checked: isPaid(row.dataset.id), run: (_el, item) => setPaid(row.dataset.id, item.checked) },
+  '-',
+  { icon: 'trash', label: 'Cancel', danger: true, run: () => cancelBooking(row.dataset.id) },
+];
+</script>
+
+<template>
+  <table>
+    <ContextMenu as="tbody" selector="tr[data-id]" :items="rowMenu">
+      <tr v-for="b in bookings" :key="b.id" :data-id="b.id">…</tr>
+    </ContextMenu>
+  </table>
+</template>
+```
+
+- `items` — a list, or `(event, el) => list` on every open (return `[]` to get the browser's own menu).
+  Rows: `{ label, icon, kbd, hint, disabled, danger, checked, items, run(el, item) }`, `{ section }`, `'-'`.
+- `checked` rows flip on a copy (never your data): `run` / `@select` get the new value in `item.checked`.
+- `selector`, `long-press` (ms, 0 = off), `native-on-shift`, `icons`, `shortcuts`, `words: { label }`,
+  `@select(item, el)`, `@open(el)`, `@close(el)`.
+- `as` — the wrapper element (default `div`). Template ref → `{ open(x, y, el?), close(), isOpen, menu, el }`.
+
+### Tooltip
+
+A small label that fades in under (or beside) an element on hover or keyboard focus. Hidden on phones.
+
+```vue
+<Tooltip text="Edit booking"><IconButton icon="edit" label="Edit booking" /></Tooltip>
+<Tooltip side="right">
+  <template #text>Somchai K.<br />Mechanic</template>
+  <span class="av av--teal" tabindex="0">SK</span>
+</Tooltip>
+```
+
+- `text` — a string (a `\n` makes a second line), or the `#text` slot. `side` — `'below'` (default) or `'right'`.
+- `disabled` — turn it off for now. Inside an element with `data-tips-right` it opens to the right.
+- The default slot is the element it explains (one element).
+
+### toast
+
+A short message that pops up at the bottom and goes away by itself. A plain function: call it from anywhere in the browser.
+
+```js
+import { toast } from '@gecko-ui-kit/vue';
+
+toast('Booking saved', { tone: 'good' });
+toast('Bike moved to the workshop', { icon: 'tool', undo: () => moveBack(bike) });
+const close = toast('Uploading photos…', { duration: 60000 });   // close() when done
+```
+
+- `tone` — `''`, `'good'`, `'warn'` or `'bad'`. `icon` — an icon name. `duration` — ms (default 4200).
+- `undo` — adds an Undo button; `undoLabel`, `undoneText`. The text is shown as plain text (safe for your data).
+
+### CookieBanner
+
+Asks once which cookies a visitor allows, remembers the answer and stays away until you raise `version`.
+
+```vue
+<script setup>
+const cookies = ref(null);
+</script>
+
+<template>
+  <CookieBanner ref="cookies" policy="/privacy" position="end"
+    @change="(choices) => { if (choices.analytics) loadAnalytics(); }" />
+  <footer><button @click="cookies.open({ settings: true })">Cookie settings</button></footer>
+</template>
+```
+
+- `categories` — `{ id, label, text, required }[]` (default: necessary, analytics, marketing). Optional ones start off.
+- `storage-key` (default `'gecko:consent'`, `''` = never saved), `version`, `show` (`'auto'` or `false`),
+  `position` (`'bottom' | 'start' | 'end'`), `mount`, `policy`, `words`.
+- `@change(choices, { action, at })`. Template ref → `{ choices, allowed(id), open({ settings }), close(), reset(), visible, el }`.
+- It draws nothing where you place it.
+
+### LoadingBar / useLoadingBar
+
+The thin line along the top of the page while something loads. Quick loads never show it.
+
+```vue
+<script setup>
+import { useLoadingBar } from '@gecko-ui-kit/vue';
+const saving = ref(false);
+
+// or by hand
+const bar = useLoadingBar({ color: 'var(--good)' });
+async function save() { bar.start(); try { await api.save(booking); bar.done(); } catch { bar.fail(); } }
+</script>
+
+<template>
+  <LoadingBar :active="saving" />
+</template>
+```
+
+- `<LoadingBar :active>` starts when `active` turns true and finishes when it turns false. Template ref → the same handle as below.
+- `useLoadingBar(options)` (in `setup`) → `{ start(), done(all?), fail(), set(0..1), inc(n), value, loads, active, el }`,
+  the same object for the component's life; removed on unmount. `options` may be an object, a ref or a getter.
+- Options: `mount` (element, template ref or selector; default the window), `height`, `color`, `trickle`, `delay`, `label`, `words`.
+
+### CommandPalette
+
+The ⌘K search window: type, move with the arrow keys, Enter picks, Esc closes.
+
+```vue
+<script setup>
+const router = useRouter();
+const search = (q) => [
+  { label: 'Bikes', items: bikes.value.filter((b) => b.name.toLowerCase().includes(q)).map((b) => ({ title: b.name, sub: b.plate, icon: 'bike', run: () => router.push(`/bikes/${b.id}`) })) },
+  { label: 'Riders', items: riders.value.filter((r) => r.name.toLowerCase().includes(q)).map((r) => ({ title: r.name, sub: r.phone, icon: 'user', run: () => openRider(r) })) },
+];
+</script>
+
+<template>
+  <CommandPalette v-model:open="searching" placeholder="Search bikes and riders…" :search="search" />
+</template>
+```
+
+- `search(q)` → groups `{ label, items: [{ title, sub, icon, run }] }`; `q` is trimmed and lowercased. Titles are plain text.
+- `v-model:open`, `@close`, `@select(item)` (after its `run`), `placeholder`, `empty-title`, `empty-body`.
+
+### Tour
+
+A walk-through: the page dims except a spotlight around each stop, and a bubble explains it. ← → move, Esc ends.
+
+```vue
+<script setup>
+const touring = ref(false);
+const searchBtn = ref(null);
+const steps = [
+  { title: 'Welcome to MotoRent', text: 'A one-minute look around.' },
+  { target: searchBtn, title: 'Find a bike', text: 'Search by name or plate number.' },
+  { target: '#calendar', title: 'Bookings', slot: 'drag' },
+];
+</script>
+
+<template>
+  <button ref="searchBtn" class="btn">Search</button>
+  <Tour v-model:open="touring" :steps="steps" @end="(finished) => finished && markTourSeen()">
+    <template #drag><p>Drag a booking to <b>move</b> it to another bike.</p></template>
+  </Tour>
+</template>
+```
+
+- `steps` — `{ target, title, text, slot, placement, padding, radius }`. `target`: a template ref, element, component or
+  selector (missing → skipped; none → bubble in the middle). `slot`: the name of a Tour slot shown instead of `text`
+  (it gets `{ step, index }`).
+- `v-model:open` (setting it to false ends it quietly, without `@end`), `start`, `@step(index, step)`, `@end(finished)`.
+- `placement`, `padding`, `radius`, `backdrop`, `scroll`, `words`. Template ref → `{ start(i), next(), prev(), go(i), stop(), index, active }`.
+
+### Lightbox
+
+Full-screen photos that grow out of their thumbnail and shrink back into it. Swipe, zoom, drag down to close.
+
+```vue
+<script setup>
+const thumbs = ref([]);
+const shown = ref(false), photo = ref(0);
+</script>
+
+<template>
+  <img v-for="(p, i) in bike.photos" :key="p.id" ref="thumbs" :src="p.thumb" :alt="p.alt" @click="photo = i; shown = true" />
+  <Lightbox v-model:open="shown" v-model:index="photo"
+    :items="bike.photos.map((p, i) => ({ src: p.big, alt: p.alt, caption: p.caption, from: thumbs[i] }))" />
+</template>
+```
+
+- `items` — image addresses or `{ src, alt, caption, w, h, from }` (`from`: the thumbnail element, template ref or selector).
+- `v-model:open`, `v-model:index` (changing it while open moves there), `@change(index)`, `@close(index)`, `zoom`, `max-zoom`, `words`.
+
+### LightboxGallery
+
+The no-state version: wrap links to big images and clicking one opens its whole group.
+
+```vue
+<LightboxGallery class="photos">
+  <a v-for="p in bike.photos" :key="p.id" :href="p.big" data-lightbox="bike" :data-caption="p.caption">
+    <img :src="p.thumb" :alt="p.alt" />
+  </a>
+</LightboxGallery>
+```
+
+- Elements with the same `data-lightbox` value form one gallery; image from `href`, `data-src` or the inner `<img>`.
+- `selector`, `zoom`, `max-zoom`, `words`, `@change(index)`, `@close(index)`, `as` (the wrapper element, default `div`).
+
+## App shell
+
+### AppShell
+
+The whole frame around your pages: Sidebar, Topbar, the page in `<main class="view">`, the phone tab bar, the ⌘K
+palette, keyboard shortcuts and the opening animation. When the path changes, the new page slides in from the
+direction of travel. It works with Nuxt and vue-router: give it the current path and a way to navigate.
+
+```vue
+<!-- layouts/default.vue (Nuxt) -->
+<script setup>
+import { AppShell } from '@gecko-ui-kit/vue';
+import { NuxtLink } from '#components';
+
+const route = useRoute();
+const nav = [
+  { label: 'Shop', items: [
+    { id: 'today', label: 'Today', icon: 'today', href: '/' },
+    { id: 'bikes', label: 'Bikes', icon: 'layers', subs: [['fleet', 'Fleet'], ['repairs', 'Repairs']] },   // /bikes/fleet, /bikes/repairs
+    { id: 'bookings', label: 'Bookings', icon: 'rota', count: () => pending.value.length },
+  ] },
+  { label: 'People', items: [{ id: 'riders', label: 'Riders', icon: 'people' }] },
+];
+const me = { name: 'Pim Wong', role: 'Manager', menu: [{ icon: 'user', label: 'Profile', run: () => navigateTo('/profile') }] };
+</script>
+
+<template>
+  <AppShell :brand="{ name: 'MotoRent', sub: 'Chiang Mai' }" :nav="nav" :end="[{ id: 'settings', label: 'Settings', icon: 'settings' }]" :user="me"
+    :path="route.path" @navigate="(href) => navigateTo(href)" :link="NuxtLink" storage-key="motorent"
+    :top="{ search: { placeholder: 'Search bikes…' }, bell: { count: unread, onClick: openInbox }, primary: { label: 'New booking', run: newBooking } }"
+    :search="(q) => [{ label: 'Bikes', items: findBikes(q).map((b) => ({ title: b.name, sub: b.plate, icon: 'layers', run: () => navigateTo(`/bikes/${b.id}`) })) }]">
+    <slot />
+    <template #extra><TimerButton /></template>
+  </AppShell>
+</template>
+```
+
+- `nav` (groups of `{ id, label, icon, href, count, subs, blurb, tabs }`), `end` (items pinned to the bottom), `brand`, `user`.
+  An item's address is `href`, else `/${id}` (`base` adds a prefix); a sub-page's is `/${id}/${subId}`.
+- `path` — the current path (`useRoute().path`); `@navigate(href)` — called by every link, menu, the palette and keys
+  (`navigateTo` / `router.push`); `link` — a link component such as `NuxtLink` or `RouterLink` (it gets `to`).
+- `top` — `{ search: { placeholder, onOpen } | false, theme, bell: { count, onClick }, primary: { label, icon, run } }`. `crumbs-root`.
+- `tabbar` (ids for the phone tab bar), `tabs`, `intro`, `shortcuts`, `keys: [{ key, label, run(shell) }]`, `search(q)`, `storage-key`, `rail-breakpoint`, `mobile`, `words`.
+- Slots: default (the page), `#extra` (buttons in the topbar before the theme switch).
+
+### useShell
+
+Inside `<AppShell>` (in any page or component under it), the shell's state and actions; `null` outside.
+
+```vue
+<script setup>
+import { useShell } from '@gecko-ui-kit/vue';
+const shell = useShell();
+</script>
+
+<template>
+  <p v-if="shell?.route.page === 'bikes'">Section: {{ shell.route.sub }}</p>
+  <Button icon="search" @click="shell?.palette()">Find a bike</Button>
+</template>
+```
+
+- A reactive object: `route` (`{ page, sub }`) and `path` follow the current path.
+- `navigate(href)`, `palette()`, `shortcuts()`, `intro()`, `setRail(rail)`, `isRail()`.
+
+### shellBootScript
+
+A small script for the page `<head>` that puts the saved theme and rail on `<html>` before the first paint, so
+nothing jumps when the app wakes up.
+
+```js
+// app.vue (Nuxt)
+import { shellBootScript } from '@gecko-ui-kit/vue';
+useHead({ script: [{ innerHTML: shellBootScript({ storageKey: 'motorent' }), tagPriority: 'critical' }] });
+```
+
+- `storageKey` (same as on AppShell, default `'gecko'`), `railBreakpoint` (default 1280). Returns the script text.
+
+### Sidebar
+
+The main menu: a pill stretches to the current item, the open section unfolds its sub-pages, counts flash when
+they change, and it collapses to a rail of icons with a flyout on hover. On phones it is a drawer.
+
+```vue
+<Sidebar :brand="{ name: 'Friday', sub: 'Projects', icon: 'logo' }" :nav="nav" :end="end" :user="me"
+  :path="route.path" @navigate="(href) => router.push(href)" storage-key="friday" ref="sidebar" />
+```
+
+- Same `nav`, `end`, `path`, `base`, `home`, `@navigate`, `link`, `words` as AppShell; `brand`, `user`, `storage-key`, `rail-breakpoint`, `mobile`.
+- Clicking the open item folds its sub-pages instead of navigating. The `[` key and the panel button switch the rail (inside AppShell).
+- Template ref → `{ setRail(rail), isRail(), el }` (`sidebar.value.setRail(true)`).
+
+### Topbar
+
+The bar above the page: breadcrumbs from the route, a search button, your own buttons, a theme switch that
+spreads from the button, a bell whose badge pops when the number goes up, and one main action.
+
+```vue
+<Topbar :nav="nav" :path="route.path" @navigate="(href) => router.push(href)" crumbs-root="Friday"
+  :search="{ placeholder: 'Search projects…', onOpen: () => (searching = true) }"
+  :bell="{ count: unread, onClick: (button) => openInbox(button) }"
+  :primary="{ label: 'New project', icon: 'plus', run: () => (creating = true) }">
+  <TimerButton />
+</Topbar>
+```
+
+- `crumbs-root`, `search` (`false` hides it), `theme` (`false` hides it), `bell: { count, onClick(button) }`, `primary: { label, icon, tip, run(button) }`, `@search`.
+- Default slot: buttons before the theme switch. The menu button (phones) opens the Sidebar drawer.
+
+### PageHeader
+
+The top of a page: an eyebrow, a big title whose letters roll up (again when it changes), a line of text,
+buttons on the right, and tabs with an underline that stretches to the chosen tab.
+
+```vue
+<!-- pages/bikes/repairs.vue — inside AppShell the Bikes sub-pages become link tabs by themselves -->
+<PageHeader eyebrow="Workshop" title="Repairs" sub="Bikes in the workshop this week." :counts="{ repairs: waiting.length }">
+  <template #actions><Button variant="primary" icon="plus">Book a repair</Button></template>
+</PageHeader>
+
+<!-- your own tabs (buttons) -->
+<PageHeader title="Project Apollo" :tabs="[['board', 'Board'], ['list', 'List'], ['files', 'Files', 4]]" v-model="view" />
+```
+
+- `title` (text), `eyebrow`, `sub` (text or `#eyebrow` / `#sub` slots), `#actions` slot.
+- `tabs` — `[{ id, label, count, href }]` or `[id, label, count?, href?]`; with `href` they are links, without they are buttons
+  (`v-model` = the chosen id, or `default-value`; `@tab-change(id)`). Inside AppShell, leave it out to get the current item's
+  sub-pages; `:tabs="false"` hides them. `counts: { tabId: n }` adds badges.
+- Letters are split by grapheme, so Thai vowels and tone marks stay on their letter. Template ref → `{ el }` (the `<header>`).
+
+### MobileTabbar
+
+On phones (760px and below) a tab bar at the bottom with your main sections; a soft highlight stretches to the
+current one and “More” lists the rest. Hidden on wider screens.
+
+```vue
+<MobileTabbar :nav="nav" :end="end" :path="route.path" @navigate="(href) => router.push(href)" :tabbar="['today', 'bikes', 'bookings', 'riders']" />
+```
+
+- `tabbar` — ids that get a tab (default: the first four items). The rest go under “More” (`words.more`).
+
+## Helpers
+
+- `useMotion(fn, options)`: run any `@gecko-ui-kit/motion` helper on an element you render; returns a template ref.
+  `options` may be a value, a ref or a getter (it runs again when they change). Stopped on unmount.
+- `useModel(props)` + `modelProps()`: the v-model / default-value pattern the components use.
+- `mounted(name, mountFn, spec)` and `enhancer(name, motionFn, spec)`: turn your own vanilla-style piece into a
+  component the same way this package does (see `src/core.js`).
+- `<Icon name="bike" />`: any icon from `@gecko-ui-kit/icons`.
+- `GeckoUI` (plugin) and `components` (every component by name).
+
+## Tests
+
+`npm run check:vue` in the repo type-checks every component, draws each one on the server, hydrates it in a browser on
+a desktop (light) and a phone (dark, reduced motion), clicks and types through it, unmounts it, mounts it again and
+unmounts it again, and checks nothing is left behind. It runs on every push.

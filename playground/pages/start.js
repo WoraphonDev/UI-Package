@@ -283,6 +283,7 @@ npm run dev` },
       ['@gecko-ui-kit/overlays', 'JS + <code>style.css</code>. Uses icons, motion and components.'],
       ['@gecko-ui-kit/shell', 'JS + <code>style.css</code>. Uses all of the above.'],
       ['@gecko-ui-kit/react', 'Every piece as a React component (Next.js ready). Uses all of the above; see <a href="#/start/react">React &amp; Next.js</a>.'],
+      ['@gecko-ui-kit/vue', 'Every piece as a Vue 3 component (Nuxt ready). Uses all of the above; see <a href="#/start/vue">Vue &amp; Nuxt</a>.'],
     ],
   },
 
@@ -385,6 +386,109 @@ export default function Layout({ children }) {
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar']
     ],
     notes: '<p>Full list with props and examples: <code>packages/react/README.md</code>, also on the package page on npm.</p>',
+  },
+
+  /* ================= Vue & Nuxt ================= */
+  vue: {
+    title: 'Vue & Nuxt',
+    lead: 'Every piece in this kit is also a Vue 3 component in <code>@gecko-ui-kit/vue</code>: same look, same motion, with TypeScript types. It is made for Nuxt: components render on the server and wake up in the browser.',
+    examples: [
+      {
+        title: 'Install',
+        body: `<p>One package brings the rest of the kit with it. Your app already has <code>vue</code> (3.5 or newer).</p>
+          ${codeBlock([{ label: 'npm', lang: 'sh', code: 'npm install gsap @gecko-ui-kit/vue' }])}`,
+      },
+      {
+        title: 'Load the CSS once and register the components',
+        body: `<p>In Nuxt the CSS goes in <code>nuxt.config.ts</code> and the components in a small plugin. In a plain Vue app, import the same CSS in <code>main.ts</code> and call <code>app.use(GeckoUI)</code>. You can also skip the plugin and import each component where you use it.</p>
+          ${codeBlock([
+            { label: 'nuxt.config.ts', lang: 'js', code: `export default defineNuxtConfig({
+  css: [
+    '@gecko-ui-kit/tokens/style.css',      // variables + small reset (first)
+    '@gecko-ui-kit/motion/motion.css',
+    '@gecko-ui-kit/components/style.css',
+    '@gecko-ui-kit/overlays/style.css',
+    '@gecko-ui-kit/shell/style.css',       // only with the app shell
+    '~/assets/main.css',                   // your own styles last
+  ],
+})` },
+            { label: 'plugins/gecko.ts', lang: 'js', code: `import { GeckoUI } from '@gecko-ui-kit/vue'
+
+export default defineNuxtPlugin((nuxt) => {
+  nuxt.vueApp.use(GeckoUI)          // <Button>, <Rating>, <Modal>… everywhere
+  // nuxt.vueApp.use(GeckoUI, { prefix: 'G' })   → <GButton>, <GRating>…
+})` },
+          ])}`,
+      },
+      {
+        title: 'Use the components',
+        body: `<p>Pieces with a value work like Vue inputs: <code>v-model</code>, or <code>default-value</code> to let the piece keep it. A new value animates in place; it never rebuilds the piece. Events are the piece's own callbacks: <code>@change</code>, <code>@select</code>, <code>@close</code>… Your content goes in slots.</p>
+          ${codeBlock([
+            { label: 'pages/bikes.vue', lang: 'html', code: `<template>
+  <Card title="Honda Click 125" sub="Plate 1กข 1234">
+    <template #right><Tag tone="good">Available</Tag></template>
+    <Button variant="primary" icon="calendar" @click="open = true">Book</Button>
+  </Card>
+
+  <Modal v-model:open="open" title="Confirm booking">
+    <DateRange v-model="range" />
+    <Stepper v-model="helmets" :min="0" :max="2" />
+    <template #footer>
+      <Button variant="primary" @click="book">Book</Button>
+    </template>
+  </Modal>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import { toast } from '@gecko-ui-kit/vue'
+
+const open = ref(false), range = ref(null), helmets = ref(1)
+function book() { open.value = false; toast('Booked!') }
+</script>` },
+            { label: 'layouts/default.vue', lang: 'html', code: `<template>
+  <AppShell :nav="nav" :path="route.path" :link="NuxtLink" @navigate="(to) => navigateTo(to)">
+    <slot />
+  </AppShell>
+</template>
+
+<script setup lang="ts">
+import { NuxtLink } from '#components'
+const route = useRoute()
+const nav = [{ label: 'Rentals', items: [
+  { id: 'bookings', label: 'Bookings', icon: 'calendar', href: '/bookings' },
+  { id: 'bikes', label: 'Bikes', icon: 'bike', href: '/bikes' },
+] }]
+</script>` },
+          ])}`,
+      },
+      {
+        title: 'Good to know',
+        body: `<ul class="st-list">
+          <li><b>Same look as here.</b> Each component draws the same HTML as its piece on this site, or runs that piece inside an element Vue leaves alone, so every page of this playground shows what the Vue component looks like.</li>
+          <li><b>Your content is Vue.</b> Modal and drawer bodies, popovers, tooltips, slides, wizard steps, kanban cards are slots. Nothing asks you for HTML strings.</li>
+          <li><b>Template refs.</b> Built pieces (DataGrid, Calendar, Rating…) give their handle with the same methods as the plain-JS version: <code>rating.value.set(4)</code>.</li>
+          <li><b>Texts</b> come from a <code>words</code> prop, English by default: <code>:words="{ loading: 'กำลังโหลด…' }"</code>.</li>
+          <li><b>Any other motion helper</b> runs on your own element with <code>useMotion</code>: <code>const list = useMotion(rise)</code>, then <code>&lt;ul ref="list"&gt;</code>.</li>
+          <li><b>Tested like an app.</b> Every component is drawn on the server, woken up in a browser on a desktop and a phone, clicked through, removed, mounted again and removed again, on every push.</li>
+        </ul>`,
+      },
+    ],
+    api: [
+      ['Basics', 'Button · IconButton · Spinner · Tag · Badge · Avatar · AvatarGroup · Cell · Card · Kpi · Empty · Table · Meter · Ring · Steps · Bars · Field · Input · Textarea'],
+      ['Controls', 'Switch · Segmented · Checkbox · Tabs · Chips · Range · Swatch · SearchBox · Select · Otp'],
+      ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation'],
+      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert'],
+      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing'],
+      ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
+      ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
+      ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · useMotion'],
+      ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
+      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery'],
+      ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar'],
+      ['Plugin', 'GeckoUI (app.use) · components'],
+    ],
+    notes: '<p>Full list with props, slots and examples: <code>packages/vue/README.md</code>, also on the package page on npm.</p>',
   },
 
   /* ================= Theme & brand ================= */

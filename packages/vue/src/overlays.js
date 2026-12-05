@@ -1,0 +1,707 @@
+/* Overlays from @gecko-ui-kit/overlays as Vue components. The vanilla code still opens, places, animates,
+   stacks and closes them; your slot content is drawn into them with <Teleport>.
+
+   How slot content gets in: each overlay keeps a few empty "holder" elements (display: contents) that Vue
+   teleports your content into while they are still off the page. When the overlay opens, the holders are moved
+   inside it, so the vanilla code can already measure and focus the real content. Vue never shares an
+   element with the vanilla code, so neither one can break the other.
+
+   Open state is `v-model:open`: closing from inside (✕, scrim, Esc, a pick) sets it to false first, then calls
+   the callback (@close, @end, @open-change…).
+
+   Esc: the first overlay that opens calls bindEscape() from @gecko-ui-kit/overlays. It installs one listener
+   for the whole page (calling it again does nothing), and a single Esc press closes only the newest layer,
+   even next to AppShell's or createShell()'s own keys. */
+import { defineComponent, ref, shallowRef, watch, toValue, toRaw, isRef, onMounted, onUpdated, onBeforeUnmount, Teleport, unref, useId } from 'vue';
+import * as O from '@gecko-ui-kit/overlays';
+import * as M from '@gecko-ui-kit/motion';
+import { esc } from '@gecko-ui-kit/components';
+import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer } from './core.js';
+
+const { g, RM, D } = M;
+
+/* ---------------- shared helpers ---------------- */
+/** An empty element Vue teleports into while it is off the page; display: contents keeps it out of the layout. */
+const holder = (tag = 'div') => { const d = document.createElement(tag); d.style.display = 'contents'; return d; };
+/** An element, a template ref or a component → its element (selectors and anything else as they are). */
+const deref = (x) => { x = unref(x); return x && typeof x === 'object' && '$el' in x ? x.$el : x; };
+const FOCUSABLE = '[data-autofocus], input, button, [href], select, textarea';
+/** Slot content (or the text prop) teleported into a holder. */
+const into = (el, nodes) => (el && nodes != null && nodes !== false && nodes !== '' ? h(Teleport, { to: el }, Array.isArray(nodes) ? nodes : [nodes]) : null);
+/** The wrapper around a trigger: no box of its own, so the trigger lays out as if it were not there. */
+const trigger = (wrap, name, onClick, kids) => h('span', { ref: wrap, style: { display: 'contents' }, 'data-gecko': name, onClick }, kids);
+/** Only the given options that are set, as plain copies. */
+const pick = (props, keys) => { const o = {}; for (const k of keys) { const v = k === 'mount' ? deref(props[k]) : snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
+
+/* ---------------- modal ---------------- */
+/**
+ * <Modal v-model:open="open" title="Edit bike" sub="Honda Click" size="sm" :anchor="editBtn">
+ *   …any content…
+ *   <template #footer><Button variant="primary" @click="save">Save</Button></template>
+ * </Modal>
+ * Opens when `open` turns true (zooms out of `anchor` if given; bottom sheet on phones) and closes, animated,
+ * when it turns false. Closing from inside (✕, scrim, Esc) sets v-model:open to false and calls @close.
+ * title / sub: text props, or #title / #sub slots for richer content; they may change while it is open.
+ */
+export const Modal = defineComponent({
+  name: 'Modal',
+  props: { open: B, title: ANY, sub: ANY, size: { type: String, default: '' }, anchor: ANY, onClose: Function, 'onUpdate:open': Function },
+  setup(props, { slots }) {
+    const client = useClient();
+    let box = null, hasFoot = false;
+    const layer = { current: null };
+    const alive = ref(false);
+    const titleId = useId();
+
+    const open = () => {
+      const b = box;
+      O.bindEscape();
+      alive.value = true;
+      const l = O.modal({
+        title: '', size: props.size, anchor: deref(props.anchor), body: '', foot: ' ',
+        onMount: (el) => {
+          const h3 = el.querySelector('.modal__head h3'); h3.id = titleId; h3.append(b.title);
+          const p = document.createElement('p'); p.append(b.sub); h3.after(p);
+          el.querySelector('.modal__body').append(b.body);
+          const foot = el.querySelector('.modal__foot'); foot.textContent = ''; foot.append(b.foot);
+          b.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
+        },
+        onClose: () => {
+          if (layer.current === l) { layer.current = null; props['onUpdate:open']?.(false); props.onClose?.(); }
+          if (!layer.current) alive.value = false;
+        },
+      });
+      layer.current = l;
+      refresh();
+    };
+    const close = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
+    // things that may change while it is open
+    const refresh = () => {
+      const el = layer.current?.el; if (!el || !box) return;
+      el.className = `modal ${props.size ? 'modal--' + props.size : ''}`;
+      if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
+      else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
+      const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
+      const foot = box.foot.parentElement; if (foot) foot.style.display = hasFoot ? '' : 'none';
+    };
+
+    onMounted(() => { box = { title: holder('span'), sub: holder('span'), body: holder(), foot: holder() }; });
+    // after the render that teleported the content into the holders (flush: 'post'), so it is there to focus
+    watch(() => client.value && !!props.open, (v) => (v ? open() : close()), { flush: 'post' });
+    onUpdated(refresh);
+    onBeforeUnmount(close);
+
+    return () => {
+      if (!client.value || !box || !(props.open || alive.value)) return null;
+      const foot = slots.footer?.();
+      hasFoot = hasContent(foot);   // read here (in render), used by refresh() after the patch
+      return [
+        into(box.title, slots.title ? slots.title() : props.title),
+        into(box.sub, slots.sub ? slots.sub() : props.sub),
+        into(box.body, slots.default?.()),
+        into(box.foot, foot),
+      ];
+    };
+  },
+});
+
+/* ---------------- drawer ---------------- */
+/**
+ * <Drawer v-model:open="open" title="Somchai K." sub="Customer since 2023" side="right">
+ *   <template #head><Avatar name="Somchai K." /></template>
+ *   …any content…
+ *   <template #footer><Button>Message</Button></template>
+ * </Drawer>
+ * Slides in from the side (a bottom sheet on phones); its content drifts up as it lands. Opening a drawer
+ * closes any other drawer. Closing from inside (✕, scrim, Esc, another drawer) sets v-model:open to false and
+ * calls @close. title / sub / head: text props or slots of the same name.
+ */
+export const Drawer = defineComponent({
+  name: 'Drawer',
+  props: { open: B, title: ANY, sub: ANY, head: ANY, side: { type: String, default: 'right' }, onClose: Function, 'onUpdate:open': Function },
+  setup(props, { slots }) {
+    const client = useClient();
+    let box = null, hasFoot = false;
+    const layer = { current: null };
+    const alive = ref(false);
+    const titleId = useId();
+
+    const open = () => {
+      const b = box;
+      O.bindEscape();
+      alive.value = true;
+      const l = O.drawer({
+        title: '', side: props.side, body: '', foot: ' ',
+        onMount: (el) => {
+          el.querySelector('.drawer__title').prepend(b.head);
+          const h3 = el.querySelector('.drawer__head h3'); h3.id = titleId; h3.append(b.title);
+          const p = document.createElement('p'); p.append(b.sub); h3.after(p);
+          el.querySelector('.drawer__body').append(b.body);
+          const foot = el.querySelector('.drawer__foot'); foot.textContent = ''; foot.append(b.foot);
+          if (!RM() && b.body.children.length) g.fromTo(b.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
+        },
+        onClose: () => {
+          if (layer.current === l) { layer.current = null; props['onUpdate:open']?.(false); props.onClose?.(); }
+          if (!layer.current) alive.value = false;
+        },
+      });
+      layer.current = l;
+      refresh();
+    };
+    const close = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
+    const refresh = () => {
+      const el = layer.current?.el; if (!el || !box) return;
+      if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
+      else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
+      const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
+      const foot = box.foot.parentElement; if (foot) foot.style.display = hasFoot ? '' : 'none';
+    };
+
+    onMounted(() => { box = { head: holder('span'), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() }; });
+    watch(() => client.value && !!props.open, (v) => (v ? open() : close()), { flush: 'post' });
+    onUpdated(refresh);
+    onBeforeUnmount(close);
+
+    return () => {
+      if (!client.value || !box || !(props.open || alive.value)) return null;
+      const foot = slots.footer?.();
+      hasFoot = hasContent(foot);
+      return [
+        into(box.head, slots.head ? slots.head() : props.head),
+        into(box.title, slots.title ? slots.title() : props.title),
+        into(box.sub, slots.sub ? slots.sub() : props.sub),
+        into(box.body, slots.default?.()),
+        into(box.foot, foot),
+      ];
+    };
+  },
+});
+
+/* ---------------- confirm ---------------- */
+function openConfirm({ title = 'Are you sure?', body = '', ok = 'Confirm', cancel = 'Cancel', danger = false, anchor } = {}) {
+  let answered = false, layer = null;
+  O.bindEscape();
+  const promise = new Promise((res) => {
+    layer = O.modal({
+      title: esc(title), size: 'sm', anchor: deref(anchor), body: body ? `<p class="muted">${esc(body)}</p>` : '',
+      foot: `<button type="button" class="btn" data-close>${esc(cancel)}</button><button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-ok>${esc(ok)}</button>`,
+      onMount: (el, close) => {
+        el.setAttribute('aria-label', String(title));
+        el.querySelector('[data-ok]').addEventListener('click', () => { answered = true; res(true); close(); });
+      },
+      onClose: () => { if (!answered) res(false); },
+    });
+  });
+  return { promise, close: () => layer?.close() };
+}
+/**
+ * const ok = await confirm({ title: 'Cancel this booking?', body: 'The rider gets a refund.', ok: 'Cancel booking', danger: true })
+ * The same dialog as confirm() from @gecko-ui-kit/overlays, but title and body are always shown as plain text
+ * (safe for your data). Resolves true for OK, false for Cancel / ✕ / scrim / Esc. Call it from an event handler.
+ */
+export const confirm = (opts) => openConfirm(opts).promise;
+
+/**
+ * const confirm = useConfirm();   (in setup)   …   if (await confirm({ title: 'Delete project?', danger: true })) remove()
+ * Same as confirm(), and a dialog that is still open when the component unmounts is closed (answer: false).
+ */
+export function useConfirm() {
+  const open = new Set();
+  onBeforeUnmount(() => { [...open].forEach((c) => c()); open.clear(); });
+  return (opts) => {
+    const c = openConfirm(opts);
+    open.add(c.close);
+    c.promise.finally(() => open.delete(c.close));
+    return c.promise;
+  };
+}
+
+/* ---------------- popover ---------------- */
+/**
+ * <Popover align="end" label="Share" class-name="pop--wide" ref="share">
+ *   <Button icon="send">Share</Button>
+ *   <template #content="{ close }"><ShareForm @done="close" /></template>
+ * </Popover>
+ * A panel that pops out of its trigger (the default slot: one element). Clicking the trigger toggles it; a click
+ * outside, Esc or a resize closes it. With v-model:open, or on its own (default-open). @open-change(open) after
+ * every change. content: a text prop, or the #content slot (gets { close }).
+ * ref → { open(), close(), isOpen, el }.
+ */
+export const Popover = defineComponent({
+  name: 'Popover',
+  props: {
+    open: B, defaultOpen: B, content: ANY, align: { type: String, default: 'start' }, className: { type: String, default: '' },
+    label: { type: String, default: '' }, onOpenChange: Function, 'onUpdate:open': Function,
+  },
+  setup(props, { slots, expose }) {
+    const client = useClient();
+    const [isOpen, set] = useModel(props, { prop: 'open', def: 'defaultOpen', event: 'onOpenChange', initial: false });
+    const wrap = ref(null);
+    let box = null;
+    const layer = { current: null };
+    const alive = ref(false);
+    const showing = () => !!layer.current && !layer.current.closing;
+    const closeIt = () => layer.current?.close();
+    expose({
+      open: () => set(true), close: () => set(false),
+      get isOpen() { return showing(); }, get el() { return layer.current?.el ?? null; },
+    });
+
+    const show = () => {
+      const anchor = wrap.value?.firstElementChild; if (!anchor) return;
+      O.bindEscape();
+      alive.value = true;
+      const l = O.popover(anchor, box, {
+        align: props.align, className: props.className, label: props.label, bind: false,
+        onClose: () => {
+          if (layer.current === l) { layer.current = null; set(false); }
+          if (!layer.current) alive.value = false;
+        },
+      });
+      layer.current = l;
+    };
+    const hide = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
+    onMounted(() => { box = holder(); });
+    watch(() => client.value && !!isOpen.value, (v) => (v ? show() : hide()), { flush: 'post' });
+    onBeforeUnmount(hide);
+
+    return () => {
+      const body = client.value && box && (isOpen.value || alive.value)
+        ? into(box, slots.content ? slots.content({ close: closeIt }) : props.content) : null;
+      return trigger(wrap, 'Popover', (e) => { if (!e.defaultPrevented) set(!showing()); }, [...(slots.default?.() ?? []), body]);
+    };
+  },
+});
+
+/* ---------------- menu ---------------- */
+const menuItems = (items, onPick) => (items || []).filter((it) => it != null && it !== false).map((it, i) => {
+  if (it === '-' || it.sep) return '-';
+  if (it.section != null) return { label: String(it.section) };
+  return { icon: it.icon, label: String(it.label ?? ''), kbd: it.kbd ? esc(it.kbd) : '', danger: !!it.danger, run: (anchor) => onPick(it, i, anchor) };
+});
+
+/**
+ * <Menu align="end" :items="[{ section: 'Booking' }, { icon: 'edit', label: 'Edit', kbd: 'E', run: edit }, '-',
+ *                            { icon: 'trash', label: 'Cancel booking', danger: true, run: cancel }]" @select="…">
+ *   <IconButton icon="more" label="More" />
+ * </Menu>
+ * A popover with a list of actions that slide in; ↑ ↓ move between them. Picking one closes the menu, then
+ * calls item.run(trigger) and @select(item, index). { section } is a heading, '-' a line.
+ * ref → { open(), close(), isOpen }.
+ */
+export const Menu = defineComponent({
+  name: 'Menu',
+  props: { items: { type: Array, default: () => [] }, onSelect: Function, align: { type: String, default: 'start' }, className: { type: String, default: '' }, label: { type: String, default: '' } },
+  setup(props, { slots, expose }) {
+    const wrap = ref(null);
+    let layer = null;
+    const show = () => {
+      const anchor = wrap.value?.firstElementChild; if (!anchor) return;
+      O.bindEscape();
+      const l = O.menu(anchor, menuItems(props.items, (it, i, a) => { it.run?.(a); props.onSelect?.(it, i); }), {
+        align: props.align, className: props.className, label: props.label, onClose: () => { if (layer === l) layer = null; },
+      });
+      layer = l;
+    };
+    const hide = () => { const l = layer; layer = null; l?.close(); };
+    const isOpen = () => !!layer && !layer.closing;
+    expose({ open: () => { if (!isOpen()) show(); }, close: hide, get isOpen() { return isOpen(); } });
+    onBeforeUnmount(hide);
+    return () => trigger(wrap, 'Menu', (e) => { if (e.defaultPrevented) return; isOpen() ? hide() : show(); }, slots.default?.());
+  },
+});
+
+/* ---------------- context menu ---------------- */
+/* Copies of the items on every open, so checked items flip on the copy (never on your data), and run()
+   is always the latest one. */
+const ctxCopy = (list, onPick) => (list || []).map((it) => {
+  if (it == null || it === false || it === '-' || it.sep || it.section != null) return it;
+  const c = { ...it };
+  if (Array.isArray(it.items)) c.items = ctxCopy(it.items, onPick);
+  else c.run = (el, item) => onPick(it, item, el);
+  return c;
+});
+const CTX_OPTS = ['selector', 'longPress', 'nativeOnShift', 'icons', 'shortcuts', 'words'];
+
+/**
+ * <ContextMenu as="ul" selector="[data-row]" :items="(event, el) => [{ icon: 'edit', label: 'Rename', kbd: 'F2', run: rename }, '-', …]"
+ *              @select="(item, el) => …">
+ *   <li v-for="b in bikes" :key="b.id" :data-row="b.id">{{ b.name }}</li>
+ * </ContextMenu>
+ * Right-click, long-press (touch) or Shift+F10 inside it opens a menu that grows from the pointer, with
+ * submenus ({ items }), ticks ({ checked }), sections ({ section }) and lines ('-'). items may be a list or
+ * (event, el) => list (return [] for the browser's own menu). Picking calls item.run(el, item) and
+ * @select(item, el); for a checked item, item.checked is already flipped (on a copy).
+ * as="tbody" changes the wrapper element. ref → { open(x, y, el?), close(), isOpen, menu, el }.
+ */
+export const ContextMenu = defineComponent({
+  name: 'ContextMenu',
+  props: {
+    items: ANY, onSelect: Function, onOpen: Function, onClose: Function, ...anyProps('selector', 'longPress', 'words'),
+    nativeOnShift: B, icons: B, shortcuts: B, as: { type: String, default: 'div' },
+  },
+  setup(props, { slots, expose }) {
+    const el = ref(null);
+    let cur = null, last = null;
+    expose({
+      open: (x, y, target) => cur?.open(x, y, target),
+      close: () => cur?.close(),
+      get isOpen() { return !!cur?.isOpen; },
+      get menu() { return cur?.el ?? null; },
+      get el() { return el.value; },
+    });
+    const create = () => {
+      const pickIt = (orig, copy, target) => { orig.run?.(target, copy); props.onSelect?.(copy, target); };
+      const source = (event, target) => { const it = props.items; return ctxCopy(typeof it === 'function' ? it(event, target) : it, pickIt); };
+      last = pick(props, CTX_OPTS);
+      cur = O.contextMenu(el.value, source, { ...last, onOpen: (x) => props.onOpen?.(x), onClose: (x) => props.onClose?.(x) });
+    };
+    const destroy = () => { const c = cur; cur = null; c?.destroy(); };
+    onMounted(() => {
+      create();
+      watch(() => pick(props, CTX_OPTS), (n) => { if (!same(n, last)) { destroy(); create(); } });
+    });
+    onBeforeUnmount(destroy);
+    return () => h(props.as, { ref: el }, slots.default?.());
+  },
+});
+
+/* ---------------- tooltip ---------------- */
+/**
+ * <Tooltip text="Edit booking"><IconButton icon="edit" label="Edit" /></Tooltip>
+ * <Tooltip side="right"><template #text>Somchai K.<br />Mechanic</template><Avatar … /></Tooltip>
+ * The same small label as data-tip + initTips(): it fades in under its child (side="right": beside it) on
+ * hover or keyboard focus, and stays hidden on touch screens (narrower than config.mobile).
+ * text: a text prop or the #text slot. Inside an element with data-tips-right it opens to the right.
+ */
+export const Tooltip = defineComponent({
+  name: 'Tooltip',
+  props: { text: ANY, side: { type: String, default: 'below' }, disabled: B },
+  setup(props, { slots }) {
+    const wrap = ref(null), tipEl = ref(null);
+    const tip = shallowRef(null);
+    const id = useId();
+    let off = null, tw = null;
+    const hasText = () => !!slots.text || !(props.text == null || props.text === '' || props.text === false);
+    onMounted(() => {
+      const t = wrap.value?.firstElementChild; if (!t) return;
+      const show = () => {
+        if (props.disabled || !hasText() || innerWidth <= O.config.mobile) return;
+        const r = t.getBoundingClientRect(), right = props.side === 'right' || !!t.closest('[data-tips-right]');
+        t.setAttribute('aria-describedby', id);
+        tip.value = right ? { right, left: r.right + 12, top: r.top + r.height / 2 } : { right, left: r.left + r.width / 2, top: r.bottom + 10 };
+      };
+      const hide = () => { t.removeAttribute('aria-describedby'); tip.value = null; };
+      const out = (e) => { if (!t.contains(e.relatedTarget)) hide(); };
+      t.addEventListener('pointerenter', show); t.addEventListener('focusin', show);
+      t.addEventListener('pointerleave', out); t.addEventListener('focusout', out); t.addEventListener('pointerdown', hide);
+      off = () => {
+        t.removeEventListener('pointerenter', show); t.removeEventListener('focusin', show);
+        t.removeEventListener('pointerleave', out); t.removeEventListener('focusout', out); t.removeEventListener('pointerdown', hide);
+        t.removeAttribute('aria-describedby');
+      };
+    });
+    // the fade-in, after the tip is drawn; centred on its element with xPercent / yPercent (GSAP owns the transform)
+    watch(tip, (s) => {
+      tw?.kill(); tw = null;
+      const el = tipEl.value; if (!s || !el) return;
+      const at = s.right ? { xPercent: 0, yPercent: -50 } : { xPercent: -50, yPercent: 0 };
+      tw = g.fromTo(el, { ...at, opacity: 0, x: s.right ? -4 : 0, y: s.right ? 0 : -4 }, { ...at, opacity: 1, x: 0, y: 0, duration: D(0.25), ease: 'power3.out', overwrite: true });
+    }, { flush: 'post' });
+    watch(() => props.disabled, (d) => { if (d && tip.value) { wrap.value?.firstElementChild?.removeAttribute('aria-describedby'); tip.value = null; } });
+    onBeforeUnmount(() => { off?.(); off = null; tw?.kill(); tw = null; });
+
+    return () => {
+      const s = tip.value;
+      const node = s ? h(Teleport, { to: 'body' }, [h('div', {
+        ref: tipEl, id, role: 'tooltip', class: cx('tip', s.right && 'is-side'),
+        style: { display: 'block', left: s.left + 'px', top: s.top + 'px' },
+      }, slots.text ? slots.text() : props.text)]) : null;
+      return trigger(wrap, 'Tooltip', undefined, [...(slots.default?.() ?? []), node]);
+    };
+  },
+});
+
+/* ---------------- toast ---------------- */
+/**
+ * toast('Booking saved', { tone: 'good', icon: 'check', undo: () => restore(), duration: 4200 }) → close()
+ * The vanilla toast, callable from anywhere in the browser (event handlers, onMounted, after a fetch); no
+ * plugin or provider needed. The text is shown as plain text (safe for your data). tone: '' | 'good' | 'warn' | 'bad'.
+ */
+export const toast = (text, opts = {}) => O.toast(esc(text == null ? '' : String(text)), { ...opts, ...(opts.undoneText != null ? { undoneText: esc(String(opts.undoneText)) } : null) });
+
+/* ---------------- cookie banner ---------------- */
+const COOKIE_OPTS = ['categories', 'storageKey', 'version', 'show', 'position', 'mount', 'policy', 'words'];
+/**
+ * <CookieBanner ref="cookies" policy="/privacy" @change="(choices) => choices.analytics && loadAnalytics()" />
+ * Slides up from the bottom (position="start" | "end": a card in a corner) with Reject all / Accept all /
+ * Settings, remembers the answer in localStorage, and stays away on later visits until `version` goes up.
+ * Draws nothing where it is placed. ref → { choices, allowed(id), open({ settings }), close(), reset(), visible, el }
+ * (cookies.open() from a "Cookie settings" link brings it back). Changing an option builds it again.
+ */
+export const CookieBanner = defineComponent({
+  name: 'CookieBanner',
+  inheritAttrs: false,
+  props: { ...anyProps(...COOKIE_OPTS), onChange: Function },
+  setup(props, { expose }) {
+    let cur = null, last = null;
+    expose({
+      get choices() { return cur?.choices ?? null; },
+      get visible() { return !!cur?.visible; },
+      get el() { return cur?.el ?? null; },
+      allowed: (id) => !!cur?.allowed(id),
+      open: (o) => { cur?.open(o); },
+      close: () => { cur?.close(); },
+      reset: () => { cur?.reset(); },
+    });
+    const create = () => { last = pick(props, COOKIE_OPTS); cur = O.cookieBanner({ ...last, onChange: (c, info) => props.onChange?.(c, info) }); };
+    const destroy = () => { const b = cur; cur = null; b?.destroy(); };
+    onMounted(() => {
+      create();
+      watch(() => pick(props, COOKIE_OPTS), (n) => { if (!same(n, last)) { destroy(); create(); } });
+    });
+    onBeforeUnmount(destroy);
+    return () => null;
+  },
+});
+
+/* ---------------- loading bar ---------------- */
+/**
+ * const bar = useLoadingBar({ color: 'var(--good)' });   (in setup)   …   bar.start(); await save(); bar.done()
+ * The thin loading line along the top of the page (or along the top of `mount`: an element, template ref or
+ * selector). options: an object, a ref or a getter; when they change the bar is made again. Returns a handle that
+ * stays the same for the component's life: start() · done() · done(true) · fail() · set(0..1) · inc(n) · value ·
+ * loads · active · el. Every start() needs its done(); quick loads never show it. Removed on unmount.
+ */
+export function useLoadingBar(options = {}) {
+  let cur = null, live = false, last = null;
+  const read = () => { const src = toValue(options) || {}; return pick(src, Object.keys(src)); };
+  // the bar is made on the first start() / set() / inc(), so nothing is added to the page until it is needed
+  const make = () => { if (!cur && live) cur = O.loadingBar(read()); return cur; };
+  const call = (k, create) => (...a) => { (create ? make() : cur)?.[k](...a); return api; };
+  const api = {
+    start: call('start', true), done: call('done'), fail: call('fail', true), set: call('set', true), inc: call('inc', true),
+    get value() { return cur?.value ?? 0; }, get loads() { return cur?.loads ?? 0; },
+    get active() { return !!cur?.active; }, get el() { return cur?.el ?? null; },
+  };
+  const drop = () => { const b = cur; cur = null; b?.destroy(); };
+  onMounted(() => {
+    live = true; last = read();
+    watch(read, (n) => { if (same(n, last)) return; last = n; drop(); });
+  });
+  onBeforeUnmount(() => { live = false; drop(); });
+  return api;
+}
+
+const BAR_OPTS = ['mount', 'height', 'color', 'trickle', 'delay', 'label', 'words'];
+/**
+ * <LoadingBar :active="saving" />   (or a template ref: bar.value.start() / done())
+ * The same bar as a component: it starts when `active` turns true and finishes when it turns false.
+ * Every option of loadingBar() is a prop (mount, height, color, trickle, delay, label, words).
+ */
+export const LoadingBar = defineComponent({
+  name: 'LoadingBar',
+  inheritAttrs: false,
+  props: { ...anyProps('mount', 'height', 'color', 'delay', 'label', 'words'), trickle: { type: [Boolean, Number], default: undefined }, active: B },
+  setup(props, { expose }) {
+    const bar = useLoadingBar(() => { const o = {}; for (const k of BAR_OPTS) if (props[k] !== undefined) o[k] = props[k]; return o; });
+    expose(bar);
+    let was = false;
+    onMounted(() => {
+      watch(() => props.active, (a) => {
+        if (a === undefined) return;
+        if (a && !was) bar.start();
+        else if (!a && was) bar.done();
+        was = !!a;
+      }, { immediate: true });
+    });
+    return () => null;
+  },
+});
+
+/* ---------------- command palette ---------------- */
+/**
+ * <CommandPalette v-model:open="open" placeholder="Search bikes, riders…"
+ *   :search="(q) => [{ label: 'Bikes', items: bikes.filter(…).map((b) => ({ title: b.name, sub: b.plate, icon: 'bike', run: () => openBike(b) })) }]"
+ *   @select="(item) => …" />
+ * The ⌘K search window: arrow keys move a stretchy highlight, Enter picks, Esc closes. search(q) gets the
+ * lowercased text and returns groups; picking an item closes the palette, then calls item.run() and @select(item).
+ * Closing by itself sets v-model:open to false and calls @close.
+ */
+export const CommandPalette = defineComponent({
+  name: 'CommandPalette',
+  inheritAttrs: false,
+  props: {
+    open: B, search: Function, placeholder: { type: String, default: 'Search…' }, emptyTitle: String, emptyBody: String,
+    onClose: Function, onSelect: Function, 'onUpdate:open': Function,
+  },
+  setup(props) {
+    let layer = null;
+    const show = () => {
+      O.bindEscape();
+      const opts = {
+        placeholder: props.placeholder,
+        search: (q) => (props.search?.(q) || []).map((gr) => ({
+          label: gr.label ?? '',
+          items: (gr.items || []).map((it) => { const { html, ...safe } = it; return { ...safe, run: () => { it.run?.(); props.onSelect?.(it); } }; }),
+        })),
+      };
+      if (props.emptyTitle != null) opts.emptyTitle = props.emptyTitle;
+      if (props.emptyBody != null) opts.emptyBody = props.emptyBody;
+      const l = O.palette(opts);
+      if (!l) return;     // another palette is open
+      l.onClose = () => { if (layer === l) { layer = null; props['onUpdate:open']?.(false); props.onClose?.(); } };
+      layer = l;
+    };
+    const hide = () => { const l = layer; if (l) { layer = null; l.close(); } };
+    onMounted(() => { watch(() => !!props.open, (v) => (v ? show() : hide()), { immediate: true }); });
+    onBeforeUnmount(hide);
+    return () => null;
+  },
+});
+
+/* ---------------- tour ---------------- */
+const TOUR_OPTS = ['placement', 'padding', 'radius', 'backdrop', 'scroll', 'words'];
+/** A step's target → what the vanilla tour wants: a selector, an element, false (a ref not on the page: skipped)
+    or undefined (no target: the bubble in the middle). */
+const targetOf = (t) => (isRef(t) || (t && typeof t === 'object' && '$el' in t) ? deref(t) ?? false : t);
+
+/**
+ * <Tour v-model:open="touring" :steps="[
+ *   { title: 'Welcome', text: 'A quick look around.' },          // no target: in the middle
+ *   { target: searchBtn, title: 'Find a bike', text: 'Search by name or plate.' },
+ *   { target: '#calendar', title: 'Bookings', slot: 'drag' },     // content from the #drag slot
+ * ]" @end="(finished) => …">
+ *   <template #drag><p>Drag a booking to <b>move</b> it.</p></template>
+ * </Tour>
+ * Dims the page except a spotlight around each stop; a bubble explains it. ← → move, Esc ends.
+ * target: a template ref, an element, a component or a selector (not on the page → skipped).
+ * slot: the name of a slot to show instead of text (it gets { step, index }).
+ * @step(index, step) · @end(finished) (finished = Done on the last step; v-model:open turns false first).
+ * Setting open to false ends it without @end. ref → { start(i), next(), prev(), go(i), stop(), index, active }.
+ */
+export const Tour = defineComponent({
+  name: 'Tour',
+  inheritAttrs: false,
+  props: {
+    steps: { type: Array, default: () => [] }, open: B, start: { type: Number, default: 0 },
+    onStep: Function, onEnd: Function, 'onUpdate:open': Function,
+    ...anyProps('placement', 'padding', 'radius', 'words'), backdrop: B, scroll: B,
+  },
+  setup(props, { slots, expose }) {
+    const client = useClient();
+    const holders = [];
+    const holderFor = (i) => holders[i] || (holders[i] = holder());
+    const slotOf = (s) => (s && typeof s === 'object' && s.slot != null && slots[s.slot] ? slots[s.slot] : null);
+    let cur = null, quiet = false, last = null;
+    expose({
+      start: (i) => cur?.start(i ?? props.start) ?? false, next: () => cur?.next(), prev: () => cur?.prev(),
+      go: (i) => cur?.go(i), stop: () => cur?.stop(),
+      get index() { return cur?.index ?? -1; }, get active() { return !!cur?.active; },
+    });
+
+    // what makes the tour be built again: the steps (targets only by kind: an element may arrive later) and options
+    const key = () => ({
+      steps: props.steps.map((s) => {
+        if (!s || typeof s !== 'object') return s;
+        const { target, ...x } = s;
+        const t = toRaw(s).target;
+        return { ...snap(x), target: t === undefined ? undefined : t === null ? null : typeof t === 'string' ? t : 'el' };
+      }),
+      o: pick(props, TOUR_OPTS),
+    });
+    const create = () => {
+      last = key();
+      const list = props.steps.map((s, i) => {
+        if (!s || typeof s !== 'object') return s;
+        const { target, slot, ...x } = s;
+        const step = snap(x);
+        // read when the tour gets there, so a template ref filled in later still counts
+        Object.defineProperty(step, 'target', { enumerable: true, get: () => targetOf(toRaw(props.steps[i] ?? {}).target) });
+        if (slotOf(s)) step.html = holderFor(i);
+        return step;
+      });
+      cur = O.tour(list, {
+        ...last.o, start: false,
+        onStep: (i) => props.onStep?.(i, props.steps[i]),
+        onEnd: (finished) => { if (!quiet) { props['onUpdate:open']?.(false); props.onEnd?.(finished); } },
+      });
+    };
+    const destroy = () => { const t = cur; cur = null; t?.destroy(); };
+    const sync = () => {
+      const t = cur; if (!t || !client.value) return;
+      if (props.open && !t.active) t.start(props.start);
+      else if (!props.open && t.active) { quiet = true; t.stop(); quiet = false; }
+    };
+
+    onMounted(() => {
+      create();
+      watch(key, (n) => { if (same(n, last)) return; destroy(); create(); sync(); }, { flush: 'post' });
+    });
+    // after the render that teleported the step slots into their holders
+    watch(() => client.value && !!props.open, sync, { flush: 'post' });
+    onBeforeUnmount(() => { quiet = true; destroy(); });
+
+    return () => {
+      if (!client.value) return null;
+      return props.steps.map((s, i) => { const sl = slotOf(s); return sl ? h(Teleport, { key: i, to: holderFor(i) }, sl({ step: s, index: i })) : null; }).filter(Boolean);
+    };
+  },
+});
+
+/* ---------------- lightbox ---------------- */
+const lbItems = (items) => (items || []).map((it) => {
+  if (typeof it === 'string') return it;
+  const { from, ...x } = it;
+  const raw = toRaw(it).from;
+  return raw === undefined ? snap(x) : { ...snap(x), from: deref(raw) };
+});
+
+/**
+ * <Lightbox v-model:open="shown" v-model:index="photo"
+ *   :items="photos.map((p, k) => ({ src: p.big, alt: p.alt, caption: p.caption, from: thumbs[k] }))" />
+ * Full-screen images that grow out of their thumbnail (`from`: an element, a template ref or a selector) and
+ * shrink back on close. Swipe or ← → between them; double-tap, pinch or Ctrl + wheel zooms; drag down closes.
+ * @change(index) (v-model:index first) · @close(index) (✕, Esc, drag down; v-model:open turns false first).
+ * Changing index while open moves there.
+ */
+export const Lightbox = defineComponent({
+  name: 'Lightbox',
+  inheritAttrs: false,
+  props: {
+    items: { type: Array, default: () => [] }, open: B, index: { type: Number, default: 0 },
+    onClose: Function, onChange: Function, 'onUpdate:open': Function, 'onUpdate:index': Function, ...anyProps('zoom', 'maxZoom', 'words'),
+  },
+  setup(props) {
+    let cur = null;
+    const show = () => {
+      O.bindEscape();
+      const o = {
+        start: props.index,
+        onChange: (i) => { props['onUpdate:index']?.(i); props.onChange?.(i); },
+        onClose: (i) => { if (cur === lb) { cur = null; props['onUpdate:open']?.(false); props.onClose?.(i); } },
+        ...pick(props, ['zoom', 'maxZoom', 'words']),
+      };
+      const lb = O.lightbox(lbItems(props.items), o);
+      cur = lb;
+    };
+    const hide = () => { const lb = cur; if (lb) { cur = null; lb.close(); } };
+    onMounted(() => {
+      watch(() => !!props.open, (v) => (v ? show() : hide()), { immediate: true });
+      watch(() => props.index, (i) => { const lb = cur; if (lb && lb.index !== i) lb.go(i); });
+    });
+    onBeforeUnmount(hide);
+    return () => null;
+  },
+});
+
+/**
+ * <LightboxGallery class="photos">
+ *   <a v-for="p in photos" :key="p.id" :href="p.big" data-lightbox="bike" :data-caption="p.caption"><img :src="p.thumb" :alt="p.alt" /></a>
+ * </LightboxGallery>
+ * Same as lightboxAll(el): clicking an element with data-lightbox opens every element with the same value as
+ * one gallery (image: href, data-src or the inner <img>; caption: data-caption or title).
+ */
+export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightboxAll(el, o), {
+  props: { ...anyProps('selector', 'zoom', 'maxZoom', 'words'), onChange: Function, onClose: Function },
+});

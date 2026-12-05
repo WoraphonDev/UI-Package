@@ -2,6 +2,19 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.29.0 — 2026-12-05
+New package **`@gecko-ui-kit/vue` 0.1.0**: every piece as a Vue 3 component, made for Nuxt (server render + hydrate),
+with TypeScript types. 122 components and 13 composables in the same 11 groups and with the same names as the React
+package, plus a `GeckoUI` plugin that registers them all. Written with render functions (no `.vue` files, no build step).
+Vue words: the main value is `v-model`, open state is `v-model:open`, callbacks are `@change`-style props, app content
+(modal bodies, footers, table cells, slides…) is slots. Pieces the vanilla code builds take changes in place, including
+changes inside arrays and objects (`items.value[2].value = 60`). `AppShell` works with Nuxt's router
+(`path` + `@navigate`, optional `:link="NuxtLink"`). Tried in a real Nuxt 4 app (build, server render, hydrate, click
+through, change page) on desktop and phone. Not on npm yet.
+- Checks: `npm run check:vue` (types, exports, server render, then hydrate + check + unmount + mount again for 176
+  fixtures on desktop and phone) runs in `npm test` and on GitHub.
+- Playground: new page Getting started → Vue & Nuxt.
+
 ## 0.28.0 — 2026-12-05
 New package **`@gecko-ui-kit/react` 0.1.0**: every piece as a React component, made for Next.js (App Router), with
 TypeScript types. 123 components and hooks in 11 groups (basics, controls, forms, data, actions, charts, text, motion,

@@ -1,8 +1,8 @@
 /* Playground menu. To add a page: add [id, label] here, then a page definition with the same id
    in pages/<section>.js — or pages/<src>.js when the section has a `src` (see kit.js for the format). */
 export const SECTIONS = [
-  { group: 'Learn', id: 'start', label: 'Getting started', icon: 'zap', blurb: 'What it is, install, React & Next.js, theming', subs: [
-    ['intro', 'Introduction'], ['install', 'Install'], ['react', 'React & Next.js'], ['theming', 'Theme & brand'],
+  { group: 'Learn', id: 'start', label: 'Getting started', icon: 'zap', blurb: 'What it is, install, React & Next.js, Vue & Nuxt, theming', subs: [
+    ['intro', 'Introduction'], ['install', 'Install'], ['react', 'React & Next.js'], ['vue', 'Vue & Nuxt'], ['theming', 'Theme & brand'],
   ] },
   { group: 'Design', id: 'foundations', label: 'Foundations', icon: 'droplet', blurb: 'Colours, type, space, icons', subs: [
     ['colors', 'Colours'], ['type', 'Typography'], ['spacing', 'Spacing & radius'], ['shadows', 'Shadows'], ['icons', 'Icons'],

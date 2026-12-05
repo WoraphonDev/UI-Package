@@ -12,6 +12,7 @@ split into small packages so each project takes only what it needs.
 | `@gecko-ui-kit/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox, context menu, product tour, loading bar, cookie banner |
 | `@gecko-ui-kit/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 | `@gecko-ui-kit/react` | Every piece above as a React component (Next.js ready, TypeScript types) |
+| `@gecko-ui-kit/vue` | Every piece above as a Vue 3 component (Nuxt ready, TypeScript types) |
 
 ## Try it
 Online: **https://woraphondev.github.io/UI-Package/playground/**
@@ -40,6 +41,13 @@ import { Button, DataGrid, Modal } from '@gecko-ui-kit/react'
 ```
 See `packages/react/README.md` for setup and every component.
 
+Using Vue or Nuxt? Install `@gecko-ui-kit/vue`:
+```vue
+<Rating v-model="score" :max="5" />
+<Modal v-model:open="open" title="Edit bike">…</Modal>
+```
+See `packages/vue/README.md` for setup and every component.
+
 The packages are on npm: https://www.npmjs.com/org/gecko-ui-kit
 Publishing steps (scope rename, licence, release commands) are in `PUBLISHING.md`.
 
@@ -57,6 +65,8 @@ npm test
   (about a minute; `npm run check:smoke -- motion` checks only the motion pages)
 - `npm run check:react`: draws every React component on the server, hydrates it in StrictMode on desktop and phone,
   runs its checks and unmounts it (about three minutes; `npm run check:react -- Rating` checks only some)
+- `npm run check:vue`: the same for every Vue component (types, server render, hydrate, checks, unmount, then mount
+  once more and unmount; `npm run check:vue -- Rating` checks only some)
 
 ## Folders
 - `packages/` — the library

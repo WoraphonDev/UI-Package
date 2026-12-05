@@ -1,0 +1,109 @@
+import type { DefineSetupFnComponent, SlotsType, VNode, VNodeChild, Component, ShallowRef, MaybeRefOrGetter, PropType } from 'vue';
+
+/** Join class names, skipping empty ones. */
+export function cx(...names: unknown[]): string;
+export const h: typeof import('vue').h;
+
+/** A Boolean prop that stays undefined when not given (so the vanilla default applies). */
+export const B: { type: BooleanConstructor; default: undefined };
+/** A prop of any type. */
+export const ANY: { type: null; default: undefined };
+export function anyProps<K extends string>(...names: K[]): Record<K, { type: null; default: undefined }>;
+
+/** Same data by content (functions always count as the same). */
+export function same(a: unknown, b: unknown): boolean;
+/** A plain, non-reactive copy of arrays and plain objects (refs read, everything else kept). */
+export function snap<T>(value: T): T;
+export function changedOnly(next: object, prev: object, keys: string[]): boolean;
+/** Stop what a vanilla call returned: destroy(), revert(), kill(), stop() or a stop function. */
+export function stop(handle: unknown): void;
+/** false on the server and during hydration, true once mounted. */
+export function useClient(): Readonly<ShallowRef<boolean>>;
+/** The main value of a markup piece with or without v-model: [value, set(next, ...extra)]. */
+export function useModel<T = any>(props: Record<string, any>, opts?: { prop?: string; def?: string; event?: string | null; initial?: T }): [Readonly<{ value: T }>, (next: T, ...extra: any[]) => void];
+export function modelProps(prop?: string): Record<string, unknown>;
+
+/** What a template ref on a mounted component gives you: the vanilla handle's methods and values, plus `el`. */
+export type Mounted<H> = H & { readonly el: HTMLElement };
+
+/**
+ * A Gecko component's type: P = its props (callbacks are onX props, so `@x` works), S = its slots.
+ * Every component also takes class, style and any other attribute (they go on its element).
+ */
+export type GeckoComponent<P extends Record<string, any>, S extends Record<string, any> = {}> = DefineSetupFnComponent<P & Omit<HostAttrs, keyof P>, {}, SlotsType<S>>;
+/** Attributes every component accepts besides its own props: they go on its element. */
+export interface HostAttrs {
+  id?: string;
+  title?: string;
+  role?: string;
+  tabindex?: number | string;
+  hidden?: boolean;
+  lang?: string;
+  dir?: string;
+  onClick?: (event: MouseEvent) => void;
+  onKeydown?: (event: KeyboardEvent) => void;
+  onFocus?: (event: FocusEvent) => void;
+  onBlur?: (event: FocusEvent) => void;
+  onPointerenter?: (event: PointerEvent) => void;
+  onPointerleave?: (event: PointerEvent) => void;
+  [attr: `aria-${string}`]: string | number | boolean | undefined;
+  [attr: `data-${string}`]: string | number | boolean | undefined;
+}
+/** v-model props of a piece whose value is T. */
+export interface ModelProps<T> {
+  /** The value (v-model). Without v-model the piece keeps its own value. */
+  modelValue?: T;
+  /** The first value when there is no v-model. */
+  defaultValue?: T;
+  'onUpdate:modelValue'?: (value: T) => void;
+}
+/** Slots that take any content. */
+export type DefaultSlot = { default?: () => VNodeChild };
+/** Props of an enhancer: its options, plus `as` (the element to render, default div). */
+export type EnhancerProps<O> = O & { as?: string };
+
+export interface MountedSpec<O = any> {
+  tag?: string;
+  props?: Record<string, unknown>;
+  model?: { key?: string; event?: string; arg?: number | ((...args: any[]) => unknown) };
+  options?: (opts: any, props: any) => O;
+  prepare?: (el: HTMLElement, options: O) => void;
+  update?: (handle: any, next: O, prev: O, el: HTMLElement) => boolean;
+}
+/** Turn a vanilla mount(el, options) → handle into a component (see core.js). */
+export function mounted<O = any>(name: string, mount: (el: HTMLElement, options: O) => unknown, spec?: MountedSpec<O>): GeckoComponent<any, any>;
+export interface EnhancerSpec { tag?: string; props?: Record<string, unknown>; update?: (handle: any, next: any, prev: any, el: HTMLElement) => boolean; rerunOnChildren?: boolean; defaults?: Record<string, unknown>; class?: string }
+/** Turn a motion fn(el, options) into a wrapper component around slot content. */
+export function enhancer(name: string, fn: (el: HTMLElement, options: any) => unknown, spec?: EnhancerSpec): GeckoComponent<any, DefaultSlot>;
+/** An update for mounted(): apply changed options through the handle's methods. */
+export function inPlace(map: Record<string, null | ((handle: any, value: any, next: any, prev: any, el: HTMLElement) => false | void)>): (handle: any, next: any, prev: any, el: HTMLElement) => boolean;
+export function withDefault<O>(mount: (el: HTMLElement, o: O) => unknown, key?: string, from?: string): (el: HTMLElement, o: O) => unknown;
+export function vnodeKey(nodes: unknown): string;
+
+/**
+ * Run a motion helper on an element you render. Returns a template ref to put on it.
+ *   const card = useMotion(tilt, { max: 12 })   →   <div ref="card">
+ * options: a value, a ref or a getter (it runs again when they change).
+ */
+export function useMotion<E extends Element = HTMLElement, O = any>(fn: (el: E, options: O) => unknown, options?: MaybeRefOrGetter<O>): ShallowRef<E | null>;
+
+export interface IconProps {
+  /** An icon name from @gecko-ui-kit/icons ('check', 'search'…). */
+  name: string;
+  /** px (number) or any CSS length. */
+  size?: number | string;
+  /** Stroke width (1.7). */
+  stroke?: number | string;
+}
+/** <Icon name="search" /> — the kit's stroke icon as a real <svg class="ico">. */
+export const Icon: GeckoComponent<IconProps>;
+/** An icon: a name ('check'), a component or a VNode. */
+export type IconLike = string | Component | VNode;
+export function iconNode(icon: IconLike | null | undefined | false, props?: Partial<IconProps>): VNode | null;
+export function slotOr<T>(slot: ((...a: any[]) => T) | undefined, fallback: unknown, ...args: any[]): T | unknown;
+export function hasContent(nodes: unknown): boolean;
+
+/** A date as a Date or an ISO string ('2026-12-04' or '2026-12-04T10:00'). */
+export type DateLike = Date | string;
+
+export {};

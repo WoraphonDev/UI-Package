@@ -28,9 +28,9 @@ jobs:
         run: npm pack --dry-run --workspaces
 
   playground:
-    name: Playground + React (desktop + phone)
+    name: Playground + React + Vue (desktop + phone)
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -42,5 +42,7 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: React components (server render, hydrate, check, unmount)
         run: npm run check:react
+      - name: Vue components (server render, hydrate, check, unmount, mount again)
+        run: npm run check:vue
       - name: Open every page and try every control
         run: npm run check:smoke

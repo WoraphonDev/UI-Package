@@ -1,0 +1,50 @@
+{
+  "name": "@gecko-ui-kit/vue",
+  "version": "0.1.0",
+  "description": "Every Gecko UI Kit piece as a Vue 3 component (Nuxt ready): buttons, forms, pickers, data display, charts, motion, overlays and the app shell.",
+  "keywords": [
+    "vue",
+    "nuxt",
+    "ui",
+    "components",
+    "gsap"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/vue"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "src/",
+    "README.md"
+  ],
+  "dependencies": {
+    "@gecko-ui-kit/tokens": "^0.1.0",
+    "@gecko-ui-kit/icons": "^0.3.0",
+    "@gecko-ui-kit/motion": "^0.9.1",
+    "@gecko-ui-kit/components": "^0.21.1",
+    "@gecko-ui-kit/overlays": "^0.6.1",
+    "@gecko-ui-kit/shell": "^0.2.3"
+  },
+  "peerDependencies": {
+    "gsap": "^3.12.0",
+    "vue": ">=3.5"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

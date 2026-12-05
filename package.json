@@ -15,8 +15,9 @@
     "release": "npm publish --workspaces",
     "check:packages": "node scripts/check-packages.mjs",
     "check:smoke": "node scripts/smoke.mjs",
-    "test": "npm run check:packages && npm run check:react && npm run check:smoke",
-    "check:react": "node scripts/check-react.mjs"
+    "test": "npm run check:packages && npm run check:react && npm run check:vue && npm run check:smoke",
+    "check:react": "node scripts/check-react.mjs",
+    "check:vue": "node scripts/check-vue.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
@@ -25,6 +26,7 @@
     "playwright": "^1.65.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vue": "^3.5.47"
   }
 }

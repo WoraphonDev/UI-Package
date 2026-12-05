@@ -10,7 +10,7 @@ system of the "Tandem" demo app (`tandem/`), which stays in the repo as a full r
   from someone else's site or a paid template, study how it moves and **write it again from
   scratch**. Never copy their code, branding, assets or data.
 - Core is **Vanilla JS** (plain ES modules, no framework) so it works in any project.
-  React/Vue wrappers can come later if the owner asks.
+  On top of it, `packages/react` and `packages/vue` give every piece as a React / Vue component.
 - Distributed as **npm packages** under the scope `@gecko-ui-kit/*` (the owner's npm organization; it was the placeholder `@tandem`,
   which is taken on npm). `npm run rename-scope -- @name` renames it everywhere if the owner wants another.
 - **GSAP 3** is a peer dependency. Import it as `gsap` and `gsap/Flip.js` (with the `.js`, so it
@@ -27,6 +27,7 @@ packages/
   overlays/    popover, menu, modal, drawer, toast, tooltip, command palette
   shell/       app shell: sidebar (+ rail + flyout), topbar, page header/tabs, router, mobile tabbar
   react/       every piece as a React component (Next.js); src/<group>.js + .d.ts, tests in test/<group>.fixtures.tsx
+  vue/         every piece as a Vue 3 component (Nuxt); src/<group>.js + .d.ts, tests in test/<group>.fixtures.ts + .types.tsx
 playground/    the try-it website (built with the packages themselves)
 tandem/        the original demo app (reference only, not a package)
 ```
@@ -48,11 +49,22 @@ The owner's apps (Moto_Rent, Friday_Manage) are Next.js, so **every new piece al
 - No build step there either: plain ES modules with `createElement` (`h`), `'use client'` at the top of every file,
   nothing that reads `window`/`document` while rendering.
 
+## Vue package (`packages/vue`)
+The same set as React, for Vue 3 / Nuxt, so **every new piece also gets its Vue component** (same export name):
+- Build it on `src/core.js` with `defineComponent` + render functions (`h`), no .vue files, no build step: markup pieces
+  draw the same HTML; vanilla-built pieces use `mounted(name, fn, { props, model, update })`; motions use `enhancer()`.
+- Vue words: the main value is `v-model` (`modelValue` / `defaultValue` / `onUpdate:modelValue`), two-way open state
+  `v-model:open`; callbacks are props named like the vanilla options (`onChange` → `@change`); booleans use `B`
+  (undefined when not given); app content is slots (teleported into vanilla elements), never HTML strings.
+- Add its type to `src/<group>.d.ts`, a TSX line to `test/<group>.types.tsx`, a template fixture to
+  `test/<group>.fixtures.ts`, a section to `packages/vue/README.md`, and run `npm run check:vue -- <Name>`.
+
 ## Checks (CI)
 `npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope)
 + `check:react` (every React fixture: server render, hydrate in StrictMode, check, unmount; desktop + phone)
++ `check:vue` (every Vue fixture: types, server render, hydrate, check, unmount, mount again, unmount; desktop + phone)
 + `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
-sideways scroll, or a control that does not change its code). GitHub Actions runs all three on every push
+sideways scroll, or a control that does not change its code). GitHub Actions runs all four on every push
 (`.github/workflows/check.yml`). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
 
 ## How to add a new motion (the owner will ask for this often)
