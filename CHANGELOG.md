@@ -6,6 +6,7 @@
 **Phone apps: Gecko keeps clear of the notch, rounded corners and home bar.** The kit already runs in a phone app made
 from a web page (a PWA, or a Next.js / Nuxt site wrapped by Capacitor); now nothing hides under the phone's edges when
 the page runs edge to edge (`viewport-fit=cover` in the viewport meta). Nothing moves on desktop or in a normal browser tab.
+On npm (together with the 0.30.0 changes below, which were not published on their own).
 - `@gecko-ui-kit/tokens` 0.3.0: new `--gk-safe-t`, `--gk-safe-r`, `--gk-safe-b`, `--gk-safe-l` (read from
   `env(safe-area-inset-*)`, 0 when there is no notch). Set them yourself if your app already pads for the notch.
 - `@gecko-ui-kit/shell` 0.4.0: the topbar, sidebar, phone tab bar and page padding make room for them.
