@@ -86,6 +86,17 @@ Corners: `--gk-r-btn`, `--gk-r-iconbtn`, `--gk-r-field`, `--gk-r-chip`, `--gk-r-
 `--gk-w-medium` 500, `--gk-w-label` 550, `--gk-w-semibold` 600, `--gk-w-strong` 650, `--gk-w-bold` 700, `--gk-w-heavy` 750,
 `--gk-w-black` 800. `--gk-selected` / `--gk-selected-ink` are unset by default (each piece keeps its own look).
 
+## Phone apps (PWA, Capacitor)
+
+The kit works in a phone app made from your Nuxt site: a PWA, or the site wrapped by Capacitor. Let the page run
+under the notch and home bar, and the app frame, phone sheets, toasts and tab bar keep clear of them on their own:
+```js
+// nuxt.config.ts
+app: { head: { meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }] } }
+```
+The room comes from `--gk-safe-t`, `--gk-safe-r`, `--gk-safe-b`, `--gk-safe-l` (0 on desktop); set them yourself if
+your native shell already pads for the notch. NativeScript-Vue does not draw with HTML and CSS, so the kit does not run there.
+
 ## How the components behave
 
 - **Same look as the vanilla kit.** Each component draws the same HTML (same classes) as its vanilla piece, or runs the

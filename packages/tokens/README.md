@@ -29,3 +29,8 @@ Rebrand: override variables after the import.
   `--gk-r-pill`, `--gk-r-card`, `--gk-r-kpi`, `--gk-r-pop`, `--gk-r-toast` (and the scale `--gk-r-xs` … `--gk-r-xl`).
 - Weights: `--gk-w-light` 300, `--gk-w-medium` 500, `--gk-w-label` 550, `--gk-w-semibold` 600, `--gk-w-strong` 650,
   `--gk-w-bold` 700, `--gk-w-heavy` 750, `--gk-w-black` 800.
+- Safe area (phone notch, rounded corners, home bar): `--gk-safe-t`, `--gk-safe-r`, `--gk-safe-b`, `--gk-safe-l`.
+  They read `env(safe-area-inset-*)`, so they are 0 on desktop, and on phones until the page's viewport meta has
+  `viewport-fit=cover`. The shell (sidebar, topbar, tab bar), modal / drawer phone sheets, toasts, lightbox, cookie
+  banner, loading bar and fixed speed dial keep clear of them. Set them yourself when your app already pads for the
+  notch (`--gk-safe-t: 0px`) or a native plugin gives the sizes.

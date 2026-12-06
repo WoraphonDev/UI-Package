@@ -241,6 +241,7 @@ th.gk-r .gk-gd__sort { flex-direction: row-reverse; }
 .gk-gd__ed.gk-is-editing { padding-top: 5px; padding-bottom: 5px; }
 .gk-gd__ed.gk-is-editing::after { display: none; }
 .gk-gd__input { min-width: 90px; height: 32px; padding: 0 10px; margin: 0 -11px; width: calc(100% + 22px); }
+.gk-gd__ed .gk-dd { min-width: 90px; height: 32px; margin: 0 -11px; width: calc(100% + 22px); }   /* select cell as the Gecko dropdown */
 .gk-gd__ed.gk-r .gk-gd__input { text-align: right; }
 .gk-gd__ed.gk-is-bad .gk-gd__input { border-color: var(--gk-bad); box-shadow: 0 0 0 4px var(--gk-bad-soft); }
 .gk-gd__blank { color: var(--gk-faint); }
@@ -2067,9 +2068,9 @@ a.gk-bc__crumb:hover, button.gk-bc__crumb:hover { color: var(--gk-ink); backgrou
    The list is placed above (or below, --gk-down) the round button, so the dial only takes the button's room.
    --gk-sd-c: the main colour; --gk-sd-x / --gk-sd-y: the gap to the screen corner with fixed: true. */
 .gk-sdial { --gk-sd-c: var(--gk-accent); --gk-sd-x: 20px; --gk-sd-y: 20px; position: relative; display: inline-grid; width: max-content; }
-.gk-sdial--fixed { position: fixed; right: var(--gk-sd-x); bottom: var(--gk-sd-y); z-index: 40; }
-.gk-sdial--fixed.gk-sdial--left { right: auto; left: var(--gk-sd-x); }
-.gk-sdial--fixed.gk-sdial--down { bottom: auto; top: var(--gk-sd-y); }
+.gk-sdial--fixed { position: fixed; right: calc(var(--gk-sd-x) + var(--gk-safe-r, 0px)); bottom: calc(var(--gk-sd-y) + var(--gk-safe-b, 0px)); z-index: 40; }
+.gk-sdial--fixed.gk-sdial--left { right: auto; left: calc(var(--gk-sd-x) + var(--gk-safe-l, 0px)); }
+.gk-sdial--fixed.gk-sdial--down { bottom: auto; top: calc(var(--gk-sd-y) + var(--gk-safe-t, 0px)); }
 .gk-sdial__fab { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: var(--gk-sd-c); color: var(--gk-accent-ink);
   box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--gk-sd-c) 75%, transparent), var(--gk-shadow-1); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .2s, scale .15s; }
 .gk-sdial__fab:hover { background: var(--gk-accent-2); }

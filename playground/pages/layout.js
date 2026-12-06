@@ -392,6 +392,7 @@ ${themeHTML(c)}` },
     ['tabbar: [ids]', 'Which items get a tab (default: the first four). The rest are listed under “More”.'],
     ['mobile', 'Width in px at and below which the phone layout is used (default <code>760</code>). Also sets <code>O.config.mobile</code>.'],
     ['html.gk-is-sideopen', 'Set while the sidebar is open as a drawer on phones.'],
+    ['--gk-safe-*', '<code>--gk-safe-t</code>, <code>-r</code>, <code>-b</code>, <code>-l</code>: room for a phone’s notch, rounded corners and home bar (from <code>viewport-fit=cover</code>; 0 on desktop). The topbar, sidebar, tab bar and page keep clear of it. Set them yourself if your app already pads for the notch.'],
   ],
 };
 

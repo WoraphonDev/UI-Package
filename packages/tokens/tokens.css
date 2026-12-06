@@ -38,6 +38,11 @@
   --gk-ease-in-out: cubic-bezier(.65, 0, .35, 1);
   /* shell */
   --gk-side-w: 248px; --gk-rail-w: 76px;
+  /* safe area: room for a phone's notch, rounded corners and home bar. They read 0 on desktop, and on phones too
+     until the page's viewport meta has viewport-fit=cover (that lets the page run under the notch). Set them
+     yourself if your app shell already pads for the notch (e.g. --gk-safe-t: 0px) or a native plugin gives the sizes. */
+  --gk-safe-t: env(safe-area-inset-top, 0px); --gk-safe-r: env(safe-area-inset-right, 0px);
+  --gk-safe-b: env(safe-area-inset-bottom, 0px); --gk-safe-l: env(safe-area-inset-left, 0px);
 }
 [data-theme="dark"] {
   --gk-bg: #0e0f13; --gk-bg-2: #15171d; --gk-card: #17191f; --gk-card-2: #1d2027; --gk-line: #262a33; --gk-line-2: #333845;

@@ -142,16 +142,27 @@ export const grid = (el, opts = {}) => {
     const v = r[c.key] ?? '';
     td.classList.add('gk-is-editing');
     td.innerHTML = c.type === 'select'
-      ? `<select class="gk-input gk-input--sm gk-gd__input" data-native aria-label="${esc(c.label)}">${optList(c).map(([id, l]) => `<option value="${esc(id)}"${String(id) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`
+      ? `<select class="gk-input gk-input--sm gk-gd__input" aria-label="${esc(c.label)}">${optList(c).map(([id, l]) => `<option value="${esc(id)}"${String(id) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`
       : `<input class="gk-input gk-input--sm gk-gd__input" type="${c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text'}" value="${esc(seed ?? v)}" aria-label="${esc(c.label)}"${c.min != null ? ` min="${c.min}"` : ''}${c.max != null ? ` max="${c.max}"` : ''}${c.step != null ? ` step="${c.step}"` : ''}>`;
     const inp = td.querySelector('.gk-gd__input');
+    // a select cell becomes the animated dropdown when @gecko-ui-kit/overlays is loaded (else it stays the browser's own)
+    if (c.type === 'select') enhancers.forEach((fn) => fn(td));
+    const dd = inp.__dd, face = dd ? dd.button : inp;
     editing = { td, c, r, inp };
-    inp.focus();
+    face.focus();
     if (seed == null && inp.select) inp.select();
-    if (!RM()) g.fromTo(inp, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform' });
-    inp.addEventListener('keydown', onEditKey);
-    inp.addEventListener('blur', () => editing?.inp === inp && commit(null, true));
+    if (!RM()) g.fromTo(face, { scale: 0.96 }, { scale: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform' });
+    face.addEventListener('keydown', onEditKey);
     if (c.type === 'select') inp.addEventListener('change', () => commit());
+    if (!dd) { inp.addEventListener('blur', () => editing?.inp === inp && commit(null, true)); return; }
+    // The list opens in a layer outside the cell, so leaving the button for the list is not leaving the cell.
+    // The edit ends when a choice is made (change), or when the list or the button lets go of focus elsewhere.
+    const left = () => setTimeout(() => {
+      if (editing?.inp === inp && face.getAttribute('aria-expanded') !== 'true' && document.activeElement !== face) commit(null, true);
+    });
+    face.addEventListener('blur', left);
+    new MutationObserver(() => face.getAttribute('aria-expanded') === 'false' && left()).observe(face, { attributes: true, attributeFilter: ['aria-expanded'] });
+    if (seed == null) dd.open();
   };
 
   const finish = (td, r, c) => { td.classList.remove('gk-is-editing', 'gk-is-bad'); td.innerHTML = fmt(c, r); };

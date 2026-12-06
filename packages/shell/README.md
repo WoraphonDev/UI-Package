@@ -37,3 +37,14 @@ The open section's sub-pages fold and unfold when you click the section again (`
 moving to another section opens that one.
 On phones the topbar's menu button is the animated burger from `@gecko-ui-kit/motion` (☰ morphs to ✕ while the sidebar is open,
 with `aria-expanded`), and an open product tour closes when the page changes.
+
+## Phone apps (PWA, Capacitor)
+The frame works as a phone app made from the web page: a PWA (added to the home screen) or the same site wrapped by
+Capacitor for the App Store and Play Store. To run edge to edge under the notch and home bar, add `viewport-fit=cover`:
+```html
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+```
+Then the topbar, sidebar, tab bar and page keep clear of the notch, rounded corners and home bar on their own
+(through the `--gk-safe-t/r/b/l` tokens from `@gecko-ui-kit/tokens`; they are 0 on desktop). If your native shell
+already pads for the notch, or a plugin gives the sizes on older Android, set those tokens yourself.
+React Native and Flutter do not draw with HTML and CSS, so the kit does not run there.

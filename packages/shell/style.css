@@ -2,11 +2,11 @@
 
 /* ---------------- layout ---------------- */
 .gk-t-app { min-height: 100vh; }
-.gk-side { position: fixed; z-index: 30; left: 12px; top: 12px; bottom: 12px; width: var(--gk-side-w); display: flex; flex-direction: column; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-xl); box-shadow: var(--gk-shadow-1); padding: 12px 10px; }
-.gk-t-main { margin-left: calc(var(--gk-side-w) + 24px); min-height: 100vh; display: flex; flex-direction: column; }
+.gk-side { position: fixed; z-index: 30; left: calc(12px + var(--gk-safe-l, 0px)); top: calc(12px + var(--gk-safe-t, 0px)); bottom: calc(12px + var(--gk-safe-b, 0px)); width: var(--gk-side-w); display: flex; flex-direction: column; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-xl); box-shadow: var(--gk-shadow-1); padding: 12px 10px; }
+.gk-t-main { margin-left: calc(var(--gk-side-w) + 24px + var(--gk-safe-l, 0px)); min-height: 100vh; display: flex; flex-direction: column; }
 html.gk-is-rail .gk-side { width: var(--gk-rail-w); }
-html.gk-is-rail .gk-t-main { margin-left: calc(var(--gk-rail-w) + 24px); }
-.gk-view { padding: 8px 28px 64px 4px; flex: 1; outline: none; min-width: 0; }
+html.gk-is-rail .gk-t-main { margin-left: calc(var(--gk-rail-w) + 24px + var(--gk-safe-l, 0px)); }
+.gk-view { padding: 8px calc(28px + var(--gk-safe-r, 0px)) calc(64px + var(--gk-safe-b, 0px)) 4px; flex: 1; outline: none; min-width: 0; }
 
 /* ---------------- sidebar ---------------- */
 .gk-side__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 14px; }
@@ -62,7 +62,7 @@ html.gk-is-rail .gk-side__me { justify-content: center; background: none; paddin
 .gk-flyout a[aria-current="page"] { background: var(--gk-accent-soft); color: var(--gk-ink); }
 
 /* ---------------- topbar ---------------- */
-.gk-top { position: sticky; top: 0; z-index: 20; padding: 12px 28px 12px 4px; transition: background .3s, box-shadow .3s, backdrop-filter .3s; }
+.gk-top { position: sticky; top: 0; z-index: 20; padding: calc(12px + var(--gk-safe-t, 0px)) calc(28px + var(--gk-safe-r, 0px)) 12px 4px; transition: background .3s, box-shadow .3s, backdrop-filter .3s; }
 .gk-top.gk-is-stuck { background: color-mix(in oklab, var(--gk-bg) 78%, transparent); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); box-shadow: 0 1px 0 var(--gk-line); }
 .gk-top__in { display: flex; align-items: center; gap: 10px; height: 46px; }
 .gk-top__menu { display: none; }
@@ -103,8 +103,8 @@ html.gk-is-rail .gk-side__me { justify-content: center; background: none; paddin
   html.gk-is-rail .gk-side .gk-snav__item { justify-content: flex-start; padding: 0 12px; width: auto; margin: 0; }
   html.gk-is-rail .gk-side__head { flex-direction: row; }
   .gk-t-main, html.gk-is-rail .gk-t-main { margin-left: 0; }
-  .gk-view { padding: 4px 14px 96px; }
-  .gk-top { padding: 10px 14px; }
+  .gk-view { padding: 4px calc(14px + var(--gk-safe-r, 0px)) calc(96px + var(--gk-safe-b, 0px)) calc(14px + var(--gk-safe-l, 0px)); }
+  .gk-top { padding: calc(10px + var(--gk-safe-t, 0px)) calc(14px + var(--gk-safe-r, 0px)) 10px calc(14px + var(--gk-safe-l, 0px)); }
   .gk-top__menu { display: grid; }
   .gk-crumbs { display: none; }
   .gk-search { flex: 1; }
@@ -112,7 +112,7 @@ html.gk-is-rail .gk-side__me { justify-content: center; background: none; paddin
   .gk-top__new { padding: 0 13px; }
   .gk-phead { flex-direction: column; align-items: flex-start; }
   .gk-phead h1 { font-size: 32px; }
-  .gk-tabbar { position: fixed; z-index: 40; left: 10px; right: 10px; bottom: 10px; display: flex; padding: 6px; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: 20px; box-shadow: var(--gk-shadow-2); }
+  .gk-tabbar { position: fixed; z-index: 40; left: calc(10px + var(--gk-safe-l, 0px)); right: calc(10px + var(--gk-safe-r, 0px)); bottom: calc(10px + var(--gk-safe-b, 0px)); display: flex; padding: 6px; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: 20px; box-shadow: var(--gk-shadow-2); }
   .gk-tabbar__line { position: absolute; inset: 0; background: var(--gk-accent-soft); opacity: 0; pointer-events: none; }
   .gk-tabbar a, .gk-tabbar button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--gk-muted); font-size: 10.5px; font-weight: var(--gk-w-strong); }
   .gk-tabbar a[aria-current] { color: var(--gk-accent); }

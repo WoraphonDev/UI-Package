@@ -2,6 +2,20 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.31.0 — 2026-12-06
+**Phone apps: Gecko keeps clear of the notch, rounded corners and home bar.** The kit already runs in a phone app made
+from a web page (a PWA, or a Next.js / Nuxt site wrapped by Capacitor); now nothing hides under the phone's edges when
+the page runs edge to edge (`viewport-fit=cover` in the viewport meta). Nothing moves on desktop or in a normal browser tab.
+- `@gecko-ui-kit/tokens` 0.3.0: new `--gk-safe-t`, `--gk-safe-r`, `--gk-safe-b`, `--gk-safe-l` (read from
+  `env(safe-area-inset-*)`, 0 when there is no notch). Set them yourself if your app already pads for the notch.
+- `@gecko-ui-kit/shell` 0.4.0: the topbar, sidebar, phone tab bar and page padding make room for them.
+- `@gecko-ui-kit/overlays` 0.8.0: modal and drawer (and their phone sheets), toasts, lightbox, fixed cookie banner and
+  fixed loading bar make room for them.
+- `@gecko-ui-kit/components` 0.23.0: the fixed speed dial makes room for them. Fixed: a data grid's select cell (e.g.
+  Category) opened the browser's own grey list; it now opens the Gecko dropdown when `@gecko-ui-kit/overlays` is loaded.
+- `@gecko-ui-kit/react` 0.3.0 and `@gecko-ui-kit/vue` 0.3.0: new guide "Phone apps (PWA, Capacitor)" with the
+  Next.js / Nuxt viewport setting; they ask for the versions above.
+
 ## 0.30.0 — 2026-12-06
 **Breaking: everything Gecko draws is now namespaced**, so the kit can sit inside an app that already has its own
 look (found while trying `@gecko-ui-kit/react` in a real Next.js app, where `.btn`, `.card`, `.badge`, `.input` and
