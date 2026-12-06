@@ -8,6 +8,9 @@ on:
   pull_request:
   workflow_dispatch:
 
+env:
+  CHECK_WORKERS: 4          # GitHub's machines check 4 pages side by side (a laptop uses 2)
+
 concurrency:
   group: check-${{ github.ref }}
   cancel-in-progress: true
@@ -27,10 +30,10 @@ jobs:
       - name: Show what npm would pack
         run: npm pack --dry-run --workspaces
 
-  playground:
-    name: Playground + React + Vue (desktop + phone)
+  react:
+    name: React components (desktop + phone)
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -40,10 +43,38 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Install the test browser
         run: npx playwright install --with-deps chromium
-      - name: React components (server render, hydrate, check, unmount)
+      - name: Server render, hydrate, check, unmount
         run: npm run check:react
-      - name: Vue components (server render, hydrate, check, unmount, mount again)
+
+  vue:
+    name: Vue components (desktop + phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Server render, hydrate, check, unmount, mount again
         run: npm run check:vue
+
+  playground:
+    name: Playground pages (desktop + phone)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
       - name: Open every page and try every control
         run: npm run check:smoke
 

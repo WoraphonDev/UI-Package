@@ -11,6 +11,7 @@
     npm run check:layout -- --base main~3       compare with another commit
     npm run check:layout -- buttons             only pages whose route contains "buttons"
 
+  LAYOUT_FORCE=1 compares even when nothing changed (a run against itself must find nothing: shows the check is steady).
   On GitHub the workflow sets LAYOUT_BASE to the commit before the push (or the pull request's base).
 
   A change that is MEANT to move things (a new icon, a longer label) is fine: say so, and the check lets
@@ -33,7 +34,7 @@ const args = process.argv.slice(2);
 const baseArg = args.indexOf('--base');
 const BASE_REF = (baseArg >= 0 ? args[baseArg + 1] : process.env.LAYOUT_BASE) || 'HEAD';
 const only = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--base');
-const WORKERS = Number(process.env.LAYOUT_WORKERS || 4);
+const WORKERS = Number(process.env.LAYOUT_WORKERS || process.env.CHECK_WORKERS || 2);   // pages side by side (GitHub uses 4)
 const TOL = 2;                                   // px a box may differ before it counts as moved
 const REPORT = join(ROOT, '.layout-report');
 const PATHS = ['packages', 'playground'];
@@ -44,7 +45,7 @@ const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8', stdi
 let base;
 try { base = git('rev-parse', '--verify', `${BASE_REF}^{commit}`).trim(); }
 catch { console.log(`layout: skipped, the commit "${BASE_REF}" is not here (first push or a rewritten history).`); process.exit(0); }
-try { git('diff', '--quiet', base, '--', ...PATHS); console.log(`layout: nothing in packages/ or playground/ changed since ${base.slice(0, 7)}, nothing to compare.`); process.exit(0); }
+try { if (process.env.LAYOUT_FORCE) throw 0; git('diff', '--quiet', base, '--', ...PATHS); console.log(`layout: nothing in packages/ or playground/ changed since ${base.slice(0, 7)}, nothing to compare.`); process.exit(0); }
 catch { /* there are changes: go on */ }
 
 /* ---- changes someone said are meant ---- */
@@ -117,8 +118,12 @@ const VIEWS = [
 ];
 
 let loads = 0;
+const LOAD_FAILED = 'load failed';
 async function open(page, srv, r) {
-  await page.goto(`${url(srv)}?l=${++loads}${r.hash}`, { waitUntil: 'load' });
+  for (let tries = 2; ; tries--) {             // a slow network (GSAP comes from a CDN) gets one more go
+    try { await page.goto(`${url(srv)}?l=${++loads}${r.hash}`, { waitUntil: 'load', timeout: 45000 }); break; }
+    catch (e) { if (tries <= 1) return LOAD_FAILED; }
+  }
   try {
     await page.waitForFunction((label) => document.querySelector('.pg-ex, .pg-prose') && document.title.includes(label), r.label, { timeout: 10000 });
   } catch { return null; }
@@ -152,21 +157,21 @@ const t0 = Date.now();
 const browser = await chromium.launch();
 try {
   await rm(REPORT, { recursive: true, force: true });
-  for (const v of VIEWS) {
+  for (const v of VIEWS) {                           // desktop, then phone (one at a time: easier on the machine)
     const queue = [...routes];
     const worker = async () => {
       const ctx = await browser.newContext(v.ctx);
       await ctx.addInitScript((theme) => { Math.random = () => 0.42; try { localStorage.setItem('tandem-pg:theme', theme); } catch {} }, v.ctx.colorScheme);
       const [pa, pb] = [await ctx.newPage(), await ctx.newPage()];
       for (let r; (r = queue.shift()); ) {
-        let a = await open(pa, oldSrv, r);
+        let [a, b] = await Promise.all([open(pa, oldSrv, r), open(pb, newSrv, r)]);   // before and after at once
+        if (a === LOAD_FAILED || b === LOAD_FAILED) { found.push({ pass: v.pass, hash: r.hash, diffs: [{ text: `the page did not finish loading in 45 s, twice (${a === LOAD_FAILED ? 'before' : 'after'} version): slow network? run it again` }], ok: false }); continue; }
         if (!a) { skipped.push(`${r.hash} (new page, nothing to compare)`); continue; }
-        let b = await open(pb, newSrv, r);
         if (!b) { found.push({ pass: v.pass, hash: r.hash, diffs: [{ text: 'the page did not open' }], ok: false }); continue; }
         let diffs = compare(a, b);
         if (diffs.length) {                            // measure both again, so a slow image or font does not count
-          [a, b] = [await open(pa, oldSrv, r), await open(pb, newSrv, r)];
-          diffs = a && b ? compare(a, b) : diffs;
+          [a, b] = await Promise.all([open(pa, oldSrv, r), open(pb, newSrv, r)]);
+          diffs = a && b && a !== LOAD_FAILED && b !== LOAD_FAILED ? compare(a, b) : diffs;
         }
         if (!diffs.length) continue;
         const ok = isOk(r.hash);

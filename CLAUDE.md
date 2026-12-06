@@ -69,8 +69,11 @@ sideways scroll, or a control that does not change its code)
 moved or changed size by more than 2px; pictures go to `.layout-report/`). A change meant to move things passes with a
 commit-message line `Layout-OK: foundations/icons pickers/seg` (or `all`); before committing use
 `LAYOUT_OK="foundations/icons" npm test`. Never add Layout-OK for a page you have not looked at.
-GitHub Actions runs all five on every push (`.github/workflows/check.yml`; the layout job compares with the commit before
-the push and uploads the pictures when it fails). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
+GitHub Actions runs all five on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
+layout job compares with the commit before the push and uploads the pictures when it fails).
+Speed: React, Vue and layout check 2 pages side by side on a laptop (the owner's has 8 GB, more makes it struggle) and
+4 on GitHub (`CHECK_WORKERS`). `npm test` runs the steps one after another (about 7 minutes); keep it that way.
+`LAYOUT_FORCE=1 npm run check:layout` compares the page with itself and must find nothing (shows the check is steady). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
 
 ## How to add a new motion (the owner will ask for this often)
 1. Write it in `packages/motion/src/<file>.js` and export it from `packages/motion/index.js`.

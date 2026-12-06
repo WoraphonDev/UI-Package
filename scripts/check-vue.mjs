@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Checks @gecko-ui-kit/vue the way a Nuxt app would use it. A few minutes.
+  Checks @gecko-ui-kit/vue the way a Nuxt app would use it. About two minutes.
 
     npm run check:vue              every fixture
     npm run check:vue -- Rating    only fixtures whose name contains "Rating"
@@ -10,7 +10,7 @@
      package's .d.ts files (tsc).
   2. Exports: every runtime export has a type, no two files export the same name.
   3. Server: every fixture is drawn with renderToString; nothing may throw or warn (Vue warnings included).
-  4. Browser, desktop 1280×800 light, then phone 375×812 dark with reduced motion, one fixture at a time: its server
+  4. Browser, desktop 1280×800 light, then phone 375×812 dark with reduced motion, one fixture at a time in each of 2 pages side by side (CHECK_WORKERS=4 on GitHub, 1 for a single page): its server
      HTML is hydrated, its check() runs, it is unmounted and nothing may be left on screen; then it is mounted once
      more from scratch and unmounted again (catches clean-up that only works once).
      No JavaScript error, console warning (Vue or GSAP), hydration mismatch or sideways scroll is allowed.
@@ -27,6 +27,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG = join(ROOT, 'packages/vue');
 const OUT = join(ROOT, '.cache/vue-check');
 const only = process.argv.slice(2).find((a) => !a.startsWith('--'));
+const WORKERS = Number(process.env.CHECK_WORKERS || 2);   // pages per pass that check fixtures side by side (GitHub uses 4)
 const problems = [];
 const bad = (where, what) => problems.push(`[${where}] ${what}`);
 const t0 = Date.now();
@@ -103,18 +104,25 @@ try {
   await Promise.all([
     ['desktop', { viewport: { width: 1280, height: 800 }, colorScheme: 'light' }, 'light'],
     ['phone', { viewport: { width: 375, height: 812 }, colorScheme: 'dark', reducedMotion: 'reduce', isMobile: true, hasTouch: true }, 'dark'],
-  ].map(async ([pass, c, theme]) => {   // the two passes run side by side
-    const opts = c;
-    const context = await browser.newContext(opts);
-    const pg = await context.newPage();
-    pg.on('pageerror', (e) => bad(pass, `page error: ${e.message}`));
-    pg.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) bad(pass, `${r.status()} for ${r.url().replace(BASE, '')}`); });
-    await pg.goto(`${BASE}/.cache/vue-check/${theme}.html`, { waitUntil: 'load' });
-    await pg.waitForFunction(() => window.__gecko, null, { timeout: 15000 });
-    const res = await pg.evaluate((names) => window.__gecko.checkAll(names), rendered.map((r) => r.name));
-    res.forEach((p) => bad(`${pass}] [${p.fx}`, p.what));
-    console.log(`${pass}: ${rendered.length} fixtures hydrated, checked, unmounted, mounted again and unmounted, one at a time`);
-    await context.close();
+  ].map(async ([pass, c, theme]) => {   // the two passes run side by side, each split over WORKERS pages
+    const names = rendered.map((r) => r.name);
+    const chunks = Array.from({ length: Math.min(WORKERS, names.length) }, (_, w) => names.filter((_, i) => i % WORKERS === w));
+    await Promise.all(chunks.map(async (chunk) => {
+      const context = await browser.newContext(c);
+      const pg = await context.newPage();
+      pg.on('pageerror', (e) => bad(pass, `page error: ${e.message}`));
+      pg.on('response', (r) => { if (r.status() >= 400 && r.url().startsWith(BASE)) bad(pass, `${r.status()} for ${r.url().replace(BASE, '')}`); });
+      await pg.goto(`${BASE}/.cache/vue-check/${theme}.html`, { waitUntil: 'load' });
+      await pg.waitForFunction(() => window.__gecko, null, { timeout: 15000 });
+      // keep only this page's fixtures: each one is its own app, so ids (useId) may repeat between fixtures
+      const res = await pg.evaluate((names) => {
+        document.querySelectorAll('section[data-fx]').forEach((s) => { if (!names.includes(s.dataset.fx)) s.remove(); });
+        return window.__gecko.checkAll(names);
+      }, chunk);
+      res.forEach((p) => bad(`${pass}] [${p.fx}`, p.what));
+      await context.close();
+    }));
+    console.log(`${pass}: ${rendered.length} fixtures hydrated, checked, unmounted, mounted again and unmounted, one at a time (${chunks.length} pages side by side)`);
   }));
 } finally { await browser.close(); server.close(); }
 
