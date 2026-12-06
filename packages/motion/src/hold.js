@@ -7,8 +7,8 @@
    round a round icon button instead. Space or Enter held down works the same. */
 import { g, RM, $$ } from './core.js';
 
-const TICK = '<svg class="hold__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
-const RING = '<svg class="hold__ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="hold__track" cx="50" cy="50" r="47" pathLength="1"/><circle class="hold__arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
+const TICK = '<svg class="gk-hold__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
+const RING = '<svg class="gk-hold__ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="gk-hold__track" cx="50" cy="50" r="47" pathLength="1"/><circle class="gk-hold__arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
 const TONES = new Set(['accent', 'bad', 'good', 'warn']);
 
 /**
@@ -35,19 +35,19 @@ export const holdConfirm = (btn, opts = {}) => {
   const label0 = btn.querySelector(':scope > span')?.textContent ?? '';
   const icon0 = btn.querySelector(':scope > svg')?.outerHTML ?? '';
   const aria0 = btn.getAttribute('aria-label');
-  btn.classList.add('hold', `hold--${ring ? 'ring' : 'fill'}`, `hold--${TONES.has(o.tone) ? o.tone : 'bad'}`);
+  btn.classList.add('gk-hold', `gk-hold--${ring ? 'ring' : 'fill'}`, `gk-hold--${TONES.has(o.tone) ? o.tone : 'bad'}`);
 
   // the coloured copy of the button's face that floods in (fill look), or the circle (ring look)
   let fill = null;
   if (ring) btn.insertAdjacentHTML('beforeend', RING);
-  else { fill = document.createElement('span'); fill.className = 'hold__fill'; fill.setAttribute('aria-hidden', 'true'); fill.innerHTML = `<span class="hold__face">${btn.innerHTML}</span>`; btn.append(fill); }
-  const arc = btn.querySelector(':scope > .hold__ring .hold__arc');
-  const sr = document.createElement('span'); sr.className = 'hold__sr'; sr.setAttribute('role', 'status'); btn.append(sr);
+  else { fill = document.createElement('span'); fill.className = 'gk-hold__fill'; fill.setAttribute('aria-hidden', 'true'); fill.innerHTML = `<span class="gk-hold__face">${btn.innerHTML}</span>`; btn.append(fill); }
+  const arc = btn.querySelector(':scope > .gk-hold__ring .gk-hold__arc');
+  const sr = document.createElement('span'); sr.className = 'gk-hold__sr'; sr.setAttribute('role', 'status'); btn.append(sr);
   if (o.hint && !btn.title) { btn.dataset.holdTitle = '1'; btn.title = o.hint; }
 
   const faces = () => [btn, fill?.firstChild].filter(Boolean);
-  const icons = () => faces().map((f) => f.querySelector(':scope > svg:not(.hold__ring)')).filter(Boolean);
-  const labels = () => faces().map((f) => f.querySelector(':scope > span:not(.hold__fill):not(.hold__sr)')).filter(Boolean);
+  const icons = () => faces().map((f) => f.querySelector(':scope > svg:not(.gk-hold__ring)')).filter(Boolean);
+  const labels = () => faces().map((f) => f.querySelector(':scope > span:not(.gk-hold__fill):not(.gk-hold__sr)')).filter(Boolean);
 
   const p = { v: 0 };
   let state = 'idle', run = null, hintT = null, backT = null, pid = null;
@@ -104,17 +104,17 @@ export const holdConfirm = (btn, opts = {}) => {
     confirm() {
       if (state === 'done') return api;
       state = 'done'; run?.kill(); clearTimeout(hintT); p.v = 1; draw();
-      btn.classList.add('is-done'); btn.setAttribute('aria-disabled', 'true');
+      btn.classList.add('gk-is-done'); btn.setAttribute('aria-disabled', 'true');
       if (aria0) btn.setAttribute('aria-label', o.done);
       // the icon becomes a tick that draws itself
-      faces().forEach((f) => { const i = f.querySelector(':scope > svg:not(.hold__ring)'); const t = document.createElement('template'); t.innerHTML = TICK; const tick = t.content.firstElementChild; i ? i.replaceWith(tick) : f.prepend(tick); });
-      const paths = faces().map((f) => f.querySelector(':scope > .hold__tick path'));
+      faces().forEach((f) => { const i = f.querySelector(':scope > svg:not(.gk-hold__ring)'); const t = document.createElement('template'); t.innerHTML = TICK; const tick = t.content.firstElementChild; i ? i.replaceWith(tick) : f.prepend(tick); });
+      const paths = faces().map((f) => f.querySelector(':scope > .gk-hold__tick path'));
       setLabel(o.done); sr.textContent = o.done; buzz([12, 50, 18]);
       if (RM()) paths.forEach((x) => x.setAttribute('stroke-dashoffset', '0'));
       else {
         g.to(paths, { attr: { 'stroke-dashoffset': 0 }, duration: 0.4, ease: 'power2.out', delay: 0.08 });
         g.fromTo(btn, { scale: 0.96 }, { keyframes: { scale: [0.96, 1.06, 1] }, duration: 0.5, ease: 'power2.out', clearProps: 'scale' });
-        const burst = document.createElement('span'); burst.className = 'hold__burst'; burst.setAttribute('aria-hidden', 'true'); btn.append(burst);
+        const burst = document.createElement('span'); burst.className = 'gk-hold__burst'; burst.setAttribute('aria-hidden', 'true'); btn.append(burst);
         g.fromTo(burst, { scale: 1, opacity: 0.55 }, { scale: ring ? 1.7 : 1.25, opacity: 0, duration: 0.6, ease: 'power2.out', onComplete: () => burst.remove() });
       }
       o.onConfirm?.(btn, api);
@@ -124,18 +124,18 @@ export const holdConfirm = (btn, opts = {}) => {
     /** Back to the start: the colour drains, the icon and label come back. */
     reset() {
       clearTimeout(backT); clearTimeout(hintT); run?.kill();
-      state = 'idle'; btn.classList.remove('is-done'); btn.removeAttribute('aria-disabled');
+      state = 'idle'; btn.classList.remove('gk-is-done'); btn.removeAttribute('aria-disabled');
       if (aria0) btn.setAttribute('aria-label', aria0);
-      faces().forEach((f) => { const t = f.querySelector(':scope > .hold__tick'); if (t) { if (icon0) { const x = document.createElement('template'); x.innerHTML = icon0; t.replaceWith(x.content.firstElementChild); } else t.remove(); } });
+      faces().forEach((f) => { const t = f.querySelector(':scope > .gk-hold__tick'); if (t) { if (icon0) { const x = document.createElement('template'); x.innerHTML = icon0; t.replaceWith(x.content.firstElementChild); } else t.remove(); } });
       setLabel(label0); sr.textContent = '';
       if (RM()) { p.v = 0; draw(); } else run = g.to(p, { v: 0, duration: 0.4, ease: 'power2.inOut', onUpdate: draw });
       return api;
     },
     destroy() {
       clearTimeout(backT); clearTimeout(hintT); run?.kill(); ac.abort();
-      fill?.remove(); btn.querySelector(':scope > .hold__ring')?.remove(); sr.remove();
+      fill?.remove(); btn.querySelector(':scope > .gk-hold__ring')?.remove(); sr.remove();
       if (btn.dataset.holdTitle) { btn.removeAttribute('title'); delete btn.dataset.holdTitle; }
-      btn.classList.remove('hold', 'hold--ring', 'hold--fill', 'is-done', ...[...TONES].map((t) => `hold--${t}`));
+      btn.classList.remove('gk-hold', 'gk-hold--ring', 'gk-hold--fill', 'gk-is-done', ...[...TONES].map((t) => `gk-hold--${t}`));
       delete btn.__hold;
     },
   };

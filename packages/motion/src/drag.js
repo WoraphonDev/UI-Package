@@ -15,7 +15,7 @@ export const landFrom = (el, rect, { squash = true, rotate = 0 } = {}) => {
 /**
  * Start a drag from a pointerdown event.
  * el.addEventListener('pointerdown', e => drag(el, e, {
- *   targets: '.lane',                          // drop zones (get .is-target while hovered)
+ *   targets: '.lane',                          // drop zones (get .gk-is-target while hovered)
  *   onDrop: (zone, rect) => { zone.append(el); landFrom(el, rect); }, // return false to snap back
  *   onClick: () => openDetails(),               // a press without moving
  * }))
@@ -26,7 +26,7 @@ export const drag = (el, e, { lift = { scale: 1.04, rotation: 1.5 }, targets = '
   let started = false, armed = !touch, over = null, dx = 0, dy = 0;
   const start = () => {
     if (started) return; started = true;
-    el.classList.add('is-drag'); document.body.classList.add('is-dragging');
+    el.classList.add('gk-is-drag'); document.body.classList.add('gk-is-dragging');
     if (touch && navigator.vibrate) navigator.vibrate(8);
     g.to(el, { ...lift, duration: 0.22, ease: 'power2.out' }); onStart?.();
   };
@@ -39,13 +39,13 @@ export const drag = (el, e, { lift = { scale: 1.04, rotation: 1.5 }, targets = '
     el.style.pointerEvents = 'none';
     const t = document.elementFromPoint(ev.clientX, ev.clientY)?.closest(targets) ?? null;
     el.style.pointerEvents = '';
-    if (t !== over) { over?.classList.remove('is-target'); over = t; over?.classList.add('is-target'); }
+    if (t !== over) { over?.classList.remove('gk-is-target'); over = t; over?.classList.add('gk-is-target'); }
     onMove?.(dx, dy, over, ev);
   };
   const back = () => g.to(el, { x: 0, y: 0, rotation: 0, scale: 1, duration: 0.45, ease: 'back.out(1.8)', clearProps: 'transform' });
   const end = () => {
     removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', cancel);
-    el.classList.remove('is-drag'); document.body.classList.remove('is-dragging'); over?.classList.remove('is-target');
+    el.classList.remove('gk-is-drag'); document.body.classList.remove('gk-is-dragging'); over?.classList.remove('gk-is-target');
   };
   const up = () => {
     lp?.kill(); end();

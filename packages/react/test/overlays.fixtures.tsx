@@ -21,7 +21,7 @@ function ModalDemo({ log }: { log: Log }) {
     <Modal open={open} onClose={() => { setOpen(false); log('close'); }} title={title} sub={title === 'Edit bike' ? 'Honda Click' : ''}
       footer={foot ? <Button className="ok" onClick={() => setOpen(false)}>Done</Button> : null}>
       <p className="inside">Hello from React</p>
-      <input className="field" aria-label="Plate" />
+      <input className="gk-field" aria-label="Plate" />
       <button type="button" className="retitle" onClick={() => setTitle('Edit scooter')}>Rename</button>
       <button type="button" className="nofoot" onClick={() => setFoot(false)}>No footer</button>
     </Modal>
@@ -43,9 +43,9 @@ function DrawerDemo({ log }: { log: Log }) {
   return <>
     <Button className="open" onClick={() => setOpen(true)}>Open</Button>
     <Drawer open={open} onClose={() => { setOpen(false); log('close'); }} title="Somchai K." sub="Customer since 2023" side="left"
-      head={<span className="av av--teal head-av">SK</span>} footer={<Button className="msg">Message</Button>}>
-      <section className="card d-card">Bookings: 12</section>
-      <section className="card d-card">Rating: 4.8</section>
+      head={<span className="gk-av gk-av--teal head-av">SK</span>} footer={<Button className="msg">Message</Button>}>
+      <section className="gk-card d-card">Bookings: 12</section>
+      <section className="gk-card d-card">Rating: 4.8</section>
     </Drawer>
   </>;
 }
@@ -63,7 +63,7 @@ function ConfirmDemo({ log }: { log: Log }) {
 function PopoverDemo({ log }: { log: Log }) {
   const ref = useRef<PopoverHandle>(null);
   return <>
-    <Popover ref={ref} align="end" label="Share" className="pop--wide" onOpenChange={(o) => log('open', o)}
+    <Popover ref={ref} align="end" label="Share" className="gk-pop--wide" onOpenChange={(o) => log('open', o)}
       content={(close) => <div className="share"><b>Share this booking</b><button type="button" className="copy" onClick={close}>Copy link</button></div>}>
       <Button className="trigger">Share</Button>
     </Popover>
@@ -137,7 +137,7 @@ function BarDemo({ log }: { log: Log }) {
   const [busy, setBusy] = useState(false);
   const ref = useRef<LoadingBarHandle>(null);
   return <>
-    <LoadingBar ref={ref} active={busy} delay={0} color="var(--good)" label="Saving" />
+    <LoadingBar ref={ref} active={busy} delay={0} color="var(--gk-good)" label="Saving" />
     <Button className="go" onClick={() => setBusy(true)}>Go</Button>
     <Button className="stop" onClick={() => { setBusy(false); log(ref.current?.loads); }}>Stop</Button>
   </>;
@@ -196,24 +196,24 @@ export default [
     render: ({ log }) => <ModalDemo log={log} />,
     check: async (root, t) => {
       await t.click('.open'); await t.sleep(700);
-      if (!$('.modal .modal__body .inside')) return 'children not inside the modal';
-      if (!$('.modal .modal__foot .ok')) return 'footer not inside the modal';
-      if ($('.modal h3')?.textContent !== 'Edit bike' || $('.modal')?.getAttribute('aria-label') !== 'Edit bike') return 'title not shown';
-      if ($('.modal .modal__head p')?.textContent !== 'Honda Click') return 'sub not shown';
-      if (document.activeElement !== $('.modal .field')) return 'focus did not go to the first field';
-      const box = $('.modal');
-      await t.click($('.modal .retitle')); await t.sleep(100);
-      if ($('.modal') !== box) return 'modal was rebuilt on a title change';
-      if ($('.modal h3')?.textContent !== 'Edit scooter' || box?.getAttribute('aria-label') !== 'Edit scooter') return 'title did not change while open';
-      if (!$<HTMLElement>('.modal .modal__head p')?.hidden) return 'empty sub still shown';
-      await t.click($('.modal .nofoot')); await t.sleep(50);
-      if ($<HTMLElement>('.modal .modal__foot')?.style.display !== 'none') return 'footer did not go';
+      if (!$('.gk-modal .gk-modal__body .inside')) return 'children not inside the modal';
+      if (!$('.gk-modal .gk-modal__foot .ok')) return 'footer not inside the modal';
+      if ($('.gk-modal h3')?.textContent !== 'Edit bike' || $('.gk-modal')?.getAttribute('aria-label') !== 'Edit bike') return 'title not shown';
+      if ($('.gk-modal .gk-modal__head p')?.textContent !== 'Honda Click') return 'sub not shown';
+      if (document.activeElement !== $('.gk-modal .gk-field')) return 'focus did not go to the first field';
+      const box = $('.gk-modal');
+      await t.click($('.gk-modal .retitle')); await t.sleep(100);
+      if ($('.gk-modal') !== box) return 'modal was rebuilt on a title change';
+      if ($('.gk-modal h3')?.textContent !== 'Edit scooter' || box?.getAttribute('aria-label') !== 'Edit scooter') return 'title did not change while open';
+      if (!$<HTMLElement>('.gk-modal .gk-modal__head p')?.hidden) return 'empty sub still shown';
+      await t.click($('.gk-modal .nofoot')); await t.sleep(50);
+      if ($<HTMLElement>('.gk-modal .gk-modal__foot')?.style.display !== 'none') return 'footer did not go';
       esc(); await t.sleep(700);
-      if ($('.modal')) return 'Esc did not close';
+      if ($('.gk-modal')) return 'Esc did not close';
       if (!t.logged.some((l) => l[0] === 'close')) return 'onClose not called on Esc';
       await t.click('.open'); await t.sleep(700);
-      ($('.modal [data-close]') as HTMLElement).click(); await t.sleep(700);
-      if ($('.modal')) return '✕ did not close';
+      ($('.gk-modal [data-close]') as HTMLElement).click(); await t.sleep(700);
+      if ($('.gk-modal')) return '✕ did not close';
     },
   },
   {
@@ -221,13 +221,13 @@ export default [
     render: () => <ModalNodeTitle />,
     check: async (root, t) => {
       await t.click('.open'); await t.sleep(600);
-      const m = $('.modal');
-      if (!m?.classList.contains('modal--lg')) return 'size not applied';
+      const m = $('.gk-modal');
+      if (!m?.classList.contains('gk-modal--lg')) return 'size not applied';
       if (!m.querySelector('h3 .node-title b')) return 'React title not inside h3';
       const id = m.getAttribute('aria-labelledby');
       if (!id || document.getElementById(id) !== m.querySelector('h3')) return 'not labelled by its title';
-      ($('.scrim') as HTMLElement).click(); await t.sleep(700);
-      if ($('.modal')) return 'scrim did not close';
+      ($('.gk-scrim') as HTMLElement).click(); await t.sleep(700);
+      if ($('.gk-modal')) return 'scrim did not close';
     },
   },
   {
@@ -235,14 +235,14 @@ export default [
     render: ({ log }) => <DrawerDemo log={log} />,
     check: async (root, t) => {
       await t.click('.open'); await t.sleep(800);
-      const d = $('.drawer');
-      if (!d?.classList.contains('drawer--left')) return 'side not applied';
-      if (d.querySelectorAll('.drawer__body .d-card').length !== 2) return 'children not inside the body';
-      if (!d.querySelector('.drawer__title .head-av')) return 'head not before the title';
-      if (d.querySelector('h3')?.textContent !== 'Somchai K.' || d.querySelector('.drawer__head p')?.textContent !== 'Customer since 2023') return 'title / sub wrong';
-      if (!d.querySelector('.drawer__foot .msg')) return 'footer missing';
+      const d = $('.gk-drawer');
+      if (!d?.classList.contains('gk-drawer--left')) return 'side not applied';
+      if (d.querySelectorAll('.gk-drawer__body .d-card').length !== 2) return 'children not inside the body';
+      if (!d.querySelector('.gk-drawer__title .head-av')) return 'head not before the title';
+      if (d.querySelector('h3')?.textContent !== 'Somchai K.' || d.querySelector('.gk-drawer__head p')?.textContent !== 'Customer since 2023') return 'title / sub wrong';
+      if (!d.querySelector('.gk-drawer__foot .msg')) return 'footer missing';
       (d.querySelector('[data-close]') as HTMLElement).click(); await t.sleep(800);
-      if ($('.drawer')) return 'did not close';
+      if ($('.gk-drawer')) return 'did not close';
       if (t.logged.length !== 1) return 'onClose not called once';
     },
   },
@@ -251,16 +251,16 @@ export default [
     render: ({ log }) => <ConfirmDemo log={log} />,
     check: async (root, t) => {
       await t.click('.ask'); await t.sleep(600);
-      const m = $('.modal');
+      const m = $('.gk-modal');
       if (!m) return 'no dialog';
       if (m.querySelector('h3')?.textContent !== 'Cancel <b>booking</b>?' || m.querySelector('h3 b')) return 'title not shown as plain text';
       if (m.getAttribute('aria-label') !== 'Cancel <b>booking</b>?') return 'aria-label wrong';
-      if (!m.querySelector('.btn--danger')) return 'danger button missing';
+      if (!m.querySelector('.gk-btn--danger')) return 'danger button missing';
       (m.querySelector('[data-ok]') as HTMLElement).click(); await t.sleep(700);
       if (JSON.stringify(t.logged) !== '[["hook",true]]') return 'OK did not resolve true: ' + JSON.stringify(t.logged);
       await t.click('.ask2'); await t.sleep(600);
       esc(); await t.sleep(700);
-      if ($('.modal')) return 'Esc did not close';
+      if ($('.gk-modal')) return 'Esc did not close';
       if (JSON.stringify(t.logged[1]) !== '["plain",false]') return 'Esc did not resolve false';
     },
   },
@@ -270,19 +270,19 @@ export default [
     check: async (root, t) => {
       const trig = t.$('.trigger')!;
       await t.click(trig); await t.sleep(500);
-      const p = $('.pop.pop--wide');
+      const p = $('.gk-pop.gk-pop--wide');
       if (!p?.querySelector('.share b')) return 'React content not inside the popover';
       if (p.getAttribute('aria-label') !== 'Share') return 'label not applied';
       if (trig.getAttribute('aria-expanded') !== 'true') return 'trigger not marked expanded';
       if (parseFloat(p.style.left) + p.offsetWidth > innerWidth - 7) return 'placed off screen';
       if (document.activeElement !== p.querySelector('.copy')) return 'focus did not go in';
       await t.click(p.querySelector('.copy')); await t.sleep(500);
-      if ($('.pop')) return 'close() from the content did not close it';
+      if ($('.gk-pop')) return 'close() from the content did not close it';
       if (JSON.stringify(t.logged) !== '[["open",true],["open",false]]') return 'onOpenChange wrong: ' + JSON.stringify(t.logged);
       await t.click('.byref'); await t.sleep(400);
-      if (!$('.pop .share')) return 'ref.open() did not open';
+      if (!$('.gk-pop .share')) return 'ref.open() did not open';
       await t.click(trig); await t.sleep(500);
-      if ($('.pop')) return 'trigger click did not close it';
+      if ($('.gk-pop')) return 'trigger click did not close it';
     },
   },
   {
@@ -290,12 +290,12 @@ export default [
     render: ({ log }) => <PopoverControlled log={log} />,
     check: async (root, t) => {
       await t.click('.trigger'); await t.sleep(400);
-      if (!$('.pop .ctl-inside')) return 'did not open';
+      if (!$('.gk-pop .ctl-inside')) return 'did not open';
       await t.click('.shut'); await t.sleep(400);
-      if ($('.pop')) return 'open=false did not close';
+      if ($('.gk-pop')) return 'open=false did not close';
       await t.click('.trigger'); await t.sleep(400);
       esc(); await t.sleep(500);
-      if ($('.pop')) return 'Esc did not close';
+      if ($('.gk-pop')) return 'Esc did not close';
       if (JSON.stringify(t.logged) !== '[[true],[true],[false]]') return 'onOpenChange wrong: ' + JSON.stringify(t.logged);
     },
   },
@@ -304,19 +304,19 @@ export default [
     render: ({ log }) => <MenuDemo log={log} />,
     check: async (root, t) => {
       await t.click('.trigger'); await t.sleep(400);
-      const p = $('.pop.pop--menu');
+      const p = $('.gk-pop.gk-pop--menu');
       if (!p) return 'menu did not open';
-      if (p.querySelector('.menu__label')?.textContent !== 'Booking') return 'section heading missing';
-      const rows = p.querySelectorAll<HTMLElement>('.menu__item');
+      if (p.querySelector('.gk-menu__label')?.textContent !== 'Booking') return 'section heading missing';
+      const rows = p.querySelectorAll<HTMLElement>('.gk-menu__item');
       if (rows.length !== 2 || !p.querySelector('hr')) return 'rows / line wrong';
       if (rows[0].querySelector('kbd')?.textContent !== '<E>') return 'kbd not shown as text';
-      if (rows[1].textContent !== 'Cancel <b>booking</b>' || !rows[1].classList.contains('is-danger')) return 'danger row wrong';
+      if (rows[1].textContent !== 'Cancel <b>booking</b>' || !rows[1].classList.contains('gk-is-danger')) return 'danger row wrong';
       rows[0].click(); await t.sleep(400);
-      if ($('.pop')) return 'did not close after picking';
+      if ($('.gk-pop')) return 'did not close after picking';
       if (JSON.stringify(t.logged) !== '[["run","edit"],["select","Edit",1]]') return 'run / onSelect wrong: ' + JSON.stringify(t.logged);
       await t.click('.trigger'); await t.sleep(300);
       await t.click('.trigger'); await t.sleep(400);
-      if ($('.pop')) return 'second click on the trigger did not close it';
+      if ($('.gk-pop')) return 'second click on the trigger did not close it';
     },
   },
   {
@@ -327,19 +327,19 @@ export default [
       const row = t.$('li[data-row="2"]')!, r = row.getBoundingClientRect();
       row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5 }));
       await t.sleep(400);
-      const m = $('.pop.ctx');
+      const m = $('.gk-pop.gk-ctx');
       if (!m) return 'right-click did not open it';
-      if (m.querySelector('.ctx__label')?.textContent !== 'Bike 2') return 'items function did not get the row';
-      const items = [...m.querySelectorAll<HTMLElement>('.ctx__item')];
+      if (m.querySelector('.gk-ctx__label')?.textContent !== 'Bike 2') return 'items function did not get the row';
+      const items = [...m.querySelectorAll<HTMLElement>('.gk-ctx__item')];
       const tick = items.find((b) => b.textContent?.includes('Dark rows'))!;
       if (tick.getAttribute('aria-checked') !== 'false') return 'checked item not drawn';
       tick.click(); await t.sleep(500);
-      if ($('.pop.ctx')) return 'did not close after picking';
+      if ($('.gk-pop.gk-ctx')) return 'did not close after picking';
       if (JSON.stringify(t.logged) !== '[["select","Dark rows","2",true]]') return 'onSelect wrong: ' + JSON.stringify(t.logged);
       if (rowItems.current[0].checked !== false) return 'changed the app’s own item';
       row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5 }));
       await t.sleep(400);
-      [...document.querySelectorAll<HTMLElement>('.pop.ctx .ctx__item')].find((b) => b.textContent?.includes('Rename'))!.click(); await t.sleep(500);
+      [...document.querySelectorAll<HTMLElement>('.gk-pop.gk-ctx .gk-ctx__item')].find((b) => b.textContent?.includes('Rename'))!.click(); await t.sleep(500);
       if (JSON.stringify(t.logged.slice(1)) !== '[["run","2"],["select","Rename","2",null]]') return 'run wrong: ' + JSON.stringify(t.logged);
     },
   },
@@ -351,19 +351,19 @@ export default [
       if (b1.parentElement?.getAttribute('data-gecko') !== 'Tooltip') return 'child not wrapped';
       b1.dispatchEvent(new PointerEvent('pointerenter')); await t.sleep(300);
       const phone = innerWidth <= 760;
-      const tip = $('.tip[role="tooltip"][id]');
+      const tip = $('.gk-tip[role="tooltip"][id]');
       if (phone) { if (tip) return 'tooltip shown on a phone'; return; }
       if (!tip || tip.textContent !== 'Edit booking') return 'tooltip did not show';
       if (b1.getAttribute('aria-describedby') !== tip.id) return 'not described by the tooltip';
       const r = b1.getBoundingClientRect(), tr = tip.getBoundingClientRect();
       if (tr.top < r.bottom || Math.abs(tr.left + tr.width / 2 - (r.left + r.width / 2)) > 2) return 'not centred under its element';
       b1.dispatchEvent(new PointerEvent('pointerleave')); await t.sleep(100);
-      if ($('.tip[role="tooltip"][id]')) return 'did not hide';
+      if ($('.gk-tip[role="tooltip"][id]')) return 'did not hide';
       b2.dispatchEvent(new FocusEvent('focusin', { bubbles: true })); await t.sleep(300);
-      const t2 = $('.tip.is-side');
+      const t2 = $('.gk-tip.gk-is-side');
       if (!t2?.querySelector('.tip-node br')) return 'React text / right side wrong';
       b2.dispatchEvent(new PointerEvent('pointerdown')); await t.sleep(100);
-      if ($('.tip.is-side')) return 'pointerdown did not hide';
+      if ($('.gk-tip.gk-is-side')) return 'pointerdown did not hide';
     },
   },
   {
@@ -371,13 +371,13 @@ export default [
     render: ({ log }) => <ToastDemo log={log} />,
     check: async (root, t) => {
       await t.click('.say'); await t.sleep(300);
-      const el = $('.toasts .toast.is-good');
+      const el = $('.gk-toasts .gk-toast.gk-is-good');
       if (!el || el.querySelector('span')?.textContent !== 'Saved <b>booking</b>') return 'text not shown as plain text';
-      (el.querySelector('.toast__undo') as HTMLElement).click(); await t.sleep(300);
+      (el.querySelector('.gk-toast__undo') as HTMLElement).click(); await t.sleep(300);
       if (JSON.stringify(t.logged) !== '[["undo"]]') return 'undo not called';
-      const again = [...document.querySelectorAll('.toasts .toast span')].find((s) => s.textContent === 'Back <i>again</i>');
+      const again = [...document.querySelectorAll('.gk-toasts .gk-toast span')].find((s) => s.textContent === 'Back <i>again</i>');
       if (!again) return 'undoneText not shown as plain text';
-      document.querySelectorAll<HTMLElement>('.toasts .toast').forEach((x) => { x.style.display = 'none'; });
+      document.querySelectorAll<HTMLElement>('.gk-toasts .gk-toast').forEach((x) => { x.style.display = 'none'; });
       await t.click('.hush'); await t.sleep(400);
     },
   },
@@ -385,12 +385,12 @@ export default [
     name: 'CookieBanner',
     render: ({ log }) => <CookieDemo log={log} />,
     check: async (root, t) => {
-      const el = $('section.cookie');
+      const el = $('section.gk-cookie');
       if (!el || !el.hidden) return 'banner missing or shown although show={false}';
-      if (el.querySelector('.cookie__title')?.textContent !== 'Cookies at MotoRent' || !el.querySelector('a[href="/privacy"]')) return 'words / policy not applied';
+      if (el.querySelector('.gk-cookie__title')?.textContent !== 'Cookies at MotoRent' || !el.querySelector('a[href="/privacy"]')) return 'words / policy not applied';
       await t.click('.settings'); await t.sleep(800);
-      if (el.hidden || el.querySelector<HTMLElement>('.cookie__settings')!.hidden) return 'open({ settings: true }) did not show the switches';
-      el.querySelector<HTMLElement>('.switch[data-cat="analytics"]')!.click(); await t.sleep(50);
+      if (el.hidden || el.querySelector<HTMLElement>('.gk-cookie__settings')!.hidden) return 'open({ settings: true }) did not show the switches';
+      el.querySelector<HTMLElement>('.gk-switch[data-cat="analytics"]')!.click(); await t.sleep(50);
       el.querySelector<HTMLElement>('[data-act="save"]')!.click(); await t.sleep(600);
       if (JSON.stringify(t.logged) !== '[["save",{"necessary":true,"analytics":true,"marketing":false}]]') return 'onChange wrong: ' + JSON.stringify(t.logged);
     },
@@ -400,7 +400,7 @@ export default [
     render: ({ log }) => <BarDemo log={log} />,
     check: async (root, t) => {
       await t.click('.go'); await t.sleep(200);
-      const on = [...document.querySelectorAll<HTMLElement>('.lbar')].find((b) => b.getAttribute('aria-label') === 'Saving');
+      const on = [...document.querySelectorAll<HTMLElement>('.gk-lbar')].find((b) => b.getAttribute('aria-label') === 'Saving');
       if (!on) return 'label not applied';
       if (on.getAttribute('aria-hidden') === 'true') return 'active did not start it';
       await t.click('.stop'); await t.sleep(900);
@@ -421,16 +421,16 @@ export default [
     render: ({ log }) => <PaletteDemo log={log} />,
     check: async (root, t) => {
       await t.click('.open'); await t.sleep(500);
-      const p = $('.palette');
+      const p = $('.gk-palette');
       if (!p) return 'did not open';
       const input = p.querySelector('input')!;
       if (input.placeholder !== 'Search bikes…') return 'placeholder wrong';
-      if (p.querySelectorAll('.palette__row').length !== 3) return 'rows wrong';
-      if (![...p.querySelectorAll('.palette__row b')].some((b) => b.textContent === 'Vespa <Primavera>')) return 'title not plain text';
+      if (p.querySelectorAll('.gk-palette__row').length !== 3) return 'rows wrong';
+      if (![...p.querySelectorAll('.gk-palette__row b')].some((b) => b.textContent === 'Vespa <Primavera>')) return 'title not plain text';
       await t.type(input, 'nmax'); await t.sleep(100);
-      if (p.querySelectorAll('.palette__row').length !== 1) return 'search did not filter';
+      if (p.querySelectorAll('.gk-palette__row').length !== 1) return 'search did not filter';
       await t.key(input, 'Enter'); await t.sleep(600);
-      if ($('.palette')) return 'did not close';
+      if ($('.gk-palette')) return 'did not close';
       const got = JSON.stringify(t.logged.filter((l) => l[0] !== 'close')), closed = t.logged.filter((l) => l[0] === 'close').length;
       if (got !== '[["run","กข 5678"],["select","Yamaha NMAX"]]' || closed !== 1) return 'run / onSelect / onClose wrong: ' + JSON.stringify(t.logged);
     },
@@ -440,19 +440,19 @@ export default [
     render: ({ log }) => <TourDemo log={log} />,
     check: async (root, t) => {
       await t.click('.start'); await t.sleep(900);
-      if (!$('.tour')) return 'did not open';
-      if ($('.tour .tour__title')?.textContent !== 'Welcome') return 'first step wrong';
-      ($('.tour .tour__next') as HTMLElement).click(); await t.sleep(1500);
-      if (!$('.tour .tour__text .tour-inside b')) return 'React content not in the bubble';
-      if (!/Step 2 of 3/.test($('.tour .tour__step')?.textContent || '')) return 'missing target not skipped';
-      ($('.tour .tour__next') as HTMLElement).click(); await t.sleep(1200);
-      if ($('.tour .tour__title')?.textContent !== 'Last') return 'did not reach the last step';
-      ($('.tour .tour__next') as HTMLElement).click(); await t.sleep(900);
-      if ($('.tour')) return 'Done did not end it';
+      if (!$('.gk-tour')) return 'did not open';
+      if ($('.gk-tour .gk-tour__title')?.textContent !== 'Welcome') return 'first step wrong';
+      ($('.gk-tour .gk-tour__next') as HTMLElement).click(); await t.sleep(1500);
+      if (!$('.gk-tour .gk-tour__text .tour-inside b')) return 'React content not in the bubble';
+      if (!/Step 2 of 3/.test($('.gk-tour .gk-tour__step')?.textContent || '')) return 'missing target not skipped';
+      ($('.gk-tour .gk-tour__next') as HTMLElement).click(); await t.sleep(1200);
+      if ($('.gk-tour .gk-tour__title')?.textContent !== 'Last') return 'did not reach the last step';
+      ($('.gk-tour .gk-tour__next') as HTMLElement).click(); await t.sleep(900);
+      if ($('.gk-tour')) return 'Done did not end it';
       if (JSON.stringify(t.logged) !== '[["step",0],["step",1],["step",3],["end",true]]') return 'onStep / onEnd wrong: ' + JSON.stringify(t.logged);
       await t.click('.start'); await t.sleep(700);
       esc(); await t.sleep(900);
-      if ($('.tour')) return 'Esc did not end it';
+      if ($('.gk-tour')) return 'Esc did not end it';
       if (JSON.stringify(t.logged.slice(-1)) !== '[["end",false]]') return 'onEnd(false) not called';
     },
   },
@@ -461,14 +461,14 @@ export default [
     render: ({ log }) => <LightboxDemo log={log} />,
     check: async (root, t) => {
       await t.click('.thumb'); await t.sleep(900);
-      const lb = $('.lb');
+      const lb = $('.gk-lb');
       if (!lb) return 'did not open';
-      if (lb.querySelectorAll('.lb__slide').length !== 2 || lb.querySelector('.lb__cap')?.textContent !== 'Honda Click') return 'items wrong';
-      ($('.lb .lb__nav--next') as HTMLElement).click(); await t.sleep(700);
+      if (lb.querySelectorAll('.gk-lb__slide').length !== 2 || lb.querySelector('.gk-lb__cap')?.textContent !== 'Honda Click') return 'items wrong';
+      ($('.gk-lb .gk-lb__nav--next') as HTMLElement).click(); await t.sleep(700);
       if (JSON.stringify(t.logged) !== '[["change",1]]') return 'onChange wrong: ' + JSON.stringify(t.logged);
-      if ($('.lb') !== lb) return 'reopened on an index change';
-      ($('.lb .lb__close') as HTMLElement).click(); await t.sleep(900);
-      if ($('.lb')) return 'did not close';
+      if ($('.gk-lb') !== lb) return 'reopened on an index change';
+      ($('.gk-lb .gk-lb__close') as HTMLElement).click(); await t.sleep(900);
+      if ($('.gk-lb')) return 'did not close';
       if (JSON.stringify(t.logged[1]) !== '["close",1]') return 'onClose wrong: ' + JSON.stringify(t.logged);
     },
   },
@@ -478,9 +478,9 @@ export default [
     check: async (root, t) => {
       if (!t.$('div.gal > a[data-lightbox]')) return 'wrapper wrong';
       await t.click(t.$$('a[data-lightbox]')[1]); await t.sleep(900);
-      if ($('.lb')?.querySelectorAll('.lb__slide').length !== 2) return 'did not open the group';
-      ($('.lb .lb__close') as HTMLElement).click(); await t.sleep(900);
-      if ($('.lb')) return 'did not close';
+      if ($('.gk-lb')?.querySelectorAll('.gk-lb__slide').length !== 2) return 'did not open the group';
+      ($('.gk-lb .gk-lb__close') as HTMLElement).click(); await t.sleep(900);
+      if ($('.gk-lb')) return 'did not close';
     },
   },
 ] satisfies Fixture[];

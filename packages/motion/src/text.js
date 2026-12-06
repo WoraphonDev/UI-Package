@@ -3,12 +3,12 @@ import { g, D, $$, esc } from './core.js';
 
 export const split = (el) => {
   const t = el.dataset.text ?? el.textContent ?? '';
-  if (el.dataset.split === t) return $$('.ch', el);
+  if (el.dataset.split === t) return $$('.gk-ch', el);
   el.setAttribute('aria-label', t);
   el.innerHTML = t.trim().split(' ').map((w) =>
-    `<span class="word" aria-hidden="true">${[...w].map((c) => `<span class="ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
+    `<span class="gk-word" aria-hidden="true">${[...w].map((c) => `<span class="gk-ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
   el.dataset.split = t;
-  return $$('.ch', el);
+  return $$('.gk-ch', el);
 };
 
 /** title(h1, { delay, stagger, tilt }) */

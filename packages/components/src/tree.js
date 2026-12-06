@@ -39,15 +39,15 @@ export const tree = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const multi = o.select === 'multiple', single = o.select === 'single', none = !multi && !single;
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `tv${++uid}`;
+  const base = `gk-tv${++uid}`;
   let seq = 0;
 
-  el.innerHTML = `<div class="tv${o.lines ? ' tv--lines' : ''}${o.checkable ? ' tv--check' : ''}${multi ? ' tv--multi' : ''}"${o.indent != null ? ` style="--tv-indent:${+o.indent}px"` : ''}>`
-    + `${single ? '<span class="tv__pill" aria-hidden="true"></span>' : ''}`
-    + `<ul class="tv__list" role="tree" aria-label="${esc(o.label || W.label)}"${multi ? ' aria-multiselectable="true"' : ''}></ul>`
-    + '<span class="tv__sr" role="status"></span></div>';
-  const root = el.firstElementChild, list = root.querySelector('.tv__list'), pill = root.querySelector('.tv__pill');
-  const say = (t) => { root.querySelector('.tv__sr').textContent = t; };
+  el.innerHTML = `<div class="gk-tv${o.lines ? ' gk-tv--lines' : ''}${o.checkable ? ' gk-tv--check' : ''}${multi ? ' gk-tv--multi' : ''}"${o.indent != null ? ` style="--gk-tv-indent:${+o.indent}px"` : ''}>`
+    + `${single ? '<span class="gk-tv__pill" aria-hidden="true"></span>' : ''}`
+    + `<ul class="gk-tv__list" role="tree" aria-label="${esc(o.label || W.label)}"${multi ? ' aria-multiselectable="true"' : ''}></ul>`
+    + '<span class="gk-tv__sr" role="status"></span></div>';
+  const root = el.firstElementChild, list = root.querySelector('.gk-tv__list'), pill = root.querySelector('.gk-tv__pill');
+  const say = (t) => { root.querySelector('.gk-tv__sr').textContent = t; };
 
   /* ---------- the model: one node per item ---------- */
   const byId = new Map(), sel = new Set();
@@ -58,25 +58,25 @@ export const tree = (el, opts = {}) => {
     if (branch(n) && n.open) return it.iconOpen ?? it.icon ?? (o.icons ? 'folderOpen' : null);
     return it.icon ?? (o.icons ? (branch(n) ? 'folder' : 'file') : null);
   };
-  const rowHtml = (n) => `<div class="tv__row" style="--d:${n.depth}">`
-    + `<span class="tv__tw">${branch(n) ? icon('chevR') : ''}</span>`
-    + `${o.checkable ? `<span class="check tv__ck" aria-checked="false" aria-hidden="true">${icon('check')}</span>` : ''}`
-    + `<span class="tv__ic"></span><span class="tv__lb">${esc(n.label)}</span>`
-    + `${n.item.badge != null && n.item.badge !== '' ? `<span class="tv__bd">${esc(n.item.badge)}</span>` : ''}</div>`;
+  const rowHtml = (n) => `<div class="gk-tv__row" style="--gk-d:${n.depth}">`
+    + `<span class="gk-tv__tw">${branch(n) ? icon('chevR') : ''}</span>`
+    + `${o.checkable ? `<span class="gk-check gk-tv__ck" aria-checked="false" aria-hidden="true">${icon('check')}</span>` : ''}`
+    + `<span class="gk-tv__ic"></span><span class="gk-tv__lb">${esc(n.label)}</span>`
+    + `${n.item.badge != null && n.item.badge !== '' ? `<span class="gk-tv__bd">${esc(n.item.badge)}</span>` : ''}</div>`;
 
   const addGroup = (n) => {
     const ul = document.createElement('ul');
-    ul.className = 'tv__group'; ul.setAttribute('role', 'group'); ul.style.setProperty('--d', n.depth); ul.hidden = true;
+    ul.className = 'gk-tv__group'; ul.setAttribute('role', 'group'); ul.style.setProperty('--gk-d', n.depth); ul.hidden = true;
     n.li.append(ul); n.group = ul;
     n.tw.innerHTML = icon('chevR');
   };
   const setStatus = (n, kind) => {          // kind: null | 'empty' | 'loading' | 'error'
-    n.group.querySelector(':scope > .tv__status')?.remove();
+    n.group.querySelector(':scope > .gk-tv__status')?.remove();
     if (!kind) return;
     const li = document.createElement('li');
-    li.className = `tv__status tv__status--${kind}`; li.setAttribute('role', 'none'); li.style.setProperty('--d', n.depth + 1);
-    li.innerHTML = kind === 'loading' ? `<span class="tv__spin"></span><span>${esc(W.loading)}</span>`
-      : kind === 'error' ? `${icon('alert')}<span>${esc(W.error)}</span><button type="button" class="tv__retry">${esc(W.retry)}</button>`
+    li.className = `gk-tv__status gk-tv__status--${kind}`; li.setAttribute('role', 'none'); li.style.setProperty('--gk-d', n.depth + 1);
+    li.innerHTML = kind === 'loading' ? `<span class="gk-tv__spin"></span><span>${esc(W.loading)}</span>`
+      : kind === 'error' ? `${icon('alert')}<span>${esc(W.error)}</span><button type="button" class="gk-tv__retry">${esc(W.retry)}</button>`
         : `<span>${esc(W.empty)}</span>`;
     n.group.append(li);
   };
@@ -89,7 +89,7 @@ export const tree = (el, opts = {}) => {
   const paintSel = (n) => {
     if (none) return;
     const s = sel.has(n.id);
-    n.li.setAttribute('aria-selected', String(s)); n.li.classList.toggle('is-sel', s);
+    n.li.setAttribute('aria-selected', String(s)); n.li.classList.toggle('gk-is-sel', s);
   };
   const paintCheck = (n, pop = false, delay = 0) => {
     if (!o.checkable) return;
@@ -105,12 +105,12 @@ export const tree = (el, opts = {}) => {
       disabled: !!it.disabled, checked: 'false', out: false };
     byId.set(id, n);
     const li = document.createElement('li');
-    li.className = 'tv__item'; li.id = `${base}-${++seq}`; li.dataset.id = id;
+    li.className = 'gk-tv__item'; li.id = `${base}-${++seq}`; li.dataset.id = id;
     li.setAttribute('role', 'treeitem'); li.tabIndex = -1;
     if (n.disabled) li.setAttribute('aria-disabled', 'true');
     li.innerHTML = rowHtml(n);
     Object.assign(n, { li, row: li.firstElementChild });
-    n.tw = n.row.querySelector('.tv__tw'); n.ic = n.row.querySelector('.tv__ic'); n.lb = n.row.querySelector('.tv__lb'); n.ck = n.row.querySelector('.tv__ck');
+    n.tw = n.row.querySelector('.gk-tv__tw'); n.ic = n.row.querySelector('.gk-tv__ic'); n.lb = n.row.querySelector('.gk-tv__lb'); n.ck = n.row.querySelector('.gk-tv__ck');
     paintIcon(n, false); paintCheck(n); paintSel(n);
     if (branch(n)) { addGroup(n); li.setAttribute('aria-expanded', 'false'); }
     if (n.kids) {
@@ -284,7 +284,7 @@ export const tree = (el, opts = {}) => {
     if (!q) { n.lb.textContent = n.label; return; }
     const s = n.label, sl = s.toLowerCase(), ql = q.toLowerCase();
     let i = 0, j, h = '';
-    while ((j = sl.indexOf(ql, i)) >= 0) { h += `${esc(s.slice(i, j))}<mark class="tv__hit">${esc(s.slice(j, j + q.length))}</mark>`; i = j + q.length; }
+    while ((j = sl.indexOf(ql, i)) >= 0) { h += `${esc(s.slice(i, j))}<mark class="gk-tv__hit">${esc(s.slice(j, j + q.length))}</mark>`; i = j + q.length; }
     n.lb.innerHTML = h + esc(s.slice(i));
   };
   const filter = (text = '') => {
@@ -308,27 +308,27 @@ export const tree = (el, opts = {}) => {
     top.kids.forEach((k) => rec(k, false));
     if (!q) pre = null;
     query = q;
-    root.classList.toggle('is-filtered', !!q);
+    root.classList.toggle('gk-is-filtered', !!q);
     if (cur && !shown(cur)) { const f = visible()[0]; if (f) focusNode(f, { focus: false }); }
     place0();
     return count;
   };
 
   /* ---------- events ---------- */
-  const nodeOf = (t) => { const li = t.closest?.('.tv__item'); return li && li.closest('.tv') === root ? byId.get(li.dataset.id) : null; };
+  const nodeOf = (t) => { const li = t.closest?.('.gk-tv__item'); return li && li.closest('.gk-tv') === root ? byId.get(li.dataset.id) : null; };
   on(list, 'click', (e) => {
-    const retry = e.target.closest('.tv__retry');
+    const retry = e.target.closest('.gk-tv__retry');
     if (retry) { const p = nodeOf(retry); if (p && !p.loading) { p.lazy = true; fetchKids(p); } return; }
-    if (!e.target.closest('.tv__row')) return;
+    if (!e.target.closest('.gk-tv__row')) return;
     const n = nodeOf(e.target); if (!n) return;
     focusNode(n);
-    if (e.target.closest('.tv__tw')) { if (branch(n)) setOpen(n, !n.open); return; }
-    if (o.checkable && (e.target.closest('.tv__ck') || none)) { toggleCheck(n); return; }
+    if (e.target.closest('.gk-tv__tw')) { if (branch(n)) setOpen(n, !n.open); return; }
+    if (o.checkable && (e.target.closest('.gk-tv__ck') || none)) { toggleCheck(n); return; }
     const mod = multi && (e.metaKey || e.ctrlKey || e.shiftKey);
     if (!n.disabled) choose(n, { add: multi && (e.metaKey || e.ctrlKey), range: multi && e.shiftKey });
     if (branch(n) && o.openOnClick && !mod) setOpen(n, !n.open);
   });
-  on(list, 'dblclick', (e) => { if (!e.target.closest('.tv__row') || e.target.closest('.tv__tw, .tv__ck')) return; const n = nodeOf(e.target); if (n && !branch(n) && !n.disabled) o.onActivate?.(n.item, api); });
+  on(list, 'dblclick', (e) => { if (!e.target.closest('.gk-tv__row') || e.target.closest('.gk-tv__tw, .gk-tv__ck')) return; const n = nodeOf(e.target); if (n && !branch(n) && !n.disabled) o.onActivate?.(n.item, api); });
   on(list, 'mousedown', (e) => { if (multi && e.shiftKey) e.preventDefault(); });
   on(list, 'focusin', (e) => { const n = nodeOf(e.target); if (n && e.target === n.li && cur !== n) focusNode(n, { focus: false }); });
 
@@ -399,8 +399,8 @@ export const tree = (el, opts = {}) => {
     if (!p.root && !p.open) setOpen(p, true);
     if (!RM() && shown(n)) {
       g.fromTo(n.li, { height: 0, opacity: 0, overflow: 'hidden' }, { height: 'auto', opacity: 1, duration: 0.36, ease: 'power3.out', clearProps: 'height,opacity,overflow', onUpdate: place0 });
-      n.row.classList.remove('is-new'); void n.row.offsetWidth; n.row.classList.add('is-new');
-      on(n.row, 'animationend', () => n.row.classList.remove('is-new'), { once: true });
+      n.row.classList.remove('gk-is-new'); void n.row.offsetWidth; n.row.classList.add('gk-is-new');
+      on(n.row, 'animationend', () => n.row.classList.remove('gk-is-new'), { once: true });
     }
     return n.id;
   };

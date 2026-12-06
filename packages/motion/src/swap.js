@@ -5,7 +5,7 @@ import { g, RM, $$ } from './core.js';
 export const swapTiming = { out: 0.18, in: 0.7, shift: 16, enter: 26 };
 
 /** await swap(view, 1, () => { view.innerHTML = next }) */
-export const swap = (view, dir, render, { leave = '.card, .kpi, .lane, [data-swap]', head = '.phead, .tabs, .toolbar, .chips' } = {}) => {
+export const swap = (view, dir, render, { leave = '.gk-card, .gk-kpi, .lane, [data-swap]', head = '.gk-phead, .gk-tabs, .gk-toolbar, .gk-chips' } = {}) => {
   const T = swapTiming;
   if (RM() || !view.children.length) { render(); return Promise.resolve(); }
   if (view.__swapping) { view.__pending = render; return view.__swapping; }

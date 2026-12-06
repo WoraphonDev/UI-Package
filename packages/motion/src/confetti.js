@@ -7,7 +7,7 @@
 import { RM, $$ } from './core.js';
 
 const FALLBACK = ['#5b4cf0', '#e39a14', '#0f9f9a', '#e25577', '#2b8fd6', '#9b51e0', '#16a36a'];
-const TOKENS = ['--accent', '--hue-amber', '--hue-teal', '--hue-rose', '--hue-sky', '--hue-violet', '--good'];
+const TOKENS = ['--gk-accent', '--gk-hue-amber', '--gk-hue-teal', '--gk-hue-rose', '--gk-hue-sky', '--gk-hue-violet', '--gk-good'];
 const SHAPES = ['rect', 'circle', 'strip', 'star'];
 const MAX = 600;
 
@@ -23,7 +23,7 @@ const size = () => {
 const open = (z) => {
   if (!layer) {
     layer = document.createElement('canvas');
-    layer.className = 'confetti-layer';
+    layer.className = 'gk-confetti-layer';
     layer.setAttribute('aria-hidden', 'true');
     Object.assign(layer.style, { position: 'fixed', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
     document.body.append(layer);
@@ -108,7 +108,7 @@ const rnd = (a, b) => a + Math.random() * (b - a);
  *   spread: 100,                 // width of the burst, in degrees
  *   angle: 90,                   // which way it shoots: 90 = straight up, 45 = up and right, 135 = up and left
  *   velocity: 1,                 // how hard it shoots (1 = normal; it also scales with the window height)
- *   colors: ['#…', 'var(--accent)'],   // default: --accent and the theme hues
+ *   colors: ['#…', 'var(--gk-accent)'],   // default: --gk-accent and the theme hues
  *   shapes: ['rect', 'circle', 'strip', 'star'],   // picked at random for each piece
  *   gravity: 1,                  // how fast it falls (0.5 = floats, 2 = drops)
  *   duration: 3,                 // seconds a piece lives at most (it fades out at the end)

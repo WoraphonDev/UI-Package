@@ -6,23 +6,23 @@
    It is a real <button role="switch"> with aria-checked, named by its label; the state line is for the eyes
    (screen readers already hear "on" / "off"). If your onChange returns a promise that fails, it switches
    back and shakes. bellBtn() writes the HTML; bellSwitch() wires one up; bindAll(root) wires every
-   .nbell inside root for you. */
+   .gk-nbell inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Notifications', on: 'On', off: 'Off' };
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : String(t)));
+const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 let uid = 0;
 
 const SVG = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-  + '<g class="nbell__waves"><path d="M3.6 6.2a8.6 8.6 0 0 0-1 4.3"/><path d="M20.4 6.2a8.6 8.6 0 0 1 1 4.3"/></g>'
-  + '<g class="nbell__body"><path d="M6 9.5a6 6 0 1 1 12 0c0 5.6 2.4 7.2 2.4 7.2H3.6S6 15.1 6 9.5"/>'
-  + '<path class="nbell__clap" d="M10 20.2a2.2 2.2 0 0 0 4 0"/></g>'
-  + `<path class="nbell__halo" d="M4 3.5 20 19.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${on ? 1 : 0}"/>`
-  + `<path class="nbell__slash" d="M4 3.5 20 19.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${on ? 1 : 0}"/></svg>`;
+  + '<g class="gk-nbell__waves"><path d="M3.6 6.2a8.6 8.6 0 0 0-1 4.3"/><path d="M20.4 6.2a8.6 8.6 0 0 1 1 4.3"/></g>'
+  + '<g class="gk-nbell__body"><path d="M6 9.5a6 6 0 1 1 12 0c0 5.6 2.4 7.2 2.4 7.2H3.6S6 15.1 6 9.5"/>'
+  + '<path class="gk-nbell__clap" d="M10 20.2a2.2 2.2 0 0 0 4 0"/></g>'
+  + `<path class="gk-nbell__halo" d="M4 3.5 20 19.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${on ? 1 : 0}"/>`
+  + `<path class="gk-nbell__slash" d="M4 3.5 20 19.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="${on ? 1 : 0}"/></svg>`;
 
 /**
  * bellBtn({ on, label, iconOnly, tone, words, cls, attrs }) → HTML string
@@ -31,12 +31,12 @@ const SVG = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="fals
  */
 export const bellBtn = (opts = {}) => {
   const W = { ...WORDS, ...opts.words }, on = !!opts.on, label = opts.label || W.label;
-  const id = `nbell-${++uid}`, c = toColor(opts.tone);
-  return `<button type="button" class="nbell${opts.iconOnly ? ' nbell--icon' : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}" role="switch" aria-checked="${on}"`
+  const id = `gk-nbell-${++uid}`, c = toColor(opts.tone);
+  return `<button type="button" class="gk-nbell${opts.iconOnly ? ' gk-nbell--icon' : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}" role="switch" aria-checked="${on}"`
     + (opts.iconOnly ? ` aria-label="${esc(label)}"` : ` aria-labelledby="${id}"`)
-    + ` data-on-text="${esc(W.on)}" data-off-text="${esc(W.off)}"${c ? ` style="--nb-c:${esc(c)}"` : ''}${opts.attrs ? ' ' + opts.attrs : ''}>`
-    + `<span class="nbell__icon">${SVG(on)}</span>`
-    + (opts.iconOnly ? '' : `<span class="nbell__text"><b class="nbell__label" id="${id}">${esc(label)}</b><small class="nbell__state" aria-hidden="true"><span>${esc(on ? W.on : W.off)}</span></small></span>`)
+    + ` data-on-text="${esc(W.on)}" data-off-text="${esc(W.off)}"${c ? ` style="--gk-nb-c:${esc(c)}"` : ''}${opts.attrs ? ' ' + opts.attrs : ''}>`
+    + `<span class="gk-nbell__icon">${SVG(on)}</span>`
+    + (opts.iconOnly ? '' : `<span class="gk-nbell__text"><b class="gk-nbell__label" id="${id}">${esc(label)}</b><small class="gk-nbell__state" aria-hidden="true"><span>${esc(on ? W.on : W.off)}</span></small></span>`)
     + '</button>';
 };
 
@@ -48,7 +48,7 @@ export const bellBtn = (opts = {}) => {
  * })
  * bell.on · bell.set(on, { silent, animate }) · bell.toggle() · bell.ring() · bell.destroy()
  *
- * el is a .nbell button from bellBtn() (its state is read from the markup) or an empty element to build one in.
+ * el is a .gk-nbell button from bellBtn() (its state is read from the markup) or an empty element to build one in.
  * Calling it again on the same button returns the same handle with the new options merged in.
  */
 export const bellSwitch = (el, opts = {}) => {
@@ -56,13 +56,13 @@ export const bellSwitch = (el, opts = {}) => {
   if (!el) return null;
   if (el.__nbell) { Object.assign(el.__nbell.opts, opts); return el.__nbell; }
   let b = el, built = false;
-  if (!el.matches('.nbell')) { el.innerHTML = bellBtn(opts); b = el.firstElementChild; built = true; }
+  if (!el.matches('.gk-nbell')) { el.innerHTML = bellBtn(opts); b = el.firstElementChild; built = true; }
   const o = { onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const onText = b.dataset.onText || W.on, offText = b.dataset.offText || W.off;
   const $ = (s) => b.querySelector(s);
-  const body = $('.nbell__body'), clap = $('.nbell__clap'), waves = [...b.querySelectorAll('.nbell__waves path')];
-  const lines = [$('.nbell__halo'), $('.nbell__slash')], stateEl = $('.nbell__state > span');
+  const body = $('.gk-nbell__body'), clap = $('.gk-nbell__clap'), waves = [...b.querySelectorAll('.gk-nbell__waves path')];
+  const lines = [$('.gk-nbell__halo'), $('.gk-nbell__slash')], stateEl = $('.gk-nbell__state > span');
   const ac = new AbortController();
   let on = b.getAttribute('aria-checked') === 'true';
 
@@ -132,6 +132,6 @@ export const bellSwitch = (el, opts = {}) => {
   return api;
 };
 
-/** Wires every .nbell switch inside root (bindAll does this for you). Returns the handles. */
+/** Wires every .gk-nbell switch inside root (bindAll does this for you). Returns the handles. */
 export const bindBells = (root = document) =>
-  $$(root.matches?.('.nbell') ? [root] : $$('.nbell', root)).map((b) => b.__nbell || bellSwitch(b));
+  $$(root.matches?.('.gk-nbell') ? [root] : $$('.gk-nbell', root)).map((b) => b.__nbell || bellSwitch(b));

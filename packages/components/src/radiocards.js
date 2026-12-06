@@ -38,7 +38,7 @@ export const radioCards = (el, opts = {}) => {
   if (!el) return null;
   const o = { label: '', hideLabel: false, options: [], value: '', layout: 'list', min: 160, name: '', required: false, disabled: false, words: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const id = `rcard${++uid}`, name = o.name || id;
+  const id = `gk-rcard${++uid}`, name = o.name || id;
   const ac = new AbortController();
   const opt = (x) => (typeof x === 'object' && x ? x : { value: String(x), title: String(x) });
   const options = o.options.map(opt);
@@ -46,33 +46,33 @@ export const radioCards = (el, opts = {}) => {
   const card = (x, i) => {
     const k = `${id}-${i}`, v = String(x.value ?? i);
     const desc = [x.desc ? `${k}-d` : '', x.price !== undefined && x.price !== '' ? `${k}-p` : ''].filter(Boolean).join(' ');
-    return `<label class="rcard${x.icon ? ' rcard--icon' : ''}">`
-      + `<input class="rcard__input" type="radio" name="${esc(name)}" value="${esc(v)}" aria-labelledby="${k}-t"${desc ? ` aria-describedby="${desc}"` : ''}`
+    return `<label class="gk-rcard${x.icon ? ' gk-rcard--icon' : ''}">`
+      + `<input class="gk-rcard__input" type="radio" name="${esc(name)}" value="${esc(v)}" aria-labelledby="${k}-t"${desc ? ` aria-describedby="${desc}"` : ''}`
       + `${v === String(o.value) ? ' checked' : ''}${x.disabled ? ' disabled' : ''}${o.required ? ' required' : ''}>`
-      + '<span class="rcard__mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4.2 8.4 2.5 2.5 5.1-5.3"/></svg></span>'
-      + (x.icon ? `<span class="rcard__icon" aria-hidden="true">${icon(x.icon)}</span>` : '')
-      + `<span class="rcard__text"><span class="rcard__title" id="${k}-t">${esc(x.title ?? v)}${x.badge ? ` <span class="rcard__badge">${esc(x.badge)}</span>` : ''}</span>`
-      + (x.desc ? `<span class="rcard__desc" id="${k}-d">${esc(x.desc)}</span>` : '') + '</span>'
-      + (desc.includes('-p') ? `<span class="rcard__price" id="${k}-p">${esc(x.price)}</span>` : '')
+      + '<span class="gk-rcard__mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="m4.2 8.4 2.5 2.5 5.1-5.3"/></svg></span>'
+      + (x.icon ? `<span class="gk-rcard__icon" aria-hidden="true">${icon(x.icon)}</span>` : '')
+      + `<span class="gk-rcard__text"><span class="gk-rcard__title" id="${k}-t">${esc(x.title ?? v)}${x.badge ? ` <span class="gk-rcard__badge">${esc(x.badge)}</span>` : ''}</span>`
+      + (x.desc ? `<span class="gk-rcard__desc" id="${k}-d">${esc(x.desc)}</span>` : '') + '</span>'
+      + (desc.includes('-p') ? `<span class="gk-rcard__price" id="${k}-p">${esc(x.price)}</span>` : '')
       + '</label>';
   };
   const grid = o.layout === 'grid';
-  el.innerHTML = `<fieldset class="rcards rcards--${grid ? 'grid' : 'list'}${RM() ? ' rcards--still' : ''}" role="radiogroup"${o.disabled ? ' disabled' : ''}`
-    + `${grid ? ` style="--rc-min:${Math.max(80, +o.min || 160)}px"` : ''}${!o.label ? ` aria-label="${esc(W.group)}"` : ''}>`
-    + (o.label ? `<legend class="rcards__legend${o.hideLabel ? ' rcards__vh' : ''}">${esc(o.label)}</legend>` : '')
-    + `<div class="rcards__list">${options.map(card).join('')}</div></fieldset>`;
+  el.innerHTML = `<fieldset class="gk-rcards gk-rcards--${grid ? 'grid' : 'list'}${RM() ? ' gk-rcards--still' : ''}" role="radiogroup"${o.disabled ? ' disabled' : ''}`
+    + `${grid ? ` style="--gk-rc-min:${Math.max(80, +o.min || 160)}px"` : ''}${!o.label ? ` aria-label="${esc(W.group)}"` : ''}>`
+    + (o.label ? `<legend class="gk-rcards__legend${o.hideLabel ? ' gk-rcards__vh' : ''}">${esc(o.label)}</legend>` : '')
+    + `<div class="gk-rcards__list">${options.map(card).join('')}</div></fieldset>`;
 
   const root = el.firstElementChild;
-  const inputs = $$('.rcard__input', root);
+  const inputs = $$('.gk-rcard__input', root);
   const picked = () => inputs.find((i) => i.checked);
   const optionOf = (input) => options[inputs.indexOf(input)];
 
   /* The mark is drawn by CSS (:checked); this adds the springy press on the card that was picked. */
   const bounce = (input) => {
-    const c = input.closest('.rcard');
+    const c = input.closest('.gk-rcard');
     if (RM() || !c) return;
     g.fromTo(c, { scale: 0.97 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', overwrite: true, clearProps: 'transform' });
-    const ic = c.querySelector('.rcard__icon svg');
+    const ic = c.querySelector('.gk-rcard__icon svg');
     if (ic) g.fromTo(ic, { scale: 0.6, rotation: -12 }, { scale: 1, rotation: 0, duration: 0.55, ease: 'back.out(2.6)', clearProps: 'transform' });
   };
   root.addEventListener('change', (e) => {

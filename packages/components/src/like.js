@@ -7,7 +7,7 @@
    An optional count rolls up (or down when the like is taken back). Turning it off is quiet: a small dip.
    It is a real <button> with aria-pressed. If your onChange returns a promise that fails (the server said
    no), the button goes back to how it was and gives a small shake. likeBtn() writes the HTML; likeButton()
-   wires one up; bindAll(root) wires every .lk button inside root for you. */
+   wires one up; bindAll(root) wires every .gk-lk button inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
@@ -21,9 +21,9 @@ const SHAPES = {
   bookmark: 'M6.5 4.6c0-.9.7-1.6 1.6-1.6h7.8c.9 0 1.6.7 1.6 1.6V21L12 17.2 6.5 21z',
 };
 const KINDS = Object.keys(SHAPES);
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : String(t)));
+const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 const kindOf = (k) => (KINDS.includes(k) ? k : 'heart');
 const defaults = (kind, W) => (kind === 'bookmark' ? [W.save, W.saved] : [kind === 'star' ? W.star : W.like, '']);
 const svg = (kind) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${SHAPES[kind]}"/></svg>`;
@@ -45,13 +45,13 @@ export const likeBtn = (opts = {}) => {
   const swap = !opts.iconOnly && onLabel && onLabel !== label;
   const name = opts.iconOnly ? ` aria-label="${esc(hasCount ? W.withCount(label, fmt(count)) : label)}"` : '';
   const bits = '<i></i>'.repeat(kind === 'bookmark' ? 4 : 8);
-  return `<button type="button" class="lk lk--${kind}${opts.iconOnly ? ' lk--icon' : ''}${opts.size ? ` lk--${esc(opts.size)}` : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}"`
+  return `<button type="button" class="gk-lk gk-lk--${kind}${opts.iconOnly ? ' gk-lk--icon' : ''}${opts.size ? ` gk-lk--${esc(opts.size)}` : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}"`
     + ` aria-pressed="${pressed}" data-kind="${kind}" data-label="${esc(label)}"${onLabel ? ` data-on-label="${esc(onLabel)}"` : ''}${hasCount ? ` data-count="${count}"` : ''}`
-    + `${c ? ` style="--lk-c:${esc(c)}"` : ''}${name}${opts.attrs ? ' ' + opts.attrs : ''}>`
-    + `<span class="lk__icon" aria-hidden="true">${kind === 'bookmark' ? '' : '<span class="lk__ring"></span>'}<span class="lk__bits">${bits}</span>`
-    + `<span class="lk__glyph"><span class="lk__line">${svg(kind)}</span><span class="lk__solid">${svg(kind)}</span></span></span>`
-    + (opts.iconOnly ? '' : `${swap ? `<span class="lk__sr">${esc(label)}</span>` : ''}<span class="lk__label"${swap ? ' aria-hidden="true"' : ''}>${esc(pressed && swap ? onLabel : label)}</span>`
-      + (hasCount ? `<span class="lk__count"><span class="lk__num">${esc(fmt(count))}</span></span>` : ''))
+    + `${c ? ` style="--gk-lk-c:${esc(c)}"` : ''}${name}${opts.attrs ? ' ' + opts.attrs : ''}>`
+    + `<span class="gk-lk__icon" aria-hidden="true">${kind === 'bookmark' ? '' : '<span class="gk-lk__ring"></span>'}<span class="gk-lk__bits">${bits}</span>`
+    + `<span class="gk-lk__glyph"><span class="gk-lk__line">${svg(kind)}</span><span class="gk-lk__solid">${svg(kind)}</span></span></span>`
+    + (opts.iconOnly ? '' : `${swap ? `<span class="gk-lk__sr">${esc(label)}</span>` : ''}<span class="gk-lk__label"${swap ? ' aria-hidden="true"' : ''}>${esc(pressed && swap ? onLabel : label)}</span>`
+      + (hasCount ? `<span class="gk-lk__count"><span class="gk-lk__num">${esc(fmt(count))}</span></span>` : ''))
     + '</button>';
 };
 
@@ -67,7 +67,7 @@ export const likeBtn = (opts = {}) => {
  * })
  * like.pressed · like.count · like.set(pressed, { silent }) · like.toggle() · like.setCount(n) · like.destroy()
  *
- * el is a .lk button from likeBtn() (its state is read from the markup) or an empty element to build one in.
+ * el is a .gk-lk button from likeBtn() (its state is read from the markup) or an empty element to build one in.
  * Calling it again on the same button returns the same handle with the new options merged in.
  */
 export const likeButton = (el, opts = {}) => {
@@ -75,15 +75,15 @@ export const likeButton = (el, opts = {}) => {
   if (!el) return null;
   if (el.__lk) { Object.assign(el.__lk.opts, opts); return el.__lk; }
   let b = el, built = false;
-  if (!el.matches('.lk')) { el.innerHTML = likeBtn(opts); b = el.firstElementChild; built = true; }
+  if (!el.matches('.gk-lk')) { el.innerHTML = likeBtn(opts); b = el.firstElementChild; built = true; }
   const o = { onChange: null, format: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const kind = kindOf(b.dataset.kind || o.kind);
   const label = b.dataset.label ?? defaults(kind, W)[0], onLabel = b.dataset.onLabel || '';
-  const icon = b.querySelector('.lk__icon'), glyph = b.querySelector('.lk__glyph'), solid = b.querySelector('.lk__solid');
-  const ring = b.querySelector('.lk__ring'), bits = [...b.querySelectorAll('.lk__bits i')];
-  const labelEl = b.querySelector('.lk__label'), num = b.querySelector('.lk__num');
-  const iconOnly = b.classList.contains('lk--icon');
+  const icon = b.querySelector('.gk-lk__icon'), glyph = b.querySelector('.gk-lk__glyph'), solid = b.querySelector('.gk-lk__solid');
+  const ring = b.querySelector('.gk-lk__ring'), bits = [...b.querySelectorAll('.gk-lk__bits i')];
+  const labelEl = b.querySelector('.gk-lk__label'), num = b.querySelector('.gk-lk__num');
+  const iconOnly = b.classList.contains('gk-lk--icon');
   const ac = new AbortController();
   let pressed = b.getAttribute('aria-pressed') === 'true';
   let count = b.dataset.count != null ? Math.max(0, +b.dataset.count || 0) : null;
@@ -203,6 +203,6 @@ export const likeButton = (el, opts = {}) => {
   return api;
 };
 
-/** Wires every .lk button inside root (bindAll does this for you). Returns the handles. */
+/** Wires every .gk-lk button inside root (bindAll does this for you). Returns the handles. */
 export const bindLikes = (root = document) =>
-  $$(root.matches?.('.lk') ? [root] : $$('.lk', root)).map((b) => b.__lk || likeButton(b));
+  $$(root.matches?.('.gk-lk') ? [root] : $$('.gk-lk', root)).map((b) => b.__lk || likeButton(b));

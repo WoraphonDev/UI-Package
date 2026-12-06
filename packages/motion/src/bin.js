@@ -4,20 +4,20 @@
 import { g, RM, $$ } from './core.js';
 
 /* A bin drawn in two parts so the lid can open on its left hinge. */
-const BIN = `<svg class="bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-<g class="bin__lid"><path d="M3 6.5h18"/><path d="M9 6.5V5a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 5v1.5"/></g>
-<g class="bin__body"><path d="M5.6 6.5l.95 12.6A1.9 1.9 0 0 0 8.45 21h7.1a1.9 1.9 0 0 0 1.9-1.9l.95-12.6"/><path d="M10 10.5v6.2M14 10.5v6.2"/></g></svg>`;
+const BIN = `<svg class="gk-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+<g class="gk-bin__lid"><path d="M3 6.5h18"/><path d="M9 6.5V5a1.6 1.6 0 0 1 1.6-1.6h2.8A1.6 1.6 0 0 1 15 5v1.5"/></g>
+<g class="gk-bin__body"><path d="M5.6 6.5l.95 12.6A1.9 1.9 0 0 0 8.45 21h7.1a1.9 1.9 0 0 0 1.9-1.9l.95-12.6"/><path d="M10 10.5v6.2M14 10.5v6.2"/></g></svg>`;
 /** The bin icon binEat() animates (lid and body as separate groups). Use it in your own buttons. */
 export const binIcon = BIN;
 
 const parts = (btn) => {
   let svg = btn.querySelector(':scope > svg');
-  if (!svg?.querySelector('.bin__lid')) {           // swap any icon for the two-part bin
+  if (!svg?.querySelector('.gk-bin__lid')) {           // swap any icon for the two-part bin
     const t = document.createElement('template'); t.innerHTML = BIN.trim();
     const fresh = t.content.firstElementChild;
     svg ? svg.replaceWith(fresh) : btn.prepend(fresh); svg = fresh;
   }
-  return { svg, lid: svg.querySelector('.bin__lid'), body: svg.querySelector('.bin__body'), label: btn.querySelector(':scope > span:not(.bin__sr)') };
+  return { svg, lid: svg.querySelector('.gk-bin__lid'), body: svg.querySelector('.gk-bin__body'), label: btn.querySelector(':scope > span:not(.gk-bin__sr)') };
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
@@ -38,17 +38,17 @@ export const binEat = (btn, { done = 'Deleted', order = 'first', chew = true, ba
   if (!btn || btn.__eating) return g.timeline();
   const { svg, lid, body, label } = parts(btn);
   if (!label) return g.timeline();
-  btn.__eating = true; btn.__binText ??= label.textContent; btn.classList.add('bin-eat');
+  btn.__eating = true; btn.__binText ??= label.textContent; btn.classList.add('gk-bin-eat');
   btn.setAttribute('aria-disabled', 'true');
   const word = btn.__binText;
-  const finish = () => { btn.classList.add('is-eaten'); onDone?.(btn); if (back > 0) g.delayedCall(back, () => reset(btn)); };
+  const finish = () => { btn.classList.add('gk-is-eaten'); onDone?.(btn); if (back > 0) g.delayedCall(back, () => reset(btn)); };
   const showDone = () => keepWidth(btn, () => { label.textContent = done; });
 
   if (RM()) { showDone(); finish(); return g.timeline(); }
 
   // split the word into letters that can fly
   label.setAttribute('aria-label', word);
-  label.innerHTML = [...word].map((c) => `<span class="bin__ch" aria-hidden="true">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+  label.innerHTML = [...word].map((c) => `<span class="gk-bin__ch" aria-hidden="true">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
   let chs = [...label.children];
   if (order === 'last') chs = chs.reverse();
   const bin = svg.getBoundingClientRect();
@@ -85,11 +85,11 @@ export const reset = (btn) => {
   btn = $$(btn)[0]; if (!btn || !btn.__binText) return g.timeline();
   const { svg, lid, label } = parts(btn);
   g.killTweensOf([btn, svg, lid, label]);
-  const end = () => { btn.__eating = false; btn.classList.remove('is-eaten'); btn.removeAttribute('aria-disabled'); label.removeAttribute('aria-label'); };
+  const end = () => { btn.__eating = false; btn.classList.remove('gk-is-eaten'); btn.removeAttribute('aria-disabled'); label.removeAttribute('aria-label'); };
   if (RM()) { keepWidth(btn, () => { label.textContent = btn.__binText; }); end(); return g.timeline(); }
   return g.timeline({ onComplete: end })
     .to(label, { y: -8, opacity: 0, duration: 0.2, ease: 'power2.in' })
-    .add(() => { btn.classList.remove('is-eaten'); keepWidth(btn, () => { label.textContent = btn.__binText; }); })
+    .add(() => { btn.classList.remove('gk-is-eaten'); keepWidth(btn, () => { label.textContent = btn.__binText; }); })
     .to(lid, { keyframes: { rotation: [0, -30, 0] }, svgOrigin: '3.5 6.5', duration: 0.45, ease: 'power2.out' })
     .fromTo(label, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out', clearProps: 'transform,opacity' }, '<');
 };

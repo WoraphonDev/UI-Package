@@ -54,7 +54,7 @@ export const pricingToggle = (el, opts = {}) => {
     motion: 'roll', strike: true, words: null, onChange: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const periods = o.periods.length ? o.periods : PERIODS;
-  const id = `price${++uid}`;
+  const id = `gk-price${++uid}`;
   const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
   const fmt = (v, p, plan) => {
     if (v === null || v === undefined) return '';
@@ -68,27 +68,27 @@ export const pricingToggle = (el, opts = {}) => {
 
   const planHTML = (plan, i) => {
     const k = `${id}-${i}`;
-    return `<section class="pricing__plan${plan.featured ? ' is-featured' : ''}" aria-labelledby="${k}">`
-      + `<header class="pricing__head"><h3 class="pricing__name" id="${k}">${esc(plan.name ?? '')}</h3>${plan.tag ? `<span class="pricing__tag">${esc(plan.tag)}</span>` : ''}</header>`
-      + (plan.desc ? `<p class="pricing__desc">${esc(plan.desc)}</p>` : '')
-      + '<div class="pricing__price"><s class="pricing__was" hidden></s><span class="pricing__amount"></span><span class="pricing__per"></span></div>'
-      + '<p class="pricing__note"></p>'
-      + (plan.features?.length ? `<ul class="pricing__features" aria-label="${esc(txt(W.features, plan.name ?? ''))}">${plan.features.map((f) => `<li>${icon('check')}<span>${esc(f)}</span></li>`).join('')}</ul>` : '')
-      + (plan.action ? `<button type="button" class="btn ${plan.featured ? 'btn--primary' : ''} btn--block pricing__go" data-plan="${i}">${esc(plan.action)}</button>` : '')
+    return `<section class="gk-pricing__plan${plan.featured ? ' gk-is-featured' : ''}" aria-labelledby="${k}">`
+      + `<header class="gk-pricing__head"><h3 class="gk-pricing__name" id="${k}">${esc(plan.name ?? '')}</h3>${plan.tag ? `<span class="gk-pricing__tag">${esc(plan.tag)}</span>` : ''}</header>`
+      + (plan.desc ? `<p class="gk-pricing__desc">${esc(plan.desc)}</p>` : '')
+      + '<div class="gk-pricing__price"><s class="gk-pricing__was" hidden></s><span class="gk-pricing__amount"></span><span class="gk-pricing__per"></span></div>'
+      + '<p class="gk-pricing__note"></p>'
+      + (plan.features?.length ? `<ul class="gk-pricing__features" aria-label="${esc(txt(W.features, plan.name ?? ''))}">${plan.features.map((f) => `<li>${icon('check')}<span>${esc(f)}</span></li>`).join('')}</ul>` : '')
+      + (plan.action ? `<button type="button" class="gk-btn ${plan.featured ? 'gk-btn--primary' : ''} gk-btn--block gk-pricing__go" data-plan="${i}">${esc(plan.action)}</button>` : '')
       + '</section>';
   };
-  el.innerHTML = `<div class="pricing${RM() ? ' pricing--still' : ''}">`
-    + `<div class="seg pricing__switch" role="group" aria-label="${esc(W.label)}"><span class="seg__thumb"></span>`
-    + periods.map((p) => `<button type="button" data-v="${esc(p.id)}" aria-pressed="false"><span>${esc(p.label)}</span>${p.badge ? `<span class="pricing__save">${esc(p.badge)}</span>` : ''}</button>`).join('')
-    + `</div><div class="pricing__plans">${o.plans.map(planHTML).join('')}</div>`
-    + '<p class="pricing__sr" role="status" aria-live="polite"></p></div>';
+  el.innerHTML = `<div class="gk-pricing${RM() ? ' gk-pricing--still' : ''}">`
+    + `<div class="gk-seg gk-pricing__switch" role="group" aria-label="${esc(W.label)}"><span class="gk-seg__thumb"></span>`
+    + periods.map((p) => `<button type="button" data-v="${esc(p.id)}" aria-pressed="false"><span>${esc(p.label)}</span>${p.badge ? `<span class="gk-pricing__save">${esc(p.badge)}</span>` : ''}</button>`).join('')
+    + `</div><div class="gk-pricing__plans">${o.plans.map(planHTML).join('')}</div>`
+    + '<p class="gk-pricing__sr" role="status" aria-live="polite"></p></div>';
 
   const root = el.firstElementChild;
-  const sw = root.querySelector('.pricing__switch'), thumb = sw.querySelector('.seg__thumb'), btns = $$('button[data-v]', sw);
-  const sr = root.querySelector('.pricing__sr');
-  const cards = $$('.pricing__plan', root).map((c, i) => ({
-    plan: o.plans[i], el: c, amount: c.querySelector('.pricing__amount'), per: c.querySelector('.pricing__per'),
-    was: c.querySelector('.pricing__was'), note: c.querySelector('.pricing__note'),
+  const sw = root.querySelector('.gk-pricing__switch'), thumb = sw.querySelector('.gk-seg__thumb'), btns = $$('button[data-v]', sw);
+  const sr = root.querySelector('.gk-pricing__sr');
+  const cards = $$('.gk-pricing__plan', root).map((c, i) => ({
+    plan: o.plans[i], el: c, amount: c.querySelector('.gk-pricing__amount'), per: c.querySelector('.gk-pricing__per'),
+    was: c.querySelector('.gk-pricing__was'), note: c.querySelector('.gk-pricing__note'),
   }));
   const current = () => sw.querySelector('[aria-pressed="true"]');
   const thumbOpts = { radius: 99 };
@@ -109,7 +109,7 @@ export const pricingToggle = (el, opts = {}) => {
   const setWas = (c, text, delay) => {
     const show = !!text;
     g.killTweensOf(c.was);
-    if (show) c.was.innerHTML = `<span class="pricing__vh">${esc(W.was)} </span>${esc(text)}`;
+    if (show) c.was.innerHTML = `<span class="gk-pricing__vh">${esc(W.was)} </span>${esc(text)}`;
     if (first || RM()) { c.was.hidden = !show; g.set(c.was, { clearProps: 'opacity,transform,width' }); return; }
     if (show && c.was.hidden) {
       c.was.hidden = false;
@@ -138,7 +138,7 @@ export const pricingToggle = (el, opts = {}) => {
     btns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === P.id));
     const b = current();
     M.indicator(thumb, b, { radius: rad(), animate: !first });
-    const badge = b.querySelector('.pricing__save');
+    const badge = b.querySelector('.gk-pricing__save');
     if (!first && badge && !RM()) g.fromTo(badge, { scale: 0.6 }, { scale: 1, duration: 0.6, ease: 'back.out(3)', clearProps: 'transform' });
     const base = periods[0].id;
     cards.forEach((c, k) => {
@@ -166,7 +166,7 @@ export const pricingToggle = (el, opts = {}) => {
     set(btns[j].dataset.v); btns[j].focus();
   });
   on(root, 'click', (e) => {
-    const b = e.target.closest('.pricing__go'); if (!b) return;
+    const b = e.target.closest('.gk-pricing__go'); if (!b) return;
     M.pop(b);
     o.onSelect?.(o.plans[+b.dataset.plan], period, api);
   });

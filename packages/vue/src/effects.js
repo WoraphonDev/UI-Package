@@ -38,19 +38,19 @@ const svgOf = (html, cls) => {
   const inner = html.slice(html.indexOf('>') + 1, html.lastIndexOf('</svg>'));
   return () => h('svg', { class: cls, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', innerHTML: inner });
 };
-const binSvg = svgOf(M.binIcon, 'bin');
-const downloadSvg = svgOf(M.downloadIcon, 'dl');
+const binSvg = svgOf(M.binIcon, 'gk-bin');
+const downloadSvg = svgOf(M.downloadIcon, 'gk-dl');
 const btnSig = (a, slots) => [at(a, 'variant'), at(a, 'size'), at(a, 'block'), normalizeClass(a.class), at(a, 'type'), textOf(slots.default?.()), typeof a.icon === 'string' ? a.icon : ''].join('|');
 
 /* ------------------------------------------------------------------ indicator */
 
-const ACTIVE = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], .is-active';
+const ACTIVE = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], .gk-is-active';
 
 /**
  * const pill = useIndicator(() => page.value, { radius: 99, line: false, lead, trail, cross, selector })
- * <nav class="menu"><span ref="pill" class="menu__pill" />…items with aria-current…</nav>
+ * <nav class="gk-menu"><span ref="pill" class="gk-menu__pill" />…items with aria-current…</nav>
  * Same as indicator(pill, active) + trackIndicator(): when `active` (a ref or getter) changes, the pill stretches
- * to the element in its parent that matches `selector` (default: aria-current / aria-selected / aria-pressed / .is-active).
+ * to the element in its parent that matches `selector` (default: aria-current / aria-selected / aria-pressed / .gk-is-active).
  * options: an object, a ref or a getter. Returns the template ref to put on the pill.
  */
 export function useIndicator(active, options) {
@@ -80,7 +80,7 @@ export function useIndicator(active, options) {
 const PILL = { position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0, zIndex: -1 };
 const BOX = { position: 'relative', isolation: 'isolate' };
 /**
- * <Indicator as="nav" :active="page" class="menu" pill-class="menu__pill" :radius="99">…buttons with aria-current…</Indicator>
+ * <Indicator as="nav" :active="page" class="gk-menu" pill-class="gk-menu__pill" :radius="99">…buttons with aria-current…</Indicator>
  * A box with a stretchy pill (or underline with line) that follows the active child.
  */
 export const Indicator = defineComponent({
@@ -92,10 +92,10 @@ export const Indicator = defineComponent({
   setup(props, { slots }) {
     const pill = useIndicator(() => props.active, () => ({ selector: props.selector, radius: props.radius, line: props.line, lead: props.lead, trail: props.trail, cross: props.cross }));
     // the same style object on every render, so Vue does not write opacity: 0 back over the visible pill
-    const pillStyle = computed(() => normalizeStyle([props.pillClass ? PILL : { ...PILL, background: 'var(--accent)' }, props.pillStyle]));
+    const pillStyle = computed(() => normalizeStyle([props.pillClass ? PILL : { ...PILL, background: 'var(--gk-accent)' }, props.pillStyle]));
     // isolation + z-index -1: the pill sits on the box's background but under the items, with no CSS needed
     return () => h(props.as, { style: BOX }, [
-      h('span', { ref: pill, class: ['indicator__pill', props.pillClass], 'aria-hidden': 'true', style: pillStyle.value }),
+      h('span', { ref: pill, class: ['gk-indicator__pill', props.pillClass], 'aria-hidden': 'true', style: pillStyle.value }),
       slots.default?.(),
     ]);
   },
@@ -148,7 +148,7 @@ export function useFeedback() {
   const el = shallowRef(null), used = new Set();
   const on = (fn) => (x, ...a) => { const n = elOf(x, nodeOf(el)); if (!n) return undefined; used.add(n); return fn(n, ...a); };
   onBeforeUnmount(() => {
-    for (const n of used) { M.g.killTweensOf([n, n.querySelector?.('svg')].filter(Boolean)); n.classList?.remove('is-flash'); }
+    for (const n of used) { M.g.killTweensOf([n, n.querySelector?.('svg')].filter(Boolean)); n.classList?.remove('gk-is-flash'); }
     used.clear();
   });
   return {
@@ -165,7 +165,7 @@ export function useFeedback() {
 export function useFlash(value) {
   const el = shallowRef(null);
   watch(() => toValue(value), () => { const n = nodeOf(el); if (n) M.flash(n); }, { flush: 'post' });
-  onBeforeUnmount(() => { const n = nodeOf(el); if (n) { M.g.killTweensOf(n); n.classList.remove('is-flash'); } });
+  onBeforeUnmount(() => { const n = nodeOf(el); if (n) { M.g.killTweensOf(n); n.classList.remove('gk-is-flash'); } });
   return el;
 }
 
@@ -359,10 +359,10 @@ export function useTheme(options) {
     const root = document.documentElement, key = o().storageKey;
     if (!root.dataset.theme && key) M.restoreTheme(key);
     sync();
-    addEventListener('themechange', sync);
+    addEventListener('gk:themechange', sync);
     mo = new MutationObserver(sync); mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   });
-  onBeforeUnmount(() => { removeEventListener('themechange', sync); mo?.disconnect(); mo = null; });
+  onBeforeUnmount(() => { removeEventListener('gk:themechange', sync); mo?.disconnect(); mo = null; });
   const set = (next, from) => {
     const v = typeof next === 'function' ? next(M.getTheme()) : next;
     const { storageKey, duration, easing } = o();
@@ -383,13 +383,13 @@ export const ThemeToggle = defineComponent({
     return () => {
       const dark = theme.value === 'dark';
       return h('button', {
-        type: 'button', 'aria-label': props.label, class: ['iconbtn', props.size && 'iconbtn--' + props.size],
+        type: 'button', 'aria-label': props.label, class: ['gk-iconbtn', props.size && 'gk-iconbtn--' + props.size],
         onClick: (e) => {
           props.onClick?.(e); if (e.defaultPrevented) return;
           const next = dark ? 'light' : 'dark', b = e.currentTarget;
           M.pop(b); setTheme(next, b); props.onChange?.(next);
         },
-      }, [h(Icon, { name: dark ? 'sun' : 'moon', class: dark ? 'i-sun' : 'i-moon' })]);
+      }, [h(Icon, { name: dark ? 'sun' : 'moon', class: dark ? 'gk-i-sun' : 'gk-i-moon' })]);
     };
   },
 });
@@ -530,7 +530,7 @@ const HoldInner = defineComponent({
     return () => {
       const text = textOf(slots.default?.());
       if (props.look === 'ring') {
-        return h('button', { ref: el, type: 'button', 'aria-label': text, class: ['iconbtn', props.size && 'iconbtn--' + props.size] }, [iconNode(props.icon)]);
+        return h('button', { ref: el, type: 'button', 'aria-label': text, class: ['gk-iconbtn', props.size && 'gk-iconbtn--' + props.size] }, [iconNode(props.icon)]);
       }
       return h(Button, { ref: el, variant: props.variant, size: props.size, block: props.block, icon: props.icon }, { default: () => text });
     };
@@ -545,8 +545,8 @@ export const HoldButton = keyed('HoldButton', HoldInner, (a, s) => [btnSig(a, s)
 
 /* ------------------------------------------------------------------ expanding search */
 
-const GLASS_IN = '<g class="xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g>';
-const CROSS_IN = '<path class="xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';
+const GLASS_IN = '<g class="gk-xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g>';
+const CROSS_IN = '<path class="gk-xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="gk-xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';
 const svg2 = (cls, html) => h('svg', { class: cls, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'aria-hidden': 'true', innerHTML: html });
 
 const SearchInner = defineComponent({
@@ -581,18 +581,18 @@ const SearchInner = defineComponent({
       const a = api; api = null; if (!a) return;
       killAll(a.el); a.destroy();
       // leave the markup closed, as Vue drew it
-      a.el.classList.remove('is-open', 'is-closing'); M.g.set([a.el, a.input], { clearProps: 'width,transform,opacity' });
-      a.el.querySelector('.xs__btn')?.setAttribute('aria-expanded', 'false');
-      a.input.tabIndex = -1; a.input.placeholder = ''; const c = a.el.querySelector('.xs__close'); if (c) c.tabIndex = -1;
-      a.el.querySelectorAll('.xs__x').forEach((x) => x.setAttribute('stroke-dashoffset', '1'));
+      a.el.classList.remove('gk-is-open', 'gk-is-closing'); M.g.set([a.el, a.input], { clearProps: 'width,transform,opacity' });
+      a.el.querySelector('.gk-xs__btn')?.setAttribute('aria-expanded', 'false');
+      a.input.tabIndex = -1; a.input.placeholder = ''; const c = a.el.querySelector('.gk-xs__close'); if (c) c.tabIndex = -1;
+      a.el.querySelectorAll('.gk-xs__x').forEach((x) => x.setAttribute('stroke-dashoffset', '1'));
     });
     return () => h('form', {
       ref: box, role: 'search', 'data-placeholder': props.placeholder,
-      class: ['xs', props.look === 'quiet' && 'xs--quiet', props.size === 'sm' && 'xs--sm'],
+      class: ['gk-xs', props.look === 'quiet' && 'gk-xs--quiet', props.size === 'sm' && 'gk-xs--sm'],
     }, [
-      h('button', { type: 'button', class: 'xs__btn', 'aria-label': props.label, 'aria-expanded': 'false', 'aria-controls': id }, [svg2('xs__ic', GLASS_IN)]),
-      h('input', { class: 'xs__input', id, type: 'search', name: props.name, 'aria-label': props.label, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', tabindex: '-1', value: start }),
-      h('button', { type: 'button', class: 'xs__close', 'aria-label': props.closeLabel, tabindex: '-1' }, [svg2(undefined, CROSS_IN)]),
+      h('button', { type: 'button', class: 'gk-xs__btn', 'aria-label': props.label, 'aria-expanded': 'false', 'aria-controls': id }, [svg2('gk-xs__ic', GLASS_IN)]),
+      h('input', { class: 'gk-xs__input', id, type: 'search', name: props.name, 'aria-label': props.label, autocomplete: 'off', spellcheck: 'false', enterkeyhint: 'search', tabindex: '-1', value: start }),
+      h('button', { type: 'button', class: 'gk-xs__close', 'aria-label': props.closeLabel, tabindex: '-1' }, [svg2(undefined, CROSS_IN)]),
     ]);
   },
 });
@@ -627,20 +627,20 @@ const LiquidInner = defineComponent({
     onBeforeUnmount(() => { const a = api; api = null; if (a) { killAll(a.el); a.destroy(); } });
     return () => h('nav', {
       ref: nav, 'aria-label': props.label,
-      class: ['lq', !props.labels && 'lq--icons', !props.goo && 'lq--plain'], style: { '--lq-goo': `url(#${fid})` },
+      class: ['gk-lq', !props.labels && 'gk-lq--icons', !props.goo && 'gk-lq--plain'], style: { '--gk-lq-goo': `url(#${fid})` },
     }, [
-      h('svg', { class: 'lq__defs', width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false' }, [
+      h('svg', { class: 'gk-lq__defs', width: 0, height: 0, 'aria-hidden': 'true', focusable: 'false' }, [
         h('filter', { id: fid, x: '-10%', y: '-90%', width: '120%', height: '280%', 'color-interpolation-filters': 'sRGB' }, [
           h('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 7 }),
           h('feColorMatrix', { values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11' }),
         ]),
       ]),
-      h('span', { class: 'lq__goo', 'aria-hidden': 'true' }, [h('span', { class: 'lq__body' }), h('span', { class: 'lq__drop' }), h('span', { class: 'lq__drop' }), h('span', { class: 'lq__bub' })]),
-      h('span', { class: 'lq__dot', 'aria-hidden': 'true' }),
+      h('span', { class: 'gk-lq__goo', 'aria-hidden': 'true' }, [h('span', { class: 'gk-lq__body' }), h('span', { class: 'gk-lq__drop' }), h('span', { class: 'gk-lq__drop' }), h('span', { class: 'gk-lq__bub' })]),
+      h('span', { class: 'gk-lq__dot', 'aria-hidden': 'true' }),
       ...props.items.map((it, i) => h(it.href ? (props.linkAs || 'a') : 'button', {
-        key: i, class: ['lq__tab', i === first && 'is-on'],
+        key: i, class: ['gk-lq__tab', i === first && 'gk-is-on'],
         ...(it.href ? (props.linkAs ? { to: it.href } : { href: it.href }) : { type: 'button' }), 'aria-current': i === first ? 'page' : undefined,
-      }, [h('span', { class: 'lq__ic', 'aria-hidden': 'true' }, [iconNode(it.icon)]), h('span', { class: 'lq__lb' }, slots.label ? slots.label({ item: it, index: i }) : it.label)])),
+      }, [h('span', { class: 'gk-lq__ic', 'aria-hidden': 'true' }, [iconNode(it.icon)]), h('span', { class: 'gk-lq__lb' }, slots.label ? slots.label({ item: it, index: i }) : it.label)])),
     ]);
   },
 });
@@ -685,15 +685,15 @@ export const Burger = defineComponent({
     });
     onBeforeUnmount(() => {
       const b = el.value; if (!b) return;
-      b.__burger?.tl?.kill(); M.g.set(b.querySelectorAll('.burger > i'), { clearProps: 'all' }); delete b.__burger;
+      b.__burger?.tl?.kill(); M.g.set(b.querySelectorAll('.gk-burger > i'), { clearProps: 'all' }); delete b.__burger;
     });
     return () => {
       const w = { ...BURGER_WORDS, ...props.words }, o = !!on.value;
       return h('button', {
         ref: el, type: 'button', 'aria-expanded': String(o), 'aria-label': o ? w.close : w.open, 'aria-controls': props.controls || undefined,
-        class: ['iconbtn', props.size && 'iconbtn--' + props.size, o && 'is-open'],
+        class: ['gk-iconbtn', props.size && 'gk-iconbtn--' + props.size, o && 'gk-is-open'],
         onClick: (e) => { props.onClick?.(e); if (!e.defaultPrevented) set(!o, e.currentTarget); },
-      }, [h('span', { class: ['burger', props.iconClass], 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')])]);
+      }, [h('span', { class: ['gk-burger', props.iconClass], 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')])]);
     };
   },
 });

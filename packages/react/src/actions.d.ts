@@ -143,7 +143,7 @@ export interface SpeedDialProps extends HostProps {
   side?: 'right' | 'left';
   /** false = icons only (default true). */
   labels?: boolean;
-  /** Pinned to the corner of the screen (--sd-x / --sd-y set the gap). */
+  /** Pinned to the corner of the screen (--gk-sd-x / --gk-sd-y set the gap). */
   fixed?: boolean;
   /** The main button's icon (default 'plus'; it turns into an ×). */
   icon?: string;

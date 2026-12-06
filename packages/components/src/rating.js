@@ -36,14 +36,14 @@ export const rating = (el, opts = {}) => {
   const snap = (v) => Math.min(max, Math.max(0, Math.round(v / step()) * step()));
   let value = o.readOnly ? Math.min(max, Math.max(0, +o.value || 0)) : snap(+o.value || 0), shown = -1, ro = !!o.readOnly;
 
-  const star = `<span class="rt__s">${icon(o.icon)}<span class="rt__f">${icon(o.icon)}</span></span>`;
-  el.innerHTML = `<div class="rt rt--${esc(o.icon)}${o.size ? ` rt--${esc(o.size)}` : ''}${o.disabled ? ' is-disabled' : ''}">`
-    + `<span class="rt__stars">${star.repeat(max)}</span>`
-    + `${o.showValue ? '<b class="rt__num"></b>' : ''}${o.labels ? '<span class="rt__word"><span></span></span>' : ''}`
-    + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="rt__sr" role="status"></span></div>`;
-  const root = el.firstElementChild, row = root.querySelector('.rt__stars'), stars = [...row.children];
-  const num = root.querySelector('.rt__num'), word = root.querySelector('.rt__word > span'), hidden = root.querySelector('input[type="hidden"]');
-  const say = (t) => { root.querySelector('.rt__sr').textContent = t; };
+  const star = `<span class="gk-rt__s">${icon(o.icon)}<span class="gk-rt__f">${icon(o.icon)}</span></span>`;
+  el.innerHTML = `<div class="gk-rt gk-rt--${esc(o.icon)}${o.size ? ` gk-rt--${esc(o.size)}` : ''}${o.disabled ? ' gk-is-disabled' : ''}">`
+    + `<span class="gk-rt__stars">${star.repeat(max)}</span>`
+    + `${o.showValue ? '<b class="gk-rt__num"></b>' : ''}${o.labels ? '<span class="gk-rt__word"><span></span></span>' : ''}`
+    + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="gk-rt__sr" role="status"></span></div>`;
+  const root = el.firstElementChild, row = root.querySelector('.gk-rt__stars'), stars = [...row.children];
+  const num = root.querySelector('.gk-rt__num'), word = root.querySelector('.gk-rt__word > span'), hidden = root.querySelector('input[type="hidden"]');
+  const say = (t) => { root.querySelector('.gk-rt__sr').textContent = t; };
   const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, ''));
   const label = (v) => (o.labels && v > 0 ? o.labels[Math.min(o.labels.length, Math.max(1, ro ? Math.round(v) : Math.ceil(v))) - 1] ?? '' : '');   // read-only 4.3 reads as 4
 
@@ -52,9 +52,9 @@ export const rating = (el, opts = {}) => {
   const draw = (v, animate = true, dur = 0.18) => {
     const f = fills(v);
     stars.forEach((s, i) => {
-      g.killTweensOf(s, '--f');
-      if (!animate || RM()) g.set(s, { '--f': f[i] });
-      else g.to(s, { '--f': f[i], duration: dur, ease: 'power2.out' });
+      g.killTweensOf(s, '--gk-f');
+      if (!animate || RM()) g.set(s, { '--gk-f': f[i] });
+      else g.to(s, { '--gk-f': f[i], duration: dur, ease: 'power2.out' });
     });
     if (num) num.textContent = v > 0 ? fmt(v) : '–';
     if (word) {
@@ -65,7 +65,7 @@ export const rating = (el, opts = {}) => {
         if (animate && !RM() && t) g.fromTo(word, { y: up ? 6 : -6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out', clearProps: 'transform,opacity' });
       }
     }
-    root.classList.toggle('is-empty', v <= 0);
+    root.classList.toggle('gk-is-empty', v <= 0);
     shown = v;
   };
   const aria = () => {
@@ -81,7 +81,7 @@ export const rating = (el, opts = {}) => {
     row.setAttribute('aria-valuetext', value > 0 ? `${W.of(fmt(value), max)}${label(value) ? ` (${label(value)})` : ''}` : W.none);
     if (o.disabled) row.setAttribute('aria-disabled', 'true'); else row.removeAttribute('aria-disabled');
   };
-  const sync = () => { aria(); root.classList.toggle('is-ro', ro); if (hidden) hidden.value = value > 0 ? String(value) : ''; };
+  const sync = () => { aria(); root.classList.toggle('gk-is-ro', ro); if (hidden) hidden.value = value > 0 ? String(value) : ''; };
 
   /** Picked: the filled stars pop one after another, the last throws a few sparks. */
   const celebrate = (v, from) => {
@@ -93,7 +93,7 @@ export const rating = (el, opts = {}) => {
     }
     stars.slice(0, n).forEach((s, k) => g.fromTo(s, { scale: 1 }, { keyframes: { scale: [1, k === n - 1 ? 1.32 : 1.16, 1] }, duration: 0.42, delay: k * 0.045, ease: 'power2.out', clearProps: 'transform' }));
     const last = stars[n - 1], burst = document.createElement('span');
-    burst.className = 'rt__burst';
+    burst.className = 'gk-rt__burst';
     burst.innerHTML = '<i></i>'.repeat(6);
     last.append(burst);
     const d = (n - 1) * 0.045 + 0.08;
@@ -127,9 +127,9 @@ export const rating = (el, opts = {}) => {
     if (!live()) return;
     if (drag && e.pointerId !== drag) return;
     const v = at(e.clientX); if (v !== shown) draw(v);
-    root.classList.add('is-hover');
+    root.classList.add('gk-is-hover');
   });
-  on(row, 'pointerleave', () => { if (!live() || drag) return; root.classList.remove('is-hover'); draw(value); });
+  on(row, 'pointerleave', () => { if (!live() || drag) return; root.classList.remove('gk-is-hover'); draw(value); });
   on(row, 'pointerdown', (e) => {
     if (!live() || e.button > 0) return;
     if (e.pointerType !== 'mouse') { drag = e.pointerId; try { row.setPointerCapture(e.pointerId); } catch {} draw(at(e.clientX)); }
@@ -137,11 +137,11 @@ export const rating = (el, opts = {}) => {
   on(row, 'pointerup', (e) => {
     if (!live()) return;
     const touch = drag !== null; drag = null;
-    if (touch) { try { row.releasePointerCapture(e.pointerId); } catch {} root.classList.remove('is-hover'); }
+    if (touch) { try { row.releasePointerCapture(e.pointerId); } catch {} root.classList.remove('gk-is-hover'); }
     commit(at(e.clientX), { toggle: true });
     if (!touch) draw(value === 0 ? 0 : value);
   });
-  on(row, 'pointercancel', () => { drag = null; root.classList.remove('is-hover'); draw(value); });
+  on(row, 'pointercancel', () => { drag = null; root.classList.remove('gk-is-hover'); draw(value); });
   on(row, 'keydown', (e) => {
     if (!live()) return;
     const k = e.key, s = step();
@@ -164,7 +164,7 @@ export const rating = (el, opts = {}) => {
     root,
     get value() { return value; },
     set: (v, { silent = false } = {}) => commit(+v || 0, { tell: !silent && !ro, animate: true }),
-    setReadOnly(b) { ro = !!b; root.classList.remove('is-hover'); draw(value, false); sync(); },
+    setReadOnly(b) { ro = !!b; root.classList.remove('gk-is-hover'); draw(value, false); sync(); },
     destroy() { ac.abort(); g.killTweensOf(root.querySelectorAll('*')); stars.forEach((s) => g.killTweensOf(s)); el.innerHTML = ''; },
   };
   return api;

@@ -70,18 +70,18 @@ export const timeline = (el, opts = {}) => {
   const history = [];
   let drag = null, eatClick = false;
 
-  const vars = [o.dayWidth && `--tl-day:${o.dayWidth}px`, o.rowHeight && `--tl-row:${o.rowHeight}px`, o.labelWidth && `--tl-label:${o.labelWidth}px`].filter(Boolean).join(';');
-  el.innerHTML = `<div class="tl${o.edit ? '' : ' tl--readonly'}" role="region" aria-label="${esc(o.title)}" style="${vars}"><div class="tl__scroll"><div class="tl__grid"></div></div><div class="tl__sr" role="status"></div></div>`;
-  const root = el.firstElementChild, scroller = root.querySelector('.tl__scroll'), grid = root.querySelector('.tl__grid'), sr = root.querySelector('.tl__sr');
+  const vars = [o.dayWidth && `--gk-tl-day:${o.dayWidth}px`, o.rowHeight && `--gk-tl-row:${o.rowHeight}px`, o.labelWidth && `--gk-tl-label:${o.labelWidth}px`].filter(Boolean).join(';');
+  el.innerHTML = `<div class="gk-tl${o.edit ? '' : ' gk-tl--readonly'}" role="region" aria-label="${esc(o.title)}" style="${vars}"><div class="gk-tl__scroll"><div class="gk-tl__grid"></div></div><div class="gk-tl__sr" role="status"></div></div>`;
+  const root = el.firstElementChild, scroller = root.querySelector('.gk-tl__scroll'), grid = root.querySelector('.gk-tl__grid'), sr = root.querySelector('.gk-tl__sr');
   const say = (t) => { sr.textContent = t; };
-  const dayW = () => parseFloat(getComputedStyle(root).getPropertyValue('--tl-day')) || 56;
+  const dayW = () => parseFloat(getComputedStyle(root).getPropertyValue('--gk-tl-day')) || 56;
   const fmt = (n, opt) => new Date(Math.round(n * DAY)).toLocaleDateString(o.locale, { timeZone: 'UTC', ...opt });
   const when = (n, t) => fmt(n, t ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' });
   const range = (s, e, t = false) => `${when(s, t)} → ${when(e, t)}`;
   const rowOf = (id) => rows.find((r) => String(r.id) === String(id));
   const byId = (id) => items.find((x) => String(x.id) === String(id));
-  const barOf = (id) => grid.querySelector(`.tl__bar[data-id="${CSS.escape(String(id))}"]`);
-  const laneOf = (rowId) => grid.querySelector(`.tl__row[data-row="${CSS.escape(String(rowId))}"] .tl__lane`);
+  const barOf = (id) => grid.querySelector(`.gk-tl__bar[data-id="${CSS.escape(String(id))}"]`);
+  const laneOf = (rowId) => grid.querySelector(`.gk-tl__row[data-row="${CSS.escape(String(rowId))}"] .gk-tl__lane`);
   const clashWith = (it, s, e, row) => (o.overlap ? null : items.find((x) => x !== it && String(x.row) === String(row) && x.s < e && s < x.e));
   const lock = (it) => (!o.edit || it.edit === false || (it.edit == null && it.status === 'done') ? 'all' : it.edit === 'end' ? 'start' : '');
   const nameOf = (it) => it?.label ?? W.booking;
@@ -90,18 +90,18 @@ export const timeline = (el, opts = {}) => {
   const shown = (it) => (o.late && it.status === 'out' && it.e < nowDays() ? 'late' : STATUS[it.status] ? it.status : 'booked');
   const fill = (bar, it) => {
     const lk = lock(it);
-    bar.className = `tl__bar is-${shown(it)}${lk === 'all' ? ' is-locked' : lk === 'start' ? ' is-lock-s' : ''}`;
-    if (it.color) bar.style.setProperty('--tl-c', it.color); else bar.style.removeProperty('--tl-c');
+    bar.className = `gk-tl__bar gk-is-${shown(it)}${lk === 'all' ? ' gk-is-locked' : lk === 'start' ? ' gk-is-lock-s' : ''}`;
+    if (it.color) bar.style.setProperty('--gk-tl-c', it.color); else bar.style.removeProperty('--gk-tl-c');
     const a = Math.max(it.s, from), b = Math.min(it.e, from + o.days);
-    bar.style.setProperty('--k', a - from); bar.style.setProperty('--n', b - a);
-    bar.classList.toggle('is-cut-s', it.s < from); bar.classList.toggle('is-cut-e', it.e > from + o.days);
-    bar.querySelector('.tl__txt').innerHTML = `<b>${esc(it.label ?? '')}</b><small>${esc(o.sub(pub(it), span(it.s, it.e)))}</small>`;
+    bar.style.setProperty('--gk-k', a - from); bar.style.setProperty('--gk-n', b - a);
+    bar.classList.toggle('gk-is-cut-s', it.s < from); bar.classList.toggle('gk-is-cut-e', it.e > from + o.days);
+    bar.querySelector('.gk-tl__txt').innerHTML = `<b>${esc(it.label ?? '')}</b><small>${esc(o.sub(pub(it), span(it.s, it.e)))}</small>`;
     bar.setAttribute('aria-label', `${rowOf(it.row)?.label ?? ''}: ${it.label ?? ''}, ${range(it.s, it.e, it.t)}, ${o.sub(pub(it), span(it.s, it.e))}`);
   };
   const makeBar = (it) => {
     const bar = document.createElement('button');
     bar.type = 'button'; bar.dataset.id = it.id;
-    bar.innerHTML = '<span class="tl__grip tl__grip--s" aria-hidden="true"></span><span class="tl__txt"></span><span class="tl__grip tl__grip--e" aria-hidden="true"></span>';
+    bar.innerHTML = '<span class="gk-tl__grip gk-tl__grip--s" aria-hidden="true"></span><span class="gk-tl__txt"></span><span class="gk-tl__grip gk-tl__grip--e" aria-hidden="true"></span>';
     fill(bar, it); return bar;
   };
   const visible = (it) => it.e > from && it.s < from + o.days;
@@ -115,18 +115,18 @@ export const timeline = (el, opts = {}) => {
     return bar;
   };
   const drawNow = () => {
-    const line = grid.querySelector('.tl__now'); if (!line) return;
-    const k = nowDays() - from; line.hidden = k < 0 || k > o.days; line.style.setProperty('--k', k);
+    const line = grid.querySelector('.gk-tl__now'); if (!line) return;
+    const k = nowDays() - from; line.hidden = k < 0 || k > o.days; line.style.setProperty('--gk-k', k);
   };
 
   const render = (intro = false) => {
     const N = o.days, ks = Array.from({ length: N }, (_, k) => from + k);
-    root.style.setProperty('--tl-days', N);
+    root.style.setProperty('--gk-tl-days', N);
     const m1 = fmt(from, { month: 'short', year: 'numeric' }), m2 = fmt(from + N - 1, { month: 'short', year: 'numeric' });
-    const cls = (n) => { const w = new Date(n * DAY).getUTCDay(); return `${w === 0 || w === 6 ? ' is-wk' : ''}${n === today ? ' is-today' : ''}`; };
-    grid.innerHTML = `<div class="tl__head"><div class="tl__corner"><b>${esc(o.title)}</b><small>${esc(m1 === m2 ? m1 : `${fmt(from, { month: 'short' })} – ${m2}`)}</small></div><div class="tl__days">${ks.map((n) => `<div class="tl__day${cls(n)}"${n === today ? ' aria-current="date"' : ''}><small>${esc(fmt(n, { weekday: 'short' }))}</small><b>${fmt(n, { day: 'numeric' })}</b></div>`).join('')}</div></div>`
-      + `<div class="tl__body"><div class="tl__cols" aria-hidden="true">${ks.map((n) => `<i class="tl__col${cls(n)}"></i>`).join('')}</div>${o.now ? '<i class="tl__now" aria-hidden="true"></i>' : ''}`
-      + rows.map((r) => `<div class="tl__row" data-row="${esc(r.id)}"><div class="tl__label">${r.icon ? `<span class="tl__ic">${r.icon}</span>` : ''}<span class="tl__name"><b>${esc(r.label)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></div><div class="tl__lane"></div></div>`).join('')
+    const cls = (n) => { const w = new Date(n * DAY).getUTCDay(); return `${w === 0 || w === 6 ? ' gk-is-wk' : ''}${n === today ? ' gk-is-today' : ''}`; };
+    grid.innerHTML = `<div class="gk-tl__head"><div class="gk-tl__corner"><b>${esc(o.title)}</b><small>${esc(m1 === m2 ? m1 : `${fmt(from, { month: 'short' })} – ${m2}`)}</small></div><div class="gk-tl__days">${ks.map((n) => `<div class="gk-tl__day${cls(n)}"${n === today ? ' aria-current="date"' : ''}><small>${esc(fmt(n, { weekday: 'short' }))}</small><b>${fmt(n, { day: 'numeric' })}</b></div>`).join('')}</div></div>`
+      + `<div class="gk-tl__body"><div class="gk-tl__cols" aria-hidden="true">${ks.map((n) => `<i class="gk-tl__col${cls(n)}"></i>`).join('')}</div>${o.now ? '<i class="gk-tl__now" aria-hidden="true"></i>' : ''}`
+      + rows.map((r) => `<div class="gk-tl__row" data-row="${esc(r.id)}"><div class="gk-tl__label">${r.icon ? `<span class="gk-tl__ic">${r.icon}</span>` : ''}<span class="gk-tl__name"><b>${esc(r.label)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></div><div class="gk-tl__lane"></div></div>`).join('')
       + '</div>';
     drawNow();
     const bars = items.map(place).filter(Boolean);
@@ -163,11 +163,11 @@ export const timeline = (el, opts = {}) => {
     const { bar } = st;
     st.left0 = bar.offsetLeft; st.w0 = bar.offsetWidth; st.sx0 = scroller.scrollLeft; st.sy0 = scroller.scrollTop;
     st.rowIdx = rows.findIndex((r) => String(r.id) === String(st.it.row));
-    st.rowH = bar.closest('.tl__row').offsetHeight;
-    st.labelW = grid.querySelector('.tl__label')?.offsetWidth || 0;
-    bar.classList.add('is-drag'); root.classList.add('is-dragging');
+    st.rowH = bar.closest('.gk-tl__row').offsetHeight;
+    st.labelW = grid.querySelector('.gk-tl__label')?.offsetWidth || 0;
+    bar.classList.add('gk-is-drag'); root.classList.add('gk-is-dragging');
     try { bar.setPointerCapture(st.pid); } catch { /* fine */ }
-    st.ghost = document.createElement('div'); st.ghost.className = 'tl__ghost'; st.ghost.innerHTML = '<span></span>';
+    st.ghost = document.createElement('div'); st.ghost.className = 'gk-tl__ghost'; st.ghost.innerHTML = '<span></span>';
     if (!RM()) g.fromTo(bar, { scale: 1 }, { scale: 1.04, duration: 0.18, ease: 'back.out(3)' });
   };
   const follow = (st, e) => {
@@ -191,9 +191,9 @@ export const timeline = (el, opts = {}) => {
     const lane = laneOf(row);
     if (st.ghost.parentElement !== lane) lane.append(st.ghost);
     const a = Math.max(s, from), b = Math.min(en, from + o.days);
-    st.ghost.style.setProperty('--k', a - from); st.ghost.style.setProperty('--n', Math.max(0, b - a));
+    st.ghost.style.setProperty('--gk-k', a - from); st.ghost.style.setProperty('--gk-n', Math.max(0, b - a));
     st.ghost.hidden = b <= a;
-    st.ghost.classList.toggle('is-clash', !!other); bar.classList.toggle('is-clash', !!other);
+    st.ghost.classList.toggle('gk-is-clash', !!other); bar.classList.toggle('gk-is-clash', !!other);
     st.ghost.firstChild.textContent = other ? W.clash(nameOf(other)) : `${range(s, en)} · ${o.sub(pub({ ...it, s, e: en }), span(s, en))}`;
     // keep scrolling while the bar is pulled near an edge
     const box = scroller.getBoundingClientRect(), edge = 36;
@@ -201,7 +201,7 @@ export const timeline = (el, opts = {}) => {
   };
   const end = (st, cancel) => {
     const { bar, it } = st;
-    st.ghost?.remove(); root.classList.remove('is-dragging'); bar.classList.remove('is-drag', 'is-clash');
+    st.ghost?.remove(); root.classList.remove('gk-is-dragging'); bar.classList.remove('gk-is-drag', 'gk-is-clash');
     const first = bar.getBoundingClientRect();
     if (!cancel && st.to && !st.other && apply(it, st.to, null)) {
       const now = barOf(it.id);
@@ -225,10 +225,10 @@ export const timeline = (el, opts = {}) => {
   const ac = new AbortController(), on = { signal: ac.signal };
   grid.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    const bar = e.target.closest('.tl__bar'); const it = bar && byId(bar.dataset.id);
+    const bar = e.target.closest('.gk-tl__bar'); const it = bar && byId(bar.dataset.id);
     if (!it) return;
     const lk = lock(it);
-    let mode = e.target.closest('.tl__grip--s') ? 'start' : e.target.closest('.tl__grip--e') ? 'end' : 'move';
+    let mode = e.target.closest('.gk-tl__grip--s') ? 'start' : e.target.closest('.gk-tl__grip--e') ? 'end' : 'move';
     if (lk === 'all') return;
     if (lk === 'start') { if (mode !== 'end' && e.pointerType !== 'touch') return; mode = 'end'; }   // only longer: a hold on a phone stretches it
     drag = { bar, it, mode, x0: e.clientX, y0: e.clientY, pid: e.pointerId, touch: e.pointerType === 'touch', live: false };
@@ -253,20 +253,20 @@ export const timeline = (el, opts = {}) => {
   addEventListener('pointerup', up(false), on);
   addEventListener('pointercancel', up(true), on);
   root.addEventListener('touchmove', (e) => { if (drag?.live) e.preventDefault(); }, { passive: false, signal: ac.signal });
-  root.addEventListener('contextmenu', (e) => { if (e.target.closest('.tl__bar')) e.preventDefault(); }, on);
+  root.addEventListener('contextmenu', (e) => { if (e.target.closest('.gk-tl__bar')) e.preventDefault(); }, on);
 
   grid.addEventListener('click', (e) => {
     if (eatClick) { eatClick = false; return; }   // the click that ends a drag (it may land on a lane or another bar)
-    const bar = e.target.closest('.tl__bar');
+    const bar = e.target.closest('.gk-tl__bar');
     if (bar) { const it = byId(bar.dataset.id); if (it) o.onOpen?.(pub(it), bar, api); return; }
-    const lane = e.target.closest('.tl__lane');
+    const lane = e.target.closest('.gk-tl__lane');
     if (lane && o.onAdd && o.edit) {
       const k = Math.floor((e.clientX - lane.getBoundingClientRect().left) / dayW());
       o.onAdd({ row: rowOf(lane.parentElement.dataset.row)?.id ?? lane.parentElement.dataset.row, start: ds(from + k) }, api);
     }
   }, on);
   grid.addEventListener('keydown', (e) => {
-    const bar = e.target.closest('.tl__bar'); const it = bar && byId(bar.dataset.id);
+    const bar = e.target.closest('.gk-tl__bar'); const it = bar && byId(bar.dataset.id);
     if (!it) return;
     const lk = lock(it); if (lk === 'all') return;
     const r = rows.findIndex((x) => String(x.id) === String(it.row));
@@ -328,7 +328,7 @@ export const timeline = (el, opts = {}) => {
       const next = typeof where === 'number' ? from + where : startDay(where);
       if (next === from) return api;
       const dir = next > from ? 1 : -1; from = next; render();
-      if (!RM()) g.fromTo(grid.querySelectorAll('.tl__days, .tl__lane'), { x: 36 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42, ease: 'power3.out', stagger: 0.02, clearProps: 'transform,opacity' });
+      if (!RM()) g.fromTo(grid.querySelectorAll('.gk-tl__days, .gk-tl__lane'), { x: 36 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.42, ease: 'power3.out', stagger: 0.02, clearProps: 'transform,opacity' });
       say(range(from, from + o.days - 1));
       return api;
     },

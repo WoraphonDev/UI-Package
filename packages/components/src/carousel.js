@@ -35,18 +35,18 @@ export const carousel = (el, opts = {}) => {
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
 
   const src = o.slides ?? [...el.children];
-  el.innerHTML = `<div class="cr${o.focus ? ' cr--focus' : ''}" role="region" aria-roledescription="carousel" aria-label="${esc(o.label || W.label)}">`
-    + `<div class="cr__stage"><div class="cr__vp" tabindex="0"><div class="cr__track"></div></div>`
-    + (o.arrows ? `<button type="button" class="cr__arrow cr__arrow--prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button><button type="button" class="cr__arrow cr__arrow--next" aria-label="${esc(W.next)}">${icon('chevR')}</button>` : '') + '</div>'
-    + `<div class="cr__bar"${o.dots || o.autoplay ? '' : ' hidden'}><div class="cr__dots"></div>`
-    + (o.autoplay ? `<button type="button" class="cr__play" aria-label="${esc(W.pause)}">${icon('pause')}</button>` : '') + '</div>'
-    + `<span class="cr__sr" aria-live="polite"></span></div>`;
-  const root = el.firstElementChild, vp = root.querySelector('.cr__vp'), track = root.querySelector('.cr__track');
-  const dotsEl = root.querySelector('.cr__dots'), playBtn = root.querySelector('.cr__play');
-  const prevBtn = root.querySelector('.cr__arrow--prev'), nextBtn = root.querySelector('.cr__arrow--next');
+  el.innerHTML = `<div class="gk-cr${o.focus ? ' gk-cr--focus' : ''}" role="region" aria-roledescription="carousel" aria-label="${esc(o.label || W.label)}">`
+    + `<div class="gk-cr__stage"><div class="gk-cr__vp" tabindex="0"><div class="gk-cr__track"></div></div>`
+    + (o.arrows ? `<button type="button" class="gk-cr__arrow gk-cr__arrow--prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button><button type="button" class="gk-cr__arrow gk-cr__arrow--next" aria-label="${esc(W.next)}">${icon('chevR')}</button>` : '') + '</div>'
+    + `<div class="gk-cr__bar"${o.dots || o.autoplay ? '' : ' hidden'}><div class="gk-cr__dots"></div>`
+    + (o.autoplay ? `<button type="button" class="gk-cr__play" aria-label="${esc(W.pause)}">${icon('pause')}</button>` : '') + '</div>'
+    + `<span class="gk-cr__sr" aria-live="polite"></span></div>`;
+  const root = el.firstElementChild, vp = root.querySelector('.gk-cr__vp'), track = root.querySelector('.gk-cr__track');
+  const dotsEl = root.querySelector('.gk-cr__dots'), playBtn = root.querySelector('.gk-cr__play');
+  const prevBtn = root.querySelector('.gk-cr__arrow--prev'), nextBtn = root.querySelector('.gk-cr__arrow--next');
   const slides = src.map((s) => {
     const d = document.createElement('div');
-    d.className = 'cr__slide'; d.setAttribute('role', 'group'); d.setAttribute('aria-roledescription', 'slide');
+    d.className = 'gk-cr__slide'; d.setAttribute('role', 'group'); d.setAttribute('aria-roledescription', 'slide');
     if (typeof s === 'string') d.innerHTML = s; else d.append(s);
     track.append(d);
     return d;
@@ -80,7 +80,7 @@ export const carousel = (el, opts = {}) => {
     slides.forEach((s, i) => {
       const l = i * step() + x, out = l + sw <= 1 || l >= w - 1;
       s.inert = out; out ? s.setAttribute('aria-hidden', 'true') : s.removeAttribute('aria-hidden');
-      s.classList.toggle('is-on', i >= index && i < index + pv);
+      s.classList.toggle('gk-is-on', i >= index && i < index + pv);
     });
   };
 
@@ -91,15 +91,15 @@ export const carousel = (el, opts = {}) => {
     if (key !== dotKey) {
       dotKey = key;
       dotsEl.innerHTML = maxI + 1 > 12
-        ? '<span class="cr__count"></span>'
-        : Array.from({ length: maxI + 1 }, (_, i) => `<button type="button" class="cr__dot" aria-label="${esc(W.goTo(i + 1))}"><i><b></b></i></button>`).join('');
+        ? '<span class="gk-cr__count"></span>'
+        : Array.from({ length: maxI + 1 }, (_, i) => `<button type="button" class="gk-cr__dot" aria-label="${esc(W.goTo(i + 1))}"><i><b></b></i></button>`).join('');
       dotsEl.hidden = !o.dots || maxI === 0;
     }
-    const c = dotsEl.querySelector('.cr__count');
+    const c = dotsEl.querySelector('.gk-cr__count');
     if (c) c.textContent = `${index + 1} / ${maxI + 1}`;
-    dotsEl.querySelectorAll('.cr__dot').forEach((d, i) => {
+    dotsEl.querySelectorAll('.gk-cr__dot').forEach((d, i) => {
       const onIt = i === index;
-      d.classList.toggle('is-on', onIt);
+      d.classList.toggle('gk-is-on', onIt);
       onIt ? d.setAttribute('aria-current', 'true') : d.removeAttribute('aria-current');
       if (!onIt) g.set(d.querySelector('b'), { scaleX: 0 });
     });
@@ -119,7 +119,7 @@ export const carousel = (el, opts = {}) => {
     g.to(track, { x: pos(index), duration: dur, ease: 'power3.out', onUpdate: look, onComplete: inview });
     slides.forEach((s) => { s.inert = false; s.removeAttribute('aria-hidden'); });
   };
-  const say = (t) => { const s = root.querySelector('.cr__sr'); s.textContent = t; };
+  const say = (t) => { const s = root.querySelector('.gk-cr__sr'); s.textContent = t; };
   const go = (i, { animate = true, fromAuto = false } = {}) => {
     i = clamp(i);
     const moved = i !== index;
@@ -152,12 +152,12 @@ export const carousel = (el, opts = {}) => {
     pv = Math.min(perViewFor(w), n || 1);
     const peek = o.peek && pv < n ? o.peek : 0;
     sw = (w - o.gap * (pv - 1) - (peek ? peek + o.gap : 0)) / pv;
-    track.style.setProperty('--cr-w', `${sw}px`); track.style.gap = `${o.gap}px`;
+    track.style.setProperty('--gk-cr-w', `${sw}px`); track.style.gap = `${o.gap}px`;
     const total = n * sw + (n - 1) * o.gap;
     minX = Math.min(0, w - total);
     maxI = Math.max(0, n - pv);
     index = clamp(index);
-    root.classList.toggle('is-multi', pv > 1);
+    root.classList.toggle('gk-is-multi', pv > 1);
     if (o.focus) slides.forEach((s) => g.set(s, { clearProps: 'scale,opacity' }));
     place(false); drawDots(); arrows();
   };
@@ -168,7 +168,7 @@ export const carousel = (el, opts = {}) => {
   const restart = () => {
     auto?.kill(); auto = null;
     if (!o.autoplay || !playing || n < 2 || maxI === 0) return;
-    const fill = dotsEl?.querySelector('.cr__dot.is-on b') ?? { p: 0 };
+    const fill = dotsEl?.querySelector('.gk-cr__dot.gk-is-on b') ?? { p: 0 };
     auto = g.fromTo(fill, fill.nodeType ? { scaleX: 0 } : { p: 0 }, { ...(fill.nodeType ? { scaleX: 1 } : { p: 1 }), duration: o.autoplay / 1000, ease: 'none', onComplete: () => next(true) });
     if (holds.size) auto.pause();
   };
@@ -179,9 +179,9 @@ export const carousel = (el, opts = {}) => {
   };
   const setPlaying = (p) => {
     playing = !!p && !!o.autoplay;
-    root.classList.toggle('is-paused', !playing);
+    root.classList.toggle('gk-is-paused', !playing);
     if (playBtn) { playBtn.innerHTML = icon(playing ? 'pause' : 'play'); playBtn.setAttribute('aria-label', playing ? W.pause : W.play); }
-    if (!playing) dotsEl?.querySelectorAll('.cr__dot b').forEach((b) => g.set(b, { scaleX: 0 }));
+    if (!playing) dotsEl?.querySelectorAll('.gk-cr__dot b').forEach((b) => g.set(b, { scaleX: 0 }));
     restart();
   };
   if (o.autoplay) {
@@ -195,7 +195,7 @@ export const carousel = (el, opts = {}) => {
 
   /* ---------- drag / swipe ---------- */
   let d = null, eat = false;
-  const editable = 'button, input, textarea, select, [contenteditable], .cr__arrow';
+  const editable = 'button, input, textarea, select, [contenteditable], .gk-cr__arrow';
   on(vp, 'pointerdown', (e) => {
     if (e.button > 0 || maxI === 0 || e.target.closest(editable)) return;
     g.killTweensOf(track);
@@ -210,7 +210,7 @@ export const carousel = (el, opts = {}) => {
       d.lock = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       if (d.lock === 'y') { d = null; hold('drag', false); place(true); return; }
       try { vp.setPointerCapture(e.pointerId); } catch {}
-      root.classList.add('is-drag');
+      root.classList.add('gk-is-drag');
     }
     let x = d.tx + dx;
     if (x > 0) x *= 0.35; else if (x < minX) x = minX + (x - minX) * 0.35;
@@ -219,7 +219,7 @@ export const carousel = (el, opts = {}) => {
   });
   const end = (e) => {
     if (!d || (e && e.pointerId !== d.id)) return;
-    const was = d; d = null; root.classList.remove('is-drag'); hold('drag', false);
+    const was = d; d = null; root.classList.remove('gk-is-drag'); hold('drag', false);
     if (!was.lock) { place(true); return; }
     eat = true; setTimeout(() => { eat = false; }, 0);
     const [a, b] = [was.pts[0], was.pts[was.pts.length - 1]], v = (b[0] - a[0]) / Math.max(1, b[1] - a[1]);
@@ -235,7 +235,7 @@ export const carousel = (el, opts = {}) => {
   /* ---------- buttons and keys ---------- */
   prevBtn && on(prevBtn, 'click', () => { M.pop(prevBtn); prev(); });
   nextBtn && on(nextBtn, 'click', () => { M.pop(nextBtn); next(); });
-  dotsEl && on(dotsEl, 'click', (e) => { const b = e.target.closest('.cr__dot'); if (b) go([...dotsEl.children].indexOf(b)); });
+  dotsEl && on(dotsEl, 'click', (e) => { const b = e.target.closest('.gk-cr__dot'); if (b) go([...dotsEl.children].indexOf(b)); });
   on(vp, 'keydown', (e) => {
     if (e.target !== vp) return;
     if (e.key === 'ArrowRight') { e.preventDefault(); next(); }

@@ -22,9 +22,9 @@ function handleOf(cur) {
   });
 }
 
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : String(t)));
+const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 const wordsKey = (w) => JSON.stringify(snap(w) || {});   // the text words (functions are read live or ignored)
 const isThenable = (r) => !!r && typeof r.then === 'function';
 /* After a promise from onChange fails, the vanilla piece switches back: tell v-model about it too. */
@@ -122,20 +122,20 @@ export const LikeButton = defineComponent({
       const c = toColor(props.tone);
       return h('button', {
         key: shape, ref: btn, type: 'button',
-        class: ['lk', 'lk--' + k, iconOnly && 'lk--icon', props.size && 'lk--' + props.size],
+        class: ['gk-lk', 'gk-lk--' + k, iconOnly && 'gk-lk--icon', props.size && 'gk-lk--' + props.size],
         'aria-pressed': String(st.on), 'data-kind': k, 'data-label': L, 'data-on-label': OL || undefined, 'data-count': hasCount ? st.n : undefined,
-        style: c ? { '--lk-c': c } : undefined,
+        style: c ? { '--gk-lk-c': c } : undefined,
         ...(iconOnly ? { 'aria-label': st.aria } : null),
       }, [
-        h('span', { class: 'lk__icon', 'aria-hidden': 'true' }, [
-          k === 'bookmark' ? null : h('span', { class: 'lk__ring' }),
-          h('span', { class: 'lk__bits' }, Array.from({ length: k === 'bookmark' ? 4 : 8 }, () => h('i'))),
-          h('span', { class: 'lk__glyph' }, [h('span', { class: 'lk__line' }, [lkSvg(k)]), h('span', { class: 'lk__solid' }, [lkSvg(k)])]),
+        h('span', { class: 'gk-lk__icon', 'aria-hidden': 'true' }, [
+          k === 'bookmark' ? null : h('span', { class: 'gk-lk__ring' }),
+          h('span', { class: 'gk-lk__bits' }, Array.from({ length: k === 'bookmark' ? 4 : 8 }, () => h('i'))),
+          h('span', { class: 'gk-lk__glyph' }, [h('span', { class: 'gk-lk__line' }, [lkSvg(k)]), h('span', { class: 'gk-lk__solid' }, [lkSvg(k)])]),
         ].filter(Boolean)),
         ...(iconOnly ? [] : [
-          swap ? h('span', { class: 'lk__sr' }, L) : null,
-          h('span', { class: 'lk__label', 'aria-hidden': swap ? 'true' : undefined }, st.on && swap ? OL : L),
-          hasCount ? h('span', { class: 'lk__count' }, [h('span', { class: 'lk__num' }, st.num)]) : null,
+          swap ? h('span', { class: 'gk-lk__sr' }, L) : null,
+          h('span', { class: 'gk-lk__label', 'aria-hidden': swap ? 'true' : undefined }, st.on && swap ? OL : L),
+          hasCount ? h('span', { class: 'gk-lk__count' }, [h('span', { class: 'gk-lk__num' }, st.num)]) : null,
         ].filter(Boolean)),
       ]);
     };
@@ -206,16 +206,16 @@ export const BellSwitch = defineComponent({
       const name = props.label ?? w.label;
       return h('button', {
         key: st.shape, ref: btn, type: 'button', role: 'switch',
-        class: ['nbell', iconOnly && 'nbell--icon'],
+        class: ['gk-nbell', iconOnly && 'gk-nbell--icon'],
         'aria-checked': String(st.on),
         ...(iconOnly ? { 'aria-label': name } : { 'aria-labelledby': id }),
         'data-on-text': w.on, 'data-off-text': w.off,
-        style: c ? { '--nb-c': c } : undefined,
+        style: c ? { '--gk-nb-c': c } : undefined,
       }, [
-        h('span', { class: 'nbell__icon', innerHTML: bellSvg(st.on) }),
-        iconOnly ? null : h('span', { class: 'nbell__text' }, [
-          h('b', { class: 'nbell__label', id }, slots.label ? slots.label() : name),
-          h('small', { class: 'nbell__state', 'aria-hidden': 'true' }, [h('span', null, st.on ? w.on : w.off)]),
+        h('span', { class: 'gk-nbell__icon', innerHTML: bellSvg(st.on) }),
+        iconOnly ? null : h('span', { class: 'gk-nbell__text' }, [
+          h('b', { class: 'gk-nbell__label', id }, slots.label ? slots.label() : name),
+          h('small', { class: 'gk-nbell__state', 'aria-hidden': 'true' }, [h('span', null, st.on ? w.on : w.off)]),
         ]),
       ].filter(Boolean));
     };
@@ -226,7 +226,7 @@ export const BellButton = BellSwitch;
 
 /* ------------------------------------------------------------------ PayButton */
 const PAY_WORDS = { label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again' };
-const PAY_STATES = ['is-busy', 'is-done', 'is-failed'];
+const PAY_STATES = ['gk-is-busy', 'gk-is-done', 'gk-is-failed'];
 
 /**
  * <PayButton block @pay="() => checkout(cart)" @done="(receipt) => show(receipt)" @fail="(e) => …">Pay <b>฿{{ total }}</b></PayButton>
@@ -246,13 +246,13 @@ export const PayButton = defineComponent({
     const proxy = handleOf(cur);
     expose(proxy);
     const W = computed(() => ({ ...PAY_WORDS, ...snap(props.words) }));
-    const cls = () => normalizeClass(['btn', props.variant && 'btn--' + props.variant, props.size && 'btn--' + props.size, props.block && 'btn--block', 'pay']);
+    const cls = () => normalizeClass(['gk-btn', props.variant && 'gk-btn--' + props.variant, props.size && 'gk-btn--' + props.size, props.block && 'gk-btn--block', 'gk-pay']);
 
     /* the vanilla code's state classes (is-busy…), put back after Vue wrote a new class list */
     const states = () => {
       const x = cur.current, b = btn.value; if (!x || !b) return;
-      PAY_STATES.forEach((c) => b.classList.toggle(c, c === 'is-' + (x.state === 'failed' ? 'failed' : x.state)));
-      b.classList.toggle('is-still', x.state === 'busy' && M.RM());
+      PAY_STATES.forEach((c) => b.classList.toggle(c, c === 'gk-is-' + (x.state === 'failed' ? 'failed' : x.state)));
+      b.classList.toggle('gk-is-still', x.state === 'busy' && M.RM());
     };
     const wire = () => {
       cur.current = C.payButton(btn.value, {
@@ -281,16 +281,16 @@ export const PayButton = defineComponent({
       const w = W.value;
       const label = slots.label ? slots.label() : slots.default ? slots.default() : props.label ?? w.label;
       return h('button', { ref: btn, type: 'button', class: cls() }, [
-        h('span', { class: 'pay__face pay__idle' }, [iconNode(props.icon || null), h('span', { class: 'pay__label' }, label)].filter(Boolean)),
-        h('span', { class: 'pay__face pay__busy', 'aria-hidden': 'true' }, [h('span', null, w.busy), h('span', { class: 'pay__dots' }, [h('i'), h('i'), h('i')])]),
-        h('span', { class: 'pay__face pay__done', 'aria-hidden': 'true' }, [
-          h('svg', { class: 'pay__tick', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' },
+        h('span', { class: 'gk-pay__face gk-pay__idle' }, [iconNode(props.icon || null), h('span', { class: 'gk-pay__label' }, label)].filter(Boolean)),
+        h('span', { class: 'gk-pay__face gk-pay__busy', 'aria-hidden': 'true' }, [h('span', null, w.busy), h('span', { class: 'gk-pay__dots' }, [h('i'), h('i'), h('i')])]),
+        h('span', { class: 'gk-pay__face gk-pay__done', 'aria-hidden': 'true' }, [
+          h('svg', { class: 'gk-pay__tick', viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' },
             [h('path', { d: 'm5 12.5 4.5 4.5L19 7.5', pathLength: 1, 'stroke-dasharray': '1 2', 'stroke-dashoffset': 1 })]),
           h('span', null, w.done),
         ]),
-        h('span', { class: 'pay__face pay__fail', 'aria-hidden': 'true' }, [h(Icon, { name: 'alert' }), h('span', null, w.retry)]),
-        h('span', { class: 'pay__slot', 'aria-hidden': 'true' }, [h('i')]),
-        h('span', { class: 'pay__card', 'aria-hidden': 'true' }),
+        h('span', { class: 'gk-pay__face gk-pay__fail', 'aria-hidden': 'true' }, [h(Icon, { name: 'alert' }), h('span', null, w.retry)]),
+        h('span', { class: 'gk-pay__slot', 'aria-hidden': 'true' }, [h('i')]),
+        h('span', { class: 'gk-pay__card', 'aria-hidden': 'true' }),
       ]);
     };
   },

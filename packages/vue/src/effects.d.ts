@@ -2,14 +2,14 @@ import type { Ref, ShallowRef, MaybeRefOrGetter, VNodeChild, StyleValue, Compone
 import type { GeckoComponent, ModelProps, IconLike, DefaultSlot, HostAttrs } from './core.js';
 import type { ButtonProps } from './basics.js';
 
-/** The look of a .btn (same as <Button>): variant, size, block, type, disabled. */
+/** The look of a .gk-btn (same as <Button>): variant, size, block, type, disabled. */
 type BtnLook = Pick<ButtonProps, 'variant' | 'size' | 'block' | 'type' | 'disabled'>;
 type ClassValue = string | Record<string, unknown> | unknown[];
 
 /* ------------------------------------------------------------------ indicator */
 
 export interface IndicatorOptions {
-  /** Which element in the pill's parent is the active one. Default: [aria-current], [aria-selected="true"], [aria-pressed="true"], .is-active. */
+  /** Which element in the pill's parent is the active one. Default: [aria-current], [aria-selected="true"], [aria-pressed="true"], .gk-is-active. */
   selector?: string;
   /** Corner radius of the pill in px (13; 99 = round ends). */
   radius?: number;
@@ -57,9 +57,9 @@ export interface PageSwapProps {
   swapKey: string | number | symbol;
   /** 1 = forward (new page from the right), -1 = back (from the left). */
   dir?: number;
-  /** Blocks that fade and drop on the way out (.card, .kpi, .lane, [data-swap]). */
+  /** Blocks that fade and drop on the way out (.gk-card, .gk-kpi, .lane, [data-swap]). */
   leave?: string;
-  /** Header parts that lift away (.phead, .tabs, .toolbar, .chips). */
+  /** Header parts that lift away (.gk-phead, .gk-tabs, .gk-toolbar, .gk-chips). */
   head?: string;
   /** Timing for this swap only (default: the shared swapTiming). */
   timing?: SwapTiming;
@@ -396,7 +396,7 @@ export interface BurgerProps {
   escape?: boolean;
   /** sm (iconbtn--sm). */
   size?: string;
-  /** Class of the three lines (size them with --burger-w, --burger-h, --burger-t). */
+  /** Class of the three lines (size them with --gk-burger-w, --gk-burger-h, --gk-burger-t). */
   iconClass?: ClassValue;
   /** Runs first; call event.preventDefault() to keep it as it is. */
   onClick?: (event: MouseEvent) => void;

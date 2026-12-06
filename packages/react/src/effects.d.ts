@@ -3,7 +3,7 @@ import type { IconLike } from './core.js';
 import type { ButtonProps } from './basics.js';
 
 type ButtonAttrs = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'>;
-/** The look of a .btn (same as <Button>): variant, size, icon, block. */
+/** The look of a .gk-btn (same as <Button>): variant, size, icon, block. */
 interface BtnLook {
   /** primary · dark · danger · ghost … (btn--variant). */
   variant?: string;
@@ -16,7 +16,7 @@ interface BtnLook {
 /* ------------------------------------------------------------------ indicator */
 
 export interface IndicatorOptions {
-  /** Which element in the pill's parent is the active one. Default: [aria-current], [aria-selected="true"], [aria-pressed="true"], .is-active. */
+  /** Which element in the pill's parent is the active one. Default: [aria-current], [aria-selected="true"], [aria-pressed="true"], .gk-is-active. */
   selector?: string;
   /** Corner radius of the pill in px (13; 99 = round ends). */
   radius?: number;
@@ -63,9 +63,9 @@ export interface PageSwapProps extends Omit<React.HTMLAttributes<HTMLElement>, '
   swapKey: React.Key;
   /** 1 = forward (new page from the right), -1 = back (from the left). */
   dir?: 1 | -1 | number;
-  /** Blocks that fade and drop on the way out (.card, .kpi, .lane, [data-swap]). */
+  /** Blocks that fade and drop on the way out (.gk-card, .gk-kpi, .lane, [data-swap]). */
   leave?: string;
-  /** Header parts that lift away (.phead, .tabs, .toolbar, .chips). */
+  /** Header parts that lift away (.gk-phead, .gk-tabs, .gk-toolbar, .gk-chips). */
   head?: string;
   /** Timing for this swap only (default: the shared swapTiming). */
   timing?: SwapTiming;
@@ -401,7 +401,7 @@ export interface BurgerProps extends Omit<ButtonAttrs, 'onToggle'> {
   escape?: boolean;
   /** sm (iconbtn--sm). */
   size?: string;
-  /** Class of the three lines (size them with --burger-w, --burger-h, --burger-t). */
+  /** Class of the three lines (size them with --gk-burger-w, --gk-burger-h, --gk-burger-t). */
   iconClassName?: string;
 }
 /** <Burger open={open} onToggle={setOpen} controls="menu" /> — three lines that turn into an ✕. */

@@ -36,7 +36,7 @@ const KW = /\b(import|from|export|const|let|var|function|return|if|else|new|awai
 export function highlight(code, lang = 'js') {
   // matched pieces are parked as private-use characters so later rules can't touch them
   const out = []; let s = esc(code.replace(/^\n+|\s+$/g, ''));
-  const keep = (re, cls) => { s = s.replace(re, (m) => { out.push(`<span class="hl-${cls}">${m}</span>`); return String.fromCharCode(0xe000 + out.length - 1); }); };
+  const keep = (re, cls) => { s = s.replace(re, (m) => { out.push(`<span class="gk-hl-${cls}">${m}</span>`); return String.fromCharCode(0xe000 + out.length - 1); }); };
   if (lang === 'html') {
     keep(/&lt;!--[\s\S]*?--&gt;/g, 'com');
     keep(/&quot;[^&]*?&quot;/g, 'str');
@@ -63,7 +63,7 @@ export function codeBlock(blocks, lang = 'js') {
   const list = typeof blocks === 'string' ? [{ label: lang.toUpperCase(), lang, code: blocks }] : blocks;
   return `<div class="pg-code" data-code>
     <div class="pg-code__bar">${list.length > 1 ? C.tabs(list.map((b, i) => [String(i), b.label]), '0', { name: 'code' }) : `<span class="pg-code__lang">${esc(list[0].label)}</span>`}
-      <button type="button" class="btn btn--sm btn--ghost pg-copy">${icon('copy')}<span>Copy</span></button></div>
+      <button type="button" class="gk-btn gk-btn--sm gk-btn--ghost pg-copy">${icon('copy')}<span>Copy</span></button></div>
     ${list.map((b, i) => `<pre class="pg-code__pre" data-i="${i}" ${i ? 'hidden' : ''}><code>${highlight(b.code, b.lang || lang)}</code></pre>`).join('')}
   </div>`;
 }
@@ -83,27 +83,27 @@ function bindCode(root) {
 /* ---------------- controls ---------------- */
 const controlHTML = (c) => {
   const v = c.value;
-  if (c.type === 'range') return `<label class="pg-ctl"><span>${esc(c.label)}<output>${v}${c.unit || ''}</output></span><input type="range" class="range" data-k="${c.key}" min="${c.min}" max="${c.max}" step="${c.step ?? 1}" value="${v}"></label>`;
+  if (c.type === 'range') return `<label class="pg-ctl"><span>${esc(c.label)}<output>${v}${c.unit || ''}</output></span><input type="range" class="gk-range" data-k="${c.key}" min="${c.min}" max="${c.max}" step="${c.step ?? 1}" value="${v}"></label>`;
   if (c.type === 'seg') return `<div class="pg-ctl"><span>${esc(c.label)}</span>${C.seg(c.key, c.options, v)}</div>`;
   if (c.type === 'switch') return `<div class="pg-ctl pg-ctl--row"><span>${esc(c.label)}</span>${C.sw(v, c.label, `data-k="${c.key}"`)}</div>`;
-  if (c.type === 'select') return `<label class="pg-ctl"><span>${esc(c.label)}</span><select class="input" data-k="${c.key}">${c.options.map((o) => { const [id, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(id)}" ${id === v ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select></label>`;
-  if (c.type === 'color') return `<label class="pg-ctl pg-ctl--row"><span>${esc(c.label)}</span><input type="color" class="swatch" data-k="${c.key}" value="${v}"></label>`;
-  if (c.type === 'text') return `<label class="pg-ctl"><span>${esc(c.label)}</span><input class="input" data-k="${c.key}" value="${esc(v)}"></label>`;
-  if (c.type === 'button') return `<button type="button" class="btn btn--sm ${c.primary ? 'btn--primary' : ''}" data-btn="${c.key}">${c.icon ? icon(c.icon) : ''}<span>${esc(c.label)}</span></button>`;
+  if (c.type === 'select') return `<label class="pg-ctl"><span>${esc(c.label)}</span><select class="gk-input" data-k="${c.key}">${c.options.map((o) => { const [id, l] = Array.isArray(o) ? o : [o, o]; return `<option value="${esc(id)}" ${id === v ? 'selected' : ''}>${esc(l)}</option>`; }).join('')}</select></label>`;
+  if (c.type === 'color') return `<label class="pg-ctl pg-ctl--row"><span>${esc(c.label)}</span><input type="color" class="gk-swatch" data-k="${c.key}" value="${v}"></label>`;
+  if (c.type === 'text') return `<label class="pg-ctl"><span>${esc(c.label)}</span><input class="gk-input" data-k="${c.key}" value="${esc(v)}"></label>`;
+  if (c.type === 'button') return `<button type="button" class="gk-btn gk-btn--sm ${c.primary ? 'gk-btn--primary' : ''}" data-btn="${c.key}">${c.icon ? icon(c.icon) : ''}<span>${esc(c.label)}</span></button>`;
   return '';
 };
 
 /* ---------------- page ---------------- */
 const exampleHTML = (ex, i) => {
-  if (ex.body !== undefined) return `<section class="card pg-prose" data-rise>${ex.title ? `<h2 class="pg-h2">${esc(ex.title)}</h2>` : ''}${ex.body}</section>`;
+  if (ex.body !== undefined) return `<section class="gk-card pg-prose" data-rise>${ex.title ? `<h2 class="pg-h2">${esc(ex.title)}</h2>` : ''}${ex.body}</section>`;
   const st = { height: 240, pad: true, center: true, replay: true, ...(ex.stage || {}) };
   const ctls = ex.controls || [];
   const fields = ctls.filter((c) => c.type !== 'button'), buttons = ctls.filter((c) => c.type === 'button');
-  return `<section class="card card--flush pg-ex" data-ex="${i}" data-rise>
+  return `<section class="gk-card gk-card--flush pg-ex" data-ex="${i}" data-rise>
     <div class="pg-ex__head"><div><h2>${esc(ex.title || 'Example')}</h2>${ex.desc ? `<p>${ex.desc}</p>` : ''}</div>
-      ${st.replay ? `<button type="button" class="btn btn--sm pg-replay" data-tip="Play again">${icon('refresh')}<span>Replay</span></button>` : ''}</div>
-    <div class="pg-ex__main ${ctls.length ? '' : 'is-full'}">
-      <div class="pg-stage ${st.center ? 'is-center' : ''} ${st.pad ? 'is-pad' : ''} ${st.dots === false ? '' : 'is-dots'}" style="min-height:${st.height}px"></div>
+      ${st.replay ? `<button type="button" class="gk-btn gk-btn--sm pg-replay" data-tip="Play again">${icon('refresh')}<span>Replay</span></button>` : ''}</div>
+    <div class="pg-ex__main ${ctls.length ? '' : 'gk-is-full'}">
+      <div class="pg-stage ${st.center ? 'gk-is-center' : ''} ${st.pad ? 'gk-is-pad' : ''} ${st.dots === false ? '' : 'gk-is-dots'}" style="min-height:${st.height}px"></div>
       ${ctls.length ? `<div class="pg-controls">${fields.map(controlHTML).join('')}${buttons.length ? `<div class="pg-ctl__btns">${buttons.map(controlHTML).join('')}</div>` : ''}</div>` : ''}
     </div>
     ${ex.code ? codeBlock(typeof ex.code === 'function' ? ex.code(Object.fromEntries(ctls.map((c) => [c.key, c.value]))) : ex.code) : ''}
@@ -111,8 +111,8 @@ const exampleHTML = (ex, i) => {
 };
 
 export const body = (def) => `${(def.examples || []).map(exampleHTML).join('')}
-  ${def.api ? `<section class="card card--flush" data-rise><div class="pg-ex__head"><div><h2>API</h2><p>What you can call and pass.</p></div></div><div class="table-wrap"><table class="table pg-api"><tbody>${def.api.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
-  ${def.notes ? `<section class="card pg-prose" data-rise>${def.notes}</section>` : ''}`;
+  ${def.api ? `<section class="gk-card gk-card--flush" data-rise><div class="pg-ex__head"><div><h2>API</h2><p>What you can call and pass.</p></div></div><div class="gk-table-wrap"><table class="gk-table pg-api"><tbody>${def.api.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+  ${def.notes ? `<section class="gk-card pg-prose" data-rise>${def.notes}</section>` : ''}`;
 
 export function mount(root, def) {
   bindCode(root);
@@ -133,7 +133,7 @@ export function mount(root, def) {
       const old = card.querySelector('[data-code]'); const active = old?.querySelector('[aria-selected="true"]')?.dataset.v;
       const tmp = document.createElement('div'); tmp.innerHTML = codeBlock(ex.code(ctl)); const fresh = tmp.firstElementChild;
       old.replaceWith(fresh); bindCode(card);
-      if (active && active !== '0') fresh.querySelector(`.tabs [data-v="${active}"]`)?.click();
+      if (active && active !== '0') fresh.querySelector(`.gk-tabs [data-v="${active}"]`)?.click();
     };
     const changed = (k) => { if (ex.update) ex.update(stage, ctl, k); else run(); recode(); };
     const panel = card.querySelector('.pg-controls');

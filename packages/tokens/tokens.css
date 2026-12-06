@@ -1,40 +1,49 @@
 /* @gecko-ui-kit/tokens — design tokens as CSS variables.
-   Rebrand by overriding these in your own :root (e.g. --accent, --font). */
+   Rebrand by overriding these in your own :root (e.g. --gk-accent, --gk-font). */
 :root {
   /* type */
-  --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fs-xs: 11.5px; --fs-sm: 12.5px; --fs: 14px; --fs-md: 16px; --fs-lg: 19px; --fs-xl: 26px; --fs-2xl: 40px;
+  --gk-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gk-fs-xs: 11.5px; --gk-fs-sm: 12.5px; --gk-fs: 14px; --gk-fs-md: 16px; --gk-fs-lg: 19px; --gk-fs-xl: 26px; --gk-fs-2xl: 40px;
   /* surfaces + ink */
-  --bg: #f3f4f6; --bg-2: #eceef2; --card: #ffffff; --card-2: #f7f8fa; --line: #e4e7ec; --line-2: #d5d9e0;
-  --ink: #14161c; --ink-2: #3b404c; --muted: #6b7280; --faint: #9aa1ad;
+  --gk-bg: #f3f4f6; --gk-bg-2: #eceef2; --gk-card: #ffffff; --gk-card-2: #f7f8fa; --gk-line: #e4e7ec; --gk-line-2: #d5d9e0;
+  --gk-ink: #14161c; --gk-ink-2: #3b404c; --gk-muted: #6b7280; --gk-faint: #9aa1ad;
   /* brand */
-  --accent: #5b4cf0; --accent-2: #4a3bd9; --accent-ink: #ffffff; --accent-soft: #ecebff; --accent-line: #c9c3ff;
-  --accent-grad: linear-gradient(140deg, var(--accent), #8a5cf6);
+  --gk-accent: #5b4cf0; --gk-accent-2: #4a3bd9; --gk-accent-ink: #ffffff; --gk-accent-soft: #ecebff; --gk-accent-line: #c9c3ff;
+  --gk-accent-grad: linear-gradient(140deg, var(--gk-accent), #8a5cf6);
   /* status */
-  --good: #16a36a; --good-soft: #e2f6ec; --warn: #d97706; --warn-soft: #fdf0dc; --bad: #e0464c; --bad-soft: #fde7e7;
-  --up: var(--good); --down: var(--bad);
+  --gk-good: #16a36a; --gk-good-soft: #e2f6ec; --gk-warn: #d97706; --gk-warn-soft: #fdf0dc; --gk-bad: #e0464c; --gk-bad-soft: #fde7e7;
+  --gk-up: var(--gk-good); --gk-down: var(--gk-bad);
   /* palette for avatars, tags, charts */
-  --hue-indigo: #5b4cf0; --hue-teal: #0f9f9a; --hue-rose: #e25577; --hue-amber: #e39a14; --hue-violet: #9b51e0; --hue-green: #2f9e57; --hue-slate: #64748b; --hue-sky: #2b8fd6;
+  --gk-hue-indigo: #5b4cf0; --gk-hue-teal: #0f9f9a; --gk-hue-rose: #e25577; --gk-hue-amber: #e39a14; --gk-hue-violet: #9b51e0; --gk-hue-green: #2f9e57; --gk-hue-slate: #64748b; --gk-hue-sky: #2b8fd6;
   /* depth */
-  --shadow-1: 0 1px 2px rgba(20, 22, 28, .05), 0 1px 1px rgba(20, 22, 28, .03);
-  --shadow-2: 0 10px 30px -12px rgba(20, 22, 28, .22), 0 2px 6px rgba(20, 22, 28, .06);
-  --shadow-3: 0 30px 80px -20px rgba(20, 22, 28, .35), 0 8px 20px rgba(20, 22, 28, .08);
+  --gk-shadow-1: 0 1px 2px rgba(20, 22, 28, .05), 0 1px 1px rgba(20, 22, 28, .03);
+  --gk-shadow-2: 0 10px 30px -12px rgba(20, 22, 28, .22), 0 2px 6px rgba(20, 22, 28, .06);
+  --gk-shadow-3: 0 30px 80px -20px rgba(20, 22, 28, .35), 0 8px 20px rgba(20, 22, 28, .08);
   /* shape + space */
-  --r-xs: 8px; --r-sm: 10px; --r: 14px; --r-lg: 20px; --r-xl: 22px; --r-full: 999px;
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 20px; --s-6: 24px; --s-8: 32px;
-  --gap: 16px;
+  --gk-r-xs: 8px; --gk-r-sm: 10px; --gk-r: 14px; --gk-r-lg: 20px; --gk-r-xl: 22px; --gk-r-full: 999px;
+  --gk-s-1: 4px; --gk-s-2: 8px; --gk-s-3: 12px; --gk-s-4: 16px; --gk-s-5: 20px; --gk-s-6: 24px; --gk-s-8: 32px;
+  --gk-gap: 16px;
+  /* corners of single pieces (point them at your own scale: e.g. --gk-r-btn: 8px) */
+  --gk-r-btn: 12px; --gk-r-iconbtn: 14px; --gk-r-field: 11px; --gk-r-chip: 11px; --gk-r-check: 8px;
+  --gk-r-tag: 8px; --gk-r-badge: 99px; --gk-r-pill: 99px;
+  --gk-r-card: var(--gk-r-lg); --gk-r-kpi: 16px; --gk-r-pop: 16px; --gk-r-toast: 14px;
+  /* font weights (an app that uses lighter type sets e.g. --gk-w-strong: 500) */
+  --gk-w-light: 300; --gk-w-medium: 500; --gk-w-label: 550; --gk-w-semibold: 600;
+  --gk-w-strong: 650; --gk-w-bold: 700; --gk-w-heavy: 750; --gk-w-black: 800;
+  /* "chosen" colour, unset by default: each piece keeps its own look until you set it.
+     Set both to colour every pressed / current marker at once (segmented thumb, chips, tab line, current page):
+     --gk-selected: #ffb700; --gk-selected-ink: #1a1a1a; */
   /* motion */
-  --ease: cubic-bezier(.22, 1, .36, 1);
-  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --gk-ease: cubic-bezier(.22, 1, .36, 1);
+  --gk-ease-in-out: cubic-bezier(.65, 0, .35, 1);
   /* shell */
-  --side-w: 248px; --rail-w: 76px;
-  color-scheme: light;
+  --gk-side-w: 248px; --gk-rail-w: 76px;
 }
 [data-theme="dark"] {
-  --bg: #0e0f13; --bg-2: #15171d; --card: #17191f; --card-2: #1d2027; --line: #262a33; --line-2: #333845;
-  --ink: #f1f2f5; --ink-2: #c9ccd4; --muted: #8b909c; --faint: #636875;
-  --accent: #7d70ff; --accent-2: #9389ff; --accent-ink: #0e0f13; --accent-soft: #232046; --accent-line: #3d3780;
-  --good: #34c98a; --good-soft: #15291f; --warn: #f0a742; --warn-soft: #2b2112; --bad: #ff6b70; --bad-soft: #311819;
-  --shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset; --shadow-2: 0 16px 40px -12px rgba(0, 0, 0, .6); --shadow-3: 0 40px 90px -20px rgba(0, 0, 0, .75);
+  --gk-bg: #0e0f13; --gk-bg-2: #15171d; --gk-card: #17191f; --gk-card-2: #1d2027; --gk-line: #262a33; --gk-line-2: #333845;
+  --gk-ink: #f1f2f5; --gk-ink-2: #c9ccd4; --gk-muted: #8b909c; --gk-faint: #636875;
+  --gk-accent: #7d70ff; --gk-accent-2: #9389ff; --gk-accent-ink: #0e0f13; --gk-accent-soft: #232046; --gk-accent-line: #3d3780;
+  --gk-good: #34c98a; --gk-good-soft: #15291f; --gk-warn: #f0a742; --gk-warn-soft: #2b2112; --gk-bad: #ff6b70; --gk-bad-soft: #311819;
+  --gk-shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset; --gk-shadow-2: 0 16px 40px -12px rgba(0, 0, 0, .6); --gk-shadow-3: 0 40px 90px -20px rgba(0, 0, 0, .75);
   color-scheme: dark;
 }

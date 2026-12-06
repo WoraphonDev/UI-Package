@@ -46,3 +46,31 @@ jobs:
         run: npm run check:vue
       - name: Open every page and try every control
         run: npm run check:smoke
+
+  layout:
+    name: Layout (nothing moved that was not meant to)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0          # the check needs the commit before this push to compare with
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Compare every page with the version before this change
+        # A change that is meant to move things passes with a commit-message line like:  Layout-OK: foundations/icons
+        run: npm run check:layout
+        env:
+          LAYOUT_BASE: ${{ github.event.pull_request.base.sha || github.event.before || 'HEAD~1' }}
+      - name: Keep the before / after pictures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: layout-report
+          path: .layout-report/
+          if-no-files-found: ignore

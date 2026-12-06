@@ -77,7 +77,7 @@ function AlertDemo({ log }: { log: Log }) {
       actions={[{ label: 'Try again', primary: true, run: () => log('retry') }]}>
       <span className="msg">The bike is <b>already booked</b> on those days.</span>
     </Alert>
-    <button type="button" className="tone" onClick={() => setTone('good')}>good</button>
+    <button type="button" className="gk-tone" onClick={() => setTone('good')}>good</button>
     <button type="button" className="reopen" onClick={() => setOpen(true)}>open</button>
   </>;
 }
@@ -159,7 +159,7 @@ function CrumbsDemo({ log }: { log: Log }) {
 /* ---------- Swipe ---------- */
 function SwipeDemo({ log }: { log: Log }) {
   const [rows, setRows] = useState(['b1', 'b2']);
-  return <SwipeActions className="card card--flush" onAction={(a, ctx) => log(a, ctx.id)}>
+  return <SwipeActions className="gk-card gk-card--flush" onAction={(a, ctx) => log(a, ctx.id)}>
     {rows.map((id) => <SwipeItem key={id} id={id} start={[{ id: 'read', label: 'Read', icon: 'mail', tone: 'accent' }]}
       end={[{ id: 'delete', label: 'Delete', icon: 'trash', tone: 'bad', remove: true }, { id: 'flag', label: 'Flag', icon: 'flag', tone: 'warn' }]}>
       <div style={{ padding: 14 }} className="row-body">Booking {id}<button type="button" className="drop-row" onClick={() => setRows((r) => r.filter((x) => x !== id))}>x</button></div>
@@ -174,17 +174,17 @@ export default [
     name: 'Accordion · controlled, React content',
     render: ({ log }) => <AccControlled log={log} />,
     check: async (root, t) => {
-      const btns = t.$$('.acc .acc__item .acc__btn');
-      if (btns.length !== 3 || !t.$('.acc.acc--lines.acc--chevron')) return 'markup differs from accordion()';
-      if (!t.$('.acc__item[data-id="helmet"] .acc__body .faq-a')) return 'content not inside the panel';
-      if (!t.$('.acc__item[data-id="fuel"] .acc__title .faq-t')) return 'React title not inside the heading';
+      const btns = t.$$('.gk-acc .gk-acc__item .gk-acc__btn');
+      if (btns.length !== 3 || !t.$('.gk-acc.gk-acc--lines.gk-acc--chevron')) return 'markup differs from accordion()';
+      if (!t.$('.gk-acc__item[data-id="helmet"] .gk-acc__body .faq-a')) return 'content not inside the panel';
+      if (!t.$('.gk-acc__item[data-id="fuel"] .gk-acc__title .faq-t')) return 'React title not inside the heading';
       if (exp(btns[0]) !== 'true' || exp(btns[1]) !== 'false') return 'value not applied';
-      const acc = t.$('.acc');
+      const acc = t.$('.gk-acc');
       await t.click(btns[1]); await t.sleep(80);
       if (t.$('output')!.textContent !== 'fuel' || JSON.stringify(t.logged.at(-1)?.[0]) !== '["fuel"]') return `click: onChange gave ${JSON.stringify(t.logged)}`;
       await t.click('.go-deposit'); await t.sleep(80);
       if (exp(btns[2]) !== 'true' || exp(btns[1]) !== 'false') return 'value change not applied';
-      if (t.$('.acc') !== acc) return 'remounted';
+      if (t.$('.gk-acc') !== acc) return 'remounted';
       if (t.logged.length !== 1) return 'a value change from props called onChange';
       await t.click('.close-ref'); await t.sleep(80);
       if (exp(btns[2]) !== 'false') return 'ref.closeAll() did nothing';
@@ -194,8 +194,8 @@ export default [
     name: 'Accordion · uncontrolled cards',
     render: () => <Accordion look="cards" marker="plus" multiple defaultValue={['fuel']} items={FAQ} />,
     check: async (root, t) => {
-      if (!t.$('.acc.acc--cards.acc--plus')) return 'look / marker not applied';
-      const b = t.$$('.acc__btn');
+      if (!t.$('.gk-acc.gk-acc--cards.gk-acc--plus')) return 'look / marker not applied';
+      const b = t.$$('.gk-acc__btn');
       if (exp(b[1]) !== 'true') return 'defaultValue ignored';
       await t.click(b[0]); await t.sleep(60);
       if (exp(b[0]) !== 'true' || exp(b[1]) !== 'true') return 'multiple: both should be open';
@@ -205,15 +205,15 @@ export default [
     name: 'Carousel · slides as children',
     render: ({ log }) => <CarouselDemo log={log} />,
     check: async (root, t) => {
-      const slides = t.$$('.cr .cr__track > .cr__slide');
+      const slides = t.$$('.gk-cr .gk-cr__track > .gk-cr__slide');
       if (slides.length !== 3 || !slides[1].querySelector('.bike-slide')) return 'children are not the slides';
-      if (t.$$('.cr__dot').length !== 3) return 'no dots';
-      const track = t.$('.cr__track');
-      await t.click('.cr__arrow--next'); await t.sleep(60);
+      if (t.$$('.gk-cr__dot').length !== 3) return 'no dots';
+      const track = t.$('.gk-cr__track');
+      await t.click('.gk-cr__arrow--next'); await t.sleep(60);
       if (t.$('output')!.textContent !== '1' || t.logged[0]?.[0] !== 1) return 'next did not call onChange(1)';
       await t.click('.go2'); await t.sleep(60);
-      if (!t.$$('.cr__dot')[2].classList.contains('is-on')) return 'value change not applied';
-      if (t.$('.cr__track') !== track) return 'remounted';
+      if (!t.$$('.gk-cr__dot')[2].classList.contains('gk-is-on')) return 'value change not applied';
+      if (t.$('.gk-cr__track') !== track) return 'remounted';
       if (t.logged.length !== 1) return 'prop change echoed onChange';
     },
   },
@@ -222,8 +222,8 @@ export default [
     render: ({ log }) => <BeforeAfter defaultValue={30} ratio="16/9" onChange={(v) => log(v)}
       before={<div className="old" style={{ background: '#999', height: '100%' }}>old</div>} after={<div className="new" style={{ background: '#5b4cf0', height: '100%' }}>new</div>} />,
     check: async (root, t) => {
-      if (!t.$('.ba .ba__before .old') || !t.$('.ba .ba__after .new')) return 'sides not drawn by React';
-      const hd = t.$('.ba__handle[role="slider"]')!;
+      if (!t.$('.gk-ba .gk-ba__before .old') || !t.$('.gk-ba .gk-ba__after .new')) return 'sides not drawn by React';
+      const hd = t.$('.gk-ba__handle[role="slider"]')!;
       if (hd.getAttribute('aria-valuenow') !== '30') return 'defaultValue ignored';
       await t.key(hd, 'End'); await t.sleep(450);
       if (hd.getAttribute('aria-valuenow') !== '100' || t.logged.at(-1)?.[0] !== 100) return 'End key did not move it';
@@ -234,13 +234,13 @@ export default [
     render: ({ log }) => <Tree label="Fleet" defaultValue="click" onSelect={(ids) => log(ids)}
       items={[{ id: 'scooters', label: 'Scooters', open: true, children: [{ id: 'click', label: 'Honda Click' }, { id: 'nmax', label: 'Yamaha NMAX' }] }, { id: 'cars', label: 'Cars', children: [] }]} />,
     check: async (root, t) => {
-      if (!t.$('.tv ul.tv__list[role="tree"]')) return 'markup differs from tree()';
-      const rows = t.$$('.tv [role="treeitem"]');
+      if (!t.$('.gk-tv ul.gk-tv__list[role="tree"]')) return 'markup differs from tree()';
+      const rows = t.$$('.gk-tv [role="treeitem"]');
       if (rows.length < 3) return `expected items, got ${rows.length}`;
-      const item = (txt: string) => t.$$('.tv__lb').find((l) => l.textContent === txt)!.closest('[role="treeitem"]')!;
+      const item = (txt: string) => t.$$('.gk-tv__lb').find((l) => l.textContent === txt)!.closest('[role="treeitem"]')!;
       const nmax = item('Yamaha NMAX');
       if (item('Honda Click').getAttribute('aria-selected') !== 'true') return 'defaultValue not selected';
-      await t.click(nmax.querySelector('.tv__row') as HTMLElement); await t.sleep(60);
+      await t.click(nmax.querySelector('.gk-tv__row') as HTMLElement); await t.sleep(60);
       if (JSON.stringify(t.logged.at(-1)?.[0]) !== '["nmax"]') return `onSelect gave ${JSON.stringify(t.logged)}`;
     },
   },
@@ -250,11 +250,11 @@ export default [
       columns={[{ key: 'plate', label: 'Plate' }, { key: 'rate', label: 'Rate / day', type: 'number', align: 'right' }, { key: 'ok', label: 'Ready', type: 'bool', edit: true }]}
       rows={[{ id: 'a', plate: 'กข 1234', rate: 250, ok: false }, { id: 'b', plate: 'ขค 5678', rate: 300, ok: true }]} />,
     check: async (root, t) => {
-      if (!t.$('.gd table.gd__table tbody tr[data-id="a"]')) return 'markup differs from grid()';
+      if (!t.$('.gk-gd table.gk-gd__table tbody tr[data-id="a"]')) return 'markup differs from grid()';
       if (t.$$('tbody tr[data-id]').length !== 2) return 'rows missing';
-      await t.click('tr[data-id="a"] .check[data-bool]'); await t.sleep(60);
+      await t.click('tr[data-id="a"] .gk-check[data-bool]'); await t.sleep(60);
       if (JSON.stringify(t.logged[0]) !== '["a","ok",true]') return `onChange gave ${JSON.stringify(t.logged)}`;
-      await t.click('th[data-key="rate"] .gd__sort'); await t.sleep(60);
+      await t.click('th[data-key="rate"] .gk-gd__sort'); await t.sleep(60);
       if (t.$('th[data-key="rate"]')!.getAttribute('aria-sort') !== 'ascending') return 'sort did not work';
     },
   },
@@ -279,55 +279,55 @@ export default [
     name: 'VirtualList · React rows',
     render: ({ log }) => <ListDemo log={log} />,
     check: async (root, t) => {
-      const vp = t.$('.vl .vl__vp[role="listbox"]');
+      const vp = t.$('.gk-vl .gk-vl__vp[role="listbox"]');
       if (!vp) return 'markup differs from virtualList()';
-      const n = t.$$('.vl__row').length;
+      const n = t.$$('.gk-vl__row').length;
       if (n < 5 || n > 30) return `expected only visible rows, got ${n}`;
-      if (!t.$('.vl__row .rider')) return 'renderItem not drawn';
-      if (t.$('.vl__row[data-i="2"]')!.getAttribute('aria-selected') !== 'true') return 'value not picked';
-      await t.click('.vl__row[data-i="0"]'); await t.sleep(60);
+      if (!t.$('.gk-vl__row .rider')) return 'renderItem not drawn';
+      if (t.$('.gk-vl__row[data-i="2"]')!.getAttribute('aria-selected') !== 'true') return 'value not picked';
+      await t.click('.gk-vl__row[data-i="0"]'); await t.sleep(60);
       if (t.logged.at(-1)?.[0] !== 1) return `onSelect gave ${JSON.stringify(t.logged)}`;
       await t.click('.pick5'); await t.sleep(60);
-      if (t.$('.vl__row[data-i="4"]')!.getAttribute('aria-selected') !== 'true') return 'value change not applied';
+      if (t.$('.gk-vl__row[data-i="4"]')!.getAttribute('aria-selected') !== 'true') return 'value change not applied';
       vp.scrollTop = 4000; vp.dispatchEvent(new Event('scroll')); await t.sleep(120);
-      const first = t.$('.vl__row:not([style*="opacity: 0"]) .rider');
-      if (!t.$$('.vl__row .rider').some((x) => /Rider 1\d\d/.test(x.textContent || ''))) return `scrolled rows not drawn (${first?.textContent})`;
+      const first = t.$('.gk-vl__row:not([style*="opacity: 0"]) .rider');
+      if (!t.$$('.gk-vl__row .rider').some((x) => /Rider 1\d\d/.test(x.textContent || ''))) return `scrolled rows not drawn (${first?.textContent})`;
       await t.click('.few'); await t.sleep(80);
-      if (t.$$('.vl__row').length !== 3 || t.$('.vl') !== vp.parentElement) return 'items update not in place';
+      if (t.$$('.gk-vl__row').length !== 3 || t.$('.gk-vl') !== vp.parentElement) return 'items update not in place';
     },
   },
   {
     name: 'VirtualList · auto height, string render',
     render: () => <VirtualList items={50} rowHeight="auto" height={200} render={(i: number) => `Row ${i + 1}`} />,
-    check: (root, t) => (t.$('.vl.vl--auto .vl__row')?.textContent === 'Row 1' ? '' : 'string render not drawn'),
+    check: (root, t) => (t.$('.gk-vl.gk-vl--auto .gk-vl__row')?.textContent === 'Row 1' ? '' : 'string render not drawn'),
   },
   {
     name: 'Timeline',
     render: () => <TimelineDemo />,
     check: async (root, t) => {
-      if (!t.$('.tl')) return 'markup differs from timeline()';
-      if (!t.$('.tl')!.textContent!.includes('Fleet') || t.$('[title="Fleet"]')) return 'title should be the timeline heading, not a tooltip';
-      const bars = () => t.$$('.tl__bar');
+      if (!t.$('.gk-tl')) return 'markup differs from timeline()';
+      if (!t.$('.gk-tl')!.textContent!.includes('Fleet') || t.$('[title="Fleet"]')) return 'title should be the timeline heading, not a tooltip';
+      const bars = () => t.$$('.gk-tl__bar');
       if (bars().length !== 1) return `expected 1 bar, got ${bars().length}`;
-      const tl = t.$('.tl');
+      const tl = t.$('.gk-tl');
       await t.click('.add-b'); await t.sleep(80);
       if (bars().length !== 2) return 'added booking not drawn';
-      if (t.$('.tl') !== tl) return 'remounted';
+      if (t.$('.gk-tl') !== tl) return 'remounted';
     },
   },
   {
     name: 'Calendar',
     render: ({ log }) => <CalendarDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('.cal [role="grid"]')) return 'markup differs from calendar()';
-      if (!t.$('.cal')!.textContent!.includes('Pick-up: Click')) return 'event not shown';
-      const cal = t.$('.cal');
+      if (!t.$('.gk-cal [role="grid"]')) return 'markup differs from calendar()';
+      if (!t.$('.gk-cal')!.textContent!.includes('Pick-up: Click')) return 'event not shown';
+      const cal = t.$('.gk-cal');
       await t.click('.add-ev'); await t.sleep(80);
-      if (!t.$('.cal')!.textContent!.includes('Return: NMAX')) return 'new event not shown';
-      if (t.$('.cal') !== cal) return 'remounted';
+      if (!t.$('.gk-cal')!.textContent!.includes('Return: NMAX')) return 'new event not shown';
+      if (t.$('.gk-cal') !== cal) return 'remounted';
       await t.click('.d20'); await t.sleep(80);
-      if (t.$('.cal') !== cal) return 'remounted on value';
-      const sel = t.$('.cal [aria-selected="true"]');
+      if (t.$('.gk-cal') !== cal) return 'remounted on value';
+      const sel = t.$('.gk-cal [aria-selected="true"]');
       if (!sel || !/20/.test(sel.textContent || '')) return 'value change not selected';
     },
   },
@@ -335,95 +335,95 @@ export default [
     name: 'Swipe actions',
     render: ({ log }) => <SwipeDemo log={log} />,
     check: async (root, t) => {
-      const rows = t.$$('.swp');
-      if (rows.length !== 2 || !t.$('.swp[data-id="b1"] > .swp__main[tabindex="0"] .row-body')) return 'markup differs from swipeItem()';
-      if (t.$$('.swp[data-id="b1"] .swp__acts--end .swp__act').map((b) => b.dataset.act).join() !== 'flag,delete') return 'end actions not reversed like swipeItem()';
-      const main = t.$('.swp[data-id="b1"] .swp__main')!;
+      const rows = t.$$('.gk-swp');
+      if (rows.length !== 2 || !t.$('.gk-swp[data-id="b1"] > .gk-swp__main[tabindex="0"] .row-body')) return 'markup differs from swipeItem()';
+      if (t.$$('.gk-swp[data-id="b1"] .gk-swp__acts--end .gk-swp__act').map((b) => b.dataset.act).join() !== 'flag,delete') return 'end actions not reversed like swipeItem()';
+      const main = t.$('.gk-swp[data-id="b1"] .gk-swp__main')!;
       await t.key(main, 'ArrowLeft'); await t.sleep(500);
-      if (!rows[0].classList.contains('is-open')) return 'ArrowLeft did not open the row';
-      await t.click(t.$('.swp[data-id="b1"] [data-act="delete"]')); await t.sleep(900);
+      if (!rows[0].classList.contains('gk-is-open')) return 'ArrowLeft did not open the row';
+      await t.click(t.$('.gk-swp[data-id="b1"] [data-act="delete"]')); await t.sleep(900);
       if (JSON.stringify(t.logged[0]) !== '["delete","b1"]') return `onAction gave ${JSON.stringify(t.logged)}`;
       if (!rows[0].hidden) return 'removed row should be hidden';
-      await t.click('.swp[data-id="b2"] .drop-row'); await t.sleep(60);
-      if (t.$$('.swp').length !== 1) return 'React could not drop a row';
+      await t.click('.gk-swp[data-id="b2"] .drop-row'); await t.sleep(60);
+      if (t.$$('.gk-swp').length !== 1) return 'React could not drop a row';
     },
   },
   {
     name: 'Kanban · React cards, in-place updates',
     render: ({ log }) => <KanbanDemo log={log} />,
     check: async (root, t) => {
-      if (t.$$('.kb .kb__col').length !== 3) return 'markup differs from kanban()';
-      if (t.$$('.kb__card .task').length !== 3) return 'renderCard not drawn in the cards';
-      const board = t.$('.kb');
-      const t1 = t.$('.kb__card[data-id="t1"]');
+      if (t.$$('.gk-kb .gk-kb__col').length !== 3) return 'markup differs from kanban()';
+      if (t.$$('.gk-kb__card .task').length !== 3) return 'renderCard not drawn in the cards';
+      const board = t.$('.gk-kb');
+      const t1 = t.$('.gk-kb__card[data-id="t1"]');
       await t.click(t1); await t.sleep(60);
       if (JSON.stringify(t.logged[0]) !== '["open","t1"]') return `onOpen gave ${JSON.stringify(t.logged)}`;
       await t.click('.add'); await t.sleep(500);
-      if (!t.$('.kb__col[data-col="done"] .kb__card[data-id="t4"] .task')) return 'added card not drawn';
+      if (!t.$('.gk-kb__col[data-col="done"] .gk-kb__card[data-id="t4"] .task')) return 'added card not drawn';
       await t.click('.mv'); await t.sleep(500);
-      if (!t.$('.kb__col[data-col="done"] .kb__card[data-id="t1"] .task')) return 'moved card not in its new column';
-      if (t.$('.kb__card[data-id="t1"]') !== t1) return 'moved card was drawn again instead of moved';
+      if (!t.$('.gk-kb__col[data-col="done"] .gk-kb__card[data-id="t1"] .task')) return 'moved card not in its new column';
+      if (t.$('.gk-kb__card[data-id="t1"]') !== t1) return 'moved card was drawn again instead of moved';
       await t.click('.ren'); await t.sleep(100);
-      if (t.$('.kb__card[data-id="t2"] .task')?.textContent !== 'Tyres done') return 'card content not updated';
-      if (t.$('.kb') !== board) return 'remounted';
+      if (t.$('.gk-kb__card[data-id="t2"] .task')?.textContent !== 'Tyres done') return 'card content not updated';
+      if (t.$('.gk-kb') !== board) return 'remounted';
     },
   },
   {
     name: 'Kanban · built-in card',
     render: () => <Kanban columns={COLS} cards={[{ id: 'x', column: 'doing', title: 'Oil change', text: 'Click #12', tags: ['Service'] }]} />,
-    check: (root, t) => (t.$('.kb__card .kb__title')?.textContent === 'Oil change' ? '' : 'built-in card not drawn'),
+    check: (root, t) => (t.$('.gk-kb__card .gk-kb__title')?.textContent === 'Oil change' ? '' : 'built-in card not drawn'),
   },
   {
     name: 'Notifications',
     render: ({ log }) => <NotesDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('.nf .nf__groups')) return 'markup differs from notifications()';
-      const nf = t.$('.nf');
+      if (!t.$('.gk-nf .gk-nf__groups')) return 'markup differs from notifications()';
+      const nf = t.$('.gk-nf');
       if (!nf!.textContent!.includes('New booking')) return 'items not shown';
       await t.click('.push'); await t.sleep(600);
-      if (!t.$('.nf')!.textContent!.includes('฿1,200 received')) return 'new item not added';
+      if (!t.$('.gk-nf')!.textContent!.includes('฿1,200 received')) return 'new item not added';
       await t.click('.drop'); await t.sleep(700);
-      if (t.$('.nf')!.textContent!.includes('NMAX is 2 hours late')) return 'removed item still there';
-      if (t.$('.nf') !== nf) return 'remounted';
+      if (t.$('.gk-nf')!.textContent!.includes('NMAX is 2 hours late')) return 'removed item still there';
+      if (t.$('.gk-nf') !== nf) return 'remounted';
     },
   },
   {
     name: 'Activity',
     render: () => <ActivityDemo />,
     check: async (root, t) => {
-      if (!t.$('.act ol.act__list')) return 'markup differs from activity()';
-      const ol = t.$('.act__list');
+      if (!t.$('.gk-act ol.gk-act__list')) return 'markup differs from activity()';
+      const ol = t.$('.gk-act__list');
       await t.click('.more'); await t.sleep(600);
-      if (!t.$('.act')!.textContent!.includes('took the NMAX out')) return 'new event not added';
-      if (t.$('.act__list') !== ol) return 'remounted';
+      if (!t.$('.gk-act')!.textContent!.includes('took the NMAX out')) return 'new event not added';
+      if (t.$('.gk-act__list') !== ol) return 'remounted';
     },
   },
   {
     name: 'Pagination · controlled',
     render: ({ log }) => <PagerDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('nav.pgn .pgn__nums .pgn__list')) return 'markup differs from pagination()';
-      const nav = t.$('nav.pgn');
-      await t.click('.pgn__next'); await t.sleep(60);
+      if (!t.$('nav.gk-pgn .gk-pgn__nums .gk-pgn__list')) return 'markup differs from pagination()';
+      const nav = t.$('nav.gk-pgn');
+      await t.click('.gk-pgn__next'); await t.sleep(60);
       if (t.$('output')!.textContent !== '2' || t.logged[0]?.[0] !== 2) return 'next did not call onChange(2)';
       await t.click('.p5'); await t.sleep(60);
-      if (t.$('.pgn__num[aria-current="page"]')?.textContent !== '5') return 'value change not applied';
+      if (t.$('.gk-pgn__num[aria-current="page"]')?.textContent !== '5') return 'value change not applied';
       if (t.logged.length !== 1) return 'prop change echoed onChange';
       await t.click('.shrink'); await t.sleep(60);
       if (t.$('output')!.textContent !== '3') return 'shrinking total did not report the clamped page';
-      if (t.$('nav.pgn') !== nav) return 'remounted';
+      if (t.$('nav.gk-pgn') !== nav) return 'remounted';
     },
   },
   {
     name: 'Breadcrumbs',
     render: ({ log }) => <CrumbsDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('nav.bc ol.bc__list')) return 'markup differs from breadcrumbs()';
-      const nav = t.$('nav.bc');
+      if (!t.$('nav.gk-bc ol.gk-bc__list')) return 'markup differs from breadcrumbs()';
+      const nav = t.$('nav.gk-bc');
       await t.click('.deeper'); await t.sleep(80);
-      if (t.$('.bc__cur')?.textContent !== 'Honda Click') return 'items change not applied';
-      if (t.$('nav.bc') !== nav) return 'remounted';
-      await t.click('button.bc__crumb'); await t.sleep(40);
+      if (t.$('.gk-bc__cur')?.textContent !== 'Honda Click') return 'items change not applied';
+      if (t.$('nav.gk-bc') !== nav) return 'remounted';
+      await t.click('button.gk-bc__crumb'); await t.sleep(40);
       if (t.logged[0]?.[0] !== 'Fleet') return `onNavigate gave ${JSON.stringify(t.logged)}`;
     },
   },
@@ -431,30 +431,30 @@ export default [
     name: 'Skeleton',
     render: () => <SkeletonDemo />,
     check: async (root, t) => {
-      if (!t.$('.sk.sk--list .sk__ph .sk__item')) return 'placeholders missing';
-      if (!t.$('.sk__real .riders')) return 'children not inside the content box';
-      if (t.$('.sk__real')!.hidden !== true) return 'content should wait while loading';
+      if (!t.$('.gk-sk.gk-sk--list .gk-sk__ph .gk-sk__item')) return 'placeholders missing';
+      if (!t.$('.gk-sk__real .riders')) return 'children not inside the content box';
+      if (t.$('.gk-sk__real')!.hidden !== true) return 'content should wait while loading';
       await t.click('.done'); await t.sleep(900);
-      if (t.$('.sk__real')!.hidden || !t.$('.sk__ph')!.hidden) return 'loading=false did not reveal';
+      if (t.$('.gk-sk__real')!.hidden || !t.$('.gk-sk__ph')!.hidden) return 'loading=false did not reveal';
       await t.click('.done'); await t.sleep(600);
-      if (t.$('.sk__ph')!.hidden) return 'loading=true did not bring placeholders back';
+      if (t.$('.gk-sk__ph')!.hidden) return 'loading=true did not bring placeholders back';
     },
   },
   {
     name: 'Alert',
     render: ({ log }) => <AlertDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('.al.al--soft.al--bad .al__body .msg b')) return 'message not inside the alert';
-      const al = t.$('.al');
-      await t.click('.al__act'); await t.sleep(40);
+      if (!t.$('.gk-al.gk-al--soft.gk-al--bad .gk-al__body .msg b')) return 'message not inside the alert';
+      const al = t.$('.gk-al');
+      await t.click('.gk-al__act'); await t.sleep(40);
       if (t.logged[0]?.[0] !== 'retry') return 'action did not run';
-      await t.click('.tone'); await t.sleep(700);
-      if (!t.$('.al.al--good') || t.$('.al__title')!.textContent !== 'Saved') return 'tone / title not updated';
-      if (t.$('.al') !== al || !t.$('.al__body .msg')) return 'remounted or lost the message';
-      await t.click('.al__x'); await t.sleep(700);
-      if (t.$('.al') || t.logged.at(-1)?.[0] !== 'closed') return 'did not close';
+      await t.click('.gk-tone'); await t.sleep(700);
+      if (!t.$('.gk-al.gk-al--good') || t.$('.gk-al__title')!.textContent !== 'Saved') return 'tone / title not updated';
+      if (t.$('.gk-al') !== al || !t.$('.gk-al__body .msg')) return 'remounted or lost the message';
+      await t.click('.gk-al__x'); await t.sleep(700);
+      if (t.$('.gk-al') || t.logged.at(-1)?.[0] !== 'closed') return 'did not close';
       await t.click('.reopen'); await t.sleep(700);
-      if (!t.$('.al .al__body .msg')) return 'open=true did not bring it back with its message';
+      if (!t.$('.gk-al .gk-al__body .msg')) return 'open=true did not bring it back with its message';
     },
   },
 ] satisfies Fixture[];

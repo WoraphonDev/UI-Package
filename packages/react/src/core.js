@@ -198,7 +198,7 @@ export function changedOnly(next, prev, keys) {
  * Turn a motion `fn(el, options) → handle | tween | stop()` into a wrapper component around children.
  *
  *   export const Tilt = enhancer('Tilt', tilt, { options: ['max', 'scale', 'glare', 'perspective'] });
- *   <Tilt max={10} className="card"><h3>Lamp</h3></Tilt>
+ *   <Tilt max={10} className="gk-card"><h3>Lamp</h3></Tilt>
  *
  * spec:
  *   tag       element to render (default 'div'; the `as` prop overrides it)
@@ -270,11 +270,11 @@ export function useMotion(fn, optsOrDeps, deps) {
 
 /**
  * <Icon name="search" /> — the same 24×24 stroke icon as icon('search') from @gecko-ui-kit/icons,
- * as a real <svg> (class "ico"), so `.btn > svg` style rules keep working.
+ * as a real <svg> (class "ico"), so `.gk-btn > svg` style rules keep working.
  */
 export function Icon({ name, className, size, stroke = 1.7, style, ...rest }) {
   return h('svg', {
-    className: cx('ico', className), viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: stroke,
+    className: cx('gk-ico', className), viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: stroke,
     strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true,
     ...(size ? { width: size, height: size, style: { width: size, height: size, ...style } } : { style }),
     ...rest, dangerouslySetInnerHTML: { __html: PATHS[name] ?? PATHS.sparkle },

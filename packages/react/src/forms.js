@@ -4,7 +4,7 @@
    Most are mounted pieces: the vanilla code builds them inside one element; these components pass props in
    as options, keep `value` in step through the piece's own set(), and clean up on unmount.
    PasswordToggle is drawn by React; Wizard draws your React step content into its panels through portals;
-   useValidation is a small hook for the red-field pattern (.field.is-bad + hint + shake). */
+   useValidation is a small hook for the red-field pattern (.gk-field.gk-is-bad + hint + shake). */
 import { forwardRef, useId, useRef, useState, useCallback, useImperativeHandle, Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import * as C from '@gecko-ui-kit/components';
@@ -215,7 +215,7 @@ export const AuthForm = mounted('AuthForm', withDefault(C.authForm, 'mode', 'def
 /** The eye with the slash (the same drawing as passwordToggle()). */
 const EYE = h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
   h('path', { d: 'M2.5 12C4.7 8.1 8 6.2 12 6.2s7.3 1.9 9.5 5.8c-2.2 3.9-5.5 5.8-9.5 5.8S4.7 15.9 2.5 12z' }), h('circle', { cx: 12, cy: 12, r: 2.9 }),
-  h('path', { className: 'pwm__cut', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }), h('path', { className: 'pwm__slash', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }));
+  h('path', { className: 'gk-pwm__cut', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }), h('path', { className: 'gk-pwm__slash', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }));
 const EYE_WORDS = { show: 'Show password', hide: 'Hide password' };
 
 /**
@@ -229,17 +229,17 @@ export const PasswordToggle = forwardRef(function PasswordToggle({ shown, defaul
   const W = { ...EYE_WORDS, ...words };
   const btn = useRef(null), first = useRef(true);
   useIsoLayoutEffect(() => {
-    const lines = btn.current.querySelectorAll('.pwm__cut, .pwm__slash');
+    const lines = btn.current.querySelectorAll('.gk-pwm__cut, .gk-pwm__slash');
     M.g.killTweensOf(lines);
     if (first.current || M.RM()) M.g.set(lines, { strokeDashoffset: on ? 0 : 1 });
     else M.g.to(lines, { strokeDashoffset: on ? 0 : 1, duration: on ? 0.34 : 0.22, ease: on ? 'power2.out' : 'power2.in' });
     first.current = false;
   }, [on]);
   useIsoLayoutEffect(() => () => M.g.killTweensOf(btn.current?.querySelectorAll('*') ?? []), []);
-  return h('span', { className: 'pwm__wrap' },
-    h('input', { ref, id: inputId, ...rest, type: on ? 'text' : 'password', className: cx('input', className) }),
+  return h('span', { className: 'gk-pwm__wrap' },
+    h('input', { ref, id: inputId, ...rest, type: on ? 'text' : 'password', className: cx('gk-input', className) }),
     h('button', {
-      ref: btn, type: 'button', className: cx('pwm__eye', on && 'is-on'), 'aria-controls': inputId, 'aria-label': on ? W.hide : W.show,
+      ref: btn, type: 'button', className: cx('gk-pwm__eye', on && 'gk-is-on'), 'aria-controls': inputId, 'aria-label': on ? W.hide : W.show,
       onMouseDown: (e) => e.preventDefault(),                      // a mouse click keeps the caret in the field
       onClick: () => { M.pop(btn.current); setOn(!on); },
     }, EYE));
@@ -277,7 +277,7 @@ export const PasswordMeter = forwardRef(function PasswordMeter(props, ref) {
   useIsoLayoutEffect(() => { cur.current?.check(); }, [value]);         // a value set from code (e.g. cleared)
   return h('span', { style: { display: 'contents' }, 'data-gecko': 'PasswordMeter' },
     h('input', {
-      ref: input, type: 'password', autoComplete: 'new-password', ...inputProps, className: cx('input', className),
+      ref: input, type: 'password', autoComplete: 'new-password', ...inputProps, className: cx('gk-input', className),
       ...(value !== undefined ? { value } : { defaultValue }),
       onChange: (e) => onValueChange?.(e.target.value, e),
     }),
@@ -335,7 +335,7 @@ export const FileDrop = mounted('FileDrop', C.fileDrop);
 
 const WizardBase = mounted('Wizard', (el, o) => {
   const wz = C.wizard(el, { ...o, start: o.index ?? o.start });
-  o.onPanels?.(wz ? [...wz.el.querySelectorAll('.wz__panel:not(.wz__fin) > .wz__body')] : []);
+  o.onPanels?.(wz ? [...wz.el.querySelectorAll('.gk-wz__panel:not(.gk-wz__fin) > .gk-wz__body')] : []);
   return wz;
 }, {
   update: inPlace({
@@ -367,8 +367,8 @@ const okMsg = (m) => (m == null || m === true || m === false || m === '' ? '' : 
 /**
  * const v = useValidation({ email: (value) => (/^\S+@\S+\.\S+$/.test(value) ? '' : 'That email looks incomplete.') })
  * <label className={cx('field', v.errors.email && 'is-bad')}><span>Email</span>
- *   <input className="input" {...v.field('email')} />
- *   <small className="field__hint">{v.errors.email || 'We send one email a month.'}</small></label>
+ *   <input className="gk-input" {...v.field('email')} />
+ *   <small className="gk-field__hint">{v.errors.email || 'We send one email a month.'}</small></label>
  * <Button onClick={() => v.validate() && send(v.values())}>Join</Button>
  * A rule gets (value, values) and returns '' (fine) or the message. validate() marks every bad field, shakes it and
  * returns true when all are fine; with live (default) a red field is checked again on every key.

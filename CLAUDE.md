@@ -64,8 +64,13 @@ The same set as React, for Vue 3 / Nuxt, so **every new piece also gets its Vue 
 + `check:react` (every React fixture: server render, hydrate in StrictMode, check, unmount; desktop + phone)
 + `check:vue` (every Vue fixture: types, server render, hydrate, check, unmount, mount again, unmount; desktop + phone)
 + `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
-sideways scroll, or a control that does not change its code). GitHub Actions runs all four on every push
-(`.github/workflows/check.yml`). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
+sideways scroll, or a control that does not change its code)
++ `check:layout` (opens every page in the last commit and in your working tree, desktop + phone, and fails if an element
+moved or changed size by more than 2px; pictures go to `.layout-report/`). A change meant to move things passes with a
+commit-message line `Layout-OK: foundations/icons pickers/seg` (or `all`); before committing use
+`LAYOUT_OK="foundations/icons" npm test`. Never add Layout-OK for a page you have not looked at.
+GitHub Actions runs all five on every push (`.github/workflows/check.yml`; the layout job compares with the commit before
+the push and uploads the pictures when it fails). Run `npm test` before committing; a new page is picked up from `nav.js` automatically.
 
 ## How to add a new motion (the owner will ask for this often)
 1. Write it in `packages/motion/src/<file>.js` and export it from `packages/motion/index.js`.
@@ -85,4 +90,4 @@ Each page shows: a live demo, a controls panel and copyable code.
 - **Every control must change the code shown under it** (the owner checks this). Write `code: (c) => …`
   and make each non-button control change the JS/HTML/CSS tabs.
 - `<select>` in pages becomes the animated dropdown on its own (overlays plugs into `bindAll`); sliders use
-  `class="range"`, colour inputs `class="swatch"`. Never leave a browser-default control unstyled.
+  `class="gk-range"`, colour inputs `class="gk-swatch"`. Never leave a browser-default control unstyled.

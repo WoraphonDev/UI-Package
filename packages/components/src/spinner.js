@@ -23,16 +23,16 @@ const len = (v) => (typeof v === 'number' ? `${v}px` : String(v).replace(/[^\w.%
  *   words: { loading: 'Loading…' },
  *   decorative: false,      // true: hidden from screen readers (no role, no text), e.g. inside a button whose text already says "Saving…"
  *   cls: '',                // extra classes
- * }) → HTML string: <span class="orb" role="status">…</span>
+ * }) → HTML string: <span class="gk-orb" role="status">…</span>
  * Remove the element (or replace it with the content) when loading is done.
  */
 export const spinner = (opts = {}) => {
   const o = { size: '', tone: 'accent', speed: 1, track: true, label: '', stack: false, words: null, decorative: false, cls: '', ...opts };
   const W = { ...WORDS, ...o.words };
   const tone = TONES.includes(o.tone) ? o.tone : 'accent';
-  const style = [o.size !== '' && o.size !== null && o.size !== undefined ? `font-size:${len(o.size)}` : '', +o.speed && +o.speed !== 1 ? `--orb-speed:${+o.speed}s` : ''].filter(Boolean).join(';');
-  const cls = ['orb', `orb--${tone}`, o.track === false ? 'orb--bare' : '', o.stack && o.label ? 'orb--stack' : '', RM() ? 'orb--still' : '', o.cls].filter(Boolean).join(' ');
-  const text = o.label ? `<span class="orb__label">${esc(o.label)}</span>` : o.decorative ? '' : `<span class="orb__sr">${esc(W.loading)}</span>`;
+  const style = [o.size !== '' && o.size !== null && o.size !== undefined ? `font-size:${len(o.size)}` : '', +o.speed && +o.speed !== 1 ? `--gk-orb-speed:${+o.speed}s` : ''].filter(Boolean).join(';');
+  const cls = ['gk-orb', `gk-orb--${tone}`, o.track === false ? 'gk-orb--bare' : '', o.stack && o.label ? 'gk-orb--stack' : '', RM() ? 'gk-orb--still' : '', o.cls].filter(Boolean).join(' ');
+  const text = o.label ? `<span class="gk-orb__label">${esc(o.label)}</span>` : o.decorative ? '' : `<span class="gk-orb__sr">${esc(W.loading)}</span>`;
   const role = o.decorative ? ' aria-hidden="true"' : ' role="status"';
-  return `<span class="${esc(cls)}"${role}${style ? ` style="${style}"` : ''}><span class="orb__dial" aria-hidden="true"><span class="orb__spin"></span></span>${text}</span>`;
+  return `<span class="${esc(cls)}"${role}${style ? ` style="${style}"` : ''}><span class="gk-orb__dial" aria-hidden="true"><span class="gk-orb__spin"></span></span>${text}</span>`;
 };

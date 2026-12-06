@@ -52,12 +52,12 @@ odometer(price, 23)                 // later: rolls down to $23 (format is remem
 odometer(orders, 1284, { from: 0, duration: 1.2, stagger: 0.08, direction: 'up' })
 ```
 Options: `format` (Intl options or a function), `locale`, `duration` (0.9), `stagger` (0.06), `direction` (`'auto'|'up'|'down'`),
-`ease`, `from`. Returns the GSAP timeline. Row height: `--odo-lh`. With reduced motion the number just changes.
+`ease`, `from`. Returns the GSAP timeline. Row height: `--gk-odo-lh`. With reduced motion the number just changes.
 
 ## Confetti
 A burst of paper shoots up from a button (or any point), slows in the air and flutters down over the page, each piece
 spinning, swaying and turning over before it fades. It draws on one fixed canvas that ignores the mouse; the canvas and
-its animation frame are removed when the last piece lands. Colours come from the theme (`--accent` and the hues).
+its animation frame are removed when the last piece lands. Colours come from the theme (`--gk-accent` and the hues).
 ```js
 import { confetti } from '@gecko-ui-kit/motion'
 
@@ -79,7 +79,7 @@ const menu = bindBurger(menuButton, { controls: 'main-menu', onToggle: (open) =>
 burger(otherButton, true)     // just the morph: ✕ (and aria-expanded="true")
 ```
 `bindBurger` options: `onToggle`, `open`, `duration` (0.45), `words: { open, close }` (the label), `controls`, `escape`
-(Escape closes and refocuses). Size with `--burger-w`, `--burger-h`, `--burger-t`, `--burger-r`, or `burger--sm` / `burger--lg`.
+(Escape closes and refocuses). Size with `--gk-burger-w`, `--gk-burger-h`, `--gk-burger-t`, `--gk-burger-r`, or `burger--sm` / `burger--lg`.
 
 ## Typewriter
 Text appears letter by letter behind a caret, with a slightly uneven, human rhythm (a little longer after commas and
@@ -95,7 +95,7 @@ tw.pause(); tw.play(); tw.set(['new', 'phrases']); tw.destroy()
 ```
 Options: `speed` (0.06 s a letter), `jitter` (0.6), `eraseSpeed` (0.03), `erase` (`'backspace'|'select'`), `hold` (1.6),
 `gap` (0.35), `delay` (0.3), `loop` (true), `caret` (`'bar'|'block'|'underscore'|false`), `whenVisible` (true), `locale`,
-`label`, `onPhrase`. Caret colour `--tw-caret`, selection `--tw-sel`. With reduced motion each phrase appears whole.
+`label`, `onPhrase`. Caret colour `--gk-tw-caret`, selection `--gk-tw-sel`. With reduced motion each phrase appears whole.
 
 ## Word rotator
 One word in a sentence keeps changing: the old word leaves, the new one rolls into the same slot (or drops, slides,
@@ -104,13 +104,13 @@ moves over smoothly. Screen readers hear the sentence once with every word as a 
 ```js
 import { rotator } from '@gecko-ui-kit/motion'
 
-// <h2>Rent a <span id="vehicle" class="rot--pill">scooter</span> by the hour</h2>
+// <h2>Rent a <span id="vehicle" class="gk-rot--pill">scooter</span> by the hour</h2>
 const r = rotator('#vehicle', { words: ['scooter', 'city bike', 'e-bike'], effect: 'roll', every: 2.2 })
 r.next(); r.go(2); r.pause(); r.play(); r.set(['a', 'b']); r.destroy()
 ```
 Options: `words` (or `data-words="a|b"`, or child elements), `effect` (`'roll'|'drop'|'slide'|'blur'|'letters'`), `every`
 (2.2 s), `duration` (0.6), `ease` (`back.out(1.6)`), `stagger` (letters), `auto` (true), `whenVisible` (true), `locale`,
-`label`, `onChange`. `rot--pill` adds a highlight box (`--rot-bg`, `--rot-c`); `--rot-lh` is the line height inside the slot.
+`label`, `onChange`. `rot--pill` adds a highlight box (`--gk-rot-bg`, `--gk-rot-c`); `--gk-rot-lh` is the line height inside the slot.
 With reduced motion the word simply changes.
 
 ## Shine text
@@ -125,11 +125,11 @@ shine('.cta', { look: 'color', trigger: 'hover' })
 ```
 ```html
 <!-- no JavaScript: CSS repeats the sweep (turned off with reduced motion) -->
-<span class="shine shine--ink shine--loop" style="--shine-dur: 2.4s">Brewing your order…</span>
+<span class="gk-shine gk-shine--ink gk-shine--loop" style="--gk-shine-dur: 2.4s">Brewing your order…</span>
 ```
 Options: `look` (`'gradient'|'ink'|'color'`), `trigger` (`'loop'|'view'|'hover'`), `duration` (1.4), `repeatDelay` (1.8),
-`delay`, `ease`, `angle` (110°), `width` (12), `color`. Returns `{ play, pause, destroy, tween }`. CSS: `--shine-c` (band),
-`--shine-base` (the letters' fill). With reduced motion there is no sweep.
+`delay`, `ease`, `angle` (110°), `width` (12), `color`. Returns `{ play, pause, destroy, tween }`. CSS: `--gk-shine-c` (band),
+`--gk-shine-base` (the letters' fill). With reduced motion there is no sweep.
 
 ## Highlighter
 A marker stroke with soft, uneven ends draws behind the words in `<mark>`, left to right and one after another, when the
@@ -144,7 +144,7 @@ hl.reset(); hl.play()
 ```
 Options: `selector` (`'mark'`), `look` (`'marker'|'underline'`), `tone` (`accent amber green rose sky violet`), `color`,
 `trigger` (`'view'|'now'|'manual'`), `threshold` (0.6), `once` (true), `duration` (0.8), `stagger` (0.35), `delay`, `ease`.
-`<mark class="hl">` on its own is a still highlight; `--hl-c` colour, `--hl-h` stroke height. Without the script, or with
+`<mark class="gk-hl">` on its own is a still highlight; `--gk-hl-c` colour, `--gk-hl-h` stroke height. Without the script, or with
 reduced motion, the words are simply highlighted.
 
 ## Scroll reveal & blur-in text
@@ -158,7 +158,7 @@ scrollReveal('[data-reveal]')                                     // rise in, on
 scrollReveal('.step', { effect: 'slide', once: false, root: panel }) // every time, inside a scrolling box
 scrollReveal('.quote', { effect: 'blur', words: true })             // words come into focus one by one
 blurIn('.hero p', { blur: 12 })                                     // the same word blur, right now
-scrollProgress('.scroll-progress')                                  // a reading line: --progress 0 → 1
+scrollProgress('.gk-scroll-progress')                                  // a reading line: --gk-progress 0 → 1
 ```
 Options: `effect` (`fade rise slide zoom blur`), `words`, `y` (28), `x` (−32), `scale`, `blur` (10), `duration`, `stagger`
 (0.08), `wordStagger` (0.04), `delay`, `ease`, `once` (true), `threshold` (0.2), `root`, `rootMargin`, `onEnter`, `onLeave`.
@@ -172,11 +172,11 @@ With reduced motion it is a still row you can scroll by hand.
 ```js
 import { marquee } from '@gecko-ui-kit/motion'
 
-// <div class="marquee" aria-label="Our customers"><ul><li>…</li><li>…</li></ul></div>
-const strip = marquee('.marquee', { speed: 50, direction: 'left', button: '#pause-logos' })
+// <div class="gk-marquee" aria-label="Our customers"><ul><li>…</li><li>…</li></ul></div>
+const strip = marquee('.gk-marquee', { speed: 50, direction: 'left', button: '#pause-logos' })
 strip.set({ speed: 80 })      // also play(), pause(), toggle(), refresh(), destroy()
 ```
-Options: `speed` (px/s, 50), `direction` (`'left'|'right'`), `pauseOnHover` (true), `gap` (`--marquee-gap`, 40px),
+Options: `speed` (px/s, 50), `direction` (`'left'|'right'`), `pauseOnHover` (true), `gap` (`--gk-marquee-gap`, 40px),
 `fade` (soft edges, true), `button` (a pause/play button: aria-pressed + label), `words: { pause, play }`.
 
 ## Tilt card
@@ -188,7 +188,7 @@ import { tilt } from '@gecko-ui-kit/motion'
 // <article class="product"><img data-depth="30" …><h3 data-depth="15">…</h3></article>
 tilt('.product', { max: 12, scale: 1.03, glare: true })
 ```
-Options: `max` (12°), `scale` (1.03), `perspective` (900), `glare` (true; colour `--tilt-glare`), `parallax` (0.25),
+Options: `max` (12°), `scale` (1.03), `perspective` (900), `glare` (true; colour `--gk-tilt-glare`), `parallax` (0.25),
 `follow` (0.35 s), `spring` (1 s). Returns `{ reset(), destroy() }`. Keep `overflow` visible on the card.
 
 ## Spotlight cards
@@ -200,5 +200,5 @@ import { spotlight } from '@gecko-ui-kit/motion'
 spotlight('.features')                         // every child is a card
 spotlight(grid, { items: '.plan', size: 300, follow: 0 })
 ```
-Options: `items`, `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true). Colour `--spot-c`
-(default `--accent`), edge `--spot-ring`. Uses the cards' `::before` / `::after`.
+Options: `items`, `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true). Colour `--gk-spot-c`
+(default `--gk-accent`), edge `--gk-spot-ring`. Uses the cards' `::before` / `::after`.

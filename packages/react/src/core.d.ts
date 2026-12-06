@@ -66,7 +66,7 @@ export interface IconProps extends Omit<React.SVGProps<SVGSVGElement>, 'name' | 
   size?: number;
   stroke?: number;
 }
-/** <Icon name="search" /> — 24×24 stroke icon as an <svg class="ico">. */
+/** <Icon name="search" /> — 24×24 stroke icon as an <svg class="gk-ico">. */
 export function Icon(props: IconProps): React.ReactElement;
 /** An icon name or any React node. */
 export type IconLike = string | React.ReactNode;

@@ -46,8 +46,9 @@ const isText = (x) => typeof x === 'string' || typeof x === 'number';
  * Opens when `open` turns true (zooms out of `anchor` if given; bottom sheet on phones) and closes, animated,
  * when it turns false. Closing from inside (✕, scrim, Esc) calls onClose: set open to false there.
  * title, sub and footer may change while it is open; title and sub may be text or React nodes.
+ * words: { close } — the ✕ button's label (default 'Close'), e.g. words={{ close: 'ปิด' }}.
  */
-export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, footer, children }) {
+export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, footer, words, children }) {
   const client = useClient();
   const box = useRef(null);
   if (client && !box.current) box.current = { title: holder('span'), sub: holder('span'), body: holder(), foot: holder() };
@@ -61,12 +62,12 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
     O.bindEscape();
     alive.current = true;
     const l = O.modal({
-      title: '', size, anchor: deref(anchor), body: '', foot: ' ',
+      title: '', size, anchor: deref(anchor), body: '', foot: ' ', words: words ?? {},
       onMount: (el) => {
-        const h3 = el.querySelector('.modal__head h3'); h3.id = titleId; h3.append(b.title);
+        const h3 = el.querySelector('.gk-modal__head h3'); h3.id = titleId; h3.append(b.title);
         const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-        el.querySelector('.modal__body').append(b.body);
-        const foot = el.querySelector('.modal__foot'); foot.textContent = ''; foot.append(b.foot);
+        el.querySelector('.gk-modal__body').append(b.body);
+        const foot = el.querySelector('.gk-modal__foot'); foot.textContent = ''; foot.append(b.foot);
         b.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
       },
       onClose: () => {
@@ -81,7 +82,8 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
   // things that may change while it is open
   useIsoLayoutEffect(() => {
     const el = layer.current?.el; if (!el) return;
-    el.className = `modal ${size ? 'modal--' + size : ''}`;
+    el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`;
+    el.querySelector('.gk-modal__head [data-close]')?.setAttribute('aria-label', words?.close ?? 'Close');
     if (isText(title)) { el.setAttribute('aria-label', String(title)); el.removeAttribute('aria-labelledby'); }
     else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
     const p = box.current.sub.parentElement; if (p) p.hidden = sub == null || sub === '' || sub === false;
@@ -98,9 +100,9 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
  * <Drawer open={open} onClose={() => setOpen(false)} title="Somchai K." sub="Customer since 2023"
  *         head={<Avatar …/>} side="right" footer={<Button>Message</Button>}>…</Drawer>
  * Slides in from the side (a bottom sheet on phones); its content drifts up as it lands. Opening a drawer
- * closes any other drawer. Closing from inside (✕, scrim, Esc) calls onClose.
+ * closes any other drawer. Closing from inside (✕, scrim, Esc) calls onClose. words: { close } — the ✕ button's label.
  */
-export function Drawer({ open, onClose, title = '', sub = '', head, side = 'right', footer, children }) {
+export function Drawer({ open, onClose, title = '', sub = '', head, side = 'right', footer, words, children }) {
   const client = useClient();
   const box = useRef(null);
   if (client && !box.current) box.current = { head: holder('span'), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() };
@@ -114,13 +116,13 @@ export function Drawer({ open, onClose, title = '', sub = '', head, side = 'righ
     O.bindEscape();
     alive.current = true;
     const l = O.drawer({
-      title: '', side, body: '', foot: ' ',
+      title: '', side, body: '', foot: ' ', words: words ?? {},
       onMount: (el) => {
-        el.querySelector('.drawer__title').prepend(b.head);
-        const h3 = el.querySelector('.drawer__head h3'); h3.id = titleId; h3.append(b.title);
+        el.querySelector('.gk-drawer__title').prepend(b.head);
+        const h3 = el.querySelector('.gk-drawer__head h3'); h3.id = titleId; h3.append(b.title);
         const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-        el.querySelector('.drawer__body').append(b.body);
-        const foot = el.querySelector('.drawer__foot'); foot.textContent = ''; foot.append(b.foot);
+        el.querySelector('.gk-drawer__body').append(b.body);
+        const foot = el.querySelector('.gk-drawer__foot'); foot.textContent = ''; foot.append(b.foot);
         if (!RM() && b.body.children.length) g.fromTo(b.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
       },
       onClose: () => {
@@ -134,6 +136,7 @@ export function Drawer({ open, onClose, title = '', sub = '', head, side = 'righ
 
   useIsoLayoutEffect(() => {
     const el = layer.current?.el; if (!el) return;
+    el.querySelector('.gk-drawer__head [data-close]')?.setAttribute('aria-label', words?.close ?? 'Close');
     if (isText(title)) { el.setAttribute('aria-label', String(title)); el.removeAttribute('aria-labelledby'); }
     else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
     const p = box.current.sub.parentElement; if (p) p.hidden = sub == null || sub === '' || sub === false;
@@ -151,8 +154,8 @@ function openConfirm({ title = 'Are you sure?', body = '', ok = 'Confirm', cance
   O.bindEscape();
   const promise = new Promise((res) => {
     layer = O.modal({
-      title: esc(title), size: 'sm', anchor: deref(anchor), body: body ? `<p class="muted">${esc(body)}</p>` : '',
-      foot: `<button type="button" class="btn" data-close>${esc(cancel)}</button><button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-ok>${esc(ok)}</button>`,
+      title: esc(title), size: 'sm', anchor: deref(anchor), body: body ? `<p class="gk-muted">${esc(body)}</p>` : '',
+      foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
       onMount: (el, close) => {
         el.setAttribute('aria-label', String(title));
         el.querySelector('[data-ok]').addEventListener('click', () => { answered = true; res(true); close(); });
@@ -188,7 +191,7 @@ export function useConfirm() {
 const Trigger = (props) => h('span', { ...props, style: { display: 'contents' }, suppressHydrationWarning: true });
 
 /**
- * <Popover content={(close) => <ShareForm onDone={close} />} align="end" label="Share" className="pop--wide">
+ * <Popover content={(close) => <ShareForm onDone={close} />} align="end" label="Share" className="gk-pop--wide">
  *   <Button icon="send">Share</Button>
  * </Popover>
  * A panel that pops out of its trigger (the one child). Clicking the trigger toggles it; a click outside,
@@ -357,7 +360,7 @@ export function Tooltip({ text, side = 'below', disabled = false, children }) {
   return h(Fragment, null,
     h(Trigger, { ref: wrap, 'data-gecko': 'Tooltip' }, children),
     tip ? createPortal(h('div', {
-      ref: tipEl, id, role: 'tooltip', className: cx('tip', tip.right && 'is-side'),
+      ref: tipEl, id, role: 'tooltip', className: cx('gk-tip', tip.right && 'gk-is-side'),
       style: { display: 'block', left: tip.left, top: tip.top },
     }, text), document.body) : null);
 }
@@ -402,7 +405,7 @@ export const CookieBanner = forwardRef(function CookieBanner({ onChange, mount, 
 
 /* ---------------- loading bar ---------------- */
 /**
- * const bar = useLoadingBar({ color: 'var(--good)' });   …   bar.start(); await save(); bar.done()
+ * const bar = useLoadingBar({ color: 'var(--gk-good)' });   …   bar.start(); await save(); bar.done()
  * The thin loading line along the top of the page (or along the top of `mount`). Returns a handle that stays
  * the same for the component's life: start() · done() · done(true) · fail() · set(0..1) · inc(n) · value ·
  * loads · active · el. Every start() needs its done(); quick loads never show it. Removed on unmount.

@@ -12,25 +12,25 @@ const pointer = (el: Element, type: string, x = 0, y = 0) => {
 export default [
   {
     name: 'Tilt · wraps content',
-    template: `<Tilt :max="10" :glare="false" class="card" :class="{ big }" as="article"><h3 data-depth="20">{{ title }}</h3></Tilt><button id="b" @click="big = !big; title = 'Vespa'">b</button>`,
+    template: `<Tilt :max="10" :glare="false" class="gk-card" :class="{ big }" as="article"><h3 data-depth="20">{{ title }}</h3></Tilt><button id="b" @click="big = !big; title = 'Vespa'">b</button>`,
     setup: () => ({ big: ref(false), title: ref('Honda Click') }),
     async check(root, t) {
-      const a = t.$('article.tilt.card')!;
+      const a = t.$('article.gk-tilt.gk-card')!;
       if (!a) return 'markup';
-      a.classList.add('is-mine');
+      a.classList.add('gk-is-mine');
       await t.click('#b'); await t.tick();
       if (t.$('article') !== a) return 'element replaced';
-      if (!a.matches('.big.is-mine.tilt')) return 'class change dropped classes: ' + a.className;
+      if (!a.matches('.big.gk-is-mine.gk-tilt')) return 'class change dropped classes: ' + a.className;
       if (a.querySelector('h3')!.textContent !== 'Vespa') return 'slot text not updated';
     },
   },
   {
     name: 'Tilt · glare and pointer',
-    template: `<Tilt as="article" class="card" :max="10" glare><h3 data-depth="20">Lamp</h3></Tilt>`,
+    template: `<Tilt as="article" class="gk-card" :max="10" glare><h3 data-depth="20">Lamp</h3></Tilt>`,
     async check(root, t) {
-      const card = t.$('article.card.tilt');
-      if (!card || !t.$('article.card h3')) return 'children missing';
-      if (fine() && !t.$('article > .tilt__glare')) return 'glare missing';
+      const card = t.$('article.gk-card.gk-tilt');
+      if (!card || !t.$('article.gk-card h3')) return 'children missing';
+      if (fine() && !t.$('article > .gk-tilt__glare')) return 'glare missing';
       if (fine() && !reduced()) {
         pointer(card, 'pointermove', 40, 20); await t.sleep(200);
         if (!/rotate/.test(card.style.transform)) return 'did not tilt: ' + card.style.transform;
@@ -39,11 +39,11 @@ export default [
   },
   {
     name: 'Rise · new children arrive',
-    template: `<Rise class="grid" :stagger="0.02" :duration="0.4"><div v-for="i in n" :key="i" class="card tile">Bike {{ i }}</div></Rise>
+    template: `<Rise class="gk-grid" :stagger="0.02" :duration="0.4"><div v-for="i in n" :key="i" class="gk-card tile">Bike {{ i }}</div></Rise>
       <button type="button" class="add" @click="n++">add</button>`,
     setup: () => ({ n: ref(3) }),
     async check(root, t) {
-      const tiles = () => t.$$('.grid > .tile');
+      const tiles = () => t.$$('.gk-grid > .tile');
       if (tiles().length !== 3) return 'children missing';
       if (!(await until(() => tiles().every((x) => x.style.opacity === '')))) return 'rise did not finish (inline styles left)';
       await t.click('.add'); await t.tick();
@@ -68,8 +68,8 @@ export default [
     name: 'Magnetic',
     template: `<Magnetic :strength="0.4" :magnet="2"><Button variant="primary">Book a bike</Button></Magnetic>`,
     async check(root, t) {
-      const m = t.$('span.magnetic[data-magnet="2"]');
-      if (!m || !t.$('span.magnetic > button.btn') || m.style.display !== 'inline-block') return 'markup wrong';
+      const m = t.$('span.gk-magnetic[data-magnet="2"]');
+      if (!m || !t.$('span.gk-magnetic > button.gk-btn') || m.style.display !== 'inline-block') return 'markup wrong';
       if (fine() && !reduced()) {
         pointer(m, 'pointermove', 30, 0); await t.sleep(200);
         if (!/translate/.test(m.style.transform)) return 'did not move: ' + m.style.transform;
@@ -78,9 +78,9 @@ export default [
   },
   {
     name: 'Lift',
-    template: `<Lift as="article" :y="-8" class="card"><b>Old town tour</b></Lift>`,
+    template: `<Lift as="article" :y="-8" class="gk-card"><b>Old town tour</b></Lift>`,
     async check(root, t) {
-      const a = t.$('article.card[data-lift="-8"]');
+      const a = t.$('article.gk-card[data-lift="-8"]');
       if (!a) return 'data-lift missing';
       if (fine() && !reduced()) {
         pointer(a, 'pointerenter'); await t.sleep(200);
@@ -91,15 +91,15 @@ export default [
   {
     name: 'Spotlight',
     template: `<Spotlight class="plans" :size="300" :fill="false" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">
-      <div class="card">Day pass</div><div class="card">Week pass</div>
+      <div class="gk-card">Day pass</div><div class="gk-card">Week pass</div>
     </Spotlight>`,
     async check(root, t) {
       const g = t.$('.plans')!;
-      if (!g.classList.contains('spotlight') || !g.classList.contains('spotlight--no-fill') || t.$$('.spotlight__card').length !== 2) return 'not wired like spotlight(): ' + g.className;
-      if (g.style.getPropertyValue('--spot-size') !== '300px') return 'size not applied';
+      if (!g.classList.contains('gk-spotlight') || !g.classList.contains('gk-spotlight--no-fill') || t.$$('.gk-spotlight__card').length !== 2) return 'not wired like spotlight(): ' + g.className;
+      if (g.style.getPropertyValue('--gk-spot-size') !== '300px') return 'size not applied';
       if (g.style.display !== 'grid') return 'style attribute lost';
       pointer(g, 'pointerenter'); pointer(g, 'pointermove');
-      if (!g.classList.contains('is-lit') || !t.$('.spotlight__card')!.style.getPropertyValue('--spot-x')) return 'the light did not follow';
+      if (!g.classList.contains('gk-is-lit') || !t.$('.gk-spotlight__card')!.style.getPropertyValue('--gk-spot-x')) return 'the light did not follow';
     },
   },
   {
@@ -113,27 +113,27 @@ export default [
       <button type="button" class="toggle" @click="m.toggle()">toggle</button>`,
     setup: () => ({ logos: ref(['Lantern', 'Bluefin', 'Orbitly']), paused: ref(false), speed: ref(80), m: ref<any>(null), btn: ref<HTMLButtonElement | null>(null) }),
     async check(root, t) {
-      const el = t.$('.logos.marquee')!;
+      const el = t.$('.logos.gk-marquee')!;
       if (!el || el.getAttribute('aria-label') !== 'Our partners') return 'aria-label lost';
-      if (!(await until(() => !!t.$('.marquee__track > ul.marquee__list') || el.classList.contains('is-static')))) return 'marquee() did not run';
-      const list = () => t.$<HTMLUListElement>('.marquee__track > ul.marquee__list:not([data-copy])')!;
+      if (!(await until(() => !!t.$('.gk-marquee__track > ul.gk-marquee__list') || el.classList.contains('gk-is-static')))) return 'marquee() did not run';
+      const list = () => t.$<HTMLUListElement>('.gk-marquee__track > ul.gk-marquee__list:not([data-copy])')!;
       if (list().children.length !== 3 || list().firstElementChild!.tagName !== 'LI') return 'items should be <li>';
       if (!reduced() && !t.$('ul[data-copy][aria-hidden="true"]')) return 'no copies for the loop';
       list().querySelector('b')!.click();
       if (t.logged[0]?.[1] !== 'Lantern') return '@click on an item lost';
       if (!reduced() && t.$('.pause-btn')!.getAttribute('aria-label') !== 'Pause scrolling') return 'button not wired';
       await t.click('.add'); await t.tick(); await t.sleep(100);
-      if (list().children.length !== 4 || t.$$('.logos ul.marquee__list').length < 1) return 'new item not added';
+      if (list().children.length !== 4 || t.$$('.logos ul.gk-marquee__list').length < 1) return 'new item not added';
       if (!reduced() && t.$$('ul[data-copy]').some((c) => c.children.length !== 4)) return 'copies not refreshed';
       await t.click('.stop'); await t.tick();
       if (!reduced() && t.$('.pause-btn')!.getAttribute('aria-pressed') !== 'true') return 'paused prop did not pause';
       await t.click('.toggle'); await t.tick();
       if (!reduced() && t.$('.pause-btn')!.getAttribute('aria-pressed') !== 'false') return 'ref.toggle() did not play';
       if (!(t.state.m.value?.el instanceof HTMLElement) || typeof t.state.m.value?.paused !== 'boolean') return 'template ref handle';
-      const track = t.$('.marquee__track');
+      const track = t.$('.gk-marquee__track');
       t.state.speed.value = 40; await t.tick();
-      if (t.$('.logos') !== el || t.$('.marquee__track') !== track) return 'speed change did not apply in place';
-      if (!el.classList.contains('marquee')) return 'class lost';
+      if (t.$('.logos') !== el || t.$('.gk-marquee__track') !== track) return 'speed change did not apply in place';
+      if (!el.classList.contains('gk-marquee')) return 'class lost';
     },
   },
 ] satisfies Fixture[];

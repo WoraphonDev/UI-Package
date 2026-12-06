@@ -4,6 +4,8 @@ import type * as React from 'react';
 export type AnchorLike = HTMLElement | React.RefObject<HTMLElement | null> | null | undefined;
 
 export interface ModalProps {
+  /** Labels: { close } is the ✕ button's accessible name (default 'Close'). */
+  words?: { close?: string };
   /** Open (true) or closed (false). It opens and closes with its animation. */
   open: boolean;
   /** Called when the modal closes itself (✕, scrim, Esc): set open to false here. */
@@ -25,6 +27,8 @@ export interface ModalProps {
 export function Modal(props: ModalProps): React.ReactElement | null;
 
 export interface DrawerProps {
+  /** Labels: { close } is the ✕ button's accessible name (default 'Close'). */
+  words?: { close?: string };
   /** Open (true) or closed (false). */
   open: boolean;
   /** Called when the drawer closes itself (✕, scrim, Esc, another drawer opening): set open to false here. */
@@ -69,7 +73,7 @@ export interface PopoverHandle {
   close(): void;
   /** True while it is open. */
   readonly isOpen: boolean;
-  /** The open panel (.pop), or null. */
+  /** The open panel (.gk-pop), or null. */
   readonly el: HTMLElement | null;
 }
 export interface PopoverProps {
@@ -275,7 +279,7 @@ export interface LoadingBarOptions {
   mount?: AnchorLike | string;
   /** Height in px (or any CSS length). Default 3. */
   height?: number | string;
-  /** Any CSS colour. Default var(--accent). */
+  /** Any CSS colour. Default var(--gk-accent). */
   color?: string;
   /** Creep forward on its own: true, a speed (0.5 slower, 2 faster) or false. */
   trickle?: boolean | number;

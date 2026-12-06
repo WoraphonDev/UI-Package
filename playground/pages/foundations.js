@@ -27,52 +27,52 @@ const watchTheme = (root) => {
 const COLOR_GROUPS = [
   {
     title: 'Surfaces', desc: 'Backgrounds and borders, from the page behind everything to the lines between rows.',
-    list: [['--bg', 'Page background'], ['--bg-2', 'Sunken areas, tracks'], ['--card', 'Cards, inputs, menus'], ['--card-2', 'Hover, stripes'], ['--line', 'Borders, dividers'], ['--line-2', 'Stronger borders']],
+    list: [['--gk-bg', 'Page background'], ['--gk-bg-2', 'Sunken areas, tracks'], ['--gk-card', 'Cards, inputs, menus'], ['--gk-card-2', 'Hover, stripes'], ['--gk-line', 'Borders, dividers'], ['--gk-line-2', 'Stronger borders']],
     code: `.panel {
-  background: var(--card);
-  border: 1px solid var(--line);
+  background: var(--gk-card);
+  border: 1px solid var(--gk-line);
 }
-.panel__footer { background: var(--card-2); }
-body { background: var(--bg); }`,
+.panel__footer { background: var(--gk-card-2); }
+body { background: var(--gk-bg); }`,
   },
   {
     title: 'Ink', desc: 'Text colours, from the strongest heading down to hints you barely notice.',
-    list: [['--ink', 'Headings, main text'], ['--ink-2', 'Body text'], ['--muted', 'Labels, secondary text'], ['--faint', 'Placeholders, hints']],
-    code: `h2   { color: var(--ink); }
-p    { color: var(--ink-2); }
-small { color: var(--muted); }
-.input::placeholder { color: var(--faint); }`,
+    list: [['--gk-ink', 'Headings, main text'], ['--gk-ink-2', 'Body text'], ['--gk-muted', 'Labels, secondary text'], ['--gk-faint', 'Placeholders, hints']],
+    code: `h2   { color: var(--gk-ink); }
+p    { color: var(--gk-ink-2); }
+small { color: var(--gk-muted); }
+.gk-input::placeholder { color: var(--gk-faint); }`,
   },
   {
     title: 'Brand', desc: 'Your accent colour and its helpers. Change these first when you rebrand.',
-    list: [['--accent', 'Buttons, highlights'], ['--accent-2', 'Accent on hover'], ['--accent-ink', 'Text on the accent'], ['--accent-soft', 'Soft fills, focus rings'], ['--accent-line', 'Borders on soft fills'], ['--accent-grad', 'Gradient for big moments']],
-    code: `.btn--primary {
-  background: var(--accent);
-  color: var(--accent-ink);
+    list: [['--gk-accent', 'Buttons, highlights'], ['--gk-accent-2', 'Accent on hover'], ['--gk-accent-ink', 'Text on the accent'], ['--gk-accent-soft', 'Soft fills, focus rings'], ['--gk-accent-line', 'Borders on soft fills'], ['--gk-accent-grad', 'Gradient for big moments']],
+    code: `.gk-btn--primary {
+  background: var(--gk-accent);
+  color: var(--gk-accent-ink);
 }
-.btn--primary:hover { background: var(--accent-2); }
-.hero { background: var(--accent-grad); }`,
+.gk-btn--primary:hover { background: var(--gk-accent-2); }
+.hero { background: var(--gk-accent-grad); }`,
   },
   {
     title: 'Status', desc: 'Good, warning and bad, each with a soft version for backgrounds.',
-    list: [['--good', 'Success, going up'], ['--good-soft', 'Success background'], ['--warn', 'Needs attention'], ['--warn-soft', 'Warning background'], ['--bad', 'Errors, going down'], ['--bad-soft', 'Error background']],
+    list: [['--gk-good', 'Success, going up'], ['--gk-good-soft', 'Success background'], ['--gk-warn', 'Needs attention'], ['--gk-warn-soft', 'Warning background'], ['--gk-bad', 'Errors, going down'], ['--gk-bad-soft', 'Error background']],
     code: `.notice--ok {
-  color: var(--good);
-  background: var(--good-soft);
+  color: var(--gk-good);
+  background: var(--gk-good-soft);
 }
 .notice--error {
-  color: var(--bad);
-  background: var(--bad-soft);
+  color: var(--gk-bad);
+  background: var(--gk-bad-soft);
 }`,
   },
   {
     title: 'Hues', desc: 'Extra colours for avatars, tags and charts, so groups of things are easy to tell apart.',
-    list: [['--hue-indigo', 'Avatars, charts'], ['--hue-teal', 'Avatars, charts'], ['--hue-rose', 'Avatars, charts'], ['--hue-amber', 'Avatars, charts'], ['--hue-violet', 'Avatars, charts'], ['--hue-green', 'Avatars, charts'], ['--hue-slate', 'Avatars, charts'], ['--hue-sky', 'Avatars, charts']],
-    code: `.chart-bar--design { background: var(--hue-violet); }
-.chart-bar--sales  { background: var(--hue-teal); }
+    list: [['--gk-hue-indigo', 'Avatars, charts'], ['--gk-hue-teal', 'Avatars, charts'], ['--gk-hue-rose', 'Avatars, charts'], ['--gk-hue-amber', 'Avatars, charts'], ['--gk-hue-violet', 'Avatars, charts'], ['--gk-hue-green', 'Avatars, charts'], ['--gk-hue-slate', 'Avatars, charts'], ['--gk-hue-sky', 'Avatars, charts']],
+    code: `.chart-bar--design { background: var(--gk-hue-violet); }
+.chart-bar--sales  { background: var(--gk-hue-teal); }
 
 /* avatars already use them: */
-/* <span class="av av--rose">MC</span> */`,
+/* <span class="gk-av gk-av--rose">MC</span> */`,
   },
 ];
 const swatchExample = (g) => ({
@@ -92,24 +92,24 @@ const swatchExample = (g) => ({
 
 /* ---------------- type ---------------- */
 const TYPE = [
-  ['--fs-2xl', 'Page titles'], ['--fs-xl', 'Big numbers, hero text'], ['--fs-lg', 'Section titles'], ['--fs-md', 'Card titles, large buttons'],
-  ['--fs', 'Body text (the default)'], ['--fs-sm', 'Labels, small buttons'], ['--fs-xs', 'Captions, badges'],
+  ['--gk-fs-2xl', 'Page titles'], ['--gk-fs-xl', 'Big numbers, hero text'], ['--gk-fs-lg', 'Section titles'], ['--gk-fs-md', 'Card titles, large buttons'],
+  ['--gk-fs', 'Body text (the default)'], ['--gk-fs-sm', 'Labels, small buttons'], ['--gk-fs-xs', 'Captions, badges'],
 ];
 const WEIGHTS = [['500', 'Regular'], ['650', 'Semibold'], ['800', 'Bold']];
 
 /* ---------------- spacing ---------------- */
-const RADII = [['--r-xs', 'Tags, small bits'], ['--r-sm', 'Small buttons'], ['--r', 'Inputs, tiles'], ['--r-lg', 'Cards'], ['--r-xl', 'Modals, drawers'], ['--r-full', 'Pills, avatars']];
-const SPACES = [['--s-1', 'Icon to text'], ['--s-2', 'Tight groups'], ['--s-3', 'Between controls'], ['--s-4', 'Default gap'], ['--s-5', 'Card padding'], ['--s-6', 'Section padding'], ['--s-8', 'Between sections'], ['--gap', 'Grid gap']];
+const RADII = [['--gk-r-xs', 'Tags, small bits'], ['--gk-r-sm', 'Small buttons'], ['--gk-r', 'Inputs, tiles'], ['--gk-r-lg', 'Cards'], ['--gk-r-xl', 'Modals, drawers'], ['--gk-r-full', 'Pills, avatars']];
+const SPACES = [['--gk-s-1', 'Icon to text'], ['--gk-s-2', 'Tight groups'], ['--gk-s-3', 'Between controls'], ['--gk-s-4', 'Default gap'], ['--gk-s-5', 'Card padding'], ['--gk-s-6', 'Section padding'], ['--gk-s-8', 'Between sections'], ['--gk-gap', 'Grid gap']];
 const applyBox = (stage, c) => {
   const box = stage.querySelector('.fd-try'); if (!box) return;
-  box.style.setProperty('--fd-pad', `var(--${c.pad})`);
-  box.style.setProperty('--fd-rad', `var(--${c.rad})`);
-  box.style.setProperty('--fd-gap', `var(--${c.gap})`);
+  box.style.setProperty('--fd-pad', `var(--gk-${c.pad})`);
+  box.style.setProperty('--fd-rad', `var(--gk-${c.rad})`);
+  box.style.setProperty('--fd-gap', `var(--gk-${c.gap})`);
 };
 
 /* ---------------- shadows ---------------- */
-const HOVER = { '--shadow-1': '--shadow-2', '--shadow-2': '--shadow-3', '--shadow-3': '--shadow-3' };
-const SHADOWS = [['--shadow-1', 'Resting', 'Cards and inputs sitting on the page.'], ['--shadow-2', 'Raised', 'Hover states, popovers and menus.'], ['--shadow-3', 'Floating', 'Modals, drawers and toasts above everything.']];
+const HOVER = { '--gk-shadow-1': '--gk-shadow-2', '--gk-shadow-2': '--gk-shadow-3', '--gk-shadow-3': '--gk-shadow-3' };
+const SHADOWS = [['--gk-shadow-1', 'Resting', 'Cards and inputs sitting on the page.'], ['--gk-shadow-2', 'Raised', 'Hover states, popovers and menus.'], ['--gk-shadow-3', 'Floating', 'Modals, drawers and toasts above everything.']];
 
 /* ---------------- icons ---------------- */
 const applyIcons = (stage, c) => {
@@ -126,8 +126,8 @@ export default {
     examples: COLOR_GROUPS.map(swatchExample),
     notes: `<h2>Good to know</h2>
       <ul>
-        <li>Write <code>var(--card)</code> instead of <code>#ffffff</code>. That one habit is what makes dark mode work.</li>
-        <li>Pair each colour with its partner: <code>--accent</code> with <code>--accent-ink</code>, <code>--good</code> with <code>--good-soft</code>.</li>
+        <li>Write <code>var(--gk-card)</code> instead of <code>#ffffff</code>. That one habit is what makes dark mode work.</li>
+        <li>Pair each colour with its partner: <code>--gk-accent</code> with <code>--gk-accent-ink</code>, <code>--gk-good</code> with <code>--gk-good-soft</code>.</li>
         <li>To change a colour, see <a href="#/start/theming">Theme &amp; brand</a>.</li>
       </ul>`,
   },
@@ -154,17 +154,17 @@ export default {
         },
         update: (stage, c) => stage.querySelectorAll('.fd-scale__sample').forEach((s) => { s.textContent = c.text; s.style.fontWeight = c.weight; }),
         code: (c) => [
-          { label: 'CSS', lang: 'css', code: `.page-title { font-size: var(--fs-2xl); font-weight: ${c.weight}; letter-spacing: -.03em; }
-.card-title { font-size: var(--fs-md); font-weight: ${c.weight}; }
-.caption    { font-size: var(--fs-xs); color: var(--muted); }` },
+          { label: 'CSS', lang: 'css', code: `.page-title { font-size: var(--gk-fs-2xl); font-weight: ${c.weight}; letter-spacing: -.03em; }
+.card-title { font-size: var(--gk-fs-md); font-weight: ${c.weight}; }
+.caption    { font-size: var(--gk-fs-xs); color: var(--gk-muted); }` },
           { label: 'HTML', lang: 'html', code: `<h1 class="page-title">${esc(c.text)}</h1>` },
         ],
       },
       {
         title: 'The font',
-        desc: 'Everything uses <code>--font</code>. The default is Plus Jakarta Sans, with the system font as a fallback.',
+        desc: 'Everything uses <code>--gk-font</code>. The default is Plus Jakarta Sans, with the system font as a fallback.',
         stage: { height: 220 },
-        html: () => `<div class="fd-font" data-var="--font">
+        html: () => `<div class="fd-font" data-var="--gk-font">
           <div class="fd-font__big">Aa</div>
           <div class="fd-font__info">
             <small data-val></small>
@@ -176,10 +176,10 @@ export default {
           M.rise(stage.querySelectorAll('.fd-font__big, .fd-font__info > *'), { stagger: 0.07 });
         },
         code: [
-          { label: 'CSS', lang: 'css', code: `/* load the font, then point --font at it */
+          { label: 'CSS', lang: 'css', code: `/* load the font, then point --gk-font at it */
 @import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
 
-:root { --font: "Plus Jakarta Sans", system-ui, sans-serif; }` },
+:root { --gk-font: "Plus Jakarta Sans", system-ui, sans-serif; }` },
         ],
       },
       {
@@ -204,14 +204,14 @@ title(h1, { stagger: ${c.stagger}, tilt: ${c.tilt}, duration: ${c.duration} })
 retitle(h1, 'See you tomorrow')` },
           { label: 'HTML', lang: 'html', code: `<h1>${esc(c.text)}</h1>` },
           { label: 'CSS', lang: 'css', code: `/* already in @gecko-ui-kit/motion/motion.css */
-.word { display: inline-block; overflow: hidden; }
-.ch   { display: inline-block; }` },
+.gk-word { display: inline-block; overflow: hidden; }
+.gk-ch   { display: inline-block; }` },
         ],
       },
     ],
     api: [
-      ['--font', 'The font family for everything.'],
-      ['--fs-xs … --fs-2xl', 'The seven sizes: <code>--fs-xs</code>, <code>--fs-sm</code>, <code>--fs</code>, <code>--fs-md</code>, <code>--fs-lg</code>, <code>--fs-xl</code>, <code>--fs-2xl</code>.'],
+      ['--gk-font', 'The font family for everything.'],
+      ['--gk-fs-xs … --gk-fs-2xl', 'The seven sizes: <code>--gk-fs-xs</code>, <code>--gk-fs-sm</code>, <code>--gk-fs</code>, <code>--gk-fs-md</code>, <code>--gk-fs-lg</code>, <code>--gk-fs-xl</code>, <code>--gk-fs-2xl</code>.'],
       ['title(el, opts)', 'Split-letter reveal. Options: <code>delay</code>, <code>stagger</code>, <code>tilt</code>, <code>duration</code>.'],
       ['retitle(el, text, opts)', 'Change the text and play the reveal again.'],
       ['split(el)', 'Only split the text into letters (returns them), so you can animate them your own way.'],
@@ -234,10 +234,10 @@ retitle(h1, 'See you tomorrow')` },
           M.rise(stage.querySelectorAll('.fd-radius'), { stagger: 0.05 });
           stage.addEventListener('click', (e) => { const b = e.target.closest('[data-var]'); if (b) copy(`var(${b.dataset.var})`, b); });
         },
-        code: [{ label: 'CSS', lang: 'css', code: `.tag    { border-radius: var(--r-xs); }
-.input  { border-radius: var(--r); }
-.card   { border-radius: var(--r-lg); }
-.avatar { border-radius: var(--r-full); }` }],
+        code: [{ label: 'CSS', lang: 'css', code: `.gk-tag    { border-radius: var(--gk-r-xs); }
+.gk-input  { border-radius: var(--gk-r); }
+.gk-card   { border-radius: var(--gk-r-lg); }
+.avatar { border-radius: var(--gk-r-full); }` }],
       },
       {
         title: 'Spacing scale',
@@ -254,10 +254,10 @@ retitle(h1, 'See you tomorrow')` },
           M.growX(stage.querySelectorAll('.fd-space__bar i'), { delay: 0.2 });
           stage.addEventListener('click', (e) => { const b = e.target.closest('[data-var]'); if (b) copy(`var(${b.dataset.var})`, b); });
         },
-        code: [{ label: 'CSS', lang: 'css', code: `.card    { padding: var(--s-5); }
-.toolbar { display: flex; gap: var(--s-3); }
-.grid    { display: grid; gap: var(--gap); }
-.section + .section { margin-top: var(--s-8); }` }],
+        code: [{ label: 'CSS', lang: 'css', code: `.gk-card    { padding: var(--gk-s-5); }
+.gk-toolbar { display: flex; gap: var(--gk-s-3); }
+.gk-grid    { display: grid; gap: var(--gk-gap); }
+.section + .section { margin-top: var(--gk-s-8); }` }],
       },
       {
         title: 'Put them together',
@@ -278,18 +278,18 @@ retitle(h1, 'See you tomorrow')` },
         code: (c) => [{ label: 'CSS', lang: 'css', code: `.event-card {
   display: flex;
   flex-direction: column;
-  padding: var(--${c.pad});
-  gap: var(--${c.gap});
-  border-radius: var(--${c.rad});
-  background: var(--card);
-  border: 1px solid var(--line);
+  padding: var(--gk-${c.pad});
+  gap: var(--gk-${c.gap});
+  border-radius: var(--gk-${c.rad});
+  background: var(--gk-card);
+  border: 1px solid var(--gk-line);
 }` }],
       },
     ],
     api: [
-      ['--r-xs, --r-sm, --r, --r-lg, --r-xl, --r-full', 'Corner sizes, from tags up to pills.'],
-      ['--s-1 … --s-8', 'Spacing steps of 4px: 4, 8, 12, 16, 20, 24 and 32.'],
-      ['--gap', 'The default gap between cards in a grid.'],
+      ['--gk-r-xs, --gk-r-sm, --gk-r, --gk-r-lg, --gk-r-xl, --gk-r-full', 'Corner sizes, from tags up to pills.'],
+      ['--gk-s-1 … --gk-s-8', 'Spacing steps of 4px: 4, 8, 12, 16, 20, 24 and 32.'],
+      ['--gk-gap', 'The default gap between cards in a grid.'],
     ],
   },
 
@@ -306,16 +306,16 @@ retitle(h1, 'See you tomorrow')` },
           { type: 'range', key: 'lift', label: 'Lift distance', min: -16, max: 0, step: 1, value: -6, unit: 'px' },
           { type: 'switch', key: 'grow', label: 'Deeper shadow on hover', value: true },
         ],
-        html: (c) => `<div class="fd-shadows ${c.grow ? 'is-grow' : ''}">${SHADOWS.map(([name, label, use]) => `<div class="fd-sh" data-lift="${c.lift}" style="--fd-sh:var(${name});--fd-sh-hover:var(${HOVER[name]})">
+        html: (c) => `<div class="fd-shadows ${c.grow ? 'gk-is-grow' : ''}">${SHADOWS.map(([name, label, use]) => `<div class="fd-sh" data-lift="${c.lift}" style="--fd-sh:var(${name});--fd-sh-hover:var(${HOVER[name]})">
             <b>${label}</b><code>${name}</code><p>${use}</p></div>`).join('')}</div>`,
         mount: (stage) => { M.rise(stage.querySelectorAll('.fd-sh'), { stagger: 0.08 }); M.lift(stage); },
         code: (c) => [
-          { label: 'HTML', lang: 'html', code: `<div class="card" data-lift="${c.lift}">Resting</div>
-<div class="menu">Raised</div>
-<div class="modal">Floating</div>` },
-          { label: 'CSS', lang: 'css', code: `.card  { box-shadow: var(--shadow-1); transition: box-shadow .3s; }
-${c.grow ? '.card:hover { box-shadow: var(--shadow-2); }\n' : ''}.menu  { box-shadow: var(--shadow-2); }
-.modal { box-shadow: var(--shadow-3); }` },
+          { label: 'HTML', lang: 'html', code: `<div class="gk-card" data-lift="${c.lift}">Resting</div>
+<div class="gk-menu">Raised</div>
+<div class="gk-modal">Floating</div>` },
+          { label: 'CSS', lang: 'css', code: `.gk-card  { box-shadow: var(--gk-shadow-1); transition: box-shadow .3s; }
+${c.grow ? '.gk-card:hover { box-shadow: var(--gk-shadow-2); }\n' : ''}.gk-menu  { box-shadow: var(--gk-shadow-2); }
+.gk-modal { box-shadow: var(--gk-shadow-3); }` },
           { label: 'JS', lang: 'js', code: `import { lift } from '@gecko-ui-kit/motion'
 
 lift(document)   // every [data-lift] rises on hover (mouse and trackpad only)
@@ -324,9 +324,9 @@ lift(document)   // every [data-lift] rises on hover (mouse and trackpad only)
       },
     ],
     api: [
-      ['--shadow-1', 'Resting: cards, inputs, tiles.'],
-      ['--shadow-2', 'Raised: hover, popovers, menus, dropdowns.'],
-      ['--shadow-3', 'Floating: modals, drawers, toasts.'],
+      ['--gk-shadow-1', 'Resting: cards, inputs, tiles.'],
+      ['--gk-shadow-2', 'Raised: hover, popovers, menus, dropdowns.'],
+      ['--gk-shadow-3', 'Floating: modals, drawers, toasts.'],
       ['lift(root, y)', 'Every <code>[data-lift]</code> inside <code>root</code> rises by <code>y</code> px on hover (default <code>-4</code>, or the value of <code>data-lift</code>). Skipped on touch screens and with reduced motion.'],
     ],
   },
@@ -356,7 +356,7 @@ lift(document)   // every [data-lift] rises on hover (mouse and trackpad only)
           const none = stage.querySelector('.fd-iconbox__empty');
           M.count(count, cells.length, (v) => Math.round(v), { duration: 0 }); // remember the starting number
           M.rise(cells, { stagger: 0.006, y: 14, duration: 0.6 });
-          stage.querySelector('.searchbox input').addEventListener('input', (e) => {
+          stage.querySelector('.gk-searchbox input').addEventListener('input', (e) => {
             const q = e.target.value.trim().toLowerCase();
             const shown = cells.filter((b) => { const on = !q || b.dataset.name.toLowerCase().includes(q); b.hidden = !on; return on; });
             M.gsap.killTweensOf(cells);
@@ -377,9 +377,9 @@ console.log(ICONS)          // every icon name
 // add your own (24 × 24, drawn with strokes)
 register('rocket', '<path d="M5 19l4-4M14 4c4 0 6 2 6 6l-7 7-6-6z"/>')` },
           { label: 'CSS', lang: 'css', code: `/* icons are 18px by default; change the size with CSS */
-.toolbar svg.ico { width: ${c.size}px; height: ${c.size}px; }
+.gk-toolbar svg.gk-ico { width: ${c.size}px; height: ${c.size}px; }
 /* they follow the text colour */
-.danger { color: var(--bad); }` },
+.danger { color: var(--gk-bad); }` },
         ],
       },
     ],

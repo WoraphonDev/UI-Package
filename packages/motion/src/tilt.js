@@ -8,7 +8,7 @@ import { g, RM, fine, $$ } from './core.js';
 /**
  * tilt(targets, options) → { els, reset(), destroy() }
  *
- *   <article class="card" data-tilt>
+ *   <article class="gk-card" data-tilt>
  *     <img data-depth="40" src="lamp.png" alt="">     ← floats 40px above the card
  *     <h3 data-depth="20">Ember lamp</h3>
  *   </article>
@@ -18,7 +18,7 @@ import { g, RM, fine, $$ } from './core.js';
  *   max: 12             degrees at the card's edge
  *   scale: 1.03         size while the pointer is on it
  *   perspective: 900    px; smaller = stronger 3D
- *   glare: true         a soft light that follows the pointer (colour: --tilt-glare)
+ *   glare: true         a soft light that follows the pointer (colour: --gk-tilt-glare)
  *   parallax: 0.25      how far data-depth layers drift, as a share of their depth (0 = none)
  *   follow: 0.35        seconds the card takes to catch up with the pointer
  *   spring: 1           seconds it takes to settle back; ease 'elastic.out(1, 0.5)'
@@ -33,11 +33,11 @@ export const tilt = (targets, opts = {}) => {
     if (el.__tilt) return;
     const layers = [...el.querySelectorAll('[data-depth]')];
     const s = { rx: 0, ry: 0, sc: 1, gx: 50, gy: 50, ga: 0 };
-    el.classList.add('tilt');
+    el.classList.add('gk-tilt');
     let glare = null;
     if (o.glare && fine.matches) {
-      glare = el.querySelector(':scope > .tilt__glare');
-      if (!glare) { glare = document.createElement('span'); glare.className = 'tilt__glare'; glare.setAttribute('aria-hidden', 'true'); glare.dataset.made = ''; el.append(glare); }
+      glare = el.querySelector(':scope > .gk-tilt__glare');
+      if (!glare) { glare = document.createElement('span'); glare.className = 'gk-tilt__glare'; glare.setAttribute('aria-hidden', 'true'); glare.dataset.made = ''; el.append(glare); }
     }
     g.set(el, { transformPerspective: o.perspective });
     layers.forEach((l) => g.set(l, { z: +l.dataset.depth || 0 }));
@@ -47,7 +47,7 @@ export const tilt = (targets, opts = {}) => {
 
     const apply = () => {
       g.set(el, { rotationX: s.rx, rotationY: s.ry, scale: s.sc });
-      if (glare) { glare.style.setProperty('--gx', `${s.gx}%`); glare.style.setProperty('--gy', `${s.gy}%`); glare.style.opacity = s.ga; }
+      if (glare) { glare.style.setProperty('--gk-gx', `${s.gx}%`); glare.style.setProperty('--gk-gy', `${s.gy}%`); glare.style.opacity = s.ga; }
       if (o.parallax) layers.forEach((l) => {
         const d = (+l.dataset.depth || 0) * o.parallax;
         g.set(l, { x: (-s.ry / o.max) * d, y: (s.rx / o.max) * d });
@@ -78,7 +78,7 @@ export const tilt = (targets, opts = {}) => {
       g.set(layers, { clearProps: 'transform' });
       if (glare) g.set(glare, { clearProps: 'transform,opacity' });
       if (glare?.dataset.made !== undefined) glare.remove();
-      el.classList.remove('tilt');
+      el.classList.remove('gk-tilt');
       delete el.__tilt;
     });
   });

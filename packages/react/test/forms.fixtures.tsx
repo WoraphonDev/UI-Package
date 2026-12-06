@@ -147,7 +147,7 @@ function AuthControlled({ log }: { log: Log }) {
 function MeterControlled({ log }: { log: Log }) {
   const [pw, setPw] = useState('');
   const r = useRef<PasswordMeterHandle>(null);
-  return <div className="field">
+  return <div className="gk-field">
     <label htmlFor="fx-pw">New password</label>
     <PasswordMeter ref={r} id="fx-pw" value={pw} onValueChange={setPw} reveal min={10} placeholder="At least 10 characters"
       onChange={(s) => log(s.level, s.valid)} />
@@ -192,7 +192,7 @@ function WizardDemo({ log }: { log: Log }) {
   return <div style={{ padding: 8 }}>   {/* the step buttons reach 4px outside the header */}
     <Wizard ref={r} onStep={(i) => log('step', i)} onFinish={(values) => { log('finish', values); return true; }} words={{ finish: 'Book' }}
       steps={[
-        { id: 'who', title: 'Rider', sub: 'Who rides', content: <div className="field"><label htmlFor="fx-wz-name">Name</label><input className="input fx-wz-name" id="fx-wz-name" name="rider" required /></div> },
+        { id: 'who', title: 'Rider', sub: 'Who rides', content: <div className="gk-field"><label htmlFor="fx-wz-name">Name</label><input className="gk-input fx-wz-name" id="fx-wz-name" name="rider" required /></div> },
         { id: 'days', title: 'Days', content: <p className="fx-wz-days">Days: <b>{days}</b> <button type="button" className="more-days" onClick={() => setDays(days + 1)}>+</button></p>,
           validate: () => (days >= 3 ? true : 'Book at least 3 days.') },
         { id: 'done', title: 'Check', content: <p className="fx-wz-check">All set</p>, optional: true },
@@ -214,9 +214,9 @@ function ValidationDemo({ log }: { log: Log }) {
     email: (x: string) => (!x.trim() ? 'Please type your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(x) ? '' : 'That email looks incomplete.'),
   });
   return <div className="cp-form">
-    <label className={cx('field', v.errors.name && 'is-bad')}><span>Name</span><input className="input fx-name" {...v.field('name')} /><small className="field__hint">{v.errors.name || 'So we know what to call you.'}</small></label>
-    <label className={cx('field', v.errors.email && 'is-bad')}><span>Email</span><input className="input fx-email" type="email" {...v.field('email')} /><small className="field__hint">{v.errors.email || 'One email when we launch.'}</small></label>
-    <button type="button" className="btn btn--primary fx-join" onClick={() => log(v.validate(), v.values())}>Join</button>
+    <label className={cx('gk-field', v.errors.name && 'gk-is-bad')}><span>Name</span><input className="gk-input fx-name" {...v.field('name')} /><small className="gk-field__hint">{v.errors.name || 'So we know what to call you.'}</small></label>
+    <label className={cx('gk-field', v.errors.email && 'gk-is-bad')}><span>Email</span><input className="gk-input fx-email" type="email" {...v.field('email')} /><small className="gk-field__hint">{v.errors.email || 'One email when we launch.'}</small></label>
+    <button type="button" className="gk-btn gk-btn--primary fx-join" onClick={() => log(v.validate(), v.values())}>Join</button>
   </div>;
 }
 
@@ -227,7 +227,7 @@ export default [
     check: async (root, t) => {
       const el = t.$('[data-gecko="Rating"] > *');
       if (!el) return 'nothing mounted';
-      if (t.$$('[data-gecko="Rating"] .rt__stars > .rt__s').length !== 5 || !t.$('[data-gecko="Rating"] .rt__word')) return 'markup differs from rating()';
+      if (t.$$('[data-gecko="Rating"] .gk-rt__stars > .gk-rt__s').length !== 5 || !t.$('[data-gecko="Rating"] .gk-rt__word')) return 'markup differs from rating()';
       await t.click('.set5'); await t.sleep(100);
       if (t.$('output.fx')!.textContent !== '5') return 'state did not change';
       if (t.logged.length) return 'a value from props called onChange';
@@ -243,17 +243,17 @@ export default [
     name: 'MultiSelect · controlled',
     render: ({ log }) => <MultiControlled log={log} />,
     check: async (root, t) => {
-      const ms = t.$('.ms');
-      if (!ms || !t.$('.ms .ms__field .ms__input[role="combobox"]') || !t.$('.ms .ms__list[role="listbox"]')) return 'markup differs from multiSelect()';
-      if (t.$$('.ms__chip').length !== 1) return 'value not shown as one chip';
-      const input = t.$('.ms__input')!;
+      const ms = t.$('.gk-ms');
+      if (!ms || !t.$('.gk-ms .gk-ms__field .gk-ms__input[role="combobox"]') || !t.$('.gk-ms .gk-ms__list[role="listbox"]')) return 'markup differs from multiSelect()';
+      if (t.$$('.gk-ms__chip').length !== 1) return 'value not shown as one chip';
+      const input = t.$('.gk-ms__input')!;
       input.focus();
       await t.key(input, 'ArrowDown'); await t.key(input, 'ArrowDown'); await t.key(input, 'Enter'); await t.sleep(120);
       if (!t.logged.length || (t.logged[0][0] as string[]).length !== 2) return 'Enter did not add a pick: ' + JSON.stringify(t.logged);
       if (t.$('output.fx')!.textContent !== t.logged[0][0]!.toString()) return 'onChange value not kept';
       await t.click('.only-nok'); await t.sleep(500);
-      if (t.$('.ms') !== ms) return 'remounted on a value change';
-      const chips = t.$$('.ms__chip:not(.is-gone)');
+      if (t.$('.gk-ms') !== ms) return 'remounted on a value change';
+      const chips = t.$$('.gk-ms__chip:not(.gk-is-gone)');
       if (chips.length !== 1 || chips[0].dataset.v !== 'nok') return 'value change not applied in place';
     },
   },
@@ -261,24 +261,24 @@ export default [
     name: 'MultiSelect · uncontrolled, ref',
     render: () => <MultiRef />,
     check: async (root, t) => {
-      if (t.$$('.ms__chip').length !== 2 || !t.$('.ms.is-full')) return 'defaultValue / max not applied';
+      if (t.$$('.gk-ms__chip').length !== 2 || !t.$('.gk-ms.gk-is-full')) return 'defaultValue / max not applied';
       await t.click('.clear'); await t.sleep(600);
-      if (t.$$('.ms__chip:not(.is-gone)').length) return 'ref.clear() did not clear';
+      if (t.$$('.gk-ms__chip:not(.gk-is-gone)').length) return 'ref.clear() did not clear';
     },
   },
   {
     name: 'Combobox · controlled',
     render: ({ log }) => <ComboControlled log={log} />,
     check: async (root, t) => {
-      const cb = t.$('.cb'), input = t.$<HTMLInputElement>('.cb__input[role="combobox"]');
-      if (!cb || !input || !t.$('.cb__label')) return 'markup differs from combobox()';
+      const cb = t.$('.gk-cb'), input = t.$<HTMLInputElement>('.gk-cb__input[role="combobox"]');
+      if (!cb || !input || !t.$('.gk-cb__label')) return 'markup differs from combobox()';
       if (input.value !== 'Thailand') return 'value not shown: ' + input.value;
       input.focus(); input.value = '';
       await t.type(input, 'Viet'); await t.sleep(250);
       await t.key(input, 'ArrowDown'); await t.key(input, 'Enter'); await t.sleep(200);
       if (last(t)?.[0] !== 'vn') return 'typing + Enter did not pick Vietnam: ' + JSON.stringify(t.logged);
       await t.click('.jp'); await t.sleep(150);
-      if (t.$('.cb') !== cb) return 'remounted on a value change';
+      if (t.$('.gk-cb') !== cb) return 'remounted on a value change';
       if (input.value !== 'Japan') return 'value change not applied: ' + input.value;
     },
   },
@@ -286,14 +286,14 @@ export default [
     name: 'TagsInput · controlled',
     render: ({ log }) => <TagsControlled log={log} />,
     check: async (root, t) => {
-      const ti = t.$('.ti'), input = t.$<HTMLInputElement>('.ti__input');
-      if (!ti || !input || t.$$('.ti__tag').length !== 1 || !t.$('.ti__count')) return 'markup differs from tagsInput()';
+      const ti = t.$('.gk-ti'), input = t.$<HTMLInputElement>('.gk-ti__input');
+      if (!ti || !input || t.$$('.gk-ti__tag').length !== 1 || !t.$('.gk-ti__count')) return 'markup differs from tagsInput()';
       await t.type(input, 'helmet,'); await t.sleep(150);
       if (JSON.stringify(last(t)?.[0]) !== '["design","helmet"]') return 'comma did not add a tag: ' + JSON.stringify(t.logged);
-      if (t.$$('.ti__tag:not(.is-gone)').length !== 2) return 'tag not drawn';
+      if (t.$$('.gk-ti__tag:not(.gk-is-gone)').length !== 2) return 'tag not drawn';
       await t.click('.reset'); await t.sleep(100);
-      if (t.$('.ti') !== ti) return 'remounted on a value change';
-      if (t.$$('.ti__tag .ti__text').map((x) => x.textContent).join() !== 'bug,mobile') return 'value change not applied in place';
+      if (t.$('.gk-ti') !== ti) return 'remounted on a value change';
+      if (t.$$('.gk-ti__tag .gk-ti__text').map((x) => x.textContent).join() !== 'bug,mobile') return 'value change not applied in place';
       if (t.logged.length !== 1) return 'a value from props called onChange';
     },
   },
@@ -301,12 +301,12 @@ export default [
     name: 'RangeSlider · controlled',
     render: ({ log }) => <RangeControlled log={log} />,
     check: async (root, t) => {
-      const thumbs = t.$$('.rs__thumb[role="slider"]');
+      const thumbs = t.$$('.gk-rs__thumb[role="slider"]');
       if (thumbs.length !== 2) return 'markup differs from rangeSlider()';
       await t.key(thumbs[1], 'ArrowRight'); await t.sleep(120);
       if (t.$('output.fx')!.textContent !== '200-850') return 'ArrowRight did not move the high thumb: ' + t.$('output.fx')!.textContent;
       await t.click('.cheap'); await t.sleep(600);
-      if (t.$$('.rs__thumb')[1] !== thumbs[1]) return 'remounted on a value change';
+      if (t.$$('.gk-rs__thumb')[1] !== thumbs[1]) return 'remounted on a value change';
       if (thumbs[1].getAttribute('aria-valuenow') !== '300') return 'value change not applied: ' + thumbs[1].getAttribute('aria-valuenow');
       if (t.logged.length !== 1) return 'a value from props called onChange';
     },
@@ -315,12 +315,12 @@ export default [
     name: 'Stepper · controlled',
     render: ({ log }) => <StepperControlled log={log} />,
     check: async (root, t) => {
-      const val = t.$('.st .st__val[role="spinbutton"]');
-      if (!val || t.$$('.st__btn').length !== 2) return 'markup differs from stepper()';
-      await t.click(t.$$('.st__btn')[1]); await t.sleep(80);
+      const val = t.$('.gk-st .gk-st__val[role="spinbutton"]');
+      if (!val || t.$$('.gk-st__btn').length !== 2) return 'markup differs from stepper()';
+      await t.click(t.$$('.gk-st__btn')[1]); await t.sleep(80);
       if (t.$('output.fx')!.textContent !== '3' || last(t)?.[0] !== 3) return '+ did not step up';
       await t.click('.seven'); await t.sleep(80);
-      if (t.$('.st__val') !== val || val.getAttribute('aria-valuenow') !== '7') return 'value change not applied in place';
+      if (t.$('.gk-st__val') !== val || val.getAttribute('aria-valuenow') !== '7') return 'value change not applied in place';
       if (t.logged.length !== 1) return 'a value from props called onChange';
       await t.click('.max3'); await t.sleep(80);
       if (val.getAttribute('aria-valuenow') !== '3' || t.$('output.fx')!.textContent !== '3') return 'max change did not pull the value in';
@@ -330,16 +330,16 @@ export default [
     name: 'RadioCards · controlled',
     render: ({ log }) => <RadioControlled log={log} />,
     check: async (root, t) => {
-      const fs = t.$('fieldset.rcards[role="radiogroup"]');
-      const inputs = t.$$<HTMLInputElement>('.rcard input[type="radio"]');
-      if (!fs || inputs.length !== 3 || !t.$('legend.rcards__legend') || !t.$('.rcard__badge')) return 'markup differs from radioCards()';
+      const fs = t.$('fieldset.gk-rcards[role="radiogroup"]');
+      const inputs = t.$$<HTMLInputElement>('.gk-rcard input[type="radio"]');
+      if (!fs || inputs.length !== 3 || !t.$('legend.gk-rcards__legend') || !t.$('.gk-rcard__badge')) return 'markup differs from radioCards()';
       if (!inputs[0].checked || !inputs[2].disabled) return 'value / disabled not applied';
       await t.click(inputs[1]); await t.sleep(60);
       if (last(t)?.[0] !== 'big' || last(t)?.[1] !== 'Scooter 160') return 'click did not call onChange(value, option)';
       inputs[0].click(); await t.sleep(60);
       const n = t.logged.length;
       await t.click('.pick-big'); await t.sleep(60);
-      if (t.$('fieldset.rcards') !== fs || !inputs[1].checked) return 'value change not applied in place';
+      if (t.$('fieldset.gk-rcards') !== fs || !inputs[1].checked) return 'value change not applied in place';
       if (t.logged.length !== n) return 'a value from props called onChange';
     },
   },
@@ -347,15 +347,15 @@ export default [
     name: 'PricingToggle · controlled',
     render: ({ log }) => <PricingControlled log={log} />,
     check: async (root, t) => {
-      const sw = t.$('.pricing .pricing__switch');
-      if (!sw || t.$$('.pricing__plan').length !== 2 || !t.$('.pricing__plan.is-featured .pricing__tag')) return 'markup differs from pricingToggle()';
-      await t.click('.pricing__switch [data-v="year"]'); await t.sleep(80);
+      const sw = t.$('.gk-pricing .gk-pricing__switch');
+      if (!sw || t.$$('.gk-pricing__plan').length !== 2 || !t.$('.gk-pricing__plan.gk-is-featured .gk-pricing__tag')) return 'markup differs from pricingToggle()';
+      await t.click('.gk-pricing__switch [data-v="year"]'); await t.sleep(80);
       if (t.$('output.fx')!.textContent !== 'year') return 'switch did not change the period';
-      await t.click('.pricing__go[data-plan="1"]');
+      await t.click('.gk-pricing__go[data-plan="1"]');
       if (JSON.stringify(last(t)) !== '["select","shop","year"]') return 'onSelect(plan, period) wrong: ' + JSON.stringify(last(t));
       const n = t.logged.length;
       await t.click('.monthly'); await t.sleep(80);
-      if (t.$('.pricing__switch') !== sw || sw.querySelector('[aria-pressed="true"]')?.getAttribute('data-v') !== 'month') return 'value change not applied in place';
+      if (t.$('.gk-pricing__switch') !== sw || sw.querySelector('[aria-pressed="true"]')?.getAttribute('data-v') !== 'month') return 'value change not applied in place';
       if (t.logged.length !== n) return 'a value from props called onChange';
     },
   },
@@ -364,8 +364,8 @@ export default [
     render: ({ log }) => <DateControlled log={log} />,
     check: async (root, t) => {
       const cal = t.$('[data-gecko="DateRange"] > *');
-      if (!cal || !t.$('.rp__d')) return 'markup differs from dateRange()';
-      const day = (s: string) => t.$<HTMLButtonElement>(`.rp__d[data-n="${dayN(s)}"]`);
+      if (!cal || !t.$('.gk-rp__d')) return 'markup differs from dateRange()';
+      const day = (s: string) => t.$<HTMLButtonElement>(`.gk-rp__d[data-n="${dayN(s)}"]`);
       if (!day('2026-12-04')?.className.includes('is-')) return 'value not painted';
       await t.click(day('2026-12-10')); await t.sleep(60);
       if ((last(t)?.[0] as any)?.start !== '2026-12-10' || (last(t)?.[0] as any)?.end !== null) return 'first click did not start a range';
@@ -382,7 +382,7 @@ export default [
     name: 'DateRange · single, uncontrolled',
     render: ({ log }) => <DateRange mode="single" defaultValue="2027-02-14" onChange={(v) => log(v.start)} />,
     check: async (root, t) => {
-      await t.click(t.$(`.rp__d[data-n="${dayN('2027-02-20')}"]`)); await t.sleep(60);
+      await t.click(t.$(`.gk-rp__d[data-n="${dayN('2027-02-20')}"]`)); await t.sleep(60);
       if (last(t)?.[0] !== '2027-02-20') return 'single pick did not call onChange';
     },
   },
@@ -390,15 +390,15 @@ export default [
     name: 'TimePicker · slots, controlled',
     render: ({ log }) => <TimeControlled log={log} />,
     check: async (root, t) => {
-      const tp = t.$('.tp.tp--slots');
-      const slot = (s: string) => { const [hh, mm] = s.split(':').map(Number); return t.$<HTMLButtonElement>(`.tp__slot[data-t="${hh * 60 + mm}"]`)!; };
+      const tp = t.$('.gk-tp.gk-tp--slots');
+      const slot = (s: string) => { const [hh, mm] = s.split(':').map(Number); return t.$<HTMLButtonElement>(`.gk-tp__slot[data-t="${hh * 60 + mm}"]`)!; };
       if (!tp || !slot('09:00')) return 'markup differs from timePicker()';
       if (slot('10:00').getAttribute('aria-pressed') !== 'true' || !slot('12:00').disabled) return 'value / disabled not applied';
       await t.click(slot('09:30')); await t.sleep(60);
       if (last(t)?.[0] !== '09:30' || t.$('output.fx')!.textContent !== '09:30') return 'click did not pick 09:30';
       const n = t.logged.length;
       await t.click('.eleven'); await t.sleep(80);
-      if (t.$('.tp') !== tp || slot('11:00').getAttribute('aria-pressed') !== 'true') return 'value change not applied in place';
+      if (t.$('.gk-tp') !== tp || slot('11:00').getAttribute('aria-pressed') !== 'true') return 'value change not applied in place';
       if (t.logged.length !== n) return 'a value from props called onChange';
       await t.click('.take'); await t.sleep(80);
       if (!slot('12:30').disabled) return 'disabled change not applied';
@@ -407,14 +407,14 @@ export default [
   {
     name: 'TimePicker · wheel',
     render: () => <TimePicker defaultValue="14:30" />,
-    check: (root, t) => (t.$$('.tp.tp--wheel .tp__col[role="spinbutton"]').length === 2 ? '' : 'markup differs from timePicker() wheel'),
+    check: (root, t) => (t.$$('.gk-tp.gk-tp--wheel .gk-tp__col[role="spinbutton"]').length === 2 ? '' : 'markup differs from timePicker() wheel'),
   },
   {
     name: 'SubscribeForm',
     render: ({ log }) => <SubscribeForm icon="mail" words={{ button: 'Join' }} onSubmit={(email) => { log(email); return new Promise((ok) => setTimeout(() => ok('Welcome!'), 50)); }} />,
     check: async (root, t) => {
-      const form = t.$<HTMLFormElement>('form.subscribe'), input = t.$<HTMLInputElement>('.subscribe__input');
-      if (!form || !input || !t.$('.subscribe__ic') || t.$('.subscribe__go-text')!.textContent !== 'Join') return 'markup differs from subscribeForm()';
+      const form = t.$<HTMLFormElement>('form.gk-subscribe'), input = t.$<HTMLInputElement>('.gk-subscribe__input');
+      if (!form || !input || !t.$('.gk-subscribe__ic') || t.$('.gk-subscribe__go-text')!.textContent !== 'Join') return 'markup differs from subscribeForm()';
       await t.type(input, 'ploy@'); form.requestSubmit(); await t.sleep(80);
       const state = () => form.dataset.state as string;
       if (state() !== 'bad' || t.logged.length) return 'a bad email was sent';
@@ -427,16 +427,16 @@ export default [
     name: 'AuthForm · controlled mode',
     render: ({ log }) => <AuthControlled log={log} />,
     check: async (root, t) => {
-      const form = t.$<HTMLFormElement>('form.auth');
-      if (!form || !t.$('.auth__switch.seg') || !t.$('.auth [name="email"]') || !t.$('.auth .pwm__eye')) return 'markup differs from authForm()';
-      await t.click('.auth__switch [data-v="up"]'); await t.sleep(80);
+      const form = t.$<HTMLFormElement>('form.gk-auth');
+      if (!form || !t.$('.gk-auth__switch.gk-seg') || !t.$('.gk-auth [name="email"]') || !t.$('.gk-auth .gk-pwm__eye')) return 'markup differs from authForm()';
+      await t.click('.gk-auth__switch [data-v="up"]'); await t.sleep(80);
       const mode = () => form.dataset.mode as string;
       if (last(t)?.[1] !== 'up' || mode() !== 'up' || t.$('output.fx')!.textContent !== 'up') return 'switch did not change the mode';
       await t.click('.to-in'); await t.sleep(80);
-      if (t.$('form.auth') !== form || mode() !== 'in') return 'mode change not applied in place';
+      if (t.$('form.gk-auth') !== form || mode() !== 'in') return 'mode change not applied in place';
       form.requestSubmit(); await t.sleep(80);
-      if (!t.$('.auth .field.is-bad') || t.logged.some((x) => x[0] === 'submit')) return 'an empty form was sent';
-      await t.type('.auth [name="email"]', 'nok@example.com'); await t.type('.auth [name="password"]', 'kettle-2024');
+      if (!t.$('.gk-auth .gk-field.gk-is-bad') || t.logged.some((x) => x[0] === 'submit')) return 'an empty form was sent';
+      await t.type('.gk-auth [name="email"]', 'nok@example.com'); await t.type('.gk-auth [name="password"]', 'kettle-2024');
       form.requestSubmit(); await t.sleep(120);
       if (!t.logged.some((x) => x[0] === 'submit' && x[1] === 'nok@example.com')) return 'onSubmit not called';
     },
@@ -445,11 +445,11 @@ export default [
     name: 'PasswordToggle',
     render: ({ log }) => <PasswordToggle name="password" defaultValue="kettle-2024" autoComplete="current-password" onToggle={(s) => log(s)} />,
     check: async (root, t) => {
-      const input = t.$<HTMLInputElement>('.pwm__wrap > input.input[name="password"]'), eye = t.$('.pwm__wrap > button.pwm__eye');
-      if (!input || !eye || !eye.querySelector('.pwm__slash')) return 'markup differs from passwordToggle()';
+      const input = t.$<HTMLInputElement>('.gk-pwm__wrap > input.gk-input[name="password"]'), eye = t.$('.gk-pwm__wrap > button.gk-pwm__eye');
+      if (!input || !eye || !eye.querySelector('.gk-pwm__slash')) return 'markup differs from passwordToggle()';
       if (input.type !== 'password' || eye.getAttribute('aria-controls') !== input.id) return 'should start hidden and point at the input';
       await t.click(eye); await t.sleep(60);
-      if ((input.type as string) !== 'text' || last(t)?.[0] !== true || !eye.classList.contains('is-on') || eye.getAttribute('aria-label') !== 'Hide password') return 'click did not show the letters';
+      if ((input.type as string) !== 'text' || last(t)?.[0] !== true || !eye.classList.contains('gk-is-on') || eye.getAttribute('aria-label') !== 'Hide password') return 'click did not show the letters';
     },
   },
   {
@@ -457,40 +457,40 @@ export default [
     render: ({ log }) => <MeterControlled log={log} />,
     check: async (root, t) => {
       const input = t.$<HTMLInputElement>('#fx-pw');
-      if (!input || !t.$('.pwm[data-level="empty"]') || t.$$('.pwm__rule').length !== 4 || !t.$('.pwm__wrap > .pwm__eye')) return 'markup differs from passwordMeter()';
+      if (!input || !t.$('.gk-pwm[data-level="empty"]') || t.$$('.gk-pwm__rule').length !== 4 || !t.$('.gk-pwm__wrap > .gk-pwm__eye')) return 'markup differs from passwordMeter()';
       await t.type(input, 'Blue-kettle-42'); await t.sleep(120);
       if (last(t)?.[0] !== 'strong' || last(t)?.[1] !== true) return 'typing did not reach strong: ' + JSON.stringify(t.logged);
       await t.click('.lvl');
       if (JSON.stringify(last(t)) !== '["ref","strong"]') return 'ref.level wrong';
       await t.click('.wipe'); await t.sleep(80);
-      if (input.value !== '' || !t.$('.pwm[data-level="empty"]')) return 'clearing the value did not reset the meter';
+      if (input.value !== '' || !t.$('.gk-pwm[data-level="empty"]')) return 'clearing the value did not reset the meter';
     },
   },
   {
     name: 'SignaturePad',
     render: ({ log }) => <SignatureDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('.sig canvas.sig__pad') || !t.$('.sig .sig__guide') || t.$$('.sig .sig__tool').length !== 2) return 'markup differs from signaturePad()';
+      if (!t.$('.gk-sig canvas.gk-sig__pad') || !t.$('.gk-sig .gk-sig__guide') || t.$$('.gk-sig .gk-sig__tool').length !== 2) return 'markup differs from signaturePad()';
       await t.click('.load'); await t.sleep(60);
-      if (JSON.stringify(last(t)) !== '["empty",false]' || !t.$('.sig.is-signed')) return 'fromJSON did not sign it';
+      if (JSON.stringify(last(t)) !== '["empty",false]' || !t.$('.gk-sig.gk-is-signed')) return 'fromJSON did not sign it';
       await t.click('.lock'); await t.sleep(60);
-      if (!t.$('.sig.is-readonly')) return 'readOnly not applied';
-      if (!t.$('.sig.is-signed')) return 'the signature was lost when readOnly changed';
+      if (!t.$('.gk-sig.gk-is-readonly')) return 'readOnly not applied';
+      if (!t.$('.gk-sig.gk-is-signed')) return 'the signature was lost when readOnly changed';
     },
   },
   {
     name: 'PhotoUpload · value',
     render: ({ log }) => <PhotoDemo log={log} />,
     check: async (root, t) => {
-      const pu = t.$('.pu');
-      if (!pu || !t.$('.pu__grid .pu__add') || t.$$('.pu__tile').length !== 1) return 'markup differs from photoUpload() / value not shown';
+      const pu = t.$('.gk-pu');
+      if (!pu || !t.$('.gk-pu__grid .gk-pu__add') || t.$$('.gk-pu__tile').length !== 1) return 'markup differs from photoUpload() / value not shown';
       await t.click('.two'); await t.sleep(80);
-      if (t.$('.pu') !== pu || t.$$('.pu__tile').length !== 2) return 'value change not applied in place';
+      if (t.$('.gk-pu') !== pu || t.$$('.gk-pu__tile').length !== 2) return 'value change not applied in place';
       const file = await tinyPng();
-      const input = t.$<HTMLInputElement>('.pu__input')!;
+      const input = t.$<HTMLInputElement>('.gk-pu__input')!;
       const dt = new DataTransfer(); dt.items.add(file); input.files = dt.files; input.dispatchEvent(new Event('change'));
       await t.sleep(400);
-      if (t.$$('.pu__tile').length !== 3) return 'adding a file did not add a tile';
+      if (t.$$('.gk-pu__tile').length !== 3) return 'adding a file did not add a tile';
       if (!t.logged.some((x) => x[0] === 'items' && x[1] === 3)) return 'onChange not called with 3 items';
     },
   },
@@ -498,9 +498,9 @@ export default [
     name: 'FileDrop',
     render: ({ log }) => <FileDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('button.fd__zone')) return 'markup differs from fileDrop()';
+      if (!t.$('button.gk-fd__zone')) return 'markup differs from fileDrop()';
       await t.click('.add'); await t.sleep(500);
-      if (t.$$('.fd__row').length !== 2) return 'rows not added';
+      if (t.$$('.gk-fd__row').length !== 2) return 'rows not added';
       if (!t.logged.some((x) => String(x[0]).startsWith('done,error') || x[0] === 'done,error')) return 'upload / reject not reported: ' + JSON.stringify(t.logged);
     },
   },
@@ -508,32 +508,32 @@ export default [
     name: 'Wizard · React steps',
     render: ({ log }) => <WizardDemo log={log} />,
     check: async (root, t) => {
-      if (!t.$('.wz.wz--steps') || t.$$('.wz__step').length !== 3) return 'markup differs from wizard()';
-      if (!t.$('.wz__panel[data-i="0"] .wz__body .fx-wz-name') || !t.$('.wz__panel[data-i="1"] .wz__body .fx-wz-days')) return 'React content not inside the panels';
-      await t.click('.wz__next'); await t.sleep(200);
-      if (t.logged.length || !t.$('.wz__panel[data-i="0"] .wz__err')!.textContent) return 'an empty required field passed';
-      await t.type('.fx-wz-name', 'Somchai'); await t.click('.wz__next'); await t.sleep(700);
+      if (!t.$('.gk-wz.gk-wz--steps') || t.$$('.gk-wz__step').length !== 3) return 'markup differs from wizard()';
+      if (!t.$('.gk-wz__panel[data-i="0"] .gk-wz__body .fx-wz-name') || !t.$('.gk-wz__panel[data-i="1"] .gk-wz__body .fx-wz-days')) return 'React content not inside the panels';
+      await t.click('.gk-wz__next'); await t.sleep(200);
+      if (t.logged.length || !t.$('.gk-wz__panel[data-i="0"] .gk-wz__err')!.textContent) return 'an empty required field passed';
+      await t.type('.fx-wz-name', 'Somchai'); await t.click('.gk-wz__next'); await t.sleep(700);
       if (JSON.stringify(last(t)) !== '["step",1]') return 'Next did not move to step 2';
-      await t.click('.wz__next'); await t.sleep(200);
-      if (!t.$('.wz__panel[data-i="1"] .wz__err')!.textContent.includes('3 days')) return 'validate() message not shown';
+      await t.click('.gk-wz__next'); await t.sleep(200);
+      if (!t.$('.gk-wz__panel[data-i="1"] .gk-wz__err')!.textContent.includes('3 days')) return 'validate() message not shown';
       await t.click('.more-days'); await t.sleep(30);
       if (t.$('.fx-wz-days b')!.textContent !== '3') return 'React state inside a panel did not update';
-      await t.click('.wz__next'); await t.sleep(700);
+      await t.click('.gk-wz__next'); await t.sleep(700);
       if (JSON.stringify(last(t)) !== '["step",2]') return 'validate() used an old closure';
-      await t.click('.wz__next'); await t.sleep(700);
+      await t.click('.gk-wz__next'); await t.sleep(700);
       const fin = t.logged.find((x) => x[0] === 'finish');
       if (!fin || (fin[1] as any).rider !== 'Somchai') return 'onFinish not called with the values';
-      if (t.$('.wz__fin')!.hidden) return 'finish panel not shown';
+      if (t.$('.gk-wz__fin')!.hidden) return 'finish panel not shown';
     },
   },
   {
     name: 'Wizard · controlled index',
     render: ({ log }) => <WizardIndex log={log} />,
     check: async (root, t) => {
-      const wz = t.$('.wz.wz--bar');
+      const wz = t.$('.gk-wz.gk-wz--bar');
       if (!wz) return 'bar header missing';
       await t.click('.go2'); await t.sleep(700);
-      if (t.$('.wz') !== wz || t.$('.wz__panel[data-i="1"]')!.hidden) return 'index change not applied in place';
+      if (t.$('.gk-wz') !== wz || t.$('.gk-wz__panel[data-i="1"]')!.hidden) return 'index change not applied in place';
     },
   },
   {
@@ -541,10 +541,10 @@ export default [
     render: ({ log }) => <ValidationDemo log={log} />,
     check: async (root, t) => {
       await t.click('.fx-join'); await t.sleep(60);
-      if (last(t)?.[0] !== false || t.$$('.field.is-bad').length !== 2) return 'empty fields not marked';
+      if (last(t)?.[0] !== false || t.$$('.gk-field.gk-is-bad').length !== 2) return 'empty fields not marked';
       if (t.$('.fx-email')!.getAttribute('aria-invalid') !== 'true') return 'aria-invalid missing';
       await t.type('.fx-name', 'Ploy'); await t.sleep(30);
-      if (t.$$('.field.is-bad').length !== 1) return 'live check did not clear the fixed field';
+      if (t.$$('.gk-field.gk-is-bad').length !== 1) return 'live check did not clear the fixed field';
       await t.type('.fx-email', 'ploy@example.com');
       await t.click('.fx-join'); await t.sleep(30);
       if (last(t)?.[0] !== true || (last(t)?.[1] as any)?.email !== 'ploy@example.com') return 'valid form not accepted';

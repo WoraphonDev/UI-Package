@@ -6,9 +6,9 @@ interface FormAttrs {
   disabled?: boolean;
 }
 
-/** An option: [value, label, icon?], { value, label, icon, disabled } or a plain string. */
-export type Option<V extends string = string> = [V, string?, IconLike?] | { value: V; label?: string; icon?: IconLike; disabled?: boolean } | V;
-export function normOption<V extends string>(o: Option<V>): { value: V; label: string; icon?: IconLike; disabled?: boolean };
+/** An option: [value, label, icon?, count?], { value, label, icon, count, disabled } or a plain string. count: a number shown after the label (Segmented). */
+export type Option<V extends string = string> = [V, string?, IconLike?, (number | string)?] | { value: V; label?: string; icon?: IconLike; count?: number | string; disabled?: boolean } | V;
+export function normOption<V extends string>(o: Option<V>): { value: V; label: string; icon?: IconLike; count?: number | string; disabled?: boolean };
 
 export interface SwitchProps extends ModelProps<boolean> {
   /** Accessible name (aria-label). */

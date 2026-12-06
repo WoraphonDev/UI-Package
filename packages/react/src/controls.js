@@ -22,7 +22,7 @@ export const Switch = forwardRef(function Switch({ checked, defaultChecked = fal
   useIsoLayoutEffect(() => { M.switchKnob(el.current, !!on, !first.current); first.current = false; }, [on]);
   return h('button', {
     ref: (n) => { el.current = n; assignRef(ref, n); }, type: 'button', role: 'switch', 'aria-checked': !!on, 'aria-label': label, ...rest,
-    className: cx('switch', className),
+    className: cx('gk-switch', className),
     onClick: (e) => { onClick?.(e); if (!e.defaultPrevented) setOn(!on, e); },
   }, h('i'));
 });
@@ -30,25 +30,25 @@ export const Switch = forwardRef(function Switch({ checked, defaultChecked = fal
 /**
  * <Segmented value={view} onChange={setView} options={[['list', 'List', 'list'], ['grid', 'Grid', 'cards']]} />
  * Same as seg(name, options, value, { size }): the thumb stretches to the pressed button.
- * options: [id, label, icon?] arrays, { value, label, icon } objects or plain strings. onChange(value, event)
+ * options: [id, label, icon?, count?] arrays, { value, label, icon, count } objects or plain strings. onChange(value, event)
  */
 export const Segmented = forwardRef(function Segmented({ options = [], value, defaultValue, onChange, size, name, className, ...rest }, ref) {
   const list = options.map(normOption);
   const [v, setV] = useControllable(value, defaultValue ?? list[0]?.value, onChange);
   const root = useRef(null), thumb = useRef(null), first = useRef(true);
   const current = () => root.current?.querySelector('button[aria-pressed="true"]');
-  useIsoLayoutEffect(() => { M.indicator(thumb.current, current(), { animate: !first.current, radius: 99 }); first.current = false; }, [v, list.length]);
-  useEffect(() => M.trackIndicator(thumb.current, current, { radius: 99 }), []);
-  return h('div', { ref: (n) => { root.current = n; assignRef(ref, n); }, role: 'group', 'data-seg': name, ...rest, className: cx('seg', size && 'seg--' + size, className) },
-    h('span', { className: 'seg__thumb', ref: thumb }),
+  useIsoLayoutEffect(() => { M.indicator(thumb.current, current(), { animate: !first.current, radius: 'auto' }); first.current = false; }, [v, list.length]);
+  useEffect(() => M.trackIndicator(thumb.current, current, { radius: 'auto' }), []);
+  return h('div', { ref: (n) => { root.current = n; assignRef(ref, n); }, role: 'group', 'data-seg': name, ...rest, className: cx('gk-seg', size && 'gk-seg--' + size, className) },
+    h('span', { className: 'gk-seg__thumb', ref: thumb }),
     list.map((o) => h('button', {
       key: o.value, type: 'button', 'data-v': o.value, 'aria-pressed': o.value === v, disabled: o.disabled,
       onClick: (e) => { if (o.value === v) return; M.pop(e.currentTarget); setV(o.value, e); },
-    }, iconNode(o.icon), o.label)));
+    }, iconNode(o.icon), o.label, o.count != null && o.count !== '' && h('span', { className: 'gk-seg__count' }, o.count))));
 });
 
 /** [id, label, icon] | { value, label, icon, disabled } | 'id' → { value, label, icon, disabled } */
-export const normOption = (o) => Array.isArray(o) ? { value: o[0], label: o[1] ?? o[0], icon: o[2] }
+export const normOption = (o) => Array.isArray(o) ? { value: o[0], label: o[1] ?? o[0], icon: o[2], count: o[3] }
   : o && typeof o === 'object' ? { label: o.value, ...o } : { value: o, label: o };
 
 /**
@@ -60,7 +60,7 @@ export const Checkbox = forwardRef(function Checkbox({ checked, defaultChecked =
   const [on, setOn] = useControllable(checked, defaultChecked, onChange);
   return h('button', {
     ref, type: 'button', role: 'checkbox', 'aria-checked': !!on, 'aria-label': label, ...rest,
-    className: cx('check', className),
+    className: cx('gk-check', className),
     onClick: (e) => { onClick?.(e); if (e.defaultPrevented) return; M.pop(e.currentTarget); setOn(!on, e); },
   }, iconNode('check'));
 });
@@ -81,12 +81,12 @@ export const Tabs = forwardRef(function Tabs({ items = [], value, defaultValue, 
   const current = () => root.current?.querySelector('[aria-selected="true"]');
   useIsoLayoutEffect(() => { M.indicator(line.current, current(), { animate: !first.current, radius: 2, line: true }); first.current = false; }, [v, list.length]);
   useEffect(() => M.trackIndicator(line.current, current, { radius: 2, line: true }), []);
-  return h('div', { ref: (n) => { root.current = n; assignRef(ref, n); }, role: 'tablist', 'data-tabs': name, ...rest, className: cx('tabs', className) },
-    h('span', { className: 'tabs__line', ref: line }),
+  return h('div', { ref: (n) => { root.current = n; assignRef(ref, n); }, role: 'tablist', 'data-tabs': name, ...rest, className: cx('gk-tabs', className) },
+    h('span', { className: 'gk-tabs__line', ref: line }),
     list.map((o) => h('button', {
       key: o.value, type: 'button', role: 'tab', 'data-v': o.value, 'aria-selected': o.value === v, disabled: o.disabled,
       onClick: (e) => { if (o.value !== v) setV(o.value, e); },
-    }, o.label, o.count ? h('span', { className: 'badge' }, o.count) : null)));
+    }, o.label, o.count ? h('span', { className: 'gk-badge' }, o.count) : null)));
 });
 
 /**
@@ -98,9 +98,9 @@ export const Chips = forwardRef(function Chips({ options = [], value, defaultVal
   const list = options.map(normOption);
   const [v, setV] = useControllable(value, defaultValue ?? (multi ? [] : list[0]?.value), onChange);
   const isOn = (id) => (multi ? (v || []).includes(id) : id === v);
-  return h('div', { ref, 'data-chips': name, ...(multi ? { 'data-multi': '' } : null), ...rest, className: cx('chips', className) },
+  return h('div', { ref, 'data-chips': name, ...(multi ? { 'data-multi': '' } : null), ...rest, className: cx('gk-chips', className) },
     list.map((o) => h('button', {
-      key: o.value, type: 'button', className: 'chip', 'data-v': o.value, 'aria-pressed': isOn(o.value), disabled: o.disabled,
+      key: o.value, type: 'button', className: 'gk-chip', 'data-v': o.value, 'aria-pressed': isOn(o.value), disabled: o.disabled,
       onClick: (e) => {
         if (multi) { const cur = v || []; M.pop(e.currentTarget); setV(isOn(o.value) ? cur.filter((x) => x !== o.value) : list.map((x) => x.value).filter((x) => x === o.value || cur.includes(x)), e); return; }
         if (o.value === v) return; M.pop(e.currentTarget); setV(o.value, e);
@@ -119,13 +119,13 @@ export const Range = forwardRef(function Range({ value, defaultValue, onChange, 
   const p = ((+v - +min) / ((+max - +min) || 1)) * 100 + '%';
   useIsoLayoutEffect(() => {
     const r = el.current; if (!r || M.RM()) return;
-    const tw = M.g.fromTo(r, { '--p': '0%' }, { '--p': r.style.getPropertyValue('--p'), duration: 0.9, ease: 'expo.out' });
+    const tw = M.g.fromTo(r, { '--gk-p': '0%' }, { '--gk-p': r.style.getPropertyValue('--gk-p'), duration: 0.9, ease: 'expo.out' });
     return () => { tw.kill(); };
   }, []);
-  useIsoLayoutEffect(() => { const r = el.current; if (!r) return; M.g.killTweensOf(r); r.style.setProperty('--p', p); }, [p]);
+  useIsoLayoutEffect(() => { const r = el.current; if (!r) return; M.g.killTweensOf(r); r.style.setProperty('--gk-p', p); }, [p]);
   return h('input', {
     ref: (n) => { el.current = n; assignRef(ref, n); }, type: 'range', min, max, step, ...rest, value: v,
-    className: cx('range', className), style: { ...style, '--p': p },
+    className: cx('gk-range', className), style: { ...style, '--gk-p': p },
     onChange: (e) => { M.g.killTweensOf(e.currentTarget); setV(+e.currentTarget.value, e); },
   });
 });
@@ -141,7 +141,7 @@ export const Swatch = forwardRef(function Swatch({ value, defaultValue = '#5b4cf
   useEffect(() => { const s = el.current; const pop = () => M.pop(s); s.addEventListener('change', pop); return () => s.removeEventListener('change', pop); }, []);
   return h('input', {
     ref: (n) => { el.current = n; assignRef(ref, n); }, type: 'color', ...rest, value: v,
-    className: cx('swatch', className), onChange: (e) => setV(e.currentTarget.value, e),
+    className: cx('gk-swatch', className), onChange: (e) => setV(e.currentTarget.value, e),
   });
 });
 
@@ -153,11 +153,11 @@ export const Swatch = forwardRef(function Swatch({ value, defaultValue = '#5b4cf
 export const SearchBox = forwardRef(function SearchBox({ placeholder = 'Search…', value, defaultValue = '', onChange, onSearch, onKeyDown, size, className, style, ...rest }, ref) {
   const [v, setV] = useControllable(value, defaultValue, onChange);
   const box = useRef(null);
-  return h('label', { ref: box, className: cx('searchbox', className), style },
+  return h('label', { ref: box, className: cx('gk-searchbox', className), style },
     iconNode('search'),
     h('input', {
       ref, 'aria-label': placeholder, ...rest, placeholder, value: v ?? '',
-      className: cx('input', size && 'input--' + size),
+      className: cx('gk-input', size && 'gk-input--' + size),
       onChange: (e) => setV(e.currentTarget.value, e),
       onKeyDown: (e) => {
         onKeyDown?.(e);
@@ -174,7 +174,7 @@ const firstValue = (list) => { for (const o of list) { if (o.options) { const f 
 
 /**
  * <Select options={[['scooter', 'Scooter 125', 'moto'], ['ebike', 'E-bike', 'bike']]} value={bike} onChange={setBike} />
- * A real <select class="input"> (forms, FormData and labels keep working) that dropdown() from
+ * A real <select class="gk-input"> (forms, FormData and labels keep working) that dropdown() from
  * @gecko-ui-kit/overlays turns into the animated dropdown: the list pops out of the button, a highlight follows
  * the mouse and ↑ ↓, and the chosen text rolls in. Options: [value, label, icon?], { value, label, icon, disabled },
  * 'value', or a group { group: 'Bikes', options: [...] }. onChange(value, event). ref → the <select>.
@@ -190,11 +190,11 @@ export const Select = forwardRef(function Select({ options = [], value, defaultV
   }, []);
   useIsoLayoutEffect(() => { dd.current?.sync(); });
   const opt = (o) => h('option', { key: o.value, value: o.value, disabled: o.disabled, 'data-icon': typeof o.icon === 'string' ? o.icon : undefined }, o.label);
-  return h('span', { className: 'dd-host', style: { display: 'contents' } },
+  return h('span', { className: 'gk-dd-host', style: { display: 'contents' } },
     h('select', {
       ref: (n) => { sel.current = n; assignRef(ref, n); }, ...rest, value: v ?? '',
       tabIndex: up ? -1 : tabIndex, 'aria-hidden': up || undefined,
-      className: cx('input', size && 'input--' + size, up && 'dd__native', className),
+      className: cx('gk-input', size && 'gk-input--' + size, up && 'gk-dd__native', className),
       onChange: (e) => setV(e.currentTarget.value, e),
     }, list.map((o, i) => (o.options ? h('optgroup', { key: 'g' + i, label: o.group }, o.options.map(opt)) : opt(o)))));
 });
@@ -208,7 +208,7 @@ const ANSWER = { true: 'good', good: 'good', false: 'bad', bad: 'bad' };
  * Same as otp({ length, split, mask, letters, label, name }) wired by bindOtp: one box per character, typing moves on,
  * Backspace goes back, paste / the phone's code autofill fills every box. onComplete(code, el) runs when the last box
  * is filled; return (or resolve) true / 'good' to play the green wave (and gather into a tick), false / 'bad' to shake
- * and clear. onChange(code) runs as it is typed; value / defaultValue fill the boxes. ref → the .otp element
+ * and clear. onChange(code) runs as it is typed; value / defaultValue fill the boxes. ref → the .gk-otp element
  * (otpState / otpClear from @gecko-ui-kit/components work on it).
  */
 export const Otp = forwardRef(function Otp({ length = 6, split = false, mask = false, letters = false, label = 'Verification code', name = '', value, defaultValue, onChange, onComplete, gather = true, clear = true, disabled, autoFocus, className, ...rest }, ref) {
@@ -216,7 +216,7 @@ export const Otp = forwardRef(function Otp({ length = 6, split = false, mask = f
   const write = (code) => {
     const box = el.current; if (!box) return;
     const chars = [...cleanCode(code, letters)];
-    box.querySelectorAll('.otp__box').forEach((b, i) => { b.value = chars[i] ?? ''; b.classList.toggle('is-filled', !!b.value); });
+    box.querySelectorAll('.gk-otp__box').forEach((b, i) => { b.value = chars[i] ?? ''; b.classList.toggle('gk-is-filled', !!b.value); });
     last.current = C.otpValue(box);
   };
   useIsoLayoutEffect(() => {
@@ -235,7 +235,7 @@ export const Otp = forwardRef(function Otp({ length = 6, split = false, mask = f
     C.bindOtp(box, done);
     const evs = ['input', 'paste', 'keydown'];
     evs.forEach((t) => box.addEventListener(t, report));
-    if (autoFocus) box.querySelector('.otp__box')?.focus();
+    if (autoFocus) box.querySelector('.gk-otp__box')?.focus();
     return () => {
       alive = false; tl?.kill();
       const i = box.__otpDone?.indexOf(done); if (i > -1) box.__otpDone.splice(i, 1);
@@ -246,16 +246,16 @@ export const Otp = forwardRef(function Otp({ length = 6, split = false, mask = f
   const half = split ? Math.ceil(length / 2) : -1;
   const boxes = [];
   for (let i = 0; i < length; i++) {
-    if (i === half) boxes.push(h('span', { key: 'dash', className: 'otp__dash', 'aria-hidden': true }));
+    if (i === half) boxes.push(h('span', { key: 'dash', className: 'gk-otp__dash', 'aria-hidden': true }));
     boxes.push(h('input', {
-      key: i, className: 'otp__box', type: mask ? 'password' : 'text', inputMode: letters ? 'text' : 'numeric', pattern: letters ? undefined : '[0-9]*',
+      key: i, className: 'gk-otp__box', type: mask ? 'password' : 'text', inputMode: letters ? 'text' : 'numeric', pattern: letters ? undefined : '[0-9]*',
       autoComplete: i === 0 ? 'one-time-code' : 'off', autoCapitalize: 'characters', spellCheck: false, disabled,
       'aria-label': `${label}, ${i + 1} of ${length}`,
     }));
   }
   return h('div', {
     ref: (n) => { el.current = n; assignRef(ref, n); }, role: 'group', 'aria-label': label, 'data-otp': name || 'code', 'data-len': length,
-    ...(letters ? { 'data-letters': '' } : null), ...rest, className: cx('otp', letters && 'otp--letters', className),
-  }, boxes, h('span', { className: 'otp__done', 'aria-hidden': true },
+    ...(letters ? { 'data-letters': '' } : null), ...rest, className: cx('gk-otp', letters && 'gk-otp--letters', className),
+  }, boxes, h('span', { className: 'gk-otp__done', 'aria-hidden': true },
     h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.6, strokeLinecap: 'round', strokeLinejoin: 'round' }, h('path', { d: 'M5.5 12.5l4 4L18.5 7.5' }))));
 });

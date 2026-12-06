@@ -21,10 +21,10 @@ const WORDS = {
 const LEVELS = ['tooWeak', 'weak', 'okay', 'strong'];
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M2.5 12C4.7 8.1 8 6.2 12 6.2s7.3 1.9 9.5 5.8c-2.2 3.9-5.5 5.8-9.5 5.8S4.7 15.9 2.5 12z"/><circle cx="12" cy="12" r="2.9"/>'
-  + '<path class="pwm__cut" pathLength="1" d="M4.6 4.2l15.2 15.6"/><path class="pwm__slash" pathLength="1" d="M4.6 4.2l15.2 15.6"/></svg>';
-const LOCK = '<svg class="pwm__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
-  + '<path class="pwm__shackle" d="M8.2 11V8.1a3.8 3.8 0 0 1 7.6 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.6"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/></svg>';
-const TICK = '<svg class="pwm__tick" viewBox="0 0 20 20" aria-hidden="true"><circle class="pwm__ring" cx="10" cy="10" r="8.2"/><path class="pwm__mark" pathLength="1" d="M6.3 10.3l2.6 2.6 4.9-5.3"/></svg>';
+  + '<path class="gk-pwm__cut" pathLength="1" d="M4.6 4.2l15.2 15.6"/><path class="gk-pwm__slash" pathLength="1" d="M4.6 4.2l15.2 15.6"/></svg>';
+const LOCK = '<svg class="gk-pwm__lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+  + '<path class="gk-pwm__shackle" d="M8.2 11V8.1a3.8 3.8 0 0 1 7.6 0V11"/><rect x="5" y="11" width="14" height="10" rx="2.6"/><circle cx="12" cy="16" r="1.35" fill="currentColor" stroke="none"/></svg>';
+const TICK = '<svg class="gk-pwm__tick" viewBox="0 0 20 20" aria-hidden="true"><circle class="gk-pwm__ring" cx="10" cy="10" r="8.2"/><path class="gk-pwm__mark" pathLength="1" d="M6.3 10.3l2.6 2.6 4.9-5.3"/></svg>';
 let uid = 0;
 
 const txt = (w, ...a) => (typeof w === 'function' ? w(...a) : w);
@@ -58,22 +58,22 @@ export const passwordToggle = (input, opts = {}) => {
   const W = { show: WORDS.show, hide: WORDS.hide, ...opts.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const type0 = input.type, madeId = !input.id;
-  if (madeId) input.id = `pwm${++uid}-input`;
+  if (madeId) input.id = `gk-pwm${++uid}-input`;
   const wrap = document.createElement('span');
-  wrap.className = 'pwm__wrap';
+  wrap.className = 'gk-pwm__wrap';
   input.before(wrap); wrap.append(input);
   const button = document.createElement('button');
-  button.type = 'button'; button.className = 'pwm__eye';
+  button.type = 'button'; button.className = 'gk-pwm__eye';
   button.setAttribute('aria-controls', input.id);
   button.innerHTML = EYE;
   wrap.append(button);
-  const lines = button.querySelectorAll('.pwm__cut, .pwm__slash');
+  const lines = button.querySelectorAll('.gk-pwm__cut, .gk-pwm__slash');
   let shown = false;
   const show = (v, animate = true) => {
     shown = !!v;
     input.type = shown ? 'text' : 'password';
     button.setAttribute('aria-label', shown ? W.hide : W.show);
-    button.classList.toggle('is-on', shown);
+    button.classList.toggle('gk-is-on', shown);
     g.killTweensOf(lines);
     if (RM() || !animate) g.set(lines, { strokeDashoffset: shown ? 0 : 1 });
     else g.to(lines, { strokeDashoffset: shown ? 0 : 1, duration: shown ? 0.34 : 0.22, ease: shown ? 'power2.out' : 'power2.in' });
@@ -117,31 +117,31 @@ export const passwordMeter = (input, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const rules = (o.rules?.length ? o.rules : defaultRules(o.min, W)).map((r, i) => ({ id: r.id ?? `r${i}`, test: r.test, label: r.label ?? '' }));
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const id = `pwm${++uid}`;
+  const id = `gk-pwm${++uid}`;
   const eye = o.reveal ? passwordToggle(input, { words: { show: W.show, hide: W.hide } }) : null;
 
   const root = document.createElement('div');
-  root.className = `pwm${o.lock ? '' : ' pwm--nolock'}`;
+  root.className = `gk-pwm${o.lock ? '' : ' gk-pwm--nolock'}`;
   root.dataset.level = 'empty';
-  root.innerHTML = `<div class="pwm__status">${o.lock ? LOCK : ''}`
-    + `<span class="pwm__bars" aria-hidden="true">${'<span class="pwm__bar"><i></i></span>'.repeat(4)}</span>`
-    + `<span class="pwm__word" id="${id}-word"><span>${esc(W.empty)}</span></span></div>`
-    + (o.list && rules.length ? `<p class="pwm__sr" id="${id}-needs">${esc(W.needs)}</p><ul class="pwm__rules" id="${id}-rules">${rules.map((r) => `<li class="pwm__rule" data-id="${esc(r.id)}">${TICK}<span class="pwm__label">${esc(r.label)}</span><span class="pwm__sr">, ${esc(W.unmet)}</span></li>`).join('')}</ul>` : '')
-    + '<span class="pwm__sr" role="status" aria-live="polite"></span>';
+  root.innerHTML = `<div class="gk-pwm__status">${o.lock ? LOCK : ''}`
+    + `<span class="gk-pwm__bars" aria-hidden="true">${'<span class="gk-pwm__bar"><i></i></span>'.repeat(4)}</span>`
+    + `<span class="gk-pwm__word" id="${id}-word"><span>${esc(W.empty)}</span></span></div>`
+    + (o.list && rules.length ? `<p class="gk-pwm__sr" id="${id}-needs">${esc(W.needs)}</p><ul class="gk-pwm__rules" id="${id}-rules">${rules.map((r) => `<li class="gk-pwm__rule" data-id="${esc(r.id)}">${TICK}<span class="gk-pwm__label">${esc(r.label)}</span><span class="gk-pwm__sr">, ${esc(W.unmet)}</span></li>`).join('')}</ul>` : '')
+    + '<span class="gk-pwm__sr" role="status" aria-live="polite"></span>';
   const panel = o.panel ? $$(o.panel)[0] : null;
   if (panel) panel.append(root);
   else (input.closest('label') || eye?.wrap || input).after(root);
 
-  const fills = $$('.pwm__bar > i', root), word = root.querySelector('.pwm__word'), sr = root.querySelector('[role="status"]');
-  const lock = root.querySelector('.pwm__lock'), shackle = root.querySelector('.pwm__shackle');
-  const items = $$('.pwm__rule', root);
+  const fills = $$('.gk-pwm__bar > i', root), word = root.querySelector('.gk-pwm__word'), sr = root.querySelector('[role="status"]');
+  const lock = root.querySelector('.gk-pwm__lock'), shackle = root.querySelector('.gk-pwm__shackle');
+  const items = $$('.gk-pwm__rule', root);
   const descIds = [`${id}-word`, ...(items.length ? [`${id}-needs`, `${id}-rules`] : [])];
   describe(input, descIds, true);
 
   const OPEN = { rotation: 24, y: -2.6, transformOrigin: '100% 100%' };
   if (shackle) g.set(shackle, OPEN);
   g.set(fills, { scaleX: 0, transformOrigin: '0% 50%' });
-  g.set(root.querySelectorAll('.pwm__mark'), { strokeDashoffset: 1 });
+  g.set(root.querySelectorAll('.gk-pwm__mark'), { strokeDashoffset: 1 });
 
   let state = { score: 0, level: 'empty', valid: false, rules: {} }, bars = 0, shut = false, said = '', sayT = 0, first = true;
   const label = (level) => (level === 'empty' ? W.empty : W[level]);
@@ -168,7 +168,7 @@ export const passwordMeter = (input, opts = {}) => {
   };
   const setLock = (v) => {
     if (!shackle || v === shut) return;
-    shut = v; root.classList.toggle('is-shut', v);
+    shut = v; root.classList.toggle('gk-is-shut', v);
     g.killTweensOf([shackle, lock]);
     if (RM() || first) { g.set(shackle, v ? { rotation: 0, y: 0 } : OPEN); return; }
     if (v) {
@@ -179,10 +179,10 @@ export const passwordMeter = (input, opts = {}) => {
     } else g.to(shackle, { ...OPEN, duration: 0.3, ease: 'power2.out' });
   };
   const tickRule = (li, met) => {
-    if (li.classList.contains('is-met') === met && !first) return;
-    li.classList.toggle('is-met', met);
-    li.querySelector('.pwm__sr').textContent = `, ${met ? W.met : W.unmet}`;
-    const mark = li.querySelector('.pwm__mark'), svg = li.querySelector('.pwm__tick');
+    if (li.classList.contains('gk-is-met') === met && !first) return;
+    li.classList.toggle('gk-is-met', met);
+    li.querySelector('.gk-pwm__sr').textContent = `, ${met ? W.met : W.unmet}`;
+    const mark = li.querySelector('.gk-pwm__mark'), svg = li.querySelector('.gk-pwm__tick');
     g.killTweensOf([mark, svg]);
     if (RM() || first) { g.set(mark, { strokeDashoffset: met ? 0 : 1 }); return; }
     if (met) {
@@ -204,7 +204,7 @@ export const passwordMeter = (input, opts = {}) => {
     const level = v ? LEVELS[Math.max(score, 1) - 1] : 'empty';
     const next = { score, level, valid: !!v && score >= o.minScore, rules: Object.fromEntries(rules.map((r, i) => [r.id, met[i]])) };
     const changed = level !== state.level || score !== state.score || met.some((m, i) => m !== state.rules[rules[i].id]);
-    root.classList.toggle('pwm--still', RM());
+    root.classList.toggle('gk-pwm--still', RM());
     if (first || level !== state.level) {
       const up = LEVELS.indexOf(level) >= LEVELS.indexOf(state.level);
       root.dataset.level = level;
@@ -214,7 +214,7 @@ export const passwordMeter = (input, opts = {}) => {
     fillBars(v ? Math.max(1, score) : 0);
     items.forEach((li, i) => tickRule(li, met[i]));
     setLock(level === 'strong');
-    root.classList.toggle('is-valid', next.valid);
+    root.classList.toggle('gk-is-valid', next.valid);
     state = next; first = false;
     if (changed && !wasFirst) o.onChange?.({ ...state }, api);
     return { ...state };

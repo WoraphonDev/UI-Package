@@ -188,7 +188,7 @@ export interface TableProps<R = any> {
   rows?: R[];
   /** A field name or function giving each row a stable key (default 'id'). */
   rowKey?: string | ((row: R, index: number) => string | number);
-  /** Wrap in .table-wrap so it scrolls sideways on small screens (default true). */
+  /** Wrap in .gk-table-wrap so it scrolls sideways on small screens (default true). */
   wrap?: boolean;
   /** Rows slide in when they first appear (also rows added later). */
   slideRows?: boolean;

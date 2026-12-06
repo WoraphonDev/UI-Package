@@ -2,6 +2,39 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.30.0 — 2026-12-06
+**Breaking: everything Gecko draws is now namespaced**, so the kit can sit inside an app that already has its own
+look (found while trying `@gecko-ui-kit/react` in a real Next.js app, where `.btn`, `.card`, `.badge`, `.input` and
+`--accent` already meant something else).
+- Every class starts with `gk-` (`btn` → `gk-btn`, `seg__thumb` → `gk-seg__thumb`, `is-open` → `gk-is-open`), every
+  CSS variable with `--gk-` (`--accent` → `--gk-accent`) and every keyframe with `gk-`. Update your own CSS
+  overrides, `class="range"` / `class="swatch"` inputs and `cls` options the same way. The magnetic hover now looks
+  for `.gk-magnetic` (was `.magnetic`), the overlay layer is `#gk-layers` (was `#t-layers`) and the sidebar is
+  `#gk-side` (was `#t-side`). `data-*` attributes and `data-theme="dark"` are unchanged.
+- Ids the kit makes for its own parts start with `gk-` too (`cal1-t` → `gk-cal1-t`, `snav-subs-…` → `gk-snav-subs-…`).
+- `theme()` fires `gk:themechange` on `window` (was `themechange`), and only switches off the page's own
+  view-transition animation while its circle reveal runs, so an app's other view transitions keep working.
+- Small and large sizes follow the corner tokens (`.gk-btn--sm` = `--gk-r-btn` − 2px, …), and so do the dropdown,
+  combobox, multi-select, tags, code boxes, number stepper, switch, meter, menus, sidebar flyout, top search and the
+  phone sheet of modal / drawer. The default look is unchanged.
+- Fixed: `accordion` search highlights were not cleared between searches.
+- `@gecko-ui-kit/tokens` 0.2.0: `style.css` resets only Gecko's own elements; the old page-wide defaults (body font
+  and background, links, buttons, focus ring, selection) moved to the new optional `page.css`. New tokens for corners
+  (`--gk-r-btn`, `--gk-r-field`, `--gk-r-tag`, `--gk-r-badge`, `--gk-r-pill`, `--gk-r-card`, …), font weights
+  (`--gk-w-medium` … `--gk-w-black`; every hard-coded weight now uses them) and an optional "chosen" colour
+  (`--gk-selected` / `--gk-selected-ink`: segmented thumb, pressed chip, tab line, current page).
+- `@gecko-ui-kit/components` 0.22.0: `seg()` options take a 4th item, a count shown after the label
+  (`['free', 'Free', null, 4]`); the segmented thumb follows `--gk-r-pill`.
+- `@gecko-ui-kit/motion` 0.10.0: `indicator(…, { radius: 'auto' })` takes the target's own corner radius.
+- `@gecko-ui-kit/overlays` 0.7.0: `modal()` and `drawer()` take `words: { close }` for the ✕ button's label.
+- `@gecko-ui-kit/icons` 0.4.0: `moto` redrawn as a scooter (it looked like a bicycle); new `qr` and `scan`.
+- Checks: new `npm run check:layout` (also in `npm test` and on GitHub) opens every playground page before and after a
+  change and fails if something moved that was not meant to; it would have caught the off-centre demos on every page
+  during this rename. Meant changes pass with a `Layout-OK: <pages>` line in the commit message.
+- `@gecko-ui-kit/shell` 0.3.0: classes and variables renamed as above.
+- `@gecko-ui-kit/react` 0.2.0 and `@gecko-ui-kit/vue` 0.2.0: same renames; `Segmented` options take `count`;
+  `Modal` and `Drawer` take `words={{ close }}`. The guides gained "Fit it into an app that already has its own look".
+
 ## 0.29.0 — 2026-12-05
 New package **`@gecko-ui-kit/vue` 0.1.0**: every piece as a Vue 3 component, made for Nuxt (server render + hydrate),
 with TypeScript types. 122 components and 13 composables in the same 11 groups and with the same names as the React

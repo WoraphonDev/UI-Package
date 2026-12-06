@@ -42,16 +42,16 @@ export const virtualList = (el, opts = {}) => {
   const est = Math.max(8, +o.estimate || (auto ? 48 : fixed));
   const over = Math.max(0, o.overscan | 0), sel = !!o.selectable;
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `vl${++uid}`;
-  const css = [o.height != null ? `--vl-h:${typeof o.height === 'number' ? `${o.height}px` : o.height}` : '', auto ? '' : `--vl-row:${fixed}px`].filter(Boolean).join(';');
+  const base = `gk-vl${++uid}`;
+  const css = [o.height != null ? `--gk-vl-h:${typeof o.height === 'number' ? `${o.height}px` : o.height}` : '', auto ? '' : `--gk-vl-row:${fixed}px`].filter(Boolean).join(';');
 
-  el.innerHTML = `<div class="vl${auto ? ' vl--auto' : ''}${sel ? ' vl--select' : ''}"${css ? ` style="${css}"` : ''}>`
-    + `<div class="vl__vp" tabindex="0" role="${sel ? 'listbox' : 'list'}" aria-label="${esc(o.label || W.label)}">`
-    + `<div class="vl__sizer">${sel ? '<span class="vl__hl" aria-hidden="true"></span>' : ''}</div></div>`
-    + `<div class="vl__empty" hidden><span>${icon('search')}</span><b></b></div>`
-    + '<span class="vl__sr" role="status"></span></div>';
-  const root = el.firstElementChild, vp = root.querySelector('.vl__vp'), sizer = root.querySelector('.vl__sizer');
-  const hl = root.querySelector('.vl__hl'), emptyEl = root.querySelector('.vl__empty'), live = root.querySelector('.vl__sr');
+  el.innerHTML = `<div class="gk-vl${auto ? ' gk-vl--auto' : ''}${sel ? ' gk-vl--select' : ''}"${css ? ` style="${css}"` : ''}>`
+    + `<div class="gk-vl__vp" tabindex="0" role="${sel ? 'listbox' : 'list'}" aria-label="${esc(o.label || W.label)}">`
+    + `<div class="gk-vl__sizer">${sel ? '<span class="gk-vl__hl" aria-hidden="true"></span>' : ''}</div></div>`
+    + `<div class="gk-vl__empty" hidden><span>${icon('search')}</span><b></b></div>`
+    + '<span class="gk-vl__sr" role="status"></span></div>';
+  const root = el.firstElementChild, vp = root.querySelector('.gk-vl__vp'), sizer = root.querySelector('.gk-vl__sizer');
+  const hl = root.querySelector('.gk-vl__hl'), emptyEl = root.querySelector('.gk-vl__empty'), live = root.querySelector('.gk-vl__sr');
   const say = (t) => { live.textContent = t; };
 
   /* ---------- items + keys ---------- */
@@ -100,13 +100,13 @@ export const virtualList = (el, opts = {}) => {
   if (o.value !== undefined) selKey = o.value;
   const makeRow = () => {
     const r = document.createElement('div');
-    r.className = 'vl__row';
+    r.className = 'gk-vl__row';
     r.setAttribute('role', sel ? 'option' : 'listitem');
     return r;
   };
   const release = (r) => {
     g.killTweensOf(r);
-    r.style.removeProperty('opacity'); r.style.removeProperty('--vl-rise');
+    r.style.removeProperty('opacity'); r.style.removeProperty('--gk-vl-rise');
     r.remove();
     if (pool.length < 64) pool.push(r);
   };
@@ -124,8 +124,8 @@ export const virtualList = (el, opts = {}) => {
     if (r.__i !== i) { r.__i = i; r.id = `${base}-${i}`; r.dataset.i = i; r.setAttribute('aria-posinset', i + 1); }
     if (sel) {
       const s = selKey !== undefined && k === selKey;
-      if (r.__s !== s) { r.__s = s; r.setAttribute('aria-selected', String(s)); r.classList.toggle('is-sel', s); }
-      r.classList.toggle('is-active', i === active);
+      if (r.__s !== s) { r.__s = s; r.setAttribute('aria-selected', String(s)); r.classList.toggle('gk-is-sel', s); }
+      r.classList.toggle('gk-is-active', i === active);
     }
     const y = offOf(i);
     if (r.__y !== y) { r.__y = y; r.style.transform = `translateY(${y}px)`; }
@@ -184,8 +184,8 @@ export const virtualList = (el, opts = {}) => {
     const list = [];
     for (let i = vs; i <= ve; i++) if (rows.get(i)) list.push(rows.get(i));
     if (!list.length) return;
-    g.fromTo(list, { opacity: 0, '--vl-rise': '14px' }, { opacity: 1, '--vl-rise': '0px', duration: 0.5, ease: 'power3.out', stagger: Math.min(0.04, 0.5 / list.length),
-      onComplete: () => list.forEach((r) => { r.style.removeProperty('opacity'); r.style.removeProperty('--vl-rise'); }) });
+    g.fromTo(list, { opacity: 0, '--gk-vl-rise': '14px' }, { opacity: 1, '--gk-vl-rise': '0px', duration: 0.5, ease: 'power3.out', stagger: Math.min(0.04, 0.5 / list.length),
+      onComplete: () => list.forEach((r) => { r.style.removeProperty('opacity'); r.style.removeProperty('--gk-vl-rise'); }) });
   };
 
   /* ---------- the active-row highlight slides from row to row ---------- */
@@ -204,7 +204,7 @@ export const virtualList = (el, opts = {}) => {
     if (!n) return;
     i = clamp(i, 0, n - 1);
     active = i;
-    rows.forEach((r, j) => r.classList.toggle('is-active', j === i));
+    rows.forEach((r, j) => r.classList.toggle('gk-is-active', j === i));
     placeHl(animate);                                 // before paint(), which would place it at once
     if (scroll) jump(i, 'auto');
     paint();
@@ -253,7 +253,7 @@ export const virtualList = (el, opts = {}) => {
   on(vp, 'touchstart', stop, { passive: true });
   if (sel) {
     on(vp, 'click', (e) => {
-      const r = e.target.closest('.vl__row');
+      const r = e.target.closest('.gk-vl__row');
       ptr = false;
       if (!r || !sizer.contains(r)) return;
       const i = +r.dataset.i;

@@ -12,7 +12,7 @@ import { g, RM, D, $$ } from './core.js';
 /* ---------------- splitting a block into words ---------------- */
 const INTERACTIVE = 'a, button, input, select, textarea, [tabindex], [contenteditable]';
 
-/** Wrap every word of el's text in <span class="reveal__w"> (inline markup such as <b> or <a> survives).
+/** Wrap every word of el's text in <span class="gk-reveal__w"> (inline markup such as <b> or <a> survives).
     Returns the word spans; a second call returns the same spans. The original nodes are kept (only their
     text nodes are swapped for word spans), so unsplit() puts back the very same nodes: a framework that
     owns them (React) never loses track of them. */
@@ -27,7 +27,7 @@ const splitWords = (el) => {
         if (!part) return;
         let p;
         if (!part.trim()) p = document.createTextNode(part);
-        else { p = document.createElement('span'); p.className = 'reveal__w'; p.textContent = part; words.push(p); }
+        else { p = document.createElement('span'); p.className = 'gk-reveal__w'; p.textContent = part; words.push(p); }
         parts.push(p); frag.append(p);
       });
       n.replaceWith(frag);
@@ -45,7 +45,7 @@ const splitWords = (el) => {
     shown.append(...kids);
     walk(shown);
     const sr = document.createElement('span');
-    sr.className = 'reveal__sr';
+    sr.className = 'gk-reveal__sr';
     sr.textContent = text;
     el.replaceChildren(sr, shown);
     moved = true;
@@ -114,13 +114,13 @@ export const scrollReveal = (targets, opts = {}) => {
   const hide = (el) => {
     const s = st.get(el); if (!s) return;
     s.tween?.kill(); s.shown = false;
-    el.classList.remove('is-shown');
+    el.classList.remove('gk-is-shown');
     if (!RM()) g.set(s.pieces, from);
   };
   const show = (el, delay = 0) => {
     const s = st.get(el); if (!s || s.shown) return;
     s.shown = true;
-    el.classList.add('is-shown');
+    el.classList.add('gk-is-shown');
     o.onEnter?.(el);
     if (RM()) { g.set(s.pieces, { clearProps: CLEAR }); return; }
     s.tween = g.fromTo(s.pieces, from, {
@@ -155,7 +155,7 @@ export const scrollReveal = (targets, opts = {}) => {
   const arm = () => els.forEach((el) => {
     st.set(el, { pieces: pieces(el), shown: false, tween: null });
     hide(el);
-    el.classList.add('is-armed');                               // from here on the inline styles do the hiding
+    el.classList.add('gk-is-armed');                               // from here on the inline styles do the hiding
     if (RM() || !io) show(el);
     if (io && !(RM() && o.once)) io.observe(el);
   });
@@ -172,7 +172,7 @@ export const scrollReveal = (targets, opts = {}) => {
       els.forEach((el) => {
         const s = st.get(el); s?.tween?.kill();
         if (s) g.set(s.pieces, { clearProps: CLEAR });
-        el.classList.remove('is-armed', 'is-shown');
+        el.classList.remove('gk-is-armed', 'gk-is-shown');
         if (words) unsplit(el);
       });
       st.clear();
@@ -204,7 +204,7 @@ blurIn.clear = (targets) => $$(targets).forEach((el) => {
 
 /**
  * scrollProgress(bar, { root, onChange }) → { destroy() }
- * Sets --progress (0 → 1) on bar as the page (or the scrolling box root) is read; .scroll-progress in
+ * Sets --gk-progress (0 → 1) on bar as the page (or the scrolling box root) is read; .gk-scroll-progress in
  * motion.css draws it as a thin line that fills from the left. It follows the scroll directly, so it
  * also runs with reduced motion.
  */
@@ -218,7 +218,7 @@ export const scrollProgress = (bar, { root = null, onChange = null } = {}) => {
     const top = box ? box.scrollTop : scrollY;
     const max = box ? box.scrollHeight - box.clientHeight : document.documentElement.scrollHeight - innerHeight;
     const p = max > 0 ? Math.min(1, Math.max(0, top / max)) : 1;
-    bar.style.setProperty('--progress', p.toFixed(4));
+    bar.style.setProperty('--gk-progress', p.toFixed(4));
     onChange?.(p);
   };
   const on = () => { if (!raf) raf = requestAnimationFrame(read); };

@@ -33,7 +33,7 @@ export const formatTime = (t, { hour12 = false, am = 'AM', pm = 'PM' } = {}) => 
  *   onChange(value, tp)
  * })
  * tp.value · tp.set('10:00') · tp.setDisabled(list | fn) · tp.destroy()
- * Wheel size: --tp-item (38px row) · --tp-rows (5 rows shown).
+ * Wheel size: --gk-tp-item (38px row) · --gk-tp-rows (5 rows shown).
  */
 export const timePicker = (el, opts = {}) => {
   el = $$(el)[0];
@@ -69,12 +69,12 @@ export const timePicker = (el, opts = {}) => {
       : [{ key: 'h', label: W.hours, items: H.map((h) => ({ v: h, text: pad(h) })) },
         { key: 'm', label: W.minutes, items: Mi.map((m) => ({ v: m, text: pad(m) })) }];
 
-    el.innerHTML = `<div class="tp tp--wheel" role="group" aria-label="${esc(W.label)}"><div class="tp__band" aria-hidden="true"></div>`
-      + cols.map((c, ci) => `${ci === 1 ? '<span class="tp__sep" aria-hidden="true">:</span>' : ''}<div class="tp__col tp__col--${c.key}" tabindex="0" role="spinbutton" aria-label="${esc(c.label)}"><div class="tp__track">${c.items.map((x, i) => `<div class="tp__item" data-i="${i}">${esc(x.text)}</div>`).join('')}</div></div>`).join('')
+    el.innerHTML = `<div class="gk-tp gk-tp--wheel" role="group" aria-label="${esc(W.label)}"><div class="gk-tp__band" aria-hidden="true"></div>`
+      + cols.map((c, ci) => `${ci === 1 ? '<span class="gk-tp__sep" aria-hidden="true">:</span>' : ''}<div class="gk-tp__col gk-tp__col--${c.key}" tabindex="0" role="spinbutton" aria-label="${esc(c.label)}"><div class="gk-tp__track">${c.items.map((x, i) => `<div class="gk-tp__item" data-i="${i}">${esc(x.text)}</div>`).join('')}</div></div>`).join('')
       + '</div>';
     const root = el.firstElementChild;
-    const colEls = [...root.querySelectorAll('.tp__col')];
-    cols.forEach((c, i) => { c.el = colEls[i]; c.rows = [...colEls[i].querySelectorAll('.tp__item')]; c.i = 0; });
+    const colEls = [...root.querySelectorAll('.gk-tp__col')];
+    cols.forEach((c, i) => { c.el = colEls[i]; c.rows = [...colEls[i].querySelectorAll('.gk-tp__item')]; c.i = 0; });
     const C = Object.fromEntries(cols.map((c) => [c.key, c]));
     const rowH = () => cols[0].rows[0]?.offsetHeight || 38;
 
@@ -99,7 +99,7 @@ export const timePicker = (el, opts = {}) => {
         if (c.key === 'm') any = ok(timeOf({ ...cur, m: i }));
         else if (c.key === 'h') any = C.m.items.some((_, mi) => ok(timeOf({ ...cur, h: i, m: mi })));
         else any = C.h.items.some((_, hi2) => C.m.items.some((_, mi) => ok(timeOf({ ...cur, p: i, h: hi2, m: mi }))));
-        c.rows[i].classList.toggle('is-off', !any);
+        c.rows[i].classList.toggle('gk-is-off', !any);
       }));
     };
     /** Curve the rows round the drum, from how far each is from the middle. */
@@ -109,7 +109,7 @@ export const timePicker = (el, opts = {}) => {
         const d = i - mid, a = Math.min(Math.abs(d), 3);
         r.style.opacity = String(Math.max(0.12, 1 - a * 0.28));
         r.style.transform = rm ? '' : `rotateX(${Math.max(-70, Math.min(70, -d * 20))}deg) scale(${1 - a * 0.05})`;
-        r.classList.toggle('is-mid', Math.abs(d) < 0.5);
+        r.classList.toggle('gk-is-mid', Math.abs(d) < 0.5);
       });
     };
     const aria = () => cols.forEach((c) => { c.el.setAttribute('aria-valuetext', c.items[c.i].text); c.el.setAttribute('aria-valuenow', String(c.i)); c.el.setAttribute('aria-valuemin', '0'); c.el.setAttribute('aria-valuemax', String(c.items.length - 1)); });
@@ -146,13 +146,13 @@ export const timePicker = (el, opts = {}) => {
         clearTimeout(t); if (!c.drag) t = setTimeout(() => settle(c), 130);
       }, { passive: true, signal: ac.signal });
       // clicking a row scrolls it to the middle
-      c.el.addEventListener('click', (e) => { const r = e.target.closest('.tp__item'); if (!r || c.moved) return; go(c, +r.dataset.i); }, on);
+      c.el.addEventListener('click', (e) => { const r = e.target.closest('.gk-tp__item'); if (!r || c.moved) return; go(c, +r.dataset.i); }, on);
       // a mouse drags the column (touch and trackpads scroll it themselves)
       c.el.addEventListener('pointerdown', (e) => {
         if (e.pointerType !== 'mouse' || e.button > 0) return;
         e.preventDefault(); c.el.focus({ preventScroll: true });
         const y0 = e.clientY, s0 = c.el.scrollTop; let last = e.clientY, lt = performance.now(), v = 0;
-        c.drag = true; c.moved = false; c.el.classList.add('is-drag');
+        c.drag = true; c.moved = false; c.el.classList.add('gk-is-drag');
         const move = (ev) => {
           const now = performance.now(); v = (ev.clientY - last) / Math.max(1, now - lt); last = ev.clientY; lt = now;
           if (Math.abs(ev.clientY - y0) > 3) c.moved = true;
@@ -160,7 +160,7 @@ export const timePicker = (el, opts = {}) => {
         };
         const up = () => {
           removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
-          c.el.classList.remove('is-drag'); c.drag = false;
+          c.el.classList.remove('gk-is-drag'); c.drag = false;
           const h = rowH(), fling = RM() ? 0 : -v * 140;                 // a flick carries on a little
           const i = Math.max(0, Math.min(c.items.length - 1, Math.round((c.el.scrollTop + fling) / h)));
           go(c, i); setTimeout(() => { c.moved = false; }, 0);
@@ -171,9 +171,9 @@ export const timePicker = (el, opts = {}) => {
       c.el.addEventListener('keydown', (e) => {
         const n = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key];
         let i = c.i;
-        if (n) { i = c.i + n; for (let k = 0; k < c.items.length && c.rows[Math.max(0, Math.min(c.items.length - 1, i))]?.classList.contains('is-off'); k++) i += Math.sign(n); }
-        else if (e.key === 'Home') i = c.rows.findIndex((r) => !r.classList.contains('is-off'));
-        else if (e.key === 'End') i = c.rows.length - 1 - [...c.rows].reverse().findIndex((r) => !r.classList.contains('is-off'));
+        if (n) { i = c.i + n; for (let k = 0; k < c.items.length && c.rows[Math.max(0, Math.min(c.items.length - 1, i))]?.classList.contains('gk-is-off'); k++) i += Math.sign(n); }
+        else if (e.key === 'Home') i = c.rows.findIndex((r) => !r.classList.contains('gk-is-off'));
+        else if (e.key === 'End') i = c.rows.length - 1 - [...c.rows].reverse().findIndex((r) => !r.classList.contains('gk-is-off'));
         else return;
         e.preventDefault();
         go(c, Math.max(0, Math.min(c.items.length - 1, i)), false); settle(c);
@@ -195,25 +195,25 @@ export const timePicker = (el, opts = {}) => {
 
   /* ======================= slots ======================= */
   const buildSlots = () => {
-    el.innerHTML = `<div class="tp tp--slots" role="group" aria-label="${esc(W.label)}"><div class="tp__slots"><span class="tp__mark" aria-hidden="true"></span></div><p class="tp__empty" hidden>${esc(W.none)}</p></div>`;
-    const root = el.firstElementChild, wrap = root.querySelector('.tp__slots'), mark = wrap.querySelector('.tp__mark');
+    el.innerHTML = `<div class="gk-tp gk-tp--slots" role="group" aria-label="${esc(W.label)}"><div class="gk-tp__slots"><span class="gk-tp__mark" aria-hidden="true"></span></div><p class="gk-tp__empty" hidden>${esc(W.none)}</p></div>`;
+    const root = el.firstElementChild, wrap = root.querySelector('.gk-tp__slots'), mark = wrap.querySelector('.gk-tp__mark');
     const part = (n) => (n < 720 ? W.morning : n < 1020 ? W.afternoon : W.evening);
     const render = () => {
       const all = every();
       let html = '', grp = null;
       all.forEach((n) => {
-        if (part(n) !== grp) { grp = part(n); html += `<span class="tp__group">${esc(grp)}</span>`; }
+        if (part(n) !== grp) { grp = part(n); html += `<span class="gk-tp__group">${esc(grp)}</span>`; }
         const off = !ok(n);
-        html += `<button type="button" class="tp__slot${off ? ' is-off' : ''}${n === value ? ' is-on' : ''}" data-t="${n}" aria-pressed="${n === value}"${off ? ` disabled title="${esc(W.taken)}"` : ''} tabindex="-1">${esc(fmt(n))}</button>`;
+        html += `<button type="button" class="gk-tp__slot${off ? ' gk-is-off' : ''}${n === value ? ' gk-is-on' : ''}" data-t="${n}" aria-pressed="${n === value}"${off ? ` disabled title="${esc(W.taken)}"` : ''} tabindex="-1">${esc(fmt(n))}</button>`;
       });
-      wrap.querySelectorAll('.tp__group, .tp__slot').forEach((x) => x.remove());
+      wrap.querySelectorAll('.gk-tp__group, .gk-tp__slot').forEach((x) => x.remove());
       wrap.insertAdjacentHTML('beforeend', html);
-      root.querySelector('.tp__empty').hidden = all.some(ok);
+      root.querySelector('.gk-tp__empty').hidden = all.some(ok);
       roving();
     };
-    const slots = () => [...wrap.querySelectorAll('.tp__slot')];
+    const slots = () => [...wrap.querySelectorAll('.gk-tp__slot')];
     const live = () => slots().filter((b) => !b.disabled);
-    const slotOf = (n) => wrap.querySelector(`.tp__slot[data-t="${n}"]`);
+    const slotOf = (n) => wrap.querySelector(`.gk-tp__slot[data-t="${n}"]`);
     const roving = (focus) => {
       const l = live(), cur = (value != null && slotOf(value) && !slotOf(value).disabled ? slotOf(value) : null) || focus || l[0];
       l.forEach((b) => { b.tabIndex = b === cur ? 0 : -1; });
@@ -238,14 +238,14 @@ export const timePicker = (el, opts = {}) => {
     };
     const choose = (n, { silent = false, animate = true } = {}) => {
       const prev = value; value = n;
-      slots().forEach((b) => { const on = +b.dataset.t === n; b.classList.toggle('is-on', on); b.setAttribute('aria-pressed', String(on)); });
+      slots().forEach((b) => { const on = +b.dataset.t === n; b.classList.toggle('gk-is-on', on); b.setAttribute('aria-pressed', String(on)); });
       moveMark(n == null ? null : slotOf(n), animate);
       roving();
       if (!silent && prev !== n) o.onChange?.(n == null ? null : toTime(n), api);
     };
-    wrap.addEventListener('click', (e) => { const b = e.target.closest('.tp__slot'); if (!b || b.disabled) return; choose(+b.dataset.t); }, on);
+    wrap.addEventListener('click', (e) => { const b = e.target.closest('.gk-tp__slot'); if (!b || b.disabled) return; choose(+b.dataset.t); }, on);
     wrap.addEventListener('keydown', (e) => {
-      const b = e.target.closest('.tp__slot'); if (!b) return;
+      const b = e.target.closest('.gk-tp__slot'); if (!b) return;
       const l = live(), i = l.indexOf(b);
       let next = null;
       if (e.key === 'ArrowRight') next = l[i + 1];

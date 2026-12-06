@@ -30,15 +30,15 @@ export const breadcrumbs = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const sepKind = SEPS[o.separator] ? o.separator : 'chevron';
-  const sepHtml = `<span class="bc__sep" aria-hidden="true">${SEPS[sepKind]()}</span>`;
+  const sepHtml = `<span class="gk-bc__sep" aria-hidden="true">${SEPS[sepKind]()}</span>`;
   const maxOf = () => (+o.max > 0 ? Math.max(2, +o.max) : Infinity);
 
-  el.innerHTML = `<nav class="bc bc--${sepKind}${o.size ? ` bc--${esc(o.size)}` : ''}" aria-label="${esc(W.label)}"><ol class="bc__list"></ol></nav>`;
+  el.innerHTML = `<nav class="gk-bc gk-bc--${sepKind}${o.size ? ` gk-bc--${esc(o.size)}` : ''}" aria-label="${esc(W.label)}"><ol class="gk-bc__list"></ol></nav>`;
   const root = el.firstElementChild, list = root.firstElementChild;
 
   const dots = document.createElement('li');
-  dots.className = 'bc__item bc__more'; dots.hidden = true;
-  dots.innerHTML = `${sepHtml}<button type="button" class="bc__crumb bc__dots" aria-expanded="false">${icon('dots')}</button>`;
+  dots.className = 'gk-bc__item gk-bc__more'; dots.hidden = true;
+  dots.innerHTML = `${sepHtml}<button type="button" class="gk-bc__crumb gk-bc__dots" aria-expanded="false">${icon('dots')}</button>`;
   const dotsBtn = dots.lastElementChild;
   let dotsVis = false;
 
@@ -47,20 +47,20 @@ export const breadcrumbs = (el, opts = {}) => {
   let open = false, lim = maxOf();
   const keyOf = (it) => (it.id != null ? `#${it.id}` : `${it.href ?? ''}|${it.label ?? ''}`);
   const inner = (it, last) => {
-    const body = `${it.icon ? icon(it.icon) : ''}<span class="bc__lb">${esc(it.label ?? '')}</span>`;
-    if (last) return `<span class="bc__crumb bc__cur" aria-current="page" tabindex="-1">${body}</span>`;
-    return it.href != null ? `<a class="bc__crumb" href="${esc(it.href)}">${body}</a>` : `<button type="button" class="bc__crumb">${body}</button>`;
+    const body = `${it.icon ? icon(it.icon) : ''}<span class="gk-bc__lb">${esc(it.label ?? '')}</span>`;
+    if (last) return `<span class="gk-bc__crumb gk-bc__cur" aria-current="page" tabindex="-1">${body}</span>`;
+    return it.href != null ? `<a class="gk-bc__crumb" href="${esc(it.href)}">${body}</a>` : `<button type="button" class="gk-bc__crumb">${body}</button>`;
   };
   const paintCrumb = (c) => {
     const sig = `${c.last}|${c.item.href ?? ''}|${c.item.label ?? ''}|${c.item.icon ?? ''}`;
     if (sig === c.sig) return;
     c.sig = sig;
-    c.li.classList.toggle('is-last', c.last);
+    c.li.classList.toggle('gk-is-last', c.last);
     c.li.innerHTML = sepHtml + inner(c.item, c.last);
   };
   const make = (it, last) => {
     const li = document.createElement('li');
-    li.className = 'bc__item';
+    li.className = 'gk-bc__item';
     const c = { item: it, key: keyOf(it), li, last, vis: true, sig: '', fresh: true };
     paintCrumb(c);
     return c;
@@ -101,7 +101,7 @@ export const breadcrumbs = (el, opts = {}) => {
     if (dv) dotsBtn.setAttribute('aria-label', W.more(folded));
     dotsBtn.setAttribute('aria-expanded', String(open));
     if (dv !== dotsVis) { dotsVis = dv; show(dots, dv, animate, 0); }
-    root.classList.toggle('is-open', open);
+    root.classList.toggle('gk-is-open', open);
   };
   const over = () => list.scrollWidth > list.clientWidth + 1;
   /** Pick the limit: the one asked for, or fewer steps while the row does not fit. */
@@ -123,7 +123,7 @@ export const breadcrumbs = (el, opts = {}) => {
   };
   /** A cut-off label shows the whole text on hover. */
   const titles = () => crumbs.forEach((c) => {
-    const lb = c.li.querySelector('.bc__lb'), cr = c.li.querySelector('.bc__crumb'); if (!lb || !cr) return;
+    const lb = c.li.querySelector('.gk-bc__lb'), cr = c.li.querySelector('.gk-bc__crumb'); if (!lb || !cr) return;
     if (c.vis && lb.scrollWidth > lb.clientWidth + 1) cr.title = c.item.label ?? ''; else cr.removeAttribute('title');
   });
 
@@ -141,8 +141,8 @@ export const breadcrumbs = (el, opts = {}) => {
       g.killTweensOf(c.li);
       if (!anim || c.li.hidden) { c.li.remove(); return; }
       g.set(c.li, { x: 0, clearProps: 'width,overflow' });
-      c.li.classList.add('is-out'); c.li.setAttribute('aria-hidden', 'true');
-      c.li.querySelector('.bc__crumb')?.setAttribute('tabindex', '-1');
+      c.li.classList.add('gk-is-out'); c.li.setAttribute('aria-hidden', 'true');
+      c.li.querySelector('.gk-bc__crumb')?.setAttribute('tabindex', '-1');
       Object.assign(c.li.style, { left: `${x}px`, top: `${y}px` });
       g.to(c.li, { x: 14, opacity: 0, duration: 0.24, ease: 'power2.in', onComplete: () => c.li.remove() });
     });
@@ -157,8 +157,8 @@ export const breadcrumbs = (el, opts = {}) => {
       const enter = fresh.filter((c) => c.vis).map((c) => c.li);
       if (enter.length) g.fromTo(enter, { x: 18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.44, delay: gone.length ? 0.1 : 0, stagger: 0.06, ease: 'power3.out', clearProps: 'transform,opacity' });
     }
-    const lost = !list.contains(document.activeElement) || document.activeElement.closest('.is-out');
-    if (hadFocus && lost) crumbs[crumbs.length - 1]?.li.querySelector('.bc__crumb')?.focus({ preventScroll: true });
+    const lost = !list.contains(document.activeElement) || document.activeElement.closest('.gk-is-out');
+    if (hadFocus && lost) crumbs[crumbs.length - 1]?.li.querySelector('.gk-bc__crumb')?.focus({ preventScroll: true });
     return true;
   };
 
@@ -168,14 +168,14 @@ export const breadcrumbs = (el, opts = {}) => {
     open = true; lim = Infinity;
     layout(true);
     const first = crumbs.find((c, i) => !was[i]);
-    first?.li.querySelector('.bc__crumb')?.focus({ preventScroll: true });
+    first?.li.querySelector('.gk-bc__crumb')?.focus({ preventScroll: true });
     return true;
   };
 
   /* ---------- events ---------- */
   on(list, 'click', (e) => {
-    if (e.target.closest('.bc__dots')) { expand(); return; }
-    const cr = e.target.closest('.bc__crumb'); if (!cr || cr.classList.contains('bc__cur')) return;
+    if (e.target.closest('.gk-bc__dots')) { expand(); return; }
+    const cr = e.target.closest('.gk-bc__crumb'); if (!cr || cr.classList.contains('gk-bc__cur')) return;
     const i = crumbs.findIndex((c) => c.li.contains(cr)); if (i < 0) return;
     o.onNavigate?.(crumbs[i].item, i, e);
   });

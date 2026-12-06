@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="../packages/tokens/style.css">
+  <link rel="stylesheet" href="../packages/tokens/page.css">
   <link rel="stylesheet" href="../packages/motion/motion.css">
   <link rel="stylesheet" href="../packages/components/style.css">
   <link rel="stylesheet" href="../packages/overlays/style.css">
@@ -22,7 +23,7 @@
   <script>
     // restore theme + sidebar state before first paint
     try { const t = localStorage.getItem('tandem-pg:theme'); if (t) document.documentElement.dataset.theme = t;
-      const p = localStorage.getItem('tandem-pg:pinned'); if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('is-rail'); } catch {}
+      const p = localStorage.getItem('tandem-pg:pinned'); if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('gk-is-rail'); } catch {}
   </script>
   <!-- Packages load straight from ../packages; GSAP from the CDN. In a real project `npm install` replaces this map. -->
   <script type="importmap">

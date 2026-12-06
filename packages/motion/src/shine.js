@@ -25,7 +25,7 @@ const LOOKS = new Set(['gradient', 'ink', 'color']);
  *   color: '#fff',       // colour of the band (default: from the look)
  * })
  * s.play() (one sweep now) · s.pause() · s.destroy() · s.tween
- * CSS knobs: --shine-c (band), --shine-base (bottom layer, any background-image), --shine-angle, --shine-w.
+ * CSS knobs: --gk-shine-c (band), --gk-shine-base (bottom layer, any background-image), --gk-shine-angle, --gk-shine-w.
  */
 export const shine = (el, opts = {}) => {
   el = $$(el)[0];
@@ -33,21 +33,21 @@ export const shine = (el, opts = {}) => {
   state.get(el)?.destroy();
   const o = { look: 'gradient', trigger: 'loop', duration: 1.4, repeatDelay: 1.8, delay: 0, ease: 'power2.inOut', angle: 110, width: 12, color: null, ...opts };
   const look = LOOKS.has(o.look) ? o.look : 'gradient';
-  el.classList.add('shine', `shine--${look}`);
-  el.style.setProperty('--shine-angle', o.angle + 'deg');
-  el.style.setProperty('--shine-w', o.width + '%');
-  if (o.color) el.style.setProperty('--shine-c', o.color);
+  el.classList.add('gk-shine', `gk-shine--${look}`);
+  el.style.setProperty('--gk-shine-angle', o.angle + 'deg');
+  el.style.setProperty('--gk-shine-w', o.width + '%');
+  if (o.color) el.style.setProperty('--gk-shine-c', o.color);
 
   // The band sits in the middle of a layer 2.5× as wide as the text; these positions put it just
   // off the left edge (start) and just off the right edge (end), so no time is spent off screen.
   const half = (o.width / 100) * 2.5 * 1.25;   // a little extra for the slant
   const from = ((1.25 + half) / 1.5) * 100, to = ((0.25 - half) / 1.5) * 100;
-  const set = (x) => el.style.setProperty('--shine-x', x.toFixed(2));
+  const set = (x) => el.style.setProperty('--gk-shine-x', x.toFixed(2));
   set(from);
 
   const loop = o.trigger === 'loop';
-  const tween = g.fromTo(el, { '--shine-x': from }, {
-    '--shine-x': to, duration: o.duration, ease: o.ease, paused: true,
+  const tween = g.fromTo(el, { '--gk-shine-x': from }, {
+    '--gk-shine-x': to, duration: o.duration, ease: o.ease, paused: true,
     repeat: loop ? -1 : 0, repeatDelay: o.repeatDelay, delay: loop ? o.delay : 0,
     onComplete: () => set(from),
   });
@@ -71,8 +71,8 @@ export const shine = (el, opts = {}) => {
     destroy() {
       tween.kill(); io?.disconnect();
       el.removeEventListener('pointerenter', on); el.removeEventListener('focusin', on);
-      el.classList.remove('shine', `shine--${look}`);
-      ['--shine-x', '--shine-angle', '--shine-w', '--shine-c'].forEach((k) => el.style.removeProperty(k));
+      el.classList.remove('gk-shine', `gk-shine--${look}`);
+      ['--gk-shine-x', '--gk-shine-angle', '--gk-shine-w', '--gk-shine-c'].forEach((k) => el.style.removeProperty(k));
       state.delete(el);
     },
   };

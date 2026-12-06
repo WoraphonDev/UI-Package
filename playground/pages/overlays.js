@@ -25,15 +25,15 @@ const tooltip = {
       html: (c) => {
         const side = c.side === 'right' ? ' data-tip-side="right"' : '';
         return `<div class="ov-tipdemo">
-          <button type="button" class="btn btn--primary" data-tip="${esc(c.text)}"${side}>${icon('download')}<span>Hover me</span></button>
-          <div class="ov-toolbar">${toolbarBtns.map(([ic, l]) => `<button type="button" class="iconbtn iconbtn--sm" aria-label="${l}" data-tip="${l}"${side}>${icon(ic)}</button>`).join('')}</div>
+          <button type="button" class="gk-btn gk-btn--primary" data-tip="${esc(c.text)}"${side}>${icon('download')}<span>Hover me</span></button>
+          <div class="ov-toolbar">${toolbarBtns.map(([ic, l]) => `<button type="button" class="gk-iconbtn gk-iconbtn--sm" aria-label="${l}" data-tip="${l}"${side}>${icon(ic)}</button>`).join('')}</div>
         </div>`;
       },
       code: (c) => [
-        { label: 'HTML', lang: 'html', code: `<button class="btn" data-tip="${c.text}"${c.side === 'right' ? ' data-tip-side="right"' : ''}>Hover me</button>
+        { label: 'HTML', lang: 'html', code: `<button class="gk-btn" data-tip="${c.text}"${c.side === 'right' ? ' data-tip-side="right"' : ''}>Hover me</button>
 
 <!-- icon-only buttons need a label for screen readers too -->
-<button class="iconbtn" aria-label="Edit" data-tip="Edit"${c.side === 'right' ? ' data-tip-side="right"' : ''}>…</button>` },
+<button class="gk-iconbtn" aria-label="Edit" data-tip="Edit"${c.side === 'right' ? ' data-tip-side="right"' : ''}>…</button>` },
         { label: 'JS', lang: 'js', code: `import { initTips } from '@gecko-ui-kit/overlays'
 
 // once, when the app starts. It listens on the whole document,
@@ -46,7 +46,7 @@ initTips()` },
       desc: 'Put <code>data-tips-right</code> on a container (like a collapsed sidebar) and every tip inside opens to the right. A line break in the text (<code>&amp;#10;</code>) makes a second line.',
       stage: { height: 260, replay: false },
       html: () => `<div class="ov-tipdemo">
-        <nav class="ov-rail" data-tips-right aria-label="Demo rail">${[['home', 'Home'], ['calendar', 'Calendar'], ['people', 'People'], ['settings', 'Settings']].map(([ic, l], i) => `<button type="button" class="ov-rail__btn ${i === 0 ? 'is-on' : ''}" aria-label="${l}" data-tip="${l}">${icon(ic)}</button>`).join('')}</nav>
+        <nav class="ov-rail" data-tips-right aria-label="Demo rail">${[['home', 'Home'], ['calendar', 'Calendar'], ['people', 'People'], ['settings', 'Settings']].map(([ic, l], i) => `<button type="button" class="ov-rail__btn ${i === 0 ? 'gk-is-on' : ''}" aria-label="${l}" data-tip="${l}">${icon(ic)}</button>`).join('')}</nav>
         <div class="ov-people">${people.slice(0, 4).map((p) => `<span tabindex="0" data-tip="${esc(p.name)}&#10;${esc(p.role)}">${C.av(p)}</span>`).join('')}</div>
       </div>`,
       code: [
@@ -75,8 +75,8 @@ initTips()` },
 /* ======================================================================= */
 const shareHTML = `<div class="ov-share">
   <b>Share this board</b>
-  <p class="muted">Anyone with the link can view it.</p>
-  <div class="ov-share__row"><input class="input" value="https://example.com/b/2481" readonly aria-label="Link"><button type="button" class="btn btn--primary btn--sm" data-copy>${icon('copy')}<span>Copy</span></button></div>
+  <p class="gk-muted">Anyone with the link can view it.</p>
+  <div class="ov-share__row"><input class="gk-input" value="https://example.com/b/2481" readonly aria-label="Link"><button type="button" class="gk-btn gk-btn--primary gk-btn--sm" data-copy>${icon('copy')}<span>Copy</span></button></div>
   <div class="ov-share__row ov-share__opt"><span>Allow comments</span>${C.sw(true, 'Allow comments')}</div>
   <div class="ov-share__row ov-share__opt"><span>Show to the whole team</span>${C.sw(false, 'Show to the whole team')}</div>
 </div>`;
@@ -111,12 +111,12 @@ const popover = {
         { type: 'seg', key: 'align', label: 'Align to button', options: [['start', 'Start'], ['center', 'Center'], ['end', 'End']], value: 'start' },
         { type: 'seg', key: 'wide', label: 'Width', options: [['auto', 'Fit'], ['wide', 'Wide']], value: 'wide' },
       ],
-      html: () => `<button type="button" class="btn" data-open>${icon('send')}<span>Share</span></button>`,
+      html: () => `<button type="button" class="gk-btn" data-open>${icon('send')}<span>Share</span></button>`,
       mount: (stage, c) => {
         stage.querySelector('[data-open]').addEventListener('click', (e) => {
           M.pop(e.currentTarget);
           O.popover(e.currentTarget, shareHTML, {
-            align: c.align, label: 'Share', className: c.wide === 'wide' ? 'pop--wide' : '',
+            align: c.align, label: 'Share', className: c.wide === 'wide' ? 'gk-pop--wide' : '',
             onMount: (el, close) => el.querySelector('[data-copy]').addEventListener('click', () => { close(); say('Link copied', { icon: 'copy' }); }),
           });
         });
@@ -126,8 +126,8 @@ const popover = {
 button.addEventListener('click', () => {
   O.popover(button, \`
     <b>Share this board</b>
-    <input class="input" value="https://example.com/b/2481" readonly>
-    <button class="btn btn--primary" data-copy>Copy</button>\`, {
+    <input class="gk-input" value="https://example.com/b/2481" readonly>
+    <button class="gk-btn gk-btn--primary" data-copy>Copy</button>\`, {
     align: '${c.align}',${c.wide === 'wide' ? `
     className: 'pop--wide',     // 380px wide` : ''}
     label: 'Share',              // read out by screen readers
@@ -148,8 +148,8 @@ button.addEventListener('click', () => {
         { type: 'seg', key: 'align', label: 'Align to button', options: [['start', 'Start'], ['center', 'Center'], ['end', 'End']], value: 'start' },
       ],
       html: () => `<div class="ov-menudemo">
-        <button type="button" class="btn" data-open>${icon('dots')}<span>Board actions</span>${icon('down')}</button>
-        <div class="ov-files">${files.map(([t, s, ic], i) => `<div class="ov-file"><span class="ov-file__ico">${icon(ic)}</span><span class="cell__text"><b>${t}</b><small>${s}</small></span><button type="button" class="iconbtn iconbtn--sm" aria-label="More for ${t}" data-row="${i}">${icon('dots')}</button></div>`).join('')}</div>
+        <button type="button" class="gk-btn" data-open>${icon('dots')}<span>Board actions</span>${icon('down')}</button>
+        <div class="ov-files">${files.map(([t, s, ic], i) => `<div class="ov-file"><span class="ov-file__ico">${icon(ic)}</span><span class="gk-cell__text"><b>${t}</b><small>${s}</small></span><button type="button" class="gk-iconbtn gk-iconbtn--sm" aria-label="More for ${t}" data-row="${i}">${icon('dots')}</button></div>`).join('')}</div>
       </div>`,
       mount: (stage, c) => {
         stage.querySelector('[data-open]').addEventListener('click', (e) => O.menu(e.currentTarget, boardMenu(), { align: c.align }));
@@ -195,12 +195,12 @@ button.addEventListener('click', () => O.menu(button, [
 /* ======================================================================= */
 /* Modal                                                                   */
 /* ======================================================================= */
-const modalBody = (size) => `<p class="muted">The new plan starts next Monday. Here is where it stands.</p>
+const modalBody = (size) => `<p class="gk-muted">The new plan starts next Monday. Here is where it stands.</p>
   <div class="ov-mbody">
     ${C.steps(['Draft', 'Review', 'Approve', 'Live'], 2)}
     <div class="ov-mrow"><span>Budget used</span>${C.meter(0.64)}<b>64%</b></div>
     <div class="ov-mrow"><span>Seats filled</span>${C.meter(0.82, 'good')}<b>82%</b></div>
-    ${size === 'lg' ? `<div class="kpis kpis--3">${C.kpi('Teams', C.num(6))}${C.kpi('People', C.num(48))}${C.kpi('Hours a week', C.num(1520))}</div>` : ''}
+    ${size === 'lg' ? `<div class="gk-kpis gk-kpis--3">${C.kpi('Teams', C.num(6))}${C.kpi('People', C.num(48))}${C.kpi('Hours a week', C.num(1520))}</div>` : ''}
   </div>`;
 
 const modal = {
@@ -215,12 +215,12 @@ const modal = {
         { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']], value: 'md' },
         { type: 'switch', key: 'zoom', label: 'Grow from the button', value: true },
       ],
-      html: () => `<button type="button" class="btn btn--primary" data-open>${icon('window')}<span>Open modal</span></button>`,
+      html: () => `<button type="button" class="gk-btn gk-btn--primary" data-open>${icon('window')}<span>Open modal</span></button>`,
       mount: (stage, c) => {
         stage.querySelector('[data-open]').addEventListener('click', (e) => O.modal({
           title: 'Spring rollout', sub: 'Updated 10 minutes ago', size: c.size === 'md' ? '' : c.size, anchor: c.zoom ? e.currentTarget : undefined,
           body: modalBody(c.size),
-          foot: `<button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn--primary" data-close>Got it</button>`,
+          foot: `<button type="button" class="gk-btn" data-close>Close</button><button type="button" class="gk-btn gk-btn--primary" data-close>Got it</button>`,
         }));
       },
       code: (c) => `${IMPORT}
@@ -233,37 +233,37 @@ button.addEventListener('click', () => O.modal({
   // no anchor: it grows from its own centre`}
   body: '<p>…</p>',
   // any element with data-close closes the modal
-  foot: '<button class="btn" data-close>Close</button>',
+  foot: '<button class="gk-btn" data-close>Close</button>',
 }))`,
     },
     {
       title: 'Form with checks',
       desc: 'Press Create with the name empty: the field shakes and says what is missing. Fill it in and the modal closes with a toast.',
       stage: { height: 200, replay: false },
-      html: () => `<button type="button" class="btn btn--primary" data-open>${icon('plus')}<span>New project</span></button>`,
+      html: () => `<button type="button" class="gk-btn gk-btn--primary" data-open>${icon('plus')}<span>New project</span></button>`,
       mount: (stage) => {
         stage.querySelector('[data-open]').addEventListener('click', (e) => O.modal({
           title: 'New project', sub: 'You can change all of this later.', anchor: e.currentTarget,
           body: `<form class="ov-form" novalidate>
-            <label class="field" data-f="name"><span>Project name</span><input class="input" name="name" placeholder="For example: Summer menu" autocomplete="off" data-autofocus><small class="field__hint" data-hint>At least 3 letters.</small></label>
-            <div class="grid2">
-              <label class="field"><span>Owner</span>${C.select(people.slice(0, 4).map((p) => [p.ini, p.name]), 'PW')}</label>
-              <label class="field"><span>Due date</span><input class="input" type="date"></label>
+            <label class="gk-field" data-f="name"><span>Project name</span><input class="gk-input" name="name" placeholder="For example: Summer menu" autocomplete="off" data-autofocus><small class="gk-field__hint" data-hint>At least 3 letters.</small></label>
+            <div class="gk-grid2">
+              <label class="gk-field"><span>Owner</span>${C.select(people.slice(0, 4).map((p) => [p.ini, p.name]), 'PW')}</label>
+              <label class="gk-field"><span>Due date</span><input class="gk-input" type="date"></label>
             </div>
-            <div class="field"><span>Who can see it</span>${C.seg('vis', [['team', 'My team'], ['all', 'Everyone'], ['me', 'Only me']], 'team')}</div>
+            <div class="gk-field"><span>Who can see it</span>${C.seg('vis', [['team', 'My team'], ['all', 'Everyone'], ['me', 'Only me']], 'team')}</div>
           </form>`,
-          foot: `<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn btn--primary" data-submit>Create</button>`,
+          foot: `<button type="button" class="gk-btn" data-close>Cancel</button><button type="button" class="gk-btn gk-btn--primary" data-submit>Create</button>`,
           onMount: (el, close) => {
             const form = el.querySelector('form'), input = form.querySelector('[name="name"]'), box = form.querySelector('[data-f="name"]'), hint = form.querySelector('[data-hint]');
             const submit = () => {
               const v = input.value.trim();
               if (v.length < 3) {
-                box.classList.add('is-invalid'); hint.textContent = v ? 'Too short — at least 3 letters.' : 'Please give the project a name.';
+                box.classList.add('gk-is-invalid'); hint.textContent = v ? 'Too short — at least 3 letters.' : 'Please give the project a name.';
                 M.shake(input); input.focus(); return;
               }
               close(); say(`Project “${esc(v)}” created`, { tone: 'good' });
             };
-            input.addEventListener('input', () => { box.classList.remove('is-invalid'); hint.textContent = 'At least 3 letters.'; });
+            input.addEventListener('input', () => { box.classList.remove('gk-is-invalid'); hint.textContent = 'At least 3 letters.'; });
             form.addEventListener('submit', (ev) => { ev.preventDefault(); submit(); });
             el.querySelector('[data-submit]').addEventListener('click', submit);
           },
@@ -277,16 +277,16 @@ O.modal({
   title: 'New project',
   anchor: button,
   body: \`<form novalidate>
-    <label class="field"><span>Project name</span>
-      <input class="input" name="name" data-autofocus>
-      <small class="field__hint">At least 3 letters.</small></label>
+    <label class="gk-field"><span>Project name</span>
+      <input class="gk-input" name="name" data-autofocus>
+      <small class="gk-field__hint">At least 3 letters.</small></label>
   </form>\`,
-  foot: '<button class="btn" data-close>Cancel</button><button class="btn btn--primary" data-submit>Create</button>',
+  foot: '<button class="gk-btn" data-close>Cancel</button><button class="gk-btn gk-btn--primary" data-submit>Create</button>',
   onMount: (el, close) => {
     const input = el.querySelector('[name="name"]')
     const submit = () => {
       if (input.value.trim().length < 3) {
-        input.closest('.field').classList.add('is-invalid')
+        input.closest('.gk-field').classList.add('gk-is-invalid')
         shake(input)                 // a quick "no"
         input.focus()
         return
@@ -299,8 +299,8 @@ O.modal({
   },
 })` },
         { label: 'CSS', lang: 'css', code: `/* your own error style */
-.field.is-invalid .input { border-color: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
-.field.is-invalid .field__hint { color: var(--bad); }` },
+.gk-field.gk-is-invalid .gk-input { border-color: var(--gk-bad); box-shadow: 0 0 0 4px var(--gk-bad-soft); }
+.gk-field.gk-is-invalid .gk-field__hint { color: var(--gk-bad); }` },
       ],
     },
     {
@@ -311,14 +311,14 @@ O.modal({
         { type: 'switch', key: 'danger', label: 'Red main button', value: true },
         { type: 'text', key: 'ok', label: 'Main button text', value: 'Remove' },
       ],
-      html: () => `<div class="ov-confirm">${C.cell(people[1], 'Engineer')}<button type="button" class="btn" data-open>${icon('trash')}<span>Remove from team</span></button><p class="ov-out" aria-live="polite">No answer yet.</p></div>`,
+      html: () => `<div class="ov-confirm">${C.cell(people[1], 'Engineer')}<button type="button" class="gk-btn" data-open>${icon('trash')}<span>Remove from team</span></button><p class="ov-out" aria-live="polite">No answer yet.</p></div>`,
       mount: (stage, c) => {
         const out = stage.querySelector('.ov-out');
         stage.querySelector('[data-open]').addEventListener('click', async (e) => {
           const ok = await O.confirm({ title: 'Remove Arthit from the team?', body: 'He will lose access to the team boards. You can add him back later.', ok: c.ok || 'Confirm', danger: c.danger, anchor: e.currentTarget });
           if (!stage.isConnected) return;
           out.innerHTML = `Answer: <b>${ok ? 'true' : 'false'}</b> — ${ok ? 'removed' : 'kept'}`;
-          out.classList.toggle('is-yes', ok); M.flash(out.querySelector('b'));
+          out.classList.toggle('gk-is-yes', ok); M.flash(out.querySelector('b'));
         });
       },
       code: (c) => `${IMPORT}
@@ -360,16 +360,16 @@ const stats = [
 const openProfile = (p, s, side) => O.drawer({
   title: p.name, sub: `${p.role} · ${s.team}`, side,
   head: C.av(p, 'lg', true),
-  body: `<div class="kpis kpis--3 ov-dkpis">${C.kpi('Hours this week', C.num(s.hours, '', 'h'))}${C.kpi('Shifts', C.num(s.shifts))}${C.kpi('On time', C.num(s.ontime, '', '%'), '', 'kpi--good')}</div>
-    <div class="dsec"><h4>Details</h4><dl class="dl">
+  body: `<div class="gk-kpis gk-kpis--3 ov-dkpis">${C.kpi('Hours this week', C.num(s.hours, '', 'h'))}${C.kpi('Shifts', C.num(s.shifts))}${C.kpi('On time', C.num(s.ontime, '', '%'), '', 'gk-kpi--good')}</div>
+    <div class="gk-dsec"><h4>Details</h4><dl class="gk-dl">
       <dt>Email</dt><dd>${p.ini.toLowerCase()}@example.com</dd>
       <dt>Team</dt><dd>${C.tag(s.team, 'accent')}</dd>
       <dt>Joined</dt><dd>${s.since}</dd>
       <dt>Status</dt><dd>${C.tag('Working today', 'good')}</dd>
     </dl></div>
-    <div class="dsec"><h4>Goal for this quarter</h4><div class="ov-mrow"><span>Progress</span>${C.meter(s.goal, s.goal > 0.6 ? 'good' : 'warn')}<b>${Math.round(s.goal * 100)}%</b></div></div>
-    <div class="dsec"><h4>Skills</h4><div class="tags">${s.skills.map((k) => C.tag(k, 'plain', false)).join('')}</div></div>`,
-  foot: `<button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn--primary" data-msg>${icon('send')}<span>Message</span></button>`,
+    <div class="gk-dsec"><h4>Goal for this quarter</h4><div class="ov-mrow"><span>Progress</span>${C.meter(s.goal, s.goal > 0.6 ? 'good' : 'warn')}<b>${Math.round(s.goal * 100)}%</b></div></div>
+    <div class="gk-dsec"><h4>Skills</h4><div class="gk-tags">${s.skills.map((k) => C.tag(k, 'plain', false)).join('')}</div></div>`,
+  foot: `<button type="button" class="gk-btn" data-close>Close</button><button type="button" class="gk-btn gk-btn--primary" data-msg>${icon('send')}<span>Message</span></button>`,
   onMount: (el, close) => el.querySelector('[data-msg]').addEventListener('click', () => { close(); say(`Message sent to ${esc(p.name.split(' ')[0])}`, { icon: 'send' }); }),
 });
 
@@ -384,7 +384,7 @@ const drawer = {
       controls: [
         { type: 'seg', key: 'side', label: 'Side', options: [['right', 'Right'], ['left', 'Left']], value: 'right' },
       ],
-      html: () => `<div class="ov-team">${people.map((p, i) => `<button type="button" class="ov-person" data-p="${i}">${C.av(p, '', i < 3)}<span class="cell__text"><b>${esc(p.name)}</b><small>${esc(p.role)} · ${stats[i].team}</small></span>${icon('chevR')}</button>`).join('')}</div>`,
+      html: () => `<div class="ov-team">${people.map((p, i) => `<button type="button" class="ov-person" data-p="${i}">${C.av(p, '', i < 3)}<span class="gk-cell__text"><b>${esc(p.name)}</b><small>${esc(p.role)} · ${stats[i].team}</small></span>${icon('chevR')}</button>`).join('')}</div>`,
       mount: (stage, c) => {
         M.rise(stage.querySelectorAll('.ov-person'), { y: 14, stagger: 0.04 });
         // listen on the inner element: the stage itself survives re-renders
@@ -399,16 +399,16 @@ O.drawer({
   side: '${c.side}',
   head: C.av(person, 'lg', true),        // shown left of the title
   body: \`
-    <div class="kpis kpis--3">
+    <div class="gk-kpis gk-kpis--3">
       \${C.kpi('Hours this week', C.num(38, '', 'h'))}   <!-- counts up -->
       \${C.kpi('Shifts', C.num(5))}
       \${C.kpi('On time', C.num(98, '', '%'))}
     </div>
-    <div class="dsec"><h4>Details</h4>
-      <dl class="dl"><dt>Team</dt><dd>Studio</dd></dl>
+    <div class="gk-dsec"><h4>Details</h4>
+      <dl class="gk-dl"><dt>Team</dt><dd>Studio</dd></dl>
     </div>
-    <div class="dsec"><h4>Goal</h4>\${C.meter(0.8, 'good')}</div>\`,
-  foot: '<button class="btn" data-close>Close</button><button class="btn btn--primary" data-msg>Message</button>',
+    <div class="gk-dsec"><h4>Goal</h4>\${C.meter(0.8, 'good')}</div>\`,
+  foot: '<button class="gk-btn" data-close>Close</button><button class="gk-btn gk-btn--primary" data-msg>Message</button>',
   onMount: (el, close) => {
     el.querySelector('[data-msg]').addEventListener('click', () => { close(); sendMessage() })
   },
@@ -419,7 +419,7 @@ O.drawer({
     ['drawer({ title, sub, head, body, foot, side, onMount, onClose })', 'Opens a drawer and returns the layer <code>{ el, close() }</code>. Opening a second drawer closes the first.'],
     ['side', '<code>\'right\'</code> (default) or <code>\'left\'</code>. Below 760px it is always a bottom sheet.'],
     ['head', 'HTML placed before the title, e.g. a large avatar.'],
-    ['.dsec / .dl', 'Ready-made styles for a titled section and a two-column list of details.'],
+    ['.gk-dsec / .gk-dl', 'Ready-made styles for a titled section and a two-column list of details.'],
     ['C.num(), C.meter(), C.ring(), C.steps()', 'Played automatically when the drawer opens.'],
   ],
 };
@@ -443,7 +443,7 @@ const toast = {
         { type: 'text', key: 'text', label: 'Message', value: 'Changes saved' },
         { type: 'range', key: 'dur', label: 'Stays for', min: 1.5, max: 8, step: 0.5, value: 4, unit: 's' },
       ],
-      html: () => `<div class="ov-row">${TONES.map(([t, l]) => `<button type="button" class="btn" data-tone="${t}"><i class="ov-dot ov-dot--${t || 'plain'}"></i><span>${l}</span></button>`).join('')}</div>`,
+      html: () => `<div class="ov-row">${TONES.map(([t, l]) => `<button type="button" class="gk-btn" data-tone="${t}"><i class="ov-dot ov-dot--${t || 'plain'}"></i><span>${l}</span></button>`).join('')}</div>`,
       mount: (stage, c) => {
         stage.firstElementChild.addEventListener('click', (e) => {
           const b = e.target.closest('[data-tone]'); if (!b) return;
@@ -467,7 +467,7 @@ O.toast('${c.text}', { duration: ${c.dur * 1000} })              // ms, default 
       controls: [
         { type: 'button', key: 'reset', label: 'Bring all back', icon: 'refresh', run: (stage) => stage.querySelectorAll('.ov-inbox__row[hidden]').forEach((r) => { r.hidden = false; M.slide([r], { y: 8 }); }) },
       ],
-      html: () => `<div class="ov-inbox">${inbox.map(([t, ic], i) => `<div class="ov-inbox__row" data-i="${i}"><span class="ov-file__ico">${icon(ic)}</span><b>${t}</b><button type="button" class="btn btn--sm btn--ghost" data-arch>${icon('box')}<span>Archive</span></button></div>`).join('')}</div>`,
+      html: () => `<div class="ov-inbox">${inbox.map(([t, ic], i) => `<div class="ov-inbox__row" data-i="${i}"><span class="ov-file__ico">${icon(ic)}</span><b>${t}</b><button type="button" class="gk-btn gk-btn--sm gk-btn--ghost" data-arch>${icon('box')}<span>Archive</span></button></div>`).join('')}</div>`,
       mount: (stage) => {
         stage.firstElementChild.addEventListener('click', (e) => {
           const b = e.target.closest('[data-arch]'); if (!b) return;
@@ -497,7 +497,7 @@ function archive(row) {
         { type: 'select', key: 'icon', label: 'Icon', options: ['star', 'heart', 'bell', 'mail', 'coffee', 'flag', 'cake', 'zap'], value: 'heart' },
         { type: 'range', key: 'n', label: 'How many in a row', min: 2, max: 5, value: 3 },
       ],
-      html: () => `<div class="ov-row"><button type="button" class="btn" data-one>${icon('sparkle')}<span>One toast</span></button><button type="button" class="btn btn--primary" data-many>${icon('layers')}<span>Several at once</span></button></div>`,
+      html: () => `<div class="ov-row"><button type="button" class="gk-btn" data-one>${icon('sparkle')}<span>One toast</span></button><button type="button" class="gk-btn gk-btn--primary" data-many>${icon('layers')}<span>Several at once</span></button></div>`,
       mount: (stage, c) => {
         stage.querySelector('[data-one]').addEventListener('click', (e) => { M.pop(e.currentTarget); say('Saved to favourites', { icon: c.icon }); });
         stage.querySelector('[data-many]').addEventListener('click', (e) => {
@@ -558,7 +558,7 @@ const paletteDef = {
         { type: 'text', key: 'ph', label: 'Placeholder', value: 'Search tasks, people, files…' },
         { type: 'text', key: 'empty', label: 'When nothing matches', value: 'No matches' },
       ],
-      html: () => `<div class="ov-palhint"><button type="button" class="search ov-palbtn" data-open>${icon('search')}<span>Search…</span><kbd>${MOD} J</kbd></button><small class="muted">or press <kbd>${MOD}</kbd> <kbd>J</kbd> anywhere on this page</small></div>`,
+      html: () => `<div class="ov-palhint"><button type="button" class="gk-search ov-palbtn" data-open>${icon('search')}<span>Search…</span><kbd>${MOD} J</kbd></button><small class="gk-muted">or press <kbd>${MOD}</kbd> <kbd>J</kbd> anywhere on this page</small></div>`,
       mount: (stage, c) => {
         const run = (what) => () => say(esc(what), { icon: 'arrowR' });
         const match = (q) => (it) => !q || `${it.title} ${it.sub || ''}`.toLowerCase().includes(q);
@@ -658,7 +658,7 @@ const lightboxDef = {
         { type: 'seg', key: 'zoom', label: 'Double-tap zoom', options: [['2', '2×'], ['2.5', '2.5×'], ['3.5', '3.5×']], value: '2.5' },
         { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
       ],
-      html: (c) => `<div class="ov-lb-grid" style="--r:${c.round === '99' ? '50%' : `${c.round}px`}">${LB_SHOTS.map(([k, w, h, cap]) => `<a href="${lbArt(k, w, h)}" data-lightbox="trip"${c.caps ? ` data-caption="${esc(cap)}"` : ''}><img src="${lbArt(k, Math.round(w / 4), Math.round(h / 4))}" alt="${esc(cap)}"></a>`).join('')}</div>`,
+      html: (c) => `<div class="ov-lb-grid" style="--gk-r:${c.round === '99' ? '50%' : `${c.round}px`}">${LB_SHOTS.map(([k, w, h, cap]) => `<a href="${lbArt(k, w, h)}" data-lightbox="trip"${c.caps ? ` data-caption="${esc(cap)}"` : ''}><img src="${lbArt(k, Math.round(w / 4), Math.round(h / 4))}" alt="${esc(cap)}"></a>`).join('')}</div>`,
       mount: (stage, c) => {
         M.reduceMotion(c.rm ? true : null);
         const stop = O.lightboxAll(stage, { zoom: +c.zoom });
@@ -688,7 +688,7 @@ lightboxAll(document.querySelector('#trip')${c.zoom !== '2.5' ? `, { zoom: ${c.z
       controls: [
         { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
       ],
-      html: (c) => `<div class="ov-lb-car"><div class="ov-lb-slides"></div><button type="button" class="btn btn--sm ov-lb-all">${icon('image')}<span>${esc(LB_T[c.lang].all(5))}</span></button></div>`,
+      html: (c) => `<div class="ov-lb-car"><div class="ov-lb-slides"></div><button type="button" class="gk-btn gk-btn--sm ov-lb-all">${icon('image')}<span>${esc(LB_T[c.lang].all(5))}</span></button></div>`,
       mount: (stage, c) => {
         const T = LB_T[c.lang], shots = [3, 1, 6, 0, 4];
         const cr = C.carousel(stage.querySelector('.ov-lb-slides'), { slides: shots.map((k, i) => `<button type="button" class="ov-lb-slide" aria-label="${esc(T.open)}"><img src="${lbArt(k, 900, 600)}" alt="${esc(T.caps[i])}"></button>`), gap: 0, label: T.open });
@@ -716,7 +716,7 @@ el.addEventListener('click', (e) => {
   })
 })`,
           `<div id="bike-photos"></div>`,
-          `#bike-photos .cr__vp { aspect-ratio: 3 / 2; }
+          `#bike-photos .gk-cr__vp { aspect-ratio: 3 / 2; }
 #bike-photos img { width: 100%; height: 100%; object-fit: cover; }`);
       },
     },
@@ -759,11 +759,11 @@ const CTX_T = {
   },
 };
 const ctxCopyName = (name, word) => { const d = name.lastIndexOf('.'); return d > 0 ? `${name.slice(0, d)} (${word})${name.slice(d)}` : `${name} (${word})`; };
-const ctxFileRow = (f, T) => `<li class="cp-contextmenu-file${f.starred ? ' is-starred' : ''}" tabindex="0" data-id="${f.id}">`
+const ctxFileRow = (f, T) => `<li class="cp-contextmenu-file${f.starred ? ' gk-is-starred' : ''}" tabindex="0" data-id="${f.id}">`
   + `<span class="ov-file__ico">${icon(f.icon)}</span>`
-  + `<span class="cell__text"><b class="cp-contextmenu-name">${esc(f.name)}</b><small>${esc(f.size)} · <span data-folder>${esc(T.folders[f.folder])}</span></small></span>`
+  + `<span class="gk-cell__text"><b class="cp-contextmenu-name">${esc(f.name)}</b><small>${esc(f.size)} · <span data-folder>${esc(T.folders[f.folder])}</span></small></span>`
   + `<span class="cp-contextmenu-star" aria-hidden="true">${icon('star')}</span>`
-  + `<button type="button" class="iconbtn iconbtn--sm" data-more aria-label="${esc(T.more)}">${icon('dots')}</button></li>`;
+  + `<button type="button" class="gk-iconbtn gk-iconbtn--sm" data-more aria-label="${esc(T.more)}">${icon('dots')}</button></li>`;
 
 const CTX_TONES = [['yellow', 'Yellow'], ['blue', 'Blue'], ['green', 'Green'], ['pink', 'Pink']];
 const CTX_NOTES = [
@@ -800,7 +800,7 @@ const contextMenuDef = {
           const f = fileOf(row), b = row.querySelector('.cp-contextmenu-name');
           if (!b) return;
           const input = document.createElement('input');
-          input.className = 'input input--sm cp-contextmenu-edit'; input.value = f.name; input.setAttribute('aria-label', T.name);
+          input.className = 'gk-input gk-input--sm cp-contextmenu-edit'; input.value = f.name; input.setAttribute('aria-label', T.name);
           b.replaceWith(input); input.focus();
           const dot = f.name.lastIndexOf('.'); input.setSelectionRange(0, dot > 0 ? dot : f.name.length);
           let done = false;
@@ -830,7 +830,7 @@ const contextMenuDef = {
           O.toast(esc(T.moved(f.name, T.folders[k])), { icon: 'folder' });
         };
         const star = (row, on) => {
-          fileOf(row).starred = on; row.classList.toggle('is-starred', on);
+          fileOf(row).starred = on; row.classList.toggle('gk-is-starred', on);
           if (on) M.pop(row.querySelector('.cp-contextmenu-star'));
         };
         const remove = (row) => {
@@ -921,12 +921,12 @@ moreButton.addEventListener('click', () => {
   <li class="file" tabindex="0" data-id="f1">
     <b>Spring menu.pdf</b>
     <small>2.4 MB · ${T.folders.docs}</small>
-    <button class="iconbtn" aria-label="${T.more}">…</button>
+    <button class="gk-iconbtn" aria-label="${T.more}">…</button>
   </li>
   …
 </ul>`,
         `/* the row whose menu is open gets data-ctx-open */
-.file[data-ctx-open] { border-color: var(--accent-line); box-shadow: 0 0 0 3px var(--accent-soft); }`);
+.file[data-ctx-open] { border-color: var(--gk-accent-line); box-shadow: 0 0 0 3px var(--gk-accent-soft); }`);
       },
     },
     {
@@ -938,7 +938,7 @@ moreButton.addEventListener('click', () => {
         { type: 'switch', key: 'shift', label: 'Shift + right-click shows the browser menu', value: true },
         { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
       ],
-      html: () => `<div class="cp-contextmenu-demo"><p class="cp-contextmenu-tip">${icon('cursor')}<span>Right-click empty space or a note. Press <kbd>N</kbd> on the board for a new note.</span></p><div class="cp-contextmenu-board is-grid" tabindex="0" aria-label="Board">${CTX_NOTES.map(ctxNote).join('')}</div></div>`,
+      html: () => `<div class="cp-contextmenu-demo"><p class="cp-contextmenu-tip">${icon('cursor')}<span>Right-click empty space or a note. Press <kbd>N</kbd> on the board for a new note.</span></p><div class="cp-contextmenu-board gk-is-grid" tabindex="0" aria-label="Board">${CTX_NOTES.map(ctxNote).join('')}</div></div>`,
       mount: (stage, c) => {
         M.reduceMotion(c.rm ? true : null);
         const board = stage.querySelector('.cp-contextmenu-board');
@@ -1010,7 +1010,7 @@ moreButton.addEventListener('click', () => {
             { label: 'New note here', icon: 'plus', kbd: 'N', run: () => add(at) },
             { label: 'Paste', icon: 'copy', kbd: CTX_KEYS.paste, disabled: !clip, hint: clip ? '' : 'Copy a note first', run: () => add(at, clip) },
             { sep: true },
-            { label: 'Show grid', checked: grid, run: (b, item) => { grid = item.checked; b.classList.toggle('is-grid', grid); } },
+            { label: 'Show grid', checked: grid, run: (b, item) => { grid = item.checked; b.classList.toggle('gk-is-grid', grid); } },
             { label: 'Tidy up', icon: 'layers', disabled: count < 2, run: tidy },
             { sep: true },
             { label: 'Clear board', icon: 'trash', danger: true, disabled: !count, run: clear },
@@ -1068,14 +1068,14 @@ contextMenu(board, (event, board) => {
   // Shift + right-click still shows the browser's own menu (nativeOnShift: true)` : `
   nativeOnShift: false,       // Shift + right-click opens this menu too`}
 })`,
-      `<div id="board" class="board grid" tabindex="0" aria-label="Board">
+      `<div id="board" class="board gk-grid" tabindex="0" aria-label="Board">
   <div class="note" data-tone="yellow" tabindex="0"><p>Call the flower supplier</p></div>
   …
 </div>`,
       `.board { position: relative; height: 320px; }
-.board.grid { background-image: radial-gradient(var(--line-2) 1px, transparent 1.4px); background-size: 18px 18px; }
+.board.grid { background-image: radial-gradient(var(--gk-line-2) 1px, transparent 1.4px); background-size: 18px 18px; }
 .note { position: absolute; width: 140px; }
-.note[data-tone="yellow"] { background: var(--warn-soft); }`),
+.note[data-tone="yellow"] { background: var(--gk-warn-soft); }`),
     },
   ],
   api: [
@@ -1134,10 +1134,10 @@ const TOUR_T = {
 const tourApp = (T) => `<div class="cp-tour-app">
   <header class="cp-tour-head"><span class="cp-tour-logo" aria-hidden="true">${icon('store')}</span>
     <label class="cp-tour-search" data-tour="search">${icon('search')}<input type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}"></label>
-    <button type="button" class="btn btn--primary btn--sm cp-tour-new" data-tour="new">${icon('plus')}<span>${esc(T.newBtn)}</span></button>
-    <button type="button" class="iconbtn iconbtn--sm" data-tour="help" aria-label="${esc(T.help)}">${icon('help')}</button></header>
+    <button type="button" class="gk-btn gk-btn--primary gk-btn--sm cp-tour-new" data-tour="new">${icon('plus')}<span>${esc(T.newBtn)}</span></button>
+    <button type="button" class="gk-iconbtn gk-iconbtn--sm" data-tour="help" aria-label="${esc(T.help)}">${icon('help')}</button></header>
   <div class="cp-tour-stats" data-tour="stats">${T.stats.map(([l, v]) => `<div class="cp-tour-stat"><small>${esc(l)}</small><b>${esc(v)}</b></div>`).join('')}</div>
-  <ul class="cp-tour-orders" data-tour="orders">${T.orders.map(([n, who, st, tone]) => `<li><b>${esc(n)}</b><span>${esc(who)}</span><em${tone ? ` class="is-${tone}"` : ''}>${esc(st)}</em></li>`).join('')}</ul>
+  <ul class="cp-tour-orders" data-tour="orders">${T.orders.map(([n, who, st, tone]) => `<li><b>${esc(n)}</b><span>${esc(who)}</span><em${tone ? ` class="gk-is-${tone}"` : ''}>${esc(st)}</em></li>`).join('')}</ul>
 </div>`;
 const tourQ = (s) => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
 const TOUR_TOOLS = [
@@ -1164,7 +1164,7 @@ const tourDef = {
       ],
       html: (c) => {
         const T = TOUR_T[c.lang];
-        return `<div class="cp-tour-demo">${tourApp(T)}<button type="button" class="btn cp-tour-start">${icon('play')}<span>${esc(T.start)}</span></button></div>`;
+        return `<div class="cp-tour-demo">${tourApp(T)}<button type="button" class="gk-btn cp-tour-start">${icon('play')}<span>${esc(T.start)}</span></button></div>`;
       },
       mount: (stage, c) => {
         M.reduceMotion(c.rm ? true : null);
@@ -1202,13 +1202,13 @@ document.querySelector('#tour-btn').addEventListener('click', () => t.start())
 // t.next() · t.prev() · t.go(3) · t.stop() · t.index`,
         `<header>
   <label id="search"><input type="search" placeholder="${esc(T.search)}" aria-label="${esc(T.search)}"></label>
-  <button id="new" class="btn btn--primary">${esc(T.newBtn)}</button>
-  <button id="help" class="iconbtn" aria-label="${esc(T.help)}">…</button>
+  <button id="new" class="gk-btn gk-btn--primary">${esc(T.newBtn)}</button>
+  <button id="help" class="gk-iconbtn" aria-label="${esc(T.help)}">…</button>
 </header>
 <div id="stats">…</div>
 <ul id="orders">…</ul>
 
-<button id="tour-btn" class="btn">${esc(T.start)}</button>`);
+<button id="tour-btn" class="gk-btn">${esc(T.start)}</button>`);
       },
     },
     {
@@ -1220,8 +1220,8 @@ document.querySelector('#tour-btn').addEventListener('click', () => t.start())
         { type: 'switch', key: 'share', label: 'Share button on the page', value: true },
         { type: 'button', key: 'go', label: 'Start the tour', icon: 'play', run: (stage) => stage.__tour?.start() },
       ],
-      html: (c) => `<div class="cp-tour-tools-demo"><div class="cp-tour-card"><div class="cp-tour-canvas">Happy birthday!</div><div class="cp-tour-tools">${TOUR_TOOLS.filter(([, id]) => c.share || id !== 'share').map(([ic, id, label]) => `<button type="button" class="iconbtn iconbtn--sm" data-tour="${id}" aria-label="${esc(label)}">${icon(ic)}</button>`).join('')}</div></div>`
-        + `<div class="cp-tour-row"><button type="button" class="btn btn--sm cp-tour-start">${icon('play')}<span>Start the tour</span></button><span class="cp-tour-now" aria-live="off">t.index = <code>-1</code></span></div></div>`,
+      html: (c) => `<div class="cp-tour-tools-demo"><div class="cp-tour-card"><div class="cp-tour-canvas">Happy birthday!</div><div class="cp-tour-tools">${TOUR_TOOLS.filter(([, id]) => c.share || id !== 'share').map(([ic, id, label]) => `<button type="button" class="gk-iconbtn gk-iconbtn--sm" data-tour="${id}" aria-label="${esc(label)}">${icon(ic)}</button>`).join('')}</div></div>`
+        + `<div class="cp-tour-row"><button type="button" class="gk-btn gk-btn--sm cp-tour-start">${icon('play')}<span>Start the tour</span></button><span class="cp-tour-now" aria-live="off">t.index = <code>-1</code></span></div></div>`,
       mount: (stage, c) => {
         const now = stage.querySelector('.cp-tour-now code');
         const t = O.tour(TOUR_TOOLS.map(([, id, title, text]) => ({ target: stage.querySelector(`[data-tour="${id}"]`) || `#cp-tour-missing-${id}`, title, text })), {
@@ -1247,10 +1247,10 @@ ${TOUR_TOOLS.map(([, id, title, text]) => `  { target: '#${id}', title: '${title
 startBtn.addEventListener('click', () => t.start())
 // one step can have its own side: { target: '#share', placement: 'top', … }`,
         `<div class="tools">
-  <button id="photo" class="iconbtn" aria-label="Add a photo">…</button>
-  <button id="text" class="iconbtn" aria-label="Write on it">…</button>
-  <button id="color" class="iconbtn" aria-label="Pick a colour">…</button>${c.share ? `
-  <button id="share" class="iconbtn" aria-label="Share it">…</button>` : ''}
+  <button id="photo" class="gk-iconbtn" aria-label="Add a photo">…</button>
+  <button id="text" class="gk-iconbtn" aria-label="Write on it">…</button>
+  <button id="color" class="gk-iconbtn" aria-label="Pick a colour">…</button>${c.share ? `
+  <button id="share" class="gk-iconbtn" aria-label="Share it">…</button>` : ''}
 </div>`),
     },
   ],
@@ -1262,13 +1262,13 @@ startBtn.addEventListener('click', () => t.start())
     ['onStep(index, step, t) · onEnd(finished, t)', '<code>finished</code> is <code>true</code> when Done was pressed on the last step, <code>false</code> for Skip, Esc or <code>stop()</code>.'],
     ["words: { label, next, back, skip, done, stepOf: 'Step {n} of {total}' }", 'Button text and the counter. <code>stepOf</code> may also be <code>(n, total) =&gt; text</code>. <code>label</code> names the bubble when a step has no title.'],
   ],
-  notes: '<p>The bubble is a dialog: focus moves to its Next button, Tab stays inside it while the page is dimmed, ← → move between steps, Esc ends the tour, and focus goes back to where it was (usually your “Start” button). Each new step is read out politely. The tour joins the same layer stack as the other overlays, so <code>closeTop()</code> ends it. It follows scrolling and resizing, and a step whose target disappears mid-tour keeps its last place. Colour of the dim: <code>.tour { --tour-dim: rgba(10, 12, 18, .55) }</code>. With reduced motion the spotlight and the bubble jump instead of gliding.</p>',
+  notes: '<p>The bubble is a dialog: focus moves to its Next button, Tab stays inside it while the page is dimmed, ← → move between steps, Esc ends the tour, and focus goes back to where it was (usually your “Start” button). Each new step is read out politely. The tour joins the same layer stack as the other overlays, so <code>closeTop()</code> ends it. It follows scrolling and resizing, and a step whose target disappears mid-tour keeps its last place. Colour of the dim: <code>.gk-tour { --gk-tour-dim: rgba(10, 12, 18, .55) }</code>. With reduced motion the spotlight and the bubble jump instead of gliding.</p>',
 };
 
 /* ======================================================================= */
 /* Loading bar                                                             */
 /* ======================================================================= */
-const LBAR_COLORS = { accent: '', good: 'var(--good)', warn: 'var(--warn)', ink: 'var(--ink)' };
+const LBAR_COLORS = { accent: '', good: 'var(--gk-good)', warn: 'var(--gk-warn)', ink: 'var(--gk-ink)' };
 const LBAR_T = {
   en: {
     words: {}, url: 'shop.example', hint: 'Click a page. “Reports” takes the longest.',
@@ -1375,14 +1375,14 @@ try {
         const timers = new Set();
         let seq = 0;
         const show = (html) => {
-          body.innerHTML = html; body.classList.remove('is-wait');
+          body.innerHTML = html; body.classList.remove('gk-is-wait');
           if (!M.RM()) M.g.fromTo(body.children, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, ease: 'power3.out', clearProps: 'transform,opacity' });
         };
         stage.querySelector('.cp-lbar-nav').addEventListener('click', (e) => {
           const b = e.target.closest('button[data-p]'); if (!b) return;
           const p = T.pages[+b.dataset.p], my = ++seq;
           stage.querySelectorAll('.cp-lbar-nav button').forEach((x) => (x === b ? x.setAttribute('aria-current', 'page') : x.removeAttribute('aria-current')));
-          url.textContent = `${T.url}/${p[0]}`; body.classList.add('is-wait');
+          url.textContent = `${T.url}/${p[0]}`; body.classList.add('gk-is-wait');
           bar.start();
           const id = setTimeout(() => {
             timers.delete(id);
@@ -1424,7 +1424,7 @@ ${c.fail ? `  try {
   ],
   api: [
     ['loadingBar({ mount, height, color, trickle, delay, label, words })', '<code>mount</code>: <code>document.body</code> (default) pins it along the top of the window; any other element puts it along that element’s top edge (made <code>position: relative</code> if it was static). <code>height</code> in px (3), <code>color</code> any CSS colour (the accent). <code>trickle</code>: <code>true</code>, a speed (<code>0.5</code>, <code>2</code>) or <code>false</code>. <code>delay</code>: ms to wait before showing (150), so quick loads never show it.'],
-    ['bar.start() · bar.done() · bar.fail()', 'Every <code>start()</code> needs a <code>done()</code>: with two loads running it finishes after the second. <code>done(true)</code> finishes at once. <code>fail()</code> turns it red (<code>--bad</code>), runs it to the end and fades it.'],
+    ['bar.start() · bar.done() · bar.fail()', 'Every <code>start()</code> needs a <code>done()</code>: with two loads running it finishes after the second. <code>done(true)</code> finishes at once. <code>fail()</code> turns it red (<code>--gk-bad</code>), runs it to the end and fades it.'],
     ['bar.set(0..1) · bar.inc(n)', 'Move it yourself, e.g. with upload progress. Both start the bar if it isn’t running; <code>set(1)</code> finishes it. <code>inc()</code> without a number takes a small step.'],
     ['bar.value · bar.loads · bar.active · bar.el · bar.destroy()', 'Where it is (0–1), how many loads are running, whether it is running, and the bar element.'],
     ['words: { label, loading, done, failed }', '<code>label</code> names the progress bar. <code>loading</code> is announced once when the bar appears, <code>failed</code> on fail, <code>done</code> on done (empty by default, so nothing is said).'],
@@ -1545,8 +1545,8 @@ footerLink.addEventListener('click', () => cookies.open({ settings: true }))`,
           { id: 'marketing', label: 'Marketing', text: 'Shows offers that match what you looked at.' },
           ...(c.cats === '3' ? [{ id: 'preferences', label: 'Preferences', text: 'Remembers your settings and turns on the chat window.' }] : [])];
         const paint = (ck) => stage.querySelectorAll('.cp-ck-scripts li').forEach((li) => {
-          const on = ck.allowed(li.dataset.s), em = li.querySelector('em'), was = li.classList.contains('is-on');
-          li.classList.toggle('is-on', on); em.textContent = on ? 'loaded' : 'waiting';
+          const on = ck.allowed(li.dataset.s), em = li.querySelector('em'), was = li.classList.contains('gk-is-on');
+          li.classList.toggle('gk-is-on', on); em.textContent = on ? 'loaded' : 'waiting';
           if (on && !was) M.pop(li);
         });
         const ck = O.cookieBanner({ mount: stage.querySelector('.cp-ck-view'), storageKey: `${CK_KEY}-2`, version: +c.ver, categories: cats, show: false, onChange: () => paint(ck) });
@@ -1584,7 +1584,7 @@ function load(choices) {
     ['cookies.open({ settings, focus }) · cookies.close()', 'Open it again (for a “Cookie settings” link), with the switches open if <code>settings</code>. It moves focus into the banner unless <code>focus: false</code>, and gives focus back when a choice is made.'],
     ['cookies.reset() · cookies.visible · cookies.el · cookies.destroy()', '<code>reset</code> forgets the saved choice (it does not reopen the banner).'],
     ['words: { label, title, text, accept, reject, settings, save, always, policy }', 'Every text in the banner.'],
-    ['--cookie-w · --cookie-gap', 'Width of the corner card (400px) and the space from the edges (12px).'],
+    ['--gk-cookie-w · --gk-cookie-gap', 'Width of the corner card (400px) and the space from the edges (12px).'],
   ],
   notes: '<p>It is a named region (<code>&lt;section aria-label="Cookie choices"&gt;</code>), not a modal: the page behind stays usable and nothing is trapped. When it shows by itself it does not take focus, but it is placed first in <code>&lt;body&gt;</code> so the first Tab reaches it; <code>open()</code> from a button moves focus into it and puts it back on that button after the choice. Settings is a disclosure button (<code>aria-expanded</code>); each type is a <code>role="switch"</code> named by its label and described by its text, and the locked one is disabled. Esc closes the settings part. It does not join the overlay stack, so Esc and <code>closeTop()</code> never dismiss it without a choice. With reduced motion it appears and goes at once.</p>'
     + '<p>Privacy: optional types are off until the person turns them on, “Reject all” is as easy as “Accept all”, and the banner does not load anything itself — load your scripts in <code>onChange</code> / <code>allowed()</code>. Check what the law where you work asks of you.</p>',

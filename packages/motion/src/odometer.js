@@ -10,7 +10,7 @@ import { g, RM, $$ } from './core.js';
 const state = new WeakMap();
 const LAPS = 3;                                   // each reel holds 0–9 three times so it can roll past 9 → 0
 const DIGIT = /[0-9]/;
-const reelHTML = (() => { let s = ''; for (let k = 0; k < 10 * LAPS; k++) s += `<span>${k % 10}</span>`; return `<span class="odo__reel">${s}</span>`; })();
+const reelHTML = (() => { let s = ''; for (let k = 0; k < 10 * LAPS; k++) s += `<span>${k % 10}</span>`; return `<span class="gk-odo__reel">${s}</span>`; })();
 const toY = (idx) => -(idx / (10 * LAPS)) * 100;  // reel index → yPercent
 const fromY = (y) => (-y / 100) * 10 * LAPS;
 
@@ -38,8 +38,8 @@ const slotsOf = (text) => {
 
 const makeCell = (slot) => {
   const el = document.createElement('span');
-  if (slot.digit !== undefined) { el.className = 'odo__cell odo__col'; el.innerHTML = reelHTML; }
-  else { el.className = 'odo__cell odo__ch'; el.textContent = slot.ch === ' ' ? ' ' : slot.ch; }
+  if (slot.digit !== undefined) { el.className = 'gk-odo__cell gk-odo__col'; el.innerHTML = reelHTML; }
+  else { el.className = 'gk-odo__cell gk-odo__ch'; el.textContent = slot.ch === ' ' ? ' ' : slot.ch; }
   el.dataset.key = slot.key;
   return el;
 };
@@ -67,10 +67,10 @@ export const odometer = (el, value, opts = {}) => {
   if (first) {
     s = { o: { duration: 0.9, stagger: 0.06, direction: 'auto', ease: 'back.out(1.15)' }, value: null, text: null, tl: null };
     state.set(el, s);
-    el.classList.add('odo');
+    el.classList.add('gk-odo');
     el.textContent = '';
-    s.sr = document.createElement('span'); s.sr.className = 'odo__sr';
-    s.vis = document.createElement('span'); s.vis.className = 'odo__vis'; s.vis.setAttribute('aria-hidden', 'true');
+    s.sr = document.createElement('span'); s.sr.className = 'gk-odo__sr';
+    s.vis = document.createElement('span'); s.vis.className = 'gk-odo__vis'; s.vis.setAttribute('aria-hidden', 'true');
     el.append(s.sr, s.vis);
   }
   const { from, ...keep } = opts;
@@ -97,7 +97,7 @@ export const odometer = (el, value, opts = {}) => {
   // put the cells for the new text in order (reuse a cell when its key is still there)
   slots.forEach((slot) => {
     let cell = byKey.get(slot.key);
-    if (cell && !cell.classList.contains('is-leaving')) {
+    if (cell && !cell.classList.contains('gk-is-leaving')) {
       if (slot.digit !== undefined) moves.push([cell, slot.digit, false]);
       else if (cell.textContent !== slot.ch) swapChar(tl, cell, slot.ch, dir, o);
     } else {
@@ -111,10 +111,10 @@ export const odometer = (el, value, opts = {}) => {
   let anchor = null;
   for (let i = before.length - 1; i >= 0; i--) {
     const c = before[i];
-    if (keepKeys.has(c.dataset.key) && !c.classList.contains('is-leaving')) { anchor = c; continue; }
+    if (keepKeys.has(c.dataset.key) && !c.classList.contains('gk-is-leaving')) { anchor = c; continue; }
     s.vis.insertBefore(c, anchor); anchor = c;
-    if (!c.classList.contains('is-leaving')) {
-      c.classList.add('is-leaving');
+    if (!c.classList.contains('gk-is-leaving')) {
+      c.classList.add('gk-is-leaving');
       tl.to(c, { width: 0, opacity: 0, duration: o.duration * 0.6, ease: 'power2.inOut', onComplete: () => c.remove() }, 0);
     }
   }
@@ -165,5 +165,5 @@ odometer.value = (el) => state.get($$(el)[0])?.value;
 odometer.clear = (el) => {
   el = $$(el)[0]; const s = el && state.get(el); if (!s) return;
   s.tl?.kill(); g.killTweensOf(s.vis.querySelectorAll('*'));
-  el.classList.remove('odo'); el.textContent = s.text ?? ''; state.delete(el);
+  el.classList.remove('gk-odo'); el.textContent = s.text ?? ''; state.delete(el);
 };

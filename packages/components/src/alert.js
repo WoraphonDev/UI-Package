@@ -44,19 +44,19 @@ export const alert = (el, opts = {}) => {
 
   el.innerHTML = '';
   const root = document.createElement('div');
-  root.className = `al al--${look}`;
-  root.innerHTML = '<div class="al__box"><span class="al__ic" aria-hidden="true"></span>'
-    + '<div class="al__txt" aria-atomic="true"><strong class="al__title"></strong><div class="al__body"></div></div>'
-    + '<div class="al__acts"></div>'
-    + `${o.dismissible ? `<button type="button" class="al__x" aria-label="${esc(W.close)}">${icon('close')}</button>` : ''}</div>`;
-  const box = root.firstElementChild, ic = box.querySelector('.al__ic'), txt = box.querySelector('.al__txt'),
-    title = txt.firstElementChild, body = txt.lastElementChild, acts = box.querySelector('.al__acts'), xb = box.querySelector('.al__x');
+  root.className = `gk-al gk-al--${look}`;
+  root.innerHTML = '<div class="gk-al__box"><span class="gk-al__ic" aria-hidden="true"></span>'
+    + '<div class="gk-al__txt" aria-atomic="true"><strong class="gk-al__title"></strong><div class="gk-al__body"></div></div>'
+    + '<div class="gk-al__acts"></div>'
+    + `${o.dismissible ? `<button type="button" class="gk-al__x" aria-label="${esc(W.close)}">${icon('close')}</button>` : ''}</div>`;
+  const box = root.firstElementChild, ic = box.querySelector('.gk-al__ic'), txt = box.querySelector('.gk-al__txt'),
+    title = txt.firstElementChild, body = txt.lastElementChild, acts = box.querySelector('.gk-al__acts'), xb = box.querySelector('.gk-al__x');
 
   /* ---------- painting ---------- */
   const iconName = () => (s.icon === false ? null : s.icon || ICONS[s.tone]);
   const paintTone = () => {
-    TONES.forEach((t) => root.classList.toggle(`al--${t}`, t === s.tone));
-    root.classList.toggle('al--still', RM());   // no colour cross-fade with reduced motion
+    TONES.forEach((t) => root.classList.toggle(`gk-al--${t}`, t === s.tone));
+    root.classList.toggle('gk-al--still', RM());   // no colour cross-fade with reduced motion
     const loud = s.tone === 'warn' || s.tone === 'bad';
     txt.setAttribute('role', loud ? 'alert' : 'status');
     txt.setAttribute('aria-live', loud ? 'assertive' : 'polite');
@@ -65,7 +65,7 @@ export const alert = (el, opts = {}) => {
     const n = iconName();
     if ((ic.dataset.i || '') === (n || '')) return;
     ic.dataset.i = n || ''; ic.innerHTML = n ? icon(n) : ''; ic.hidden = !n;
-    root.classList.toggle('al--noicon', !n);
+    root.classList.toggle('gk-al--noicon', !n);
   };
   const paintText = () => {
     title.textContent = s.title; title.hidden = !s.title;
@@ -74,7 +74,7 @@ export const alert = (el, opts = {}) => {
     body.hidden = !s.body;
   };
   const paintActs = () => {
-    acts.innerHTML = s.actions.map((a, i) => `<button type="button" class="btn btn--sm al__act${a.primary ? ' al__act--primary' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('');
+    acts.innerHTML = s.actions.map((a, i) => `<button type="button" class="gk-btn gk-btn--sm gk-al__act${a.primary ? ' gk-al__act--primary' : ''}" data-i="${i}">${esc(a.label)}</button>`).join('');
     acts.hidden = !s.actions.length;
   };
   paintTone(); paintIcon(); paintText(); paintActs();
@@ -82,7 +82,7 @@ export const alert = (el, opts = {}) => {
   /* ---------- motion ---------- */
   /** Finish what is still running (an update or the first grow) before the next change. */
   const settle = () => { if (tl && !closing) { const t = tl; t.progress(1); if (tl === t) tl = null; } };
-  const tidy = () => { root.classList.remove('is-moving'); g.set([root, box, ic, txt], { clearProps: 'height,opacity,transform' }); };
+  const tidy = () => { root.classList.remove('gk-is-moving'); g.set([root, box, ic, txt], { clearProps: 'height,opacity,transform' }); };
 
   const show = () => {
     if (open && !closing) return Promise.resolve();
@@ -93,9 +93,9 @@ export const alert = (el, opts = {}) => {
     paintTone();
     if (RM()) { tidy(); return Promise.resolve(); }
     const h0 = fresh ? 0 : root.offsetHeight;
-    root.classList.add('is-moving');
+    root.classList.add('gk-is-moving');
     return new Promise((resolve) => {
-      tl = g.timeline({ onComplete: () => { tl = null; root.classList.remove('is-moving'); resolve(); } });
+      tl = g.timeline({ onComplete: () => { tl = null; root.classList.remove('gk-is-moving'); resolve(); } });
       tl.fromTo(root, { height: h0 }, { height: 'auto', duration: 0.5, ease: 'power3.out', clearProps: 'height' }, 0);
       if (fresh) {
         tl.fromTo(box, { opacity: 0, y: look === 'banner' ? -10 : -6, scale: look === 'banner' ? 1 : 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: 'power3.out', clearProps: 'opacity,transform' }, 0.04)
@@ -116,7 +116,7 @@ export const alert = (el, opts = {}) => {
         resolve(); o.onClose?.(api);
       };
       if (RM() || !root.isConnected) { end(); return; }
-      root.classList.add('is-moving');
+      root.classList.add('gk-is-moving');
       tl = g.timeline({ onComplete: end });
       tl.to(box, { opacity: 0, y: look === 'banner' ? -10 : -4, scale: look === 'banner' ? 1 : 0.98, duration: 0.24, ease: 'power2.in' }, 0)
         .fromTo(root, { height: root.offsetHeight }, { height: 0, duration: 0.38, ease: 'power3.inOut' }, 0.06);
@@ -140,15 +140,15 @@ export const alert = (el, opts = {}) => {
     if (textCh) {   // the old text, left where it was, slides up and away
       ghost = txt.cloneNode(true);
       ghost.removeAttribute('role'); ghost.removeAttribute('aria-live'); ghost.setAttribute('aria-hidden', 'true');
-      ghost.className = 'al__txt al__ghost';
+      ghost.className = 'gk-al__txt gk-al__ghost';
       ghost.style.cssText = `left:${txt.offsetLeft}px;top:${txt.offsetTop}px;width:${txt.offsetWidth}px`;
     }
     paintTone();   // colours cross-fade (CSS transitions)
     paintText(); if (actCh) paintActs();
     if (ghost) box.append(ghost);
     const h1 = root.offsetHeight, OUT = 0.15;
-    root.classList.add('is-moving');
-    tl = g.timeline({ onComplete: () => { tl = null; ghost?.remove(); root.classList.remove('is-moving'); if (ic.hidden) g.set(ic, { clearProps: 'transform,opacity' }); } });
+    root.classList.add('gk-is-moving');
+    tl = g.timeline({ onComplete: () => { tl = null; ghost?.remove(); root.classList.remove('gk-is-moving'); if (ic.hidden) g.set(ic, { clearProps: 'transform,opacity' }); } });
     if (Math.abs(h1 - h0) > 1) tl.fromTo(root, { height: h0 }, { height: h1, duration: 0.42, ease: 'power3.inOut', clearProps: 'height' }, 0);
     if (ghost) {
       tl.to(ghost, { opacity: 0, y: -10, duration: 0.2, ease: 'power2.in' }, 0)
@@ -175,7 +175,7 @@ export const alert = (el, opts = {}) => {
 
   /* ---------- events ---------- */
   on(acts, 'click', async (e) => {
-    const b = e.target.closest('.al__act'); if (!b) return;
+    const b = e.target.closest('.gk-al__act'); if (!b) return;
     const a = s.actions[+b.dataset.i]; if (!a?.run) return;
     const r = a.run(api, b);
     if (r && typeof r.then === 'function') {

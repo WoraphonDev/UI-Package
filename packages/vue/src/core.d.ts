@@ -95,7 +95,7 @@ export interface IconProps {
   /** Stroke width (1.7). */
   stroke?: number | string;
 }
-/** <Icon name="search" /> — the kit's stroke icon as a real <svg class="ico">. */
+/** <Icon name="search" /> — the kit's stroke icon as a real <svg class="gk-ico">. */
 export const Icon: GeckoComponent<IconProps>;
 /** An icon: a name ('check'), a component or a VNode. */
 export type IconLike = string | Component | VNode;

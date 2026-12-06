@@ -16,9 +16,9 @@ const WORDS = {
   reached: 'Goal reached',
   valuetext: (value, goal, zone) => `${value}${zone ? ` (${zone})` : ''}${goal ? `, goal ${goal}` : ''}`,
 };
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', ink: 'var(--ink-2)', muted: 'var(--muted)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)', muted: 'var(--gk-muted)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? 'var(--accent)' : TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : String(t)));
+const toColor = (t) => (!t ? 'var(--gk-accent)' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r2 = (v) => Math.round(v * 100) / 100;
@@ -66,25 +66,25 @@ export const gauge = (el, opts = {}) => {
 
   const zoneSvg = zones.map((z) => {
     const a = frac(z.from) * 100, len = frac(z.to) * 100 - a;
-    return len > 0 ? `<path class="gge__zone" d="${ARC}" pathLength="100" stroke-dasharray="${r2(len)} 200" stroke-dashoffset="${r2(-a)}" style="--c:${esc(z.color)}"/>` : '';
+    return len > 0 ? `<path class="gk-gge__zone" d="${ARC}" pathLength="100" stroke-dasharray="${r2(len)} 200" stroke-dashoffset="${r2(-a)}" style="--gk-c:${esc(z.color)}"/>` : '';
   }).join('');
   let goalSvg = '';
   if (goal != null) {
     const f = clamp(frac(goal), 0, 1), [x1, y1] = at(f, R - SW / 2 - 4), [x2, y2] = at(f, R + SW / 2 + 4);
-    goalSvg = `<line class="gge__goal" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
+    goalSvg = `<line class="gk-gge__goal" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   }
-  el.innerHTML = `<div class="gge${o.needle ? '' : ' gge--inside'}${zones.length ? ' gge--zones' : ''}" style="--gge-size:${size}px">`
-    + `<div class="gge__dial" role="meter" aria-label="${esc(name)}" aria-valuemin="${min}" aria-valuemax="${max}">`
-    + `<svg class="gge__svg" viewBox="0 0 200 ${H}" aria-hidden="true" xmlns="${NS}">`
-    + `<path class="gge__track" d="${ARC}"/>${zoneSvg}`
-    + `<path class="gge__fill" d="${ARC}" pathLength="100" stroke-dasharray="0 200"/>${goalSvg}`
-    + (o.needle ? `<g class="gge__needle"><path d="M${CX - 3.6} ${CY}L${CX - 0.9} ${r2(tip)}Q${CX} ${r2(tip - 2)} ${CX + 0.9} ${r2(tip)}L${CX + 3.6} ${CY}Z"/><circle class="gge__hub" cx="${CX}" cy="${CY}" r="7"/><circle class="gge__pin" cx="${CX}" cy="${CY}" r="2"/></g>` : '')
-    + (o.ends ? `<text class="gge__end" x="${CX - R}" y="${CY + 17}" text-anchor="middle">${esc(fmt(min))}</text><text class="gge__end" x="${CX + R}" y="${CY + 17}" text-anchor="middle">${esc(fmt(max))}</text>` : '')
-    + `</svg><div class="gge__read" aria-hidden="true"><b class="gge__num"></b>${o.label ? `<span class="gge__label">${esc(o.label)}</span>` : ''}${goal != null ? '<span class="gge__target"></span>' : ''}</div></div>`
-    + '<span class="gge__sr" role="status"></span></div>';
+  el.innerHTML = `<div class="gk-gge${o.needle ? '' : ' gk-gge--inside'}${zones.length ? ' gk-gge--zones' : ''}" style="--gk-gge-size:${size}px">`
+    + `<div class="gk-gge__dial" role="meter" aria-label="${esc(name)}" aria-valuemin="${min}" aria-valuemax="${max}">`
+    + `<svg class="gk-gge__svg" viewBox="0 0 200 ${H}" aria-hidden="true" xmlns="${NS}">`
+    + `<path class="gk-gge__track" d="${ARC}"/>${zoneSvg}`
+    + `<path class="gk-gge__fill" d="${ARC}" pathLength="100" stroke-dasharray="0 200"/>${goalSvg}`
+    + (o.needle ? `<g class="gk-gge__needle"><path d="M${CX - 3.6} ${CY}L${CX - 0.9} ${r2(tip)}Q${CX} ${r2(tip - 2)} ${CX + 0.9} ${r2(tip)}L${CX + 3.6} ${CY}Z"/><circle class="gk-gge__hub" cx="${CX}" cy="${CY}" r="7"/><circle class="gk-gge__pin" cx="${CX}" cy="${CY}" r="2"/></g>` : '')
+    + (o.ends ? `<text class="gk-gge__end" x="${CX - R}" y="${CY + 17}" text-anchor="middle">${esc(fmt(min))}</text><text class="gk-gge__end" x="${CX + R}" y="${CY + 17}" text-anchor="middle">${esc(fmt(max))}</text>` : '')
+    + `</svg><div class="gk-gge__read" aria-hidden="true"><b class="gk-gge__num"></b>${o.label ? `<span class="gk-gge__label">${esc(o.label)}</span>` : ''}${goal != null ? '<span class="gk-gge__target"></span>' : ''}</div></div>`
+    + '<span class="gk-gge__sr" role="status"></span></div>';
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
-  const dial = $('.gge__dial'), fill = $('.gge__fill'), needle = $('.gge__needle'), goalEl = $('.gge__goal');
-  const numEl = $('.gge__num'), target = $('.gge__target'), live = $('[role="status"]');
+  const dial = $('.gk-gge__dial'), fill = $('.gk-gge__fill'), needle = $('.gk-gge__needle'), goalEl = $('.gk-gge__goal');
+  const numEl = $('.gk-gge__num'), target = $('.gk-gge__target'), live = $('[role="status"]');
   const say = (t) => { live.textContent = ''; live.textContent = t; };
 
   /* ---------- state: F drives the arc + number, N the needle (it overshoots a little) ---------- */
@@ -95,7 +95,7 @@ export const gauge = (el, opts = {}) => {
     const f = clamp(frac(F.v), 0, 1);
     fill.setAttribute('stroke-dasharray', `${r2(f * 100)} 200`);
     const c = zones.length ? zoneAt(F.v)?.color || toColor(o.tone) : toColor(o.tone);
-    if (c !== lastColor) { lastColor = c; fill.style.setProperty('--c', c); }
+    if (c !== lastColor) { lastColor = c; fill.style.setProperty('--gk-c', c); }
     numEl.textContent = fmt(Math.round(F.v * 10 ** dp) / 10 ** dp);
     if (needle) needle.setAttribute('transform', `rotate(${r2(clamp(frac(N.v), -0.04, 1.04) * 180 - 90)} ${CX} ${CY})`);
   };
@@ -104,7 +104,7 @@ export const gauge = (el, opts = {}) => {
     dial.setAttribute('aria-valuenow', String(clamp(value, min, max)));
     dial.setAttribute('aria-valuetext', W.valuetext(fmt(value), goal != null ? fmt(goal) : '', z?.label || ''));
     const reached = goal != null && value >= goal;
-    root.classList.toggle('is-reached', reached);
+    root.classList.toggle('gk-is-reached', reached);
     if (target) target.textContent = reached ? W.reached : W.goal(fmt(goal));
     return reached;
   };

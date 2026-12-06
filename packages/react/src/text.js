@@ -143,10 +143,10 @@ export const Typewriter = owned('Typewriter', {
   keys: ['phrases', 'speed', 'jitter', 'eraseSpeed', 'erase', 'hold', 'gap', 'delay', 'loop', 'caret', 'whenVisible', 'locale', 'label', 'onPhrase', 'paused'],
   handle: true,
   children: (o, c) => { if (!o.phrases) { const t = textOf(c); o.phrases = t ? [t] : []; } },
-  cls: (o) => cx('tw', 'tw--' + caretOf(o.caret)),
+  cls: (o) => cx('gk-tw', 'gk-tw--' + caretOf(o.caret)),
   kids: (o) => [
-    h('span', { key: 's', className: 'tw__sr', suppressHydrationWarning: true }, o.label ?? listText(o.phrases, o.locale)),
-    h('span', { key: 'v', className: 'tw__vis', 'aria-hidden': true }, h('span', { className: 'tw__text' }), h('i', { className: 'tw__caret' })),
+    h('span', { key: 's', className: 'gk-tw__sr', suppressHydrationWarning: true }, o.label ?? listText(o.phrases, o.locale)),
+    h('span', { key: 'v', className: 'gk-tw__vis', 'aria-hidden': true }, h('span', { className: 'gk-tw__text' }), h('i', { className: 'gk-tw__caret' })),
   ],
   run: (el, { paused, ...o }) => { const t = M.typewriter(el, o); if (paused) t?.pause(); return t; },
   update(t, next, prev) {
@@ -169,12 +169,12 @@ export const Rotator = owned('Rotator', {
   keys: ['words', 'every', 'effect', 'duration', 'ease', 'stagger', 'auto', 'whenVisible', 'locale', 'label', 'onChange', 'index', 'paused', 'pill'],
   defaults: { words: [] },
   handle: true,
-  cls: (o) => cx('rot', o.pill && 'rot--pill'),
+  cls: (o) => cx('gk-rot', o.pill && 'gk-rot--pill'),
   kids: (o) => {
     const w = o.words[o.index ?? 0] ?? o.words[0] ?? '';
     return [
-      h('span', { key: 's', className: 'rot__sr', suppressHydrationWarning: true }, o.label ?? listText(o.words, o.locale)),
-      h('span', { key: 'b', className: 'rot__box', 'aria-hidden': true }, h('span', { className: 'rot__sizer' }, w), h('span', { className: 'rot__w' }, w)),
+      h('span', { key: 's', className: 'gk-rot__sr', suppressHydrationWarning: true }, o.label ?? listText(o.words, o.locale)),
+      h('span', { key: 'b', className: 'gk-rot__box', 'aria-hidden': true }, h('span', { className: 'gk-rot__sizer' }, w), h('span', { className: 'gk-rot__w' }, w)),
     ];
   },
   run: (el, { index, paused, pill, ...o }) => {
@@ -205,7 +205,7 @@ const ShineMotion = enhancer('Shine', (el, o) => M.shine(el, o), {
  */
 export const Shine = forwardRef(function Shine({ className, ...props }, ref) {
   const look = SHINE_LOOKS.includes(props.look) ? props.look : 'gradient';
-  return h(ShineMotion, { ...props, ref, className: cx('shine', 'shine--' + look, className) });
+  return h(ShineMotion, { ...props, ref, className: cx('gk-shine', 'gk-shine--' + look, className) });
 });
 Shine.displayName = 'Shine';
 
@@ -294,7 +294,7 @@ export const BlurIn = forwardRef(function BlurIn({ as, blur, y, duration, stagge
 
 /**
  * <ScrollProgress />   or   <ScrollProgress root={panelRef} onChange={(p) => setRead(p)} />
- * Same as scrollProgress(bar, { root, onChange }): a thin line on .scroll-progress that fills as the page (or the
+ * Same as scrollProgress(bar, { root, onChange }): a thin line on .gk-scroll-progress that fills as the page (or the
  * scrolling box root) is read. onChange(progress 0…1).
  */
 export const ScrollProgress = forwardRef(function ScrollProgress({ root, onChange, className, ...rest }, ref) {
@@ -304,7 +304,7 @@ export const ScrollProgress = forwardRef(function ScrollProgress({ root, onChang
     const p = M.scrollProgress(el.current, { root: resolve(root), onChange: (v) => cb.current?.(v) });
     return () => p.destroy();
   }, [root]);
-  return h('div', { ref: el, 'aria-hidden': true, ...rest, className: cx('scroll-progress', className) });
+  return h('div', { ref: el, 'aria-hidden': true, ...rest, className: cx('gk-scroll-progress', className) });
 });
 
 /* ---------------- Odometer ---------------- */
@@ -323,7 +323,7 @@ const ODO_KEYS = ['value', 'format', 'locale', 'duration', 'stagger', 'direction
 export const Odometer = owned('Odometer', {
   keys: ODO_KEYS,
   defaults: { value: 0 },
-  cls: () => 'odo',
+  cls: () => 'gk-odo',
   kids: (o) => odoText(o.from ?? o.value, o),
   run: (el, { value, ...o }) => { M.odometer(el, value, o); return null; },
   end: (_, el) => M.odometer.clear(el),

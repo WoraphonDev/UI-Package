@@ -13,35 +13,35 @@ let uid = 0;
  * labels: false shows icons only (labels stay for screen readers). goo: false shows the plain shapes.
  */
 export const liquidBar = (items, { active = 0, label = 'Main', labels = true, goo = true } = {}) => {
-  const id = `lq-goo-${++uid}`;
+  const id = `gk-lq-goo-${++uid}`;
   const tabs = items.map((it, i) => {
     const tag = it.href ? 'a' : 'button', attrs = it.href ? `href="${esc(it.href)}"` : 'type="button"';
-    return `<${tag} class="lq__tab${i === active ? ' is-on' : ''}" ${attrs}${i === active ? ' aria-current="page"' : ''}><span class="lq__ic" aria-hidden="true">${it.icon || ''}</span><span class="lq__lb">${esc(it.label)}</span></${tag}>`;
+    return `<${tag} class="gk-lq__tab${i === active ? ' gk-is-on' : ''}" ${attrs}${i === active ? ' aria-current="page"' : ''}><span class="gk-lq__ic" aria-hidden="true">${it.icon || ''}</span><span class="gk-lq__lb">${esc(it.label)}</span></${tag}>`;
   }).join('');
-  const cls = ['lq', labels ? '' : 'lq--icons', goo ? '' : 'lq--plain'].filter(Boolean).join(' ');
-  return `<nav class="${cls}" aria-label="${esc(label)}" style="--lq-goo: url(#${id})">`
-    + `<svg class="lq__defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id}" x="-10%" y="-90%" width="120%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter></svg>`
-    + '<span class="lq__goo" aria-hidden="true"><span class="lq__body"></span><span class="lq__drop"></span><span class="lq__drop"></span><span class="lq__bub"></span></span>'
-    + `<span class="lq__dot" aria-hidden="true"></span>${tabs}</nav>`;
+  const cls = ['gk-lq', labels ? '' : 'gk-lq--icons', goo ? '' : 'gk-lq--plain'].filter(Boolean).join(' ');
+  return `<nav class="${cls}" aria-label="${esc(label)}" style="--gk-lq-goo: url(#${id})">`
+    + `<svg class="gk-lq__defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id}" x="-10%" y="-90%" width="120%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter></svg>`
+    + '<span class="gk-lq__goo" aria-hidden="true"><span class="gk-lq__body"></span><span class="gk-lq__drop"></span><span class="gk-lq__drop"></span><span class="gk-lq__bub"></span></span>'
+    + `<span class="gk-lq__dot" aria-hidden="true"></span>${tabs}</nav>`;
 };
 
 /**
  * const bar = liquidTabs(el, { mode: 'dip'|'glide', splash: true, onChange(index, tab) })
- * el: a .lq nav from liquidBar(), or a box that holds one.
+ * el: a .gk-lq nav from liquidBar(), or a box that holds one.
  * Clicks and the arrow keys pick a tab. Links still navigate; onChange runs first.
  * Returns { el, opts, index, select(i, { animate }), place(), destroy() }.
  */
 export const liquidTabs = (el, opts = {}) => {
   el = $$(el)[0];
-  const nav = el?.matches('.lq') ? el : el?.querySelector('.lq');
+  const nav = el?.matches('.gk-lq') ? el : el?.querySelector('.gk-lq');
   if (!nav) return null;
   if (nav.__lq) { Object.assign(nav.__lq.opts, opts); return nav.__lq; }
   const o = { mode: 'dip', splash: true, onChange: null, ...opts };
-  const tabs = [...nav.querySelectorAll('.lq__tab')];
-  const bub = nav.querySelector('.lq__bub'), dot = nav.querySelector('.lq__dot'), drops = [...nav.querySelectorAll('.lq__drop')];
+  const tabs = [...nav.querySelectorAll('.gk-lq__tab')];
+  const bub = nav.querySelector('.gk-lq__bub'), dot = nav.querySelector('.gk-lq__dot'), drops = [...nav.querySelectorAll('.gk-lq__drop')];
   let index = Math.max(0, tabs.findIndex((t) => t.hasAttribute('aria-current'))), tl = null;
 
-  const icon = (t) => t.querySelector('.lq__ic');
+  const icon = (t) => t.querySelector('.gk-lq__ic');
   const cx = (t) => t.offsetLeft + t.offsetWidth / 2;
   /** How far the icon must move up so it sits in the middle of the bubble's coloured dot. */
   const rise = (t) => { const ic = icon(t); return dot.offsetTop + dot.offsetHeight / 2 - (t.offsetTop + ic.offsetTop + ic.offsetHeight / 2); };
@@ -52,7 +52,7 @@ export const liquidTabs = (el, opts = {}) => {
     const t = tabs[index]; if (!t) return;
     g.set(bub, { x: at(t, bub), y: 0, scale: 1 }); g.set(dot, { x: at(t, dot), y: 0, scale: 1 });
     g.set(drops, { x: at(t, drops[0]), y: 0, scale: 0 });
-    tabs.forEach((tb, k) => { tb.classList.toggle('is-on', k === index); g.set(icon(tb), { y: k === index ? rise(tb) : 0 }); });
+    tabs.forEach((tb, k) => { tb.classList.toggle('gk-is-on', k === index); g.set(icon(tb), { y: k === index ? rise(tb) : 0 }); });
   };
 
   const splashAt = (tl, t, time) => {
@@ -79,7 +79,7 @@ export const liquidTabs = (el, opts = {}) => {
 
       const dist = Math.abs(cx(to) - cx(from)), travel = Math.min(0.6, 0.3 + dist / 900);
       tl = g.timeline();
-      from.classList.remove('is-on');
+      from.classList.remove('gk-is-on');
       tl.to(icon(from), { y: 0, duration: 0.35, ease: 'back.out(2)' }, 0);
       let land;
       if (o.mode === 'glide') {
@@ -106,7 +106,7 @@ export const liquidTabs = (el, opts = {}) => {
         [[bub, B], [dot, Dt]].forEach(([e, s]) => tl.fromTo(e, { scaleX: s, scaleY: s }, { keyframes: { scaleX: [s, 1.14, 0.95, 1], scaleY: [s, 0.86, 1.05, 1] }, duration: 0.6, ease: 'power1.out', immediateRender: false }, land));
         splashAt(tl, to, land + 0.08);
       }
-      tl.add(() => to.classList.add('is-on'), land + 0.1)
+      tl.add(() => to.classList.add('gk-is-on'), land + 0.1)
         .to(icon(to), { y: rise(to), duration: 0.5, ease: 'back.out(2.4)' }, land);
       return tl;
     },

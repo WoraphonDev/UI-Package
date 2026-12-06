@@ -20,8 +20,8 @@ const SIDES = ['bottom', 'top', 'right', 'left'];
 let uid = 0;
 
 const host = () => {
-  let h = document.getElementById('t-layers');
-  if (!h) { h = document.createElement('div'); h.id = 't-layers'; document.body.appendChild(h); }
+  let h = document.getElementById('gk-layers');
+  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
   return h;
 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -67,7 +67,7 @@ export function tour(steps, opts = {}) {
   const o = { start: 0, placement: 'auto', padding: 8, radius: null, backdrop: true, scroll: true, words: null, onStep: null, onEnd: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const list = (steps || []).filter(Boolean);
-  const id = `tour-${++uid}`;
+  const id = `gk-tour-${++uid}`;
   let R = null;            // the open tour: elements + state (null when closed)
   let index = -1, dead = false;
 
@@ -123,7 +123,7 @@ export function tour(steps, opts = {}) {
   const putSpot = (r, T) => { r.S = T; g.set(r.spot, { x: T.x, y: T.y, width: Math.max(0, T.w), height: Math.max(0, T.h), borderRadius: Math.max(0, T.r) }); };
   const putPop = (Q) => {
     R.P = Q; g.set(R.pop, { x: Q.x, y: Q.y });
-    R.card.style.setProperty('--a', `${Q.a}px`);
+    R.card.style.setProperty('--gk-a', `${Q.a}px`);
     if (R.pop.dataset.side !== Q.side) {
       R.pop.dataset.side = Q.side;
       if (!RM() && R.popOn) g.fromTo(R.arrow, { opacity: 0 }, { opacity: 1, duration: 0.25, delay: 0.15 });
@@ -186,7 +186,7 @@ export function tour(steps, opts = {}) {
     if (s.title) { R.card.setAttribute('aria-labelledby', `${id}-t`); R.card.removeAttribute('aria-label'); }
     else { R.card.removeAttribute('aria-labelledby'); R.card.setAttribute('aria-label', W.label); }
     if (R.dots.children.length !== total) R.dots.innerHTML = '<i></i>'.repeat(total);
-    [...R.dots.children].forEach((d, j) => { d.classList.toggle('is-on', j === pos); d.classList.toggle('is-done', j < pos); });
+    [...R.dots.children].forEach((d, j) => { d.classList.toggle('gk-is-on', j === pos); d.classList.toggle('gk-is-done', j < pos); });
     R.dots.hidden = total < 2;
     const backHadFocus = document.activeElement === R.backBtn;
     R.backBtn.hidden = pos <= 0;
@@ -203,7 +203,7 @@ export function tour(steps, opts = {}) {
     R.cur = { s, el, own: el ? parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0 : 0, last: null };
     const said = fill(i);
     if (!first) R.sr.textContent = said;     // the first step is read out when focus moves into the bubble
-    R.spot.classList.toggle('is-empty', !el);
+    R.spot.classList.toggle('gk-is-empty', !el);
     R.ro.disconnect(); R.ro.observe(R.card); if (el) R.ro.observe(el);
     const scrolls = !!(o.scroll && el && !inView(el));
     if (scrolls) el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: RM() ? 'instant' : 'smooth' });
@@ -233,22 +233,22 @@ export function tour(steps, opts = {}) {
   const build = () => {
     const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
     const root = document.createElement('div');
-    root.className = `tour${o.backdrop ? '' : ' tour--bare'}`;
-    root.innerHTML = `${o.backdrop ? '<div class="tour__block"></div>' : ''}<div class="tour__spot" aria-hidden="true"></div>`
-      + `<div class="tour__pop" data-side="none"><div class="tour__card" role="dialog" aria-modal="${o.backdrop ? 'true' : 'false'}" aria-describedby="${id}-d" tabindex="-1">`
-      + '<span class="tour__arrow" aria-hidden="true"></span>'
-      + '<div class="tour__top"><p class="tour__step"></p><span class="tour__dots" aria-hidden="true"></span></div>'
-      + `<h3 class="tour__title" id="${id}-t"></h3><div class="tour__text" id="${id}-d"></div>`
-      + `<div class="tour__foot"><button type="button" class="btn btn--ghost btn--sm tour__skip">${esc(W.skip)}</button><span class="tour__fill"></span>`
-      + `<button type="button" class="btn btn--sm tour__back">${esc(W.back)}</button><button type="button" class="btn btn--primary btn--sm tour__next">${esc(W.next)}</button></div>`
-      + '</div></div><span class="tour__sr" role="status" aria-live="polite"></span>';
+    root.className = `gk-tour${o.backdrop ? '' : ' gk-tour--bare'}`;
+    root.innerHTML = `${o.backdrop ? '<div class="gk-tour__block"></div>' : ''}<div class="gk-tour__spot" aria-hidden="true"></div>`
+      + `<div class="gk-tour__pop" data-side="none"><div class="gk-tour__card" role="dialog" aria-modal="${o.backdrop ? 'true' : 'false'}" aria-describedby="${id}-d" tabindex="-1">`
+      + '<span class="gk-tour__arrow" aria-hidden="true"></span>'
+      + '<div class="gk-tour__top"><p class="gk-tour__step"></p><span class="gk-tour__dots" aria-hidden="true"></span></div>'
+      + `<h3 class="gk-tour__title" id="${id}-t"></h3><div class="gk-tour__text" id="${id}-d"></div>`
+      + `<div class="gk-tour__foot"><button type="button" class="gk-btn gk-btn--ghost gk-btn--sm gk-tour__skip">${esc(W.skip)}</button><span class="gk-tour__fill"></span>`
+      + `<button type="button" class="gk-btn gk-btn--sm gk-tour__back">${esc(W.back)}</button><button type="button" class="gk-btn gk-btn--primary gk-btn--sm gk-tour__next">${esc(W.next)}</button></div>`
+      + '</div></div><span class="gk-tour__sr" role="status" aria-live="polite"></span>';
     host().append(root);
     const q = (s) => root.querySelector(s);
     R = {
       ac, root, first: true, popOn: false, closing: false, tw: null, raf: 0, wait: 0,
-      back: document.activeElement, block: q('.tour__block'), spot: q('.tour__spot'), pop: q('.tour__pop'), card: q('.tour__card'), arrow: q('.tour__arrow'),
-      stepEl: q('.tour__step'), dots: q('.tour__dots'), titleEl: q('.tour__title'), textEl: q('.tour__text'), sr: q('.tour__sr'),
-      skipBtn: q('.tour__skip'), backBtn: q('.tour__back'), nextBtn: q('.tour__next'),
+      back: document.activeElement, block: q('.gk-tour__block'), spot: q('.gk-tour__spot'), pop: q('.gk-tour__pop'), card: q('.gk-tour__card'), arrow: q('.gk-tour__arrow'),
+      stepEl: q('.gk-tour__step'), dots: q('.gk-tour__dots'), titleEl: q('.gk-tour__title'), textEl: q('.gk-tour__text'), sr: q('.gk-tour__sr'),
+      skipBtn: q('.gk-tour__skip'), backBtn: q('.gk-tour__back'), nextBtn: q('.gk-tour__next'),
       S: iris(), P: { x: 0, y: 0, a: 0, side: 'none' }, ro: new ResizeObserver(refresh),
     };
     R.layer = { kind: 'tour', el: root, close: () => end(false) };

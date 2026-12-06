@@ -63,7 +63,7 @@ const mark = (text, q) => {
  * })
  * cb.value · cb.option · cb.isOpen · cb.set(value) · cb.clear() · cb.open() · cb.close() · cb.focus()
  * cb.setOptions(list) · cb.destroy()
- * List height: --cb-list-h (300px).
+ * List height: --gk-cb-list-h (300px).
  */
 export const combobox = (el, opts = {}) => {
   el = $$(el)[0];
@@ -71,24 +71,24 @@ export const combobox = (el, opts = {}) => {
   const o = { options: [], source: null, value: null, placeholder: null, clearable: true, allowCustom: false, minChars: 0, debounce: 150, maxResults: 50, name: '', disabled: false, label: '', words: null, onChange: null, onInput: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
-  const id = `cb${++seq}`;
+  const id = `gk-cb${++seq}`;
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
 
-  el.innerHTML = `<div class="cb${o.disabled ? ' is-disabled' : ''}">`
-    + (o.label ? `<label class="cb__label" id="${id}-lb" for="${id}-in">${esc(o.label)}</label>` : '')
-    + `<div class="cb__field"><span class="cb__lead" aria-hidden="true"></span>`
-    + `<input class="cb__input" id="${id}-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(W.placeholder)}"${o.label ? '' : ` aria-label="${esc(W.placeholder)}"`}${o.disabled ? ' disabled' : ''}>`
-    + `<span class="cb__side"><span class="cb__spin" aria-hidden="true"></span>`
-    + (o.clearable ? `<button type="button" class="cb__clear" tabindex="-1" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">${icon('close')}</button>` : '')
-    + `<button type="button" class="cb__chev" tabindex="-1" aria-label="${esc(W.toggle)}" aria-controls="${id}-list" aria-expanded="false"${o.disabled ? ' disabled' : ''}>${icon('down')}</button></span></div>`
-    + `<div class="cb__pop" hidden><span class="cb__pill" aria-hidden="true"></span>`
-    + `<div class="cb__list" id="${id}-list" role="listbox"${o.label ? ` aria-labelledby="${id}-lb"` : ` aria-label="${esc(W.placeholder)}"`}></div>`
-    + '<div class="cb__note" hidden></div></div>'
-    + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="cb__sr" role="status"></span></div>`;
-  const root = el.firstElementChild, field = root.querySelector('.cb__field'), input = root.querySelector('.cb__input');
-  const pop = root.querySelector('.cb__pop'), list = root.querySelector('.cb__list'), note = root.querySelector('.cb__note');
-  const pill = root.querySelector('.cb__pill'), lead = root.querySelector('.cb__lead'), chev = root.querySelector('.cb__chev');
-  const hidden = root.querySelector('input[type="hidden"]'), sr = root.querySelector('.cb__sr');
+  el.innerHTML = `<div class="gk-cb${o.disabled ? ' gk-is-disabled' : ''}">`
+    + (o.label ? `<label class="gk-cb__label" id="${id}-lb" for="${id}-in">${esc(o.label)}</label>` : '')
+    + `<div class="gk-cb__field"><span class="gk-cb__lead" aria-hidden="true"></span>`
+    + `<input class="gk-cb__input" id="${id}-in" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(W.placeholder)}"${o.label ? '' : ` aria-label="${esc(W.placeholder)}"`}${o.disabled ? ' disabled' : ''}>`
+    + `<span class="gk-cb__side"><span class="gk-cb__spin" aria-hidden="true"></span>`
+    + (o.clearable ? `<button type="button" class="gk-cb__clear" tabindex="-1" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">${icon('close')}</button>` : '')
+    + `<button type="button" class="gk-cb__chev" tabindex="-1" aria-label="${esc(W.toggle)}" aria-controls="${id}-list" aria-expanded="false"${o.disabled ? ' disabled' : ''}>${icon('down')}</button></span></div>`
+    + `<div class="gk-cb__pop" hidden><span class="gk-cb__pill" aria-hidden="true"></span>`
+    + `<div class="gk-cb__list" id="${id}-list" role="listbox"${o.label ? ` aria-labelledby="${id}-lb"` : ` aria-label="${esc(W.placeholder)}"`}></div>`
+    + '<div class="gk-cb__note" hidden></div></div>'
+    + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="gk-cb__sr" role="status"></span></div>`;
+  const root = el.firstElementChild, field = root.querySelector('.gk-cb__field'), input = root.querySelector('.gk-cb__input');
+  const pop = root.querySelector('.gk-cb__pop'), list = root.querySelector('.gk-cb__list'), note = root.querySelector('.gk-cb__note');
+  const pill = root.querySelector('.gk-cb__pill'), lead = root.querySelector('.gk-cb__lead'), chev = root.querySelector('.gk-cb__chev');
+  const hidden = root.querySelector('input[type="hidden"]'), sr = root.querySelector('.gk-cb__sr');
 
   let options = normal(o.options);
   let chosen = null;          // the picked option
@@ -111,10 +111,10 @@ export const combobox = (el, opts = {}) => {
   /** Show the picked option in the field (and the hidden input). */
   const sync = () => {
     endGhost();
-    root.classList.toggle('has-value', !!chosen);
+    root.classList.toggle('gk-has-value', !!chosen);
     input.value = chosen ? chosen.label : '';
     lead.innerHTML = chosen?.icon ? icon(chosen.icon) : '';
-    root.classList.toggle('has-lead', !!chosen?.icon);
+    root.classList.toggle('gk-has-lead', !!chosen?.icon);
     if (hidden) hidden.value = chosen ? chosen.value : '';
     typed = false;
   };
@@ -122,10 +122,10 @@ export const combobox = (el, opts = {}) => {
   /* ---------- the list ---------- */
   const optHTML = (x, i, q) => {
     const on = !!chosen && !chosen.custom && x.value === chosen.value;
-    return `<div class="cb__opt${on ? ' is-on' : ''}${x.disabled ? ' is-off' : ''}" role="option" id="${id}-o${i}" data-i="${i}" aria-selected="${on}"${x.disabled ? ' aria-disabled="true"' : ''}>`
-      + (x.icon ? `<span class="cb__ic">${icon(x.icon)}</span>` : '')
-      + `<span class="cb__text"><span class="cb__name">${mark(x.label, q)}</span>${x.sub ? `<small>${mark(x.sub, q)}</small>` : ''}</span>`
-      + `<span class="cb__tick">${icon('check')}</span></div>`;
+    return `<div class="gk-cb__opt${on ? ' gk-is-on' : ''}${x.disabled ? ' gk-is-off' : ''}" role="option" id="${id}-o${i}" data-i="${i}" aria-selected="${on}"${x.disabled ? ' aria-disabled="true"' : ''}>`
+      + (x.icon ? `<span class="gk-cb__ic">${icon(x.icon)}</span>` : '')
+      + `<span class="gk-cb__text"><span class="gk-cb__name">${mark(x.label, q)}</span>${x.sub ? `<small>${mark(x.sub, q)}</small>` : ''}</span>`
+      + `<span class="gk-cb__tick">${icon('check')}</span></div>`;
   };
   const render = () => {
     const q = query(), few = short(), fq = fold(q);
@@ -138,14 +138,14 @@ export const combobox = (el, opts = {}) => {
       if ((x.group || null) !== grp) {
         if (grp) html += '</div>';
         grp = x.group || null;
-        if (grp) { gi++; html += `<div class="cb__grp" role="group" aria-labelledby="${id}-g${gi}"><div class="cb__group" id="${id}-g${gi}">${esc(grp)}</div>`; }
+        if (grp) { gi++; html += `<div class="gk-cb__grp" role="group" aria-labelledby="${id}-g${gi}"><div class="gk-cb__group" id="${id}-g${gi}">${esc(grp)}</div>`; }
       }
       html += optHTML(x, rows.length, q);
       rows.push({ x, off: !!x.disabled });
     });
     if (grp) html += '</div>';
     if (o.allowCustom && q && !few && !hits.some((x) => fold(x.label) === fq)) {
-      html += `<div class="cb__opt cb__opt--custom" role="option" id="${id}-o${rows.length}" data-i="${rows.length}" aria-selected="false"><span class="cb__ic">${icon('plus')}</span><span class="cb__text"><span class="cb__name">${esc(W.custom(q))}</span></span></div>`;
+      html += `<div class="gk-cb__opt gk-cb__opt--custom" role="option" id="${id}-o${rows.length}" data-i="${rows.length}" aria-selected="false"><span class="gk-cb__ic">${icon('plus')}</span><span class="gk-cb__text"><span class="gk-cb__name">${esc(W.custom(q))}</span></span></div>`;
       rows.push({ custom: q, off: false });
     }
     list.innerHTML = html;
@@ -153,14 +153,14 @@ export const combobox = (el, opts = {}) => {
     // the line under the rows: searching / failed / type more / nothing found
     const busy = !!o.source && state === 'loading';
     let kind = '', text = '';
-    if (o.source && state === 'error' && !few) { kind = 'error'; text = `${icon('alert')}<span>${esc(W.error)}</span><button type="button" class="cb__retry">${esc(W.retry)}</button>`; }
-    else if (busy && !rows.length) { kind = 'loading'; text = `<span class="cb__spin"></span><span>${esc(W.loading)}</span>`; }
+    if (o.source && state === 'error' && !few) { kind = 'error'; text = `${icon('alert')}<span>${esc(W.error)}</span><button type="button" class="gk-cb__retry">${esc(W.retry)}</button>`; }
+    else if (busy && !rows.length) { kind = 'loading'; text = `<span class="gk-cb__spin"></span><span>${esc(W.loading)}</span>`; }
     else if (few && o.minChars) { kind = 'min'; text = `<span>${esc(W.min(o.minChars))}</span>`; }
     else if (!rows.length && !busy) { kind = 'empty'; text = `<span>${esc(W.empty)}</span>`; }
-    note.className = `cb__note${kind ? ` cb__note--${kind}` : ''}`;
+    note.className = `gk-cb__note${kind ? ` gk-cb__note--${kind}` : ''}`;
     note.innerHTML = text; note.hidden = !kind;
-    root.classList.toggle('is-busy', busy);
-    list.classList.toggle('is-stale', busy && rows.length > 0);
+    root.classList.toggle('gk-is-busy', busy);
+    list.classList.toggle('gk-is-stale', busy && rows.length > 0);
 
     // which row is active: the same one as before, else the first match, else the picked one
     const keep = was ? rows.findIndex((r) => (was.custom != null ? r.custom != null : r.x && r.x.value === was.x?.value)) : -1;
@@ -178,8 +178,8 @@ export const combobox = (el, opts = {}) => {
   };
   /** Mark the active row; the pill stretches to it (animate) or jumps there. */
   const paint = (animate = true, scroll = true) => {
-    const els = list.querySelectorAll('.cb__opt');
-    els.forEach((r, i) => r.classList.toggle('is-active', i === active));
+    const els = list.querySelectorAll('.gk-cb__opt');
+    els.forEach((r, i) => r.classList.toggle('gk-is-active', i === active));
     const row = els[active] || null;
     if (row) { input.setAttribute('aria-activedescendant', row.id); if (scroll) ensure(row); }
     else input.removeAttribute('aria-activedescendant');
@@ -235,21 +235,21 @@ export const combobox = (el, opts = {}) => {
     }
     const r = field.getBoundingClientRect(), below = bottom - r.bottom - 12, above = r.top - top - 12;
     const up = below < 220 && above > below;
-    root.classList.toggle('is-up', up);
-    pop.style.maxHeight = `min(var(--cb-list-h, 300px), ${Math.max(120, Math.floor(up ? above : below))}px)`;
+    root.classList.toggle('gk-is-up', up);
+    pop.style.maxHeight = `min(var(--gk-cb-list-h, 300px), ${Math.max(120, Math.floor(up ? above : below))}px)`;
   };
   const open = () => {
     if (isOpen || o.disabled) return;
-    isOpen = true; root.classList.add('is-open');
+    isOpen = true; root.classList.add('gk-is-open');
     input.setAttribute('aria-expanded', 'true'); chev.setAttribute('aria-expanded', 'true');
     place(); pop.hidden = false;
     if (o.source && !short() && (state === 'idle' || state === 'error' || (state === 'ready' && lastQ !== query()))) ask(true);
     rows = []; active = -1;
     render();
     if (RM()) return;
-    const up = root.classList.contains('is-up');
+    const up = root.classList.contains('gk-is-up');
     g.fromTo(pop, { opacity: 0, y: up ? 6 : -6, scale: 0.97 }, { opacity: 1, y: 0, scale: 1, duration: 0.22, ease: 'power3.out', overwrite: true, clearProps: 'transform,opacity' });
-    g.fromTo([...list.querySelectorAll('.cb__opt')].slice(0, 8), { opacity: 0, y: up ? 4 : -4 }, { opacity: 1, y: 0, duration: 0.24, stagger: 0.018, ease: 'power2.out', clearProps: 'transform,opacity' });
+    g.fromTo([...list.querySelectorAll('.gk-cb__opt')].slice(0, 8), { opacity: 0, y: up ? 4 : -4 }, { opacity: 1, y: 0, duration: 0.24, stagger: 0.018, ease: 'power2.out', clearProps: 'transform,opacity' });
   };
   /** Leaving the field: keep typed text (allowCustom), clear on empty text, or put the pick back. */
   const settleText = () => {
@@ -267,28 +267,28 @@ export const combobox = (el, opts = {}) => {
     if (how === 'blur') settleText();
     else if (how === 'revert' && typed) sync();
     if (!isOpen) return;
-    isOpen = false; active = -1; root.classList.remove('is-open', 'is-busy');
+    isOpen = false; active = -1; root.classList.remove('gk-is-open', 'gk-is-busy');
     input.setAttribute('aria-expanded', 'false'); chev.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
     if (state === 'loading') { req?.abort(); req = null; state = lastQ == null ? 'idle' : 'ready'; }   // no one is looking any more
     const done = () => { if (!isOpen) { pop.hidden = true; g.set(pop, { clearProps: 'transform,opacity' }); } };
     if (RM()) { done(); return; }
-    g.to(pop, { opacity: 0, y: root.classList.contains('is-up') ? 4 : -4, duration: 0.13, ease: 'power2.in', overwrite: true, onComplete: done });
+    g.to(pop, { opacity: 0, y: root.classList.contains('gk-is-up') ? 4 : -4, duration: 0.13, ease: 'power2.in', overwrite: true, onComplete: done });
   };
 
   /* ---------- picking ---------- */
   const endGhost = () => {
     if (!ghost) return;
     g.killTweensOf(ghost); ghost.remove(); ghost = null;
-    root.classList.remove('is-settling');
+    root.classList.remove('gk-is-settling');
   };
   /** The picked label travels from its row into the field. */
   const settleIn = (from) => {
     if (RM() || !from || !input.value) return;
     const rr = root.getBoundingClientRect(), ir = input.getBoundingClientRect(), pl = parseFloat(getComputedStyle(input).paddingLeft) || 0;
     const gh = document.createElement('span');
-    gh.className = 'cb__ghost'; gh.setAttribute('aria-hidden', 'true'); gh.textContent = input.value;
+    gh.className = 'gk-cb__ghost'; gh.setAttribute('aria-hidden', 'true'); gh.textContent = input.value;
     root.append(gh); ghost = gh;
-    root.classList.add('is-settling');
+    root.classList.add('gk-is-settling');
     const h = gh.offsetHeight;
     g.fromTo(gh, { x: from.left - rr.left, y: from.top - rr.top + (from.height - h) / 2 },
       { x: ir.left - rr.left + pl, y: ir.top - rr.top + (ir.height - h) / 2, duration: 0.42, ease: 'power3.inOut', onComplete: endGhost });
@@ -306,8 +306,8 @@ export const combobox = (el, opts = {}) => {
   const choose = (i) => {
     const r = rows[i];
     if (!r || r.off) return;
-    const row = list.querySelectorAll('.cb__opt')[i];
-    const from = row?.querySelector('.cb__name')?.getBoundingClientRect() || null;
+    const row = list.querySelectorAll('.gk-cb__opt')[i];
+    const from = row?.querySelector('.gk-cb__name')?.getBoundingClientRect() || null;
     if (r.custom != null) commit(exact(r.custom) || { value: r.custom, label: r.custom, custom: true }, from);
     else commit(r.x, from);
   };
@@ -315,15 +315,15 @@ export const combobox = (el, opts = {}) => {
   /* ---------- events ---------- */
   on(field, 'pointerdown', (e) => {
     if (o.disabled || e.button > 0) return;
-    if (e.target.closest('.cb__clear')) { e.preventDefault(); api.clear(); input.focus(); return; }
+    if (e.target.closest('.gk-cb__clear')) { e.preventDefault(); api.clear(); input.focus(); return; }
     if (e.target !== input) e.preventDefault();
     focusedByPointer = document.activeElement !== input;
     input.focus();
-    if (e.target.closest('.cb__chev')) { isOpen ? close('revert') : open(); return; }
+    if (e.target.closest('.gk-cb__chev')) { isOpen ? close('revert') : open(); return; }
     if (!isOpen) open();
   });
   on(input, 'focus', () => {
-    root.classList.add('is-focus');
+    root.classList.add('gk-is-focus');
     if (chosen && !typed && !focusedByPointer) input.select();     // Tab in: typing replaces the pick
   });
   on(input, 'click', () => { if (focusedByPointer && chosen && !typed) input.select(); focusedByPointer = false; });
@@ -367,20 +367,20 @@ export const combobox = (el, opts = {}) => {
   });
   on(pop, 'pointerdown', (e) => e.preventDefault());     // keep the focus in the field
   on(pop, 'click', (e) => {
-    if (e.target.closest('.cb__retry')) { ask(true); render(); return; }
-    const r = e.target.closest('.cb__opt');
+    if (e.target.closest('.gk-cb__retry')) { ask(true); render(); return; }
+    const r = e.target.closest('.gk-cb__opt');
     if (!r) return;
     active = +r.dataset.i; paint(false, false); choose(active);
   });
   on(pop, 'pointermove', (e) => {
     if (e.pointerType === 'touch') return;
-    const r = e.target.closest('.cb__opt');
-    if (!r || +r.dataset.i === active || r.classList.contains('is-off')) return;
+    const r = e.target.closest('.gk-cb__opt');
+    if (!r || +r.dataset.i === active || r.classList.contains('gk-is-off')) return;
     active = +r.dataset.i; paint(true, false);
   });
   on(root, 'focusout', (e) => {
     if (root.contains(e.relatedTarget)) return;
-    root.classList.remove('is-focus');
+    root.classList.remove('gk-is-focus');
     focusedByPointer = false;
     close('blur');
   });
@@ -410,7 +410,7 @@ export const combobox = (el, opts = {}) => {
     destroy() {
       ac.abort(); req?.abort(); req = null;
       clearTimeout(askT); clearTimeout(sayT);
-      endGhost(); g.killTweensOf([pop, lead, pill, ...list.querySelectorAll('.cb__opt')]);
+      endGhost(); g.killTweensOf([pop, lead, pill, ...list.querySelectorAll('.gk-cb__opt')]);
       el.innerHTML = '';
     },
   };

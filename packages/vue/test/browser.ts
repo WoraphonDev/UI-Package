@@ -78,7 +78,7 @@ async function checkAll(names?: string[]) {
     const sec = document.querySelector<HTMLElement>(`section[data-fx="${CSS.escape(f.name)}"]`);
     if (!sec) continue;
     current = f.name;
-    sec.classList.add('is-on'); scrollTo(0, 0);
+    sec.classList.add('gk-is-on'); scrollTo(0, 0);
     const box = { state: {} as Record<string, any>, logged: [] as unknown[][] };
     let app: App | null = null;
     try { app = makeApp(f, true, box); app.mount(sec); } catch (e) { report('hydrate throws: ' + ((e as Error)?.stack || e)); }
@@ -103,7 +103,7 @@ async function checkAll(names?: string[]) {
       again.unmount();
     } catch (e) { report('second mount throws: ' + ((e as Error)?.stack || e)); }
     await leftovers(sec, 'the second unmount');
-    sec.classList.remove('is-on');
+    sec.classList.remove('gk-is-on');
   }
   current = '(page)';
   return problems;

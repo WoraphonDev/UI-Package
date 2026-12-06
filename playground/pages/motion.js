@@ -30,7 +30,7 @@ const MO_FILES = [['Menu photos.zip', '24 MB · yesterday', 'image'], ['Rota —
 const LQ_TABS = [['Home', 'home'], ['Rota', 'calendar'], ['Inbox', 'mail'], ['Team', 'people'], ['Settings', 'settings']];
 const LQ_ICONS = [['Search', 'search'], ['Home', 'home'], ['Saved', 'heart'], ['Profile', 'people']];
 const lqScreen = (i) => { const [t, ic] = LQ_TABS[i]; return `<h4>${t}</h4>${Array.from({ length: [3, 4, 2, 3, 4][i] }, (_, k) => `<div class="mo-phone__card"><i>${k ? '' : icon(ic)}</i><span><b style="width:${[70, 52, 64, 46][k % 4]}%"></b><b></b></span></div>`).join('')}`; };
-const lqVars = (c) => (c.skin === 'colour' ? `--lq-bg: ${c.color}; --lq-ink: rgba(255, 255, 255, .72); --lq-on: #fff; --lq-on-ink: ${c.color}; --lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--lq-on: ${c.color};` : '');
+const lqVars = (c) => (c.skin === 'colour' ? `--gk-lq-bg: ${c.color}; --gk-lq-ink: rgba(255, 255, 255, .72); --gk-lq-on: #fff; --gk-lq-on-ink: ${c.color}; --gk-lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--gk-lq-on: ${c.color};` : '');
 /* Expanding search demo: a short menu to filter. */
 const MO_MENU = [['Green curry', 120], ['Pad thai', 90], ['Mango sticky rice', 80], ['Tom yum soup', 140], ['Som tam', 70], ['Khao soi', 110], ['Massaman curry', 130], ['Thai iced tea', 45]];
 const MO_DL = [['Menu photos.zip', 6.4, 'image'], ['Rota — week 49.pdf', 1.2, 'calendar'], ['Supplier prices.xlsx', 3.5, 'table']];
@@ -92,9 +92,9 @@ const randomiseKpis = (stage, c) => stage.querySelectorAll('[data-count]').forEa
   el.dataset.count = next;
   M.count(el, next, fmtOf(el), { duration: c.duration, delay: i * 0.06 });
   M.tick(el, better);
-  const d = el.closest('.kpi').querySelector('.mo-delta');
+  const d = el.closest('.gk-kpi').querySelector('.mo-delta');
   d.textContent = `${up ? '▲' : '▼'} ${Math.abs(Math.round(((next - old) / (old || 1)) * 100))}% vs before`;
-  d.classList.toggle('is-up', better); d.classList.toggle('is-down', !better);
+  d.classList.toggle('gk-is-up', better); d.classList.toggle('gk-is-down', !better);
   M.flash(d);
 });
 const LIVE = [['/home', 1204], ['/pricing', 312], ['/docs', 877], ['/blog', 146]];
@@ -134,7 +134,7 @@ const ODO_T = {
     note: (period, y) => (period === 'month' ? 'จ่ายรายเดือน' : `จ่ายปีละ ฿${(y * 12).toLocaleString('th-TH')}`) },
 };
 const odoMoney = (T) => ({ style: 'currency', currency: T.currency, minimumFractionDigits: 0, maximumFractionDigits: 0 });
-const odoPlans = (T) => T.plans.map(([name], i) => `<section class="cp-odometer-plan${i === 1 ? ' is-pick' : ''}">
+const odoPlans = (T) => T.plans.map(([name], i) => `<section class="cp-odometer-plan${i === 1 ? ' gk-is-pick' : ''}">
   <h3>${esc(name)}${i === 1 ? `<small>${esc(T.popular)}</small>` : ''}</h3>
   <p class="cp-odometer-price"><b data-plan="${i}"></b><small>${esc(T.per)}</small></p>
   <p class="cp-odometer-note" data-note="${i}"></p>
@@ -151,14 +151,14 @@ const odoKpis = (stage, c, big = false) => stage.querySelectorAll('[data-kpi]').
   let next = big && i === 0 ? (old >= 100000 ? Math.round(old / 10) : old * 10) : k.gen();
   if (next === old) next = k.gen();
   M.odometer(el, next, { duration: c.duration, stagger: c.stagger, direction: c.direction });
-  const d = el.closest('.kpi').querySelector('.cp-odometer-delta'), up = next >= old;
+  const d = el.closest('.gk-kpi').querySelector('.cp-odometer-delta'), up = next >= old;
   d.textContent = `${up ? '▲' : '▼'} ${Math.abs(Math.round(((next - old) / (old || 1)) * 100))}%`;
-  d.classList.toggle('is-up', up); d.classList.toggle('is-down', !up);
+  d.classList.toggle('gk-is-up', up); d.classList.toggle('gk-is-down', !up);
 });
 
 /* ---------------- confetti: shape and colour sets for the demos ---------------- */
 const CF_SHAPES = { mix: ['rect', 'circle', 'strip'], paper: ['rect', 'strip'], dots: ['circle'], stars: ['star', 'circle'] };
-const CF_COLORS = { theme: null, warm: ['#ff7a45', '#ffb020', '#ff4d6d', '#ffd166'], accent: ['var(--accent)', 'var(--accent-2)', 'var(--accent-line)'] };
+const CF_COLORS = { theme: null, warm: ['#ff7a45', '#ffb020', '#ff4d6d', '#ffd166'], accent: ['var(--gk-accent)', 'var(--gk-accent-2)', 'var(--gk-accent-line)'] };
 const cfColorsCode = (k) => (k === 'theme' ? '' : `colors: [${CF_COLORS[k].map((x) => `'${x}'`).join(', ')}]`);
 /** Where the payment demo fires from: one burst, or a list of [origin, extra options]. */
 const cfFrom = (where, btn) => (where === 'corners'
@@ -203,7 +203,7 @@ const MQ_T = {
   en: { title: 'Trusted by shops and cafés across town', label: 'Our customers', words: null, ticker: ['Open every day', 'Free helmets', 'Drop-off at your hotel', 'Kids’ seats', 'Rain covers'] },
   th: { title: 'ร้านค้าและคาเฟ่ทั่วเมืองไว้ใจเรา', label: 'ลูกค้าของเรา', words: { pause: 'หยุดเลื่อน', play: 'เลื่อนต่อ' }, ticker: ['เปิดทุกวัน', 'หมวกกันน็อกฟรี', 'ส่งถึงโรงแรม', 'มีเบาะเด็ก', 'มีผ้าคลุมกันฝน'] },
 };
-const mqRow = (list) => `<ul>${list.map(([n, s, h]) => `<li class="mo-mq__logo"><i style="--s:${s};--c:var(--hue-${h})"></i>${esc(n)}</li>`).join('')}</ul>`;
+const mqRow = (list) => `<ul>${list.map(([n, s, h]) => `<li class="mo-mq__logo"><i style="--s:${s};--gk-c:var(--gk-hue-${h})"></i>${esc(n)}</li>`).join('')}</ul>`;
 /* Spotlight demo */
 const SPOT_FEATURES = [['bike', 'Serviced weekly', 'Brakes, tyres and chain checked every Monday.'], ['lock', 'Lock included', 'A strong lock and a spare key with every bike.'], ['pin', 'Three shops', 'Pick up at one, drop off at another.'], ['clock', 'Open 7 to 7', 'Every day, holidays too.']];
 const SPOT_PLANS = [['Hour', '฿80', 'Short trips around town'], ['Day', '฿350', 'The whole river loop'], ['Week', '฿1,900', 'Your bike for the trip']];
@@ -244,8 +244,8 @@ export default {
         code: (c) => [
           { label: 'JS', lang: 'js', code: `import { indicator, trackIndicator } from '@gecko-ui-kit/motion'
 
-const nav = document.querySelector('.menu')
-const pill = nav.querySelector('.menu__pill')
+const nav = document.querySelector('.gk-menu')
+const pill = nav.querySelector('.gk-menu__pill')
 const current = () => nav.querySelector('[aria-current]')
 
 const opts = { radius: ${c.shape === 'pill' ? 99 : 2}${c.shape === 'line' ? ', line: true' : ''}, lead: ${c.lead}, trail: ${c.trail} }
@@ -258,17 +258,17 @@ nav.addEventListener('click', (e) => {
   nav.querySelectorAll('button').forEach((b) => b.toggleAttribute('aria-current', b === item))
   indicator(pill, item, opts)                            // stretch + snap
 })` },
-          { label: 'HTML', lang: 'html', code: `<nav class="menu">
-  <span class="menu__pill"></span>
+          { label: 'HTML', lang: 'html', code: `<nav class="gk-menu">
+  <span class="gk-menu__pill"></span>
   <button aria-current="page">Home</button>
   <button>Projects</button>
   <button>Calendar</button>
 </nav>` },
-          { label: 'CSS', lang: 'css', code: `.menu { position: relative; display: flex; gap: 4px; }
+          { label: 'CSS', lang: 'css', code: `.gk-menu { position: relative; display: flex; gap: 4px; }
 /* the pill covers the whole menu; clip-path cuts it down to the active item */
-.menu__pill { position: absolute; inset: 0; background: var(--accent); opacity: 0; pointer-events: none; }
-.menu button { position: relative; padding: 10px 16px; }
-.menu [aria-current] { color: white; }` },
+.gk-menu__pill { position: absolute; inset: 0; background: var(--gk-accent); opacity: 0; pointer-events: none; }
+.gk-menu button { position: relative; padding: 10px 16px; }
+.gk-menu [aria-current] { color: white; }` },
         ],
       },
     ],
@@ -306,7 +306,7 @@ nav.addEventListener('click', (e) => {
             <div class="mo-app__nav">${C.iconBtn('chevL', 'Previous page', { size: 'sm', attrs: 'data-go="-1"' })}${C.iconBtn('chevR', 'Next page', { size: 'sm', attrs: 'data-go="1"' })}</div></div>
           <div class="mo-app__view">${appPage(0)}</div></div>`,
         mount: (stage, c) => {
-          const view = stage.querySelector('.mo-app__view'), tabs = stage.querySelector('.tabs');
+          const view = stage.querySelector('.mo-app__view'), tabs = stage.querySelector('.gk-tabs');
           const items = () => [...tabs.querySelectorAll('[data-v]')];
           let cur = 0;
           const go = (next, dir, fromTab) => {
@@ -314,7 +314,7 @@ nav.addEventListener('click', (e) => {
             cur = next;
             if (!fromTab) { // the tab bar moves its own line when a tab is clicked
               items().forEach((b, i) => b.setAttribute('aria-selected', i === cur));
-              M.indicator(tabs.querySelector('.tabs__line'), items()[cur], { radius: 2, line: true });
+              M.indicator(tabs.querySelector('.gk-tabs__line'), items()[cur], { radius: 2, line: true });
             }
             Object.assign(M.swapTiming, { out: c.out, in: c.in, enter: c.enter, shift: c.shift });
             M.swap(view, dir, () => {
@@ -365,8 +365,8 @@ prevBtn.addEventListener('click', () => go(page - 1, -1))`),
     ],
     api: [
       ['swap(view, dir, render, opts)', 'Animate <code>view</code> out, call <code>render()</code> to put the new content in, then slide it in. <code>dir</code>: <code>1</code> forward, <code>-1</code> back. Returns a promise. A call made while a swap is running only keeps the latest <code>render</code>.'],
-      ['opts.leave', 'Selector for blocks that fade and drop on the way out. Default <code>.card, .kpi, .lane, [data-swap]</code>.'],
-      ['opts.head', 'Selector for header parts that lift away. Default <code>.phead, .tabs, .toolbar, .chips</code>.'],
+      ['opts.leave', 'Selector for blocks that fade and drop on the way out. Default <code>.gk-card, .gk-kpi, .lane, [data-swap]</code>.'],
+      ['opts.head', 'Selector for header parts that lift away. Default <code>.gk-phead, .gk-tabs, .gk-toolbar, .gk-chips</code>.'],
       ['swapTiming', 'Shared timing for every swap: <code>{ out: 0.18, in: 0.7, shift: 16, enter: 26 }</code>. Change it once at start-up.'],
       ['Reduced motion', 'With reduced motion on (or an empty view) <code>render()</code> runs at once with no animation.'],
     ],
@@ -408,11 +408,11 @@ retitle(h, ${q(c.text)}, opts)`),
 
 <!-- after title() it becomes (aria-label keeps it readable):
 <h2 class="hero" aria-label="…">
-  <span class="word" aria-hidden="true"><span class="ch">M</span>…</span> …
+  <span class="gk-word" aria-hidden="true"><span class="gk-ch">M</span>…</span> …
 </h2> -->`),
           CSS(`/* already in @gecko-ui-kit/motion/motion.css */
-.word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
-.ch { display: inline-block; will-change: transform; }`),
+.gk-word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
+.gk-ch { display: inline-block; will-change: transform; }`),
         ],
       },
       {
@@ -458,8 +458,8 @@ setInterval(() => {
     api: [
       ['title(el, opts)', 'Split the text into letters and roll them up. Options: <code>delay</code>, <code>stagger</code> (0.022), <code>tilt</code> (6°), <code>duration</code> (0.85). Returns the tween.'],
       ['retitle(el, text, opts)', 'Replace the text, then play <code>title()</code> again.'],
-      ['split(el)', 'Wrap each word in <code>.word</code> and each letter in <code>.ch</code>, and set <code>aria-label</code>. Only splits again when the text changes. Returns the letters.'],
-      ['motion.css', '<code>.word</code> is the mask and <code>.ch</code> is the moving letter. Include <code>@gecko-ui-kit/motion/motion.css</code>.'],
+      ['split(el)', 'Wrap each word in <code>.gk-word</code> and each letter in <code>.gk-ch</code>, and set <code>aria-label</code>. Only splits again when the text changes. Returns the letters.'],
+      ['motion.css', '<code>.gk-word</code> is the mask and <code>.gk-ch</code> is the moving letter. Include <code>@gecko-ui-kit/motion/motion.css</code>.'],
     ],
   },
 
@@ -484,8 +484,8 @@ setInterval(() => {
         code: (c) => [
           JS(`import { rise } from '@gecko-ui-kit/motion'
 
-rise('.grid .tile', { y: ${c.y}, stagger: ${c.stagger}, duration: ${c.duration}, delay: ${c.delay} })`),
-          HTML(`<div class="grid">
+rise('.gk-grid .tile', { y: ${c.y}, stagger: ${c.stagger}, duration: ${c.duration}, delay: ${c.delay} })`),
+          HTML(`<div class="gk-grid">
   <div class="tile">Schedule</div>
   <div class="tile">Team</div>
   <div class="tile">Hours</div>
@@ -520,7 +520,7 @@ rise('.grid .tile', { y: ${c.y}, stagger: ${c.stagger}, duration: ${c.duration},
         code: (c) => { const { x, y } = slideXY(c); return [
           JS(`import { slide, reveal } from '@gecko-ui-kit/motion'
 
-slide('.list .row', { x: ${x}, y: ${y}, stagger: ${c.stagger} })
+slide('.list .gk-row', { x: ${x}, y: ${y}, stagger: ${c.stagger} })
 
 // one new row: slide just that one
 list.append(row)
@@ -530,10 +530,10 @@ slide([row], { x: ${x}, y: ${y} })
 more.hidden = false
 reveal(more)                     // a small fade-down`),
           HTML(`<div class="list">
-  <div class="row">Pim Wong <span class="tag">On shift</span>
-    <p class="row__more" hidden>Works mornings this week.</p>
+  <div class="gk-row">Pim Wong <span class="gk-tag">On shift</span>
+    <p class="gk-row__more" hidden>Works mornings this week.</p>
   </div>
-  <div class="row">Arthit Boon <span class="tag">On break</span></div>
+  <div class="gk-row">Arthit Boon <span class="gk-tag">On break</span></div>
 </div>`),
         ]; },
       },
@@ -546,16 +546,16 @@ reveal(more)                     // a small fade-down`),
           { type: 'range', key: 'stagger', label: 'Stagger', min: 0, max: 0.25, step: 0.01, value: 0.07, unit: 's' },
           { type: 'button', key: 'deal', label: 'Deal again', icon: 'cards', primary: true, run: (stage, c) => M.deal(stage.querySelectorAll('.mo-dealcard'), { tilt: c.tilt, stagger: c.stagger }) },
         ],
-        html: () => `<div class="mo-deal">${DEAL.map(([ic, l, h]) => `<div class="mo-dealcard" style="--c:var(--hue-${h})">${icon(ic)}<span><b>${l}</b><small>Shift</small></span></div>`).join('')}</div>`,
+        html: () => `<div class="mo-deal">${DEAL.map(([ic, l, h]) => `<div class="mo-dealcard" style="--gk-c:var(--gk-hue-${h})">${icon(ic)}<span><b>${l}</b><small>Shift</small></span></div>`).join('')}</div>`,
         mount: (stage, c) => { M.deal(stage.querySelectorAll('.mo-dealcard'), { tilt: c.tilt, stagger: c.stagger }); },
         code: (c) => [
           JS(`import { deal } from '@gecko-ui-kit/motion'
 
-deal('.hand .card', { tilt: ${c.tilt}, stagger: ${c.stagger} })`),
+deal('.hand .gk-card', { tilt: ${c.tilt}, stagger: ${c.stagger} })`),
           HTML(`<div class="hand">
-  <div class="card">Morning</div>
-  <div class="card">Break</div>
-  <div class="card">Night</div>
+  <div class="gk-card">Morning</div>
+  <div class="gk-card">Break</div>
+  <div class="gk-card">Night</div>
 </div>`),
         ],
       },
@@ -625,7 +625,7 @@ ${c.auto ? `setInterval(() => update(getRevenue()), 2600)   // changes by itself
           { type: 'button', key: 'spike', label: 'Traffic spike', icon: 'zap', primary: true, run: (stage) => stage.__spike?.() },
         ],
         html: () => `<div class="mo-live">
-          <div class="mo-live__head"><span class="mo-live__dot live"></span><b>Visitors right now</b><span class="mo-live__total" data-total>0</span></div>
+          <div class="mo-live__head"><span class="mo-live__dot gk-live"></span><b>Visitors right now</b><span class="mo-live__total" data-total>0</span></div>
           ${LIVE.map(([p, v]) => `<div class="mo-live__row"><code>${p}</code><span class="mo-live__bar"><i style="width:0%"></i></span><b data-v="${v}">0</b></div>`).join('')}
         </div>`,
         mount: (stage, c) => {
@@ -700,7 +700,7 @@ ${c.running ? `const timer = setInterval(update, ${ms(c.every)})   // stop with 
             const vals = cols.map(() => rint(12, 100)), top = Math.max(...vals);
             M.bars(els, vals, 100, { first });
             cols.forEach((col, i) => {
-              col.classList.toggle('is-top', vals[i] === top);
+              col.classList.toggle('gk-is-top', vals[i] === top);
               const v = col.querySelector('.mo-bars__v'); v.style.bottom = vals[i] + '%';
               M.count(v, vals[i], undefined, first ? { from: 0, delay: 0.15 + i * 0.04, duration: 1 } : { duration: 0.75 });
             });
@@ -727,7 +727,7 @@ shuffleBtn.addEventListener('click', () => {
           CSS(`.chart { display: flex; gap: 8px; height: 200px; }
 .track { position: relative; flex: 1; }
 /* full height, scaled down from the bottom */
-.bar { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; border-radius: 7px 7px 3px 3px; background: var(--accent); }`),
+.bar { position: absolute; inset: 0; transform: scaleY(0); transform-origin: 50% 100%; border-radius: 7px 7px 3px 3px; background: var(--gk-accent); }`),
         ],
       },
       {
@@ -777,15 +777,15 @@ growX('.channels i', { duration: ${c.duration} })`),
           ${C.steps(STEPS, 1)}
         </div>`,
         mount: (stage) => {
-          const s = stage.querySelector('.steps'), circle = stage.querySelector('.ring__fg'), pct = stage.querySelector('[data-pct]');
+          const s = stage.querySelector('.gk-steps'), circle = stage.querySelector('.gk-ring__fg'), pct = stage.querySelector('[data-pct]');
           let now = 1, f = 0;
           const show = (next, intro) => {
             const prev = now; now = next; const nf = now / STEPS.length;
-            s.querySelectorAll('li').forEach((li, i) => { li.classList.toggle('is-done', i < now); li.classList.toggle('is-now', i === now); });
+            s.querySelectorAll('li').forEach((li, i) => { li.classList.toggle('gk-is-done', i < now); li.classList.toggle('gk-is-now', i === now); });
             M.steps(s, now, intro ? now : prev);
             M.ring(circle, nf, { from: f, delay: intro ? 0.2 : 0 });
             M.count(pct, Math.round(nf * 100), undefined, { duration: 1.1, delay: intro ? 0.2 : 0 });
-            stage.querySelectorAll('.meter > i').forEach((bar, k) => M.meter(bar, nf + [0.15, 0.05, -0.1][k], 0.1 + k * 0.06));
+            stage.querySelectorAll('.gk-meter > i').forEach((bar, k) => M.meter(bar, nf + [0.15, 0.05, -0.1][k], 0.1 + k * 0.06));
             f = nf;
           };
           show(1, true);
@@ -799,23 +799,23 @@ box.innerHTML = ringHTML(0, 104, 10, '<span class="pct">0</span>%')
   + meterHTML(0${c.tone === 'accent' ? '' : `, ${q(c.tone)}`})
   + stepsHTML(['Plan', 'Design', 'Build', 'Launch'], 1)
 
-const circle = box.querySelector('.ring__fg')
-const stepsEl = box.querySelector('.steps')
+const circle = box.querySelector('.gk-ring__fg')
+const stepsEl = box.querySelector('.gk-steps')
 
 // first show
 ring(circle, 0.25)                                  // sweep from 0 to 25%
-meter(box.querySelector('.meter > i'), 0.4)         // fill to 40%
+meter(box.querySelector('.gk-meter > i'), 0.4)         // fill to 40%
 steps(stepsEl, 1, 1)                                // same now/prev = intro, bars fill one by one
 
-// moving on: update the li classes (is-done / is-now), then
+// moving on: update the li classes (gk-is-done / gk-is-now), then
 steps(stepsEl, 2, 1)                                // fill up to step 2, pop the new dot
 ring(circle, 0.5, { from: 0.25 })                   // carry on from the old value
 count(box.querySelector('.pct'), 50)`),
           HTML(`<!-- ring(0.25, 104, 10, '25%') from components -->
-<span class="ring" style="width:104px;height:104px">
+<span class="gk-ring" style="width:104px;height:104px">
   <svg viewBox="0 0 104 104">
-    <circle class="ring__bg" … />
-    <circle class="ring__fg" data-len="295.3" stroke-dasharray="295.3" stroke-dashoffset="295.3" … />
+    <circle class="gk-ring__bg" … />
+    <circle class="gk-ring__fg" data-len="295.3" stroke-dasharray="295.3" stroke-dashoffset="295.3" … />
   </svg>
   <b>25%</b>
 </span>`),
@@ -826,10 +826,10 @@ count(box.querySelector('.pct'), 50)`),
       ['bars(els, values, max, { first })', 'Grow each bar to <code>value / max</code> from the baseline. Call again with <code>{ first: false }</code> to morph from the current heights.'],
       ['growY(els, opts)', 'Grow up from 0 to the element’s own height. Options: <code>stagger</code> (0.008), <code>delay</code> (0.1), <code>ease</code> (<code>back.out(2)</code>), <code>duration</code> (0.5).'],
       ['growX(els, opts)', 'Grow from the left to the element’s own width, or to <code>to</code> (a 0–1 scale). Options: <code>stagger</code> (0.05), <code>delay</code> (0.2), <code>duration</code> (0.9), <code>to</code>.'],
-      ['meter(bar, fraction, delay)', 'Fill a <code>.meter &gt; i</code> from 0 to <code>fraction</code> (0–1, clamped).'],
-      ['ring(circle, fraction, { delay, from })', 'Sweep a <code>.ring__fg</code> circle to <code>fraction</code>. It needs <code>data-len</code> and <code>stroke-dasharray</code>; the <code>ring()</code> builder in components adds them.'],
+      ['meter(bar, fraction, delay)', 'Fill a <code>.gk-meter &gt; i</code> from 0 to <code>fraction</code> (0–1, clamped).'],
+      ['ring(circle, fraction, { delay, from })', 'Sweep a <code>.gk-ring__fg</code> circle to <code>fraction</code>. It needs <code>data-len</code> and <code>stroke-dasharray</code>; the <code>ring()</code> builder in components adds them.'],
       ['steps(ol, now, prev)', 'Fill the step bars up to <code>now</code>. Same <code>now</code> and <code>prev</code> plays the intro; different values move and pop the new dot.'],
-      ['switchKnob(btn, on, animate)', 'Slide the knob of a <code>.switch</code>. <code>bindSwitches()</code> in components already calls it.'],
+      ['switchKnob(btn, on, animate)', 'Slide the knob of a <code>.gk-switch</code>. <code>bindSwitches()</code> in components already calls it.'],
       ['animateBits(root)', 'From components: plays every meter, ring, steps and count-up inside <code>root</code> in one call.'],
     ],
   },
@@ -847,10 +847,10 @@ count(box.querySelector('.pct'), 50)`),
           { type: 'range', key: 'sx', label: 'Strength X', min: 0, max: 0.8, step: 0.02, value: 0.2 },
           { type: 'range', key: 'sy', label: 'Strength Y', min: 0, max: 0.8, step: 0.02, value: 0.28 },
         ],
-        // data-mag, not .magnetic: bindAll() would wire .magnetic with the default strength first
+        // data-mag, not .gk-magnetic: bindAll() would wire .gk-magnetic with the default strength first
         html: () => `<div class="mo-cta">${C.btn('Get started', { variant: 'primary', size: 'lg', iconRight: 'arrowR', attrs: 'data-mag' })}${C.btn('Book a demo', { size: 'lg', attrs: 'data-mag' })}</div>${hoverHint()}`,
         mount: (stage, c) => {
-          stage.querySelectorAll('[data-mag]').forEach((b) => b.classList.add('magnetic'));
+          stage.querySelectorAll('[data-mag]').forEach((b) => b.classList.add('gk-magnetic'));
           M.magnetic(stage, { strength: c.sx, strengthY: c.sy });
         },
         code: (c) => [
@@ -859,8 +859,8 @@ count(box.querySelector('.pct'), 50)`),
 // call it before bindAll() if you want your own strength:
 // each element is wired once and keeps its first settings
 magnetic(document, { strength: ${c.sx}, strengthY: ${c.sy} })`),
-          HTML(`<button class="btn btn--primary magnetic">Get started</button>
-<button class="btn magnetic">Book a demo</button>
+          HTML(`<button class="gk-btn gk-btn--primary gk-magnetic">Get started</button>
+<button class="gk-btn gk-magnetic">Book a demo</button>
 
 <!-- or with the builder: btn('Get started', { magnetic: true }) -->`),
         ],
@@ -872,7 +872,7 @@ magnetic(document, { strength: ${c.sx}, strengthY: ${c.sy} })`),
         controls: [{ type: 'range', key: 'k', label: 'data-magnet', min: 0.5, max: 3, step: 0.1, value: 1.8, unit: '×' }],
         html: (c) => `<div class="mo-dock">${DOCK.map(([ic, l]) => `<button type="button" class="mo-dock__btn" data-mag data-magnet="${c.k}" aria-label="${l}">${icon(ic)}</button>`).join('')}</div>${hoverHint()}`,
         mount: (stage) => {
-          stage.querySelectorAll('[data-mag]').forEach((b) => b.classList.add('magnetic'));
+          stage.querySelectorAll('[data-mag]').forEach((b) => b.classList.add('gk-magnetic'));
           M.magnetic(stage, { strength: 0.25, strengthY: 0.35 });
         },
         code: (c) => [
@@ -880,19 +880,19 @@ magnetic(document, { strength: ${c.sx}, strengthY: ${c.sy} })`),
 
 magnetic(document.querySelector('.dock'), { strength: 0.25, strengthY: 0.35 })`),
           HTML(`<nav class="dock">
-  <button class="magnetic" data-magnet="${c.k}" aria-label="Home">…</button>
-  <button class="magnetic" data-magnet="${c.k}" aria-label="Calendar">…</button>
+  <button class="gk-magnetic" data-magnet="${c.k}" aria-label="Home">…</button>
+  <button class="gk-magnetic" data-magnet="${c.k}" aria-label="Calendar">…</button>
 </nav>`),
           CSS(`/* change colour on hover, not transform: magnetic owns the transform */
 .dock button { transition: background .25s, color .25s; }
-.dock button:hover { background: var(--accent); color: var(--accent-ink); }`),
+.dock button:hover { background: var(--gk-accent); color: var(--gk-accent-ink); }`),
         ],
       },
     ],
     api: [
       ['magnetic(root, { strength, strengthY })', 'Wire every <code>.magnetic</code> element inside <code>root</code> (or root itself). The element moves by <code>strength</code> (0.2) and <code>strengthY</code> (0.28) of the pointer’s distance from its centre. Each element is wired only once.'],
       ['data-magnet="1.5"', 'A multiplier for one element.'],
-      ['btn(label, { magnetic: true })', 'Components: adds the <code>.magnetic</code> class; <code>bindAll()</code> wires it with the default strength.'],
+      ['btn(label, { magnetic: true })', 'Components: adds the <code>.gk-magnetic</code> class; <code>bindAll()</code> wires it with the default strength.'],
       ['fine', 'Media query that matches when the pointer can hover precisely. Magnetic and lift do nothing when it doesn’t.'],
     ],
   },
@@ -910,7 +910,7 @@ magnetic(document.querySelector('.dock'), { strength: 0.25, strengthY: 0.35 })`)
           { type: 'range', key: 'y', label: 'Lift', min: -20, max: 0, step: 1, value: -6, unit: 'px' },
           { type: 'switch', key: 'shadow', label: 'Deeper shadow', value: true },
         ],
-        html: (c) => `<div class="mo-lifts ${c.shadow ? 'has-shadow' : ''}">${PROJECTS.map(([t, h, d, ppl]) => `<article class="mo-liftcard" data-lift="${c.y}"><span class="mo-liftcard__cover" style="--c:var(--hue-${h})"></span><b>${t}</b><span class="mo-liftcard__meta">${C.avs(ppl.map((i) => people[i]))}<small>${d}</small></span></article>`).join('')}</div>${hoverHint()}`,
+        html: (c) => `<div class="mo-lifts ${c.shadow ? 'gk-has-shadow' : ''}">${PROJECTS.map(([t, h, d, ppl]) => `<article class="mo-liftcard" data-lift="${c.y}"><span class="mo-liftcard__cover" style="--gk-c:var(--gk-hue-${h})"></span><b>${t}</b><span class="mo-liftcard__meta">${C.avs(ppl.map((i) => people[i]))}<small>${d}</small></span></article>`).join('')}</div>${hoverHint()}`,
         mount: (stage, c) => { M.lift(stage, c.y); },
         code: (c) => [
           JS(`import { lift } from '@gecko-ui-kit/motion'
@@ -920,15 +920,15 @@ lift(document, ${c.y})        // every [data-lift] inside rises ${Math.abs(c.y)}
 <article class="project" data-lift>…</article>
 
 <!-- or with the builder: card({ title: 'Spring menu', lift: true }) -->`),
-          ...(c.shadow ? [CSS(`.project { transition: box-shadow .45s var(--ease); }
-.project:hover { box-shadow: var(--shadow-2); }`)] : []),
+          ...(c.shadow ? [CSS(`.project { transition: box-shadow .45s var(--gk-ease); }
+.project:hover { box-shadow: var(--gk-shadow-2); }`)] : []),
         ],
       },
       {
         title: 'Each its own height',
         desc: 'A value on <code>data-lift</code> overrides the default for that element.',
         stage: { height: 200 },
-        html: () => `<div class="mo-lifts mo-lifts--3 has-shadow">${[[-2, 'Subtle'], [-6, 'Default'], [-12, 'Bold']].map(([y, l]) => `<div class="mo-tile" data-lift="${y}">${icon('cursor')}<b class="mo-tile__t">${l}</b><small>data-lift="${y}"</small></div>`).join('')}</div>${hoverHint()}`,
+        html: () => `<div class="mo-lifts mo-lifts--3 gk-has-shadow">${[[-2, 'Subtle'], [-6, 'Default'], [-12, 'Bold']].map(([y, l]) => `<div class="mo-tile" data-lift="${y}">${icon('cursor')}<b class="mo-tile__t">${l}</b><small>data-lift="${y}"</small></div>`).join('')}</div>${hoverHint()}`,
         mount: (stage) => { M.lift(stage); },
         code: [HTML(`<div data-lift="-2">Subtle</div>
 <div data-lift="-6">Default</div>
@@ -960,8 +960,8 @@ lift(document, ${c.y})        // every [data-lift] inside rises ${Math.abs(c.y)}
         ],
         html: () => `<div class="mo-fb">
           <div class="mo-fb__tile"><button type="button" class="mo-like" aria-pressed="false" aria-label="Like">${icon('heart')}<span data-likes>24</span></button><small>pop()</small></div>
-          <div class="mo-fb__tile"><button type="button" class="iconbtn mo-bell" aria-label="Notifications">${icon('bell')}<span class="badge badge--accent mo-bell__n">3</span></button><small>wiggle()</small></div>
-          <div class="mo-fb__tile mo-fb__tile--wide"><form class="mo-confirm"><input class="input" placeholder="Type yes to confirm" aria-label="Type yes to confirm"><button class="btn btn--primary" type="submit">Confirm</button></form><small data-msg>shake()</small></div>
+          <div class="mo-fb__tile"><button type="button" class="gk-iconbtn mo-bell" aria-label="Notifications">${icon('bell')}<span class="gk-badge gk-badge--accent mo-bell__n">3</span></button><small>wiggle()</small></div>
+          <div class="mo-fb__tile mo-fb__tile--wide"><form class="mo-confirm"><input class="gk-input" placeholder="Type yes to confirm" aria-label="Type yes to confirm"><button class="gk-btn gk-btn--primary" type="submit">Confirm</button></form><small data-msg>shake()</small></div>
         </div>`,
         mount: (stage, c) => {
           const like = stage.querySelector('.mo-like'), likes = stage.querySelector('[data-likes]');
@@ -978,7 +978,7 @@ lift(document, ${c.y})        // every [data-lift] inside rises ${Math.abs(c.y)}
             scopedRM(c.rm, () => {
               const ok = input.value.trim().toLowerCase() === 'yes';
               msg.textContent = ok ? 'Confirmed' : 'Type “yes” first';
-              msg.classList.toggle('is-ok', ok); msg.classList.toggle('is-err', !ok);
+              msg.classList.toggle('gk-is-ok', ok); msg.classList.toggle('gk-is-err', !ok);
               if (ok) M.flash(msg); else { M.shake(form); input.focus(); }
             });
           });
@@ -1000,10 +1000,10 @@ form.addEventListener('submit', (e) => {
   if (input.value.trim() !== 'yes') shake(form)
 })`),
           HTML(`<button class="like"><svg>…</svg> <span>24</span></button>
-<button class="iconbtn bell"><svg>…</svg></button>
+<button class="gk-iconbtn gk-bell"><svg>…</svg></button>
 <form class="confirm">
-  <input class="input" placeholder="Type yes to confirm">
-  <button class="btn btn--primary">Confirm</button>
+  <input class="gk-input" placeholder="Type yes to confirm">
+  <button class="gk-btn gk-btn--primary">Confirm</button>
 </form>`),
         ],
       },
@@ -1055,9 +1055,9 @@ stepper.addEventListener('click', (e) => {
   flash(totalEl)
 })`),
           CSS(`/* already in @gecko-ui-kit/motion/motion.css */
-.is-flash { animation: t-flash 1s var(--ease, ease); display: inline-block; }
-.tick-up { animation: t-tick-up 1.1s var(--ease, ease); }
-.tick-down { animation: t-tick-down 1.1s var(--ease, ease); }`),
+.gk-is-flash { animation: gk-t-flash 1s var(--gk-ease, ease); display: inline-block; }
+.gk-tick-up { animation: gk-t-tick-up 1.1s var(--gk-ease, ease); }
+.gk-tick-down { animation: gk-t-tick-down 1.1s var(--gk-ease, ease); }`),
         ],
       },
     ],
@@ -1065,7 +1065,7 @@ stepper.addEventListener('click', (e) => {
       ['pop(el)', 'Spring the icon inside <code>el</code> (or el itself) from 70% back to full size. Good for every press.'],
       ['shake(el)', 'A quick side-to-side “no”: wrong input, empty field, limit reached.'],
       ['wiggle(el)', 'A bell-style swing from the top, for new notifications.'],
-      ['flash(el)', 'A value just changed: a small bounce plus the accent colour. Uses <code>.is-flash</code> from motion.css.'],
+      ['flash(el)', 'A value just changed: a small bounce plus the accent colour. Uses <code>.gk-is-flash</code> from motion.css.'],
       ['tick(el, up)', 'Tint the text green (<code>true</code>) or red (<code>false</code>) for a moment. CSS only, so it also runs under reduced motion.'],
       ['reduceMotion(v)', 'Force reduced motion for the whole app: <code>true</code>, <code>false</code>, or <code>null</code> to follow the OS setting.'],
       ['RM()', '<code>true</code> when motion should be skipped. Check it in your own animations.'],
@@ -1102,7 +1102,7 @@ stepper.addEventListener('click', (e) => {
             stage.__counts?.(true);
           } },
         ],
-        html: () => `<div class="mo-board">${LANES.map(([id, l]) => `<div class="mo-lane" data-drop data-lane="${id}"><div class="mo-lane__head"><b>${l}</b><span class="badge" data-n>0</span></div>${KCARDS.filter((k) => k[4] === id).map(kcard).join('')}</div>`).join('')}</div>`,
+        html: () => `<div class="mo-board">${LANES.map(([id, l]) => `<div class="mo-lane" data-drop data-lane="${id}"><div class="mo-lane__head"><b>${l}</b><span class="gk-badge" data-n>0</span></div>${KCARDS.filter((k) => k[4] === id).map(kcard).join('')}</div>`).join('')}</div>`,
         mount: (stage) => {
           const board = stage.querySelector('.mo-board');
           const counts = (animate) => board.querySelectorAll('[data-drop]').forEach((z) => {
@@ -1141,8 +1141,8 @@ landFrom(card, from, { rotate: 4 })`),
 </div>`),
           CSS(`.kcard { cursor: grab; user-select: none; }
 /* from @gecko-ui-kit/motion/motion.css: the card in your hand and the lane under it */
-.is-drag { position: relative; z-index: 50; cursor: grabbing !important; box-shadow: var(--shadow-3) !important; }
-.is-target { outline: 2px dashed var(--accent); outline-offset: -2px; background: var(--accent-soft) !important; }`),
+.gk-is-drag { position: relative; z-index: 50; cursor: grabbing !important; box-shadow: var(--gk-shadow-3) !important; }
+.gk-is-target { outline: 2px dashed var(--gk-accent); outline-offset: -2px; background: var(--gk-accent-soft) !important; }`),
         ],
       },
       {
@@ -1184,7 +1184,7 @@ folders.addEventListener('pointerdown', (e) => {
   if (!file) return
   drag(file, e, {
     lift: { scale: ${c.scale}, rotation: ${c.rot} },   // how it looks in your hand
-    targets: '.folder',                       // drop zones (get .is-target while hovered)
+    targets: '.folder',                       // drop zones (get .gk-is-target while hovered)
     onDrop: (folder, rect) => {
       if (folder === file.parentElement) return false   // false = snap back
       gsap.set(file, { clearProps: 'transform' })
@@ -1209,7 +1209,7 @@ folders.addEventListener('pointerdown', (e) => {
       ['sortable(root, { items, zones, onChange })', 'Make every <code>items</code> element inside <code>root</code> draggable between <code>zones</code> (defaults <code>[data-drag]</code> and <code>[data-drop]</code>). Moves the DOM node and lands it. <code>onChange(el, zone)</code> runs after a move.'],
       ['drag(el, event, opts)', 'Start a drag from a <code>pointerdown</code> event. Options: <code>lift</code> (<code>{ scale: 1.04, rotation: 1.5 }</code>), <code>targets</code>, <code>onStart</code>, <code>onMove</code>, <code>onDrop(zone, rect)</code> (return <code>false</code> to snap back), <code>onCancel</code>, <code>onClick</code>.'],
       ['landFrom(el, rect, { squash, rotate })', 'Animate <code>el</code> from an old position (a <code>getBoundingClientRect()</code>) to where it is now, then squash like it landed.'],
-      ['.is-drag · .is-target · body.is-dragging', 'Classes added while dragging. Their styles are in motion.css.'],
+      ['.gk-is-drag · .gk-is-target · body.gk-is-dragging', 'Classes added while dragging. Their styles are in motion.css.'],
     ],
   },
 
@@ -1228,15 +1228,15 @@ folders.addEventListener('pointerdown', (e) => {
           { type: 'button', key: 'toggle', label: 'Toggle theme', icon: 'moon', primary: true, run: (stage) => stage.querySelector('.mo-theme__btn')?.click() },
         ],
         html: () => `<div class="mo-theme">
-          <button type="button" class="mo-theme__btn" aria-label="Switch theme">${icon('moon', 'i-moon')}${icon('sun', 'i-sun')}</button>
+          <button type="button" class="mo-theme__btn" aria-label="Switch theme">${icon('moon', 'gk-i-moon')}${icon('sun', 'gk-i-sun')}</button>
           <div class="mo-theme__text"><small>Current theme</small><b data-now>${M.getTheme()}</b></div>
         </div>`,
         mount: (stage, c) => {
           const btn = stage.querySelector('.mo-theme__btn'), now = stage.querySelector('[data-now]');
           btn.addEventListener('click', () => { M.pop(btn); M.toggleTheme(btn, { duration: c.duration, easing: c.easing, storageKey: THEME_KEY }); });
-          const on = (e) => { if (!stage.isConnected) return removeEventListener('themechange', on); now.textContent = e.detail; M.flash(now); };
-          addEventListener('themechange', on);
-          return () => removeEventListener('themechange', on);
+          const on = (e) => { if (!stage.isConnected) return removeEventListener('gk:themechange', on); now.textContent = e.detail; M.flash(now); };
+          addEventListener('gk:themechange', on);
+          return () => removeEventListener('gk:themechange', on);
         },
         code: (c) => [
           JS(`import { toggleTheme, getTheme, restoreTheme } from '@gecko-ui-kit/motion'
@@ -1252,19 +1252,19 @@ btn.addEventListener('click', () => {
   })
 })
 
-window.addEventListener('themechange', (e) => {
+window.addEventListener('gk:themechange', (e) => {
   label.textContent = e.detail      // 'light' or 'dark' (same as getTheme())
 })`),
           HTML(`<button class="theme-btn" aria-label="Switch theme">
-  <svg class="i-moon">…</svg>
-  <svg class="i-sun">…</svg>
+  <svg class="gk-i-moon">…</svg>
+  <svg class="gk-i-sun">…</svg>
 </button>`),
           CSS(`/* already in @gecko-ui-kit/motion/motion.css: let the circle do the work */
 ::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 
 /* the theme is just an attribute on <html>; @gecko-ui-kit/tokens swaps the colours */
-.theme-btn .i-sun, [data-theme="dark"] .theme-btn .i-moon { display: none; }
-[data-theme="dark"] .theme-btn .i-sun { display: block; }`),
+.theme-btn .gk-i-sun, [data-theme="dark"] .theme-btn .gk-i-moon { display: none; }
+[data-theme="dark"] .theme-btn .gk-i-sun { display: block; }`),
         ],
       },
       {
@@ -1272,7 +1272,7 @@ window.addEventListener('themechange', (e) => {
         desc: 'The circle starts wherever the button is. Press a corner, or pick a theme in the middle (picking the current one shakes).',
         stage: { height: 260, center: false },
         html: () => `<div class="mo-corners">
-          ${['tl', 'tr', 'bl', 'br'].map((p) => `<button type="button" class="iconbtn iconbtn--sm mo-corner mo-corner--${p}" data-corner aria-label="Switch theme from this corner">${icon('sparkle')}</button>`).join('')}
+          ${['tl', 'tr', 'bl', 'br'].map((p) => `<button type="button" class="gk-iconbtn gk-iconbtn--sm mo-corner mo-corner--${p}" data-corner aria-label="Switch theme from this corner">${icon('sparkle')}</button>`).join('')}
           <div class="mo-corners__mid">${C.btn('Light', { icon: 'sun', attrs: 'data-theme-to="light"' })}${C.btn('Dark', { icon: 'moon', attrs: 'data-theme-to="dark"' })}</div>
         </div>`,
         mount: (stage) => {
@@ -1304,7 +1304,7 @@ darkBtn.addEventListener('click', () => {
       ['toggleTheme(fromEl, opts)', 'The same, flipping to the other theme.'],
       ['getTheme()', 'The current theme, read from <code>&lt;html data-theme&gt;</code>.'],
       ['restoreTheme(storageKey)', 'Apply the saved theme on page load. Call it early.'],
-      ['themechange', 'Event fired on <code>window</code>; <code>e.detail</code> is the new theme.'],
+      ['gk:themechange', 'Event fired on <code>window</code>; <code>e.detail</code> is the new theme.'],
     ],
     notes: '<p>The circle uses the View Transitions API. In browsers without it, or with reduced motion on, the theme switches instantly.</p>',
   },
@@ -1326,15 +1326,15 @@ darkBtn.addEventListener('click', () => {
           { type: 'seg', key: 'variant', label: 'Button', options: [['primary', 'Brand'], ['dark', 'Dark']], value: 'primary' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
           { type: 'button', key: 'go', label: 'Send', icon: 'send', primary: true, run: (stage) => stage.querySelector('.mo-send')?.requestSubmit() },
-          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => M.sendOff.reset(stage.querySelector('.mo-send .btn')) },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => M.sendOff.reset(stage.querySelector('.mo-send .gk-btn')) },
         ],
         html: (c) => `<form class="mo-send">
-          <input class="input" placeholder="Write a message…" aria-label="Message" value="See you at 9!">
+          <input class="gk-input" placeholder="Write a message…" aria-label="Message" value="See you at 9!">
           ${C.btn('Send', { variant: c.variant, icon: 'send', type: 'submit' })}
         </form>
         <p class="mo-hint mo-send__log" aria-live="polite"></p>`,
         mount: (stage, c) => {
-          const form = stage.querySelector('.mo-send'), input = form.querySelector('input'), btn = form.querySelector('.btn'), log = stage.querySelector('.mo-send__log');
+          const form = stage.querySelector('.mo-send'), input = form.querySelector('input'), btn = form.querySelector('.gk-btn'), log = stage.querySelector('.mo-send__log');
           form.addEventListener('submit', (e) => {
             e.preventDefault();
             if (btn.__flying) return;
@@ -1353,7 +1353,7 @@ ${c.rm ? `
 reduceMotion(true)   // the button just switches to "${c.done}" — no flight
 ` : ''}
 form.insertAdjacentHTML('beforeend', btn('Send', { variant: '${c.variant}', icon: 'send', type: 'submit' }))
-const button = form.querySelector('.btn')
+const button = form.querySelector('.gk-btn')
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault()
@@ -1363,15 +1363,15 @@ form.addEventListener('submit', async (e) => {
   input.value = ''
 })`),
             HTML(`<form class="send">
-  <input class="input" placeholder="Write a message…">
+  <input class="gk-input" placeholder="Write a message…">
   <!-- any button with an <svg> plane and a <span> label works -->
-  <button type="submit" class="btn btn--${c.variant}"><svg>…send icon…</svg><span>Send</span></button>
+  <button type="submit" class="gk-btn gk-btn--${c.variant}"><svg>…send icon…</svg><span>Send</span></button>
 </form>`),
             CSS(`/* sendOff() needs the CSS in @gecko-ui-kit/motion/motion.css:
-   .fly (lets the plane leave the button), .fly__done, .fly__dot and .fly.is-sent.
+   .gk-fly (lets the plane leave the button), .gk-fly__done, .gk-fly__dot and .gk-fly.gk-is-sent.
    change the "sent" colour with the token: */
-:root { --good: #16a36a; }
-${c.trail ? '/* trail dots use --accent */\n.fly__dot { background: var(--accent); }' : '/* trail: false — no dots are made */'}`),
+:root { --gk-good: #16a36a; }
+${c.trail ? '/* trail dots use --gk-accent */\n.fly__dot { background: var(--gk-accent); }' : '/* trail: false — no dots are made */'}`),
           ];
         },
       },
@@ -1385,7 +1385,7 @@ ${c.trail ? '/* trail dots use --accent */\n.fly__dot { background: var(--accent
         ],
         html: () => `<div class="mo-chat">
           <div class="mo-chat__bubbles"></div>
-          <form class="mo-chat__bar"><input class="input" placeholder="Message" aria-label="Message" value="On my way 🚲"><button type="submit" class="iconbtn mo-chat__go" aria-label="Send">${icon('send')}</button></form>
+          <form class="mo-chat__bar"><input class="gk-input" placeholder="Message" aria-label="Message" value="On my way 🚲"><button type="submit" class="gk-iconbtn mo-chat__go" aria-label="Send">${icon('send')}</button></form>
         </div>`,
         mount: (stage, c) => {
           const form = stage.querySelector('form'), input = form.querySelector('input'), go = form.querySelector('.mo-chat__go'), list = stage.querySelector('.mo-chat__bubbles');
@@ -1406,8 +1406,8 @@ form.addEventListener('submit', (e) => {
   sendOff(sendBtn, { path: '${c.path}', done: ''${c.trail ? '' : ', trail: false'}, back: 1.2 })
 })`),
           HTML(`<form class="chat-bar">
-  <input class="input" placeholder="Message">
-  <button type="submit" class="iconbtn" aria-label="Send"><svg>…send icon…</svg></button>
+  <input class="gk-input" placeholder="Message">
+  <button type="submit" class="gk-iconbtn" aria-label="Send"><svg>…send icon…</svg></button>
 </form>`),
         ],
       },
@@ -1438,12 +1438,12 @@ form.addEventListener('submit', (e) => {
           { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
           { type: 'seg', key: 'variant', label: 'Button', options: [['danger', 'Red'], ['ghost', 'Quiet'], ['dark', 'Dark']], value: 'danger' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'go', label: 'Delete', icon: 'trash', primary: true, run: (stage) => stage.querySelector('.mo-bin .btn')?.click() },
-          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => M.binEat.reset(stage.querySelector('.mo-bin .btn')) },
+          { type: 'button', key: 'go', label: 'Delete', icon: 'trash', primary: true, run: (stage) => stage.querySelector('.mo-bin .gk-btn')?.click() },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => M.binEat.reset(stage.querySelector('.mo-bin .gk-btn')) },
         ],
         html: (c) => `<div class="mo-bin">${C.btn('Delete', { variant: c.variant, icon: 'trash', cls: 'mo-bin__btn' })}</div>`,
         mount: (stage, c) => {
-          const b = stage.querySelector('.mo-bin .btn');
+          const b = stage.querySelector('.mo-bin .gk-btn');
           b.addEventListener('click', () => scopedRM(c.rm, () => M.binEat(b, { order: c.order, chew: c.chew, done: c.done, back: c.back })));
         },
         code: (c) => {
@@ -1455,15 +1455,15 @@ ${c.rm ? `
 reduceMotion(true)   // the label just changes to "${c.done}"
 ` : ''}
 box.innerHTML = btn('Delete', { variant: '${c.variant}', icon: 'trash' })
-const del = box.querySelector('.btn')
+const del = box.querySelector('.gk-btn')
 
 del.addEventListener('click', () => {
   binEat(del, { ${opts.join(', ')} })${+c.back === 0 ? '\n  // back: 0 keeps "' + c.done + '" — call binEat.reset(del) to bring the word back' : ''}
 })`),
             HTML(`<!-- any button with a <span> label works; its icon is swapped for a bin with a lid -->
-<button type="button" class="btn btn--${c.variant}"><svg>…trash icon…</svg><span>Delete</span></button>`),
-            CSS(`/* binEat() uses .bin-eat, .bin__ch and .is-eaten from @gecko-ui-kit/motion/motion.css */
-${c.variant === 'danger' ? '.btn--danger.is-eaten { background: color-mix(in srgb, var(--bad) 78%, #000); }   /* a darker red once eaten */' : `.bin-eat:not(.btn--danger).is-eaten { color: var(--bad); }   /* the ${c.variant} button turns red once eaten */`}`),
+<button type="button" class="gk-btn gk-btn--${c.variant}"><svg>…trash icon…</svg><span>Delete</span></button>`),
+            CSS(`/* binEat() uses .gk-bin-eat, .gk-bin__ch and .gk-is-eaten from @gecko-ui-kit/motion/motion.css */
+${c.variant === 'danger' ? '.gk-btn--danger.gk-is-eaten { background: color-mix(in srgb, var(--gk-bad) 78%, #000); }   /* a darker red once eaten */' : `.gk-bin-eat:not(.gk-btn--danger).gk-is-eaten { color: var(--gk-bad); }   /* the ${c.variant} button turns red once eaten */`}`),
           ];
         },
       },
@@ -1482,16 +1482,16 @@ ${c.variant === 'danger' ? '.btn--danger.is-eaten { background: color-mix(in srg
           const refill = () => { list.innerHTML = MO_FILES.map(([n, s, ic]) => `<div class="mo-doc"><span class="mo-doc__ic">${icon(ic)}</span><span class="mo-doc__text"><b>${n}</b><small>${s}</small></span>${C.btn('Delete', { variant: 'ghost', size: 'sm', icon: 'trash' })}</div>`).join(''); M.slide(list.children, { y: 8 }); };
           stage.addEventListener('mo-refill', refill);
           list.addEventListener('click', (e) => {
-            const b = e.target.closest('.btn'); if (!b || b.__eating) return;
+            const b = e.target.closest('.gk-btn'); if (!b || b.__eating) return;
             const row = b.closest('.mo-doc'), label = b.querySelector(':scope > span');
             if (c.ask && !b.__sure) {
-              b.__sure = true; M.pop(b); label.textContent = 'Sure?'; b.classList.add('btn--danger');
-              b.__t = setTimeout(() => { b.__sure = false; label.textContent = 'Delete'; b.classList.remove('btn--danger'); }, 2500);
+              b.__sure = true; M.pop(b); label.textContent = 'Sure?'; b.classList.add('gk-btn--danger');
+              b.__t = setTimeout(() => { b.__sure = false; label.textContent = 'Delete'; b.classList.remove('gk-btn--danger'); }, 2500);
               return;
             }
-            clearTimeout(b.__t); label.textContent = 'Delete'; b.classList.add('btn--danger');
+            clearTimeout(b.__t); label.textContent = 'Delete'; b.classList.add('gk-btn--danger');
             M.binEat(b, { back: c.fold ? 0 : 2, onDone: () => {
-              if (!c.fold) { setTimeout(() => b.classList.remove('btn--danger'), 2400); return; }
+              if (!c.fold) { setTimeout(() => b.classList.remove('gk-btn--danger'), 2400); return; }
               M.g.timeline({ delay: 0.35, onComplete: () => { row.remove(); if (!list.children.length) list.innerHTML = '<p class="mo-hint">All clean. Press “Bring files back”.</p>'; } })
                 .to(row, { opacity: 0, x: 30, duration: 0.3, ease: 'power2.in' })
                 .to(row, { height: 0, paddingTop: 0, paddingBottom: 0, marginTop: 0, marginBottom: 0, duration: 0.3, ease: 'power2.inOut' });
@@ -1503,7 +1503,7 @@ ${c.variant === 'danger' ? '.btn--danger.is-eaten { background: color-mix(in srg
           JS(`import { binEat${c.fold ? ', g' : ''} } from '@gecko-ui-kit/motion'
 
 list.addEventListener('click', (e) => {
-  const del = e.target.closest('.btn')
+  const del = e.target.closest('.gk-btn')
   if (!del) return
   const label = del.querySelector('span')
 ${c.ask ? `
@@ -1527,7 +1527,7 @@ ${c.ask ? `
   <div class="file" data-id="1">
     <span class="file__icon"><svg>…</svg></span>
     <span><b>Menu photos.zip</b><small>24 MB</small></span>
-    <button type="button" class="btn btn--ghost btn--sm"><svg>…</svg><span>Delete</span></button>
+    <button type="button" class="gk-btn gk-btn--ghost gk-btn--sm"><svg>…</svg><span>Delete</span></button>
   </div>
   …
 </div>`),
@@ -1562,12 +1562,12 @@ ${c.ask ? `
           { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
           { type: 'seg', key: 'variant', label: 'Button', options: [['primary', 'Brand'], ['plain', 'Plain']], value: 'primary' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'go', label: 'Start', icon: 'download', primary: true, run: (stage) => stage.querySelector('.mo-dl .btn')?.click() },
-          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => { stage.__stop?.(); stage.querySelector('.mo-dl .btn')?.__edge?.reset(); } },
+          { type: 'button', key: 'go', label: 'Start', icon: 'download', primary: true, run: (stage) => stage.querySelector('.mo-dl .gk-btn')?.click() },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => { stage.__stop?.(); stage.querySelector('.mo-dl .gk-btn')?.__edge?.reset(); } },
         ],
         html: (c) => `<div class="mo-dl">${C.btn('Download', { variant: c.variant === 'plain' ? '' : 'primary', icon: 'download', cls: 'mo-dl__btn' })}<small class="mo-hint">report-2026.pdf · 4.8 MB</small></div>`,
         mount: (stage, c) => {
-          const b = stage.querySelector('.mo-dl .btn');
+          const b = stage.querySelector('.mo-dl .gk-btn');
           const dl = M.edgeProgress(b, { done: c.done, back: c.back });
           b.addEventListener('click', () => {
             if (dl.state === 'loading' || dl.state === 'done') return;
@@ -1585,9 +1585,9 @@ ${c.rm ? `
 reduceMotion(true)   // the outline and label just jump to each value
 ` : ''}
 box.innerHTML = btn('Download', { ${c.variant === 'plain' ? '' : "variant: 'primary', "}icon: 'download' })
-const dl = edgeProgress(box.querySelector('.btn')${opts.length ? `, { ${opts.join(', ')} }` : ''})${+c.back ? '' : '   // back: 0 → stays "' + c.done + '" until dl.reset()'}
+const dl = edgeProgress(box.querySelector('.gk-btn')${opts.length ? `, { ${opts.join(', ')} }` : ''})${+c.back ? '' : '   // back: 0 → stays "' + c.done + '" until dl.reset()'}
 
-box.querySelector('.btn').addEventListener('click', async () => {${c.unknown ? `
+box.querySelector('.gk-btn').addEventListener('click', async () => {${c.unknown ? `
   dl.set(null)                       // size not known yet: a segment chases round the edge` : ''}
   const res = await fetch('/files/report-2026.pdf')
   const total = +res.headers.get('content-length')
@@ -1607,10 +1607,10 @@ box.querySelector('.btn').addEventListener('click', async () => {${c.unknown ? `
 })
 // the demo fakes the download: it takes about ${c.secs} s`),
             HTML(`<!-- any button with a <span> label; the icon becomes an arrow-and-tray -->
-<button type="button" class="btn${c.variant === 'plain' ? '' : ' btn--primary'}"><svg>…download icon…</svg><span>Download</span></button>`),
-            CSS(`/* edgeProgress() uses .edge, .edge__ring, .edge__line, .is-done and .is-failed from @gecko-ui-kit/motion/motion.css */
-${c.variant === 'plain' ? '.edge__line { stroke: var(--accent); }   /* the growing line on a plain button */' : '.btn--primary.edge .edge__line { stroke: #fff; }   /* white line on the brand button */'}
-.edge.is-done { background: var(--good); }`),
+<button type="button" class="gk-btn${c.variant === 'plain' ? '' : ' gk-btn--primary'}"><svg>…download icon…</svg><span>Download</span></button>`),
+            CSS(`/* edgeProgress() uses .gk-edge, .gk-edge__ring, .gk-edge__line, .gk-is-done and .gk-is-failed from @gecko-ui-kit/motion/motion.css */
+${c.variant === 'plain' ? '.gk-edge__line { stroke: var(--gk-accent); }   /* the growing line on a plain button */' : '.gk-btn--primary.gk-edge .gk-edge__line { stroke: #fff; }   /* white line on the brand button */'}
+.gk-edge.gk-is-done { background: var(--gk-good); }`),
           ];
         },
       },
@@ -1621,13 +1621,13 @@ ${c.variant === 'plain' ? '.edge__line { stroke: var(--accent); }   /* the growi
         controls: [
           { type: 'seg', key: 'label', label: 'Label shows', options: [['percent', 'Percent'], ['size', 'Megabytes']], value: 'size' },
           { type: 'range', key: 'width', label: 'Outline thickness', min: 1.5, max: 4, step: 0.5, value: 2.5, unit: ' px' },
-          { type: 'button', key: 'all', label: 'Download all', icon: 'download', primary: true, run: (stage) => stage.querySelectorAll('.mo-dlrow .btn').forEach((b, i) => setTimeout(() => b.click(), i * 250)) },
+          { type: 'button', key: 'all', label: 'Download all', icon: 'download', primary: true, run: (stage) => stage.querySelectorAll('.mo-dlrow .gk-btn').forEach((b, i) => setTimeout(() => b.click(), i * 250)) },
         ],
         html: () => `<div class="mo-dlrows">${MO_DL.map(([n, mb, ic]) => `<div class="mo-dlrow"><span class="mo-doc__ic">${icon(ic)}</span><span class="mo-doc__text"><b>${n}</b><small>${mb} MB</small></span>${C.btn('Get', { size: 'sm', icon: 'download' })}</div>`).join('')}</div>`,
         mount: (stage, c) => {
           const stops = [];
           stage.querySelectorAll('.mo-dlrow').forEach((row, i) => {
-            const b = row.querySelector('.btn'), mb = MO_DL[i][1];
+            const b = row.querySelector('.gk-btn'), mb = MO_DL[i][1];
             const label = c.label === 'size' ? (p) => `${(p * mb).toFixed(1)} / ${mb}` : undefined;
             const dl = M.edgeProgress(b, { width: c.width, back: 3, done: 'Saved', ...(label ? { label } : {}) });
             b.addEventListener('click', () => { if (dl.state === 'idle' || dl.state === 'failed') stops.push(fakeDownload(dl, { secs: 1.5 + mb / 3 })); });
@@ -1637,7 +1637,7 @@ ${c.variant === 'plain' ? '.edge__line { stroke: var(--accent); }   /* the growi
         code: (c) => [
           JS(`import { edgeProgress } from '@gecko-ui-kit/motion'
 
-document.querySelectorAll('.file .btn').forEach((button) => {
+document.querySelectorAll('.file .gk-btn').forEach((button) => {
   const mb = +button.dataset.mb
   const dl = edgeProgress(button, {
     width: ${c.width},${+c.width === 2.5 ? '                       // outline thickness (default 2.5)' : '                         // outline thickness in px'}${c.label === 'size' ? `
@@ -1649,7 +1649,7 @@ document.querySelectorAll('.file .btn').forEach((button) => {
 })`),
           HTML(`<div class="file">
   <span><b>Menu photos.zip</b><small>24 MB</small></span>
-  <button type="button" class="btn btn--sm" data-mb="24" data-url="/files/menu-photos.zip"><svg>…</svg><span>Get</span></button>
+  <button type="button" class="gk-btn gk-btn--sm" data-mb="24" data-url="/files/menu-photos.zip"><svg>…</svg><span>Get</span></button>
 </div>`),
         ],
       },
@@ -1681,17 +1681,17 @@ document.querySelectorAll('.file .btn').forEach((button) => {
           { type: 'seg', key: 'size', label: 'Size', options: [['md', 'Normal'], ['sm', 'Small']], value: 'md' },
           { type: 'switch', key: 'key', label: 'Open with the / key', value: true },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'open', label: 'Open', icon: 'search', primary: true, run: (stage, c) => scopedRM(c.rm, () => stage.querySelector('.xs')?.__xs?.open()) },
-          { type: 'button', key: 'close', label: 'Close', icon: 'minus', run: (stage, c) => scopedRM(c.rm, () => stage.querySelector('.xs')?.__xs?.close()) },
+          { type: 'button', key: 'open', label: 'Open', icon: 'search', primary: true, run: (stage, c) => scopedRM(c.rm, () => stage.querySelector('.gk-xs')?.__xs?.open()) },
+          { type: 'button', key: 'close', label: 'Close', icon: 'minus', run: (stage, c) => scopedRM(c.rm, () => stage.querySelector('.gk-xs')?.__xs?.close()) },
         ],
-        html: (c) => `<div class="mo-xsbar"><span class="mo-xsbar__brand">${icon('coffee')}<b>Kitchen</b></span><span class="mo-xsbar__sp"></span>${M.searchField({ placeholder: c.ph, look: c.look, size: c.size })}<button type="button" class="iconbtn iconbtn--sm" aria-label="Notifications">${icon('bell')}</button></div><p class="mo-hint mo-xsout">Click the magnifier${c.key ? ' or press <kbd>/</kbd>' : ''}, then press Enter.</p>`,
+        html: (c) => `<div class="mo-xsbar"><span class="mo-xsbar__brand">${icon('coffee')}<b>Kitchen</b></span><span class="mo-xsbar__sp"></span>${M.searchField({ placeholder: c.ph, look: c.look, size: c.size })}<button type="button" class="gk-iconbtn gk-iconbtn--sm" aria-label="Notifications">${icon('bell')}</button></div><p class="mo-hint mo-xsout">Click the magnifier${c.key ? ' or press <kbd>/</kbd>' : ''}, then press Enter.</p>`,
         mount: (stage, c) => {
           const out = stage.querySelector('.mo-xsout');
           // the Reduced motion switch: hold motion off just while this demo handles an event
           const hold = () => { if (c.rm) { M.reduceMotion(true); setTimeout(() => M.reduceMotion(null)); } };
           const evs = ['pointerdown', 'click', 'keydown', 'focusout', 'submit'];
           evs.forEach((t) => stage.addEventListener(t, hold, true)); document.addEventListener('keydown', hold, true);
-          const s = M.expandSearch(stage.querySelector('.xs'), {
+          const s = M.expandSearch(stage.querySelector('.gk-xs'), {
             width: c.width, typing: c.typing, autoClose: c.auto, key: c.key ? '/' : '',
             onSearch: (text) => { out.innerHTML = `You searched for <b>${esc(text)}</b>`; M.pop(out); },
             onClose: () => { out.textContent = 'Closed. Click the magnifier to open it again.'; },
@@ -1708,7 +1708,7 @@ reduceMotion(true)   // it just appears open or closed, no stretching
 ` : ''}
 bar.querySelector('.slot').outerHTML = searchField({ ${field} })
 
-const search = expandSearch(bar.querySelector('.xs'), {
+const search = expandSearch(bar.querySelector('.gk-xs'), {
   ${opts.join(', ')},
   onSearch: (text) => showResults(text),   // Enter, or the magnifier while open
   onInput: (text) => suggest(text),        // every keystroke
@@ -1716,14 +1716,14 @@ const search = expandSearch(bar.querySelector('.xs'), {
 ${c.key ? '\n// press / anywhere on the page to open it (not while typing in another field)' : ''}
 // search.open() · search.close() · search.clear() · search.isOpen`),
             HTML(`<!-- what searchField() writes -->
-<form class="xs${c.look === 'quiet' ? ' xs--quiet' : ''}${c.size === 'sm' ? ' xs--sm' : ''}" role="search">
-  <button type="button" class="xs__btn" aria-label="Search" aria-expanded="false"><svg>…magnifier…</svg></button>
-  <input class="xs__input" type="search" name="q" aria-label="Search" placeholder="${esc(c.ph)}">
-  <button type="button" class="xs__close" aria-label="Close search"><svg>…×…</svg></button>
+<form class="gk-xs${c.look === 'quiet' ? ' gk-xs--quiet' : ''}${c.size === 'sm' ? ' gk-xs--sm' : ''}" role="search">
+  <button type="button" class="gk-xs__btn" aria-label="Search" aria-expanded="false"><svg>…magnifier…</svg></button>
+  <input class="gk-xs__input" type="search" name="q" aria-label="Search" placeholder="${esc(c.ph)}">
+  <button type="button" class="gk-xs__close" aria-label="Close search"><svg>…×…</svg></button>
 </form>`),
-            CSS(`/* expandSearch() uses .xs, .xs__btn, .xs__input, .xs__close and .is-open from @gecko-ui-kit/motion/motion.css */
-.xs { --xs-h: ${c.size === 'sm' ? 36 : 44}px; }   /* height of the round button${c.size === 'sm' ? ' (xs--sm)' : ''} */
-${c.look === 'quiet' ? '.xs--quiet:not(.is-open) { background: transparent; border-color: transparent; }   /* just the icon until it opens */' : '.xs.is-open:focus-within { border-color: var(--accent); }   /* the open field gets the accent ring */'}`),
+            CSS(`/* expandSearch() uses .gk-xs, .gk-xs__btn, .gk-xs__input, .gk-xs__close and .gk-is-open from @gecko-ui-kit/motion/motion.css */
+.gk-xs { --gk-xs-h: ${c.size === 'sm' ? 36 : 44}px; }   /* height of the round button${c.size === 'sm' ? ' (xs--sm)' : ''} */
+${c.look === 'quiet' ? '.gk-xs--quiet:not(.gk-is-open) { background: transparent; border-color: transparent; }   /* just the icon until it opens */' : '.gk-xs.gk-is-open:focus-within { border-color: var(--gk-accent); }   /* the open field gets the accent ring */'}`),
           ];
         },
       },
@@ -1753,7 +1753,7 @@ ${c.look === 'quiet' ? '.xs--quiet:not(.is-open) { background: transparent; bord
             if (count) count.textContent = s ? `${n} of ${rows.length}` : `${rows.length} dishes`;
             empty.hidden = n > 0;
           };
-          const s = M.expandSearch(stage.querySelector('.xs'), { width: 220, onInput: apply });
+          const s = M.expandSearch(stage.querySelector('.gk-xs'), { width: 220, onInput: apply });
           return () => s.destroy();
         },
         code: (c) => [
@@ -1765,7 +1765,7 @@ ${c.mark ? `const mark = (name, s) => {   // wrap the matching part in <mark>
   return i < 0 ? name : name.slice(0, i) + '<mark>' + name.slice(i, i + s.length) + '</mark>' + name.slice(i + s.length)
 }
 ` : ''}
-expandSearch(menu.querySelector('.xs'), {
+expandSearch(menu.querySelector('.gk-xs'), {
   width: 220,
   onInput: (text) => {
     const s = text.trim().toLowerCase()
@@ -1780,7 +1780,7 @@ expandSearch(menu.querySelector('.xs'), {
     count.textContent = s ? n + ' of ' + rows.length : rows.length + ' dishes'` : ''}
   },
 })`),
-          HTML(`<div class="menu">
+          HTML(`<div class="gk-menu">
   <header><b>Today’s menu</b>${c.count ? '<small class="count">8 dishes</small>' : ''}
     <!-- searchField({ placeholder: 'Find a dish…', size: 'sm', look: 'quiet' }) -->
   </header>
@@ -1789,13 +1789,13 @@ expandSearch(menu.querySelector('.xs'), {
     …
   </ul>
 </div>`),
-          CSS(`.menu li { overflow: hidden; }   /* so a row can fold to height 0 */${c.mark ? '\n.menu mark { background: var(--accent-soft); color: var(--accent); border-radius: 4px; }' : ''}`),
+          CSS(`.gk-menu li { overflow: hidden; }   /* so a row can fold to height 0 */${c.mark ? '\n.menu mark { background: var(--gk-accent-soft); color: var(--gk-accent); border-radius: 4px; }' : ''}`),
         ],
       },
     ],
     api: [
       ['searchField(options)', 'The markup as a string. Options: <code>placeholder</code>, <code>label</code> (read out by screen readers), <code>name</code> (default “q”), <code>look</code> (<code>outline</code> or <code>quiet</code>), <code>size</code> (<code>md</code> or <code>sm</code>).'],
-      ['const s = expandSearch(el, options)', 'Wire it up and return a controller. <code>el</code> is the <code>.xs</code> form, or any box (one is built inside). Options: <code>width</code> (px or any CSS width), <code>placeholder</code>, <code>typing</code>, <code>autoClose</code>, <code>key</code> (e.g. <code>\'/\'</code>), <code>onOpen</code>, <code>onClose</code>, <code>onInput(text)</code>, <code>onSearch(text)</code>.'],
+      ['const s = expandSearch(el, options)', 'Wire it up and return a controller. <code>el</code> is the <code>.gk-xs</code> form, or any box (one is built inside). Options: <code>width</code> (px or any CSS width), <code>placeholder</code>, <code>typing</code>, <code>autoClose</code>, <code>key</code> (e.g. <code>\'/\'</code>), <code>onOpen</code>, <code>onClose</code>, <code>onInput(text)</code>, <code>onSearch(text)</code>.'],
       ['s.open() · s.close() · s.toggle()', 'Play the opening or closing. <code>open()</code> puts the cursor in the field straight away, so phones show the keyboard.'],
       ['s.clear() · s.isOpen · s.input · s.destroy()', 'Empty the field, read whether it is open, reach the &lt;input&gt;, or remove every listener.'],
     ],
@@ -1817,7 +1817,7 @@ expandSearch(menu.querySelector('.xs'), {
           { type: 'text', key: 'done', label: 'Done text', value: 'Deleted' },
           { type: 'range', key: 'back', label: 'Comes back after', min: 0, max: 5, step: 0.5, value: 2.5, unit: ' s' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.querySelector('.hold')?.__hold?.reset() },
+          { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.querySelector('.gk-hold')?.__hold?.reset() },
         ],
         html: (c) => `<div class="mo-hold">${c.look === 'ring' ? C.iconBtn('trash', 'Delete', { cls: 'mo-hold__round' }) : C.btn('Delete account', { icon: 'trash', cls: 'mo-hold__btn' })}<small class="mo-hint" aria-live="polite">Press and hold</small></div>`,
         mount: (stage, c) => {
@@ -1847,12 +1847,12 @@ holdConfirm(box.querySelector('button'), {
 
 // back: 0 → stays "${c.done}"; call h.reset() to bring the button back`}`),
             HTML(c.look === 'ring' ? `<!-- a round icon button: the circle fills round it -->
-<button type="button" class="iconbtn" aria-label="Delete"><svg>…trash…</svg></button>` : `<!-- any button with an icon and a <span> label -->
-<button type="button" class="btn"><svg>…trash…</svg><span>Delete account</span></button>`),
-            CSS(`/* holdConfirm() uses .hold, .hold__fill, .hold__ring and .is-done from @gecko-ui-kit/motion/motion.css.
-   The colour comes from --hold-c (set by tone); your own: */
-.hold--${c.tone} { --hold-c: ${c.tone === 'bad' ? '#e0464c' : c.tone === 'good' ? '#16a36a' : '#5b4cf0'}; }${c.look === 'ring' ? `
-.iconbtn.hold { width: 64px; height: 64px; border-radius: 50%; }` : ''}`),
+<button type="button" class="gk-iconbtn" aria-label="Delete"><svg>…trash…</svg></button>` : `<!-- any button with an icon and a <span> label -->
+<button type="button" class="gk-btn"><svg>…trash…</svg><span>Delete account</span></button>`),
+            CSS(`/* holdConfirm() uses .gk-hold, .gk-hold__fill, .gk-hold__ring and .gk-is-done from @gecko-ui-kit/motion/motion.css.
+   The colour comes from --gk-hold-c (set by tone); your own: */
+.gk-hold--${c.tone} { --gk-hold-c: ${c.tone === 'bad' ? '#e0464c' : c.tone === 'good' ? '#16a36a' : '#5b4cf0'}; }${c.look === 'ring' ? `
+.gk-iconbtn.gk-hold { width: 64px; height: 64px; border-radius: 50%; }` : ''}`),
           ];
         },
       },
@@ -1866,11 +1866,11 @@ holdConfirm(box.querySelector('button'), {
         ],
         html: (c) => {
           const T = HOLD_T[c.lang];
-          return `<div class="card card--flush mo-hold-list">${T.rows.map(([title, sub, label, ic]) => `<div class="mo-hold-row"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div>${C.btn(label, { icon: { archive: 'box', signout: 'lock', delete: 'trash' }[ic], size: 'sm' })}</div>`).join('')}</div>`;
+          return `<div class="gk-card gk-card--flush mo-hold-list">${T.rows.map(([title, sub, label, ic]) => `<div class="mo-hold-row"><div><b>${esc(title)}</b><small>${esc(sub)}</small></div>${C.btn(label, { icon: { archive: 'box', signout: 'lock', delete: 'trash' }[ic], size: 'sm' })}</div>`).join('')}</div>`;
         },
         mount: (stage, c) => {
           const T = HOLD_T[c.lang];
-          const hs = [...stage.querySelectorAll('.mo-hold-row .btn')].map((b, i) => M.holdConfirm(b, { duration: c.dur, tone: T.rows[i][4], hint: T.hint, done: T.rows[i][5], back: 2.5 }));
+          const hs = [...stage.querySelectorAll('.mo-hold-row .gk-btn')].map((b, i) => M.holdConfirm(b, { duration: c.dur, tone: T.rows[i][4], hint: T.hint, done: T.rows[i][5], back: 2.5 }));
           return () => hs.forEach((h) => h.destroy());
         },
         code: (c) => {
@@ -1885,11 +1885,11 @@ rows.forEach(([selector, tone, done]) => holdConfirm(document.querySelector(sele
   hint: ${q(T.hint)},
   onConfirm: (button) => run(button.id),
 }))`),
-            HTML(`<div class="row"><div><b>${esc(T.rows[0][0])}</b><small>${esc(T.rows[0][1])}</small></div>
-  <button type="button" id="${T.rows[0][3]}" class="btn btn--sm"><svg>…</svg><span>${esc(T.rows[0][2])}</span></button>
+            HTML(`<div class="gk-row"><div><b>${esc(T.rows[0][0])}</b><small>${esc(T.rows[0][1])}</small></div>
+  <button type="button" id="${T.rows[0][3]}" class="gk-btn gk-btn--sm"><svg>…</svg><span>${esc(T.rows[0][2])}</span></button>
 </div>
 <!-- … -->`),
-            CSS('/* the buttons keep their own look until held; the colour floods in from --hold-c */'),
+            CSS('/* the buttons keep their own look until held; the colour floods in from --gk-hold-c */'),
           ];
         },
       },
@@ -1920,13 +1920,13 @@ rows.forEach(([selector, tone, done]) => holdConfirm(document.querySelector(sele
           { type: 'color', key: 'color', label: 'Accent', value: '#5b4cf0' },
           { type: 'switch', key: 'goo', label: 'Melt shapes together', value: true },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'next', label: 'Next tab', icon: 'refresh', primary: true, run: (stage, c) => { const b = stage.querySelector('.lq')?.__lq; if (b) scopedRM(c.rm, () => b.select((b.index + 1) % +c.n)); } },
+          { type: 'button', key: 'next', label: 'Next tab', icon: 'refresh', primary: true, run: (stage, c) => { const b = stage.querySelector('.gk-lq')?.__lq; if (b) scopedRM(c.rm, () => b.select((b.index + 1) % +c.n)); } },
         ],
         html: (c) => `<div class="mo-phone${c.skin === 'colour' ? ' mo-phone--colour' : ''}" style="${lqVars(c)}"><div class="mo-phone__screen">${lqScreen(0)}</div>${M.liquidBar(LQ_TABS.slice(0, +c.n).map(([label, ic]) => ({ label, icon: icon(ic) })), { label: 'Phone tabs', labels: c.labels, goo: c.goo })}</div>`,
         mount: (stage, c) => {
           const screen = stage.querySelector('.mo-phone__screen');
           let at = 0;
-          const bar = M.liquidTabs(stage.querySelector('.lq'), {
+          const bar = M.liquidTabs(stage.querySelector('.gk-lq'), {
             mode: c.mode, splash: c.splash,
             onChange: (i) => {
               const dir = i > at ? 1 : -1; at = i;
@@ -1938,7 +1938,7 @@ rows.forEach(([selector, tone, done]) => holdConfirm(document.querySelector(sele
             },
           });
           // the Reduced motion switch: hold motion off just while the bar handles a tap or key
-          const nav = stage.querySelector('.lq');
+          const nav = stage.querySelector('.gk-lq');
           const hold = () => { if (c.rm) { M.reduceMotion(true); setTimeout(() => M.reduceMotion(null)); } };
           nav.addEventListener('click', hold, true); nav.addEventListener('keydown', hold, true);
           return () => bar.destroy();
@@ -1946,7 +1946,7 @@ rows.forEach(([selector, tone, done]) => holdConfirm(document.querySelector(sele
         code: (c) => {
           const bar = [c.labels ? '' : 'labels: false', c.goo ? '' : 'goo: false'].filter(Boolean);
           const opts = [c.mode === 'glide' ? "mode: 'glide'" : '', c.splash ? '' : 'splash: false'].filter(Boolean);
-          const vars = [c.skin === 'colour' ? `--lq-bg: ${c.color}; --lq-ink: rgba(255, 255, 255, .72); --lq-on: #fff; --lq-on-ink: ${c.color}; --lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--lq-on: ${c.color};` : ''].filter(Boolean);
+          const vars = [c.skin === 'colour' ? `--gk-lq-bg: ${c.color}; --gk-lq-ink: rgba(255, 255, 255, .72); --gk-lq-on: #fff; --gk-lq-on-ink: ${c.color}; --gk-lq-edge: transparent;` : c.color !== '#5b4cf0' ? `--gk-lq-on: ${c.color};` : ''].filter(Boolean);
           return [
             JS(`import { icon } from '@gecko-ui-kit/icons'
 import { liquidBar, liquidTabs${c.rm ? ', reduceMotion' : ''} } from '@gecko-ui-kit/motion'
@@ -1958,22 +1958,22 @@ ${LQ_TABS.slice(0, +c.n).map(([l, ic]) => `  { label: '${l}', icon: icon('${ic}'
 ]
 phone.insertAdjacentHTML('beforeend', liquidBar(tabs, { active: 0${bar.length ? ', ' + bar.join(', ') : ''} }))
 
-liquidTabs(phone.querySelector('.lq'), {
+liquidTabs(phone.querySelector('.gk-lq'), {
   ${opts.length ? opts.join(', ') + ',\n  ' : ''}onChange: (index, tab) => showPage(index),
 })`),
             HTML(`<!-- what liquidBar() writes -->
-<nav class="lq${c.labels ? '' : ' lq--icons'}${c.goo ? '' : ' lq--plain'}" aria-label="Phone tabs">
-  <svg class="lq__defs">…the goo filter…</svg>
-  <span class="lq__goo"><span class="lq__body"></span><span class="lq__drop"></span><span class="lq__drop"></span><span class="lq__bub"></span></span>
-  <span class="lq__dot"></span>
-  <a class="lq__tab is-on" href="#/home" aria-current="page"><span class="lq__ic"><svg>…</svg></span><span class="lq__lb">Home</span></a>
+<nav class="gk-lq${c.labels ? '' : ' gk-lq--icons'}${c.goo ? '' : ' gk-lq--plain'}" aria-label="Phone tabs">
+  <svg class="gk-lq__defs">…the goo filter…</svg>
+  <span class="gk-lq__goo"><span class="gk-lq__body"></span><span class="gk-lq__drop"></span><span class="gk-lq__drop"></span><span class="gk-lq__bub"></span></span>
+  <span class="gk-lq__dot"></span>
+  <a class="gk-lq__tab gk-is-on" href="#/home" aria-current="page"><span class="gk-lq__ic"><svg>…</svg></span><span class="gk-lq__lb">Home</span></a>
   …
 </nav>`),
-            CSS(`/* liquidTabs() uses the .lq classes from @gecko-ui-kit/motion/motion.css. Restyle it with these: */
-.lq {
-  --lq-h: 64px;      /* bar height */
-  --lq-bub: 56px;    /* bubble size */
-  --lq-lift: 22px;   /* how far the bubble sticks up */${vars.length ? `\n  ${vars[0].split('; ').join(';\n  ')}` : ''}
+            CSS(`/* liquidTabs() uses the .gk-lq classes from @gecko-ui-kit/motion/motion.css. Restyle it with these: */
+.gk-lq {
+  --gk-lq-h: 64px;      /* bar height */
+  --gk-lq-bub: 56px;    /* bubble size */
+  --gk-lq-lift: 22px;   /* how far the bubble sticks up */${vars.length ? `\n  ${vars[0].split('; ').join(';\n  ')}` : ''}
 }`),
           ];
         },
@@ -1987,17 +1987,17 @@ liquidTabs(phone.querySelector('.lq'), {
           { type: 'range', key: 'lift', label: 'Sticks up by', min: 10, max: 30, step: 2, value: 20, unit: ' px' },
           { type: 'seg', key: 'mode', label: 'How it moves', options: [['glide', 'Glide'], ['dip', 'Dip & rise']], value: 'glide' },
         ],
-        html: (c) => `<div class="mo-lqfloat" style="--lq-bub: ${c.bub}px; --lq-dot: ${c.bub - 14}px; --lq-lift: ${c.lift}px">${M.liquidBar(LQ_ICONS.map(([label, ic]) => ({ label, icon: icon(ic) })), { label: 'Quick tabs', labels: false, active: 1 })}</div>`,
-        mount: (stage, c) => { const bar = M.liquidTabs(stage.querySelector('.lq'), { mode: c.mode }); return () => bar.destroy(); },
+        html: (c) => `<div class="mo-lqfloat" style="--gk-lq-bub: ${c.bub}px; --gk-lq-dot: ${c.bub - 14}px; --gk-lq-lift: ${c.lift}px">${M.liquidBar(LQ_ICONS.map(([label, ic]) => ({ label, icon: icon(ic) })), { label: 'Quick tabs', labels: false, active: 1 })}</div>`,
+        mount: (stage, c) => { const bar = M.liquidTabs(stage.querySelector('.gk-lq'), { mode: c.mode }); return () => bar.destroy(); },
         code: (c) => [
           JS(`import { liquidBar, liquidTabs } from '@gecko-ui-kit/motion'
 
 box.innerHTML = liquidBar(tabs, { labels: false, active: 1 })   // labels stay for screen readers
-liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' }"})`),
-          CSS(`.lq {
-  --lq-bub: ${c.bub}px;
-  --lq-dot: ${c.bub - 14}px;   /* the coloured circle inside the bubble */
-  --lq-lift: ${c.lift}px;
+liquidTabs(box.querySelector('.gk-lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' }"})`),
+          CSS(`.gk-lq {
+  --gk-lq-bub: ${c.bub}px;
+  --gk-lq-dot: ${c.bub - 14}px;   /* the coloured circle inside the bubble */
+  --gk-lq-lift: ${c.lift}px;
 }`),
         ],
       },
@@ -2007,7 +2007,7 @@ liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' 
       ['const bar = liquidTabs(el, options)', 'Wire it up. Options: <code>mode</code> (<code>dip</code> or <code>glide</code>), <code>splash</code> (droplets), <code>onChange(index, tab)</code>.'],
       ['bar.select(i, { animate })', 'Make tab <code>i</code> active from your own code, e.g. when the page changes some other way.'],
       ['bar.index · bar.place() · bar.destroy()', 'The active tab, put the bubble back in place without animation, remove the listeners.'],
-      ['--lq-h --lq-bub --lq-dot --lq-lift --lq-bg --lq-ink --lq-on --lq-on-ink', 'CSS variables for the bar height, bubble size, coloured circle, how far it sticks up and the colours.'],
+      ['--gk-lq-h --gk-lq-bub --gk-lq-dot --gk-lq-lift --gk-lq-bg --gk-lq-ink --gk-lq-on --gk-lq-on-ink', 'CSS variables for the bar height, bubble size, coloured circle, how far it sticks up and the colours.'],
     ],
     notes: '<p>The liquid look is an SVG “goo” filter: the bar, the bubble and the droplets are blurred together and then sharpened again, so shapes that touch melt into one surface. The active tab has <code>aria-current="page"</code>, the arrow keys and Home/End move between tabs, and icon-only bars keep their labels for screen readers. With reduced motion the bubble just jumps.</p>',
   },
@@ -2047,7 +2047,7 @@ liquidTabs(box.querySelector('.lq')${c.mode === 'dip' ? '' : ", { mode: 'glide' 
             });
           };
           show('month', true);
-          C.bindSeg(stage.querySelector('.cp-odometer-switch .seg'), (name, period) => show(period));
+          C.bindSeg(stage.querySelector('.cp-odometer-switch .gk-seg'), (name, period) => show(period));
           return () => { prices.forEach((el) => M.odometer.clear(el)); M.reduceMotion(null); };
         },
         code: (c) => {
@@ -2077,11 +2077,11 @@ bindSeg(periodBox, (name, period) => show(period))   // ${c.direction === 'auto'
   <p class="price"><b id="plan-1"></b><small>${esc(T.per)}</small></p>
 </section>
 <!-- odometer() fills #plan-1 with
-  <span class="odo__sr">${esc(new Intl.NumberFormat(T.locale, odoMoney(T)).format(T.plans[0][1]))}</span>   ← what screen readers hear
-  <span class="odo__vis" aria-hidden="true">…one column per digit…</span> -->`),
-            CSS(`/* .odo, .odo__col and .odo__reel come from @gecko-ui-kit/motion/motion.css */
-.price b { font-size: 44px; font-weight: 800; --odo-lh: 1.1; }   /* row height of the reels */
-.price small { color: var(--muted); }`),
+  <span class="gk-odo__sr">${esc(new Intl.NumberFormat(T.locale, odoMoney(T)).format(T.plans[0][1]))}</span>   ← what screen readers hear
+  <span class="gk-odo__vis" aria-hidden="true">…one column per digit…</span> -->`),
+            CSS(`/* .gk-odo, .gk-odo__col and .gk-odo__reel come from @gecko-ui-kit/motion/motion.css */
+.price b { font-size: 44px; font-weight: 800; --gk-odo-lh: 1.1; }   /* row height of the reels */
+.price small { color: var(--gk-muted); }`),
           ];
         },
       },
@@ -2125,7 +2125,7 @@ function update(data) {
   odometer('#conv', data.conversion)
 }
 ${c.auto ? 'setInterval(async () => update(await getStats()), 2600)   // changes by itself' : "refreshButton.addEventListener('click', async () => update(await getStats()))"}`),
-            HTML(`<div class="kpi"><small>Revenue today</small><b><span id="revenue"></span></b></div>`),
+            HTML(`<div class="gk-kpi"><small>Revenue today</small><b><span id="revenue"></span></b></div>`),
           ];
         },
       },
@@ -2137,7 +2137,7 @@ ${c.auto ? 'setInterval(async () => update(await getStats()), 2600)   // changes
       ['direction', "<code>'auto'</code> rolls up when the number grows and down when it shrinks; <code>'up'</code> / <code>'down'</code> always one way (9 → 0 carries over, like a real meter)."],
       ['odometer.value(el) · odometer.clear(el)', 'The value it shows last, and back to plain text (the remembered options are forgotten).'],
     ],
-    notes: '<p>Screen readers get the final text from a hidden copy (“$29”), never the columns, which are <code>aria-hidden</code>. Later calls remember <code>format</code>, <code>locale</code> and the timing from earlier ones. A new call while one is rolling finishes the old roll at once and starts from there. Row height comes from <code>--odo-lh</code> (default 1.15). With reduced motion the new number simply appears.</p>',
+    notes: '<p>Screen readers get the final text from a hidden copy (“$29”), never the columns, which are <code>aria-hidden</code>. Later calls remember <code>format</code>, <code>locale</code> and the timing from earlier ones. A new call while one is rolling finishes the old roll at once and starts from there. Row height comes from <code>--gk-odo-lh</code> (default 1.15). With reduced motion the new number simply appears.</p>',
   },
   confetti: {
     title: 'Confetti',
@@ -2178,19 +2178,19 @@ ${c.rm ? `
 reduceMotion(true)   // nothing flies: a few soft sparkles twinkle at the button for half a second
 ` : ''}
 box.innerHTML = btn('Celebrate', { variant: 'primary', icon: 'sparkle' })
-const button = box.querySelector('.btn')
+const button = box.querySelector('.gk-btn')
 
 button.addEventListener('click', () => {
   pop(button.querySelector('svg'))
   confetti(button${opts.length ? `, { ${opts.join(', ')} }` : ''})${opts.length ? '' : '   // 120 pieces, theme colours'}
 })`),
-            HTML(`<button type="button" class="btn btn--primary"><svg>…sparkle…</svg><span>Celebrate</span></button>
+            HTML(`<button type="button" class="gk-btn gk-btn--primary"><svg>…sparkle…</svg><span>Celebrate</span></button>
 <!-- while pieces are in the air confetti() adds this to <body> (and removes it afterwards):
-<canvas class="confetti-layer" aria-hidden="true"></canvas> -->`),
+<canvas class="gk-confetti-layer" aria-hidden="true"></canvas> -->`),
             CSS(c.colors === 'theme' ? `/* the default colours are read from the theme where the burst starts:
-   --accent, --hue-amber, --hue-teal, --hue-rose, --hue-sky, --hue-violet, --good */
-:root { --accent: #5b4cf0; }` : `/* colors: 'var(--accent)' style values are read from the theme where the burst starts */
-.confetti-layer { /* from @gecko-ui-kit/motion/motion.css: fixed over the page, ignores the mouse */ }`),
+   --gk-accent, --gk-hue-amber, --gk-hue-teal, --gk-hue-rose, --gk-hue-sky, --gk-hue-violet, --gk-good */
+:root { --gk-accent: #5b4cf0; }` : `/* colors: 'var(--gk-accent)' style values are read from the theme where the burst starts */
+.gk-confetti-layer { /* from @gecko-ui-kit/motion/motion.css: fixed over the page, ignores the mouse */ }`),
           ];
         },
       },
@@ -2203,7 +2203,7 @@ button.addEventListener('click', () => {
           { type: 'range', key: 'duration', label: 'Pieces live for', min: 1.5, max: 6, step: 0.5, value: 3, unit: ' s' },
           { type: 'switch', key: 'wait', label: 'Wait for it to land', value: true },
         ],
-        html: () => `<div class="card cp-confetti-pay">
+        html: () => `<div class="gk-card cp-confetti-pay">
           <div class="cp-confetti-pay__row"><span>${icon('box')}</span><div><b>Order #1048</b><small>2 items · pick-up Friday</small></div><b class="cp-confetti-pay__sum">฿1,290</b></div>
           ${C.btn('Pay ฿1,290', { variant: 'dark', icon: 'card', block: true, cls: 'cp-confetti-pay__go' })}
           <p class="mo-hint" aria-live="polite">Test card — nothing is charged</p>
@@ -2250,7 +2250,7 @@ ${c.wait ? `  await Promise.all(bursts)            // resolves when the last pie
   payButton.disabled = false` : `  payButton.disabled = false           // don't wait: the confetti keeps falling on its own
   // bursts[0].stop() clears a burst early; confetti.clear() clears them all`}
 })`),
-            HTML(`<button type="button" class="btn btn--dark btn--block"><svg>…card…</svg><span>Pay ฿1,290</span></button>`),
+            HTML(`<button type="button" class="gk-btn gk-btn--dark gk-btn--block"><svg>…card…</svg><span>Pay ฿1,290</span></button>`),
           ];
         },
       },
@@ -2258,7 +2258,7 @@ ${c.wait ? `  await Promise.all(bursts)            // resolves when the last pie
     api: [
       ['confetti(origin, options)', 'Fire a burst. <code>origin</code> is an element or selector (from its centre) or <code>{ x, y }</code> in window pixels. Returns a promise that resolves when its last piece is gone.'],
       ['count · spread · angle · velocity', 'Pieces (120, at most 600), width of the burst in degrees (100), which way it shoots (90 = up, 45 = up-right, 270 = down) and how hard (1).'],
-      ['colors · shapes', "Default colours: <code>--accent</code> and the theme hues. <code>'var(--name)'</code> values work. Shapes: <code>rect</code>, <code>circle</code>, <code>strip</code>, <code>star</code>."],
+      ['colors · shapes', "Default colours: <code>--gk-accent</code> and the theme hues. <code>'var(--name)'</code> values work. Shapes: <code>rect</code>, <code>circle</code>, <code>strip</code>, <code>star</code>."],
       ['gravity · duration · zIndex', 'How fast it falls (1), seconds a piece lives at most (3; it fades at the end), and the canvas layer (9999).'],
       ['reduced', "With reduced motion: <code>'sparkle'</code> (a few soft twinkles at the origin, nothing moves) or <code>'none'</code>."],
       ['party.stop() · confetti.clear()', 'Clear one burst now, or every burst.'],
@@ -2283,10 +2283,10 @@ ${c.wait ? `  await Promise.all(bursts)            // resolves when the last pie
         html: (c) => {
           const T = BG_T[c.lang];
           return `<div class="cp-burger-phone">
-            <header class="cp-burger-head"><b>${esc(T.brand)}</b><button type="button" class="iconbtn cp-burger-btn">${M.burgerIcon()}</button></header>
+            <header class="cp-burger-head"><b>${esc(T.brand)}</b><button type="button" class="gk-iconbtn cp-burger-btn">${M.burgerIcon()}</button></header>
             <div class="cp-burger-panel" id="cp-burger-menu" hidden>
               <nav aria-label="${esc(T.brand)}">${T.links.map((l) => `<a href="#" data-i>${esc(l)}</a>`).join('')}</nav>
-              <a href="#" class="btn btn--primary btn--block cp-burger-cta" data-i>${esc(T.cta)}</a>
+              <a href="#" class="gk-btn gk-btn--primary gk-btn--block cp-burger-cta" data-i>${esc(T.cta)}</a>
             </div>
             <div class="cp-burger-body"><h4>${esc(T.hello)}</h4><p>${esc(T.sub)}</p><div class="cp-burger-ph"></div><div class="cp-burger-ph"></div></div>
             <p class="mo-hint cp-burger-out" aria-live="polite"></p>
@@ -2336,20 +2336,20 @@ const menu = bindBurger(menuButton, {
   },
 })
 links.forEach((a) => a.addEventListener('click', () => menu.set(false)))   // Escape closes it too`),
-            HTML(`<header class="top">
+            HTML(`<header class="gk-top">
   <b>${esc(T.brand)}</b>
-  <button type="button" class="iconbtn" aria-expanded="false" aria-label="${esc(T.words?.open || 'Open menu')}">
-    <span class="burger" aria-hidden="true"><i></i><i></i><i></i></span>
+  <button type="button" class="gk-iconbtn" aria-expanded="false" aria-label="${esc(T.words?.open || 'Open menu')}">
+    <span class="gk-burger" aria-hidden="true"><i></i><i></i><i></i></span>
   </button>
 </header>
-<div class="menu" id="main-menu" hidden>
+<div class="gk-menu" id="main-menu" hidden>
   <nav>${T.links.map((l) => `\n    <a href="/">${esc(l)}</a>`).join('')}
   </nav>
-  <a class="btn btn--primary btn--block" href="/book">${esc(T.cta)}</a>
+  <a class="gk-btn gk-btn--primary gk-btn--block" href="/book">${esc(T.cta)}</a>
 </div>`),
-            CSS(`/* .burger comes from @gecko-ui-kit/motion/motion.css */
-.menu { overflow: hidden; }   /* so the height can unfold */
-.menu nav a { display: block; padding: 12px 0; font-size: 22px; font-weight: 700; }`),
+            CSS(`/* .gk-burger comes from @gecko-ui-kit/motion/motion.css */
+.gk-menu { overflow: hidden; }   /* so the height can unfold */
+.gk-menu nav a { display: block; padding: 12px 0; font-size: 22px; font-weight: 700; }`),
           ];
         },
       },
@@ -2365,11 +2365,11 @@ links.forEach((a) => a.addEventListener('click', () => menu.set(false)))   // Es
           { type: 'button', key: 'all', label: 'Toggle all', icon: 'refresh', primary: true, run: (stage) => stage.querySelectorAll('.cp-burger-demo button').forEach((b) => b.click()) },
         ],
         html: (c) => {
-          const cls = c.size === 'md' ? '' : `burger--${c.size}`, st = `style="--burger-t:${c.t}px;--burger-r:${c.round ? '2px' : '0'}"`;
+          const cls = c.size === 'md' ? '' : `gk-burger--${c.size}`, st = `style="--gk-burger-t:${c.t}px;--gk-burger-r:${c.round ? '2px' : '0'}"`;
           return `<div class="cp-burger-demo" ${st}>
-            <button type="button" class="iconbtn">${M.burgerIcon({ cls })}</button>
+            <button type="button" class="gk-iconbtn">${M.burgerIcon({ cls })}</button>
             <button type="button" class="cp-burger-round">${M.burgerIcon({ cls })}</button>
-            <button type="button" class="btn">${M.burgerIcon({ cls })}<span>Menu</span></button>
+            <button type="button" class="gk-btn">${M.burgerIcon({ cls })}<span>Menu</span></button>
           </div>`;
         },
         mount: (stage, c) => {
@@ -2387,25 +2387,25 @@ bindBurger(button${+c.duration !== 0.45 ? `, { duration: ${c.duration} }` : ''})
 // or drive it yourself
 burger(button, true${+c.duration !== 0.45 ? `, { duration: ${c.duration} }` : ''})    // ✕  (aria-expanded="true")
 burger(button, false)   // ☰`),
-            HTML(`<button type="button" class="iconbtn" aria-label="Open menu" aria-expanded="false">
-  <span class="burger${c.size === 'md' ? '' : ` burger--${c.size}`}" aria-hidden="true"><i></i><i></i><i></i></span>
+            HTML(`<button type="button" class="gk-iconbtn" aria-label="Open menu" aria-expanded="false">
+  <span class="gk-burger${c.size === 'md' ? '' : ` gk-burger--${c.size}`}" aria-hidden="true"><i></i><i></i><i></i></span>
 </button>`),
-            CSS(`.burger {
-  --burger-w: ${{ sm: 16, md: 20, lg: 24 }[c.size]}px;   /* width */
-  --burger-h: ${{ sm: 11, md: 14, lg: 17 }[c.size]}px;   /* top line to bottom line */
-  --burger-t: ${c.t}px;    /* line weight */
-  --burger-r: ${c.round ? '2px' : '0'};${c.round ? '    /* rounded ends */' : '      /* square ends */'}
+            CSS(`.gk-burger {
+  --gk-burger-w: ${{ sm: 16, md: 20, lg: 24 }[c.size]}px;   /* width */
+  --gk-burger-h: ${{ sm: 11, md: 14, lg: 17 }[c.size]}px;   /* top line to bottom line */
+  --gk-burger-t: ${c.t}px;    /* line weight */
+  --gk-burger-r: ${c.round ? '2px' : '0'};${c.round ? '    /* rounded ends */' : '      /* square ends */'}
 }`),
           ];
         },
       },
     ],
     api: [
-      ['burgerIcon({ cls })', 'The icon markup: <code>&lt;span class="burger"&gt;</code> with three lines in <code>currentColor</code>. Put it in any button. <code>burger--sm</code> / <code>burger--lg</code> for other sizes.'],
+      ['burgerIcon({ cls })', 'The icon markup: <code>&lt;span class="gk-burger"&gt;</code> with three lines in <code>currentColor</code>. Put it in any button. <code>burger--sm</code> / <code>burger--lg</code> for other sizes.'],
       ['burger(button, open, { duration, words })', 'Morph to ✕ (<code>true</code>) or ☰ (<code>false</code>); leave <code>open</code> out to toggle. Sets <code>aria-expanded</code> (and <code>aria-label</code> when words are known). Returns the GSAP timeline.'],
       ['bindBurger(button, options)', 'Wire clicks: <code>onToggle(open, button)</code>, <code>open</code>, <code>duration</code> (0.45), <code>words: { open, close }</code> for the label (<code>false</code> leaves it alone), <code>controls</code> (the menu id → <code>aria-controls</code>), <code>escape</code> (true: Escape closes and refocuses the button).'],
       ['menu.open · menu.set(open, { silent }) · menu.toggle() · menu.destroy()', 'Read or change it from code; <code>silent</code> skips <code>onToggle</code>.'],
-      ['--burger-w · --burger-h · --burger-t · --burger-r', 'Width, height (top line to bottom line), line weight and corner radius of the lines.'],
+      ['--gk-burger-w · --gk-burger-h · --gk-burger-t · --gk-burger-r', 'Width, height (top line to bottom line), line weight and corner radius of the lines.'],
     ],
     notes: '<p>The button keeps working as a normal button: Enter and Space toggle it, <code>aria-expanded</code> says whether the menu is open and the label changes between “Open menu” and “Close menu” (any language through <code>words</code>). Escape closes an open menu and puts focus back on the button. Showing and hiding the menu itself is yours, in <code>onToggle</code>. With reduced motion the icon swaps at once.</p>',
   },
@@ -2429,7 +2429,7 @@ burger(button, false)   // ☰`),
           { type: 'button', key: 'top', label: 'Back to top', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.mo-reveal__panel')?.scrollTo({ top: 0 }) },
         ],
         html: (c) => `<div class="mo-reveal">
-            ${c.bar ? '<div class="scroll-progress mo-reveal__bar" aria-hidden="true"></div>' : ''}
+            ${c.bar ? '<div class="gk-scroll-progress mo-reveal__bar" aria-hidden="true"></div>' : ''}
             <div class="mo-reveal__panel" tabindex="0" role="region" aria-label="How renting works">
               <p class="mo-reveal__hint">${icon('down')}Scroll down</p>
               ${SR_STEPS.map(([n, t, d]) => `<article class="mo-reveal__step" data-reveal><b>${n}</b><h4>${t}</h4><p>${d}</p></article>`).join('')}
@@ -2452,21 +2452,21 @@ burger(button, false)   // ☰`),
 ${c.rm ? `
 reduceMotion(true)   // every step is simply there, nothing moves
 ` : ''}
-const panel = document.querySelector('.steps')
+const panel = document.querySelector('.gk-steps')
 scrollReveal('[data-reveal]', {
   ${opts.join('\n  ')}
 })${c.bar ? `
 
-// the line on top: --progress goes 0 → 1 as you read
-scrollProgress('.scroll-progress', { root: panel })` : ''}`),
-            HTML(`${c.bar ? '<div class="scroll-progress" aria-hidden="true"></div>\n' : ''}<div class="steps" tabindex="0" role="region" aria-label="How renting works">
+// the line on top: --gk-progress goes 0 → 1 as you read
+scrollProgress('.gk-scroll-progress', { root: panel })` : ''}`),
+            HTML(`${c.bar ? '<div class="gk-scroll-progress" aria-hidden="true"></div>\n' : ''}<div class="gk-steps" tabindex="0" role="region" aria-label="How renting works">
   <!-- data-reveal hides a step before the script runs (motion.css) -->
   <article data-reveal><b>01</b><h4>Pick a bike</h4><p>…</p></article>
   <article data-reveal><b>02</b><h4>Choose your days</h4><p>…</p></article>
   …
 </div>`),
-            CSS(`.steps { height: 320px; overflow-y: auto; }   /* only when a box scrolls, not the page */${c.bar ? `
-.scroll-progress { --scroll-progress-h: 3px; --scroll-progress-c: var(--accent); }` : ''}`),
+            CSS(`.gk-steps { height: 320px; overflow-y: auto; }   /* only when a box scrolls, not the page */${c.bar ? `
+.gk-scroll-progress { --gk-scroll-progress-h: 3px; --gk-scroll-progress-c: var(--gk-accent); }` : ''}`),
           ];
         },
       },
@@ -2502,8 +2502,8 @@ scrollReveal('.intro', { effect: 'blur', words: true, blur: ${c.blur}, wordStagg
           HTML(`<p class="intro"${c.when === 'now' ? '' : ' data-reveal'}>${esc(SR_LINE[c.lang])}</p>
 <!-- becomes:
 <p class="intro">
-  <span class="reveal__sr">…the whole sentence, for screen readers…</span>
-  <span aria-hidden="true"><span class="reveal__w">${esc(SR_LINE[c.lang].split(' ')[0])}</span> …</span>
+  <span class="gk-reveal__sr">…the whole sentence, for screen readers…</span>
+  <span aria-hidden="true"><span class="gk-reveal__w">${esc(SR_LINE[c.lang].split(' ')[0])}</span> …</span>
 </p> -->`),
         ],
       },
@@ -2514,9 +2514,9 @@ scrollReveal('.intro', { effect: 'blur', words: true, blur: ${c.blur}, wordStagg
       ['y · x · scale · blur', 'Where it starts: px to rise (28) or slide (−32 = from the left), zoom size (0.94), blur in px (10).'],
       ['duration · stagger · wordStagger · delay · ease', 'Seconds per block (0.8) or word (0.7), between blocks that enter together (0.08), between words (0.04); ease <code>expo.out</code> for blocks, <code>power3.out</code> for words.'],
       ['once · threshold · root · rootMargin', '<code>once: false</code> hides a block again when it leaves so it plays every time. <code>threshold</code> = share visible before it plays (0.2). <code>root</code> = the scrolling box (default the page).'],
-      ['onEnter(el) · onLeave(el)', 'Called as a block is revealed or hidden again. Revealed blocks also get <code>.is-shown</code>.'],
+      ['onEnter(el) · onLeave(el)', 'Called as a block is revealed or hidden again. Revealed blocks also get <code>.gk-is-shown</code>.'],
       ['blurIn(targets, { blur, y, duration, stagger, delay, ease })', 'The word-by-word blur, right now. Returns the GSAP tween.'],
-      ['scrollProgress(bar, { root, onChange })', 'Sets <code>--progress</code> (0 → 1) on <code>bar</code> as the page or box is read. <code>.scroll-progress</code> draws it as a line; <code>--scroll-progress-h</code>, <code>--scroll-progress-c</code>.'],
+      ['scrollProgress(bar, { root, onChange })', 'Sets <code>--gk-progress</code> (0 → 1) on <code>bar</code> as the page or box is read. <code>.gk-scroll-progress</code> draws it as a line; <code>--gk-scroll-progress-h</code>, <code>--gk-scroll-progress-c</code>.'],
       ['data-reveal', 'Put it on the targets in your HTML so they are hidden before the script runs (no flash). Without scripts, or with reduced motion, they show.'],
     ],
     notes: '<p>Blocks that arrive together play top to bottom. A block taller than the window still plays once a good part of it shows. Split words sit in an <code>aria-hidden</code> copy beside a hidden plain one, so screen readers read the sentence once, normally; if the block holds links or buttons it is split in place instead, so they stay reachable. <code>destroy()</code> puts the original HTML back. With reduced motion everything is simply visible (the reading line still follows the scroll: it moves only when you do).</p>',
@@ -2546,7 +2546,7 @@ scrollReveal('.intro', { effect: 'blur', words: true, blur: ${c.blur}, wordStagg
             <p class="mo-mq__title">${esc(T.title)}</p>
             <div class="mo-mq__row" data-row="a">${mqRow(MQ_A)}</div>
             <div class="mo-mq__row mo-mq__row--b" data-row="b">${mqRow(MQ_B)}</div>
-            <button type="button" class="btn btn--sm mo-mq__pause">${icon('pause')}${icon('play')}</button>
+            <button type="button" class="gk-btn gk-btn--sm mo-mq__pause">${icon('pause')}${icon('play')}</button>
           </section>`;
         },
         mount: (stage, c) => {
@@ -2573,18 +2573,18 @@ marquee('#logos-bottom', { speed: ${Math.round(c.speed * 0.8)}, direction: '${ot
 // one button can drive both rows; it is hidden while nothing moves (reduced motion)`),
             HTML(`<section aria-label="${esc(T.label)}">
   <p>${esc(T.title)}</p>
-  <div class="marquee" id="logos-top">
+  <div class="gk-marquee" id="logos-top">
     <ul>
       <li><img src="lantern.svg" alt="Lantern"></li>
       <li><img src="bluefin.svg" alt="Bluefin"></li>
       …enough to fill about half the strip
     </ul>
   </div>
-  <div class="marquee" id="logos-bottom"><ul>…</ul></div>
+  <div class="gk-marquee" id="logos-bottom"><ul>…</ul></div>
   <button type="button" id="pause-logos">⏸</button>   <!-- gets aria-pressed and its label -->
 </section>`),
-            CSS(`.marquee { --marquee-gap: ${c.gap}px; --marquee-fade: 12%; }${c.fade ? '' : '\n/* fade: false drops the soft edges (.marquee--fade) */'}
-.marquee li { font-size: 22px; font-weight: 800; }`),
+            CSS(`.gk-marquee { --gk-marquee-gap: ${c.gap}px; --gk-marquee-fade: 12%; }${c.fade ? '' : '\n/* fade: false drops the soft edges (.gk-marquee--fade) */'}
+.gk-marquee li { font-size: 22px; font-weight: 800; }`),
           ];
         },
       },
@@ -2615,7 +2615,7 @@ marquee('.ticker', { speed: ${c.speed}, direction: '${c.dir}', gap: 28 })`),
       ['marquee(el, options)', 'Make <code>el</code> an endless strip. Its one child is the list (several children are wrapped into one). Returns <code>{ play(), pause(), toggle(), paused, set(options), refresh(), destroy() }</code>.'],
       ['speed · direction', "Pixels per second (50) and <code>'left'</code> or <code>'right'</code>. <code>set({ speed })</code> changes them without a jump."],
       ['pauseOnHover · button · words', 'Hover or keyboard focus slows the strip to a stop (true). <code>button</code>: a button that pauses and plays, given <code>aria-pressed</code> and a label (<code>words: { pause, play }</code>).'],
-      ['gap · fade', 'Space between items (number = px; default <code>--marquee-gap</code>, 40px) and soft edges (true; width <code>--marquee-fade</code>).'],
+      ['gap · fade', 'Space between items (number = px; default <code>--gk-marquee-gap</code>, 40px) and soft edges (true; width <code>--gk-marquee-fade</code>).'],
       ['refresh()', 'Measure again after you change the items. Resizing is followed by itself.'],
     ],
     notes: '<p>The copies that fill the loop are <code>aria-hidden</code> and <code>inert</code>, so screen readers read each item once and Tab never lands in a copy. Hover and keyboard focus slow the strip down to a stop, and a <code>button</code> lets anyone pause it for good: moving content should always be stoppable. With reduced motion there are no copies and nothing moves: the row can be scrolled by hand (and with the arrow keys once focused).</p>',
@@ -2658,12 +2658,12 @@ tilt('.product'${opts.length ? `, { ${opts.join(', ')} }` : ''})`),
   <div data-depth="14">
     <h4>City e-bike</h4>
     <p>60 km on one charge…</p>
-    <button class="btn btn--primary btn--sm">Book</button>
+    <button class="gk-btn gk-btn--primary gk-btn--sm">Book</button>
   </div>
 </article>`),
             CSS(`/* no overflow: hidden on the card or around the layers: it would flatten them */
-.product { border-radius: 22px; background: var(--card); }${c.glare ? `
-.product .tilt__glare { --tilt-glare: rgba(255, 255, 255, .38); }   /* the glare tilt() adds */` : ''}`),
+.product { border-radius: 22px; background: var(--gk-card); }${c.glare ? `
+.product .gk-tilt__glare { --gk-tilt-glare: rgba(255, 255, 255, .38); }   /* the glare tilt() adds */` : ''}`),
           ];
         },
       },
@@ -2672,7 +2672,7 @@ tilt('.product'${opts.length ? `, { ${opts.join(', ')} }` : ''})`),
         desc: 'Each tile tilts on its own. Smaller cards look best with a gentler tilt.',
         stage: { height: 240 },
         controls: [{ type: 'seg', key: 'max', label: 'Tilt', options: [['6', 'Gentle'], ['12', 'Default'], ['20', 'Strong']], value: '6' }],
-        html: () => `<div class="mo-tiles">${[['Old town', 'amber', 'pin'], ['River loop', 'teal', 'bike'], ['Night market', 'violet', 'store']].map(([t, h, ic]) => `<button type="button" class="mo-tile3" style="--c:var(--hue-${h})"><span data-depth="24">${icon(ic)}</span><b data-depth="16">${t}</b></button>`).join('')}</div>${hoverHint()}`,
+        html: () => `<div class="mo-tiles">${[['Old town', 'amber', 'pin'], ['River loop', 'teal', 'bike'], ['Night market', 'violet', 'store']].map(([t, h, ic]) => `<button type="button" class="mo-tile3" style="--gk-c:var(--gk-hue-${h})"><span data-depth="24">${icon(ic)}</span><b data-depth="16">${t}</b></button>`).join('')}</div>${hoverHint()}`,
         mount: (stage, c) => { const t = M.tilt(stage.querySelectorAll('.mo-tile3'), { max: +c.max, scale: 1.04 }); return () => t.destroy(); },
         code: (c) => [JS(`import { tilt } from '@gecko-ui-kit/motion'
 
@@ -2682,7 +2682,7 @@ tilt('.tour-tile', { max: ${c.max}, scale: 1.04 })   // every tile tilts on its 
     api: [
       ['tilt(targets, options)', 'Make each target lean toward the pointer. Returns <code>{ els, reset(), destroy() }</code>; <code>reset()</code> springs them flat.'],
       ['max · scale · perspective', 'Degrees at the edge (12), size while hovered (1.03), and the 3D depth in px (900; smaller = stronger).'],
-      ['glare', 'A soft light that follows the pointer (true). Colour: <code>--tilt-glare</code>.'],
+      ['glare', 'A soft light that follows the pointer (true). Colour: <code>--gk-tilt-glare</code>.'],
       ['data-depth="20" · parallax', 'Layers float that many px above the card and drift against the tilt by <code>parallax</code> × depth (0.25).'],
       ['follow · spring', 'Seconds to catch up with the pointer (0.35) and to settle back with a wobble (1).'],
     ],
@@ -2705,7 +2705,7 @@ tilt('.tour-tile', { max: ${c.max}, scale: 1.04 })   // every tile tilts on its 
           { type: 'switch', key: 'fill', label: 'Glow inside', value: true },
           { type: 'color', key: 'color', label: 'Colour', value: '#5b4cf0' },
         ],
-        html: (c) => `<div class="mo-spot"${c.color !== '#5b4cf0' ? ` style="--spot-c:${c.color}"` : ''}>${SPOT_FEATURES.map(([ic, t, d]) => `<div class="card mo-spot__card"><span class="mo-spot__ic">${icon(ic)}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>${hoverHint()}`,
+        html: (c) => `<div class="mo-spot"${c.color !== '#5b4cf0' ? ` style="--gk-spot-c:${c.color}"` : ''}>${SPOT_FEATURES.map(([ic, t, d]) => `<div class="gk-card mo-spot__card"><span class="mo-spot__ic">${icon(ic)}</span><b>${t}</b><p>${d}</p></div>`).join('')}</div>${hoverHint()}`,
         mount: (stage, c) => { const s = M.spotlight(stage.querySelector('.mo-spot'), { size: c.size, follow: c.follow, border: c.border, fill: c.fill }); return () => s.destroy(); },
         code: (c) => {
           const opts = [+c.size !== 240 ? `size: ${c.size}` : '', +c.follow !== 0.2 ? `follow: ${c.follow}` : '', !c.border ? 'border: false' : '', !c.fill ? 'fill: false' : ''].filter(Boolean);
@@ -2714,13 +2714,13 @@ tilt('.tour-tile', { max: ${c.max}, scale: 1.04 })   // every tile tilts on its 
 
 spotlight('.features'${opts.length ? `, { ${opts.join(', ')} }` : ''})   // every child is a card`),
             HTML(`<div class="features">
-  <div class="card">…Serviced weekly…</div>
-  <div class="card">…Lock included…</div>
-  <div class="card">…Three shops…</div>
-  <div class="card">…Open 7 to 7…</div>
+  <div class="gk-card">…Serviced weekly…</div>
+  <div class="gk-card">…Lock included…</div>
+  <div class="gk-card">…Three shops…</div>
+  <div class="gk-card">…Open 7 to 7…</div>
 </div>`),
-            CSS(`.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;${c.color !== '#5b4cf0' ? `\n  --spot-c: ${c.color};     /* the light (default: --accent) */` : ''}
-  --spot-ring: 1.5px;   /* how thick the lit edge is */
+            CSS(`.features { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;${c.color !== '#5b4cf0' ? `\n  --gk-spot-c: ${c.color};     /* the light (default: --gk-accent) */` : ''}
+  --gk-spot-ring: 1.5px;   /* how thick the lit edge is */
 }`),
           ];
         },
@@ -2730,7 +2730,7 @@ spotlight('.features'${opts.length ? `, { ${opts.join(', ')} }` : ''})   // ever
         desc: 'Press Tab to move through the buttons: the light comes to the card that has focus.',
         stage: { height: 260 },
         controls: [{ type: 'switch', key: 'focus', label: 'Follow keyboard focus', value: true }],
-        html: () => `<div class="mo-spot mo-spot--plans">${SPOT_PLANS.map(([t, p, d], i) => `<div class="card mo-spot__card ${i === 1 ? 'is-pick' : ''}"><small>${t}</small><b class="mo-spot__price">${p}</b><p>${d}</p>${C.btn('Choose', { variant: i === 1 ? 'primary' : '', size: 'sm', block: true })}</div>`).join('')}</div>`,
+        html: () => `<div class="mo-spot mo-spot--plans">${SPOT_PLANS.map(([t, p, d], i) => `<div class="gk-card mo-spot__card ${i === 1 ? 'gk-is-pick' : ''}"><small>${t}</small><b class="mo-spot__price">${p}</b><p>${d}</p>${C.btn('Choose', { variant: i === 1 ? 'primary' : '', size: 'sm', block: true })}</div>`).join('')}</div>`,
         mount: (stage, c) => { const s = M.spotlight(stage.querySelector('.mo-spot'), { size: 300, focus: c.focus }); return () => s.destroy(); },
         code: (c) => [JS(`import { spotlight } from '@gecko-ui-kit/motion'
 
@@ -2739,10 +2739,10 @@ spotlight('.plans', { size: 300${c.focus ? '' : ', focus: false'} })${c.focus ? 
     ],
     api: [
       ['spotlight(group, options)', 'A light that follows the pointer across the cards in <code>group</code>. Returns <code>{ moveTo(x, y), destroy() }</code>.'],
-      ['items', 'The cards: a selector inside the group, or elements. Default: the group’s children. They get <code>.spotlight__card</code>.'],
+      ['items', 'The cards: a selector inside the group, or elements. Default: the group’s children. They get <code>.gk-spotlight__card</code>.'],
       ['size · follow', 'Light size in px (240) and seconds it glides behind the pointer (0.2; 0 = glued to it).'],
       ['border · fill · focus', 'Light the edges (true), a faint glow inside (true), and move the light to a card that gets keyboard focus (true).'],
-      ['--spot-c · --spot-ring', 'Colour of the light (default <code>--accent</code>) and thickness of the lit edge (1.5px).'],
+      ['--gk-spot-c · --gk-spot-ring', 'Colour of the light (default <code>--gk-accent</code>) and thickness of the lit edge (1.5px).'],
     ],
     notes: '<p>The light is drawn with the cards’ <code>::before</code> (the edge) and <code>::after</code> (the glow), so those two are taken; the cards get <code>position: relative</code>. It is decoration only: nothing is announced and nothing in the cards changes. Touch is ignored, since there is no hover there. With reduced motion the light sits right on the pointer with no glide and no fade.</p>',
   },
@@ -2783,12 +2783,12 @@ const tw = typewriter('#what', {
             HTML(`<p class="hero">${esc(T.lead)} <span id="what"></span></p>
 
 <!-- typewriter() fills #what with
-  <span class="tw__sr">${esc(new Intl.ListFormat(c.lang, { type: 'conjunction' }).format(T.phrases))}</span>   ← what screen readers hear
-  <span class="tw__vis" aria-hidden="true">…the typed letters and the caret…</span> -->`),
-            CSS(`/* .tw and the caret come from @gecko-ui-kit/motion/motion.css */
+  <span class="gk-tw__sr">${esc(new Intl.ListFormat(c.lang, { type: 'conjunction' }).format(T.phrases))}</span>   ← what screen readers hear
+  <span class="gk-tw__vis" aria-hidden="true">…the typed letters and the caret…</span> -->`),
+            CSS(`/* .gk-tw and the caret come from @gecko-ui-kit/motion/motion.css */
 .hero { font-size: 34px; font-weight: 800; }
-.hero .tw { color: var(--accent); }
-.tw { --tw-caret: var(--accent); }${c.erase === 'select' ? '\n.tw { --tw-sel: var(--accent-soft); }   /* the selection before it clears */' : ''}`),
+.hero .gk-tw { color: var(--gk-accent); }
+.gk-tw { --gk-tw-caret: var(--gk-accent); }${c.erase === 'select' ? '\n.tw { --gk-tw-sel: var(--gk-accent-soft); }   /* the selection before it clears */' : ''}`),
           ];
         },
       },
@@ -2824,8 +2824,8 @@ typewriter(message, {
       ['typewriter(el, options)', 'Type into <code>el</code>. Returns a handle. Phrases come from <code>phrases</code>, else <code>data-words="a|b|c"</code>, else the element’s own text.'],
       ['speed · jitter · eraseSpeed', 'Seconds per letter while typing (0.06), how uneven the rhythm is (0–1, 0.6) and seconds per letter while deleting (0.03). Runs on the GSAP clock, so <code>speed()</code> from this package scales it too.'],
       ['hold · gap · delay · loop', 'Seconds a finished phrase stays (1.6), seconds of empty caret before the next (0.35), before the first letter (0.3), and whether to start over after the last phrase (true).'],
-      ['erase', "<code>'backspace'</code> deletes letter by letter; <code>'select'</code> selects the phrase (<code>--tw-sel</code>) and clears it at once."],
-      ['caret', "<code>'bar'</code>, <code>'block'</code>, <code>'underscore'</code> or <code>false</code>. Colour: <code>--tw-caret</code>. It blinks while waiting and stays solid while typing."],
+      ['erase', "<code>'backspace'</code> deletes letter by letter; <code>'select'</code> selects the phrase (<code>--gk-tw-sel</code>) and clears it at once."],
+      ['caret', "<code>'bar'</code>, <code>'block'</code>, <code>'underscore'</code> or <code>false</code>. Colour: <code>--gk-tw-caret</code>. It blinks while waiting and stays solid while typing."],
       ['locale · label · whenVisible · onPhrase(i, text)', 'Language for letter splitting and the screen-reader list, your own screen-reader text, pause while off screen (true), and a callback when a phrase is complete.'],
       ['tw.play() · tw.pause() · tw.restart() · tw.set(phrases) · tw.destroy()', 'Control it later. <code>set()</code> deletes the current phrase and types the new list; <code>destroy()</code> puts the original content back.'],
     ],
@@ -2846,9 +2846,9 @@ typewriter(message, {
           { type: 'range', key: 'every', label: 'Each word stays', min: 1, max: 5, step: 0.1, value: 2.2, unit: ' s' },
           { type: 'range', key: 'duration', label: 'Change takes', min: 0.2, max: 1.4, step: 0.05, value: 0.6, unit: ' s' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'next', label: 'Next word', icon: 'chevR', primary: true, run: (stage) => stage.querySelector('.rot')?.__r?.next() },
+          { type: 'button', key: 'next', label: 'Next word', icon: 'chevR', primary: true, run: (stage) => stage.querySelector('.gk-rot')?.__r?.next() },
         ],
-        html: (c) => { const T = RT_T[c.lang]; return `<h2 class="cp-rot-title">${esc(T.before)} <span class="cp-rot-word${c.pill ? ' rot--pill' : ''}"></span> ${esc(T.after)}</h2>`; },
+        html: (c) => { const T = RT_T[c.lang]; return `<h2 class="cp-rot-title">${esc(T.before)} <span class="cp-rot-word${c.pill ? ' gk-rot--pill' : ''}"></span> ${esc(T.after)}</h2>`; },
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
           const el = stage.querySelector('.cp-rot-word');
@@ -2868,12 +2868,12 @@ const r = rotator('#vehicle', {
   words: [${T.words.map(q).join(', ')}],${o.length ? '\n  ' + o.join(',\n  ') + ',' : ''}
 })
 nextButton.addEventListener('click', () => r.next())   // r.pause() · r.play() · r.go(2)`),
-            HTML(`<h2>${esc(T.before)} <span id="vehicle"${c.pill ? ' class="rot--pill"' : ''}>${esc(T.words[0])}</span> ${esc(T.after)}</h2>
+            HTML(`<h2>${esc(T.before)} <span id="vehicle"${c.pill ? ' class="gk-rot--pill"' : ''}>${esc(T.words[0])}</span> ${esc(T.after)}</h2>
 
 <!-- screen readers hear: "${esc(T.before)} ${esc(new Intl.ListFormat(c.lang, { type: 'conjunction' }).format(T.words))} ${esc(T.after)}" -->`),
-            CSS(c.pill ? `/* .rot--pill comes from @gecko-ui-kit/motion/motion.css */
-.rot--pill { --rot-bg: var(--accent-soft); --rot-c: var(--accent); }` : `/* .rot comes from @gecko-ui-kit/motion/motion.css; colour the word yourself */
-#vehicle { color: var(--accent); }`),
+            CSS(c.pill ? `/* .gk-rot--pill comes from @gecko-ui-kit/motion/motion.css */
+.gk-rot--pill { --gk-rot-bg: var(--gk-accent-soft); --gk-rot-c: var(--gk-accent); }` : `/* .gk-rot comes from @gecko-ui-kit/motion/motion.css; colour the word yourself */
+#vehicle { color: var(--gk-accent); }`),
           ];
         },
       },
@@ -2909,7 +2909,7 @@ rotator('#meal', {
       ['every · duration · ease', 'Seconds each word stays (2.2), seconds the change takes (0.6) and the landing ease (<code>back.out(1.6)</code>, a small overshoot). The width uses its own soft overshoot.'],
       ['auto · whenVisible · locale · label · onChange(i, word)', 'Change by itself (true), pause while off screen (true), the language of the screen-reader list, your own screen-reader text, and a callback.'],
       ['r.next() · r.go(i) · r.play() · r.pause() · r.set(words) · r.destroy()', 'Control it from code. <code>destroy()</code> puts the original content back.'],
-      ['rot--pill · --rot-bg · --rot-c · --rot-lh', 'A soft highlight box behind the word and its colours; line height inside the slot (1.2).'],
+      ['rot--pill · --gk-rot-bg · --gk-rot-c · --gk-rot-lh', 'A soft highlight box behind the word and its colours; line height inside the slot (1.2).'],
     ],
     notes: '<p>Screen readers hear the sentence once with every word as a list (“Rent a scooter, city bike, e-bike, and mountain bike by the hour”); the moving words are <code>aria-hidden</code>, so nothing is announced on each change. It pauses while off screen; offer <code>r.pause()</code> if it sits next to text people need to read for a while. With reduced motion the word simply changes.</p>',
   },
@@ -2931,7 +2931,7 @@ rotator('#meal', {
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
           { type: 'button', key: 'play', label: 'Sweep now', icon: 'sparkle', primary: true, run: (stage) => stage.querySelector('.cp-shine-title')?.__s?.play() },
         ],
-        html: (c) => `<h2 class="cp-shine-title${c.look === 'color' ? ' is-color' : ''}"${c.trigger === 'hover' ? ' tabindex="0"' : ''}>Fresh roast,<br>every morning</h2>`,
+        html: (c) => `<h2 class="cp-shine-title${c.look === 'color' ? ' gk-is-color' : ''}"${c.trigger === 'hover' ? ' tabindex="0"' : ''}>Fresh roast,<br>every morning</h2>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
           const el = stage.querySelector('.cp-shine-title');
@@ -2949,11 +2949,11 @@ reduceMotion(true)   // no sweep: the letters just show the base colour
 const s = shine('.hero'${o.length ? `, {\n  ${o.join(',\n  ')},\n}` : ''})
 // s.play() sweeps once now · s.pause() · s.destroy()`),
             HTML(`<h2 class="hero"${c.trigger === 'hover' ? ' tabindex="0"' : ''}>Fresh roast,<br>every morning</h2>`),
-            CSS(`/* .shine and its looks come from @gecko-ui-kit/motion/motion.css */
+            CSS(`/* .gk-shine and its looks come from @gecko-ui-kit/motion/motion.css */
 .hero { font-size: 44px; font-weight: 800; line-height: 1.05; }${c.look === 'gradient' ? `
-.hero.shine--gradient { --shine-base: linear-gradient(135deg, var(--accent), var(--hue-rose) 55%, var(--accent)); }   /* change the letters' gradient */` : c.look === 'color' ? `
-.hero { color: var(--hue-teal); }   /* the band is a lighter mix of this colour (--shine-c) */` : `
-.hero.shine--ink { color: var(--muted); --shine-c: var(--ink); }   /* letters and band */`}`),
+.hero.shine--gradient { --gk-shine-base: linear-gradient(135deg, var(--gk-accent), var(--gk-hue-rose) 55%, var(--gk-accent)); }   /* change the letters' gradient */` : c.look === 'color' ? `
+.hero { color: var(--gk-hue-teal); }   /* the band is a lighter mix of this colour (--gk-shine-c) */` : `
+.hero.shine--ink { color: var(--gk-muted); --gk-shine-c: var(--gk-ink); }   /* letters and band */`}`),
           ];
         },
       },
@@ -2965,11 +2965,11 @@ const s = shine('.hero'${o.length ? `, {\n  ${o.join(',\n  ')},\n}` : ''})
           { type: 'range', key: 'dur', label: 'One cycle', min: 1, max: 6, step: 0.2, value: 2.4, unit: ' s' },
           { type: 'text', key: 'text', label: 'Text', value: 'Brewing your order…' },
         ],
-        html: (c) => `<div class="cp-shine-status">${icon('clock')}<span class="shine shine--ink shine--loop" style="--shine-dur:${c.dur}s">${esc(c.text)}</span></div>`,
+        html: (c) => `<div class="cp-shine-status">${icon('clock')}<span class="gk-shine gk-shine--ink gk-shine--loop" style="--gk-shine-dur:${c.dur}s">${esc(c.text)}</span></div>`,
         code: (c) => [
-          HTML(`<span class="shine shine--ink shine--loop" style="--shine-dur: ${c.dur}s">${esc(c.text)}</span>`),
+          HTML(`<span class="gk-shine gk-shine--ink gk-shine--loop" style="--gk-shine-dur: ${c.dur}s">${esc(c.text)}</span>`),
           CSS(`/* all in @gecko-ui-kit/motion/motion.css — reduced motion turns the loop off */
-.shine--loop { animation: shine-sweep var(--shine-dur, 3.2s) ease-in-out infinite; }`),
+.gk-shine--loop { animation: gk-shine-sweep var(--gk-shine-dur, 3.2s) ease-in-out infinite; }`),
         ],
       },
     ],
@@ -2980,7 +2980,7 @@ const s = shine('.hero'${o.length ? `, {\n  ${o.join(',\n  ')},\n}` : ''})
       ['duration · repeatDelay · delay · ease', 'Seconds one sweep takes (1.4), seconds of rest between sweeps (1.8), before the first, and the GSAP ease (<code>power2.inOut</code>).'],
       ['angle · width · color', 'Slant of the band (110°), its width (12, in percent of the sweep layer) and its colour.'],
       ['s.play() · s.pause() · s.destroy()', 'One sweep now, stop, or back to plain text.'],
-      ['shine--loop · --shine-dur · --shine-c · --shine-base', 'CSS-only repeat and its cycle length; the band colour; the bottom layer (any <code>background-image</code>).'],
+      ['shine--loop · --gk-shine-dur · --gk-shine-c · --gk-shine-base', 'CSS-only repeat and its cycle length; the band colour; the bottom layer (any <code>background-image</code>).'],
     ],
     notes: '<p>The text stays real text: screen readers read it normally and it can be selected. Browsers that cannot clip a background to text show the plain colour. With reduced motion there is no sweep (the CSS-only loop is switched off too) and the letters show their base colour.</p>',
   },
@@ -3016,8 +3016,8 @@ reduceMotion(true)   // the words are simply highlighted
 const hl = highlighter('.story'${o.length ? `, { ${o.join(', ')} }` : ''})
 // hl.reset() then hl.play() draws it again`),
             HTML(`<p class="story">${HL_TEXT}</p>`),
-            CSS(`/* .hl comes from @gecko-ui-kit/motion/motion.css */
-.story mark { --hl-c: ${c.tone === 'accent' ? 'color-mix(in srgb, var(--accent) 30%, transparent)' : `color-mix(in srgb, var(--hue-${c.tone}) 30%, transparent)`}; }   /* or pass color: '…' */${c.look === 'underline' ? '\n.story mark { --hl-h: .32em; }   /* thickness of the underline stroke */' : ''}`),
+            CSS(`/* .gk-hl comes from @gecko-ui-kit/motion/motion.css */
+.story mark { --gk-hl-c: ${c.tone === 'accent' ? 'color-mix(in srgb, var(--gk-accent) 30%, transparent)' : `color-mix(in srgb, var(--gk-hue-${c.tone}) 30%, transparent)`}; }   /* or pass color: '…' */${c.look === 'underline' ? '\n.story mark { --gk-hl-h: .32em; }   /* thickness of the underline stroke */' : ''}`),
           ];
         },
       },
@@ -3051,7 +3051,7 @@ highlighter('.story', {
       ['trigger · threshold · once', "<code>'view'</code> (when <code>threshold</code> of it, 0.6, is on screen), <code>'now'</code> or <code>'manual'</code>; <code>once: false</code> draws again each time it comes back."],
       ['duration · stagger · delay · ease', 'Seconds one stroke takes (0.8), seconds between strokes (0.35), before the first, and the ease (<code>power2.inOut</code>).'],
       ['hl.play() · hl.reset() · hl.destroy()', 'Draw now, clear the strokes, or remove everything.'],
-      ['.hl · --hl-c · --hl-h · --hl-p', 'CSS only: <code>&lt;mark class="hl"&gt;</code> is a still highlight. Colour, stroke height (78%) and how much is drawn (0–100).'],
+      ['.gk-hl · --gk-hl-c · --gk-hl-h · --gk-hl-p', 'CSS only: <code>&lt;mark class="gk-hl"&gt;</code> is a still highlight. Colour, stroke height (78%) and how much is drawn (0–100).'],
     ],
     notes: '<p><code>&lt;mark&gt;</code> keeps its meaning, and nothing is hidden from screen readers. Pick a see-through colour so the text stays readable in light and dark. Without the script, or with reduced motion, the words are simply highlighted.</p>',
   },

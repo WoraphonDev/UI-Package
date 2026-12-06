@@ -26,7 +26,7 @@ const TONES = new Set(['accent', 'amber', 'green', 'rose', 'sky', 'violet']);
  *   ease: 'power2.inOut',
  * })
  * hl.play() · hl.reset() · hl.destroy() · hl.marks
- * Or just add class="hl" to a <mark> for a still highlight (CSS only).
+ * Or just add class="gk-hl" to a <mark> for a still highlight (CSS only).
  */
 export const highlighter = (el, opts = {}) => {
   el = $$(el)[0];
@@ -34,15 +34,15 @@ export const highlighter = (el, opts = {}) => {
   state.get(el)?.destroy();
   const o = { selector: 'mark', look: 'marker', tone: 'accent', color: null, trigger: 'view', threshold: 0.6, once: true, duration: 0.8, stagger: 0.35, delay: 0, ease: 'power2.inOut', ...opts };
   const marks = $$(o.selector, el);
-  const cls = ['hl', `hl--${o.look === 'underline' ? 'underline' : 'marker'}`, `hl--${TONES.has(o.tone) ? o.tone : 'accent'}`];
-  marks.forEach((m) => { m.classList.add(...cls); if (o.color) m.style.setProperty('--hl-c', o.color); });
+  const cls = ['gk-hl', `gk-hl--${o.look === 'underline' ? 'underline' : 'marker'}`, `gk-hl--${TONES.has(o.tone) ? o.tone : 'accent'}`];
+  marks.forEach((m) => { m.classList.add(...cls); if (o.color) m.style.setProperty('--gk-hl-c', o.color); });
 
   let tl = null;
-  const reset = () => { tl?.kill(); tl = null; g.set(marks, { '--hl-p': RM() ? 100 : 0 }); };
+  const reset = () => { tl?.kill(); tl = null; g.set(marks, { '--gk-hl-p': RM() ? 100 : 0 }); };
   const play = () => {
     tl?.kill();
-    if (RM()) { g.set(marks, { '--hl-p': 100 }); return; }
-    tl = g.fromTo(marks, { '--hl-p': 0 }, { '--hl-p': 100, duration: o.duration, stagger: o.stagger, delay: o.delay, ease: o.ease });
+    if (RM()) { g.set(marks, { '--gk-hl-p': 100 }); return; }
+    tl = g.fromTo(marks, { '--gk-hl-p': 0 }, { '--gk-hl-p': 100, duration: o.duration, stagger: o.stagger, delay: o.delay, ease: o.ease });
   };
 
   let io = null;
@@ -67,7 +67,7 @@ export const highlighter = (el, opts = {}) => {
     reset() { reset(); return h; },
     destroy() {
       tl?.kill(); io?.disconnect();
-      marks.forEach((m) => { m.classList.remove(...cls); m.style.removeProperty('--hl-c'); m.style.removeProperty('--hl-p'); });
+      marks.forEach((m) => { m.classList.remove(...cls); m.style.removeProperty('--gk-hl-c'); m.style.removeProperty('--gk-hl-p'); });
       state.delete(el);
     },
   };

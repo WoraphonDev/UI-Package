@@ -61,12 +61,12 @@ export default [
     name: 'LineChart',
     render: () => <Income />,
     check: async (root, t) => {
-      const lc = t.$('[data-gecko="LineChart"] .lc')!;
-      if (!lc || !t.$('.lc__legend') || !t.$('.lc__plot[role="group"]') || t.$$('.lc__s .lc__line').length !== 2) return 'markup differs from lineChart()';
+      const lc = t.$('[data-gecko="LineChart"] .gk-lc')!;
+      if (!lc || !t.$('.gk-lc__legend') || !t.$('.gk-lc__plot[role="group"]') || t.$$('.gk-lc__s .gk-lc__line').length !== 2) return 'markup differs from lineChart()';
       await t.sleep(1200);
-      const line = t.$('.lc__s .lc__line')!, before = line.getAttribute('d');
+      const line = t.$('.gk-lc__s .gk-lc__line')!, before = line.getAttribute('d');
       await t.click('.big'); await t.sleep(1200);
-      if (t.$('.lc') !== lc || t.$('.lc__s .lc__line') !== line) return 'remounted instead of morphing';
+      if (t.$('.gk-lc') !== lc || t.$('.gk-lc__s .gk-lc__line') !== line) return 'remounted instead of morphing';
       if (line.getAttribute('d') === before) return 'the line did not move to the new data';
       await t.click('.hide'); await t.sleep(100);
       if (t.$('[data-name="Online"]')?.getAttribute('aria-pressed') !== 'false') return 'ref.toggle did not hide the series';
@@ -76,41 +76,41 @@ export default [
     name: 'Donut',
     render: ({ log }) => <Fleet log={log} />,
     check: async (root, t) => {
-      const d = t.$('[data-gecko="Donut"] .dnt')!;
-      if (!d || t.$$('.dnt__slice[role="option"]').length !== 3 || !t.$('.dnt__legend')) return 'markup differs from donut()';
+      const d = t.$('[data-gecko="Donut"] .gk-dnt')!;
+      if (!d || t.$$('.gk-dnt__slice[role="option"]').length !== 3 || !t.$('.gk-dnt__legend')) return 'markup differs from donut()';
       await t.sleep(1200);
-      const slice = t.$$('.dnt__slice')[1], before = slice.getAttribute('d');
+      const slice = t.$$('.gk-dnt__slice')[1], before = slice.getAttribute('d');
       await t.click('.more'); await t.sleep(1200);
-      if (t.$('.dnt') !== d || t.$$('.dnt__slice')[1] !== slice) return 'remounted instead of morphing';
+      if (t.$('.gk-dnt') !== d || t.$$('.gk-dnt__slice')[1] !== slice) return 'remounted instead of morphing';
       if (slice.getAttribute('d') === before) return 'the slice did not change size';
       await t.click('.pick'); await t.sleep(50);
-      if (t.$$('.dnt__slice')[2].getAttribute('aria-selected') !== 'true') return 'ref.select did not pick';
+      if (t.$$('.gk-dnt__slice')[2].getAttribute('aria-selected') !== 'true') return 'ref.select did not pick';
     },
   },
   {
     name: 'Gauge',
     render: () => <Sales />,
     check: async (root, t) => {
-      const dial = t.$('[data-gecko="Gauge"] .gge [role="meter"]')!;
-      if (!dial || !t.$('.gge__needle') || !t.$('.gge__goal') || t.$$('.gge__zone').length !== 3) return 'markup differs from gauge()';
+      const dial = t.$('[data-gecko="Gauge"] .gk-gge [role="meter"]')!;
+      if (!dial || !t.$('.gk-gge__needle') || !t.$('.gk-gge__goal') || t.$$('.gk-gge__zone').length !== 3) return 'markup differs from gauge()';
       if (dial.getAttribute('aria-valuenow') !== '400') return 'value not shown';
       await t.click('.up'); await t.sleep(1500);
       if (t.$('[role="meter"]') !== dial) return 'remounted';
-      if (dial.getAttribute('aria-valuenow') !== '1100' || !t.$('.gge.is-reached')) return 'set() did not reach the new value';
-      if (t.$('.gge__num')!.textContent !== '1,100') return 'number: ' + t.$('.gge__num')!.textContent;
+      if (dial.getAttribute('aria-valuenow') !== '1100' || !t.$('.gk-gge.gk-is-reached')) return 'set() did not reach the new value';
+      if (t.$('.gk-gge__num')!.textContent !== '1,100') return 'number: ' + t.$('.gk-gge__num')!.textContent;
     },
   },
   {
     name: 'Leaderboard',
     render: () => <Team />,
     check: async (root, t) => {
-      const list = t.$('[data-gecko="Leaderboard"] .lbd ol.lbd__list')!;
-      if (!list || t.$$('.lbd__row').length !== 3) return 'markup differs from leaderboard()';
+      const list = t.$('[data-gecko="Leaderboard"] .gk-lbd ol.gk-lbd__list')!;
+      if (!list || t.$$('.gk-lbd__row').length !== 3) return 'markup differs from leaderboard()';
       await t.sleep(800);
-      const nok = t.$('.lbd__row[data-id="nok"]');
+      const nok = t.$('.gk-lbd__row[data-id="nok"]');
       await t.click('.climb'); await t.sleep(1200);
-      if (t.$('ol.lbd__list') !== list || t.$('.lbd__row[data-id="nok"]') !== nok) return 'remounted instead of gliding';
-      const order = t.$$<HTMLElement>('.lbd__row').sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((r) => r.dataset.id).join();
+      if (t.$('ol.gk-lbd__list') !== list || t.$('.gk-lbd__row[data-id="nok"]') !== nok) return 'remounted instead of gliding';
+      const order = t.$$<HTMLElement>('.gk-lbd__row').sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((r) => r.dataset.id).join();
       if (!order.startsWith('nok')) return 'Nok did not climb to the top: ' + order;
     },
   },
@@ -118,13 +118,13 @@ export default [
     name: 'Heatmap',
     render: ({ log }) => <Busy log={log} />,
     check: async (root, t) => {
-      const grid = t.$('[data-gecko="Heatmap"] .hmap')!;
-      const cell = (d: string) => t.$(`.hmap__cell[data-n="${Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5}"]`);
-      if (!grid || !t.$('[role="grid"]') || t.$$('.hmap__cell[role="gridcell"]').length < 70) return 'markup differs from heatmap()';
+      const grid = t.$('[data-gecko="Heatmap"] .gk-hmap')!;
+      const cell = (d: string) => t.$(`.gk-hmap__cell[data-n="${Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8)) / 864e5}"]`);
+      if (!grid || !t.$('[role="grid"]') || t.$$('.gk-hmap__cell[role="gridcell"]').length < 70) return 'markup differs from heatmap()';
       if (cell('2026-12-01')?.getAttribute('aria-selected') !== 'true') return 'value not picked at the start';
       const c = cell('2026-12-04')!, before = c.getAttribute('aria-label');
       await t.click('.redo'); await t.sleep(900);
-      if (t.$('.hmap') !== grid || cell('2026-12-04') !== c) return 'remounted instead of re-shading';
+      if (t.$('.gk-hmap') !== grid || cell('2026-12-04') !== c) return 'remounted instead of re-shading';
       if (c.getAttribute('aria-label') === before) return 'data did not change in place';
       await t.click('.pick'); await t.sleep(100);
       if (cell('2026-12-03')?.getAttribute('aria-selected') !== 'true') return 'a new value did not pick the day';

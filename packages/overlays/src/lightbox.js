@@ -14,11 +14,11 @@ const WORDS = {
   count: (i, n) => `${i} / ${n}`, image: (i, n, cap) => `Image ${i} of ${n}${cap ? `: ${cap}` : ''}`,
 };
 const host = () => {
-  let h = document.getElementById('t-layers');
-  if (!h) { h = document.createElement('div'); h.id = 't-layers'; document.body.appendChild(h); }
+  let h = document.getElementById('gk-layers');
+  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
   return h;
 };
-const lock = () => document.documentElement.classList.toggle('is-locked', stack.some((l) => l.lock));
+const lock = () => document.documentElement.classList.toggle('gk-is-locked', stack.some((l) => l.lock));
 
 /**
  * const lb = lightbox(items, {
@@ -43,17 +43,17 @@ export function lightbox(items, opts = {}) {
   const caps = list.some((it) => it.caption);
 
   const root = document.createElement('div');
-  root.className = 'lb'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', W.label); root.tabIndex = -1;
-  root.innerHTML = `<div class="lb__bg"></div><div class="lb__track">${list.map((it) => `<figure class="lb__slide"><img class="lb__img" alt="${esc(it.alt || '')}" draggable="false"><span class="lb__spin"></span></figure>`).join('')}</div>`
-    + `<div class="lb__top"><span class="lb__count"${n > 1 ? '' : ' hidden'}></span><span class="lb__fill"></span>`
-    + `<button type="button" class="lb__btn lb__zoom" aria-label="${esc(W.zoomIn)}">${icon('plus')}</button><button type="button" class="lb__btn lb__close" aria-label="${esc(W.close)}">${icon('close')}</button></div>`
-    + (n > 1 ? `<button type="button" class="lb__nav lb__nav--prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button><button type="button" class="lb__nav lb__nav--next" aria-label="${esc(W.next)}">${icon('chevR')}</button>` : '')
-    + `<p class="lb__cap"${caps ? '' : ' hidden'}></p><span class="lb__sr" role="status"></span>`;
+  root.className = 'gk-lb'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', W.label); root.tabIndex = -1;
+  root.innerHTML = `<div class="gk-lb__bg"></div><div class="gk-lb__track">${list.map((it) => `<figure class="gk-lb__slide"><img class="gk-lb__img" alt="${esc(it.alt || '')}" draggable="false"><span class="gk-lb__spin"></span></figure>`).join('')}</div>`
+    + `<div class="gk-lb__top"><span class="gk-lb__count"${n > 1 ? '' : ' hidden'}></span><span class="gk-lb__fill"></span>`
+    + `<button type="button" class="gk-lb__btn gk-lb__zoom" aria-label="${esc(W.zoomIn)}">${icon('plus')}</button><button type="button" class="gk-lb__btn gk-lb__close" aria-label="${esc(W.close)}">${icon('close')}</button></div>`
+    + (n > 1 ? `<button type="button" class="gk-lb__nav gk-lb__nav--prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button><button type="button" class="gk-lb__nav gk-lb__nav--next" aria-label="${esc(W.next)}">${icon('chevR')}</button>` : '')
+    + `<p class="gk-lb__cap"${caps ? '' : ' hidden'}></p><span class="gk-lb__sr" role="status"></span>`;
   host().append(root);
-  const bg = root.querySelector('.lb__bg'), track = root.querySelector('.lb__track'), countEl = root.querySelector('.lb__count'), capEl = root.querySelector('.lb__cap');
-  const zoomBtn = root.querySelector('.lb__zoom'), closeBtn = root.querySelector('.lb__close');
-  const prevBtn = root.querySelector('.lb__nav--prev'), nextBtn = root.querySelector('.lb__nav--next');
-  const chrome = [...root.querySelectorAll('.lb__top, .lb__nav, .lb__cap')];
+  const bg = root.querySelector('.gk-lb__bg'), track = root.querySelector('.gk-lb__track'), countEl = root.querySelector('.gk-lb__count'), capEl = root.querySelector('.gk-lb__cap');
+  const zoomBtn = root.querySelector('.gk-lb__zoom'), closeBtn = root.querySelector('.gk-lb__close');
+  const prevBtn = root.querySelector('.gk-lb__nav--prev'), nextBtn = root.querySelector('.gk-lb__nav--next');
+  const chrome = [...root.querySelectorAll('.gk-lb__top, .gk-lb__nav, .gk-lb__cap')];
   const slides = [...track.children].map((fig, i) => ({ fig, img: fig.querySelector('img'), it: list[i], nw: 0, nh: 0, ok: false, F: null, x: 0, y: 0, s: 1 }));
   const layer = { kind: 'lightbox', el: root, lock: true, close: () => close() };
   stack.push(layer); lock();
@@ -102,7 +102,7 @@ export function lightbox(items, opts = {}) {
     const done = () => {
       if (S.ok) return res(S);
       S.nw = S.img.naturalWidth || S.it.w || 1200; S.nh = S.img.naturalHeight || S.it.h || 900;
-      S.ok = true; S.fig.classList.add('is-ready'); fit(S); setT(S); res(S);
+      S.ok = true; S.fig.classList.add('gk-is-ready'); fit(S); setT(S); res(S);
     };
     if (!S.img.getAttribute('src')) { S.img.addEventListener('load', done, { once: true }); S.img.addEventListener('error', done, { once: true }); S.img.src = S.it.src; }
     if (S.img.complete && S.img.naturalWidth) done();
@@ -117,7 +117,7 @@ export function lightbox(items, opts = {}) {
   };
 
   /* ---------- chrome ---------- */
-  const say = (t) => { root.querySelector('.lb__sr').textContent = t; };
+  const say = (t) => { root.querySelector('.gk-lb__sr').textContent = t; };
   const paint = (animate) => {
     countEl.textContent = W.count(index + 1, n);
     const cap = list[index].caption || '';
@@ -128,7 +128,7 @@ export function lightbox(items, opts = {}) {
     if (prevBtn) { prevBtn.disabled = index === 0; nextBtn.disabled = index === n - 1; }
     const z = slides[index].s > 1.01;
     zoomBtn.innerHTML = icon(z ? 'minus' : 'plus'); zoomBtn.setAttribute('aria-label', z ? W.zoomOut : W.zoomIn);
-    root.classList.toggle('is-zoomed', z);
+    root.classList.toggle('gk-is-zoomed', z);
   };
 
   /* ---------- zoom ---------- */
@@ -256,7 +256,7 @@ export function lightbox(items, opts = {}) {
     if (gest.type === '?') {
       if (Math.hypot(dx, dy) < 8) return;
       gest.type = S.s > 1.01 ? 'pan' : Math.abs(dx) > Math.abs(dy) && n > 1 ? 'swipe' : 'down';
-      root.classList.add('is-dragging');
+      root.classList.add('gk-is-dragging');
     }
     if (gest.type === 'pan') {
       const b = bounds(S, S.s); S.x = rub(gest.ix + dx, b.x[0], b.x[1]); S.y = rub(gest.iy + dy, b.y[0], b.y[1]); setT(S);
@@ -275,7 +275,7 @@ export function lightbox(items, opts = {}) {
     const S = slides[index], gs = gest;
     if (gs.type === 'pinch') { if (pts.size < 2) { gest = null; settle(S); } return; }
     if (pts.size) return;
-    gest = null; root.classList.remove('is-dragging');
+    gest = null; root.classList.remove('gk-is-dragging');
     const [a, b] = [gs.samples[0], gs.samples[gs.samples.length - 1]], dt = Math.max(1, b[2] - a[2]);
     const vx = (b[0] - a[0]) / dt, vy = (b[1] - a[1]) / dt, dx = e.clientX - gs.x0, dy = e.clientY - gs.y0;
     if (gs.type === '?') { tap(e, gs.target); return; }
@@ -302,7 +302,7 @@ export function lightbox(items, opts = {}) {
     lastTap = { t: now, x: e.clientX, y: e.clientY };
     tapTimer = setTimeout(() => {
       lastTap = null;
-      if (target.closest('.lb__img')) root.classList.toggle('is-bare');
+      if (target.closest('.gk-lb__img')) root.classList.toggle('gk-is-bare');
       else if (S.s > 1.01) zoomTo(1);
       else close();
     }, 280);

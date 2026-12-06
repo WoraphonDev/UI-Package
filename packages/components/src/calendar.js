@@ -85,7 +85,7 @@ export const calendar = (el, opts = {}) => {
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-  const base = `cal${++uid}`;
+  const base = `gk-cal${++uid}`;
 
   /* ---------- events: one record per event ---------- */
   let seq = 0, recs = [];
@@ -119,8 +119,8 @@ export const calendar = (el, opts = {}) => {
   const rank = (r) => (r.e > r.s ? 0 : r.allDay ? 1 : 2);
   const order = (x, y) => rank(x) - rank(y) || (y.e - y.s) - (x.e - x.s) || x.s - y.s || x.time.localeCompare(y.time) || x.title.localeCompare(y.title);
   const dayEvents = (n) => recs.filter((r) => r.s <= n && r.e >= n).sort(order);
-  const toneAttr = (r) => (TONES.includes(r.tone) ? { cls: ` cal__ev--${r.tone}`, style: '' }
-    : { cls: '', style: /^[#\w\s(),.%-]+$/.test(r.tone) ? `--c:${r.tone};` : '' });
+  const toneAttr = (r) => (TONES.includes(r.tone) ? { cls: ` gk-cal__ev--${r.tone}`, style: '' }
+    : { cls: '', style: /^[#\w\s(),.%-]+$/.test(r.tone) ? `--gk-c:${r.tone};` : '' });
 
   /* ---------- state ---------- */
   let sel = toN(o.value);
@@ -128,20 +128,20 @@ export const calendar = (el, opts = {}) => {
   let focusN = null, pop = null, popFrom = null, slide = null, dragging = null, suppress = false;
 
   const root = document.createElement('div');
-  root.className = `cal${o.size === 'sm' ? ' cal--sm' : ''}${o.draggable ? ' cal--drag' : ''}`;
-  root.style.setProperty('--cal-max', max);
+  root.className = `gk-cal${o.size === 'sm' ? ' gk-cal--sm' : ''}${o.draggable ? ' gk-cal--drag' : ''}`;
+  root.style.setProperty('--gk-cal-max', max);
   const wk = Array.from({ length: 7 }, (_, i) => toN('2024-01-01') + ((ws0 + i + 6) % 7));
-  root.innerHTML = `<div class="cal__top"><div class="cal__title" id="${base}-t"></div>`
-    + `<button type="button" class="btn btn--sm cal__today">${esc(W.today)}</button>`
-    + `<button type="button" class="iconbtn iconbtn--sm cal__prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button>`
-    + `<button type="button" class="iconbtn iconbtn--sm cal__next" aria-label="${esc(W.next)}">${icon('chevR')}</button></div>`
-    + `<span class="cal__sr" id="${base}-l">${esc(o.label || W.label)}</span>`
-    + `<div class="cal__grid" role="grid" aria-labelledby="${base}-l ${base}-t">`
-    + `<div class="cal__wk" role="row">${wk.map((n) => `<div class="cal__wd" role="columnheader" aria-label="${esc(fmt(n, o.locale, { weekday: 'long' }))}"><span class="cal__wd-l" aria-hidden="true">${esc(fmt(n, o.locale, { weekday: 'short' }))}</span><span class="cal__wd-s" aria-hidden="true">${esc(fmt(n, o.locale, { weekday: 'narrow' }))}</span></div>`).join('')}</div>`
-    + '<div class="cal__vp"></div></div><div class="cal__sr" role="status"></div>';
+  root.innerHTML = `<div class="gk-cal__top"><div class="gk-cal__title" id="${base}-t"></div>`
+    + `<button type="button" class="gk-btn gk-btn--sm gk-cal__today">${esc(W.today)}</button>`
+    + `<button type="button" class="gk-iconbtn gk-iconbtn--sm gk-cal__prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button>`
+    + `<button type="button" class="gk-iconbtn gk-iconbtn--sm gk-cal__next" aria-label="${esc(W.next)}">${icon('chevR')}</button></div>`
+    + `<span class="gk-cal__sr" id="${base}-l">${esc(o.label || W.label)}</span>`
+    + `<div class="gk-cal__grid" role="grid" aria-labelledby="${base}-l ${base}-t">`
+    + `<div class="gk-cal__wk" role="row">${wk.map((n) => `<div class="gk-cal__wd" role="columnheader" aria-label="${esc(fmt(n, o.locale, { weekday: 'long' }))}"><span class="gk-cal__wd-l" aria-hidden="true">${esc(fmt(n, o.locale, { weekday: 'short' }))}</span><span class="gk-cal__wd-s" aria-hidden="true">${esc(fmt(n, o.locale, { weekday: 'narrow' }))}</span></div>`).join('')}</div>`
+    + '<div class="gk-cal__vp"></div></div><div class="gk-cal__sr" role="status"></div>';
   el.innerHTML = ''; el.append(root);
-  const titleEl = root.querySelector('.cal__title'), vp = root.querySelector('.cal__vp');
-  const say = (t) => { root.querySelector('.cal__sr[role="status"]').textContent = t; };
+  const titleEl = root.querySelector('.gk-cal__title'), vp = root.querySelector('.gk-cal__vp');
+  const say = (t) => { root.querySelector('.gk-cal__sr[role="status"]').textContent = t; };
 
   /* ---------- the grid ---------- */
   const gridOf = (first) => {
@@ -166,11 +166,11 @@ export const calendar = (el, opts = {}) => {
   };
   const evHTML = (r, { span = 1, lane = 0, contL = false, contR = false, row = false } = {}) => {
     const t = toneAttr(r), bar = r.e > r.s || r.allDay;
-    const cls = `cal__ev${t.cls}${bar ? ' is-bar' : ' is-dot'}${span > 1 ? ' is-wide' : ''}${contL ? ' is-cont-l' : ''}${contR ? ' is-cont-r' : ''}${row ? ' is-row' : ''}`;
+    const cls = `gk-cal__ev${t.cls}${bar ? ' gk-is-bar' : ' gk-is-dot'}${span > 1 ? ' gk-is-wide' : ''}${contL ? ' gk-is-cont-l' : ''}${contR ? ' gk-is-cont-r' : ''}${row ? ' gk-is-row' : ''}`;
     const label = `${r.title}, ${r.time ? `${r.time}, ` : ''}${when(r)}`;
     const drag = o.draggable && !row ? ` aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown" aria-description="${esc(W.moveHint)}"` : '';
-    return `<button type="button" class="${cls}" data-id="${esc(r.id)}" style="${t.style}${row ? '' : `--span:${span};--lane:${lane}`}" tabindex="-1" aria-label="${esc(label)}"${drag}>`
-      + `${bar ? '' : '<i class="cal__dot" aria-hidden="true"></i>'}${r.time ? `<time>${esc(r.time)}</time>` : ''}<span class="cal__evt">${esc(r.title)}</span></button>`;
+    return `<button type="button" class="${cls}" data-id="${esc(r.id)}" style="${t.style}${row ? '' : `--gk-span:${span};--gk-lane:${lane}`}" tabindex="-1" aria-label="${esc(label)}"${drag}>`
+      + `${bar ? '' : '<i class="gk-cal__dot" aria-hidden="true"></i>'}${r.time ? `<time>${esc(r.time)}</time>` : ''}<span class="gk-cal__evt">${esc(r.title)}</span></button>`;
   };
   const weekHTML = (ws) => {
     const segs = layout(ws);
@@ -179,54 +179,54 @@ export const calendar = (el, opts = {}) => {
       for (let c = sg.a - ws; c <= sg.b - ws; c++) { cnt[c]++; if (sg.lane >= max) hid[c]++; }
       if (sg.lane < max) at[sg.a - ws].push(sg);
     });
-    let h = `<div class="cal__week" role="row" data-n="${ws}">`;
+    let h = `<div class="gk-cal__week" role="row" data-n="${ws}">`;
     for (let c = 0; c < 7; c++) {
       const n = ws + c, p = parts(n), out = monthOf(n) !== view, isT = n === today;
       const label = `${long(n)}${isT ? `, ${W.todayMark}` : ''}, ${W.count(cnt[c])}`;
-      h += `<div class="cal__cell${out ? ' is-out' : ''}${isT ? ' is-today' : ''}${o.selectable && n === sel ? ' is-sel' : ''}" role="gridcell" data-n="${n}"${o.selectable ? ` aria-selected="${n === sel}"` : ''}>`
-        + `<button type="button" class="cal__date" tabindex="-1" aria-label="${esc(label)}"${isT ? ' aria-current="date"' : ''}><span class="cal__dn">${p.d}</span>${p.d === 1 ? `<span class="cal__mo">${esc(fmt(n, o.locale, { month: 'short' }))}</span>` : ''}</button>`
+      h += `<div class="gk-cal__cell${out ? ' gk-is-out' : ''}${isT ? ' gk-is-today' : ''}${o.selectable && n === sel ? ' gk-is-sel' : ''}" role="gridcell" data-n="${n}"${o.selectable ? ` aria-selected="${n === sel}"` : ''}>`
+        + `<button type="button" class="gk-cal__date" tabindex="-1" aria-label="${esc(label)}"${isT ? ' aria-current="date"' : ''}><span class="gk-cal__dn">${p.d}</span>${p.d === 1 ? `<span class="gk-cal__mo">${esc(fmt(n, o.locale, { month: 'short' }))}</span>` : ''}</button>`
         + at[c].map((sg) => evHTML(sg.r, { span: sg.b - sg.a + 1, lane: sg.lane, contL: sg.a > sg.r.s, contR: sg.b < sg.r.e })).join('')
-        + (hid[c] ? `<button type="button" class="cal__more" tabindex="-1" aria-haspopup="dialog" aria-label="${esc(W.moreLabel(hid[c], dayName(n)))}"><span class="cal__more-l">${esc(W.more(hid[c]))}</span><span class="cal__more-s">+${hid[c]}</span></button>` : '')
+        + (hid[c] ? `<button type="button" class="gk-cal__more" tabindex="-1" aria-haspopup="dialog" aria-label="${esc(W.moreLabel(hid[c], dayName(n)))}"><span class="gk-cal__more-l">${esc(W.more(hid[c]))}</span><span class="gk-cal__more-s">+${hid[c]}</span></button>` : '')
         + '</div>';
     }
     return `${h}</div>`;
   };
   const weeksHTML = () => { const gd = gridOf(view); return Array.from({ length: gd.weeks }, (_, k) => weekHTML(gd.start + k * 7)).join(''); };
-  const weeksEl = () => vp.querySelector('.cal__weeks:not(.is-leaving)');
-  const cellOf = (n) => weeksEl()?.querySelector(`.cal__cell[data-n="${n}"]`);
-  const dateOf = (n) => cellOf(n)?.querySelector('.cal__date');
-  const segsOf = (id) => [...(weeksEl()?.querySelectorAll('.cal__ev') || [])].filter((b) => b.dataset.id === id);
-  const segDays = (b) => { const a = +b.closest('.cal__cell').dataset.n; return [a, a + (+b.style.getPropertyValue('--span') || 1) - 1]; };
+  const weeksEl = () => vp.querySelector('.gk-cal__weeks:not(.gk-is-leaving)');
+  const cellOf = (n) => weeksEl()?.querySelector(`.gk-cal__cell[data-n="${n}"]`);
+  const dateOf = (n) => cellOf(n)?.querySelector('.gk-cal__date');
+  const segsOf = (id) => [...(weeksEl()?.querySelectorAll('.gk-cal__ev') || [])].filter((b) => b.dataset.id === id);
+  const segDays = (b) => { const a = +b.closest('.gk-cal__cell').dataset.n; return [a, a + (+b.style.getPropertyValue('--gk-span') || 1) - 1]; };
 
   /* ---------- focus: one day (and the events in it) in the Tab order ---------- */
   const roving = () => {
     const box = weeksEl(); if (!box) return;
     const gd = gridOf(view);
     if (focusN == null || focusN < gd.start || focusN > gd.end) focusN = sel != null && monthOf(sel) === view ? sel : monthOf(today) === view ? today : view;
-    box.querySelectorAll('.cal__cell').forEach((c) => {
+    box.querySelectorAll('.gk-cal__cell').forEach((c) => {
       const mine = +c.dataset.n === focusN;
-      c.querySelectorAll('.cal__date, .cal__ev, .cal__more').forEach((b) => { b.tabIndex = mine ? 0 : -1; });
+      c.querySelectorAll('.gk-cal__date, .gk-cal__ev, .gk-cal__more').forEach((b) => { b.tabIndex = mine ? 0 : -1; });
     });
   };
   const focusKey = () => {
     const a = document.activeElement;
     if (!a || !vp.contains(a)) return null;
-    const cell = a.closest('.cal__cell');
-    return { n: cell ? +cell.dataset.n : null, id: a.classList.contains('cal__ev') ? a.dataset.id : null, more: a.classList.contains('cal__more') };
+    const cell = a.closest('.gk-cal__cell');
+    return { n: cell ? +cell.dataset.n : null, id: a.classList.contains('gk-cal__ev') ? a.dataset.id : null, more: a.classList.contains('gk-cal__more') };
   };
   const restore = (k) => {
     if (!k) return;
     const t = (k.id && (segsOf(k.id).find((b) => { const [a, b2] = segDays(b); return k.n >= a && k.n <= b2; }) || segsOf(k.id)[0]))
-      || (k.more && cellOf(k.n)?.querySelector('.cal__more')) || dateOf(k.n);
+      || (k.more && cellOf(k.n)?.querySelector('.gk-cal__more')) || dateOf(k.n);
     t?.focus();
   };
 
   /* ---------- motion ---------- */
   const chipsIn = (box, delay = 0) => {
     if (RM()) return;
-    const evs = [...box.querySelectorAll('.cal__ev, .cal__more')];
+    const evs = [...box.querySelectorAll('.gk-cal__ev, .gk-cal__more')];
     if (!evs.length) return;
-    const wide = (t) => t.classList.contains('is-wide');
+    const wide = (t) => t.classList.contains('gk-is-wide');
     g.fromTo(evs, { opacity: 0, y: (i, t) => (wide(t) ? 0 : 5), scaleX: (i, t) => (wide(t) ? 0.35 : 1), transformOrigin: '0% 50%' },
       { opacity: 1, y: 0, scaleX: 1, duration: 0.38, ease: 'power3.out', delay, stagger: Math.min(0.022, 0.5 / evs.length), clearProps: 'opacity,transform' });
   };
@@ -234,26 +234,26 @@ export const calendar = (el, opts = {}) => {
     const d = dateOf(today);
     if (!d || RM()) return;
     const ring = document.createElement('span');
-    ring.className = 'cal__ring'; ring.setAttribute('aria-hidden', 'true'); d.append(ring);
+    ring.className = 'gk-cal__ring'; ring.setAttribute('aria-hidden', 'true'); d.append(ring);
     g.fromTo(ring, { scale: 0.8, opacity: 0.9 }, { scale: 1.9, opacity: 0, duration: 0.7, delay, ease: 'power2.out', onComplete: () => ring.remove() });
   };
   const popDate = (n) => { const d = dateOf(n); if (d && !RM()) g.fromTo(d, { scale: 0.78 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); };
   const setTitle = (dir) => {
     const text = fmt(view, o.locale, { month: 'long', year: 'numeric' });
-    const old = titleEl.querySelector('span:not(.is-old)');
+    const old = titleEl.querySelector('span:not(.gk-is-old)');
     if (old && old.textContent === text) return;
     const s = document.createElement('span'); s.textContent = text;
-    titleEl.querySelectorAll('.is-old').forEach((x) => { g.killTweensOf(x); x.remove(); });
+    titleEl.querySelectorAll('.gk-is-old').forEach((x) => { g.killTweensOf(x); x.remove(); });
     if (!old || !dir || RM()) { titleEl.replaceChildren(s); return; }
-    old.classList.add('is-old'); titleEl.append(s);
+    old.classList.add('gk-is-old'); titleEl.append(s);
     g.to(old, { yPercent: -100 * dir, opacity: 0, duration: 0.28, ease: 'power2.in', onComplete: () => old.remove() });
     g.fromTo(s, { yPercent: 100 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.5, delay: 0.05, ease: 'back.out(1.7)', clearProps: 'transform,opacity' });
   };
   const finishSlide = () => {
     if (!slide) return;
     slide.kill(); slide = null;
-    vp.querySelectorAll('.cal__weeks.is-leaving').forEach((x) => x.remove());
-    vp.classList.remove('is-sliding');
+    vp.querySelectorAll('.gk-cal__weeks.gk-is-leaving').forEach((x) => x.remove());
+    vp.classList.remove('gk-is-sliding');
     g.set(vp, { clearProps: 'height' });
     const box = weeksEl(); if (box) g.set(box, { clearProps: 'transform,opacity' });
   };
@@ -264,12 +264,12 @@ export const calendar = (el, opts = {}) => {
     setTitle(dir);
     const old = weeksEl();
     const fresh = document.createElement('div');
-    fresh.className = 'cal__weeks'; fresh.setAttribute('role', 'rowgroup');
+    fresh.className = 'gk-cal__weeks'; fresh.setAttribute('role', 'rowgroup');
     fresh.innerHTML = weeksHTML();
     if (old && dir && !RM()) {
       const h0 = vp.offsetHeight, w = vp.offsetWidth;
-      old.classList.add('is-leaving'); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.removeAttribute('role');
-      vp.classList.add('is-sliding'); vp.append(fresh);
+      old.classList.add('gk-is-leaving'); old.inert = true; old.setAttribute('aria-hidden', 'true'); old.removeAttribute('role');
+      vp.classList.add('gk-is-sliding'); vp.append(fresh);
       const h1 = fresh.offsetHeight;
       slide = g.timeline({ onComplete: finishSlide })
         .to(old, { x: -dir * w * 0.32, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0)
@@ -303,9 +303,9 @@ export const calendar = (el, opts = {}) => {
   };
   const paintSel = () => {
     if (!o.selectable) return;
-    weeksEl()?.querySelectorAll('.cal__cell').forEach((c) => {
+    weeksEl()?.querySelectorAll('.gk-cal__cell').forEach((c) => {
       const on = +c.dataset.n === sel;
-      c.classList.toggle('is-sel', on); c.setAttribute('aria-selected', String(on));
+      c.classList.toggle('gk-is-sel', on); c.setAttribute('aria-selected', String(on));
     });
   };
   const choose = (n, { focus = true, quiet = false } = {}) => {
@@ -323,21 +323,21 @@ export const calendar = (el, opts = {}) => {
     const cell = cellOf(n); if (!cell) return;
     const list = dayEvents(n);
     pop = document.createElement('div');
-    pop.className = 'cal__pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', long(n)); pop.dataset.n = n;
-    pop.innerHTML = `<div class="cal__pop-h"><b>${esc(dayName(n))}</b><button type="button" class="cal__pop-x" aria-label="${esc(W.close)}">${icon('close')}</button></div>`
-      + `<div class="cal__pop-list">${list.map((r) => evHTML(r, { row: true })).join('')}</div>`;
+    pop.className = 'gk-cal__pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', long(n)); pop.dataset.n = n;
+    pop.innerHTML = `<div class="gk-cal__pop-h"><b>${esc(dayName(n))}</b><button type="button" class="gk-cal__pop-x" aria-label="${esc(W.close)}">${icon('close')}</button></div>`
+      + `<div class="gk-cal__pop-list">${list.map((r) => evHTML(r, { row: true })).join('')}</div>`;
     root.append(pop);
     popFrom = from;
     const rb = root.getBoundingClientRect(), cb = cell.getBoundingClientRect();
     const w = Math.min(rb.width - 8, Math.max(cb.width + 28, 220));
     const left = clamp(cb.left - rb.left - 14, 4, rb.width - w - 4), top = Math.max(0, cb.top - rb.top - 8);
     Object.assign(pop.style, { width: `${w}px`, left: `${left}px`, top: `${top}px` });
-    const first = pop.querySelector('.cal__pop-list .cal__ev') || pop.querySelector('.cal__pop-x');
+    const first = pop.querySelector('.gk-cal__pop-list .gk-cal__ev') || pop.querySelector('.gk-cal__pop-x');
     pop.querySelectorAll('button').forEach((b) => { b.tabIndex = 0; });
     if (!RM()) {
       g.fromTo(pop, { opacity: 0, scale: 0.88, transformOrigin: `${cb.left - rb.left - left + cb.width / 2}px ${cb.top - rb.top - top + 16}px` },
         { opacity: 1, scale: 1, duration: 0.32, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
-      g.fromTo(pop.querySelectorAll('.cal__pop-list .cal__ev'), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.3, delay: 0.08, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' });
+      g.fromTo(pop.querySelectorAll('.gk-cal__pop-list .gk-cal__ev'), { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.3, delay: 0.08, stagger: 0.03, ease: 'power2.out', clearProps: 'transform,opacity' });
     }
     first?.focus();
   };
@@ -351,9 +351,9 @@ export const calendar = (el, opts = {}) => {
 
   /* ---------- moving an event ---------- */
   const mark = (ns, r) => {
-    weeksEl()?.querySelectorAll('.cal__cell').forEach((c) => {
+    weeksEl()?.querySelectorAll('.gk-cal__cell').forEach((c) => {
       const n = +c.dataset.n;
-      c.classList.toggle('is-drop', ns != null && n >= ns && n <= ns + (r.e - r.s));
+      c.classList.toggle('gk-is-drop', ns != null && n >= ns && n <= ns + (r.e - r.s));
     });
   };
   /** Move a record to start on ns. Returns false when it stays where it was. */
@@ -368,14 +368,14 @@ export const calendar = (el, opts = {}) => {
     const segs = segsOf(r.id);
     const main = segs.find((b) => { const [a, b2] = segDays(b); return day >= a && day <= b2; }) || segs[0];
     if (main && rect) M.landFrom(main, rect);
-    else if (!main && !RM()) { const more = cellOf(ns)?.querySelector('.cal__more'); if (more) g.fromTo(more, { scale: 0.8 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); }
+    else if (!main && !RM()) { const more = cellOf(ns)?.querySelector('.gk-cal__more'); if (more) g.fromTo(more, { scale: 0.8 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); }
     if (!RM()) segs.filter((b) => b !== main).forEach((b) => g.fromTo(b, { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.15, clearProps: 'opacity' }));
     say(W.moved(r.title, dayName(ns)));
     return true;
   };
   const endDrag = () => {
     dragging = null;
-    root.classList.remove('is-dragging');
+    root.classList.remove('gk-is-dragging');
     later(() => { suppress = false; }, 0);
   };
 
@@ -383,22 +383,22 @@ export const calendar = (el, opts = {}) => {
   on(root, 'click', (ev) => {
     if (suppress) { suppress = false; return; }
     const t = ev.target;
-    if (t.closest('.cal__prev')) { api.prev(); return; }
-    if (t.closest('.cal__next')) { api.next(); return; }
-    if (t.closest('.cal__today')) { api.today(); dateOf(today)?.focus(); return; }
-    if (t.closest('.cal__pop-x')) { closeMore(true); return; }
-    const evb = t.closest('.cal__ev');
+    if (t.closest('.gk-cal__prev')) { api.prev(); return; }
+    if (t.closest('.gk-cal__next')) { api.next(); return; }
+    if (t.closest('.gk-cal__today')) { api.today(); dateOf(today)?.focus(); return; }
+    if (t.closest('.gk-cal__pop-x')) { closeMore(true); return; }
+    const evb = t.closest('.gk-cal__ev');
     if (evb) { const r = byId(evb.dataset.id); if (r) o.onEvent?.(r.ev, api); return; }
-    const more = t.closest('.cal__more');
-    if (more) { const n = +more.closest('.cal__cell').dataset.n; if (pop && +pop.dataset.n === n) closeMore(true); else openMore(n, more); return; }
-    const cell = t.closest('.cal__weeks .cal__cell');
-    if (cell && !cell.closest('.is-leaving')) { closeMore(false); choose(+cell.dataset.n); }
+    const more = t.closest('.gk-cal__more');
+    if (more) { const n = +more.closest('.gk-cal__cell').dataset.n; if (pop && +pop.dataset.n === n) closeMore(true); else openMore(n, more); return; }
+    const cell = t.closest('.gk-cal__weeks .gk-cal__cell');
+    if (cell && !cell.closest('.gk-is-leaving')) { closeMore(false); choose(+cell.dataset.n); }
   });
   on(root, 'keydown', (ev) => {
     if (pop && pop.contains(ev.target)) { if (ev.key === 'Escape') { ev.preventDefault(); closeMore(true); } return; }
-    const cell = ev.target.closest?.('.cal__weeks .cal__cell'); if (!cell) return;
+    const cell = ev.target.closest?.('.gk-cal__weeks .gk-cal__cell'); if (!cell) return;
     const n = +cell.dataset.n;
-    const chip = ev.target.closest('.cal__ev');
+    const chip = ev.target.closest('.gk-cal__ev');
     if (chip && ev.altKey) {
       const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[ev.key];
       if (!step || !o.draggable) return;
@@ -425,27 +425,27 @@ export const calendar = (el, opts = {}) => {
     else { roving(); dateOf(to)?.focus(); }
   });
   on(root, 'focusin', (ev) => {
-    const cell = ev.target.closest?.('.cal__weeks .cal__cell');
-    if (cell && !cell.closest('.is-leaving') && +cell.dataset.n !== focusN && ev.target.classList.contains('cal__date')) { focusN = +cell.dataset.n; roving(); }
+    const cell = ev.target.closest?.('.gk-cal__weeks .gk-cal__cell');
+    if (cell && !cell.closest('.gk-is-leaving') && +cell.dataset.n !== focusN && ev.target.classList.contains('gk-cal__date')) { focusN = +cell.dataset.n; roving(); }
   });
-  on(document, 'pointerdown', (ev) => { if (pop && !pop.contains(ev.target) && !ev.target.closest?.('.cal__more')) closeMore(false); });
+  on(document, 'pointerdown', (ev) => { if (pop && !pop.contains(ev.target) && !ev.target.closest?.('.gk-cal__more')) closeMore(false); });
   on(root, 'focusout', (ev) => { if (pop && ev.relatedTarget && !pop.contains(ev.relatedTarget)) closeMore(false); });
 
   // drag an event to another day (mouse: straight away; touch: press and hold first)
   on(root, 'pointerdown', (ev) => {
     if (!o.draggable || ev.button > 0) return;
-    const chip = ev.target.closest('.cal__weeks .cal__ev');
-    if (!chip || chip.closest('.is-leaving')) return;
+    const chip = ev.target.closest('.gk-cal__weeks .gk-cal__ev');
+    if (!chip || chip.closest('.gk-is-leaving')) return;
     const r = byId(chip.dataset.id); if (!r) return;
-    const week = chip.closest('.cal__week'), wr = week.getBoundingClientRect();
+    const week = chip.closest('.gk-cal__week'), wr = week.getBoundingClientRect();
     const [a, b] = segDays(chip);
     const col = clamp(Math.floor((ev.clientX - wr.left) / (wr.width / 7)), 0, 6);
     const off = clamp(+week.dataset.n + col, a, b) - r.s;          // which day of the event was grabbed
-    const mine = (z) => (z && root.contains(z) && !z.closest('.is-leaving') ? z : null);
+    const mine = (z) => (z && root.contains(z) && !z.closest('.gk-is-leaving') ? z : null);
     M.drag(chip, ev, {
-      targets: '.cal__cell',
+      targets: '.gk-cal__cell',
       lift: RM() ? { scale: 1 } : { scale: 1.05, rotation: 1.5 },
-      onStart: () => { dragging = r; suppress = true; root.classList.add('is-dragging'); closeMore(false); },
+      onStart: () => { dragging = r; suppress = true; root.classList.add('gk-is-dragging'); closeMore(false); },
       onMove: (dx, dy, over) => { const z = mine(over); mark(z ? +z.dataset.n - off : null, r); },
       onDrop: (zone, rect) => {
         mark(null, r);
@@ -458,7 +458,7 @@ export const calendar = (el, opts = {}) => {
     });
   });
   on(root, 'touchmove', (ev) => { if (dragging) ev.preventDefault(); }, { passive: false });
-  on(root, 'contextmenu', (ev) => { if (o.draggable && ev.target.closest?.('.cal__weeks .cal__ev')) ev.preventDefault(); });
+  on(root, 'contextmenu', (ev) => { if (o.draggable && ev.target.closest?.('.gk-cal__weeks .gk-cal__ev')) ev.preventDefault(); });
 
   const api = {
     el: root, opts: o,
@@ -495,7 +495,7 @@ export const calendar = (el, opts = {}) => {
       const segs = segsOf(r.id);
       if (!RM()) {
         if (segs.length) g.fromTo(segs, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2.4)', stagger: 0.05, clearProps: 'transform,opacity' });
-        else { const more = cellOf(r.s)?.querySelector('.cal__more'); if (more) g.fromTo(more, { scale: 0.8 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); }
+        else { const more = cellOf(r.s)?.querySelector('.gk-cal__more'); if (more) g.fromTo(more, { scale: 0.8 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); }
       }
       return api;
     },
@@ -512,7 +512,7 @@ export const calendar = (el, opts = {}) => {
       timers.forEach(clearTimeout); timers.clear();
       slide?.kill();
       g.killTweensOf([root, vp, ...root.querySelectorAll('*')]);
-      if (dragging) document.body.classList.remove('is-dragging');
+      if (dragging) document.body.classList.remove('gk-is-dragging');
       el.innerHTML = '';
     },
   };

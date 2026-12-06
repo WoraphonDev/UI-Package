@@ -4,8 +4,8 @@
    Escape clears, then closes; clicking away from an empty field closes it. */
 import { g, RM, $$, esc } from './core.js';
 
-const GLASS = `<svg class="xs__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g></svg>`;
-const CROSS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
+const GLASS = `<svg class="gk-xs__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="gk-xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g></svg>`;
+const CROSS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="gk-xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="gk-xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;
 const LENS = '10.5 10.5';
 
 let uid = 0;
@@ -14,16 +14,16 @@ let uid = 0;
  * The markup expandSearch() opens and closes: a <form role="search"> with the icon button, the field and a close button.
  */
 export const searchField = ({ placeholder = 'Search…', label = 'Search', name = 'q', look = 'outline', size = 'md' } = {}) => {
-  const id = `xs-${++uid}`;
-  const cls = ['xs', look === 'quiet' ? 'xs--quiet' : '', size === 'sm' ? 'xs--sm' : ''].filter(Boolean).join(' ');
-  return `<form class="${cls}" role="search" data-placeholder="${esc(placeholder)}"><button type="button" class="xs__btn" aria-label="${esc(label)}" aria-expanded="false" aria-controls="${id}">${GLASS}</button><input class="xs__input" id="${id}" type="search" name="${esc(name)}" aria-label="${esc(label)}" autocomplete="off" spellcheck="false" enterkeyhint="search" tabindex="-1"><button type="button" class="xs__close" aria-label="Close search" tabindex="-1">${CROSS}</button></form>`;
+  const id = `gk-xs-${++uid}`;
+  const cls = ['gk-xs', look === 'quiet' ? 'gk-xs--quiet' : '', size === 'sm' ? 'gk-xs--sm' : ''].filter(Boolean).join(' ');
+  return `<form class="${cls}" role="search" data-placeholder="${esc(placeholder)}"><button type="button" class="gk-xs__btn" aria-label="${esc(label)}" aria-expanded="false" aria-controls="${id}">${GLASS}</button><input class="gk-xs__input" id="${id}" type="search" name="${esc(name)}" aria-label="${esc(label)}" autocomplete="off" spellcheck="false" enterkeyhint="search" tabindex="-1"><button type="button" class="gk-xs__close" aria-label="Close search" tabindex="-1">${CROSS}</button></form>`;
 };
 
 const editable = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
 
 /**
  * const s = expandSearch(el, { width: 260, placeholder, typing: true, autoClose: true, key: '/', onOpen, onClose, onInput, onSearch })
- * el: a .xs form from searchField(), or any box (one is built inside it).
+ * el: a .gk-xs form from searchField(), or any box (one is built inside it).
  * width: open width in px, or any CSS width such as '100%'.
  * typing: the placeholder types itself in. autoClose: close when focus leaves an empty field.
  * key: a key that opens it from anywhere on the page (not while typing in another field). It listens on
@@ -34,13 +34,13 @@ const editable = (t) => t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/
 export const expandSearch = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
-  let box = el.matches('.xs') ? el : el.querySelector('.xs');
+  let box = el.matches('.gk-xs') ? el : el.querySelector('.gk-xs');
   if (!box) { el.insertAdjacentHTML('beforeend', searchField(opts)); box = el.lastElementChild; }
   if (box.__xs) { Object.assign(box.__xs.opts, opts); return box.__xs; }
   const o = { width: 260, placeholder: box.dataset.placeholder || 'Search…', typing: true, autoClose: true, key: '', ...opts };
 
-  const btn = box.querySelector('.xs__btn'), input = box.querySelector('.xs__input'), shut = box.querySelector('.xs__close');
-  const glass = box.querySelector('.xs__glass'), xs = [...box.querySelectorAll('.xs__x')];
+  const btn = box.querySelector('.gk-xs__btn'), input = box.querySelector('.gk-xs__input'), shut = box.querySelector('.gk-xs__close');
+  const glass = box.querySelector('.gk-xs__glass'), xs = [...box.querySelectorAll('.gk-xs__x')];
   let isOpen = false, tl = null, typer = null, w0 = 0;
   const target = () => (typeof o.width === 'number' ? `${o.width}px` : o.width);
   const stop = () => { tl?.kill(); typer?.kill(); tl = typer = null; };
@@ -59,8 +59,8 @@ export const expandSearch = (el, opts = {}) => {
     open() {
       if (isOpen) { input.focus(); return g.timeline(); }
       stop(); isOpen = true;
-      if (!box.classList.contains('is-closing')) w0 = box.offsetWidth;
-      box.classList.remove('is-closing'); box.classList.add('is-open');
+      if (!box.classList.contains('gk-is-closing')) w0 = box.offsetWidth;
+      box.classList.remove('gk-is-closing'); box.classList.add('gk-is-open');
       btn.setAttribute('aria-expanded', 'true'); input.tabIndex = 0; shut.tabIndex = 0;
       input.focus({ preventScroll: true });        // straight away, so phones show the keyboard
       typeIn(); o.onOpen?.(api);
@@ -79,9 +79,9 @@ export const expandSearch = (el, opts = {}) => {
       stop(); isOpen = false;
       const hadFocus = box.contains(document.activeElement);
       btn.setAttribute('aria-expanded', 'false'); input.tabIndex = -1; shut.tabIndex = -1;
-      box.classList.add('is-closing');
+      box.classList.add('gk-is-closing');
       const end = () => {
-        box.classList.remove('is-open', 'is-closing'); input.placeholder = '';
+        box.classList.remove('gk-is-open', 'gk-is-closing'); input.placeholder = '';
         g.set(box, { clearProps: 'width,transform' }); g.set(input, { clearProps: 'opacity,transform' });
         if (hadFocus && !isOpen) btn.focus({ preventScroll: true });
         o.onClose?.(api);

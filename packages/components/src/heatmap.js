@@ -26,9 +26,9 @@ const parts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear
 const toDate = (n) => { const p = parts(n); return new Date(p.y, p.m, p.d); };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v) => (v === null ? null : v == null || v === '' || !Number.isFinite(+v) ? 0 : +v);   // missing → 0, null → no data
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', ink: 'var(--ink-2)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : t && /^[#\w\s(),.%-]+$/.test(t) ? String(t) : 'var(--accent)');
+const toColor = (t) => TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : t && /^[#\w\s(),.%-]+$/.test(t) ? String(t) : 'var(--gk-accent)');
 const SUN = 19729;   // 2024-01-07, a Sunday (days since 1970)
 
 const WORDS = {
@@ -67,7 +67,7 @@ export const heatmap = (el, opts = {}) => {
   const o = { data: [], end: null, weeks: 26, weekStart: 1, levels: 4, tone: 'accent', format: null, locale: 'en', words: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `hmap${++uid}`;
+  const base = `gk-hmap${++uid}`;
   const nf = new Intl.NumberFormat(o.locale);
   const fmtV = (v) => (o.format ? String(o.format(v)) : nf.format(v));
   const dtf = (opt) => new Intl.DateTimeFormat(o.locale, { timeZone: 'UTC', ...opt });
@@ -116,10 +116,10 @@ export const heatmap = (el, opts = {}) => {
   /* ---------- markup ---------- */
   let sel = null;
   const cellHTML = (n) => {
-    if (n > endN) return '<div class="hmap__cell is-pad" role="gridcell" aria-hidden="true"></div>';
+    if (n > endN) return '<div class="gk-hmap__cell gk-is-pad" role="gridcell" aria-hidden="true"></div>';
     const v = valOf(n);
-    return `<div class="hmap__cell${v == null ? ' is-none' : ''}${n === sel ? ' is-sel' : ''}" role="gridcell" tabindex="-1" data-n="${n}" data-c="${colOf(n)}" data-r="${rowOf(n)}"`
-      + ` aria-selected="${n === sel}" aria-label="${esc(W.cell(at(fLong, n), countText(v)))}" style="--p:${pOf(levelOf(v))}%"></div>`;
+    return `<div class="gk-hmap__cell${v == null ? ' gk-is-none' : ''}${n === sel ? ' gk-is-sel' : ''}" role="gridcell" tabindex="-1" data-n="${n}" data-c="${colOf(n)}" data-r="${rowOf(n)}"`
+      + ` aria-selected="${n === sel}" aria-label="${esc(W.cell(at(fLong, n), countText(v)))}" style="--gk-p:${pOf(levelOf(v))}%"></div>`;
   };
   const monthsHTML = () => {
     const firsts = [];
@@ -127,28 +127,28 @@ export const heatmap = (el, opts = {}) => {
       for (let k = 0; k < 7; k++) { const n = startN + c * 7 + k; if (n <= endN && parts(n).d === 1) { firsts.push([c, n]); break; } }
     }
     if (!firsts.length || firsts[0][0] > 2) firsts.unshift([0, startN]);   // name the first month unless a new one starts right away
-    return firsts.map(([c, n]) => `<span style="--c:${c}">${esc(at(fMonth, n))}</span>`).join('');
+    return firsts.map(([c, n]) => `<span style="--gk-c:${c}">${esc(at(fMonth, n))}</span>`).join('');
   };
   const daysHTML = () => Array.from({ length: 7 }, (_, k) => {
     const wd = (ws + k) % 7;
     return `<span>${wd === 1 || wd === 3 || wd === 5 ? esc(at(fWd, SUN + wd)) : ''}</span>`;
   }).join('');
-  const rowsHTML = () => Array.from({ length: 7 }, (_, k) => `<div class="hmap__row" role="row">${Array.from({ length: weeks }, (__, c) => cellHTML(startN + c * 7 + k)).join('')}</div>`).join('');
+  const rowsHTML = () => Array.from({ length: 7 }, (_, k) => `<div class="gk-hmap__row" role="row">${Array.from({ length: weeks }, (__, c) => cellHTML(startN + c * 7 + k)).join('')}</div>`).join('');
 
   read(o.data);
-  el.innerHTML = `<div class="hmap" style="--hm-weeks:${weeks};--hm-c:${esc(toColor(o.tone))}">`
-    + '<div class="hmap__scroll"><div class="hmap__body">'
-    + `<div class="hmap__months" aria-hidden="true">${monthsHTML()}</div>`
-    + `<div class="hmap__days" aria-hidden="true">${daysHTML()}</div>`
-    + `<div class="hmap__grid" role="grid" aria-readonly="true" aria-label="${esc(W.label)}" aria-describedby="${base}-s ${base}-k">${rowsHTML()}</div>`
+  el.innerHTML = `<div class="gk-hmap" style="--gk-hm-weeks:${weeks};--gk-hm-c:${esc(toColor(o.tone))}">`
+    + '<div class="gk-hmap__scroll"><div class="gk-hmap__body">'
+    + `<div class="gk-hmap__months" aria-hidden="true">${monthsHTML()}</div>`
+    + `<div class="gk-hmap__days" aria-hidden="true">${daysHTML()}</div>`
+    + `<div class="gk-hmap__grid" role="grid" aria-readonly="true" aria-label="${esc(W.label)}" aria-describedby="${base}-s ${base}-k">${rowsHTML()}</div>`
     + '</div></div>'
-    + `<div class="hmap__foot"><span class="hmap__legend" aria-hidden="true"><span>${esc(W.less)}</span>`
-    + `${Array.from({ length: nLev + 1 }, (_, k) => `<i style="--p:${pOf(k)}%"></i>`).join('')}<span>${esc(W.more)}</span></span></div>`
-    + '<div class="hmap__tip" aria-hidden="true"></div>'
-    + `<span class="hmap__sr" id="${base}-s"></span><span class="hmap__sr" id="${base}-k">${esc(W.keys)}</span><span class="hmap__sr" role="status"></span></div>`;
+    + `<div class="gk-hmap__foot"><span class="gk-hmap__legend" aria-hidden="true"><span>${esc(W.less)}</span>`
+    + `${Array.from({ length: nLev + 1 }, (_, k) => `<i style="--gk-p:${pOf(k)}%"></i>`).join('')}<span>${esc(W.more)}</span></span></div>`
+    + '<div class="gk-hmap__tip" aria-hidden="true"></div>'
+    + `<span class="gk-hmap__sr" id="${base}-s"></span><span class="gk-hmap__sr" id="${base}-k">${esc(W.keys)}</span><span class="gk-hmap__sr" role="status"></span></div>`;
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
-  const scroller = $('.hmap__scroll'), grid = $('.hmap__grid'), tip = $('.hmap__tip'), sumEl = $(`#${base}-s`), live = $('[role="status"]');
-  const cells = [...grid.querySelectorAll('.hmap__cell:not(.is-pad)')];
+  const scroller = $('.gk-hmap__scroll'), grid = $('.gk-hmap__grid'), tip = $('.gk-hmap__tip'), sumEl = $(`#${base}-s`), live = $('[role="status"]');
+  const cells = [...grid.querySelectorAll('.gk-hmap__cell:not(.gk-is-pad)')];
   const cellAt = new Map(cells.map((c) => [+c.dataset.n, c]));
   const say = (t) => { live.textContent = ''; live.textContent = t; };
 
@@ -157,7 +157,7 @@ export const heatmap = (el, opts = {}) => {
     let total = 0, best = null;
     for (let n = startN; n <= endN; n++) { const v = valOf(n); if (v != null) { total += v; if (v > 0 && (best == null || v > valOf(best))) best = n; } }
     sumEl.textContent = W.summary(W.label, at(fDate, startN), at(fDate, endN), fmtV(total), best == null ? '' : W.cell(at(fLong, best), countText(valOf(best))));
-    const keys = root.querySelectorAll('.hmap__legend i');
+    const keys = root.querySelectorAll('.gk-hmap__legend i');
     keys.forEach((k, i) => {
       let t = '';
       if (thr) t = i === 0 ? W.range(fmtV(0), thr.length ? fmtV(Math.max(0, thr[0] - 1)) : null) : W.range(fmtV(thr[i - 1]), i < thr.length ? fmtV(thr[i] - 1) : null);
@@ -196,7 +196,7 @@ export const heatmap = (el, opts = {}) => {
   const roving = () => cells.forEach((c) => { c.tabIndex = +c.dataset.n === cur ? 0 : -1; });
   const paintSel = () => cells.forEach((c) => {
     const onIt = +c.dataset.n === sel;
-    c.classList.toggle('is-sel', onIt); c.setAttribute('aria-selected', String(onIt));
+    c.classList.toggle('gk-is-sel', onIt); c.setAttribute('aria-selected', String(onIt));
   });
   const info = (n) => { const v = valOf(n); return { date: toDate(n), value: v, level: levelOf(v) }; };
   const pick = (n, tell) => {
@@ -232,7 +232,7 @@ export const heatmap = (el, opts = {}) => {
       io?.disconnect(); io = null;
       g.to(cells, { opacity: 1, scale: 1, duration: 0.45, ease: 'back.out(2.2)', clearProps: 'opacity,transform',
         stagger: (i, t) => +t.dataset.c * step + +t.dataset.r * 0.012, onComplete: () => { introOn = false; } });
-      g.fromTo(root.querySelectorAll('.hmap__months span, .hmap__legend'), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.04, ease: 'power1.out', clearProps: 'opacity' });
+      g.fromTo(root.querySelectorAll('.gk-hmap__months span, .gk-hmap__legend'), { opacity: 0 }, { opacity: 1, duration: 0.5, stagger: 0.04, ease: 'power1.out', clearProps: 'opacity' });
     };
     if (typeof IntersectionObserver === 'function') {
       io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) play(); }, { threshold: 0.2 });
@@ -241,22 +241,22 @@ export const heatmap = (el, opts = {}) => {
   };
 
   /* ---------- input ---------- */
-  on(grid, 'pointerover', (e) => { const c = e.target.closest?.('.hmap__cell'); if (c && !c.classList.contains('is-pad')) showTip(c); });
+  on(grid, 'pointerover', (e) => { const c = e.target.closest?.('.gk-hmap__cell'); if (c && !c.classList.contains('gk-is-pad')) showTip(c); });
   on(grid, 'pointerleave', () => { const a = document.activeElement; if (a && cellAt.get(+a.dataset?.n) === a) showTip(a); else hideTip(); });
   on(grid, 'click', (e) => {
-    const c = e.target.closest?.('.hmap__cell'); if (!c || c.classList.contains('is-pad')) return;
+    const c = e.target.closest?.('.gk-hmap__cell'); if (!c || c.classList.contains('gk-is-pad')) return;
     const n = +c.dataset.n;
     cur = n; roving(); c.focus({ preventScroll: true });
     pick(n, true); showTip(c);
   });
   on(grid, 'focusin', (e) => {
-    const c = e.target.closest?.('.hmap__cell'); if (!c || c.classList.contains('is-pad')) return;
+    const c = e.target.closest?.('.gk-hmap__cell'); if (!c || c.classList.contains('gk-is-pad')) return;
     if (+c.dataset.n !== cur) { cur = +c.dataset.n; roving(); }
     showTip(c);
   });
   on(grid, 'focusout', (e) => { if (!grid.contains(e.relatedTarget) && !grid.matches(':hover')) hideTip(); });
   on(grid, 'keydown', (e) => {
-    const c = e.target.closest?.('.hmap__cell'); if (!c) return;
+    const c = e.target.closest?.('.gk-hmap__cell'); if (!c) return;
     const n = +c.dataset.n, r = rowOf(n), k = e.key, ctrl = e.ctrlKey || e.metaKey;
     let to = null;
     if (k === 'ArrowUp') to = n - 1;
@@ -301,13 +301,13 @@ export const heatmap = (el, opts = {}) => {
       cells.forEach((c) => {
         const n = +c.dataset.n, v = valOf(n), lv = levelOf(v);
         c.__p = `${pOf(lv)}%`;
-        c.classList.toggle('is-none', v == null);
+        c.classList.toggle('gk-is-none', v == null);
         c.setAttribute('aria-label', W.cell(at(fLong, n), countText(v)));
         if (lv !== before.get(c)) changed.push(c);
       });
-      if (RM()) { cells.forEach((c) => c.style.setProperty('--p', c.__p)); g.set(cells, { clearProps: 'transform' }); }
+      if (RM()) { cells.forEach((c) => c.style.setProperty('--gk-p', c.__p)); g.set(cells, { clearProps: 'transform' }); }
       else {
-        g.to(cells, { '--p': (i, t) => t.__p, duration: 0.4, ease: 'power2.out', stagger: (i, t) => dist(t) * gap });
+        g.to(cells, { '--gk-p': (i, t) => t.__p, duration: 0.4, ease: 'power2.out', stagger: (i, t) => dist(t) * gap });
         if (changed.length) g.fromTo(changed, { scale: 0.55 }, { scale: 1, duration: 0.55, ease: 'back.out(3)', clearProps: 'transform', stagger: (i, t) => dist(t) * gap });
       }
       describe();
@@ -324,7 +324,7 @@ export const heatmap = (el, opts = {}) => {
     },
     destroy() {
       ac.abort(); io?.disconnect(); io = null;
-      g.killTweensOf([...cells, tip, ...root.querySelectorAll('.hmap__months span, .hmap__legend')]);
+      g.killTweensOf([...cells, tip, ...root.querySelectorAll('.gk-hmap__months span, .gk-hmap__legend')]);
       el.innerHTML = '';
     },
   };

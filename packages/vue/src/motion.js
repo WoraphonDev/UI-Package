@@ -9,7 +9,7 @@ import { h, B, ANY, anyProps, enhancer, same, changedOnly, vnodeKey } from './co
 
 const KINDS = ['rise', 'slide', 'deal', 'reveal'];
 /**
- * <Rise class="grid"><BikeCard v-for="b in bikes" :key="b.id" :bike="b" /></Rise>
+ * <Rise class="gk-grid"><BikeCard v-for="b in bikes" :key="b.id" :bike="b" /></Rise>
  * <Rise kind="slide" :x="-24" :stagger="0.04">…rows…</Rise>     <Rise kind="deal" :tilt="4">…cards…</Rise>
  * Same as rise / slide / deal(els, options): the children arrive one after another when it mounts, and children
  * added later arrive the same way (animate-new, on by default). kind="reveal" is the small fade-down of
@@ -64,7 +64,7 @@ export const Rise = defineComponent({
 
 /* ---------------- Magnetic & Lift ---------------- */
 
-const MagneticMotion = enhancer('MagneticMotion', (el, o) => M.magnetic(el, o), { tag: 'span', props: anyProps('strength', 'strengthY'), class: 'magnetic' });
+const MagneticMotion = enhancer('MagneticMotion', (el, o) => M.magnetic(el, o), { tag: 'span', props: anyProps('strength', 'strengthY'), class: 'gk-magnetic' });
 /**
  * <Magnetic><Button variant="primary" icon-right="arrowR">Book a bike</Button></Magnetic>
  * Same as magnetic(el, { strength, strengthY }): the element leans toward the pointer and springs back
@@ -83,7 +83,7 @@ export const Magnetic = defineComponent({
 
 const LiftMotion = enhancer('LiftMotion', (el, o) => M.lift(el, o.y), { props: anyProps('y') });
 /**
- * <Lift as="article" :y="-6" class="card">…</Lift>
+ * <Lift as="article" :y="-6" class="gk-card">…</Lift>
  * Same as lift(el, y): the element rises a few pixels while the pointer is over it (mouse / trackpad only).
  */
 export const Lift = defineComponent({
@@ -96,12 +96,12 @@ export const Lift = defineComponent({
 
 /* ---------------- Tilt ---------------- */
 /**
- * <Tilt :max="12" glare class="card"><img data-depth="40" src="lamp.png" alt="" /><h3 data-depth="20">Lamp</h3></Tilt>
+ * <Tilt :max="12" glare class="gk-card"><img data-depth="40" src="lamp.png" alt="" /><h3 data-depth="20">Lamp</h3></Tilt>
  * Same as tilt(el, options). Children with data-depth float above the card. as="article" changes the element.
  */
 export const Tilt = enhancer('Tilt', (el, o) => M.tilt(el, o), {
   props: { ...anyProps('max', 'scale', 'perspective', 'parallax', 'follow', 'spring'), glare: B },
-  class: 'tilt', rerunOnChildren: true,
+  class: 'gk-tilt', rerunOnChildren: true,
 });
 
 /* ---------------- Spotlight ---------------- */
@@ -110,7 +110,7 @@ const SpotlightMotion = enhancer('SpotlightMotion', (el, o) => M.spotlight(el, o
   props: { ...anyProps('items', 'size', 'follow'), border: B, fill: B, focus: B }, rerunOnChildren: true,
 });
 /**
- * <Spotlight class="plans" :size="300"><div v-for="p in plans" :key="p.id" class="card">…</div></Spotlight>
+ * <Spotlight class="plans" :size="300"><div v-for="p in plans" :key="p.id" class="gk-card">…</div></Spotlight>
  * Same as spotlight(group, options): a soft light follows the pointer across the cards (its children, or `items`)
  * and lights up their edges; a card with keyboard focus pulls the light onto itself.
  */
@@ -120,7 +120,7 @@ export const Spotlight = defineComponent({
   setup(props, { slots }) {
     return () => h(SpotlightMotion, {
       items: props.items, size: props.size, follow: props.follow, border: props.border, fill: props.fill, focus: props.focus, as: props.as,
-      class: ['spotlight', props.border === false && 'spotlight--no-ring', props.fill === false && 'spotlight--no-fill'],
+      class: ['gk-spotlight', props.border === false && 'gk-spotlight--no-ring', props.fill === false && 'gk-spotlight--no-fill'],
     }, slots);
   },
 });
@@ -205,12 +205,12 @@ export const Marquee = defineComponent({
     return () => {
       const list = flat(slots.default?.());
       items = keyOf(list);
-      const own = ['marquee', props.fade !== false && 'marquee--fade'];
+      const own = ['gk-marquee', props.fade !== false && 'gk-marquee--fade'];
       lastClass = String(normalizeClass([own, attrs.class]) || '');
-      const gap = props.gap != null ? { '--marquee-gap': typeof props.gap === 'number' ? `${props.gap}px` : props.gap } : null;
+      const gap = props.gap != null ? { '--gk-marquee-gap': typeof props.gap === 'number' ? `${props.gap}px` : props.gap } : null;
       const item = props.listAs === 'ul' || props.listAs === 'ol' ? 'li' : 'div';
       return h(props.as || 'div', { ref: el, class: own, style: gap },
-        [h(props.listAs || 'ul', { class: 'marquee__list' }, list.map((c, i) => h(item, { key: isVNode(c) && c.key != null ? c.key : '_' + i }, [c])))]);
+        [h(props.listAs || 'ul', { class: 'gk-marquee__list' }, list.map((c, i) => h(item, { key: isVNode(c) && c.key != null ? c.key : '_' + i }, [c])))]);
     };
   },
 });

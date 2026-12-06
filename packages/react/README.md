@@ -56,6 +56,29 @@ export function BookingFilters() {
 
 Works the same in Vite, Remix or any React 18+ app: just import the CSS in your entry file.
 
+## Fit it into an app that already has its own look
+
+- **Nothing clashes.** Every class Gecko draws starts with `gk-` (`gk-btn`, `gk-card`, `gk-is-open`) and every CSS
+  variable with `--gk-` (`--gk-accent`), so your own `.btn`, `.card` or `--accent` keep working as before.
+- **The reset stays inside Gecko.** `tokens/style.css` only resets Gecko's own elements; your `body`, links and buttons
+  are left alone. Want Gecko to set the page font, background and focus ring too? Add `@gecko-ui-kit/tokens/page.css`.
+- **Match your theme** by setting variables after the imports (in your own CSS):
+
+```css
+:root {
+  --gk-font: 'Prompt', system-ui, sans-serif;
+  --gk-bg: #eef1f6; --gk-card: #ffffff; --gk-line: #e2e6ee; --gk-ink: #1a1a1a; --gk-muted: #595959;
+  --gk-accent: #006ce4; --gk-accent-2: #0057b8; --gk-accent-soft: #ebf3ff;   /* main buttons, links, focus */
+  --gk-selected: #ffb700; --gk-selected-ink: #1a1a1a;  /* the chosen segment, chip, tab line and page */
+  --gk-r-card: 14px; --gk-r-btn: 10px; --gk-r-field: 10px; --gk-r-tag: 6px; --gk-r-badge: 6px; --gk-r-pill: 10px;
+  --gk-w-strong: 500; --gk-w-semibold: 600;            /* lighter buttons and labels */
+}
+```
+Corners: `--gk-r-btn`, `--gk-r-iconbtn`, `--gk-r-field`, `--gk-r-chip`, `--gk-r-check`, `--gk-r-tag`, `--gk-r-badge`,
+`--gk-r-pill` (segmented), `--gk-r-card`, `--gk-r-kpi`, `--gk-r-pop`, `--gk-r-toast`. Weights: `--gk-w-light` 300,
+`--gk-w-medium` 500, `--gk-w-label` 550, `--gk-w-semibold` 600, `--gk-w-strong` 650, `--gk-w-bold` 700, `--gk-w-heavy` 750,
+`--gk-w-black` 800. `--gk-selected` / `--gk-selected-ink` are unset by default (each piece keeps its own look).
+
 ## How the components behave
 
 - **Same look as the vanilla kit.** Each component draws the same HTML (same classes) as its vanilla piece, or runs the
@@ -168,7 +191,7 @@ A white panel with an optional head (title, small line, things on the right); `l
 ### Kpi
 A number tile: a caption, a big value and a small line.
 ```tsx
-<div className="kpis">
+<div className="gk-kpis">
   <Kpi label="Bikes out" value={12} sub="of 20" />
   <Kpi label="Revenue" value="฿48,250" sub="This month" tone="good" />
 </div>
@@ -184,7 +207,7 @@ What to show when a list has nothing in it.
 - `icon`, `title`, `body`, `action`: nodes
 
 ### Table
-A table styled by `.table`, inside `.table-wrap` so it scrolls sideways on phones. Give it columns and rows, or write the `<thead>`/`<tbody>` yourself.
+A table styled by `.gk-table`, inside `.gk-table-wrap` so it scrolls sideways on phones. Give it columns and rows, or write the `<thead>`/`<tbody>` yourself.
 ```tsx
 <Card title="Bookings" flush>
   <Table rows={bookings} rowKey="id" slideRows columns={[
@@ -265,7 +288,8 @@ A row of options where exactly one is picked; the thumb stretches to the new cho
 ```tsx
 <Segmented options={[['list', 'List', 'list'], ['board', 'Board', 'cards']]} value={view} onChange={setView} />
 ```
-- `options`: `[value, label, icon?]`, `{ value, label, icon, disabled }` or strings · `value` / `defaultValue` · `onChange(value)` · `size: 'sm'`
+- `options`: `[value, label, icon?, count?]`, `{ value, label, icon, count, disabled }` or strings · `value` / `defaultValue` · `onChange(value)` · `size: 'sm'`
+- `count` — a number after the label, e.g. `['free', 'Free', null, 4]` shows **Free 4**
 
 ### Checkbox
 A tick box that pops when ticked.
@@ -332,7 +356,7 @@ A code field with one box per character: typing moves on, Backspace goes back, p
 ```
 - `length` (6), `split`, `mask` (PIN dots), `letters` (A–Z too), `label`, `name`
 - `onComplete(code, el)`: return / resolve `true` (green wave, then a tick) or `false` (shake, then clear) · `gather`, `clear`
-- `value` / `defaultValue`, `onChange(code)` · `disabled` · `ref` is the `.otp` element (`otpState` / `otpClear` work on it)
+- `value` / `defaultValue`, `onChange(code)` · `disabled` · `ref` is the `.gk-otp` element (`otpState` / `otpClear` work on it)
 
 ## Forms
 
@@ -425,7 +449,7 @@ One email field and a button; the button grows into the thank-you message.
 A password field with the strength meter after it: bars, a checklist that ticks off and a padlock.
 ```tsx
 const [pw, setPw] = useState('');
-<div className="field">
+<div className="gk-field">
   <label htmlFor="team-pw">Password for the team account</label>
   <PasswordMeter id="team-pw" value={pw} onValueChange={setPw} reveal min={10} onChange={(s) => setCanSave(s.valid)} />
 </div>
@@ -519,7 +543,7 @@ A long form split into steps that slide sideways; each step's content is your ow
 ```tsx
 <Wizard words={{ finish: 'Book' }} onFinish={(values) => book(values)} steps={[
   { id: 'bike', title: 'Bike', content: <BikePicker /> },
-  { id: 'rider', title: 'Rider', content: <><label className="field"><span>Phone</span><input className="input" name="phone" required /></label></> },
+  { id: 'rider', title: 'Rider', content: <><label className="gk-field"><span>Phone</span><input className="gk-input" name="phone" required /></label></> },
   { id: 'pay', title: 'Payment', content: <PaymentStep />, validate: () => (paid ? true : 'Choose how to pay.') },
 ]} />
 ```
@@ -529,7 +553,7 @@ A long form split into steps that slide sideways; each step's content is your ow
 - Without `validate`, the browser's own checks run on the step's fields (`required`, `type="email"`…)
 
 ### useValidation
-The red-field pattern from the Validation page (`.field.is-bad`, the reason in `.field__hint`, a small shake) as a hook.
+The red-field pattern from the Validation page (`.gk-field.gk-is-bad`, the reason in `.gk-field__hint`, a small shake) as a hook.
 It is a pattern, not a piece: you draw the fields, the hook keeps the messages.
 ```tsx
 const v = useValidation({
@@ -538,8 +562,8 @@ const v = useValidation({
 });
 <label className={cx('field', v.errors.email && 'is-bad')}>
   <span>Email</span>
-  <input className="input" type="email" {...v.field('email')} />
-  <small className="field__hint">{v.errors.email || 'We send one email when we launch.'}</small>
+  <input className="gk-input" type="email" {...v.field('email')} />
+  <small className="gk-field__hint">{v.errors.email || 'We send one email when we launch.'}</small>
 </label>
 <Button variant="primary" onClick={() => v.validate() && join(v.values())}>Join the waitlist</Button>
 ```
@@ -680,7 +704,7 @@ A month calendar with events as small chips. It slides from month to month, and 
 List rows you slide sideways to show buttons behind them (archive, delete…). A long swipe runs the edge button.
 
 ```tsx
-<SwipeActions className="card card--flush" onAction={(action, ctx) => {
+<SwipeActions className="gk-card gk-card--flush" onAction={(action, ctx) => {
   if (action === 'cancel') toast('Booking cancelled', { undo: () => ctx.undo() });
 }}>
   {bookings.map((b) => (
@@ -1051,7 +1075,7 @@ A slanted band of light sweeps across the letters, like light on a shiny sign. T
 
 - `look` (`'gradient'` | `'ink'` | `'color'`), `trigger` (`'loop'` | `'view'` | `'hover'`).
 - `duration` (1.4), `repeatDelay` (1.8), `delay`, `ease`, `angle` (110°), `width` (12), `color`.
-- CSS only, no React needed: `<span className="shine shine--ink shine--loop">…</span>`.
+- CSS only, no React needed: `<span className="gk-shine gk-shine--ink gk-shine--loop">…</span>`.
 
 ### Highlighter
 
@@ -1107,7 +1131,7 @@ A thin line that fills as the page (or a scrolling box) is read.
 ```
 
 - `root` — the scrolling box (default the page). `onChange(progress)` with 0…1.
-- Colour and height: `--scroll-progress-c`, `--scroll-progress-h`.
+- Colour and height: `--gk-scroll-progress-c`, `--gk-scroll-progress-h`.
 
 ### Odometer
 
@@ -1126,7 +1150,7 @@ A number that rolls digit by digit like a car's meter; only the digits that chan
 A number that counts up on mount, and from the number on screen to the new one when it changes.
 
 ```tsx
-<div className="kpi"><small>Revenue today</small><b><CountUp value={stats.revenue} prefix="฿" tick /></b></div>
+<div className="gk-kpi"><small>Revenue today</small><b><CountUp value={stats.revenue} prefix="฿" tick /></b></div>
 <CountUp value={4.8} decimals={1} suffix=" / 5" />
 ```
 
@@ -1164,7 +1188,7 @@ The element leans toward the pointer while it hovers and springs back when it le
 
 ```tsx
 <Magnetic strength={0.3}><Button variant="primary" iconRight="arrowR">Book a bike</Button></Magnetic>
-<Magnetic as="a" href="/bikes" className="btn" magnet={1.5}>See all bikes</Magnetic>
+<Magnetic as="a" href="/bikes" className="gk-btn" magnet={1.5}>See all bikes</Magnetic>
 ```
 
 - `strength` (0.2), `strengthY` (0.28), `magnet` — a multiplier for this element.
@@ -1175,17 +1199,17 @@ The element leans toward the pointer while it hovers and springs back when it le
 The element rises a few pixels while the pointer is over it: “you can click this”.
 
 ```tsx
-<Lift as="article" y={-6} className="card project-card">…</Lift>
+<Lift as="article" y={-6} className="gk-card project-card">…</Lift>
 ```
 
-- `y` — px it moves (-4). Pair it with a deeper shadow in your CSS (`:hover { box-shadow: var(--shadow-2) }`).
+- `y` — px it moves (-4). Pair it with a deeper shadow in your CSS (`:hover { box-shadow: var(--gk-shadow-2) }`).
 
 ### Tilt
 
 The card leans toward the pointer in 3D with a soft glare; layers marked `data-depth` float above it.
 
 ```tsx
-<Tilt as="article" className="card" max={12} glare>
+<Tilt as="article" className="gk-card" max={12} glare>
   <img data-depth="30" src="/bikes/e-bike.png" alt="" />
   <h3 data-depth="14">City e-bike</h3>
 </Tilt>
@@ -1200,12 +1224,12 @@ A soft light follows the pointer across a group of cards and lights up their edg
 
 ```tsx
 <Spotlight className="plans" size={300}>
-  {plans.map((p) => <div key={p.id} className="card">{p.name} · {p.price}</div>)}
+  {plans.map((p) => <div key={p.id} className="gk-card">{p.name} · {p.price}</div>)}
 </Spotlight>
 ```
 
 - `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true), `items` (default: the children).
-- Colour: `--spot-c`; edge: `--spot-ring`.
+- Colour: `--gk-spot-c`; edge: `--gk-spot-ring`.
 
 ### Marquee
 
@@ -1217,7 +1241,7 @@ const pause = useRef<HTMLButtonElement>(null);
 <Marquee aria-label="Shops that ride with us" speed={50} gap={48} button={pause}>
   {partners.map((p) => <img key={p.id} src={p.logo} alt={p.name} height={28} />)}
 </Marquee>
-<button ref={pause} className="btn btn--sm">⏸</button>
+<button ref={pause} className="gk-btn gk-btn--sm">⏸</button>
 ```
 
 - Each child becomes one item (`<li>` in a `<ul>`; `listAs` to change).
@@ -1236,8 +1260,8 @@ import { useMotion } from '@gecko-ui-kit/react';
 import { rise, shake, tilt } from '@gecko-ui-kit/motion';
 
 // a function of the element; the deps array plays it again
-const list = useMotion((el) => rise(el.querySelectorAll('.row'), { stagger: 0.04 }), [rows.length]);
-<div ref={list}>{rows.map((r) => <div key={r.id} className="row">{r.name}</div>)}</div>
+const list = useMotion((el) => rise(el.querySelectorAll('.gk-row'), { stagger: 0.04 }), [rows.length]);
+<div ref={list}>{rows.map((r) => <div key={r.id} className="gk-row">{r.name}</div>)}</div>
 
 // play it when something happens
 const err = useMotion((el) => (error ? shake(el) : undefined), [error]);
@@ -1245,7 +1269,7 @@ const err = useMotion((el) => (error ? shake(el) : undefined), [error]);
 
 // a helper that takes (el, options): options are compared by content
 const card = useMotion(tilt, { max: 8, glare: false });
-<article ref={card} className="card">…</article>
+<article ref={card} className="gk-card">…</article>
 ```
 
 ## Interactive effects
@@ -1257,16 +1281,16 @@ A highlight that stretches toward the newly active item, then snaps into place (
 import { Indicator } from '@gecko-ui-kit/react';
 
 const [page, setPage] = useState('bikes');
-<Indicator as="nav" active={page} radius={99} className="menu">
+<Indicator as="nav" active={page} radius={99} className="gk-menu">
   {['bikes', 'bookings', 'returns'].map((p) => (
     <button key={p} aria-current={page === p ? 'page' : undefined} onClick={() => setPage(p)}>{p}</button>
   ))}
 </Indicator>
 ```
-- `active`: anything that changes when the active item changes; the pill goes to the child with `aria-current`, `aria-selected="true"`, `aria-pressed="true"` or `.is-active` (`selector` to change it).
+- `active`: anything that changes when the active item changes; the pill goes to the child with `aria-current`, `aria-selected="true"`, `aria-pressed="true"` or `.gk-is-active` (`selector` to change it).
 - `radius` (13; 99 = round ends), `line` (an underline), `lead` / `trail` / `cross` (seconds per edge).
 - `pillClassName` / `pillStyle` style the pill (default: the accent colour). `as` picks the element.
-- Hook form for your own markup: `const pill = useIndicator(page, { radius: 99 })`, then `<span ref={pill} className="menu__pill" />` as a child of the menu.
+- Hook form for your own markup: `const pill = useIndicator(page, { radius: 99 })`, then `<span ref={pill} className="gk-menu__pill" />` as a child of the menu.
 
 ### PageSwap
 A page transition: when `swapKey` changes, the old page steps back and fades, then the new one slides in from the side you are heading to.
@@ -1282,7 +1306,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
 }
 ```
 - `swapKey`: the page's identity (route, tab id). `dir`: `1` forward, `-1` back.
-- `leave` (blocks that drop out: `.card, .kpi, .lane, [data-swap]`), `head` (header parts that lift away).
+- `leave` (blocks that drop out: `.gk-card, .gk-kpi, .lane, [data-swap]`), `head` (header parts that lift away).
 - `timing`: `{ out, in, shift, enter }` for this swap only. `onSwap(view)` runs when the new page is in.
 
 ### useFeedback · useFlash · useTick
@@ -1455,7 +1479,7 @@ const [open, setOpen] = useState(false);
 <nav id="main-menu" hidden={!open}>…</nav>
 ```
 - `open` / `defaultOpen` + `onToggle(open, button)` (a click, or Escape when `escape` is on).
-- `words` (`{ open: 'Open menu', close: 'Close menu' }`), `duration` (0.45 s), `controls` (the menu's id), `size`, `iconClassName` (size the lines with `--burger-w`, `--burger-h`, `--burger-t`).
+- `words` (`{ open: 'Open menu', close: 'Close menu' }`), `duration` (0.45 s), `controls` (the menu's id), `size`, `iconClassName` (size the lines with `--gk-burger-w`, `--gk-burger-h`, `--gk-burger-t`).
 
 ## Overlays
 
@@ -1480,6 +1504,7 @@ const editBtn = useRef<HTMLButtonElement>(null);
 - `open` / `onClose()` — closing from inside (✕, scrim, Esc) calls `onClose`; set `open` to false there.
 - `title`, `sub` — text or React nodes; they may change while it is open.
 - `size` — `''`, `'sm'` or `'lg'`. `anchor` — element or ref it zooms out of. `footer` — buttons at the bottom.
+- `words` — `{ close }`, the ✕ button's label for screen readers (default `'Close'`), e.g. `words={{ close: 'ปิด' }}`.
 
 ### Drawer
 
@@ -1487,12 +1512,12 @@ A panel that slides in from the side (a bottom sheet on phones); its content dri
 
 ```tsx
 <Drawer open={!!rider} onClose={() => setRider(null)} title={rider?.name} sub={`Rider since ${rider?.since}`}
-  head={<span className="av av--teal">{rider?.initials}</span>} footer={<Button variant="primary">Message</Button>}>
+  head={<span className="gk-av gk-av--teal">{rider?.initials}</span>} footer={<Button variant="primary">Message</Button>}>
   <RiderBookings id={rider?.id} />
 </Drawer>
 ```
 
-- `open` / `onClose()`, `title`, `sub`, `footer` — as in Modal.
+- `open` / `onClose()`, `title`, `sub`, `footer`, `words` — as in Modal.
 - `head` — something before the title (an avatar). `side` — `'right'` (default) or `'left'`.
 - Opening a drawer closes any other drawer (its `onClose` runs).
 
@@ -1518,7 +1543,7 @@ async function cancelBooking(b: Booking) {
 A small panel that pops out of its trigger (the one child), with its origin pointing back at it.
 
 ```tsx
-<Popover align="end" label="Share" className="pop--wide"
+<Popover align="end" label="Share" className="gk-pop--wide"
   content={(close) => <ShareBooking id={booking.id} onCopied={() => { close(); toast('Link copied', { icon: 'copy' }); }} />}>
   <Button icon="send">Share</Button>
 </Popover>
@@ -1578,7 +1603,7 @@ A small label that fades in under (or beside) an element on hover or keyboard fo
 
 ```tsx
 <Tooltip text="Edit booking"><Button icon="edit" aria-label="Edit booking" /></Tooltip>
-<Tooltip text={<>Somchai K.<br />Mechanic</>} side="right"><span className="av av--teal" tabIndex={0}>SK</span></Tooltip>
+<Tooltip text={<>Somchai K.<br />Mechanic</>} side="right"><span className="gk-av gk-av--teal" tabIndex={0}>SK</span></Tooltip>
 ```
 
 - `text` — a string (a `\n` makes a second line) or React nodes. `side` — `'below'` (default) or `'right'`.
@@ -1624,7 +1649,7 @@ const [isPending, startTransition] = useTransition();
 <LoadingBar active={isPending} />
 
 // or by hand
-const bar = useLoadingBar({ color: 'var(--good)' });
+const bar = useLoadingBar({ color: 'var(--gk-good)' });
 async function save() { bar.start(); try { await api.save(booking); bar.done(); } catch { bar.fail(); } }
 ```
 
@@ -1704,7 +1729,7 @@ markup as `createShell()` (so they render on the server), but the router is Next
 
 ### AppShell
 
-The whole frame around your pages: Sidebar, Topbar, the page in `<main class="view">`, the phone tab bar, the ⌘K
+The whole frame around your pages: Sidebar, Topbar, the page in `<main class="gk-view">`, the phone tab bar, the ⌘K
 palette, keyboard shortcuts and the opening animation. When the path changes, the new page slides in from the
 direction of travel.
 

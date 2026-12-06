@@ -14,7 +14,7 @@ const TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const svg = (ic) => (!ic ? '' : String(ic).trim().startsWith('<') ? ic : icon(ic));
 
-const actBtn = (a) => `<button type="button" class="swp__act swp__act--${TONES.has(a.tone) ? a.tone : 'neutral'}" data-act="${esc(a.id)}"${a.remove ? ' data-remove' : ''} tabindex="-1"><span class="swp__in">${svg(a.icon)}<span class="swp__lb">${esc(a.label ?? a.id)}</span></span></button>`;
+const actBtn = (a) => `<button type="button" class="gk-swp__act gk-swp__act--${TONES.has(a.tone) ? a.tone : 'neutral'}" data-act="${esc(a.id)}"${a.remove ? ' data-remove' : ''} tabindex="-1"><span class="gk-swp__in">${svg(a.icon)}<span class="gk-swp__lb">${esc(a.label ?? a.id)}</span></span></button>`;
 
 /**
  * swipeItem({ body, start, end, id, look: 'both'|'icons'|'labels', label }) → HTML for one row.
@@ -26,10 +26,10 @@ const actBtn = (a) => `<button type="button" class="swp__act swp__act--${TONES.h
  * label: an accessible name for the row (otherwise its text is read).
  */
 export const swipeItem = ({ body = '', start = [], end = [], id = '', look = 'both', label = '' } = {}) =>
-  `<div class="swp${look === 'icons' || look === 'labels' ? ` swp--${look}` : ''}"${id !== '' ? ` data-id="${esc(id)}"` : ''}>`
-  + `<div class="swp__main" tabindex="0"${label ? ` aria-label="${esc(label)}"` : ''} aria-keyshortcuts="ArrowLeft ArrowRight">${body}</div>`
-  + `<div class="swp__acts swp__acts--start">${start.map(actBtn).join('')}</div>`
-  + `<div class="swp__acts swp__acts--end">${[...end].reverse().map(actBtn).join('')}</div></div>`;
+  `<div class="gk-swp${look === 'icons' || look === 'labels' ? ` gk-swp--${look}` : ''}"${id !== '' ? ` data-id="${esc(id)}"` : ''}>`
+  + `<div class="gk-swp__main" tabindex="0"${label ? ` aria-label="${esc(label)}"` : ''} aria-keyshortcuts="ArrowLeft ArrowRight">${body}</div>`
+  + `<div class="gk-swp__acts gk-swp__acts--start">${start.map(actBtn).join('')}</div>`
+  + `<div class="gk-swp__acts gk-swp__acts--end">${[...end].reverse().map(actBtn).join('')}</div></div>`;
 
 /**
  * const sw = swipeActions(list, {
@@ -42,10 +42,10 @@ export const swipeItem = ({ body = '', start = [], end = [], id = '', look = 'bo
  *   onAction(id, ctx, sw)   // ctx: { row, id (the row's data-id), action, undo() }. Return false to keep the row.
  *   onOpen(row, side), onClose(row)
  * })
- * list: any box holding .swp rows from swipeItem() (rows added later work too).
+ * list: any box holding .gk-swp rows from swipeItem() (rows added later work too).
  * sw.open(row, 'start'|'end') · sw.close(row?) · sw.peek(row?, side) (a nudge that hints at the gesture)
  * sw.openRow · sw.destroy(). A row can be an element, its data-id or a selector.
- * Button width: --swp-w (default 76px) on the list or any parent.
+ * Button width: --gk-swp-w (default 76px) on the list or any parent.
  */
 export const swipeActions = (list, opts = {}) => {
   list = $$(list)[0];
@@ -55,15 +55,15 @@ export const swipeActions = (list, opts = {}) => {
 
   const rowOf = (r) => {
     if (!r) return null;
-    if (r instanceof Element) return r.closest('.swp');
-    return list.querySelector(`.swp[data-id="${CSS.escape(String(r))}"]`) || list.querySelector(r);
+    if (r instanceof Element) return r.closest('.gk-swp');
+    return list.querySelector(`.gk-swp[data-id="${CSS.escape(String(r))}"]`) || list.querySelector(r);
   };
-  const actsOf = (row, side) => { const b = [...row.querySelectorAll(`:scope > .swp__acts--${side} > .swp__act`)]; return side === 'end' ? b.reverse() : b; };
-  const bw = (row) => parseFloat(getComputedStyle(row).getPropertyValue('--swp-w')) || 76;
+  const actsOf = (row, side) => { const b = [...row.querySelectorAll(`:scope > .gk-swp__acts--${side} > .gk-swp__act`)]; return side === 'end' ? b.reverse() : b; };
+  const bw = (row) => parseFloat(getComputedStyle(row).getPropertyValue('--gk-swp-w')) || 76;
 
   /** Each row's state lives on the element: x (how far it is pulled), grow (0–1, the long-swipe stretch). */
   const stOf = (row) => {
-    if (!row.__swpSt) row.__swpSt = { row, main: row.querySelector(':scope > .swp__main'), x: 0, grow: 0, armed: false, open: null, tw: null, gw: null };
+    if (!row.__swpSt) row.__swpSt = { row, main: row.querySelector(':scope > .gk-swp__main'), x: 0, grow: 0, armed: false, open: null, tw: null, gw: null };
     const st = row.__swpSt;
     st.aw = bw(row); st.acts = { start: actsOf(row, 'start'), end: actsOf(row, 'end') };
     return st;
@@ -76,7 +76,7 @@ export const swipeActions = (list, opts = {}) => {
     st.x = x;
     const side = sideOf(x);
     st.main.style.transform = x ? `translate3d(${x}px,0,0)` : '';
-    st.row.classList.toggle('is-start', side === 'start'); st.row.classList.toggle('is-end', side === 'end');
+    st.row.classList.toggle('gk-is-start', side === 'start'); st.row.classList.toggle('gk-is-end', side === 'end');
     if (!side) return;
     const acts = st.acts[side], n = acts.length, X = Math.abs(x), dir = side === 'start' ? 1 : -1, aw = st.aw;
     acts.forEach((b, i) => {
@@ -101,8 +101,8 @@ export const swipeActions = (list, opts = {}) => {
     st.tw?.kill();
     const wasOpen = st.open, side = sideOf(x);
     st.open = side; tabbable(st, side);
-    st.row.classList.toggle('is-open', !!side);
-    if (side) { st.row.classList.toggle('is-start', side === 'start'); st.row.classList.toggle('is-end', side === 'end'); }   // buttons can take focus straight away
+    st.row.classList.toggle('gk-is-open', !!side);
+    if (side) { st.row.classList.toggle('gk-is-start', side === 'start'); st.row.classList.toggle('gk-is-end', side === 'end'); }   // buttons can take focus straight away
     if (side && side !== wasOpen) o.onOpen?.(st.row, side, api);
     if (!side && wasOpen) o.onClose?.(st.row, api);
     if (RM()) { paint(st, x); done?.(); return null; }
@@ -120,13 +120,13 @@ export const swipeActions = (list, opts = {}) => {
     if (st.armed === on) return;
     st.armed = on; setGrow(st, on ? 1 : 0);
     const edge = st.acts[sideOf(st.x)]?.[0];
-    edge?.classList.toggle('is-armed', on);
+    edge?.classList.toggle('gk-is-armed', on);
     if (on && touch && o.haptic) navigator.vibrate?.(8);
     if (on && edge && !RM()) g.fromTo(edge.querySelector('svg'), { scale: 1 }, { keyframes: { scale: [1, 1.3, 1] }, duration: 0.32, ease: 'power2.out', clearProps: 'transform' });
   };
 
   const close = (st, opt) => { if (st.armed) arm(st, false); return settle(st, 0, opt); };
-  const closeOthers = (keep) => list.querySelectorAll('.swp.is-open').forEach((r) => { if (r !== keep) close(stOf(r)); });
+  const closeOthers = (keep) => list.querySelectorAll('.gk-swp.gk-is-open').forEach((r) => { if (r !== keep) close(stOf(r)); });
 
   /** Run an action button of a row. */
   const run = (st, btn) => {
@@ -140,7 +140,7 @@ export const swipeActions = (list, opts = {}) => {
         if (!remove || (row.isConnected && !row.hidden)) return false;
         if (row.hidden) row.hidden = false;
         else parent.insertBefore(row, next && next.parentNode === parent ? next : null);
-        const s = stOf(row); s.grow = 1; s.armed = false; btn.classList.remove('is-armed');
+        const s = stOf(row); s.grow = 1; s.armed = false; btn.classList.remove('gk-is-armed');
         if (RM()) { s.grow = 0; paint(s, 0); row.style.height = ''; return true; }
         paint(s, dir * row.offsetWidth);
         const p = { x: s.x, grow: 1 };
@@ -152,7 +152,7 @@ export const swipeActions = (list, opts = {}) => {
     };
     if (o.onAction?.(ctx.action, ctx, api) === false || !remove) { close(st); return; }
     // slide it off, then close the gap
-    next = row.nextSibling; h = row.offsetHeight; st.open = null; row.classList.remove('is-open');
+    next = row.nextSibling; h = row.offsetHeight; st.open = null; row.classList.remove('gk-is-open');
     const gone = () => { if (o.keepRows) row.hidden = true; else row.remove(); row.style.height = ''; };
     if (RM()) { gone(); return; }
     const out = dir * row.offsetWidth;
@@ -180,7 +180,7 @@ export const swipeActions = (list, opts = {}) => {
   const ac = new AbortController(), on = { signal: ac.signal };
   list.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
-    const main = e.target.closest('.swp__main'); if (!main || !list.contains(main)) return;
+    const main = e.target.closest('.gk-swp__main'); if (!main || !list.contains(main)) return;
     const row = main.parentElement, st = stOf(row);
     if (o.single) closeOthers(row);
     drag = { st, x0: e.clientX, y0: e.clientY, base: st.x, pid: e.pointerId, live: false, touch: e.pointerType !== 'mouse', hist: [] };
@@ -192,7 +192,7 @@ export const swipeActions = (list, opts = {}) => {
       if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { drag = null; return; }   // scrolling the list
       if (Math.abs(dx) < 6) return;
       d.live = true; eat = true;
-      d.st.tw?.kill(); d.st.row.classList.add('is-swiping');
+      d.st.tw?.kill(); d.st.row.classList.add('gk-is-swiping');
       try { d.st.main.setPointerCapture(d.pid); } catch { /* fine */ }
     }
     const st = d.st, x = shape(st, d.base + dx), side = sideOf(x);
@@ -206,7 +206,7 @@ export const swipeActions = (list, opts = {}) => {
     const d = drag; if (!d || e.pointerId !== d.pid) return;
     drag = null;
     if (!d.live) return;
-    const st = d.st; st.row.classList.remove('is-swiping');
+    const st = d.st; st.row.classList.remove('gk-is-swiping');
     setTimeout(() => { eat = false; }, 0);
     const side = sideOf(st.x);
     if (!side) { close(st); return; }
@@ -223,20 +223,20 @@ export const swipeActions = (list, opts = {}) => {
   addEventListener('pointercancel', release(true), on);
 
   list.addEventListener('click', (e) => {
-    const main = e.target.closest('.swp__main');
-    if (main && (eat || main.parentElement.classList.contains('is-open'))) {
+    const main = e.target.closest('.gk-swp__main');
+    if (main && (eat || main.parentElement.classList.contains('gk-is-open'))) {
       // the click that ends a swipe, or a tap on an open row (which shuts it), does nothing else
       e.preventDefault(); e.stopPropagation();
       if (!eat) close(stOf(main.parentElement));
       eat = false; return;
     }
-    const btn = e.target.closest('.swp__act');
-    if (btn && list.contains(btn)) run(stOf(btn.closest('.swp')), btn);
+    const btn = e.target.closest('.gk-swp__act');
+    if (btn && list.contains(btn)) run(stOf(btn.closest('.gk-swp')), btn);
   }, { capture: true, signal: ac.signal });
 
   list.addEventListener('keydown', (e) => {
-    const row = e.target.closest('.swp'); if (!row || !list.contains(row)) return;
-    const st = stOf(row), onMain = e.target.classList.contains('swp__main');
+    const row = e.target.closest('.gk-swp'); if (!row || !list.contains(row)) return;
+    const st = stOf(row), onMain = e.target.classList.contains('gk-swp__main');
     if (e.key === 'Escape' && st.open) { e.preventDefault(); close(st); st.main.focus(); return; }
     if (!onMain || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
     const side = e.key === 'ArrowLeft' ? 'end' : 'start';               // pulling left shows the end buttons
@@ -247,14 +247,14 @@ export const swipeActions = (list, opts = {}) => {
     st.acts[side][st.acts[side].length - 1].focus({ preventScroll: true });   // the one nearest the content
   }, on);
   list.addEventListener('focusout', (e) => {
-    const row = e.target.closest?.('.swp'); if (!row || row.contains(e.relatedTarget)) return;
-    if (row.classList.contains('is-open')) close(stOf(row));
+    const row = e.target.closest?.('.gk-swp'); if (!row || row.contains(e.relatedTarget)) return;
+    if (row.classList.contains('gk-is-open')) close(stOf(row));
   }, on);
   document.addEventListener('pointerdown', (e) => { if (!list.contains(e.target)) closeOthers(null); }, on);
 
   const api = {
     el: list, opts: o,
-    get openRow() { return list.querySelector('.swp.is-open'); },
+    get openRow() { return list.querySelector('.gk-swp.gk-is-open'); },
     /** Open a row on one side ('end' = pulled left, the usual one). */
     open(r, side = 'end') {
       const row = rowOf(r); if (!row) return api;
@@ -267,7 +267,7 @@ export const swipeActions = (list, opts = {}) => {
     close(r) { if (r) { const row = rowOf(r); if (row) close(stOf(row)); } else closeOthers(null); return api; },
     /** A short nudge that shows the row can be swiped (good the first time someone sees the list). */
     peek(r, side = 'end') {
-      const row = rowOf(r) || list.querySelector('.swp'); if (!row || RM()) return api;
+      const row = rowOf(r) || list.querySelector('.gk-swp'); if (!row || RM()) return api;
       const st = stOf(row); if (!st.acts[side].length || st.open) return api;
       const p = { x: 0 }, to = (side === 'start' ? 1 : -1) * Math.min(widthOf(st, side), st.aw * 0.9);
       st.tw?.kill();
@@ -276,7 +276,7 @@ export const swipeActions = (list, opts = {}) => {
         .to(p, { x: 0, duration: 0.55, ease: 'back.out(1.8)', onUpdate: () => paint(st, p.x) }, '+=0.25');
       return api;
     },
-    destroy() { ac.abort(); list.querySelectorAll('.swp').forEach((r) => { r.__swpSt?.tw?.kill(); delete r.__swpSt; }); delete list.__swp; },
+    destroy() { ac.abort(); list.querySelectorAll('.gk-swp').forEach((r) => { r.__swpSt?.tw?.kill(); delete r.__swpSt; }); delete list.__swp; },
   };
   list.__swp = api;
   return api;

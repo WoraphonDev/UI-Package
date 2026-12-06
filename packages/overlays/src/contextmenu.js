@@ -18,8 +18,8 @@ const AIM_WAIT = 320;    // ms we wait while the pointer is heading for an open 
 const GUARD = 450;       // ms after a long-press lifts in which taps are ignored (no accidental pick)
 
 const host = () => {
-  let h = document.getElementById('t-layers');
-  if (!h) { h = document.createElement('div'); h.id = 't-layers'; document.body.appendChild(h); }
+  let h = document.getElementById('gk-layers');
+  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
   return h;
 };
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -77,16 +77,16 @@ export const contextMenu = (target, items, opts = {}) => {
 
   /* ---------- building a level (the menu or a submenu) ---------- */
   const rowHTML = (it, i, ic, ck) => {
-    if (isSep(it)) return '<hr class="ctx__sep" role="separator">';
-    if (isSection(it)) return `<div class="menu__label ctx__label" role="presentation">${esc(it.section)}</div>`;
+    if (isSep(it)) return '<hr class="gk-ctx__sep" role="separator">';
+    if (isSection(it)) return `<div class="gk-menu__label gk-ctx__label" role="presentation">${esc(it.section)}</div>`;
     const sub = Array.isArray(it.items) && it.items.length > 0, chk = typeof it.checked === 'boolean';
-    return `<button type="button" class="menu__item ctx__item${it.danger ? ' is-danger' : ''}${it.disabled ? ' is-disabled' : ''}" role="${chk ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-i="${i}"`
+    return `<button type="button" class="gk-menu__item gk-ctx__item${it.danger ? ' gk-is-danger' : ''}${it.disabled ? ' gk-is-disabled' : ''}" role="${chk ? 'menuitemcheckbox' : 'menuitem'}" tabindex="-1" data-i="${i}"`
       + `${chk ? ` aria-checked="${it.checked}"` : ''}${it.disabled ? ' aria-disabled="true"' : ''}${sub ? ' aria-haspopup="menu" aria-expanded="false"' : ''}>`
-      + (ck ? `<span class="ctx__ck">${icon('check')}</span>` : '')
-      + (ic ? `<span class="ctx__ic">${it.icon ? icon(it.icon) : ''}</span>` : '')
-      + `<span class="ctx__lb"><span class="ctx__tx">${esc(it.label)}</span>${it.hint ? `<small class="ctx__hint">${esc(it.hint)}</small>` : ''}</span>`
-      + (o.shortcuts && it.kbd && !sub ? `<kbd class="ctx__kbd" aria-hidden="true">${esc(it.kbd)}</kbd>` : '')
-      + (sub ? icon('chevR', 'ctx__arrow') : '')
+      + (ck ? `<span class="gk-ctx__ck">${icon('check')}</span>` : '')
+      + (ic ? `<span class="gk-ctx__ic">${it.icon ? icon(it.icon) : ''}</span>` : '')
+      + `<span class="gk-ctx__lb"><span class="gk-ctx__tx">${esc(it.label)}</span>${it.hint ? `<small class="gk-ctx__hint">${esc(it.hint)}</small>` : ''}</span>`
+      + (o.shortcuts && it.kbd && !sub ? `<kbd class="gk-ctx__kbd" aria-hidden="true">${esc(it.kbd)}</kbd>` : '')
+      + (sub ? icon('chevR', 'gk-ctx__arrow') : '')
       + '</button>';
   };
   const build = (list, depth, parent, up) => {
@@ -94,13 +94,13 @@ export const contextMenu = (target, items, opts = {}) => {
     const ic = o.icons && list.some((it) => !isSep(it) && it.icon);
     const ck = list.some((it) => !isSep(it) && typeof it.checked === 'boolean');
     const panel = document.createElement('div');
-    panel.className = `pop ctx${depth ? ' ctx--sub' : ''}`;
+    panel.className = `gk-pop gk-ctx${depth ? ' gk-ctx--sub' : ''}`;
     panel.setAttribute('role', 'menu'); panel.setAttribute('aria-orientation', 'vertical'); panel.tabIndex = -1;
     panel.setAttribute('aria-label', depth ? String(parent.item.label ?? '') : typeof W.label === 'function' ? W.label(cur.el) : W.label);
-    panel.innerHTML = `<div class="menu ctx__in"><span class="ctx__hl" aria-hidden="true"></span>${list.map((it, i) => rowHTML(it, i, ic, ck)).join('')}</div>`;
+    panel.innerHTML = `<div class="gk-menu gk-ctx__in"><span class="gk-ctx__hl" aria-hidden="true"></span>${list.map((it, i) => rowHTML(it, i, ic, ck)).join('')}</div>`;
     host().append(panel);
-    const L = { depth, panel, hl: panel.querySelector('.ctx__hl'), parent, up, child: null, active: -1, shown: false, timer: 0, pt: null, over: -1, flip: false };
-    L.rows = $$('.ctx__item', panel).map((btn) => {
+    const L = { depth, panel, hl: panel.querySelector('.gk-ctx__hl'), parent, up, child: null, active: -1, shown: false, timer: 0, pt: null, over: -1, flip: false };
+    L.rows = $$('.gk-ctx__item', panel).map((btn) => {
       const item = list[+btn.dataset.i];
       return { btn, item, sub: Array.isArray(item.items) && item.items.length > 0 };
     });
@@ -143,7 +143,7 @@ export const contextMenu = (target, items, opts = {}) => {
   /* ---------- motion ---------- */
   const enter = (L) => {
     if (RM()) return;
-    const parts = L.panel.querySelectorAll('.ctx__item, .ctx__sep, .ctx__label');
+    const parts = L.panel.querySelectorAll('.gk-ctx__item, .gk-ctx__sep, .gk-ctx__label');
     if (!L.depth) g.fromTo(L.panel, { opacity: 0, scale: 0.86 }, { opacity: 1, scale: 1, duration: 0.34, ease: 'expo.out', clearProps: 'transform,opacity' });
     else g.fromTo(L.panel, { opacity: 0, x: L.flip ? 10 : -10, scale: 0.97 }, { opacity: 1, x: 0, scale: 1, duration: 0.28, ease: 'power3.out', clearProps: 'transform,opacity' });
     g.fromTo(parts, { opacity: 0, y: -3 }, { opacity: 1, y: 0, duration: 0.26, ease: 'power2.out', stagger: Math.min(0.018, 0.18 / Math.max(1, parts.length)), delay: 0.03, clearProps: 'transform,opacity' });
@@ -166,11 +166,11 @@ export const contextMenu = (target, items, opts = {}) => {
   const mark = (L, i, { focus = true, show = true, animate = true } = {}) => {
     const r = L.rows[i]; if (!r) return;
     L.active = i;
-    L.rows.forEach((x, j) => x.btn.classList.toggle('is-on', show && j === i));
+    L.rows.forEach((x, j) => x.btn.classList.toggle('gk-is-on', show && j === i));
     if (show) {
       const fresh = !L.shown; L.shown = true;
       if (fresh) g.killTweensOf(L.hl);         // stop a fade-out that is still running
-      L.hl.classList.toggle('is-danger', !!r.item.danger);
+      L.hl.classList.toggle('gk-is-danger', !!r.item.danger);
       M.indicator(L.hl, r.btn, { animate: animate && !fresh, radius: 9 });
       if (fresh && !RM()) g.fromTo(L.hl, { opacity: 0 }, { opacity: 1, duration: 0.16, ease: 'power1.out' });
     }
@@ -179,7 +179,7 @@ export const contextMenu = (target, items, opts = {}) => {
   const unshow = (L) => {
     if (!L.shown) return;
     L.shown = false;
-    L.rows.forEach((x) => x.btn.classList.remove('is-on'));
+    L.rows.forEach((x) => x.btn.classList.remove('gk-is-on'));
     g.killTweensOf(L.hl);
     if (RM()) g.set(L.hl, { opacity: 0 }); else g.to(L.hl, { opacity: 0, duration: 0.12 });
   };
@@ -309,7 +309,7 @@ export const contextMenu = (target, items, opts = {}) => {
       const pi = P.rows.indexOf(L.parent);
       if (P.active !== pi || !P.shown) mark(P, pi, { focus: false });
     }
-    const btn = e.target.closest?.('.ctx__item');
+    const btn = e.target.closest?.('.gk-ctx__item');
     const i = btn ? L.rows.findIndex((r) => r.btn === btn) : -1;
     if (i > -1) hover(L, i, prev, pt);
   };
@@ -320,7 +320,7 @@ export const contextMenu = (target, items, opts = {}) => {
   };
   const click = (e, L) => {
     if (!cur || cur.busy) return;
-    const btn = e.target.closest('.ctx__item'); if (!btn) return;
+    const btn = e.target.closest('.gk-ctx__item'); if (!btn) return;
     const i = L.rows.findIndex((r) => r.btn === btn), r = L.rows[i];
     if (!r) return;
     if (r.item.disabled) { M.shake(btn); return; }
@@ -383,7 +383,7 @@ export const contextMenu = (target, items, opts = {}) => {
   };
   const onKey = (e, root) => {
     if (!((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu')) return;
-    if (e.target.closest?.('.ctx')) return;
+    if (e.target.closest?.('.gk-ctx')) return;
     const el = resolve(e.target, root); if (!el) return;
     const p = boxPoint(e.target, el);
     if (open(p.x, p.y, el, { via: 'key', event: e })) e.preventDefault();

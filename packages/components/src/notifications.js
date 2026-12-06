@@ -58,17 +58,17 @@ export const notifications = (el, opts = {}) => {
   const els = new Map(), groups = new Map(), keep = new Set();
 
   const h = o.height ? (typeof o.height === 'number' ? `${o.height}px` : o.height) : 'none';
-  el.innerHTML = `<div class="nf${o.plain ? ' nf--plain' : ''}" style="--nf-h:${esc(h)}">`
-    + (o.header ? `<div class="nf__head"><b class="nf__h">${esc(W.title)}</b>${o.markAll ? `<button type="button" class="nf__all">${icon('check')}<span>${esc(W.markAll)}</span></button>` : ''}</div>` : '')
-    + (o.tabs ? `<div class="tabs nf__tabs" role="tablist" data-tabs="nf"><span class="tabs__line"></span>`
+  el.innerHTML = `<div class="gk-nf${o.plain ? ' gk-nf--plain' : ''}" style="--gk-nf-h:${esc(h)}">`
+    + (o.header ? `<div class="gk-nf__head"><b class="gk-nf__h">${esc(W.title)}</b>${o.markAll ? `<button type="button" class="gk-nf__all">${icon('check')}<span>${esc(W.markAll)}</span></button>` : ''}</div>` : '')
+    + (o.tabs ? `<div class="gk-tabs gk-nf__tabs" role="tablist" data-tabs="nf"><span class="gk-tabs__line"></span>`
       + `<button type="button" role="tab" data-v="all" aria-selected="${filter === 'all'}">${esc(W.all)}</button>`
-      + `<button type="button" role="tab" data-v="unread" aria-selected="${filter === 'unread'}">${esc(W.unread)}<span class="badge badge--accent nf__count" hidden></span></button></div>` : '')
-    + `<div class="nf__scroll"><button type="button" class="nf__pill" hidden>${icon('arrowR')}<span></span></button>`
-    + `<div class="nf__groups"></div><div class="nf__empty" hidden></div></div><span class="nf__sr" role="status"></span></div>`;
-  const root = el.firstElementChild, scroll = root.querySelector('.nf__scroll'), wrap = root.querySelector('.nf__groups');
-  const pill = root.querySelector('.nf__pill'), emptyEl = root.querySelector('.nf__empty'), countEl = root.querySelector('.nf__count');
-  const allBtn = root.querySelector('.nf__all'), tabsEl = root.querySelector('.nf__tabs');
-  const say = (t) => { const s = root.querySelector('.nf__sr'); s.textContent = ''; requestAnimationFrame(() => { s.textContent = t; }); };
+      + `<button type="button" role="tab" data-v="unread" aria-selected="${filter === 'unread'}">${esc(W.unread)}<span class="gk-badge gk-badge--accent gk-nf__count" hidden></span></button></div>` : '')
+    + `<div class="gk-nf__scroll"><button type="button" class="gk-nf__pill" hidden>${icon('arrowR')}<span></span></button>`
+    + `<div class="gk-nf__groups"></div><div class="gk-nf__empty" hidden></div></div><span class="gk-nf__sr" role="status"></span></div>`;
+  const root = el.firstElementChild, scroll = root.querySelector('.gk-nf__scroll'), wrap = root.querySelector('.gk-nf__groups');
+  const pill = root.querySelector('.gk-nf__pill'), emptyEl = root.querySelector('.gk-nf__empty'), countEl = root.querySelector('.gk-nf__count');
+  const allBtn = root.querySelector('.gk-nf__all'), tabsEl = root.querySelector('.gk-nf__tabs');
+  const say = (t) => { const s = root.querySelector('.gk-nf__sr'); s.textContent = ''; requestAnimationFrame(() => { s.textContent = t; }); };
 
   /* ---------- time ---------- */
   const toMs = (t) => (t == null ? Date.now() : t instanceof Date ? t.getTime() : typeof t === 'number' ? t : (Date.parse(t) || Date.now()));
@@ -96,30 +96,30 @@ export const notifications = (el, opts = {}) => {
   const plainTitle = (it) => { if (it.html != null) { const d = document.createElement('div'); d.innerHTML = it.html; return d.textContent.trim(); } return `${it.person ? `${it.person.name} ` : ''}${it.title ?? ''}`.trim(); };
 
   const lead = (it) => it.person
-    ? `<span class="nf__lead">${av(it.person)}${it.icon ? `<span class="nf__badge nf__tone--${tone(it.tone)}">${icon(it.icon)}</span>` : ''}</span>`
-    : `<span class="nf__lead"><span class="nf__ic nf__tone--${tone(it.tone)}">${icon(it.icon || 'bell')}</span></span>`;
-  const doneHtml = (t) => `<div class="nf__done">${icon('check')}<span>${esc(t)}</span></div>`;
+    ? `<span class="gk-nf__lead">${av(it.person)}${it.icon ? `<span class="gk-nf__badge gk-nf__tone--${tone(it.tone)}">${icon(it.icon)}</span>` : ''}</span>`
+    : `<span class="gk-nf__lead"><span class="gk-nf__ic gk-nf__tone--${tone(it.tone)}">${icon(it.icon || 'bell')}</span></span>`;
+  const doneHtml = (t) => `<div class="gk-nf__done">${icon('check')}<span>${esc(t)}</span></div>`;
   const acts = (it) => (it.done ? doneHtml(it.done) : it.actions?.length
-    ? `<div class="nf__acts">${it.actions.map((a) => `<button type="button" class="btn btn--sm${a.variant ? ` btn--${esc(a.variant)}` : ''} nf__act" data-act="${esc(a.id)}">${esc(a.label)}</button>`).join('')}</div>` : '');
+    ? `<div class="gk-nf__acts">${it.actions.map((a) => `<button type="button" class="gk-btn gk-btn--sm${a.variant ? ` gk-btn--${esc(a.variant)}` : ''} gk-nf__act" data-act="${esc(a.id)}">${esc(a.label)}</button>`).join('')}</div>` : '');
   const rowHtml = (it) => {
-    const [a, b] = it.href ? [`<a class="nf__main" href="${esc(it.href)}">`, '</a>'] : ['<button type="button" class="nf__main">', '</button>'];
+    const [a, b] = it.href ? [`<a class="gk-nf__main" href="${esc(it.href)}">`, '</a>'] : ['<button type="button" class="gk-nf__main">', '</button>'];
     const title = it.html != null ? it.html : `${it.person ? `<b>${esc(it.person.name)}</b> ` : ''}${esc(it.title ?? '')}`;
-    return `<div class="nf__in">${lead(it)}<div class="nf__text">${a}<span class="nf__unr">${esc(W.unreadMark)}: </span><span class="nf__title">${title}</span>${b}`
-      + `${it.body ? `<p class="nf__body">${esc(it.body)}</p>` : ''}`
-      + `<span class="nf__meta"><time class="nf__time"></time>${it.meta ? `<span>${esc(it.meta)}</span>` : ''}</span>${acts(it)}</div>`
-      + `<i class="nf__dot" aria-hidden="true"></i>`
-      + `${o.dismissible && it.dismissible !== false ? `<button type="button" class="nf__x" aria-label="${esc(W.dismiss)}">${icon('close')}</button>` : ''}</div>`;
+    return `<div class="gk-nf__in">${lead(it)}<div class="gk-nf__text">${a}<span class="gk-nf__unr">${esc(W.unreadMark)}: </span><span class="gk-nf__title">${title}</span>${b}`
+      + `${it.body ? `<p class="gk-nf__body">${esc(it.body)}</p>` : ''}`
+      + `<span class="gk-nf__meta"><time class="gk-nf__time"></time>${it.meta ? `<span>${esc(it.meta)}</span>` : ''}</span>${acts(it)}</div>`
+      + `<i class="gk-nf__dot" aria-hidden="true"></i>`
+      + `${o.dismissible && it.dismissible !== false ? `<button type="button" class="gk-nf__x" aria-label="${esc(W.dismiss)}">${icon('close')}</button>` : ''}</div>`;
   };
   const stamp = (it, li) => {
-    const t = li.querySelector('.nf__time'), d = new Date(it.ms);
+    const t = li.querySelector('.gk-nf__time'), d = new Date(it.ms);
     t.textContent = when(it.ms); t.dateTime = d.toISOString();
     t.title = new Intl.DateTimeFormat(o.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d);
   };
   /** Unread look: tint + dot. animate: the dot pops in or lets go. */
   const paint = (it, li, animate = false, delay = 0) => {
-    li.classList.toggle('is-unread', !it.read);
-    li.querySelector('.nf__unr').hidden = it.read;
-    const dot = li.querySelector('.nf__dot');
+    li.classList.toggle('gk-is-unread', !it.read);
+    li.querySelector('.gk-nf__unr').hidden = it.read;
+    const dot = li.querySelector('.gk-nf__dot');
     g.killTweensOf(dot);
     if (!animate || RM()) g.set(dot, { scale: it.read ? 0 : 1 });
     else if (it.read) g.to(dot, { scale: 0, duration: 0.28, delay, ease: 'back.in(2.2)' });
@@ -127,7 +127,7 @@ export const notifications = (el, opts = {}) => {
   };
   const makeRow = (it) => {
     const li = document.createElement('li');
-    li.className = 'nf__row'; li.dataset.id = it.id; li.innerHTML = rowHtml(it);
+    li.className = 'gk-nf__row'; li.dataset.id = it.id; li.innerHTML = rowHtml(it);
     stamp(it, li); paint(it, li); els.set(it.id, li);
     return li;
   };
@@ -136,15 +136,15 @@ export const notifications = (el, opts = {}) => {
   const groupEl = (key) => {
     let s = groups.get(key);
     if (s) return [s, false];
-    s = document.createElement('section'); s.className = 'nf__grp'; s.dataset.g = key;
-    s.innerHTML = `${key !== 'all' ? `<h4 class="nf__gh">${esc(W[key])}</h4>` : ''}<ul class="nf__list" role="list"></ul>`;
+    s = document.createElement('section'); s.className = 'gk-nf__grp'; s.dataset.g = key;
+    s.innerHTML = `${key !== 'all' ? `<h4 class="gk-nf__gh">${esc(W[key])}</h4>` : ''}<ul class="gk-nf__list" role="list"></ul>`;
     const next = ORDER.slice(ORDER.indexOf(key) + 1).map((k) => groups.get(k)).find(Boolean);
     wrap.insertBefore(s, next || null); groups.set(key, s);
     return [s, true];
   };
   /** Put a row in its group, in time order (list is already sorted newest first). */
   const place = (it) => {
-    const key = groupOf(it), [s, made] = groupEl(key), ul = s.querySelector('.nf__list');
+    const key = groupOf(it), [s, made] = groupEl(key), ul = s.querySelector('.gk-nf__list');
     const li = els.get(it.id) || makeRow(it), i = list.indexOf(it), next = list[i + 1];
     ul.insertBefore(li, next && groupOf(next) === key ? els.get(next.id) : null);
     li.hidden = !shows(it);
@@ -172,7 +172,7 @@ export const notifications = (el, opts = {}) => {
     const none = !list.some(shows), was = !emptyEl.hidden;
     if (none) {
       const u = filter === 'unread' && list.length;
-      emptyEl.innerHTML = `<div class="empty"><span class="empty__icon">${icon(u ? 'check' : o.emptyIcon)}</span><b>${esc(u ? W.emptyUnread : W.empty)}</b><p>${esc(u ? W.emptyUnreadBody : W.emptyBody)}</p></div>`;
+      emptyEl.innerHTML = `<div class="gk-empty"><span class="gk-empty__icon">${icon(u ? 'check' : o.emptyIcon)}</span><b>${esc(u ? W.emptyUnread : W.empty)}</b><p>${esc(u ? W.emptyUnreadBody : W.emptyBody)}</p></div>`;
     }
     emptyEl.hidden = !none;
     if (none && !was && animate && !RM()) g.fromTo(emptyEl.firstChild, { y: 8, opacity: 0, scale: 0.97 }, { y: 0, opacity: 1, scale: 1, duration: 0.45, delay: 0.2, ease: 'power3.out', clearProps: 'all' });
@@ -180,7 +180,7 @@ export const notifications = (el, opts = {}) => {
   /** Bring rows and groups in line with the filter; empty groups go away. */
   const refresh = (animate = true) => {
     for (const [key, s] of groups) {
-      const rows = [...s.querySelectorAll('.nf__row')];
+      const rows = [...s.querySelectorAll('.gk-nf__row')];
       if (!rows.length) { groups.delete(key); collapse(s, () => s.remove()); continue; }
       const want = rows.map((li) => shows(byId(li.dataset.id))), any = want.includes(true);
       if (!any) { if (!s.hidden) collapse(s, () => rows.forEach((li) => { li.hidden = true; })); else rows.forEach((li) => { li.hidden = true; }); continue; }
@@ -209,10 +209,10 @@ export const notifications = (el, opts = {}) => {
     g.killTweensOf(wrap.querySelectorAll('*'));
     wrap.replaceChildren(); els.clear(); groups.clear(); keep.clear(); pending = []; pill.hidden = true;
     list.sort((a, b) => b.ms - a.ms).forEach(place);
-    for (const s of groups.values()) s.hidden = ![...s.querySelectorAll('.nf__row')].some((li) => !li.hidden);
+    for (const s of groups.values()) s.hidden = ![...s.querySelectorAll('.gk-nf__row')].some((li) => !li.hidden);
     showEmpty(false); sync(false);
     if (animate && !RM()) {
-      const rows = $$('.nf__row', wrap).filter((li) => !li.hidden).slice(0, 10).map((li) => li.firstChild);
+      const rows = $$('.gk-nf__row', wrap).filter((li) => !li.hidden).slice(0, 10).map((li) => li.firstChild);
       g.from(rows, { y: 10, opacity: 0, duration: 0.45, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
     }
   };
@@ -227,7 +227,7 @@ export const notifications = (el, opts = {}) => {
     paint(it, els.get(it.id), true, delay);
     return true;
   };
-  const visibleRow = (li) => li && !li.hidden && !li.closest('.nf__grp').hidden;
+  const visibleRow = (li) => li && !li.hidden && !li.closest('.gk-nf__grp').hidden;
   const readAll = () => {
     const ids = list.filter((x) => !x.read).map((x) => x.id);
     if (!ids.length) return;
@@ -248,7 +248,7 @@ export const notifications = (el, opts = {}) => {
   };
   const clearPending = () => {
     if (!pending.length) return;
-    pending.forEach((id) => els.get(id)?.classList.add('is-fresh'));
+    pending.forEach((id) => els.get(id)?.classList.add('gk-is-fresh'));
     pending = []; pill.hidden = true;
   };
 
@@ -260,7 +260,7 @@ export const notifications = (el, opts = {}) => {
     const shown = placed.filter((p) => !p.li.hidden);
     if (atTop || scroll.scrollHeight <= scroll.clientHeight + 4) {
       shown.forEach(({ li, s, made }) => {
-        li.classList.add('is-fresh');
+        li.classList.add('gk-is-fresh');
         if (made || s.hidden) { s.hidden = false; expand(s); } else expand(li);
       });
     } else {
@@ -294,11 +294,11 @@ export const notifications = (el, opts = {}) => {
   };
 
   const runAction = async (it, btn) => {
-    const a = (it.actions || []).find((x) => String(x.id) === btn.dataset.act), box = btn.closest('.nf__acts');
-    if (!a || box.classList.contains('is-busy')) return;
+    const a = (it.actions || []).find((x) => String(x.id) === btn.dataset.act), box = btn.closest('.gk-nf__acts');
+    if (!a || box.classList.contains('gk-is-busy')) return;
     const btns = [...box.querySelectorAll('button')];
-    const idle = () => { box.classList.remove('is-busy'); btns.forEach((b) => { b.disabled = false; }); btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); };
-    box.classList.add('is-busy'); btns.forEach((b) => { b.disabled = true; }); btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true');
+    const idle = () => { box.classList.remove('gk-is-busy'); btns.forEach((b) => { b.disabled = false; }); btn.classList.remove('gk-is-busy'); btn.removeAttribute('aria-busy'); };
+    box.classList.add('gk-is-busy'); btns.forEach((b) => { b.disabled = true; }); btn.classList.add('gk-is-busy'); btn.setAttribute('aria-busy', 'true');
     let res;
     try { res = await o.onAction?.(pub(it), a.id, api); } catch {
       if (dead || !els.has(it.id)) return;
@@ -313,7 +313,7 @@ export const notifications = (el, opts = {}) => {
     const h0 = box.offsetHeight, back = box.contains(document.activeElement);
     box.insertAdjacentHTML('afterend', doneHtml(label));
     const done = box.nextElementSibling; box.remove(); say(label);
-    if (back) els.get(it.id)?.querySelector('.nf__main')?.focus({ preventScroll: true });
+    if (back) els.get(it.id)?.querySelector('.gk-nf__main')?.focus({ preventScroll: true });
     if (RM()) return;
     g.fromTo(done, { height: h0, opacity: 0, y: 4 }, { height: 'auto', opacity: 1, y: 0, duration: 0.38, ease: 'power3.out', clearProps: 'all' });
     g.fromTo(done.querySelector('svg'), { scale: 0, rotation: -40 }, { scale: 1, rotation: 0, duration: 0.5, delay: 0.08, ease: 'back.out(3)', clearProps: 'transform' });
@@ -321,31 +321,31 @@ export const notifications = (el, opts = {}) => {
 
   /* ---------- events ---------- */
   on(wrap, 'click', (e) => {
-    const li = e.target.closest('.nf__row'); if (!li) return;
+    const li = e.target.closest('.gk-nf__row'); if (!li) return;
     const it = byId(li.dataset.id); if (!it) return;
-    const act = e.target.closest('.nf__act');
+    const act = e.target.closest('.gk-nf__act');
     if (act) { runAction(it, act); return; }
-    if (e.target.closest('.nf__x')) {
-      const mains = $$('.nf__main', wrap).filter((m) => visibleRow(m.closest('.nf__row')));
-      const i = mains.indexOf(li.querySelector('.nf__main')), next = mains[i + 1] || mains[i - 1];
+    if (e.target.closest('.gk-nf__x')) {
+      const mains = $$('.gk-nf__main', wrap).filter((m) => visibleRow(m.closest('.gk-nf__row')));
+      const i = mains.indexOf(li.querySelector('.gk-nf__main')), next = mains[i + 1] || mains[i - 1];
       if (li.contains(document.activeElement)) next?.focus({ preventScroll: true });
       remove(it.id, true); return;
     }
-    if (e.target.closest('.nf__main')) { if (setRead(it.id, true)) sync(); o.onOpen?.(pub(it), api); }
+    if (e.target.closest('.gk-nf__main')) { if (setRead(it.id, true)) sync(); o.onOpen?.(pub(it), api); }
   });
   on(wrap, 'keydown', (e) => {
-    const m = e.target.closest?.('.nf__main'); if (!m) return;
-    const mains = $$('.nf__main', wrap).filter((x) => visibleRow(x.closest('.nf__row'))), i = mains.indexOf(m);
+    const m = e.target.closest?.('.gk-nf__main'); if (!m) return;
+    const mains = $$('.gk-nf__main', wrap).filter((x) => visibleRow(x.closest('.gk-nf__row'))), i = mains.indexOf(m);
     const go = (k) => { e.preventDefault(); mains[Math.max(0, Math.min(mains.length - 1, k))]?.focus(); };
     if (e.key === 'ArrowDown') go(i + 1);
     else if (e.key === 'ArrowUp') go(i - 1);
     else if (e.key === 'Home') go(0);
     else if (e.key === 'End') go(mains.length - 1);
-    else if ((e.key === 'Delete' || e.key === 'Backspace') && m.closest('.nf__row').querySelector('.nf__x')) {
-      e.preventDefault(); (mains[i + 1] || mains[i - 1])?.focus({ preventScroll: true }); remove(m.closest('.nf__row').dataset.id, true);
+    else if ((e.key === 'Delete' || e.key === 'Backspace') && m.closest('.gk-nf__row').querySelector('.gk-nf__x')) {
+      e.preventDefault(); (mains[i + 1] || mains[i - 1])?.focus({ preventScroll: true }); remove(m.closest('.gk-nf__row').dataset.id, true);
     }
   });
-  on(wrap, 'animationend', (e) => { e.target.closest('.nf__row')?.classList.remove('is-fresh'); });
+  on(wrap, 'animationend', (e) => { e.target.closest('.gk-nf__row')?.classList.remove('gk-is-fresh'); });
   on(pill, 'click', () => { scroll.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' }); if (RM()) clearPending(); });
   on(scroll, 'scroll', () => { if (scroll.scrollTop <= 4) clearPending(); }, { passive: true });
   allBtn && on(allBtn, 'click', () => { M.pop(allBtn); readAll(); });

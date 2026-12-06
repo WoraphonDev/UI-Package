@@ -56,14 +56,14 @@ export const typewriter = (el, opts = {}) => {
   let phrases = clean(o.phrases ?? (el.dataset.words ? el.dataset.words.split('|') : [el.textContent]));
   if (!phrases.length) phrases = [''];
 
-  el.classList.add('tw', `tw--${CARETS.has(o.caret) ? o.caret : 'none'}`);
-  el.innerHTML = '<span class="tw__sr"></span><span class="tw__vis" aria-hidden="true"><span class="tw__text"></span><i class="tw__caret"></i></span>';
-  const sr = el.firstChild, text = el.querySelector('.tw__text');
+  el.classList.add('gk-tw', `gk-tw--${CARETS.has(o.caret) ? o.caret : 'none'}`);
+  el.innerHTML = '<span class="gk-tw__sr"></span><span class="gk-tw__vis" aria-hidden="true"><span class="gk-tw__text"></span><i class="gk-tw__caret"></i></span>';
+  const sr = el.firstChild, text = el.querySelector('.gk-tw__text');
   const label = () => { sr.textContent = o.label ?? listText(phrases, lang); };
   label();
 
   let p = 0, chars = graphemes(phrases[0], lang), n = 0, mode = 'type', call = null, visible = !o.whenVisible, paused = false, dead = false;
-  const typing = (on) => el.classList.toggle('is-typing', on);
+  const typing = (on) => el.classList.toggle('gk-is-typing', on);
   const show = () => { text.textContent = chars.slice(0, n).join(''); };
   const later = (sec, fn) => { call?.kill(); call = g.delayedCall(Math.max(0, sec), fn); if (!visible || paused) call.pause(); };
   const nextPhrase = () => { p = (p + 1) % phrases.length; chars = graphemes(phrases[p], lang); n = 0; };
@@ -73,14 +73,14 @@ export const typewriter = (el, opts = {}) => {
   const step = () => {
     if (dead) return;
     if (RM()) {                                         // whole phrases, no typing
-      typing(false); el.classList.add('tw--still'); text.classList.remove('is-sel');
+      typing(false); el.classList.add('gk-tw--still'); text.classList.remove('gk-is-sel');
       if (mode !== 'type') nextPhrase();
       n = chars.length; show(); done();
       mode = 'hold';
       if (phrases.length > 1 && !last()) later(o.hold + o.gap, step);
       return;
     }
-    el.classList.remove('tw--still');
+    el.classList.remove('gk-tw--still');
     if (mode === 'type') {
       typing(true);
       n++; show();
@@ -93,8 +93,8 @@ export const typewriter = (el, opts = {}) => {
       later(base * (/[,;:]/.test(ch) ? 4 : /[.!?…]/.test(ch) ? 6 : ch === ' ' ? 1.4 : 1), step);
     } else if (mode === 'erase') {
       if (o.erase === 'select') {
-        if (!text.classList.contains('is-sel')) { text.classList.add('is-sel'); later(0.45, step); return; }
-        text.classList.remove('is-sel'); n = 0; show();
+        if (!text.classList.contains('gk-is-sel')) { text.classList.add('gk-is-sel'); later(0.45, step); return; }
+        text.classList.remove('gk-is-sel'); n = 0; show();
       } else { typing(true); n--; show(); }
       if (n > 0) { later(o.eraseSpeed, step); return; }
       typing(false);
@@ -108,7 +108,7 @@ export const typewriter = (el, opts = {}) => {
   }) : null;
   if (io) io.observe(el); else visible = true;
 
-  const start = () => { call?.kill(); p = 0; chars = graphemes(phrases[0], lang); n = 0; mode = 'type'; text.classList.remove('is-sel'); show(); later(RM() ? 0 : o.delay, step); };
+  const start = () => { call?.kill(); p = 0; chars = graphemes(phrases[0], lang); n = 0; mode = 'type'; text.classList.remove('gk-is-sel'); show(); later(RM() ? 0 : o.delay, step); };
   start();
 
   const h = {
@@ -128,7 +128,7 @@ export const typewriter = (el, opts = {}) => {
     },
     destroy() {
       dead = true; call?.kill(); io?.disconnect();
-      el.classList.remove('tw', 'tw--bar', 'tw--block', 'tw--underscore', 'tw--none', 'tw--still', 'is-typing');
+      el.classList.remove('gk-tw', 'gk-tw--bar', 'gk-tw--block', 'gk-tw--underscore', 'gk-tw--none', 'gk-tw--still', 'gk-is-typing');
       el.innerHTML = original; state.delete(el);
     },
   };

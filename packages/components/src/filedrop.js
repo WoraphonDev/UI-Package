@@ -100,22 +100,22 @@ export const fileDrop = (el, opts = {}) => {
   if (!el) return null;
   const o = { accept: '', multiple: true, maxSize: 0, maxFiles: 0, upload: null, auto: true, concurrent: 3, compact: false, words: null, onChange: null, onError: null, ...opts };
   const W = { ...WORDS, ...o.words, kinds: { ...WORDS.kinds, ...o.words?.kinds } };
-  const id = `fd${++seq}`;
+  const id = `gk-fd${++seq}`;
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const hintText = typeof W.hint === 'function'
     ? W.hint({ types: typesText(o.accept, W.kinds), size: o.maxSize ? W.size(o.maxSize) : '', maxSize: o.maxSize, maxFiles: o.multiple ? o.maxFiles : 1, multiple: o.multiple, accept: o.accept })
     : W.hint;
 
-  el.innerHTML = `<div class="fd${o.compact ? ' fd--compact' : ''}${o.upload ? '' : ' fd--local'}">`
-    + `<input class="fd__input" type="file" tabindex="-1" aria-hidden="true"${o.accept ? ` accept="${esc(o.accept)}"` : ''}${o.multiple ? ' multiple' : ''}>`
-    + `<button type="button" class="fd__zone"><span class="fd__ico">${icon(UP)}</span>`
-    + `<span class="fd__words"><span class="fd__txt"><b class="fd__title">${esc(o.compact ? W.compact : W.title)}</b>${o.compact ? '' : `<span class="fd__browse">${esc(W.browse)}</span>`}`
-    + `${hintText ? `<small class="fd__hint">${esc(hintText)}</small>` : ''}</span>`
-    + `<span class="fd__drop" aria-hidden="true">${esc(W.drop)}</span></span></button>`
-    + `<ul class="fd__list" role="list" aria-label="${esc(W.label)}"></ul>`
-    + '<span class="fd__sr" role="status"></span></div>';
-  const root = el.firstElementChild, zone = root.querySelector('.fd__zone'), input = root.querySelector('.fd__input');
-  const list = root.querySelector('.fd__list'), ico = root.querySelector('.fd__ico'), sr = root.querySelector('.fd__sr');
+  el.innerHTML = `<div class="gk-fd${o.compact ? ' gk-fd--compact' : ''}${o.upload ? '' : ' gk-fd--local'}">`
+    + `<input class="gk-fd__input" type="file" tabindex="-1" aria-hidden="true"${o.accept ? ` accept="${esc(o.accept)}"` : ''}${o.multiple ? ' multiple' : ''}>`
+    + `<button type="button" class="gk-fd__zone"><span class="gk-fd__ico">${icon(UP)}</span>`
+    + `<span class="gk-fd__words"><span class="gk-fd__txt"><b class="gk-fd__title">${esc(o.compact ? W.compact : W.title)}</b>${o.compact ? '' : `<span class="gk-fd__browse">${esc(W.browse)}</span>`}`
+    + `${hintText ? `<small class="gk-fd__hint">${esc(hintText)}</small>` : ''}</span>`
+    + `<span class="gk-fd__drop" aria-hidden="true">${esc(W.drop)}</span></span></button>`
+    + `<ul class="gk-fd__list" role="list" aria-label="${esc(W.label)}"></ul>`
+    + '<span class="gk-fd__sr" role="status"></span></div>';
+  const root = el.firstElementChild, zone = root.querySelector('.gk-fd__zone'), input = root.querySelector('.gk-fd__input');
+  const list = root.querySelector('.gk-fd__list'), ico = root.querySelector('.gk-fd__ico'), sr = root.querySelector('.gk-fd__sr');
 
   /** @type {{ id, file, name, size, type, kind, status, progress, error, reason, result, url, el, ac, go, err }[]} */
   let items = [];
@@ -124,27 +124,27 @@ export const fileDrop = (el, opts = {}) => {
   const byId = (x) => items.find((i) => i.id === x);
   const pub = (x) => ({ id: x.id, file: x.file, name: x.name, size: x.size, type: x.type, status: x.status, progress: x.progress, error: x.error, reason: x.reason, result: x.result });
   const counted = () => items.filter((x) => !['type', 'size', 'count'].includes(x.reason)).length;
-  const changed = () => { root.classList.toggle('has-files', items.length > 0); o.onChange?.(items.map(pub), api); };
+  const changed = () => { root.classList.toggle('gk-has-files', items.length > 0); o.onChange?.(items.map(pub), api); };
 
   /* ---------- rows ---------- */
   const rowHTML = (x) => {
     const ext = (x.name.includes('.') ? x.name.split('.').pop() : '').slice(0, 4).toUpperCase();
     const n = esc(x.name);
-    return `<li class="fd__row" data-id="${x.id}"><div class="fd__card">`
-      + `<span class="fd__thumb fd__thumb--${x.kind}">${x.url ? `<img alt="" src="${esc(x.url)}" decoding="async">` : `${icon(ICONS[x.kind])}${ext ? `<b class="fd__ext">${esc(ext)}</b>` : ''}`}</span>`
-      + `<span class="fd__meta"><span class="fd__name" title="${n}">${n}</span>`
-      + `<span class="fd__sub"><span class="fd__size">${esc(W.size(x.size))}</span><span class="fd__state"></span></span>`
-      + `<span class="fd__bar" role="progressbar" aria-label="${n}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span></span>`
-      + `<span class="fd__acts"><span class="fd__ok" aria-hidden="true">${icon('check')}</span>`
-      + `<button type="button" class="fd__btn fd__retry" data-act="retry" aria-label="${esc(W.retry)}: ${n}" title="${esc(W.retry)}">${icon('refresh')}</button>`
-      + `<button type="button" class="fd__btn fd__cancel" data-act="cancel" aria-label="${esc(W.cancel)}: ${n}" title="${esc(W.cancel)}">${icon('close')}</button>`
-      + `<button type="button" class="fd__btn fd__remove" data-act="remove" aria-label="${esc(W.remove)}: ${n}" title="${esc(W.remove)}">${icon('trash')}</button>`
+    return `<li class="gk-fd__row" data-id="${x.id}"><div class="gk-fd__card">`
+      + `<span class="gk-fd__thumb gk-fd__thumb--${x.kind}">${x.url ? `<img alt="" src="${esc(x.url)}" decoding="async">` : `${icon(ICONS[x.kind])}${ext ? `<b class="gk-fd__ext">${esc(ext)}</b>` : ''}`}</span>`
+      + `<span class="gk-fd__meta"><span class="gk-fd__name" title="${n}">${n}</span>`
+      + `<span class="gk-fd__sub"><span class="gk-fd__size">${esc(W.size(x.size))}</span><span class="gk-fd__state"></span></span>`
+      + `<span class="gk-fd__bar" role="progressbar" aria-label="${n}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></span></span>`
+      + `<span class="gk-fd__acts"><span class="gk-fd__ok" aria-hidden="true">${icon('check')}</span>`
+      + `<button type="button" class="gk-fd__btn gk-fd__retry" data-act="retry" aria-label="${esc(W.retry)}: ${n}" title="${esc(W.retry)}">${icon('refresh')}</button>`
+      + `<button type="button" class="gk-fd__btn gk-fd__cancel" data-act="cancel" aria-label="${esc(W.cancel)}: ${n}" title="${esc(W.cancel)}">${icon('close')}</button>`
+      + `<button type="button" class="gk-fd__btn gk-fd__remove" data-act="remove" aria-label="${esc(W.remove)}: ${n}" title="${esc(W.remove)}">${icon('trash')}</button>`
       + '</span></div></li>';
   };
   const build = (x) => {
     const t = document.createElement('template'); t.innerHTML = rowHTML(x);
     const li = t.content.firstElementChild; x.el = li;
-    const img = li.querySelector('.fd__thumb img');
+    const img = li.querySelector('.gk-fd__thumb img');
     if (img) {
       img.addEventListener('load', () => { if (!RM()) g.fromTo(img, { opacity: 0, scale: 1.15 }, { opacity: 1, scale: 1, duration: 0.4, ease: 'power2.out', clearProps: 'opacity,transform' }); }, { once: true, signal: ac.signal });
       img.addEventListener('error', () => { img.parentElement.innerHTML = icon(ICONS[x.kind]); }, { once: true, signal: ac.signal });   // a type the browser can't show
@@ -156,12 +156,12 @@ export const fileDrop = (el, opts = {}) => {
   /** Show an item's state on its row; the bar eases to the new progress. */
   const paint = (x, quiet = false) => {
     const li = x.el; if (!li) return;
-    ['queued', 'uploading', 'done', 'error'].forEach((s) => li.classList.toggle(`is-${s}`, x.status === s));
-    li.classList.toggle('is-rejected', ['type', 'size', 'count'].includes(x.reason));
+    ['queued', 'uploading', 'done', 'error'].forEach((s) => li.classList.toggle(`gk-is-${s}`, x.status === s));
+    li.classList.toggle('gk-is-rejected', ['type', 'size', 'count'].includes(x.reason));
     const pct = Math.round(x.progress * 100);
-    li.querySelector('.fd__state').textContent = x.status === 'queued' ? W.queued : x.status === 'uploading' ? W.uploading(pct)
+    li.querySelector('.gk-fd__state').textContent = x.status === 'queued' ? W.queued : x.status === 'uploading' ? W.uploading(pct)
       : x.status === 'error' ? x.error : o.upload ? W.done : W.ready;
-    const bar = li.querySelector('.fd__bar'), fill = bar.firstElementChild;
+    const bar = li.querySelector('.gk-fd__bar'), fill = bar.firstElementChild;
     bar.setAttribute('aria-valuenow', String(pct));
     const v = x.status === 'done' ? 1 : x.progress;
     if (quiet || RM()) { g.killTweensOf(fill); g.set(fill, { scaleX: v }); return; }
@@ -180,7 +180,7 @@ export const fileDrop = (el, opts = {}) => {
   /** A row folds away, then leaves the page. */
   const leave = (li, delay = 0) => {
     if (!li) return;
-    li.classList.add('is-gone');
+    li.classList.add('gk-is-gone');
     if (RM()) { li.remove(); return; }
     g.killTweensOf([li, li.firstElementChild]);
     li.style.overflow = 'hidden';
@@ -190,7 +190,7 @@ export const fileDrop = (el, opts = {}) => {
 
   /** Focus the first button that shows in a row. */
   const focusIn = (li) => {
-    const b = li && [...li.querySelectorAll('.fd__btn')].find((x) => x.offsetParent);
+    const b = li && [...li.querySelectorAll('.gk-fd__btn')].find((x) => x.offsetParent);
     b?.focus({ preventScroll: true });
     return !!b;
   };
@@ -218,7 +218,7 @@ export const fileDrop = (el, opts = {}) => {
       } });
       if (c.signal.aborted) return;
       x.status = 'done'; x.progress = 1; x.result = result; paint(x);
-      if (!RM() && x.el) g.fromTo(x.el.querySelector('.fd__ok'), { scale: 0, rotation: -35 }, { scale: 1, rotation: 0, duration: 0.5, delay: 0.25, ease: 'back.out(2.6)', clearProps: 'transform' });
+      if (!RM() && x.el) g.fromTo(x.el.querySelector('.gk-fd__ok'), { scale: 0, rotation: -35 }, { scale: 1, rotation: 0, duration: 0.5, delay: 0.25, ease: 'back.out(2.6)', clearProps: 'transform' });
       say(W.uploaded(x.name)); changed();
     } catch (err) {
       if (c.signal.aborted) return;
@@ -329,7 +329,7 @@ export const fileDrop = (el, opts = {}) => {
     destroy() {
       ac.abort(); clearTimeout(pageT); clearTimeout(sayT);
       items.forEach(drop);
-      g.killTweensOf([zone, ico, ...root.querySelectorAll('.fd__row, .fd__card, .fd__bar i, .fd__ok, .fd__thumb img')]);
+      g.killTweensOf([zone, ico, ...root.querySelectorAll('.gk-fd__row, .gk-fd__card, .gk-fd__bar i, .gk-fd__ok, .gk-fd__thumb img')]);
       items = []; waiters = [];
       el.innerHTML = '';
     },
@@ -339,7 +339,7 @@ export const fileDrop = (el, opts = {}) => {
   on(zone, 'click', () => api.browse());
   on(input, 'change', () => { api.add(input.files); input.value = ''; });
   on(list, 'click', (e) => {
-    const b = e.target.closest('.fd__btn'), row = e.target.closest('.fd__row');
+    const b = e.target.closest('.gk-fd__btn'), row = e.target.closest('.gk-fd__row');
     if (!b || !row) return;
     const act = b.dataset.act;
     if (act === 'remove') { api.remove(row.dataset.id); return; }
@@ -350,14 +350,14 @@ export const fileDrop = (el, opts = {}) => {
   // dragging files: anywhere over the page lights the zone; over the box it lifts and glows
   const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
   const lift = (up) => {
-    root.classList.toggle('is-over', up);
+    root.classList.toggle('gk-is-over', up);
     if (RM()) return;
     g.to(zone, { y: up ? -3 : 0, scale: up ? 1.012 : 1, duration: up ? 0.35 : 0.25, ease: up ? 'back.out(2)' : 'power2.out', overwrite: 'auto' });
     g.to(ico, { y: up ? -5 : 0, scale: up ? 1.12 : 1, duration: up ? 0.4 : 0.25, ease: up ? 'back.out(2.4)' : 'power2.out', overwrite: 'auto' });
   };
-  const pageOff = () => { clearTimeout(pageT); root.classList.remove('is-page'); if (depth) { depth = 0; lift(false); } };
+  const pageOff = () => { clearTimeout(pageT); root.classList.remove('gk-is-page'); if (depth) { depth = 0; lift(false); } };
   // dragover keeps firing while a drag is over the page, so a short timer notices when it has left
-  on(document, 'dragover', (e) => { if (!hasFiles(e)) return; root.classList.add('is-page'); clearTimeout(pageT); pageT = setTimeout(pageOff, 260); });
+  on(document, 'dragover', (e) => { if (!hasFiles(e)) return; root.classList.add('gk-is-page'); clearTimeout(pageT); pageT = setTimeout(pageOff, 260); });
   on(document, 'drop', pageOff);
   on(root, 'dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); if (++depth === 1) lift(true); });
   on(root, 'dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });

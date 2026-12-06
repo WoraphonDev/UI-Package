@@ -20,7 +20,7 @@ const ico = (v) => (!v ? '' : String(v).trim().startsWith('<') ? v : icon(v));
  *   direction: 'up' | 'down',      // where the actions fan out (down for a button near the top)
  *   side: 'right' | 'left',        // which edge the button sits on; labels point inwards
  *   labels: true,                  // false = icons only (the label still names each button)
- *   fixed: false,                  // true = pinned to the corner of the screen (--sd-x / --sd-y set the gap)
+ *   fixed: false,                  // true = pinned to the corner of the screen (--gk-sd-x / --gk-sd-y set the gap)
  *   icon: 'plus',                  // the main button's icon (it turns into an ×)
  *   words: { label, actions },     // label names the main button; actions names the list
  *   onSelect(action, dial), onToggle(open, dial),
@@ -33,26 +33,26 @@ export const speedDial = (el, opts = {}) => {
   el.__sdial?.destroy();
   const o = { actions: [], direction: 'up', side: 'right', labels: true, fixed: false, icon: 'plus', onSelect: null, onToggle: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const id = `sdial-${++uid}`, down = o.direction === 'down', left = o.side === 'left';
-  el.innerHTML = `<div class="sdial${down ? ' sdial--down' : ''}${left ? ' sdial--left' : ''}${o.fixed ? ' sdial--fixed' : ''}${o.labels ? '' : ' sdial--bare'}">`
-    + `<button type="button" class="sdial__fab" aria-expanded="false" aria-controls="${id}" aria-label="${esc(W.label)}"><span class="sdial__plus">${ico(o.icon)}</span></button>`
-    + `<ul class="sdial__list" id="${id}" aria-label="${esc(W.actions)}" hidden></ul></div>`;
-  const root = el.firstElementChild, fab = root.querySelector('.sdial__fab'), plus = root.querySelector('.sdial__plus'), list = root.querySelector('.sdial__list');
+  const id = `gk-sdial-${++uid}`, down = o.direction === 'down', left = o.side === 'left';
+  el.innerHTML = `<div class="gk-sdial${down ? ' gk-sdial--down' : ''}${left ? ' gk-sdial--left' : ''}${o.fixed ? ' gk-sdial--fixed' : ''}${o.labels ? '' : ' gk-sdial--bare'}">`
+    + `<button type="button" class="gk-sdial__fab" aria-expanded="false" aria-controls="${id}" aria-label="${esc(W.label)}"><span class="gk-sdial__plus">${ico(o.icon)}</span></button>`
+    + `<ul class="gk-sdial__list" id="${id}" aria-label="${esc(W.actions)}" hidden></ul></div>`;
+  const root = el.firstElementChild, fab = root.querySelector('.gk-sdial__fab'), plus = root.querySelector('.gk-sdial__plus'), list = root.querySelector('.gk-sdial__list');
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   let actions = [], items = [], open = false, tl = null;
 
   const render = (list0) => {
     actions = (list0 || []).map((a, i) => ({ id: a.id ?? String(i), ...a }));
-    list.innerHTML = actions.map((a, i) => `<li><button type="button" class="sdial__act" data-i="${i}"${o.labels ? '' : ` aria-label="${esc(a.label)}"`}>`
-      + `${o.labels ? `<span class="sdial__label">${esc(a.label)}</span>` : ''}<span class="sdial__ic" aria-hidden="true">${ico(a.icon)}</span></button></li>`).join('');
-    items = [...list.querySelectorAll('.sdial__act')];
+    list.innerHTML = actions.map((a, i) => `<li><button type="button" class="gk-sdial__act" data-i="${i}"${o.labels ? '' : ` aria-label="${esc(a.label)}"`}>`
+      + `${o.labels ? `<span class="gk-sdial__label">${esc(a.label)}</span>` : ''}<span class="gk-sdial__ic" aria-hidden="true">${ico(a.icon)}</span></button></li>`).join('');
+    items = [...list.querySelectorAll('.gk-sdial__act')];
   };
   render(o.actions);
 
-  const parts = (b) => [b.querySelector('.sdial__ic'), b.querySelector('.sdial__label')].filter(Boolean);
+  const parts = (b) => [b.querySelector('.gk-sdial__ic'), b.querySelector('.gk-sdial__label')].filter(Boolean);
   const show = () => {
     tl?.kill();
-    list.hidden = false; root.classList.add('is-open');
+    list.hidden = false; root.classList.add('gk-is-open');
     if (RM()) { g.set(plus, { rotation: 135 }); g.set(items.flatMap(parts), { clearProps: 'all' }); return; }
     const dy = down ? -16 : 16, sx = left ? -10 : 10;
     tl = g.timeline();
@@ -65,7 +65,7 @@ export const speedDial = (el, opts = {}) => {
   };
   const hide = () => {
     tl?.kill();
-    root.classList.remove('is-open');
+    root.classList.remove('gk-is-open');
     if (RM()) { g.set(plus, { rotation: 0 }); list.hidden = true; return; }
     const dy = down ? -10 : 10;
     tl = g.timeline({ onComplete: () => { list.hidden = true; g.set(items.flatMap(parts), { clearProps: 'all' }); } });
@@ -100,7 +100,7 @@ export const speedDial = (el, opts = {}) => {
 
   on(fab, 'click', (e) => (open ? api.close() : api.open({ focus: e.detail === 0 })));   // detail 0 = Enter / Space
   on(list, 'click', (e) => {
-    const b = e.target.closest('.sdial__act'); if (!b) return;
+    const b = e.target.closest('.gk-sdial__act'); if (!b) return;
     const a = actions[+b.dataset.i];
     api.close({ focus: true });
     a?.onClick?.(a, api);

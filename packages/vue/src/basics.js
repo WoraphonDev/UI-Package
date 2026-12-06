@@ -25,13 +25,13 @@ export const Spinner = defineComponent({
       const t = SPIN_TONES.includes(props.tone) ? props.tone : 'accent';
       const st = {};
       if (has(props.size)) st.fontSize = typeof props.size === 'number' ? props.size + 'px' : props.size;
-      if (+props.speed && +props.speed !== 1) st['--orb-speed'] = +props.speed + 's';
-      const text = has(props.label) ? h('span', { class: 'orb__label' }, props.label)
-        : props.decorative ? null : h('span', { class: 'orb__sr' }, props.words?.loading ?? 'Loading…');
+      if (+props.speed && +props.speed !== 1) st['--gk-orb-speed'] = +props.speed + 's';
+      const text = has(props.label) ? h('span', { class: 'gk-orb__label' }, props.label)
+        : props.decorative ? null : h('span', { class: 'gk-orb__sr' }, props.words?.loading ?? 'Loading…');
       return h('span', {
         ...(props.decorative ? { 'aria-hidden': 'true' } : { role: 'status' }), style: st,
-        class: ['orb', 'orb--' + t, props.track === false && 'orb--bare', props.stack && has(props.label) && 'orb--stack', still.value && 'orb--still'],
-      }, [h('span', { class: 'orb__dial', 'aria-hidden': 'true' }, [h('span', { class: 'orb__spin' })]), text]);
+        class: ['gk-orb', 'gk-orb--' + t, props.track === false && 'gk-orb--bare', props.stack && has(props.label) && 'gk-orb--stack', still.value && 'gk-orb--still'],
+      }, [h('span', { class: 'gk-orb__dial', 'aria-hidden': 'true' }, [h('span', { class: 'gk-orb__spin' })]), text]);
     };
   },
 });
@@ -53,7 +53,7 @@ export const Button = defineComponent({
       const spin = busy ? h(Spinner, { size: '1.15em', tone: 'current', decorative: true }) : null;
       return h('button', {
         ref: el, type: props.type, disabled: props.disabled || busy || undefined, 'aria-busy': busy ? 'true' : undefined,
-        class: ['btn', props.variant && 'btn--' + props.variant, props.size && 'btn--' + props.size, props.block && 'btn--block', props.magnetic && 'magnetic'],
+        class: ['gk-btn', props.variant && 'gk-btn--' + props.variant, props.size && 'gk-btn--' + props.size, props.block && 'gk-btn--block', props.magnetic && 'gk-magnetic'],
       }, [
         busy ? (props.icon || !props.iconRight ? spin : null) : iconNode(props.icon),
         label != null && label !== false ? h('span', null, label) : null,
@@ -77,7 +77,7 @@ export const IconButton = defineComponent({
     const toggle = () => props.pressed !== undefined || props.defaultPressed !== undefined;
     return () => h('button', {
       type: props.type, 'aria-label': props.label, 'aria-pressed': toggle() ? String(!!on.value) : undefined,
-      class: ['iconbtn', props.size && 'iconbtn--' + props.size],
+      class: ['gk-iconbtn', props.size && 'gk-iconbtn--' + props.size],
       onClick: (e) => {
         props.onClick?.(e);
         if (!toggle() || e.defaultPrevented) return;
@@ -93,7 +93,7 @@ export const Tag = defineComponent({
   name: 'Tag',
   props: { tone: { type: String, default: 'plain' }, dot: { type: Boolean, default: true }, icon: ANY },
   setup(props, { slots }) {
-    return () => h('span', { class: ['tag', 'tag--' + (props.tone || 'plain')] },
+    return () => h('span', { class: ['gk-tag', 'gk-tag--' + (props.tone || 'plain')] },
       [props.dot && !props.icon ? h('i') : null, iconNode(props.icon), slots.default?.()]);
   },
 });
@@ -103,7 +103,7 @@ export const Badge = defineComponent({
   name: 'Badge',
   props: { tone: String },
   setup(props, { slots }) {
-    return () => h('span', { class: ['badge', props.tone && 'badge--' + props.tone] }, slots.default?.());
+    return () => h('span', { class: ['gk-badge', props.tone && 'gk-badge--' + props.tone] }, slots.default?.());
   },
 });
 
@@ -117,9 +117,9 @@ export const Avatar = defineComponent({
   props: { name: String, ini: String, tone: String, size: String, online: B },
   setup(props) {
     return () => {
-      if (!has(props.name) && !has(props.ini)) return h('span', { class: ['av', 'av--open', props.size && 'av--' + props.size] }, [iconNode('plus')]);
-      return h('span', { title: props.name, class: ['av', 'av--' + (props.tone || 'indigo'), props.size && 'av--' + props.size] },
-        [props.ini ?? C.initials(props.name || ''), props.online ? h('i', { class: 'av__on' }) : null]);
+      if (!has(props.name) && !has(props.ini)) return h('span', { class: ['gk-av', 'gk-av--open', props.size && 'gk-av--' + props.size] }, [iconNode('plus')]);
+      return h('span', { title: props.name, class: ['gk-av', 'gk-av--' + (props.tone || 'indigo'), props.size && 'gk-av--' + props.size] },
+        [props.ini ?? C.initials(props.name || ''), props.online ? h('i', { class: 'gk-av__on' }) : null]);
     };
   },
 });
@@ -131,9 +131,9 @@ export const AvatarGroup = defineComponent({
   setup(props) {
     return () => {
       const { people, max } = props;
-      return h('span', { class: 'avs' }, [
+      return h('span', { class: 'gk-avs' }, [
         ...people.slice(0, max).map((p, i) => h(Avatar, { key: p.id ?? p.name ?? i, name: p.name, ini: p.ini, tone: p.tone, size: 'sm' })),
-        people.length > max ? h('span', { class: 'av av--sm av--more' }, '+' + (people.length - max)) : null,
+        people.length > max ? h('span', { class: 'gk-av gk-av--sm gk-av--more' }, '+' + (people.length - max)) : null,
       ]);
     };
   },
@@ -144,17 +144,17 @@ export const Cell = defineComponent({
   name: 'Cell',
   props: { name: String, ini: String, tone: String, sub: ANY, online: B },
   setup(props, { slots }) {
-    return () => h('span', { class: 'cell' }, [
+    return () => h('span', { class: 'gk-cell' }, [
       h(Avatar, { name: props.name, ini: props.ini, tone: props.tone, online: props.online }),
-      h('span', { class: 'cell__text' }, [h('b', null, props.name ?? ''), slots.sub || props.sub != null ? h('small', null, slotOr(slots.sub, props.sub)) : null]),
+      h('span', { class: 'gk-cell__text' }, [h('b', null, props.name ?? ''), slots.sub || props.sub != null ? h('small', null, slotOr(slots.sub, props.sub)) : null]),
     ]);
   },
 });
 
 /* ---------------- cards ---------------- */
 const headParts = (props, slots) => [
-  h('div', { class: 'chead__text' }, [h('h2', null, slotOr(slots.title, props.title)), slots.sub || has(props.sub) ? h('p', null, slotOr(slots.sub, props.sub)) : null]),
-  slots.right || has(props.right) ? h('div', { class: 'chead__right' }, slotOr(slots.right, props.right)) : null,
+  h('div', { class: 'gk-chead__text' }, [h('h2', null, slotOr(slots.title, props.title)), slots.sub || has(props.sub) ? h('p', null, slotOr(slots.sub, props.sub)) : null]),
+  slots.right || has(props.right) ? h('div', { class: 'gk-chead__right' }, slotOr(slots.right, props.right)) : null,
 ];
 /**
  * <CardHead title="Today" sub="12 bookings"><template #right><Button size="sm">See all</Button></template></CardHead>
@@ -164,13 +164,13 @@ export const CardHead = defineComponent({
   name: 'CardHead',
   props: { title: ANY, sub: ANY, right: ANY },
   setup(props, { slots }) {
-    return () => h('div', { class: 'chead' }, headParts(props, slots));
+    return () => h('div', { class: 'gk-chead' }, headParts(props, slots));
   },
 });
 
 /**
  * <Card title="Today" sub="12 bookings" lift flush>…body…<template #right>…</template></Card>
- * Same as card({ title, sub, right, body, flush, lift }): a <section class="card">; the head shows when there is a
+ * Same as card({ title, sub, right, body, flush, lift }): a <section class="gk-card">; the head shows when there is a
  * title (prop or #title slot). The default slot is the body.
  */
 export const Card = defineComponent({
@@ -178,8 +178,8 @@ export const Card = defineComponent({
   props: { title: ANY, sub: ANY, right: ANY, flush: B, lift: B },
   setup(props, { slots }) {
     const el = useMotion((n) => (props.lift ? M.lift(n) : undefined), () => !!props.lift);
-    return () => h('section', { ref: el, 'data-lift': props.lift ? '' : undefined, class: ['card', props.flush && 'card--flush'] }, [
-      slots.title || has(props.title) ? h('div', { class: 'chead' }, headParts(props, slots)) : null,
+    return () => h('section', { ref: el, 'data-lift': props.lift ? '' : undefined, class: ['gk-card', props.flush && 'gk-card--flush'] }, [
+      slots.title || has(props.title) ? h('div', { class: 'gk-chead' }, headParts(props, slots)) : null,
       slots.default?.(),
     ]);
   },
@@ -190,9 +190,9 @@ export const Kpi = defineComponent({
   name: 'Kpi',
   props: { label: ANY, value: ANY, sub: ANY, tone: String },
   setup(props, { slots }) {
-    return () => h('div', { class: ['kpi', props.tone && 'kpi--' + props.tone] }, [
+    return () => h('div', { class: ['gk-kpi', props.tone && 'gk-kpi--' + props.tone] }, [
       h('small', null, slotOr(slots.label, props.label)), h('b', null, slotOr(slots.value, props.value)),
-      slots.sub || has(props.sub) ? h('span', { class: 'kpi__sub' }, slotOr(slots.sub, props.sub)) : null,
+      slots.sub || has(props.sub) ? h('span', { class: 'gk-kpi__sub' }, slotOr(slots.sub, props.sub)) : null,
     ]);
   },
 });
@@ -206,8 +206,8 @@ export const Empty = defineComponent({
   name: 'Empty',
   props: { icon: { type: null, default: 'inbox' }, title: ANY, body: ANY, action: ANY },
   setup(props, { slots }) {
-    return () => h('div', { class: 'empty' }, [
-      h('span', { class: 'empty__icon' }, [iconNode(props.icon)]), h('b', null, slotOr(slots.title, props.title)),
+    return () => h('div', { class: 'gk-empty' }, [
+      h('span', { class: 'gk-empty__icon' }, [iconNode(props.icon)]), h('b', null, slotOr(slots.title, props.title)),
       slots.body || has(props.body) ? h('p', null, slotOr(slots.body, props.body)) : null,
       slotOr(slots.action, props.action ?? null), slots.default?.(),
     ]);
@@ -216,7 +216,7 @@ export const Empty = defineComponent({
 
 /* ---------------- table ---------------- */
 /**
- * A table styled by .table, inside .table-wrap (scrolls sideways on small screens).
+ * A table styled by .gk-table, inside .gk-table-wrap (scrolls sideways on small screens).
  * Data:     <Table :columns="[{ key: 'bike', title: 'Bike' }, { key: 'days', title: 'Days', align: 'right' }]" :rows="bookings" row-key="id" />
  *           cells: #cell-<key>="{ row, column, value, index }" for one column, #cell="{ … }" for any column (when it
  *           renders nothing the plain value shows); heads: #head-<key> / #head="{ column }"; #foot: <tr>s for a <tfoot>.
@@ -241,7 +241,7 @@ export const Table = defineComponent({
     onUpdated(slide);
     onBeforeUnmount(() => { tweens.forEach((t) => t.progress(1).kill()); tweens = []; seen = null; });
     const key = (r, i) => (typeof props.rowKey === 'function' ? props.rowKey(r, i) : r?.[props.rowKey] ?? i);
-    const cls = (c) => { const k = normalizeClass([c.align === 'right' && 'r', c.class]); return k ? { key: c.key, class: k } : { key: c.key }; };
+    const cls = (c) => { const k = normalizeClass([c.align === 'right' && 'gk-r', c.class]); return k ? { key: c.key, class: k } : { key: c.key }; };
     const fill = (slot, args, fallback) => { if (slot) { const out = slot(args); if (hasContent(out)) return out; } return fallback(); };
     return () => {
       const cols = props.columns;
@@ -251,8 +251,8 @@ export const Table = defineComponent({
           fill(slots['cell-' + c.key] || slots.cell, { row: r, column: c, value: r?.[c.key], index: i }, () => (c.render ? c.render(r, i) : r?.[c.key]))))))),
         slots.foot ? h('tfoot', null, slots.foot()) : null,
       ] : slots.default?.();
-      const table = h('table', { ...attrs, ref: el, class: ['table', attrs.class] }, body);
-      return props.wrap ? h('div', { class: 'table-wrap' }, [table]) : table;
+      const table = h('table', { ...attrs, ref: el, class: ['gk-table', attrs.class] }, body);
+      return props.wrap ? h('div', { class: 'gk-table-wrap' }, [table]) : table;
     };
   },
 });
@@ -281,7 +281,7 @@ export const Meter = defineComponent({
       }, { immediate: true, flush: 'post' });
     });
     onBeforeUnmount(done);
-    return () => h('span', { class: ['meter', props.tone && 'is-' + props.tone] }, [h('i', { ref: bar, 'data-f': f.value, style: ZERO_X })]);
+    return () => h('span', { class: ['gk-meter', props.tone && 'gk-is-' + props.tone] }, [h('i', { ref: bar, 'data-f': f.value, style: ZERO_X })]);
   },
 });
 
@@ -308,10 +308,10 @@ export const Ring = defineComponent({
     onBeforeUnmount(done);
     return () => {
       const { size, stroke } = props, r = (size - stroke) / 2, c = size / 2, l = len.value;
-      return h('span', { class: 'ring', style: { width: size + 'px', height: size + 'px' } }, [
+      return h('span', { class: 'gk-ring', style: { width: size + 'px', height: size + 'px' } }, [
         h('svg', { viewBox: `0 0 ${size} ${size}` }, [
-          h('circle', { cx: c, cy: c, r, 'stroke-width': stroke, class: 'ring__bg' }),
-          h('circle', { ref: fg, cx: c, cy: c, r, 'stroke-width': stroke, class: 'ring__fg', 'data-len': l, 'data-f': f.value, 'stroke-dasharray': l, 'stroke-dashoffset': l }),
+          h('circle', { cx: c, cy: c, r, 'stroke-width': stroke, class: 'gk-ring__bg' }),
+          h('circle', { ref: fg, cx: c, cy: c, r, 'stroke-width': stroke, class: 'gk-ring__fg', 'data-len': l, 'data-f': f.value, 'stroke-dasharray': l, 'stroke-dashoffset': l }),
         ]),
         h('b', null, slotOr(slots.label, props.label)),
       ]);
@@ -335,15 +335,15 @@ export const Steps = defineComponent({
         done();
         const p = prev === null ? now : prev; prev = now;
         M.steps(el.value, now, p);
-        parts = [...el.value.querySelectorAll('.steps__fill, .steps__dot')];
+        parts = [...el.value.querySelectorAll('.gk-steps__fill, .gk-steps__dot')];
       }, { immediate: true, flush: 'post' });
     });
     onBeforeUnmount(done);
     return () => {
       const { labels, now } = props;
-      return h('ol', { ref: el, class: 'steps' }, labels.map((l, i) => h('li', { key: i, ...(i < now ? { class: 'is-done' } : i === now ? { class: 'is-now', 'aria-current': 'step' } : null) }, [
-        h('span', { class: 'steps__dot' }, [iconNode('check')]),
-        i < labels.length - 1 ? h('span', { class: 'steps__bar' }, [h('i', { class: 'steps__fill', style: ZERO_X })]) : null,
+      return h('ol', { ref: el, class: 'gk-steps' }, labels.map((l, i) => h('li', { key: i, ...(i < now ? { class: 'gk-is-done' } : i === now ? { class: 'gk-is-now', 'aria-current': 'step' } : null) }, [
+        h('span', { class: 'gk-steps__dot' }, [iconNode('check')]),
+        i < labels.length - 1 ? h('span', { class: 'gk-steps__bar' }, [h('i', { class: 'gk-steps__fill', style: ZERO_X })]) : null,
         h('small', null, slotOr(slots.label, l, { label: l, index: i })),
       ])));
     };
@@ -352,14 +352,14 @@ export const Steps = defineComponent({
 
 /* Bars has no stylesheet of its own in the library yet, so its look is written inline (same look as the
    playground's "Bars, meter & ring" chart). The class names are there for your own CSS. The bar colour comes in
-   through --bar-c on its column, so the bar itself keeps one style object (see ZERO_X). */
+   through --gk-bar-c on its column, so the bar itself keeps one style object (see ZERO_X). */
 const BAR_S = {
   root: { display: 'flex', gap: '8px', width: '100%' },
   col: { flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px' },
   track: { position: 'relative', flex: 1, width: '100%' },
-  bar: { position: 'absolute', inset: 0, borderRadius: '7px 7px 3px 3px', transform: 'scaleY(0)', transformOrigin: '50% 100%', transition: 'background .4s', background: 'var(--bar-c)' },
-  v: { position: 'absolute', left: 0, right: 0, paddingBottom: '4px', textAlign: 'center', fontSize: '11px', fontWeight: 700, color: 'var(--ink-2)', fontVariantNumeric: 'tabular-nums', transition: 'bottom .75s var(--ease-in-out, ease)' },
-  label: { color: 'var(--muted)', fontSize: '11px', fontWeight: 600, maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  bar: { position: 'absolute', inset: 0, borderRadius: '7px 7px 3px 3px', transform: 'scaleY(0)', transformOrigin: '50% 100%', transition: 'background .4s', background: 'var(--gk-bar-c)' },
+  v: { position: 'absolute', left: 0, right: 0, paddingBottom: '4px', textAlign: 'center', fontSize: '11px', fontWeight: 'var(--gk-w-bold)', color: 'var(--gk-ink-2)', fontVariantNumeric: 'tabular-nums', transition: 'bottom .75s var(--gk-ease-in-out, ease)' },
+  label: { color: 'var(--gk-muted)', fontSize: '11px', fontWeight: 'var(--gk-w-semibold)', maxWidth: '100%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
 };
 /**
  * <Bars :values="[12, 30, 22]" :labels="['Mon', 'Tue', 'Wed']" :max="40" show-values />
@@ -377,7 +377,7 @@ export const Bars = defineComponent({
     onMounted(() => {
       watch(() => props.values.join(',') + '|' + m.value, () => {
         done();
-        bars = [...el.value.querySelectorAll('.bars__bar')];
+        bars = [...el.value.querySelectorAll('.gk-bars__bar')];
         M.bars(bars, props.values, m.value, { first }); first = false;
       }, { immediate: true, flush: 'post' });
     });
@@ -386,15 +386,15 @@ export const Bars = defineComponent({
       const { values, labels, highlightTop, height } = props;
       return h('div', {
         ref: el, role: 'img', 'aria-label': props.label ?? values.map((v, i) => (labels?.[i] != null ? `${labels[i]}: ${v}` : v)).join(', '),
-        class: 'bars', style: { ...BAR_S.root, height: typeof height === 'number' ? height + 'px' : height },
+        class: 'gk-bars', style: { ...BAR_S.root, height: typeof height === 'number' ? height + 'px' : height },
       }, values.map((v, i) => {
         const isTop = highlightTop && +v === top.value && top.value > 0;
-        return h('div', { key: i, class: ['bars__col', isTop && 'is-top'], style: { ...BAR_S.col, '--bar-c': isTop || !highlightTop ? 'var(--accent)' : 'color-mix(in oklab, var(--accent) 35%, var(--card))' } }, [
-          h('span', { class: 'bars__track', style: BAR_S.track }, [
-            h('i', { class: 'bars__bar', style: BAR_S.bar }),
-            props.showValues ? h('b', { class: 'bars__v', 'aria-hidden': 'true', style: { ...BAR_S.v, bottom: Math.min(100, ((+v || 0) / m.value) * 100) + '%' } }, props.format(v, i)) : null,
+        return h('div', { key: i, class: ['gk-bars__col', isTop && 'gk-is-top'], style: { ...BAR_S.col, '--gk-bar-c': isTop || !highlightTop ? 'var(--gk-accent)' : 'color-mix(in oklab, var(--gk-accent) 35%, var(--gk-card))' } }, [
+          h('span', { class: 'gk-bars__track', style: BAR_S.track }, [
+            h('i', { class: 'gk-bars__bar', style: BAR_S.bar }),
+            props.showValues ? h('b', { class: 'gk-bars__v', 'aria-hidden': 'true', style: { ...BAR_S.v, bottom: Math.min(100, ((+v || 0) / m.value) * 100) + '%' } }, props.format(v, i)) : null,
           ]),
-          labels?.[i] != null ? h('small', { class: 'bars__label', style: BAR_S.label }, labels[i]) : null,
+          labels?.[i] != null ? h('small', { class: 'gk-bars__label', style: BAR_S.label }, labels[i]) : null,
         ]);
       }));
     };
@@ -410,9 +410,9 @@ export const Field = defineComponent({
   name: 'Field',
   props: { label: ANY, hint: ANY, invalid: B },
   setup(props, { slots }) {
-    return () => h('label', { class: ['field', props.invalid && 'is-bad'] }, [
+    return () => h('label', { class: ['gk-field', props.invalid && 'gk-is-bad'] }, [
       h('span', null, slotOr(slots.label, props.label)), slots.default?.(),
-      slots.hint || has(props.hint) ? h('small', { class: 'field__hint' }, slotOr(slots.hint, props.hint)) : null,
+      slots.hint || has(props.hint) ? h('small', { class: 'gk-field__hint' }, slotOr(slots.hint, props.hint)) : null,
     ]);
   },
 });
@@ -426,7 +426,7 @@ const textModel = (props, node, v) => {
 
 /**
  * <Input v-model="email" type="email" placeholder="you@shop.com" size="sm" />
- * Same as input({ type, value, placeholder }): an <input class="input">. v-model works like on a native input
+ * Same as input({ type, value, placeholder }): an <input class="gk-input">. v-model works like on a native input
  * (also .lazy / .trim / .number); every other attribute and listener (@input, @change, @blur…) goes on the <input>.
  */
 export const Input = defineComponent({
@@ -435,13 +435,13 @@ export const Input = defineComponent({
   setup(props) {
     const [v, set] = useModel(props, { event: null });
     return () => textModel(props, h('input', {
-      type: props.type, class: ['input', props.size && 'input--' + props.size], 'onUpdate:modelValue': (x) => set(x),
+      type: props.type, class: ['gk-input', props.size && 'gk-input--' + props.size], 'onUpdate:modelValue': (x) => set(x),
     }), v.value);
   },
 });
 
 /**
- * <Textarea v-model="note" :rows="3" :auto-grow="6" /> — a <textarea class="input">. auto-grow: the box gets taller
+ * <Textarea v-model="note" :rows="3" :auto-grow="6" /> — a <textarea class="gk-input">. auto-grow: the box gets taller
  * with each line, up to that many lines (true = 6), then scrolls. v-model works like on a native <textarea>.
  */
 export const Textarea = defineComponent({
@@ -468,7 +468,7 @@ export const Textarea = defineComponent({
     onMounted(() => { watch([lines, () => v.value], fit, { immediate: true, flush: 'post' }); });
     return () => textModel(props, h('textarea', {
       ref: el, ...(lines() ? { style: NO_RESIZE } : null), onInput: fit,
-      class: ['input', props.size && 'input--' + props.size], 'onUpdate:modelValue': (x) => set(x),
+      class: ['gk-input', props.size && 'gk-input--' + props.size], 'onUpdate:modelValue': (x) => set(x),
     }), v.value);
   },
 });

@@ -44,7 +44,7 @@ const themeHTML = (c) => c.theme === 'light' || c.theme === 'dark'
 <html>`;
 const accentCSS = (c) => `/* brand colour comes from tokens — override it in your own :root */
 :root {
-  --accent: ${c.accent};
+  --gk-accent: ${c.accent};
 }`;
 
 /* ======================================================================= */
@@ -101,9 +101,9 @@ requests.push(newRequest)
 app.refreshCounts()` },
         { label: 'CSS', lang: 'css', code: `/* brand + size come from tokens — override them in your own :root */
 :root {
-  --accent: ${c.accent};
-  --side-w: 248px;   /* open sidebar */
-  --rail-w: 76px;    /* collapsed rail */
+  --gk-accent: ${c.accent};
+  --gk-side-w: 248px;   /* open sidebar */
+  --gk-rail-w: 76px;    /* collapsed rail */
 }` },
         { label: 'HTML', lang: 'html', code: themeHTML(c) },
       ],
@@ -160,7 +160,7 @@ app.isRail()              // → ${c.rail ? 'true' : 'false'}
 <script>
   try {
     const p = localStorage.getItem('my-app:pinned')
-    if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('is-rail')
+    if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('gk-is-rail')
   } catch {}
 </script>` },
       ],
@@ -171,8 +171,8 @@ app.isRail()              // → ${c.rail ? 'true' : 'false'}
     ['app.isRail()', '<code>true</code> while collapsed.'],
     ['railBreakpoint', 'Default <code>1280</code>. With nothing saved, narrower windows start as a rail.'],
     ['storageKey', 'Prefix for saved choices: <code>&lt;key&gt;:pinned</code> and <code>&lt;key&gt;:theme</code>. Default <code>"gecko"</code>.'],
-    ['html.is-rail', 'The class that switches the layout. Add it before first paint to avoid a jump.'],
-    ['--rail-w', 'Rail width token (default <code>76px</code>).'],
+    ['html.gk-is-rail', 'The class that switches the layout. Add it before first paint to avoid a jump.'],
+    ['--gk-rail-w', 'Rail width token (default <code>76px</code>).'],
   ],
 };
 
@@ -191,7 +191,7 @@ const topbar = {
         cTheme(), cAccent(),
         { type: 'button', key: 'bell', label: 'Ring the bell', icon: 'bell', primary: true, run: (stage) => demo(stage)?.ring() },
         { type: 'button', key: 'search', label: 'Open search', icon: 'search', run: (stage) => demo(stage)?.app.palette() },
-        { type: 'button', key: 'new', label: 'Open “New”', icon: 'plus', run: (stage) => { try { stage.querySelector('iframe').contentDocument.querySelector('.top__new')?.click(); } catch {} } },
+        { type: 'button', key: 'new', label: 'Open “New”', icon: 'plus', run: (stage) => { try { stage.querySelector('iframe').contentDocument.querySelector('.gk-top__new')?.click(); } catch {} } },
         cOpen(),
       ],
       html: (c) => frame(c),
@@ -253,9 +253,9 @@ app.palette()      // open search from code` },
 /* ======================================================================= */
 const PH_TABS = [['week', 'This week'], ['month', 'This month'], ['leave', 'Time off', 3]];
 const phBody = (v) => ({
-  week: `<div class="ly-minis">${[['Shifts', 42], ['Hours', 318], ['Open', 3]].map(([l, n]) => `<div class="card ly-mini"><small>${l}</small><b>${C.num(n)}</b></div>`).join('')}</div>`,
-  month: `<div class="card ly-mini ly-mini--wide"><small>December</small><div class="ly-dots">${Array.from({ length: 28 }, (_, i) => `<i class="${i % 7 > 4 ? 'is-off' : ''}"></i>`).join('')}</div></div>`,
-  leave: `<div class="card ly-mini ly-mini--wide">${['Mali · 14 – 16 Jan', 'Kanya · 20 Jan', 'Tawan · 3 – 7 Feb'].map((t) => `<div class="ly-req"><span>${t}</span>${C.tag('Waiting', 'warn')}</div>`).join('')}</div>`,
+  week: `<div class="ly-minis">${[['Shifts', 42], ['Hours', 318], ['Open', 3]].map(([l, n]) => `<div class="gk-card ly-mini"><small>${l}</small><b>${C.num(n)}</b></div>`).join('')}</div>`,
+  month: `<div class="gk-card ly-mini ly-mini--wide"><small>December</small><div class="ly-dots">${Array.from({ length: 28 }, (_, i) => `<i class="${i % 7 > 4 ? 'gk-is-off' : ''}"></i>`).join('')}</div></div>`,
+  leave: `<div class="gk-card ly-mini ly-mini--wide">${['Mali · 14 – 16 Jan', 'Kanya · 20 Jan', 'Tawan · 3 – 7 Feb'].map((t) => `<div class="ly-req"><span>${t}</span>${C.tag('Waiting', 'warn')}</div>`).join('')}</div>`,
 }[v]);
 
 const phead = {
@@ -273,24 +273,24 @@ const phead = {
         { type: 'switch', key: 'tabs', label: 'Tabs', value: true },
       ],
       html: (c) => `<div class="ly-page">
-        <header class="phead"><div class="phead__text">${c.eyebrow ? '<span class="phead__eyebrow">Workspace</span>' : ''}<h1 data-text="${esc(c.title)}">${esc(c.title)}</h1><p>Who works when, day by day.</p></div>
-          ${c.actions ? `<div class="phead__actions">${C.btn('Share', { icon: 'send' })}${C.btn('Add shift', { variant: 'primary', icon: 'plus' })}</div>` : ''}</header>
+        <header class="gk-phead"><div class="gk-phead__text">${c.eyebrow ? '<span class="gk-phead__eyebrow">Workspace</span>' : ''}<h1 data-text="${esc(c.title)}">${esc(c.title)}</h1><p>Who works when, day by day.</p></div>
+          ${c.actions ? `<div class="gk-phead__actions">${C.btn('Share', { icon: 'send' })}${C.btn('Add shift', { variant: 'primary', icon: 'plus' })}</div>` : ''}</header>
         ${c.tabs ? C.tabs(PH_TABS, 'week', { name: 'ly-phead' }) : ''}
         <div class="ly-page__body">${phBody('week')}</div>
       </div>`,
       mount: (stage) => {
-        const h1 = stage.querySelector('.phead h1'), body = stage.querySelector('.ly-page__body');
+        const h1 = stage.querySelector('.gk-phead h1'), body = stage.querySelector('.ly-page__body');
         M.title(h1);
-        M.slide(stage.querySelectorAll('.phead__eyebrow, .phead p, .phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
-        M.rise(body.querySelectorAll('.card'), { stagger: 0.05, delay: 0.15 }); C.animateBits(body);
-        const tabs = stage.querySelector('.tabs'); if (!tabs) return;
+        M.slide(stage.querySelectorAll('.gk-phead__eyebrow, .gk-phead p, .gk-phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
+        M.rise(body.querySelectorAll('.gk-card'), { stagger: 0.05, delay: 0.15 }); C.animateBits(body);
+        const tabs = stage.querySelector('.gk-tabs'); if (!tabs) return;
         // the kit already ran C.bindAll(stage), so bindTabs moves the line; we only swap the content
         let cur = 'week';
         tabs.addEventListener('click', (e) => {
           const b = e.target.closest('[data-v]'); if (!b || b.dataset.v === cur) return;
           const ids = PH_TABS.map(([id]) => id), dir = ids.indexOf(b.dataset.v) > ids.indexOf(cur) ? 1 : -1;
           cur = b.dataset.v;
-          M.swap(body, dir, () => { body.innerHTML = phBody(cur); C.animateBits(body); M.rise(body.querySelectorAll('.card'), { stagger: 0.05 }); });
+          M.swap(body, dir, () => { body.innerHTML = phBody(cur); C.animateBits(body); M.rise(body.querySelectorAll('.gk-card'), { stagger: 0.05 }); });
         });
       },
       code: (c) => [
@@ -306,11 +306,11 @@ createShell({
         eyebrow: 'Workspace',` : ''}
         title: '${c.title}',
         sub: 'Who works when, day by day.',${c.actions ? `
-        actions: '<button class="btn" data-share>Share</button>',` : ''}
+        actions: '<button class="gk-btn" data-share>Share</button>',` : ''}
       }),
       headMount: (header, sub, app) => { /* wire the buttons */ },
       counts: () => ({ leave: 3 }),     // badges on the tabs
-      body: (sub, app) => '<div class="card">…</div>',
+      body: (sub, app) => '<div class="gk-card">…</div>',
       mount: (el, sub, app) => {},
     },
   },
@@ -319,9 +319,9 @@ createShell({
 import { tabs, bindTabs } from '@gecko-ui-kit/components'
 
 el.innerHTML = \`
-  <header class="phead">
-    <div class="phead__text">${c.eyebrow ? `
-      <span class="phead__eyebrow">Workspace</span>` : ''}
+  <header class="gk-phead">
+    <div class="gk-phead__text">${c.eyebrow ? `
+      <span class="gk-phead__eyebrow">Workspace</span>` : ''}
       <h1>${c.title}</h1>
       <p>Who works when, day by day.</p>
     </div>
@@ -330,7 +330,7 @@ el.innerHTML = \`
   <div class="body">…</div>\`
 
 title(el.querySelector('h1'))                       // letters roll up
-slide(el.querySelectorAll('.phead p, .phead__eyebrow'))
+slide(el.querySelectorAll('.gk-phead p, .gk-phead__eyebrow'))
 
 const body = el.querySelector('.body')
 let current = 'week'
@@ -391,7 +391,7 @@ ${themeHTML(c)}` },
   api: [
     ['tabbar: [ids]', 'Which items get a tab (default: the first four). The rest are listed under “More”.'],
     ['mobile', 'Width in px at and below which the phone layout is used (default <code>760</code>). Also sets <code>O.config.mobile</code>.'],
-    ['html.is-sideopen', 'Set while the sidebar is open as a drawer on phones.'],
+    ['html.gk-is-sideopen', 'Set while the sidebar is open as a drawer on phones.'],
   ],
 };
 
@@ -438,11 +438,11 @@ const app = createShell({
   pages: {
     today: {
       head: () => ({ eyebrow: 'Monday 7 December', title: 'Good to see you, Pim', sub: 'Here is how the week is shaping up.' }),
-      body: () => \`<div class="kpis">
+      body: () => \`<div class="gk-kpis">
           \${C.kpi('Shifts this week', C.num(42))}
           \${C.kpi('Hours planned', C.num(318, '', 'h'))}
         </div>
-        <section class="card">…</section>\`,
+        <section class="gk-card">…</section>\`,
       // cards and KPIs rise in by themselves; return 'custom' to animate them yourself
       mount: (el, sub, app) => {},
     },
@@ -461,7 +461,7 @@ app.go('#/${c.page}')${c.rail ? `
 app.setRail(true)                // start as a slim rail` : ''}`;
 
 const shellHTML = (c) => `<!doctype html>
-<html lang="en"${c.theme === 'light' || c.theme === 'dark' ? ` data-theme="${c.theme}"` : ''}${c.rail ? ' class="is-rail"' : ''}>
+<html lang="en"${c.theme === 'light' || c.theme === 'dark' ? ` data-theme="${c.theme}"` : ''}${c.rail ? ' class="gk-is-rail"' : ''}>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -472,14 +472,14 @@ const shellHTML = (c) => `<!doctype html>
   <link rel="stylesheet" href="node_modules/@gecko-ui-kit/overlays/style.css">
   <link rel="stylesheet" href="node_modules/@gecko-ui-kit/shell/style.css">
   <link rel="stylesheet" href="app.css">${c.accent.toLowerCase() !== DEFAULT_ACCENT ? `
-  <style>:root { --accent: ${c.accent}; }</style>` : ''}
+  <style>:root { --gk-accent: ${c.accent}; }</style>` : ''}
   <script>
     // saved theme + rail before first paint (no flash)${c.theme === 'light' || c.theme === 'dark' ? `
     // (data-theme is fixed to ${c.theme} above, so the saved theme is ignored)` : ''}
     try {
       const t = localStorage.getItem('harbor:theme'); if (t) document.documentElement.dataset.theme = t;
       const p = localStorage.getItem('harbor:pinned');
-      if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('is-rail');
+      if (p === '0' || (p === null && innerWidth < 1280)) document.documentElement.classList.add('gk-is-rail');
     } catch {}
   </script>
 </head>

@@ -24,10 +24,10 @@ const WORDS = {
   range: (name, first, last, lo, hi) => `${name} goes from ${first} to ${last}, lowest ${lo}, highest ${hi}`,
   summary: (label, n, parts) => `${label}. ${n} points. ${parts.join('. ')}.`,
 };
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', ink: 'var(--ink-2)', muted: 'var(--muted)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)', muted: 'var(--gk-muted)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const AUTO = ['var(--accent)', 'var(--hue-teal)', 'var(--hue-amber)', 'var(--hue-rose)', 'var(--hue-sky)', 'var(--hue-violet)', 'var(--hue-green)'];
-const toColor = (t, k) => (!t ? AUTO[k % AUTO.length] : TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : String(t)));
+const AUTO = ['var(--gk-accent)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-sky)', 'var(--gk-hue-violet)', 'var(--gk-hue-green)'];
+const toColor = (t, k) => (!t ? AUTO[k % AUTO.length] : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 let uid = 0;
 
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -123,20 +123,20 @@ export const lineChart = (el, opts = {}) => {
   const fmt = (v) => (v == null ? W.none : o.format ? String(o.format(v)) : Number(v).toLocaleString());
   const afmt = (v) => (o.axisFormat ? String(o.axisFormat(v)) : fmt(v));
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `lc${++uid}`, name = o.label || W.label;
+  const base = `gk-lc${++uid}`, name = o.label || W.label;
 
-  el.innerHTML = `<div class="lc${o.stacked ? ' lc--stacked' : ''}${o.grid ? '' : ' lc--nogrid'}">`
-    + `${o.legend ? '<div class="lc__legend"></div>' : ''}`
-    + `<div class="lc__plot" tabindex="0" role="group" aria-label="${esc(name)}" aria-describedby="${base}-k">`
-    + `<svg class="lc__svg" role="img" aria-label="${esc(name)}" xmlns="${NS}" height="${+o.height || 240}"><defs><clipPath id="${base}-clip"><rect/></clipPath></defs>`
-    + '<g class="lc__grid"></g><g class="lc__xs" aria-hidden="true"></g>'
-    + `<g class="lc__ser" clip-path="url(#${base}-clip)"></g><line class="lc__base"/><line class="lc__cross"/><g class="lc__hds"></g></svg>`
-    + `${o.tooltip ? '<div class="lc__tip" aria-hidden="true"></div>' : ''}</div>`
-    + `<span class="lc__sr" id="${base}-k">${esc(W.keys)}</span><table class="lc__sr"></table><span class="lc__sr" role="status"></span></div>`;
+  el.innerHTML = `<div class="gk-lc${o.stacked ? ' gk-lc--stacked' : ''}${o.grid ? '' : ' gk-lc--nogrid'}">`
+    + `${o.legend ? '<div class="gk-lc__legend"></div>' : ''}`
+    + `<div class="gk-lc__plot" tabindex="0" role="group" aria-label="${esc(name)}" aria-describedby="${base}-k">`
+    + `<svg class="gk-lc__svg" role="img" aria-label="${esc(name)}" xmlns="${NS}" height="${+o.height || 240}"><defs><clipPath id="${base}-clip"><rect/></clipPath></defs>`
+    + '<g class="gk-lc__grid"></g><g class="gk-lc__xs" aria-hidden="true"></g>'
+    + `<g class="gk-lc__ser" clip-path="url(#${base}-clip)"></g><line class="gk-lc__base"/><line class="gk-lc__cross"/><g class="gk-lc__hds"></g></svg>`
+    + `${o.tooltip ? '<div class="gk-lc__tip" aria-hidden="true"></div>' : ''}</div>`
+    + `<span class="gk-lc__sr" id="${base}-k">${esc(W.keys)}</span><table class="gk-lc__sr"></table><span class="gk-lc__sr" role="status"></span></div>`;
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
-  const legend = $('.lc__legend'), plot = $('.lc__plot'), svg = $('.lc__svg'), defs = $('defs'), clipRect = $('clipPath rect');
-  const gridG = $('.lc__grid'), xsG = $('.lc__xs'), ser = $('.lc__ser'), baseLine = $('.lc__base'), cross = $('.lc__cross'), hds = $('.lc__hds');
-  const tip = $('.lc__tip'), table = $('table.lc__sr'), live = $('[role="status"]');
+  const legend = $('.gk-lc__legend'), plot = $('.gk-lc__plot'), svg = $('.gk-lc__svg'), defs = $('defs'), clipRect = $('clipPath rect');
+  const gridG = $('.gk-lc__grid'), xsG = $('.gk-lc__xs'), ser = $('.gk-lc__ser'), baseLine = $('.gk-lc__base'), cross = $('.gk-lc__cross'), hds = $('.gk-lc__hds');
+  const tip = $('.gk-lc__tip'), table = $('table.gk-lc__sr'), live = $('[role="status"]');
   const say = (t) => { live.textContent = ''; live.textContent = t; };
 
   /* ---------- model ---------- */
@@ -150,16 +150,16 @@ export const lineChart = (el, opts = {}) => {
     s.a = s.b.slice();
     s.gid = `${base}-g${++gid}`;
     s.grad = mk('linearGradient', { id: s.gid, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    mk('stop', { offset: 0, class: 'lc__g0' }, s.grad); mk('stop', { offset: 1, class: 'lc__g1' }, s.grad);
-    s.g = mk('g', { class: 'lc__s' });
-    s.area = mk('path', { class: 'lc__area', fill: `url(#${s.gid})` }, s.g);
-    s.line = mk('path', { class: 'lc__line' }, s.g);
-    s.dots = o.dots === true ? mk('g', { class: 'lc__dots' }, s.g) : null;
-    s.hd = mk('circle', { class: 'lc__hd', r: 0 }, hds);
+    mk('stop', { offset: 0, class: 'gk-lc__g0' }, s.grad); mk('stop', { offset: 1, class: 'gk-lc__g1' }, s.grad);
+    s.g = mk('g', { class: 'gk-lc__s' });
+    s.area = mk('path', { class: 'gk-lc__area', fill: `url(#${s.gid})` }, s.g);
+    s.line = mk('path', { class: 'gk-lc__line' }, s.g);
+    s.dots = o.dots === true ? mk('g', { class: 'gk-lc__dots' }, s.g) : null;
+    s.hd = mk('circle', { class: 'gk-lc__hd', r: 0 }, hds);
     paintColor(s);
     return s;
   };
-  const paintColor = (s) => [s.grad, s.g, s.hd].forEach((n) => n.style.setProperty('--c', s.color));
+  const paintColor = (s) => [s.grad, s.g, s.hd].forEach((n) => n.style.setProperty('--gk-c', s.color));
   const dropSeries = (s) => { g.killTweensOf([s.line, s.area, s.hd]); s.g.remove(); s.hd.remove(); s.grad.remove(); };
   const shown = () => S.filter((s) => s.on && !s.leaving);
 
@@ -185,7 +185,7 @@ export const lineChart = (el, opts = {}) => {
 
   const layout = () => {
     const cs = getComputedStyle(svg);
-    font = `500 ${parseFloat(cs.getPropertyValue('--fs-xs')) || 11.5}px ${cs.fontFamily}`;
+    font = `500 ${parseFloat(cs.getPropertyValue('--gk-fs-xs')) || 11.5}px ${cs.fontFamily}`;
     const w = Math.max(160, Math.round(plot.clientWidth || 600)), h = Math.max(80, +o.height || 240), n = labels.length;
     const yl = Math.max(0, ...dB.ticks.map((v) => tw(afmt(v))));
     const fx = n ? tw(labels[0]) : 0, lx = n ? tw(labels[n - 1]) : 0;
@@ -217,8 +217,8 @@ export const lineChart = (el, opts = {}) => {
       const k = String(v);
       let t = tickMap.get(k);
       if (t) { if (t.dead) { t.dead = false; g.killTweensOf(t.g); g.to(t.g, { opacity: 1, duration: RM() ? 0 : 0.3 }); } return; }
-      t = { v, dead: false, g: mk('g', { class: 'lc__tick' }, gridG) };
-      t.line = mk('line', { class: 'lc__gl' }, t.g);
+      t = { v, dead: false, g: mk('g', { class: 'gk-lc__tick' }, gridG) };
+      t.line = mk('line', { class: 'gk-lc__gl' }, t.g);
       t.text = mk('text', { 'text-anchor': 'end', dy: '0.32em' }, t.g); t.text.textContent = afmt(v);
       tickMap.set(k, t);
       if (animate && !RM()) g.fromTo(t.g, { opacity: 0 }, { opacity: 1, duration: 0.45, delay: 0.12, ease: 'power1.out' });
@@ -272,7 +272,7 @@ export const lineChart = (el, opts = {}) => {
       s.area.setAttribute('d', ad || 'M0,0');
       if (s.dots) {
         const ds = s.dots.children;
-        while (ds.length < n) mk('circle', { class: 'lc__dot', r: 3 }, s.dots);
+        while (ds.length < n) mk('circle', { class: 'gk-lc__dot', r: 3 }, s.dots);
         while (ds.length > n) s.dots.lastChild.remove();
         for (let i = 0; i < n; i++) {
           const v = s.py[i], c = ds[i];
@@ -348,9 +348,9 @@ export const lineChart = (el, opts = {}) => {
   const fillTip = (i) => {
     if (!tip) return;
     const { vis, sum } = valuesAt(i);
-    tip.innerHTML = `<b class="lc__tl">${esc(labels[i])}</b>`
-      + vis.map((s) => `<span class="lc__tr" style="--c:${esc(s.color)}"><i></i><span>${esc(s.name)}</span><b>${esc(fmt(s.b[i]))}</b></span>`).join('')
-      + (o.stacked && vis.length > 1 ? `<span class="lc__tr lc__tt"><span>${esc(W.total)}</span><b>${esc(fmt(sum))}</b></span>` : '');
+    tip.innerHTML = `<b class="gk-lc__tl">${esc(labels[i])}</b>`
+      + vis.map((s) => `<span class="gk-lc__tr" style="--gk-c:${esc(s.color)}"><i></i><span>${esc(s.name)}</span><b>${esc(fmt(s.b[i]))}</b></span>`).join('')
+      + (o.stacked && vis.length > 1 ? `<span class="gk-lc__tr gk-lc__tt"><span>${esc(W.total)}</span><b>${esc(fmt(sum))}</b></span>` : '');
     tipW = tip.offsetWidth; tipH = tip.offsetHeight;
   };
   const point = (i, { speak = false, tell = true } = {}) => {
@@ -365,12 +365,12 @@ export const lineChart = (el, opts = {}) => {
       g.to(cross, { opacity: 0, duration: fade });
       S.forEach((s) => g.to(s.hd, { attr: { r: 0 }, duration: fade, ease: 'power2.in' }));
       if (tip) g.to(tip, { autoAlpha: 0, duration: fade, overwrite: 'auto', onComplete: () => { tipOn = false; } });
-      root.classList.remove('is-hover');
+      root.classList.remove('gk-is-hover');
       if (tell) o.onPoint?.(-1, null, api);
       return;
     }
     fillTip(i);
-    root.classList.add('is-hover');
+    root.classList.add('gk-is-hover');
     if (was < 0 || RM()) {
       hx.v = i;
       placeHover();
@@ -398,7 +398,7 @@ export const lineChart = (el, opts = {}) => {
   };
   const paintLegend = () => {
     if (!legend) return;
-    legend.innerHTML = S.filter((s) => !s.leaving).map((s) => `<button type="button" class="lc__key" aria-pressed="${s.on}" data-name="${esc(s.name)}" style="--c:${esc(s.color)}"><i></i><span>${esc(s.name)}</span></button>`).join('');
+    legend.innerHTML = S.filter((s) => !s.leaving).map((s) => `<button type="button" class="gk-lc__key" aria-pressed="${s.on}" data-name="${esc(s.name)}" style="--gk-c:${esc(s.color)}"><i></i><span>${esc(s.name)}</span></button>`).join('');
   };
 
   /* ---------- changes: snapshot what is on screen, change the data, animate to it ---------- */
@@ -478,11 +478,11 @@ export const lineChart = (el, opts = {}) => {
   });
   on(plot, 'blur', () => { if (!plot.matches(':hover')) point(-1); });
   if (legend) {
-    on(legend, 'click', (e) => { const b = e.target.closest('.lc__key'); if (b) toggle(b.dataset.name, null, b); });
-    const dim = (nm) => S.forEach((s) => s.g.classList.toggle('is-dim', nm != null && s.name !== nm));
-    on(legend, 'pointerover', (e) => { const b = e.target.closest('.lc__key'); if (b && b.getAttribute('aria-pressed') === 'true') dim(b.dataset.name); });
+    on(legend, 'click', (e) => { const b = e.target.closest('.gk-lc__key'); if (b) toggle(b.dataset.name, null, b); });
+    const dim = (nm) => S.forEach((s) => s.g.classList.toggle('gk-is-dim', nm != null && s.name !== nm));
+    on(legend, 'pointerover', (e) => { const b = e.target.closest('.gk-lc__key'); if (b && b.getAttribute('aria-pressed') === 'true') dim(b.dataset.name); });
     on(legend, 'pointerleave', () => dim(null));
-    on(legend, 'focusin', (e) => { const b = e.target.closest('.lc__key'); if (b && b.getAttribute('aria-pressed') === 'true') dim(b.dataset.name); });
+    on(legend, 'focusin', (e) => { const b = e.target.closest('.gk-lc__key'); if (b && b.getAttribute('aria-pressed') === 'true') dim(b.dataset.name); });
     on(legend, 'focusout', () => dim(null));
   }
 

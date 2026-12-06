@@ -31,7 +31,7 @@ function ControlledBell({ log }: { log: Log }) {
   return <>
     <BellSwitch ref={r} label="Booking alerts" on={on} tone="teal" onChange={(v) => { setOn(v); log(v); }} />
     <button type="button" className="flip" onClick={() => setOn((x) => !x)}>flip</button>
-    <button type="button" className="ring" onClick={() => { log('ring', typeof r.current?.ring); r.current?.ring(); }}>ring</button>
+    <button type="button" className="gk-ring" onClick={() => { log('ring', typeof r.current?.ring); r.current?.ring(); }}>ring</button>
   </>;
 }
 function Pay({ log, ok }: { log: Log; ok: boolean }) {
@@ -68,37 +68,37 @@ export default [
     name: 'LikeButton · uncontrolled',
     render: ({ log }) => <LikeButton count={128} onChange={(v, n) => log(v, n)} />,
     check: async (root, t) => {
-      const b = t.$('button.lk.lk--heart')!;
+      const b = t.$('button.gk-lk.gk-lk--heart')!;
       if (!b || b.getAttribute('aria-pressed') !== 'false') return 'markup differs from likeBtn()';
-      if (!t.$('.lk__icon > .lk__ring') || t.$$('.lk__bits i').length !== 8 || t.$$('.lk__glyph svg path').length !== 2) return 'icon parts missing';
-      if (t.$('.lk__label')!.textContent !== 'Like' || t.$('.lk__num')!.textContent !== '128') return 'label / count wrong';
+      if (!t.$('.gk-lk__icon > .gk-lk__ring') || t.$$('.gk-lk__bits i').length !== 8 || t.$$('.gk-lk__glyph svg path').length !== 2) return 'icon parts missing';
+      if (t.$('.gk-lk__label')!.textContent !== 'Like' || t.$('.gk-lk__num')!.textContent !== '128') return 'label / count wrong';
       await t.click(b); await t.sleep(600);
-      if (b.getAttribute('aria-pressed') !== 'true' || t.$('.lk__num')!.textContent !== '129') return 'click did not like it';
+      if (b.getAttribute('aria-pressed') !== 'true' || t.$('.gk-lk__num')!.textContent !== '129') return 'click did not like it';
       if (String(t.logged[0]) !== 'true,129') return 'onChange got ' + JSON.stringify(t.logged);
       await t.click(b); await t.sleep(600);
-      if (b.getAttribute('aria-pressed') !== 'false' || t.$('.lk__num')!.textContent !== '128') return 'second click did not take it back';
+      if (b.getAttribute('aria-pressed') !== 'false' || t.$('.gk-lk__num')!.textContent !== '128') return 'second click did not take it back';
     },
   },
   {
     name: 'LikeButton · controlled',
     render: ({ log }) => <ControlledLike log={log} />,
     check: async (root, t) => {
-      const b = t.$('button.lk.lk--star.mine')!;
+      const b = t.$('button.gk-lk.gk-lk--star.mine')!;
       if (!b) return 'no star button with className';
       await t.click(b); await t.sleep(600);
       if (t.$('output')!.textContent !== 'true:42' || b.getAttribute('aria-pressed') !== 'true') return 'click did not reach the state: ' + t.$('output')!.textContent;
       await t.click('.off'); await t.sleep(600);
-      if (t.$('button.lk') !== b) return 'remounted';
+      if (t.$('button.gk-lk') !== b) return 'remounted';
       if (b.getAttribute('aria-pressed') !== 'false') return 'pressed={false} did not turn it off';
       await t.click('.server'); await t.sleep(700);
-      if (t.$('.lk__num')!.textContent !== '500') return 'a new count did not roll in: ' + t.$('.lk__num')!.textContent;
+      if (t.$('.gk-lk__num')!.textContent !== '500') return 'a new count did not roll in: ' + t.$('.gk-lk__num')!.textContent;
     },
   },
   {
     name: 'LikeButton · controlled, parent ignores',
     render: ({ log }) => <StuckLike log={log} />,
     check: async (root, t) => {
-      const b = t.$('button.lk')!;
+      const b = t.$('button.gk-lk')!;
       await t.click(b); await t.sleep(200);
       if (t.logged[0]?.[0] !== true) return 'onChange not called with true';
       if (b.getAttribute('aria-pressed') !== 'false') return 'it should stay off when the parent keeps pressed={false}';
@@ -108,48 +108,48 @@ export default [
     name: 'LikeButton · bookmark, server says no',
     render: ({ log }) => <FailingSave log={log} />,
     check: async (root, t) => {
-      const b = t.$('button.lk.lk--bookmark')!;
-      if (t.$('.lk__label')!.textContent !== 'Save' || !t.$('.lk__sr') || t.$$('.lk__bits i').length !== 4) return 'bookmark markup differs';
+      const b = t.$('button.gk-lk.gk-lk--bookmark')!;
+      if (t.$('.gk-lk__label')!.textContent !== 'Save' || !t.$('.gk-lk__sr') || t.$$('.gk-lk__bits i').length !== 4) return 'bookmark markup differs';
       await t.click(b); await t.sleep(700);
-      if (b.getAttribute('aria-pressed') !== 'false' || t.$('.lk__label')!.textContent !== 'Save') return 'did not go back after the promise failed';
+      if (b.getAttribute('aria-pressed') !== 'false' || t.$('.gk-lk__label')!.textContent !== 'Save') return 'did not go back after the promise failed';
       await t.click('.ten'); await t.sleep(50);
-      if (t.$('.lk__num')!.textContent !== '10') return 'ref.setCount did not work';
+      if (t.$('.gk-lk__num')!.textContent !== '10') return 'ref.setCount did not work';
     },
   },
   {
     name: 'LikeButton · icon only',
     render: () => <LikeButton iconOnly count={1200} size="lg" tone="rose" defaultPressed />,
     check: (root, t) => {
-      const b = t.$('button.lk.lk--icon.lk--lg')!;
+      const b = t.$('button.gk-lk.gk-lk--icon.gk-lk--lg')!;
       if (!b || b.getAttribute('aria-pressed') !== 'true') return 'icon-only markup differs';
       if (b.getAttribute('aria-label') !== 'Like, 1,200') return 'aria-label: ' + b.getAttribute('aria-label');
-      if (t.$('.lk__label') || !b.style.getPropertyValue('--lk-c').includes('rose')) return 'label shown or tone missing';
+      if (t.$('.gk-lk__label') || !b.style.getPropertyValue('--gk-lk-c').includes('rose')) return 'label shown or tone missing';
     },
   },
   {
     name: 'BellSwitch · uncontrolled',
     render: ({ log }) => <BellSwitch onChange={(v) => log(v)} />,
     check: async (root, t) => {
-      const b = t.$('button.nbell[role="switch"]')!;
+      const b = t.$('button.gk-nbell[role="switch"]')!;
       if (!b || b.getAttribute('aria-checked') !== 'false') return 'markup differs from bellBtn()';
-      const lab = t.$('.nbell__label')!;
+      const lab = t.$('.gk-nbell__label')!;
       if (b.getAttribute('aria-labelledby') !== lab.id || lab.textContent !== 'Notifications') return 'not named by its label';
-      if (!t.$('.nbell__icon svg .nbell__slash') || t.$('.nbell__state')!.textContent !== 'Off') return 'icon / state line missing';
+      if (!t.$('.gk-nbell__icon svg .gk-nbell__slash') || t.$('.gk-nbell__state')!.textContent !== 'Off') return 'icon / state line missing';
       await t.click(b); await t.sleep(500);
-      if (b.getAttribute('aria-checked') !== 'true' || t.$('.nbell__state')!.textContent !== 'On' || t.logged[0]?.[0] !== true) return 'click did not switch it on';
+      if (b.getAttribute('aria-checked') !== 'true' || t.$('.gk-nbell__state')!.textContent !== 'On' || t.logged[0]?.[0] !== true) return 'click did not switch it on';
     },
   },
   {
     name: 'BellSwitch · controlled + ring',
     render: ({ log }) => <ControlledBell log={log} />,
     check: async (root, t) => {
-      const b = t.$('button.nbell')!;
+      const b = t.$('button.gk-nbell')!;
       await t.click('.flip'); await t.sleep(400);
-      if (t.$('button.nbell') !== b) return 'remounted';
-      if (b.getAttribute('aria-checked') !== 'true' || t.$('.nbell__state')!.textContent !== 'On') return 'on={true} did not switch it';
+      if (t.$('button.gk-nbell') !== b) return 'remounted';
+      if (b.getAttribute('aria-checked') !== 'true' || t.$('.gk-nbell__state')!.textContent !== 'On') return 'on={true} did not switch it';
       await t.click(b); await t.sleep(300);
       if (b.getAttribute('aria-checked') !== 'false' || t.logged[0]?.[0] !== false) return 'click did not switch it off';
-      await t.click('.ring');
+      await t.click('.gk-ring');
       if (t.logged[1]?.[1] !== 'function') return 'ref.ring missing';
     },
   },
@@ -157,66 +157,66 @@ export default [
     name: 'BellButton · icon only',
     render: () => <BellButton iconOnly label="Alerts" defaultOn />,
     check: (root, t) => {
-      const b = t.$('button.nbell.nbell--icon')!;
-      if (!b || b.getAttribute('aria-label') !== 'Alerts' || b.getAttribute('aria-checked') !== 'true' || t.$('.nbell__text')) return 'icon-only markup differs';
+      const b = t.$('button.gk-nbell.gk-nbell--icon')!;
+      if (!b || b.getAttribute('aria-label') !== 'Alerts' || b.getAttribute('aria-checked') !== 'true' || t.$('.gk-nbell__text')) return 'icon-only markup differs';
     },
   },
   {
     name: 'PayButton · paid',
     render: ({ log }) => <Pay log={log} ok />,
     check: async (root, t) => {
-      const b = t.$('button.btn.btn--dark.btn--lg.btn--block.pay')!;
+      const b = t.$('button.gk-btn.gk-btn--dark.gk-btn--lg.gk-btn--block.gk-pay')!;
       if (!b) return 'classes differ from payBtn()';
-      if (!t.$('.pay__idle svg.ico') || !t.$('.pay__busy .pay__dots') || !t.$('.pay__done .pay__tick') || !t.$('.pay__fail svg.ico') || !t.$('.pay__slot i') || !t.$('.pay__card')) return 'faces missing';
-      if (t.$('.pay__label .amt')!.textContent !== '฿700') return 'React label not drawn';
+      if (!t.$('.gk-pay__idle svg.gk-ico') || !t.$('.gk-pay__busy .gk-pay__dots') || !t.$('.gk-pay__done .gk-pay__tick') || !t.$('.gk-pay__fail svg.gk-ico') || !t.$('.gk-pay__slot i') || !t.$('.gk-pay__card')) return 'faces missing';
+      if (t.$('.gk-pay__label .amt')!.textContent !== '฿700') return 'React label not drawn';
       await t.click('.more'); await t.sleep(30);
-      if (t.$('.pay__label .amt')!.textContent !== '฿850') return 'label did not update';
+      if (t.$('.gk-pay__label .amt')!.textContent !== '฿850') return 'label did not update';
       await t.click(b); await t.sleep(80);
-      if (!b.classList.contains('is-busy') || b.getAttribute('aria-busy') !== 'true') return 'not busy after the press';
+      if (!b.classList.contains('gk-is-busy') || b.getAttribute('aria-busy') !== 'true') return 'not busy after the press';
       await t.sleep(1500);
-      if (!b.classList.contains('is-done') || t.logged[0]?.[0] !== 'done' || (t.logged[0]?.[1] as any)?.id !== 'r1') return 'not paid: ' + b.className + ' ' + JSON.stringify(t.logged);
-      if (!root.querySelector('.pay__sr[role="status"]')) return 'no live region';
+      if (!b.classList.contains('gk-is-done') || t.logged[0]?.[0] !== 'done' || (t.logged[0]?.[1] as any)?.id !== 'r1') return 'not paid: ' + b.className + ' ' + JSON.stringify(t.logged);
+      if (!root.querySelector('.gk-pay__sr[role="status"]')) return 'no live region';
     },
   },
   {
     name: 'PayButton · declined',
     render: ({ log }) => <Pay log={log} ok={false} />,
     check: async (root, t) => {
-      const b = t.$('button.pay')!;
+      const b = t.$('button.gk-pay')!;
       await t.click(b); await t.sleep(1600);
-      if (!b.classList.contains('is-failed') || t.logged[0]?.[1] !== 'Card declined') return 'not failed: ' + b.className + ' ' + JSON.stringify(t.logged);
+      if (!b.classList.contains('gk-is-failed') || t.logged[0]?.[1] !== 'Card declined') return 'not failed: ' + b.className + ' ' + JSON.stringify(t.logged);
       await t.click('.more'); await t.sleep(30);
-      if (!b.classList.contains('is-failed')) return 'a new render lost the state class';
+      if (!b.classList.contains('gk-is-failed')) return 'a new render lost the state class';
     },
   },
   {
     name: 'SpeedDial',
     render: ({ log }) => <Dial log={log} />,
     check: async (root, t) => {
-      const fab = t.$('[data-gecko="SpeedDial"] .sdial > button.sdial__fab')!;
+      const fab = t.$('[data-gecko="SpeedDial"] .gk-sdial > button.gk-sdial__fab')!;
       if (!fab || fab.getAttribute('aria-label') !== 'Create') return 'markup differs from speedDial()';
-      if (t.$$('.sdial__act').length !== 3 || !t.$<HTMLUListElement>('.sdial__list')!.hidden) return 'actions wrong';
+      if (t.$$('.gk-sdial__act').length !== 3 || !t.$<HTMLUListElement>('.gk-sdial__list')!.hidden) return 'actions wrong';
       await t.click(fab); await t.sleep(300);
-      if (fab.getAttribute('aria-expanded') !== 'true' || t.$<HTMLUListElement>('.sdial__list')!.hidden) return 'did not open';
-      await t.click(t.$$('.sdial__act')[1]); await t.sleep(400);
+      if (fab.getAttribute('aria-expanded') !== 'true' || t.$<HTMLUListElement>('.gk-sdial__list')!.hidden) return 'did not open';
+      await t.click(t.$$('.gk-sdial__act')[1]); await t.sleep(400);
       if (t.logged[0]?.[0] !== 'bike' || fab.getAttribute('aria-expanded') !== 'false') return 'onSelect / close failed';
-      const sd = t.$('.sdial');
+      const sd = t.$('.gk-sdial');
       await t.click('.two'); await t.sleep(400);
-      if (t.$('.sdial') !== sd) return 'remounted';
-      if (t.$$('.sdial__act').length !== 2) return 'new actions not applied';
+      if (t.$('.gk-sdial') !== sd) return 'remounted';
+      if (t.$$('.gk-sdial__act').length !== 2) return 'new actions not applied';
     },
   },
   {
     name: 'Typing',
     render: () => <Chat />,
     check: async (root, t) => {
-      const ty = t.$<HTMLElement>('[data-gecko="Typing"] .typing')!;
-      if (!ty || !ty.hidden || !t.$('.typing__bubble i') || !t.$('[role="status"].typing__sr')) return 'markup differs from typing()';
+      const ty = t.$<HTMLElement>('[data-gecko="Typing"] .gk-typing')!;
+      if (!ty || !ty.hidden || !t.$('.gk-typing__bubble i') || !t.$('[role="status"].gk-typing__sr')) return 'markup differs from typing()';
       await t.click('.show'); await t.sleep(500);
-      if (t.$('.typing') !== ty || ty.hidden) return 'visible did not show it in place';
-      if (t.$('.typing__text')!.textContent !== 'Pim is typing…') return 'text: ' + t.$('.typing__text')!.textContent;
+      if (t.$('.gk-typing') !== ty || ty.hidden) return 'visible did not show it in place';
+      if (t.$('.gk-typing__text')!.textContent !== 'Pim is typing…') return 'text: ' + t.$('.gk-typing__text')!.textContent;
       await t.click('.two'); await t.sleep(100);
-      if (t.$('.typing__text')!.textContent !== 'Pim and Mali are typing…') return 'names did not change in place';
+      if (t.$('.gk-typing__text')!.textContent !== 'Pim and Mali are typing…') return 'names did not change in place';
       await t.click('.show'); await t.sleep(700);
       if (!ty.hidden) return 'did not hide';
     },

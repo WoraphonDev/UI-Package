@@ -32,7 +32,7 @@ const FIELDS = 'input:not([type="hidden"]):not([type="button"]):not([type="submi
  *             validate: (panel, wz) => true | 'Message' | Promise<true | 'Message'> }],
  *            // no validate: the browser's own checks on the fields in the panel (required, type="email", pattern…)
  *            // a validate that sets aria-invalid="true" on a field gets that field marked, shaken and focused
- *            // (its .field or [data-field] wrapper gets .is-bad; editing the field clears it)
+ *            // (its .gk-field or [data-field] wrapper gets .gk-is-bad; editing the field clears it)
  *   start: 0,
  *   linear: true,              // the header cannot jump past steps that are not finished
  *   header: 'steps' | 'bar' | 'none',
@@ -54,7 +54,7 @@ export const wizard = (el, opts = {}) => {
   const head = ['steps', 'bar', 'none'].includes(o.header) ? o.header : 'steps';
   const hl = Math.min(6, Math.max(1, +o.level || 3));
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `wz${++uid}`;
+  const base = `gk-wz${++uid}`;
 
   let cur = Math.min(n - 1, Math.max(0, +o.start || 0));
   const done = new Set(Array.from({ length: cur }, (_, i) => i));
@@ -63,37 +63,37 @@ export const wizard = (el, opts = {}) => {
   /* ---------- markup ---------- */
   const subOf = (s) => [head === 'steps' ? s.sub : '', s.optional ? W.optional : ''].filter(Boolean).join(' · ');
   const header = head === 'steps'
-    ? `<ol class="wz__steps" aria-label="${esc(o.label || W.label)}">${steps.map((s, i) => `<li class="wz__step" data-i="${i}">`
-      + `<button type="button" class="wz__sbtn"><span class="wz__dot" aria-hidden="true"><span class="wz__num">${i + 1}</span><svg class="wz__ck" viewBox="0 0 24 24"><path pathLength="1" d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span>`
-      + `<span class="wz__lbl"><b>${esc(s.title ?? '')}</b>${subOf(s) ? `<small>${esc(subOf(s))}</small>` : ''}</span><span class="wz__sr wz__st"></span></button>`
-      + `${i < n - 1 ? '<span class="wz__line" aria-hidden="true"><i></i></span>' : ''}</li>`).join('')}</ol>`
+    ? `<ol class="gk-wz__steps" aria-label="${esc(o.label || W.label)}">${steps.map((s, i) => `<li class="gk-wz__step" data-i="${i}">`
+      + `<button type="button" class="gk-wz__sbtn"><span class="gk-wz__dot" aria-hidden="true"><span class="gk-wz__num">${i + 1}</span><svg class="gk-wz__ck" viewBox="0 0 24 24"><path pathLength="1" d="m5.5 12.5 4.2 4.2 8.8-9.2"/></svg></span>`
+      + `<span class="gk-wz__lbl"><b>${esc(s.title ?? '')}</b>${subOf(s) ? `<small>${esc(subOf(s))}</small>` : ''}</span><span class="gk-wz__sr gk-wz__st"></span></button>`
+      + `${i < n - 1 ? '<span class="gk-wz__line" aria-hidden="true"><i></i></span>' : ''}</li>`).join('')}</ol>`
     : head === 'bar'
-      ? `<div class="wz__bar"><div class="wz__meta" aria-hidden="true"><span class="wz__count"></span><b class="wz__name"></b></div><div class="wz__track" role="progressbar" aria-label="${esc(o.label || W.label)}" aria-valuemin="0" aria-valuemax="${n}"><i class="wz__fill"></i></div></div>`
+      ? `<div class="gk-wz__bar"><div class="gk-wz__meta" aria-hidden="true"><span class="gk-wz__count"></span><b class="gk-wz__name"></b></div><div class="gk-wz__track" role="progressbar" aria-label="${esc(o.label || W.label)}" aria-valuemin="0" aria-valuemax="${n}"><i class="gk-wz__fill"></i></div></div>`
       : '';
-  const panel = (s, i) => `<section class="wz__panel" role="region" data-i="${i}" aria-labelledby="${base}-h${i}" hidden>`
-    + `<h${hl} class="wz__h" id="${base}-h${i}" tabindex="-1">${esc(s.title ?? '')}</h${hl}>`
-    + `${head !== 'steps' && s.sub ? `<p class="wz__sub">${esc(s.sub)}</p>` : ''}<div class="wz__body"></div>`
-    + `<p class="wz__err" id="${base}-e${i}" aria-live="polite"></p></section>`;
-  const fin = `<section class="wz__panel wz__fin" role="region" aria-labelledby="${base}-hf" hidden>`
-    + '<svg class="wz__tick" viewBox="0 0 52 52" aria-hidden="true"><circle class="wz__tick-c" cx="26" cy="26" r="23" pathLength="1"/><path class="wz__tick-p" d="m16 27 7 7 13-15" pathLength="1"/></svg>'
-    + `<h${hl} class="wz__h" id="${base}-hf" tabindex="-1">${esc(W.done)}</h${hl}>${W.doneText ? `<p class="wz__sub">${esc(W.doneText)}</p>` : ''}</section>`;
+  const panel = (s, i) => `<section class="gk-wz__panel" role="region" data-i="${i}" aria-labelledby="${base}-h${i}" hidden>`
+    + `<h${hl} class="gk-wz__h" id="${base}-h${i}" tabindex="-1">${esc(s.title ?? '')}</h${hl}>`
+    + `${head !== 'steps' && s.sub ? `<p class="gk-wz__sub">${esc(s.sub)}</p>` : ''}<div class="gk-wz__body"></div>`
+    + `<p class="gk-wz__err" id="${base}-e${i}" aria-live="polite"></p></section>`;
+  const fin = `<section class="gk-wz__panel gk-wz__fin" role="region" aria-labelledby="${base}-hf" hidden>`
+    + '<svg class="gk-wz__tick" viewBox="0 0 52 52" aria-hidden="true"><circle class="gk-wz__tick-c" cx="26" cy="26" r="23" pathLength="1"/><path class="gk-wz__tick-p" d="m16 27 7 7 13-15" pathLength="1"/></svg>'
+    + `<h${hl} class="gk-wz__h" id="${base}-hf" tabindex="-1">${esc(W.done)}</h${hl}>${W.doneText ? `<p class="gk-wz__sub">${esc(W.doneText)}</p>` : ''}</section>`;
 
   const root = document.createElement('div');
-  root.className = `wz wz--${head}`;
-  root.innerHTML = `${header}<div class="wz__vp">${steps.map(panel).join('')}${fin}</div>`
-    + `<div class="wz__foot"><button type="button" class="btn wz__back">${icon('chevL')}<span>${esc(W.back)}</span></button>`
-    + `<button type="button" class="btn btn--primary wz__next"><span class="wz__spin" aria-hidden="true"></span><span class="wz__nl"></span><span class="wz__ni"></span></button></div>`
-    + '<div class="wz__sr" role="status"></div>';
+  root.className = `gk-wz gk-wz--${head}`;
+  root.innerHTML = `${header}<div class="gk-wz__vp">${steps.map(panel).join('')}${fin}</div>`
+    + `<div class="gk-wz__foot"><button type="button" class="gk-btn gk-wz__back">${icon('chevL')}<span>${esc(W.back)}</span></button>`
+    + `<button type="button" class="gk-btn gk-btn--primary gk-wz__next"><span class="gk-wz__spin" aria-hidden="true"></span><span class="gk-wz__nl"></span><span class="gk-wz__ni"></span></button></div>`
+    + '<div class="gk-wz__sr" role="status"></div>';
   el.innerHTML = ''; el.append(root);
-  const vp = root.querySelector('.wz__vp'), foot = root.querySelector('.wz__foot');
-  const backBtn = root.querySelector('.wz__back'), nextBtn = root.querySelector('.wz__next');
-  const panels = [...vp.querySelectorAll('.wz__panel:not(.wz__fin)')], finEl = vp.querySelector('.wz__fin');
-  const items = [...root.querySelectorAll('.wz__step')];
+  const vp = root.querySelector('.gk-wz__vp'), foot = root.querySelector('.gk-wz__foot');
+  const backBtn = root.querySelector('.gk-wz__back'), nextBtn = root.querySelector('.gk-wz__next');
+  const panels = [...vp.querySelectorAll('.gk-wz__panel:not(.gk-wz__fin)')], finEl = vp.querySelector('.gk-wz__fin');
+  const items = [...root.querySelectorAll('.gk-wz__step')];
   steps.forEach((s, i) => {
-    const body = panels[i].querySelector('.wz__body');
+    const body = panels[i].querySelector('.gk-wz__body');
     if (s.content instanceof Node) body.append(s.content); else if (s.content != null) body.innerHTML = String(s.content);
   });
-  const say = (t) => { root.querySelector('.wz__sr[role="status"]').textContent = t; };
+  const say = (t) => { root.querySelector('.gk-wz__sr[role="status"]').textContent = t; };
 
   /* ---------- values: every named field in the panels ---------- */
   const values = () => {
@@ -131,14 +131,14 @@ export const wizard = (el, opts = {}) => {
   };
   const shake = (t) => { if (t && !RM()) g.fromTo(t, { x: 0 }, { keyframes: { x: [0, -7, 6, -4, 2, 0] }, duration: 0.42, ease: 'power2.out', clearProps: 'transform' }); };
   const fail = (i, msg) => {
-    const p = panels[i], err = p.querySelector('.wz__err');
+    const p = panels[i], err = p.querySelector('.gk-wz__err');
     const had = !!err.textContent;
     err.innerHTML = `${icon('alert')}<span>${esc(msg)}</span>`;
     if (!had && !RM()) g.fromTo(err, { opacity: 0, y: -4 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
     const f = p.querySelector('[aria-invalid="true"]');
     if (f) {
-      const wrap = f.closest('.field, [data-field]');
-      wrap?.classList.add('is-bad');
+      const wrap = f.closest('.gk-field, [data-field]');
+      wrap?.classList.add('gk-is-bad');
       const ids = (f.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
       if (!ids.includes(err.id)) f.setAttribute('aria-describedby', [...ids, err.id].join(' '));
       shake(wrap || f);
@@ -148,13 +148,13 @@ export const wizard = (el, opts = {}) => {
     shake(nextBtn);
   };
   const clearBad = (f) => {
-    const p = f.closest('.wz__panel'); if (!p || p === finEl) return;
-    const err = p.querySelector('.wz__err');
+    const p = f.closest('.gk-wz__panel'); if (!p || p === finEl) return;
+    const err = p.querySelector('.gk-wz__err');
     // a radio group is fixed as a whole: picking any option clears the one that was marked
     const group = f.type === 'radio' && f.name ? [...p.querySelectorAll('input[type="radio"]')].filter((x) => x.name === f.name) : [f];
     group.forEach((x) => {
       if (x.getAttribute('aria-invalid') === 'true') x.removeAttribute('aria-invalid');
-      x.closest('.field, [data-field]')?.classList.remove('is-bad');
+      x.closest('.gk-field, [data-field]')?.classList.remove('gk-is-bad');
       const ids = (x.getAttribute('aria-describedby') || '').split(' ').filter((id) => id && id !== err.id);
       if (ids.length) x.setAttribute('aria-describedby', ids.join(' ')); else x.removeAttribute('aria-describedby');
     });
@@ -162,7 +162,7 @@ export const wizard = (el, opts = {}) => {
   };
   const clearAll = (p) => {
     p.querySelectorAll('[aria-invalid="true"]').forEach(clearBad);
-    p.querySelector('.wz__err') && (p.querySelector('.wz__err').textContent = '');
+    p.querySelector('.gk-wz__err') && (p.querySelector('.gk-wz__err').textContent = '');
   };
 
   /* ---------- painting the header and the buttons ---------- */
@@ -174,28 +174,28 @@ export const wizard = (el, opts = {}) => {
   const paintHead = (dir = 0) => {
     if (head === 'steps') {
       items.forEach((li, k) => {
-        const isDone = finished || (done.has(k) && k !== cur), now = !finished && k === cur, was = li.classList.contains('is-done');
+        const isDone = finished || (done.has(k) && k !== cur), now = !finished && k === cur, was = li.classList.contains('gk-is-done');
         const locked = !finished && !reachable(k);
-        li.classList.toggle('is-done', isDone); li.classList.toggle('is-now', now); li.classList.toggle('is-locked', locked);
-        const b = li.querySelector('.wz__sbtn');
+        li.classList.toggle('gk-is-done', isDone); li.classList.toggle('gk-is-now', now); li.classList.toggle('gk-is-locked', locked);
+        const b = li.querySelector('.gk-wz__sbtn');
         if (now) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current');
         if (locked || finished) b.setAttribute('aria-disabled', 'true'); else b.removeAttribute('aria-disabled');
-        li.querySelector('.wz__st').textContent = isDone ? `, ${W.completed}` : locked ? `, ${W.locked}` : '';
+        li.querySelector('.gk-wz__st').textContent = isDone ? `, ${W.completed}` : locked ? `, ${W.locked}` : '';
         if (isDone && !was && dir && !RM()) {
-          g.fromTo(li.querySelector('.wz__dot'), { scale: 0.6 }, { scale: 1, duration: 0.55, ease: 'back.out(3)', delay: 0.05, clearProps: 'transform' });
-          g.fromTo(li.querySelector('.wz__ck path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.38, delay: 0.14, ease: 'power2.out', clearProps: 'strokeDashoffset' });
-        } else if (now && dir && !RM()) g.fromTo(li.querySelector('.wz__dot'), { scale: 0.82 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' });
-        const line = li.querySelector('.wz__line i');
+          g.fromTo(li.querySelector('.gk-wz__dot'), { scale: 0.6 }, { scale: 1, duration: 0.55, ease: 'back.out(3)', delay: 0.05, clearProps: 'transform' });
+          g.fromTo(li.querySelector('.gk-wz__ck path'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.38, delay: 0.14, ease: 'power2.out', clearProps: 'strokeDashoffset' });
+        } else if (now && dir && !RM()) g.fromTo(li.querySelector('.gk-wz__dot'), { scale: 0.82 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', clearProps: 'transform' });
+        const line = li.querySelector('.gk-wz__line i');
         if (line) {
           const to = finished || k < cur ? 1 : 0;
           if (RM() || !dir) g.set(line, { scaleX: to }); else g.to(line, { scaleX: to, duration: 0.55, ease: 'power3.inOut', overwrite: true });
         }
       });
     } else if (head === 'bar') {
-      const track = root.querySelector('.wz__track'), fill = root.querySelector('.wz__fill'), meta = root.querySelector('.wz__meta');
+      const track = root.querySelector('.gk-wz__track'), fill = root.querySelector('.gk-wz__fill'), meta = root.querySelector('.gk-wz__meta');
       const f = finished ? 1 : (cur + 1) / n;
-      root.querySelector('.wz__count').textContent = finished ? W.done : W.step(cur + 1, n);
-      root.querySelector('.wz__name').textContent = finished ? '' : steps[cur].title ?? '';
+      root.querySelector('.gk-wz__count').textContent = finished ? W.done : W.step(cur + 1, n);
+      root.querySelector('.gk-wz__name').textContent = finished ? '' : steps[cur].title ?? '';
       track.setAttribute('aria-valuenow', finished ? n : cur + 1);
       track.setAttribute('aria-valuetext', finished ? W.done : `${W.step(cur + 1, n)}: ${steps[cur].title ?? ''}`);
       if (RM() || !dir) g.set(fill, { scaleX: f });
@@ -208,15 +208,15 @@ export const wizard = (el, opts = {}) => {
   const paintFoot = () => {
     backBtn.disabled = cur === 0;
     const last = cur === n - 1;
-    nextBtn.querySelector('.wz__nl').textContent = last ? W.finish : W.next;
-    nextBtn.querySelector('.wz__ni').innerHTML = icon(last ? 'check' : 'chevR');
+    nextBtn.querySelector('.gk-wz__nl').textContent = last ? W.finish : W.next;
+    nextBtn.querySelector('.gk-wz__ni').innerHTML = icon(last ? 'check' : 'chevR');
   };
 
   /* ---------- moving between panels ---------- */
   const endMove = () => {
     moving?.kill(); moving = null;
-    if (leaving) { leaving.hidden = true; leaving.classList.remove('is-leaving'); g.set(leaving, { clearProps: 'transform,opacity' }); leaving = null; }
-    vp.classList.remove('is-moving');
+    if (leaving) { leaving.hidden = true; leaving.classList.remove('gk-is-leaving'); g.set(leaving, { clearProps: 'transform,opacity' }); leaving = null; }
+    vp.classList.remove('gk-is-moving');
     g.set(vp, { clearProps: 'height' });
     [...panels, finEl].forEach((p) => { if (!p.hidden) g.set(p, { clearProps: 'transform,opacity' }); });
   };
@@ -226,10 +226,10 @@ export const wizard = (el, opts = {}) => {
     const h0 = vp.offsetHeight;
     into.hidden = false;
     if (RM() || !from) { if (from) from.hidden = true; return; }
-    from.classList.add('is-leaving');
+    from.classList.add('gk-is-leaving');
     leaving = from;
     const h1 = into.offsetHeight;
-    vp.classList.add('is-moving');
+    vp.classList.add('gk-is-moving');
     moving = g.timeline({ onComplete: endMove })
       .to(from, { xPercent: -dir * 28, opacity: 0, duration: 0.3, ease: 'power2.in' }, 0)
       .fromTo(into, { xPercent: dir * 28, opacity: 0 }, { xPercent: 0, opacity: 1, duration: 0.52, ease: 'power3.out' }, 0.1)
@@ -238,7 +238,7 @@ export const wizard = (el, opts = {}) => {
   const shown = () => (finished ? finEl : panels[cur]);
   /** Focus a panel's heading without letting the browser scroll the sliding box; bring it into view if it is off screen. */
   const focusHead = (p) => {
-    const h = p.querySelector('.wz__h');
+    const h = p.querySelector('.gk-wz__h');
     h.focus({ preventScroll: true });
     const r = root.getBoundingClientRect();
     if (r.top < 0 || r.top > innerHeight - 80) root.scrollIntoView({ block: 'start', behavior: RM() ? 'auto' : 'smooth' });
@@ -275,19 +275,19 @@ export const wizard = (el, opts = {}) => {
     focusHead(finEl);
     say(W.done);
     if (!RM()) {
-      const svg = finEl.querySelector('.wz__tick');
+      const svg = finEl.querySelector('.gk-wz__tick');
       g.fromTo(svg, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, delay: 0.2, ease: 'back.out(2)', clearProps: 'transform,opacity' });
-      g.fromTo(svg.querySelector('.wz__tick-c'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, delay: 0.25, ease: 'power2.inOut', clearProps: 'strokeDashoffset' });
-      g.fromTo(svg.querySelector('.wz__tick-p'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.35, delay: 0.75, ease: 'power2.out', clearProps: 'strokeDashoffset' });
-      g.fromTo(finEl.querySelectorAll('.wz__h, .wz__sub'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.45, stagger: 0.07, ease: 'power3.out', clearProps: 'transform,opacity' });
+      g.fromTo(svg.querySelector('.gk-wz__tick-c'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.6, delay: 0.25, ease: 'power2.inOut', clearProps: 'strokeDashoffset' });
+      g.fromTo(svg.querySelector('.gk-wz__tick-p'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.35, delay: 0.75, ease: 'power2.out', clearProps: 'strokeDashoffset' });
+      g.fromTo(finEl.querySelectorAll('.gk-wz__h, .gk-wz__sub'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.45, delay: 0.45, stagger: 0.07, ease: 'power3.out', clearProps: 'transform,opacity' });
     }
   };
 
   const setBusy = (b) => {
     busy = !!b;
-    nextBtn.classList.toggle('is-busy', busy);
+    nextBtn.classList.toggle('gk-is-busy', busy);
     nextBtn.setAttribute('aria-busy', String(busy));
-    root.classList.toggle('is-busy', busy);
+    root.classList.toggle('gk-is-busy', busy);
     if (busy) say(W.busy);
   };
   const finish = async (focus) => {
@@ -323,7 +323,7 @@ export const wizard = (el, opts = {}) => {
   const jump = async (k) => {
     if (busy || finished || k === cur) return;
     if (k < cur || !o.linear) { show(k, { focus: true }); return; }
-    if (!reachable(k)) { shake(items[k]?.querySelector('.wz__sbtn')); return; }
+    if (!reachable(k)) { shake(items[k]?.querySelector('.gk-wz__sbtn')); return; }
     const at = cur, r = await check(at);
     if (r !== true) { fail(at, r); return; }
     clearAll(panels[at]); done.add(at);
@@ -333,16 +333,16 @@ export const wizard = (el, opts = {}) => {
   /* ---------- input ---------- */
   on(root, 'click', (ev) => {
     const t = ev.target;
-    if (t.closest('.wz__next')) { if (!busy) next(true); return; }
-    if (t.closest('.wz__back')) { if (!busy && cur > 0) show(cur - 1, { focus: true }); return; }
-    const sb = t.closest('.wz__sbtn');
-    if (sb) jump(+sb.closest('.wz__step').dataset.i);
+    if (t.closest('.gk-wz__next')) { if (!busy) next(true); return; }
+    if (t.closest('.gk-wz__back')) { if (!busy && cur > 0) show(cur - 1, { focus: true }); return; }
+    const sb = t.closest('.gk-wz__sbtn');
+    if (sb) jump(+sb.closest('.gk-wz__step').dataset.i);
   });
   on(root, 'keydown', (ev) => {
     if (ev.key !== 'Enter' || ev.isComposing || ev.defaultPrevented) return;
     const f = ev.target;
     if (!f.matches?.('input') || /^(checkbox|radio|button|submit|reset|file|range|color)$/.test(f.type)) return;
-    if (!f.closest('.wz__panel') || f.closest('.wz__fin')) return;
+    if (!f.closest('.gk-wz__panel') || f.closest('.gk-wz__fin')) return;
     ev.preventDefault();
     if (!busy) next(true);
   });

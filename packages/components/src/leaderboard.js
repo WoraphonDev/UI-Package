@@ -47,9 +47,9 @@ export const leaderboard = (el, opts = {}) => {
   const fmt = (v) => (o.format ? String(o.format(v)) : Number(v).toLocaleString());
   const shown = (to) => { const d = decs(to); return (v) => fmt(d ? +v.toFixed(d) : Math.round(v)); };
 
-  el.innerHTML = `<div class="lbd${o.bars ? '' : ' lbd--nobar'}"><ol class="lbd__list" role="list" aria-label="${esc(o.label || W.label)}"></ol>`
-    + '<span class="lbd__sr" role="status" aria-live="polite"></span></div>';
-  const root = el.firstElementChild, list = root.querySelector('.lbd__list'), live = root.querySelector('.lbd__sr[role="status"]');
+  el.innerHTML = `<div class="gk-lbd${o.bars ? '' : ' gk-lbd--nobar'}"><ol class="gk-lbd__list" role="list" aria-label="${esc(o.label || W.label)}"></ol>`
+    + '<span class="gk-lbd__sr" role="status" aria-live="polite"></span></div>';
+  const root = el.firstElementChild, list = root.querySelector('.gk-lbd__list'), live = root.querySelector('.gk-lbd__sr[role="status"]');
   const say = (t) => { live.textContent = ''; if (t) live.textContent = t; };
 
   /* ---------- model ---------- */
@@ -71,15 +71,15 @@ export const leaderboard = (el, opts = {}) => {
   /* ---------- rows ---------- */
   const make = (it) => {
     const li = document.createElement('li');
-    li.className = 'lbd__row'; li.dataset.id = it.id;
-    li.innerHTML = '<span class="lbd__flash" aria-hidden="true"></span>'
-      + '<span class="lbd__rank"><span class="lbd__n" aria-hidden="true"></span><span class="lbd__sr"></span></span>'
-      + '<span class="lbd__av"></span>'
-      + '<span class="lbd__body"><span class="lbd__main"><span class="lbd__name"></span><small class="lbd__sub"></small></span>'
-      + `<span class="lbd__chg"></span><b class="lbd__val">${esc(fmt(0))}</b>${o.bars ? '<span class="lbd__bar" aria-hidden="true"><i></i></span>' : ''}</span>`;
+    li.className = 'gk-lbd__row'; li.dataset.id = it.id;
+    li.innerHTML = '<span class="gk-lbd__flash" aria-hidden="true"></span>'
+      + '<span class="gk-lbd__rank"><span class="gk-lbd__n" aria-hidden="true"></span><span class="gk-lbd__sr"></span></span>'
+      + '<span class="gk-lbd__av"></span>'
+      + '<span class="gk-lbd__body"><span class="gk-lbd__main"><span class="gk-lbd__name"></span><small class="gk-lbd__sub"></small></span>'
+      + `<span class="gk-lbd__chg"></span><b class="gk-lbd__val">${esc(fmt(0))}</b>${o.bars ? '<span class="gk-lbd__bar" aria-hidden="true"><i></i></span>' : ''}</span>`;
     const q = (s) => li.querySelector(s);
-    const r = { id: it.id, li, rank: 0, n: q('.lbd__n'), rsr: q('.lbd__rank .lbd__sr'), rankEl: q('.lbd__rank'), avEl: q('.lbd__av'), name: q('.lbd__name'), sub: q('.lbd__sub'),
-      chg: q('.lbd__chg'), val: q('.lbd__val'), bar: q('.lbd__bar i'), flash: q('.lbd__flash'), avKey: '' };
+    const r = { id: it.id, li, rank: 0, n: q('.gk-lbd__n'), rsr: q('.gk-lbd__rank .gk-lbd__sr'), rankEl: q('.gk-lbd__rank'), avEl: q('.gk-lbd__av'), name: q('.gk-lbd__name'), sub: q('.gk-lbd__sub'),
+      chg: q('.gk-lbd__chg'), val: q('.gk-lbd__val'), bar: q('.gk-lbd__bar i'), flash: q('.gk-lbd__flash'), avKey: '' };
     rows.set(it.id, r);
     return r;
   };
@@ -90,21 +90,21 @@ export const leaderboard = (el, opts = {}) => {
     if (key !== r.avKey) { r.avKey = key; r.avEl.innerHTML = it.avatar ? av(it.avatar, 'sm') : ''; }
     r.n.textContent = String(rank);
     r.rsr.textContent = `${W.rank(rank)} `;
-    r.rankEl.className = `lbd__rank${o.medals && rank <= 3 ? ` is-m${rank}` : ''}`;
+    r.rankEl.className = `gk-lbd__rank${o.medals && rank <= 3 ? ` gk-is-m${rank}` : ''}`;
     r.rank = rank;
   };
   const mark = (r, kind, d) => {
-    r.chg.className = `lbd__chg${kind ? ` is-${kind}` : ''}`;
+    r.chg.className = `gk-lbd__chg${kind ? ` gk-is-${kind}` : ''}`;
     r.chg.innerHTML = !kind ? ''
-      : kind === 'new' ? `<span aria-hidden="true">${esc(W.fresh)}</span><span class="lbd__sr">${esc(W.freshSr)}</span>`
-        : `<span aria-hidden="true">${kind === 'up' ? '▲' : '▼'}${d}</span><span class="lbd__sr">${esc(kind === 'up' ? W.up(d) : W.down(d))}</span>`;
+      : kind === 'new' ? `<span aria-hidden="true">${esc(W.fresh)}</span><span class="gk-lbd__sr">${esc(W.freshSr)}</span>`
+        : `<span aria-hidden="true">${kind === 'up' ? '▲' : '▼'}${d}</span><span class="gk-lbd__sr">${esc(kind === 'up' ? W.up(d) : W.down(d))}</span>`;
   };
   const leave = (r, lr) => {
     rows.delete(r.id);
     const li = r.li, b = li.getBoundingClientRect();
     g.killTweensOf([li, r.bar, r.flash, r.chg]);
     if (RM()) { li.remove(); return; }
-    li.classList.add('is-leaving'); li.setAttribute('aria-hidden', 'true');
+    li.classList.add('gk-is-leaving'); li.setAttribute('aria-hidden', 'true');
     g.set(li, { clearProps: 'transform' });
     Object.assign(li.style, { position: 'absolute', top: `${b.top - lr.top}px`, left: `${b.left - lr.left}px`, width: `${b.width}px`, margin: '0' });
     g.to(li, { opacity: 0, x: -14, duration: 0.32, ease: 'power2.in', onComplete: () => li.remove() });
@@ -119,7 +119,7 @@ export const leaderboard = (el, opts = {}) => {
     all = sortAll(norm(items), prevAll);
     const next = all.slice(0, max === Infinity ? all.length : max);
     const topV = Math.max(0, ...all.map((it) => it.value));
-    root.classList.toggle('lbd--av', next.some((it) => it.avatar));
+    root.classList.toggle('gk-lbd--av', next.some((it) => it.avatar));
 
     // First: where every row is now (as seen, mid-glide included)
     const lr = list.getBoundingClientRect(), h0 = list.offsetHeight, before = new Map();

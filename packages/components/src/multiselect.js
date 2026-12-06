@@ -51,22 +51,22 @@ export const multiSelect = (el, opts = {}) => {
   const o = { options: [], value: [], placeholder: null, max: 0, creatable: false, closeOnSelect: false, name: '', disabled: false, onChange: null, onCreate: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
-  const id = `ms${++seq}`;
+  const id = `gk-ms${++seq}`;
   let options = normal(o.options);
   let sel = [];
   let active = -1, rows = [], isOpen = false, armed = null, ptr = false;
 
-  el.innerHTML = `<div class="ms${o.disabled ? ' is-disabled' : ''}">`
-    + `<div class="ms__field"><div class="ms__chips"><input class="ms__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" autocapitalize="off" spellcheck="false"${o.disabled ? ' disabled' : ''}></div>`
-    + `<span class="ms__side"><span class="ms__count"></span><button type="button" class="ms__clear" tabindex="-1" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">${icon('close')}</button><span class="ms__chev">${icon('down')}</span></span></div>`
-    + `<div class="ms__list" id="${id}-list" role="listbox" aria-multiselectable="true" hidden></div>`
-    + `<span class="ms__sr" role="status"></span><span class="ms__hidden"></span></div>`;
-  const root = el.firstElementChild, field = root.querySelector('.ms__field'), box = root.querySelector('.ms__chips');
-  const input = root.querySelector('.ms__input'), list = root.querySelector('.ms__list');
-  const say = (t) => { root.querySelector('.ms__sr').textContent = t; };
+  el.innerHTML = `<div class="gk-ms${o.disabled ? ' gk-is-disabled' : ''}">`
+    + `<div class="gk-ms__field"><div class="gk-ms__chips"><input class="gk-ms__input" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-list" autocomplete="off" autocapitalize="off" spellcheck="false"${o.disabled ? ' disabled' : ''}></div>`
+    + `<span class="gk-ms__side"><span class="gk-ms__count"></span><button type="button" class="gk-ms__clear" tabindex="-1" aria-label="${esc(W.clear)}" title="${esc(W.clear)}">${icon('close')}</button><span class="gk-ms__chev">${icon('down')}</span></span></div>`
+    + `<div class="gk-ms__list" id="${id}-list" role="listbox" aria-multiselectable="true" hidden></div>`
+    + `<span class="gk-ms__sr" role="status"></span><span class="gk-ms__hidden"></span></div>`;
+  const root = el.firstElementChild, field = root.querySelector('.gk-ms__field'), box = root.querySelector('.gk-ms__chips');
+  const input = root.querySelector('.gk-ms__input'), list = root.querySelector('.gk-ms__list');
+  const say = (t) => { root.querySelector('.gk-ms__sr').textContent = t; };
   const find = (v) => options.find((x) => x.value === String(v));
-  const chips = () => [...box.querySelectorAll('.ms__chip:not(.is-gone)')];
-  const chipOf = (v) => box.querySelector(`.ms__chip[data-v="${CSS.escape(String(v))}"]:not(.is-gone)`);
+  const chips = () => [...box.querySelectorAll('.gk-ms__chip:not(.gk-is-gone)')];
+  const chipOf = (v) => box.querySelector(`.gk-ms__chip[data-v="${CSS.escape(String(v))}"]:not(.gk-is-gone)`);
   const full = () => !!o.max && sel.length >= o.max;
 
   /* ---------- pieces ---------- */
@@ -75,11 +75,11 @@ export const multiSelect = (el, opts = {}) => {
   const lead = (x, size) => {
     const p = person(x);
     if (p) return av({ ...p, tone: toneOf(x) }, size);
-    if (x.color) return `<i class="ms__dot" style="--c:var(--hue-${esc(x.color)}, ${esc(x.color)})"></i>`;
+    if (x.color) return `<i class="gk-ms__dot" style="--gk-c:var(--gk-hue-${esc(x.color)}, ${esc(x.color)})"></i>`;
     if (x.icon) return icon(x.icon);
     return '';
   };
-  const chipHTML = (x) => `<span class="ms__chip${person(x) ? ' ms__chip--person' : ''}" data-v="${esc(x.value)}" tabindex="-1" role="button" aria-label="${esc(x.label)} (${esc(W.remove)})">${lead(x, 'sm')}<span class="ms__chipt">${esc(x.label)}</span><button type="button" class="ms__x" tabindex="-1" aria-hidden="true">${icon('close')}</button></span>`;
+  const chipHTML = (x) => `<span class="gk-ms__chip${person(x) ? ' gk-ms__chip--person' : ''}" data-v="${esc(x.value)}" tabindex="-1" role="button" aria-label="${esc(x.label)} (${esc(W.remove)})">${lead(x, 'sm')}<span class="gk-ms__chipt">${esc(x.label)}</span><button type="button" class="gk-ms__x" tabindex="-1" aria-hidden="true">${icon('close')}</button></span>`;
   /** The label with the typed letters marked (when they match as typed). */
   const mark = (label, q) => {
     const i = q ? label.toLowerCase().indexOf(q.toLowerCase()) : -1;
@@ -100,14 +100,14 @@ export const multiSelect = (el, opts = {}) => {
   };
 
   const sync = () => {
-    root.classList.toggle('has-value', sel.length > 0);
-    root.classList.toggle('is-full', full());
+    root.classList.toggle('gk-has-value', sel.length > 0);
+    root.classList.toggle('gk-is-full', full());
     input.placeholder = full() ? '' : sel.length ? W.more : W.placeholder;
-    root.querySelector('.ms__count').textContent = o.max ? `${sel.length}/${o.max}` : '';
-    if (o.name) root.querySelector('.ms__hidden').innerHTML = sel.map((v) => `<input type="hidden" name="${esc(o.name)}" value="${esc(v)}">`).join('');
+    root.querySelector('.gk-ms__count').textContent = o.max ? `${sel.length}/${o.max}` : '';
+    if (o.name) root.querySelector('.gk-ms__hidden').innerHTML = sel.map((v) => `<input type="hidden" name="${esc(o.name)}" value="${esc(v)}">`).join('');
   };
   const emit = () => { sync(); o.onChange?.([...sel], sel.map(find).filter(Boolean), api); };
-  const disarm = () => { if (armed) { chipOf(armed)?.classList.remove('is-armed'); armed = null; } };
+  const disarm = () => { if (armed) { chipOf(armed)?.classList.remove('gk-is-armed'); armed = null; } };
 
   /* ---------- the list ---------- */
   const query = () => input.value.trim();
@@ -118,24 +118,24 @@ export const multiSelect = (el, opts = {}) => {
     rows = [];
     let html = '', group;
     hit.forEach((x) => {
-      if (x.group && x.group !== group) { group = x.group; html += `<div class="ms__group" role="presentation">${esc(group)}</div>`; }
+      if (x.group && x.group !== group) { group = x.group; html += `<div class="gk-ms__group" role="presentation">${esc(group)}</div>`; }
       const on = sel.includes(x.value), off = x.disabled || (!on && full());
-      html += `<div class="ms__opt${on ? ' is-on' : ''}${off ? ' is-off' : ''}" role="option" id="${id}-o${rows.length}" data-i="${rows.length}" aria-selected="${on}"${off ? ' aria-disabled="true"' : ''}>`
-        + `<span class="ms__tick">${icon('check')}</span>${lead(x, 'sm')}<span class="ms__lab">${mark(x.label, q)}${x.sub ? `<small>${mark(x.sub, q)}</small>` : ''}</span></div>`;
+      html += `<div class="gk-ms__opt${on ? ' gk-is-on' : ''}${off ? ' gk-is-off' : ''}" role="option" id="${id}-o${rows.length}" data-i="${rows.length}" aria-selected="${on}"${off ? ' aria-disabled="true"' : ''}>`
+        + `<span class="gk-ms__tick">${icon('check')}</span>${lead(x, 'sm')}<span class="gk-ms__lab">${mark(x.label, q)}${x.sub ? `<small>${mark(x.sub, q)}</small>` : ''}</span></div>`;
       rows.push({ x, off });
     });
     if (o.creatable && q && !exact) {
-      html += `<div class="ms__opt ms__opt--new${full() ? ' is-off' : ''}" role="option" id="${id}-o${rows.length}" data-i="${rows.length}" aria-selected="false">${icon('plus')}<span class="ms__lab">${esc(W.create(q))}</span></div>`;
+      html += `<div class="gk-ms__opt gk-ms__opt--new${full() ? ' gk-is-off' : ''}" role="option" id="${id}-o${rows.length}" data-i="${rows.length}" aria-selected="false">${icon('plus')}<span class="gk-ms__lab">${esc(W.create(q))}</span></div>`;
       rows.push({ create: q, off: full() });
     }
-    if (!rows.length) html = `<div class="ms__empty">${esc(W.empty)}</div>`;
+    if (!rows.length) html = `<div class="gk-ms__empty">${esc(W.empty)}</div>`;
     list.innerHTML = html;
     if (active >= rows.length) active = rows.length - 1;
     if (q && (active < 0 || rows[active]?.off)) active = rows.findIndex((r) => !r.off);
     highlight();
   };
   const highlight = (scroll = true) => {
-    list.querySelectorAll('.ms__opt').forEach((r, i) => r.classList.toggle('is-active', i === active));
+    list.querySelectorAll('.gk-ms__opt').forEach((r, i) => r.classList.toggle('gk-is-active', i === active));
     const row = active >= 0 ? list.querySelector(`[data-i="${active}"]`) : null;
     if (row) { input.setAttribute('aria-activedescendant', row.id); if (scroll) row.scrollIntoView({ block: 'nearest' }); }
     else input.removeAttribute('aria-activedescendant');
@@ -156,24 +156,24 @@ export const multiSelect = (el, opts = {}) => {
     }
     const r = field.getBoundingClientRect(), below = bottom - r.bottom - 12, above = r.top - top - 12;
     const up = below < 220 && above > below;
-    root.classList.toggle('is-up', up);
-    list.style.maxHeight = `min(var(--ms-list-h, 280px), ${Math.max(120, Math.floor(up ? above : below))}px)`;
+    root.classList.toggle('gk-is-up', up);
+    list.style.maxHeight = `min(var(--gk-ms-list-h, 280px), ${Math.max(120, Math.floor(up ? above : below))}px)`;
   };
   const open = () => {
     if (isOpen || o.disabled) return;
-    isOpen = true; root.classList.add('is-open'); input.setAttribute('aria-expanded', 'true');
+    isOpen = true; root.classList.add('gk-is-open'); input.setAttribute('aria-expanded', 'true');
     place(); render(); list.hidden = false;
-    if (!RM()) g.fromTo(list, { opacity: 0, y: root.classList.contains('is-up') ? 6 : -6, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: 'power2.out', overwrite: true, clearProps: 'transform,opacity' });
+    if (!RM()) g.fromTo(list, { opacity: 0, y: root.classList.contains('gk-is-up') ? 6 : -6, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: 'power2.out', overwrite: true, clearProps: 'transform,opacity' });
   };
   const close = () => {
     if (!isOpen) return;
-    isOpen = false; active = -1; root.classList.remove('is-open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
+    isOpen = false; active = -1; root.classList.remove('gk-is-open'); input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant');
     if (RM()) { list.hidden = true; return; }
-    g.to(list, { opacity: 0, y: root.classList.contains('is-up') ? 4 : -4, duration: 0.13, ease: 'power2.in', overwrite: true, onComplete: () => { if (!isOpen) { list.hidden = true; g.set(list, { clearProps: 'transform,opacity' }); } } });
+    g.to(list, { opacity: 0, y: root.classList.contains('gk-is-up') ? 4 : -4, duration: 0.13, ease: 'power2.in', overwrite: true, onComplete: () => { if (!isOpen) { list.hidden = true; g.set(list, { clearProps: 'transform,opacity' }); } } });
   };
 
   /* ---------- picking ---------- */
-  const tooMany = () => { say(W.max(o.max)); if (!RM()) { M.shake(field); M.pop(root.querySelector('.ms__count')); } };
+  const tooMany = () => { say(W.max(o.max)); if (!RM()) { M.shake(field); M.pop(root.querySelector('.gk-ms__count')); } };
   /** Add a chip; from = an element on screen it flies from. */
   const addChip = (x, from) => {
     const t = document.createElement('template'); t.innerHTML = chipHTML(x);
@@ -183,13 +183,13 @@ export const multiSelect = (el, opts = {}) => {
     const src = from?.isConnected ? from.getBoundingClientRect() : null;
     if (src) {
       const c = chip.getBoundingClientRect();
-      chip.classList.add('is-flying');
-      g.fromTo(chip, { x: src.left - c.left, y: src.top - c.top, scale: 0.9, opacity: 0.5 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity', onComplete: () => chip.classList.remove('is-flying') });
+      chip.classList.add('gk-is-flying');
+      g.fromTo(chip, { x: src.left - c.left, y: src.top - c.top, scale: 0.9, opacity: 0.5 }, { x: 0, y: 0, scale: 1, opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'transform,opacity', onComplete: () => chip.classList.remove('gk-is-flying') });
     } else g.fromTo(chip, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'back.out(2)', clearProps: 'transform,opacity' });
   };
   const dropChip = (v, { stagger = 0 } = {}) => {
     const chip = chipOf(v); if (!chip) return;
-    chip.classList.add('is-gone');
+    chip.classList.add('gk-is-gone');
     if (RM()) { chip.remove(); return; }
     g.to(chip, { scale: 0.6, opacity: 0, duration: 0.18, delay: stagger, ease: 'power2.in', onComplete: () => flip(() => chip.remove()) });
   };
@@ -221,7 +221,7 @@ export const multiSelect = (el, opts = {}) => {
     [x] = normal([x]); x.created = true;
     if (!find(x.value)) options.push(x);
     o.onCreate?.(x, api);
-    pick(find(x.value), list.querySelector('.ms__opt--new .ms__lab'));
+    pick(find(x.value), list.querySelector('.gk-ms__opt--new .gk-ms__lab'));
   };
   const choose = (i, from) => {
     const r = rows[i]; if (!r) return;
@@ -233,28 +233,28 @@ export const multiSelect = (el, opts = {}) => {
   const ac = new AbortController(), on = { signal: ac.signal };
   field.addEventListener('pointerdown', (e) => {
     if (o.disabled) return;
-    if (e.target.closest('.ms__clear')) { e.preventDefault(); api.clear(); input.focus(); return; }
-    const chip = e.target.closest('.ms__chip');
-    if (chip && e.target.closest('.ms__x')) { e.preventDefault(); remove(chip.dataset.v); input.focus({ preventScroll: true }); return; }
+    if (e.target.closest('.gk-ms__clear')) { e.preventDefault(); api.clear(); input.focus(); return; }
+    const chip = e.target.closest('.gk-ms__chip');
+    if (chip && e.target.closest('.gk-ms__x')) { e.preventDefault(); remove(chip.dataset.v); input.focus({ preventScroll: true }); return; }
     if (chip) return;                                     // a chip takes focus itself
     if (e.target !== input) e.preventDefault();
     ptr = true; input.focus(); isOpen ? (e.target !== input && close()) : open();
   }, on);
-  input.addEventListener('focus', () => { root.classList.add('is-focus'); ptr = false; }, on);
+  input.addEventListener('focus', () => { root.classList.add('gk-is-focus'); ptr = false; }, on);
   input.addEventListener('input', () => { disarm(); active = -1; isOpen ? render() : open(); }, on);
   input.addEventListener('keydown', (e) => {
     if (e.key !== 'Backspace') disarm();
     switch (e.key) {
       case 'ArrowDown': e.preventDefault(); isOpen ? step(1) : (open(), step(1)); break;
       case 'ArrowUp': e.preventDefault(); if (isOpen) step(-1); break;
-      case 'Enter': if (isOpen && active >= 0) { e.preventDefault(); choose(active, list.querySelector(`[data-i="${active}"] .ms__lab`)); } else if (!isOpen) { e.preventDefault(); open(); } break;
+      case 'Enter': if (isOpen && active >= 0) { e.preventDefault(); choose(active, list.querySelector(`[data-i="${active}"] .gk-ms__lab`)); } else if (!isOpen) { e.preventDefault(); open(); } break;
       case 'Escape': if (isOpen) { e.preventDefault(); e.stopPropagation(); close(); } else if (input.value) input.value = ''; break;
       case 'Tab': close(); break;
       case 'Backspace': {
         if (input.value || !sel.length) break;
         const last = sel[sel.length - 1];
         if (armed === last) { e.preventDefault(); remove(last); }
-        else { disarm(); armed = last; const c = chipOf(last); c?.classList.add('is-armed'); if (c && !RM()) M.shake(c); }
+        else { disarm(); armed = last; const c = chipOf(last); c?.classList.add('gk-is-armed'); if (c && !RM()) M.shake(c); }
         break;
       }
       case 'ArrowLeft': if (input.selectionStart === 0 && input.selectionEnd === 0 && sel.length) { e.preventDefault(); chips().at(-1)?.focus(); } break;
@@ -262,7 +262,7 @@ export const multiSelect = (el, opts = {}) => {
     }
   }, on);
   box.addEventListener('keydown', (e) => {
-    const chip = e.target.closest?.('.ms__chip'); if (!chip) return;
+    const chip = e.target.closest?.('.gk-ms__chip'); if (!chip) return;
     const all = chips(), i = all.indexOf(chip);
     if (e.key === 'ArrowLeft') { e.preventDefault(); (all[i - 1] || chip).focus(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); (all[i + 1] || input).focus(); }
@@ -272,16 +272,16 @@ export const multiSelect = (el, opts = {}) => {
   }, on);
   list.addEventListener('pointerdown', (e) => e.preventDefault(), on);   // keep the focus in the field
   list.addEventListener('click', (e) => {
-    const r = e.target.closest('.ms__opt'); if (!r) return;
-    active = +r.dataset.i; highlight(false); choose(active, r.querySelector('.ms__lab'));
+    const r = e.target.closest('.gk-ms__opt'); if (!r) return;
+    active = +r.dataset.i; highlight(false); choose(active, r.querySelector('.gk-ms__lab'));
   }, on);
   list.addEventListener('pointermove', (e) => {
-    const r = e.target.closest('.ms__opt'); if (!r || +r.dataset.i === active || r.classList.contains('is-off')) return;
+    const r = e.target.closest('.gk-ms__opt'); if (!r || +r.dataset.i === active || r.classList.contains('gk-is-off')) return;
     active = +r.dataset.i; highlight(false);
   }, on);
   root.addEventListener('focusout', (e) => {
     if (root.contains(e.relatedTarget)) return;
-    root.classList.remove('is-focus'); disarm(); close();
+    root.classList.remove('gk-is-focus'); disarm(); close();
   }, on);
   document.addEventListener('pointerdown', (e) => { if (isOpen && !root.contains(e.target)) close(); }, on);   // a click anywhere else
   addEventListener('resize', () => { if (isOpen) place(); }, on);

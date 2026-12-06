@@ -11,17 +11,17 @@ const WORDS = { pause: 'Pause scrolling', play: 'Play scrolling' };
 /**
  * marquee(el, options) → { play(), pause(), toggle(), set(options), refresh(), destroy(), paused }
  *
- *   <div class="marquee" aria-label="Our customers">
+ *   <div class="gk-marquee" aria-label="Our customers">
  *     <ul><li>Lumen</li><li>Orbitly</li>…</ul>
  *   </div>
- *   marquee('.marquee', { speed: 50, direction: 'left' })
+ *   marquee('.gk-marquee', { speed: 50, direction: 'left' })
  *   marquee(row2, { direction: 'right', speed: 40, button: '#pause-logos' })
  *
  * Options:
  *   speed: 50              pixels per second
  *   direction: 'left'      'left' | 'right'
  *   pauseOnHover: true     hover or keyboard focus slows the strip to a stop
- *   gap: null              space between items (number = px, or any CSS length); default --marquee-gap (40px)
+ *   gap: null              space between items (number = px, or any CSS length); default --gk-marquee-gap (40px)
  *   fade: true             soften the left and right edges
  *   button: null           a button (or selector) that pauses and plays; gets aria-pressed and a label,
  *                          and is hidden while nothing moves. One button may drive several strips.
@@ -36,17 +36,17 @@ export const marquee = (el, opts = {}) => {
   const words = { ...WORDS, ...(o.words || {}) };
   const kids = [...el.childNodes];               // destroy() puts these very nodes back (not a copy)
 
-  el.classList.add('marquee');
-  el.classList.toggle('marquee--fade', !!o.fade);
-  if (o.gap != null) el.style.setProperty('--marquee-gap', typeof o.gap === 'number' ? `${o.gap}px` : o.gap);
+  el.classList.add('gk-marquee');
+  el.classList.toggle('gk-marquee--fade', !!o.fade);
+  if (o.gap != null) el.style.setProperty('--gk-marquee-gap', typeof o.gap === 'number' ? `${o.gap}px` : o.gap);
 
   // the list, inside a track
   let list = el.children.length === 1 ? el.firstElementChild : null;
   if (!list) { list = document.createElement('div'); list.append(...el.childNodes); }
-  const listClass = list.classList.contains('marquee__list');
-  list.classList.add('marquee__list');
+  const listClass = list.classList.contains('gk-marquee__list');
+  list.classList.add('gk-marquee__list');
   const track = document.createElement('div');
-  track.className = 'marquee__track';
+  track.className = 'gk-marquee__track';
   track.append(list);
   el.replaceChildren(track);
 
@@ -67,11 +67,11 @@ export const marquee = (el, opts = {}) => {
     const progress = tween ? tween.progress() : 0;
     tween?.kill(); tween = null;
     g.killTweensOf(track);
-    track.querySelectorAll('.marquee__list[data-copy]').forEach((c) => c.remove());
+    track.querySelectorAll('.gk-marquee__list[data-copy]').forEach((c) => c.remove());
     g.set(track, { clearProps: 'transform' });
     width = list.getBoundingClientRect().width;
     const still = RM() || !width;
-    el.classList.toggle('is-static', still);
+    el.classList.toggle('gk-is-static', still);
     if (btn) btn.hidden = still;                                  // nothing to pause
     // a strip you can scroll by hand gets keyboard focus when it overflows
     if (still && el.scrollWidth > el.clientWidth + 1) el.tabIndex = 0; else el.removeAttribute('tabindex');
@@ -111,7 +111,7 @@ export const marquee = (el, opts = {}) => {
     if (!btn) return;
     btn.setAttribute('aria-pressed', String(st.user));
     btn.setAttribute('aria-label', st.user ? words.play : words.pause);
-    btn.classList.toggle('is-paused', st.user);
+    btn.classList.toggle('gk-is-paused', st.user);
   };
   const setUser = (v) => { st.user = v; label(); sync(); };
   const onBtn = () => setUser(!st.user);
@@ -128,8 +128,8 @@ export const marquee = (el, opts = {}) => {
     /** Change speed, direction, gap or fade; the strip keeps its place. */
     set: (next = {}) => {
       o = { ...o, ...next };
-      el.classList.toggle('marquee--fade', !!o.fade);
-      if (next.gap != null) el.style.setProperty('--marquee-gap', typeof o.gap === 'number' ? `${o.gap}px` : o.gap);
+      el.classList.toggle('gk-marquee--fade', !!o.fade);
+      if (next.gap != null) el.style.setProperty('--gk-marquee-gap', typeof o.gap === 'number' ? `${o.gap}px` : o.gap);
       build();
     },
     /** Measure again (after you change the items). */
@@ -144,9 +144,9 @@ export const marquee = (el, opts = {}) => {
       el.removeEventListener('focusout', fout);
       btn?.removeEventListener('click', onBtn);
       if (btn) btn.hidden = false;
-      el.classList.remove('marquee--fade', 'is-static');
+      el.classList.remove('gk-marquee--fade', 'gk-is-static');
       el.removeAttribute('tabindex');
-      if (!listClass) list.classList.remove('marquee__list');
+      if (!listClass) list.classList.remove('gk-marquee__list');
       el.replaceChildren(...kids);
     },
   };

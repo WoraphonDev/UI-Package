@@ -103,44 +103,44 @@ export const dateRange = (el, opts = {}) => {
   const reasonText = (r) => (r === 'blocked' ? W.blocked : r === 'short' ? W.tooShort(countText(o.minDays)) : r === 'long' ? W.tooLong(countText(o.maxDays)) : W.off);
 
   const root = document.createElement('div');
-  root.className = `rp${single ? ' rp--single' : ''}`;
+  root.className = `gk-rp${single ? ' gk-rp--single' : ''}`;
   root.setAttribute('role', 'group');
   el.innerHTML = ''; el.append(root);
 
   const presetBtns = () => (o.presets.length && !single
-    ? `<div class="rp__presets" role="group">${o.presets.map((p, i) => `<button type="button" class="rp__preset" data-p="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div>` : '');
+    ? `<div class="gk-rp__presets" role="group">${o.presets.map((p, i) => `<button type="button" class="gk-rp__preset" data-p="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div>` : '');
 
   const monthHTML = (first, k) => {
     const lead = (parts(first).w - o.weekStart + 7) % 7, n = daysIn(first);
     const wk = Array.from({ length: 7 }, (_, i) => fmt(toN('2024-01-01') + ((o.weekStart + i + 6) % 7), o.locale, { weekday: 'narrow' }));
     let cells = '';
-    for (let i = 0; i < lead; i++) cells += '<span class="rp__x" aria-hidden="true"></span>';
+    for (let i = 0; i < lead; i++) cells += '<span class="gk-rp__x" aria-hidden="true"></span>';
     for (let d = 0; d < n; d++) {
       const day = first + d, col = (lead + d) % 7;
-      const edge = `${col === 0 || d === 0 ? ' is-row-s' : ''}${col === 6 || d === n - 1 ? ' is-row-e' : ''}`;
+      const edge = `${col === 0 || d === 0 ? ' gk-is-row-s' : ''}${col === 6 || d === n - 1 ? ' gk-is-row-e' : ''}`;
       const off = isOff(day);
       const label = `${fmt(day, o.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${day === today ? `, ${W.today}` : ''}${off ? `, ${W.off}` : ''}`;
-      cells += `<button type="button" class="rp__d${edge}${day === today ? ' is-today' : ''}${off ? ' is-off' : ''}" data-n="${day}" tabindex="-1" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}><span class="rp__bg"></span><span class="rp__n">${parts(day).d}</span></button>`;
+      cells += `<button type="button" class="gk-rp__d${edge}${day === today ? ' gk-is-today' : ''}${off ? ' gk-is-off' : ''}" data-n="${day}" tabindex="-1" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}><span class="gk-rp__bg"></span><span class="gk-rp__n">${parts(day).d}</span></button>`;
     }
-    return `<div class="rp__month" data-k="${k}"><div class="rp__title" aria-live="polite">${esc(fmt(first, o.locale, { month: 'long', year: 'numeric' }))}</div><div class="rp__wk" aria-hidden="true">${wk.map((w) => `<span>${esc(w)}</span>`).join('')}</div><div class="rp__grid">${cells}</div></div>`;
+    return `<div class="gk-rp__month" data-k="${k}"><div class="gk-rp__title" aria-live="polite">${esc(fmt(first, o.locale, { month: 'long', year: 'numeric' }))}</div><div class="gk-rp__wk" aria-hidden="true">${wk.map((w) => `<span>${esc(w)}</span>`).join('')}</div><div class="gk-rp__grid">${cells}</div></div>`;
   };
 
   const render = (dir = 0) => {
     const firstMonth = view, lastMonth = addMonths(view, shown - 1);
-    root.innerHTML = `${presetBtns()}<div class="rp__body"><div class="rp__nav"><button type="button" class="rp__arrow rp__arrow--prev" aria-label="${esc(W.prev)}"${min != null && firstMonth <= monthOf(min) ? ' disabled' : ''}>${icon('chevL')}</button><button type="button" class="rp__arrow rp__arrow--next" aria-label="${esc(W.next)}"${max != null && lastMonth >= monthOf(max) ? ' disabled' : ''}>${icon('chevR')}</button></div>`
-      + `<div class="rp__months">${Array.from({ length: shown }, (_, k) => monthHTML(addMonths(view, k), k)).join('')}</div></div>`
-      + '<div class="rp__tip" aria-hidden="true"></div><div class="rp__sr" role="status"></div>';
+    root.innerHTML = `${presetBtns()}<div class="gk-rp__body"><div class="gk-rp__nav"><button type="button" class="gk-rp__arrow gk-rp__arrow--prev" aria-label="${esc(W.prev)}"${min != null && firstMonth <= monthOf(min) ? ' disabled' : ''}>${icon('chevL')}</button><button type="button" class="gk-rp__arrow gk-rp__arrow--next" aria-label="${esc(W.next)}"${max != null && lastMonth >= monthOf(max) ? ' disabled' : ''}>${icon('chevR')}</button></div>`
+      + `<div class="gk-rp__months">${Array.from({ length: shown }, (_, k) => monthHTML(addMonths(view, k), k)).join('')}</div></div>`
+      + '<div class="gk-rp__tip" aria-hidden="true"></div><div class="gk-rp__sr" role="status"></div>';
     paint();
     roving();
     if (dir && !RM()) {
-      g.fromTo(root.querySelectorAll('.rp__grid, .rp__wk'), { x: 28 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: 'power3.out', stagger: 0.03, clearProps: 'transform,opacity' });
-      g.fromTo(root.querySelectorAll('.rp__title'), { y: 10 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power2.out', clearProps: 'transform,opacity' });
+      g.fromTo(root.querySelectorAll('.gk-rp__grid, .gk-rp__wk'), { x: 28 * dir, opacity: 0 }, { x: 0, opacity: 1, duration: 0.38, ease: 'power3.out', stagger: 0.03, clearProps: 'transform,opacity' });
+      g.fromTo(root.querySelectorAll('.gk-rp__title'), { y: 10 * dir, opacity: 0 }, { y: 0, opacity: 1, duration: 0.32, ease: 'power2.out', clearProps: 'transform,opacity' });
     }
   };
 
-  const cells = () => [...root.querySelectorAll('.rp__d')];
-  const cellOf = (n) => root.querySelector(`.rp__d[data-n="${n}"]`);
-  const say = (t) => { const sr = root.querySelector('.rp__sr'); if (sr) sr.textContent = t; };
+  const cells = () => [...root.querySelectorAll('.gk-rp__d')];
+  const cellOf = (n) => root.querySelector(`.gk-rp__d[data-n="${n}"]`);
+  const say = (t) => { const sr = root.querySelector('.gk-rp__sr'); if (sr) sr.textContent = t; };
 
   /** Put the classes on every day for the picked range and the preview. */
   const paint = () => {
@@ -149,30 +149,30 @@ export const dateRange = (el, opts = {}) => {
     cells().forEach((c) => {
       const n = +c.dataset.n;
       const inR = s != null && e != null && n > s && n < e, isS = n === s, isE = e != null && n === e;
-      c.classList.toggle('is-s', isS); c.classList.toggle('is-e', isE && !single);
-      c.classList.toggle('is-one', isS && (e === s || e == null));
-      c.classList.toggle('is-in', inR);
-      c.classList.toggle('is-pv', picking && n > s && n < hover);
-      c.classList.toggle('is-pv-e', picking && n === hover && n !== s);
-      c.classList.toggle('is-pv-s', picking && isS && hover > s);
-      c.classList.toggle('is-bad', picking && !!pv && n > s && n <= hover);
+      c.classList.toggle('gk-is-s', isS); c.classList.toggle('gk-is-e', isE && !single);
+      c.classList.toggle('gk-is-one', isS && (e === s || e == null));
+      c.classList.toggle('gk-is-in', inR);
+      c.classList.toggle('gk-is-pv', picking && n > s && n < hover);
+      c.classList.toggle('gk-is-pv-e', picking && n === hover && n !== s);
+      c.classList.toggle('gk-is-pv-s', picking && isS && hover > s);
+      c.classList.toggle('gk-is-bad', picking && !!pv && n > s && n <= hover);
       c.setAttribute('aria-pressed', String(isS || isE));
     });
-    root.querySelectorAll('.rp__preset').forEach((b) => { const r = presetRange(o.presets[+b.dataset.p]); b.setAttribute('aria-pressed', String(!!r && r[0] === s && r[1] === e)); });
+    root.querySelectorAll('.gk-rp__preset').forEach((b) => { const r = presetRange(o.presets[+b.dataset.p]); b.setAttribute('aria-pressed', String(!!r && r[0] === s && r[1] === e)); });
     tip(picking ? hover : null, pv);
   };
 
   /** The small tag over the day under the pointer: the count so far, or why it cannot be picked. */
   let tipShown = false;
   const tip = (n, bad) => {
-    const t = root.querySelector('.rp__tip'); if (!t) return;
+    const t = root.querySelector('.gk-rp__tip'); if (!t) return;
     const c = n != null && cellOf(n);
-    if (!c) { if (tipShown) { tipShown = false; if (RM()) t.classList.remove('is-on'); else g.to(t, { opacity: 0, scale: 0.85, duration: 0.15, onComplete: () => t.classList.remove('is-on') }); } return; }
+    if (!c) { if (tipShown) { tipShown = false; if (RM()) t.classList.remove('gk-is-on'); else g.to(t, { opacity: 0, scale: 0.85, duration: 0.15, onComplete: () => t.classList.remove('gk-is-on') }); } return; }
     t.textContent = bad ? reasonText(bad) : countText(countOf(s, n));
-    t.classList.toggle('is-bad', !!bad);
+    t.classList.toggle('gk-is-bad', !!bad);
     const rb = root.getBoundingClientRect(), cb = c.getBoundingClientRect();
     const x = Math.max(4, Math.min(rb.width - t.offsetWidth - 4, cb.left - rb.left + cb.width / 2 - t.offsetWidth / 2)), y = cb.top - rb.top - t.offsetHeight - 6;
-    t.classList.add('is-on');
+    t.classList.add('gk-is-on');
     if (RM()) { g.set(t, { x, y, opacity: 1, scale: 1 }); }
     else if (!tipShown) g.fromTo(t, { x, y: y + 6, opacity: 0, scale: 0.85 }, { y, opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2.4)', overwrite: true });
     else g.to(t, { x, y, opacity: 1, scale: 1, duration: 0.16, ease: 'power2.out', overwrite: true });
@@ -182,21 +182,21 @@ export const dateRange = (el, opts = {}) => {
   /** Only one day takes Tab: the focused one, else the end, the start, today or the first free day. */
   const roving = () => {
     const list = cells(); if (!list.length) return;
-    const pick = [focusN, e, s, today].find((n) => n != null && cellOf(n)) ?? +list.find((c) => !c.classList.contains('is-off'))?.dataset.n ?? +list[0].dataset.n;
+    const pick = [focusN, e, s, today].find((n) => n != null && cellOf(n)) ?? +list.find((c) => !c.classList.contains('gk-is-off'))?.dataset.n ?? +list[0].dataset.n;
     list.forEach((c) => { c.tabIndex = +c.dataset.n === pick ? 0 : -1; });
   };
 
   const pop = (c) => {
     if (!c || RM()) return;
-    g.fromTo(c.querySelector('.rp__n'), { scale: 1 }, { keyframes: { scale: [1, 0.82, 1.1, 1] }, duration: 0.42, ease: 'power2.out', clearProps: 'transform' });
-    const ring = document.createElement('span'); ring.className = 'rp__ring'; c.append(ring);
+    g.fromTo(c.querySelector('.gk-rp__n'), { scale: 1 }, { keyframes: { scale: [1, 0.82, 1.1, 1] }, duration: 0.42, ease: 'power2.out', clearProps: 'transform' });
+    const ring = document.createElement('span'); ring.className = 'gk-rp__ring'; c.append(ring);
     g.fromTo(ring, { scale: 0.6, opacity: 0.9 }, { scale: 1.7, opacity: 0, duration: 0.55, ease: 'power2.out', onComplete: () => ring.remove() });
   };
   const shake = (c) => { if (c && !RM()) g.fromTo(c, { x: 0 }, { keyframes: { x: [0, -5, 4, -3, 2, 0] }, duration: 0.38, ease: 'power2.out', clearProps: 'transform' }); };
   /** The band fills in from start to end, day by day. */
   const fill = () => {
     if (RM()) return;
-    const band = cells().filter((c) => c.classList.contains('is-in') || c.classList.contains('is-e') || (c.classList.contains('is-s') && !c.classList.contains('is-one'))).map((c) => c.querySelector('.rp__bg'));
+    const band = cells().filter((c) => c.classList.contains('gk-is-in') || c.classList.contains('gk-is-e') || (c.classList.contains('gk-is-s') && !c.classList.contains('gk-is-one'))).map((c) => c.querySelector('.gk-rp__bg'));
     g.fromTo(band, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0% 50%', duration: 0.26, ease: 'power2.out', stagger: Math.min(0.03, 0.4 / Math.max(1, band.length)), clearProps: 'transform' });
     pop(cellOf(e));
   };
@@ -240,19 +240,19 @@ export const dateRange = (el, opts = {}) => {
   /* ---------- events ---------- */
   const ac = new AbortController(), on = { signal: ac.signal };
   root.addEventListener('click', (ev) => {
-    const d = ev.target.closest('.rp__d'); if (d) { choose(+d.dataset.n); return; }
-    const a = ev.target.closest('.rp__arrow'); if (a && !a.disabled) { api.go(a.classList.contains('rp__arrow--prev') ? -1 : 1); return; }
-    const p = ev.target.closest('.rp__preset');
+    const d = ev.target.closest('.gk-rp__d'); if (d) { choose(+d.dataset.n); return; }
+    const a = ev.target.closest('.gk-rp__arrow'); if (a && !a.disabled) { api.go(a.classList.contains('gk-rp__arrow--prev') ? -1 : 1); return; }
+    const p = ev.target.closest('.gk-rp__preset');
     if (p) { const r = presetRange(o.presets[+p.dataset.p]); if (r && !why(r[0], r[1])) setRange(r[0], r[1]); else { shake(p); o.onInvalid?.(r ? why(r[0], r[1]) : 'off', api); } }
   }, on);
   root.addEventListener('pointerover', (ev) => {
     if (single || s == null || e != null || ev.pointerType === 'touch') return;
-    const d = ev.target.closest('.rp__d'); const n = d ? +d.dataset.n : null;
+    const d = ev.target.closest('.gk-rp__d'); const n = d ? +d.dataset.n : null;
     if (n !== hover) { hover = n; paint(); }
   }, on);
   root.addEventListener('pointerleave', () => { if (hover != null) { hover = null; paint(); } }, on);
   root.addEventListener('keydown', (ev) => {
-    const d = ev.target.closest('.rp__d'); if (!d) return;
+    const d = ev.target.closest('.gk-rp__d'); if (!d) return;
     const n = +d.dataset.n, p = parts(n);
     const lead = (p.w - o.weekStart + 7) % 7;
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -lead, End: 6 - lead }[ev.key];
@@ -268,7 +268,7 @@ export const dateRange = (el, opts = {}) => {
     if (!single && s != null && e == null) { hover = to >= s ? to : null; paint(); }
     cellOf(to)?.focus();
   }, on);
-  root.addEventListener('focusin', (ev) => { const d = ev.target.closest('.rp__d'); if (d) focusN = +d.dataset.n; }, on);
+  root.addEventListener('focusin', (ev) => { const d = ev.target.closest('.gk-rp__d'); if (d) focusN = +d.dataset.n; }, on);
 
   // two months side by side only when there is room
   let raf = 0;

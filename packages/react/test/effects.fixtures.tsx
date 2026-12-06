@@ -34,8 +34,8 @@ function SwapDemo({ log }: { log: Log }) {
   const [p, setP] = useState(0);
   return <>
     <button type="button" className="next" onClick={() => setP((x) => (x + 1) % PAGES.length)}>Next</button>
-    <PageSwap swapKey={p} dir={1} className="view" onSwap={() => log('swapped', p)} timing={{ out: 0.1, in: 0.3 }}>
-      <div className="card" data-swap><h3 className="page-title">{PAGES[p]}</h3></div>
+    <PageSwap swapKey={p} dir={1} className="gk-view" onSwap={() => log('swapped', p)} timing={{ out: 0.1, in: 0.3 }}>
+      <div className="gk-card" data-swap><h3 className="page-title">{PAGES[p]}</h3></div>
     </PageSwap>
   </>;
 }
@@ -62,7 +62,7 @@ function SortDemo({ log }: { log: Log }) {
   const [tasks, setTasks] = useState(TASKS);
   return <Sortable items={tasks} getKey={(t) => t.id} className="list" style={{ display: 'grid', gap: 8, width: 240 }}
     itemClassName="kcard" onReorder={(next, info) => { setTasks(next); log(next.map((t) => t.id).join(','), info.from, info.to); }}
-    renderItem={(t) => <div style={{ padding: 10, border: '1px solid var(--line, #ccc)' }}>{t.title}</div>} />;
+    renderItem={(t) => <div style={{ padding: 10, border: '1px solid var(--gk-line, #ccc)' }}>{t.title}</div>} />;
 }
 function BoardDemo({ log }: { log: Log }) {
   const [lanes, setLanes] = useState<Record<string, Task[]>>({ todo: TASKS.slice(0, 2), done: TASKS.slice(2) });
@@ -120,7 +120,7 @@ export default [
     name: 'Indicator',
     render: () => <IndicatorDemo />,
     check: async (root, t) => {
-      const pill = t.$('.demo-ind > .indicator__pill');
+      const pill = t.$('.demo-ind > .gk-indicator__pill');
       if (!pill || pill !== t.$('.demo-ind')!.firstElementChild) return 'pill is not the first child';
       await t.sleep(60);
       if (getComputedStyle(pill).opacity !== '1' || !pill.style.clipPath.includes('inset')) return 'pill not placed on the active item';
@@ -134,11 +134,11 @@ export default [
     name: 'PageSwap',
     render: ({ log }) => <SwapDemo log={log} />,
     check: async (root, t) => {
-      const view = t.$('.view')!;
+      const view = t.$('.gk-view')!;
       if (t.$('.page-title')!.textContent !== 'Today') return 'first page not drawn';
       await t.click('.next'); await t.sleep(700);
       if (t.$('.page-title')!.textContent !== 'Bikes') return 'did not swap to the next page';
-      if (t.$('.view') !== view) return 'the view was drawn again instead of swapping in place';
+      if (t.$('.gk-view') !== view) return 'the view was drawn again instead of swapping in place';
       if (!t.logged.some((e) => e[0] === 'swapped')) return 'onSwap not called';
       if (view.style.transform && !/none|translate\(0px, 0px\)|^$/.test(view.style.transform)) return 'view left shifted: ' + view.style.transform;
     },
@@ -149,10 +149,10 @@ export default [
     check: async (root, t) => {
       await t.click('.plus'); await t.sleep(60);
       if (t.$('.qty')!.textContent !== '3') return 'state did not change';
-      if (!t.$('.total')!.classList.contains('is-flash')) return 'useFlash did not flash';
-      if (!t.$('.qty')!.classList.contains('tick-up')) return 'useTick did not tick up';
+      if (!t.$('.total')!.classList.contains('gk-is-flash')) return 'useFlash did not flash';
+      if (!t.$('.qty')!.classList.contains('gk-tick-up')) return 'useTick did not tick up';
       await t.click('.minus'); await t.sleep(60);
-      if (!t.$('.qty')!.classList.contains('tick-down')) return 'useTick did not tick down';
+      if (!t.$('.qty')!.classList.contains('gk-tick-down')) return 'useTick did not tick down';
       (t.$('.fb') as HTMLFormElement).requestSubmit(); await t.sleep(60);
     },
   },
@@ -160,11 +160,11 @@ export default [
     name: 'ConfettiButton',
     render: ({ log }) => <ConfettiButton variant="primary" icon="sparkle" count={40} duration={1.5} onClick={() => log('click')}>Celebrate</ConfettiButton>,
     check: async (root, t) => {
-      const b = t.$('button.btn.btn--primary');
-      if (!b || !b.querySelector(':scope > svg.ico') || b.querySelector(':scope > span')?.textContent !== 'Celebrate') return 'markup differs from btn()';
+      const b = t.$('button.gk-btn.gk-btn--primary');
+      if (!b || !b.querySelector(':scope > svg.gk-ico') || b.querySelector(':scope > span')?.textContent !== 'Celebrate') return 'markup differs from btn()';
       await t.click(b); await t.sleep(80);
       if (t.logged[0]?.[0] !== 'click') return 'onClick not called';
-      if (!document.querySelector('canvas.confetti-layer')) return 'no confetti canvas';
+      if (!document.querySelector('canvas.gk-confetti-layer')) return 'no confetti canvas';
       // left flying on purpose: unmount must stop the burst and remove the canvas
     },
   },
@@ -177,7 +177,7 @@ export default [
       await dragTo(t, first, t.$('[data-sort-item="c"]')!);
       if (keysOf(t) !== 'b,c,a') return 'order after drag: ' + keysOf(t) + ' log ' + JSON.stringify(t.logged);
       if (JSON.stringify(t.logged[0]) !== '["b,c,a",0,2]') return 'onReorder got ' + JSON.stringify(t.logged[0]);
-      if (document.body.classList.contains('is-dragging')) return 'body still dragging';
+      if (document.body.classList.contains('gk-is-dragging')) return 'body still dragging';
     },
   },
   {
@@ -194,15 +194,15 @@ export default [
     render: ({ log }) => <ThemeDemo log={log} />,
     check: async (root, t) => {
       const html = document.documentElement, start = html.dataset.theme === 'dark' ? 'dark' : 'light';
-      const b = t.$('button.iconbtn[aria-label="Switch theme"]')!;
+      const b = t.$('button.gk-iconbtn[aria-label="Switch theme"]')!;
       if (!b) return 'markup differs';
       await t.sleep(30);
       if (t.$('output')!.textContent !== start) return `useTheme says ${t.$('output')!.textContent}, page is ${start}`;
-      if (!b.querySelector(start === 'dark' ? 'svg.i-sun' : 'svg.i-moon')) return 'wrong icon for the theme';
+      if (!b.querySelector(start === 'dark' ? 'svg.gk-i-sun' : 'svg.gk-i-moon')) return 'wrong icon for the theme';
       await t.click(b); await t.sleep(500);
       const flipped = start === 'dark' ? 'light' : 'dark';
       const ok = html.dataset.theme === flipped && t.$('output')!.textContent === flipped && t.logged[0]?.[0] === flipped;
-      await t.click(t.$('button.iconbtn')); await t.sleep(500);     // put the page back
+      await t.click(t.$('button.gk-iconbtn')); await t.sleep(500);     // put the page back
       if (!ok) return 'toggle did not switch the theme';
       if ((html.dataset.theme || 'light') !== start) return 'second click did not switch back';
     },
@@ -211,64 +211,64 @@ export default [
     name: 'SendButton · click',
     render: ({ log }) => <SendButton variant="primary" back={0.3} onDone={() => log('done')}>Send</SendButton>,
     check: async (root, t) => {
-      const b = t.$('button.btn.btn--primary')!;
+      const b = t.$('button.gk-btn.gk-btn--primary')!;
       if (!b.querySelector(':scope > svg') || b.querySelector(':scope > span')?.textContent !== 'Send') return 'markup differs from btn("Send", { icon: "send" })';
       await t.click(b); await t.sleep(1400);
       if (t.logged[0]?.[0] !== 'done') return 'onDone not called';
-      if (t.$('button.btn') !== b) return 'button drawn again';
+      if (t.$('button.gk-btn') !== b) return 'button drawn again';
       await t.sleep(1200);
-      if (b.classList.contains('is-sent') || b.hasAttribute('aria-disabled')) return 'did not come back after `back`';
+      if (b.classList.contains('gk-is-sent') || b.hasAttribute('aria-disabled')) return 'did not come back after `back`';
     },
   },
   {
     name: 'SendButton · controlled',
     render: ({ log }) => <SendControlled log={log} />,
     check: async (root, t) => {
-      const b = t.$('button.btn')!;
+      const b = t.$('button.gk-btn')!;
       await t.click(b); await t.sleep(100);
-      if (b.classList.contains('fly')) return 'controlled button flew on its own click';
+      if (b.classList.contains('gk-fly')) return 'controlled button flew on its own click';
       await t.click('.toggle'); await t.sleep(1400);
-      if (!b.classList.contains('is-sent') || t.logged[0]?.[0] !== 'done') return 'sent=true did not send';
+      if (!b.classList.contains('gk-is-sent') || t.logged[0]?.[0] !== 'done') return 'sent=true did not send';
       await t.click('.toggle'); await t.sleep(1000);
-      if (b.classList.contains('is-sent')) return 'sent=false did not reset';
+      if (b.classList.contains('gk-is-sent')) return 'sent=false did not reset';
     },
   },
   {
     name: 'DeleteButton',
     render: ({ log }) => <DeleteButton variant="danger" back={0} onDone={() => log('done')}>Delete</DeleteButton>,
     check: async (root, t) => {
-      const b = t.$('button.btn.btn--danger')!;
-      if (!b.querySelector(':scope > svg.bin .bin__lid') || b.querySelector(':scope > span')?.textContent !== 'Delete') return 'markup differs (bin icon + label)';
+      const b = t.$('button.gk-btn.gk-btn--danger')!;
+      if (!b.querySelector(':scope > svg.gk-bin .gk-bin__lid') || b.querySelector(':scope > span')?.textContent !== 'Delete') return 'markup differs (bin icon + label)';
       await t.click(b); await t.sleep(2400);
       if (t.logged[0]?.[0] !== 'done') return 'onDone not called';
-      if (!b.classList.contains('is-eaten') || b.querySelector(':scope > span')!.textContent !== 'Deleted') return 'label not eaten';
+      if (!b.classList.contains('gk-is-eaten') || b.querySelector(':scope > span')!.textContent !== 'Deleted') return 'label not eaten';
     },
   },
   {
     name: 'DownloadButton',
     render: () => <DownloadDemo />,
     check: async (root, t) => {
-      const b = t.$('button.btn.btn--primary')!;
-      if (!b.querySelector(':scope > svg.dl .dl__arrow')) return 'markup differs (download icon)';
+      const b = t.$('button.gk-btn.gk-btn--primary')!;
+      if (!b.querySelector(':scope > svg.gk-dl .gk-dl__arrow')) return 'markup differs (download icon)';
       await t.click('.half'); await t.sleep(600);
-      const line = b.querySelector('.edge__ring .edge__line');
+      const line = b.querySelector('.gk-edge__ring .gk-edge__line');
       if (!line || b.getAttribute('aria-busy') !== 'true') return 'progress did not start';
       if (b.querySelector(':scope > span')!.textContent !== '50%') return 'label is ' + b.querySelector(':scope > span')!.textContent;
       await t.click('.unknown'); await t.sleep(100);
       if (b.querySelector(':scope > span')!.textContent !== 'Preparing…') return 'unknown size not shown';
       await t.click('.finish'); await t.sleep(1300);
-      if (!b.classList.contains('is-done') || b.querySelector(':scope > span')!.textContent !== 'Saved') return 'state done not shown';
+      if (!b.classList.contains('gk-is-done') || b.querySelector(':scope > span')!.textContent !== 'Saved') return 'state done not shown';
       await t.click('.idle'); await t.sleep(600);
-      if (b.classList.contains('is-done') || b.querySelector('.edge__ring') || b.querySelector(':scope > span')!.textContent !== 'Download') return 'did not go back to idle';
-      if (t.$('button.btn') !== b) return 'button drawn again';
+      if (b.classList.contains('gk-is-done') || b.querySelector('.gk-edge__ring') || b.querySelector(':scope > span')!.textContent !== 'Download') return 'did not go back to idle';
+      if (t.$('button.gk-btn') !== b) return 'button drawn again';
     },
   },
   {
     name: 'HoldButton',
     render: ({ log }) => <HoldButton duration={0.3} hint="Hold to delete" done="Deleted" onConfirm={() => log('confirm')} onCancel={(b, h, p) => log('cancel', typeof p)}>Delete bike</HoldButton>,
     check: async (root, t) => {
-      const b = t.$('button.btn.hold.hold--fill.hold--bad')!;
-      if (!b || !b.querySelector('.hold__fill .hold__face')) return 'markup differs';
+      const b = t.$('button.gk-btn.gk-hold.gk-hold--fill.gk-hold--bad')!;
+      if (!b || !b.querySelector('.gk-hold__fill .gk-hold__face')) return 'markup differs';
       b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 1, pointerType: 'mouse' }));
       await t.sleep(60);
       b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 1, pointerType: 'mouse' }));
@@ -276,55 +276,55 @@ export default [
       if (t.logged[0]?.[0] !== 'cancel' || t.logged[0]?.[1] !== 'number') return 'early release: onCancel not called';
       b.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerId: 2, pointerType: 'mouse' }));
       await t.sleep(600);
-      if (!t.logged.some((e) => e[0] === 'confirm') || !b.classList.contains('is-done')) return 'full hold did not confirm';
+      if (!t.logged.some((e) => e[0] === 'confirm') || !b.classList.contains('gk-is-done')) return 'full hold did not confirm';
       b.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerId: 2, pointerType: 'mouse' }));
     },
   },
   {
     name: 'HoldButton · ring',
     render: () => <HoldButton look="ring" tone="accent" icon="trash">Delete</HoldButton>,
-    check: (root, t) => (t.$('button.iconbtn.hold--ring[aria-label="Delete"] > .hold__ring .hold__arc') ? '' : 'ring markup differs'),
+    check: (root, t) => (t.$('button.gk-iconbtn.gk-hold--ring[aria-label="Delete"] > .gk-hold__ring .gk-hold__arc') ? '' : 'ring markup differs'),
   },
   {
     name: 'ExpandSearch',
     render: ({ log }) => <SearchDemo log={log} />,
     check: async (root, t) => {
-      const box = t.$('form.xs[role="search"]')!;
-      if (!box || !t.$('.xs > .xs__btn') || !t.$('.xs > input.xs__input') || !t.$('.xs > .xs__close')) return 'markup differs from searchField()';
-      await t.click('.xs__btn'); await t.sleep(700);
-      if (!box.classList.contains('is-open') || !t.logged.some((e) => e[0] === 'open')) return 'did not open';
-      await t.type('.xs__input', 'abc'); await t.sleep(50);
+      const box = t.$('form.gk-xs[role="search"]')!;
+      if (!box || !t.$('.gk-xs > .gk-xs__btn') || !t.$('.gk-xs > input.gk-xs__input') || !t.$('.gk-xs > .gk-xs__close')) return 'markup differs from searchField()';
+      await t.click('.gk-xs__btn'); await t.sleep(700);
+      if (!box.classList.contains('gk-is-open') || !t.logged.some((e) => e[0] === 'open')) return 'did not open';
+      await t.type('.gk-xs__input', 'abc'); await t.sleep(50);
       if (t.$('output')!.textContent !== 'abc') return 'typing did not reach onChange';
       (box as HTMLFormElement).requestSubmit(); await t.sleep(50);
       if (!t.logged.some((e) => e[0] === 'search' && e[1] === 'abc')) return 'onSearch not called';
       await t.click('.set'); await t.sleep(50);
-      if ((t.$('.xs__input') as HTMLInputElement).value !== 'honda') return 'controlled value not put in the field';
-      await t.key('.xs__input', 'Escape'); await t.sleep(400);
+      if ((t.$('.gk-xs__input') as HTMLInputElement).value !== 'honda') return 'controlled value not put in the field';
+      await t.key('.gk-xs__input', 'Escape'); await t.sleep(400);
       if (t.$('output')!.textContent !== '') return 'Escape did not clear';
-      if (t.$('form.xs') !== box) return 'drawn again';
+      if (t.$('form.gk-xs') !== box) return 'drawn again';
     },
   },
   {
     name: 'LiquidTabs',
     render: ({ log }) => <LiquidDemo log={log} />,
     check: async (root, t) => {
-      const nav = t.$('nav.lq[aria-label="Phone tabs"]')!;
-      const tabs = t.$$('.lq > .lq__tab');
-      if (!nav || tabs.length !== 4 || !t.$('.lq > .lq__goo > .lq__bub') || !t.$('.lq > svg.lq__defs filter')) return 'markup differs from liquidBar()';
+      const nav = t.$('nav.gk-lq[aria-label="Phone tabs"]')!;
+      const tabs = t.$$('.gk-lq > .gk-lq__tab');
+      if (!nav || tabs.length !== 4 || !t.$('.gk-lq > .gk-lq__goo > .gk-lq__bub') || !t.$('.gk-lq > svg.gk-lq__defs filter')) return 'markup differs from liquidBar()';
       if (tabs[1].getAttribute('aria-current') !== 'page') return 'value not active';
       await t.click(tabs[3]); await t.sleep(900);
-      if (t.logged[0]?.[0] !== 3 || tabs[3].getAttribute('aria-current') !== 'page' || !tabs[3].classList.contains('is-on')) return 'click did not select';
+      if (t.logged[0]?.[0] !== 3 || tabs[3].getAttribute('aria-current') !== 'page' || !tabs[3].classList.contains('gk-is-on')) return 'click did not select';
       await t.click('.first'); await t.sleep(900);
       if (tabs[0].getAttribute('aria-current') !== 'page' || tabs[3].hasAttribute('aria-current')) return 'value change did not move it';
-      if (t.$('nav.lq') !== nav) return 'drawn again';
+      if (t.$('nav.gk-lq') !== nav) return 'drawn again';
     },
   },
   {
     name: 'Burger',
     render: ({ log }) => <BurgerDemo log={log} />,
     check: async (root, t) => {
-      const b = t.$('button.iconbtn[aria-controls="main-menu"]')!;
-      if (!b || t.$$('.burger > i').length !== 3 || b.getAttribute('aria-label') !== 'Open menu') return 'markup differs';
+      const b = t.$('button.gk-iconbtn[aria-controls="main-menu"]')!;
+      if (!b || t.$$('.gk-burger > i').length !== 3 || b.getAttribute('aria-label') !== 'Open menu') return 'markup differs';
       await t.click(b); await t.sleep(600);
       if (b.getAttribute('aria-expanded') !== 'true' || b.getAttribute('aria-label') !== 'Close menu' || t.logged[0]?.[0] !== true) return 'click did not open';
       if (t.$('#main-menu')!.hidden) return 'menu not shown';
@@ -336,7 +336,7 @@ export default [
     name: 'Burger · uncontrolled',
     render: () => <Burger defaultOpen escape={false} words={{ open: 'เปิดเมนู', close: 'ปิดเมนู' }} />,
     check: async (root, t) => {
-      const b = t.$('button.iconbtn')!;
+      const b = t.$('button.gk-iconbtn')!;
       if (b.getAttribute('aria-expanded') !== 'true' || b.getAttribute('aria-label') !== 'ปิดเมนู') return 'defaultOpen ignored';
       await t.click(b); await t.sleep(50);
       if (b.getAttribute('aria-expanded') !== 'false') return 'click did not close';

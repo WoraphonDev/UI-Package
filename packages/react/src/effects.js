@@ -31,19 +31,19 @@ const svgOf = (html, className) => {
   const inner = html.slice(html.indexOf('>') + 1, html.lastIndexOf('</svg>'));
   return () => h('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true, dangerouslySetInnerHTML: { __html: inner } });
 };
-const BinSvg = svgOf(M.binIcon, 'bin');
-const DownloadSvg = svgOf(M.downloadIcon, 'dl');
+const BinSvg = svgOf(M.binIcon, 'gk-bin');
+const DownloadSvg = svgOf(M.downloadIcon, 'gk-dl');
 const btnSig = (p) => [p.variant, p.size, p.block, p.className, p.type, textOf(p.children), typeof p.icon === 'string' ? p.icon : ''].join('|');
 
 /* ------------------------------------------------------------------ indicator */
 
-const ACTIVE = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], .is-active';
+const ACTIVE = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], .gk-is-active';
 
 /**
  * const pill = useIndicator(current, { radius: 99, line: false, lead, trail, cross, selector })
- * <nav className="menu"><span ref={pill} className="menu__pill" />{items with aria-current}</nav>
+ * <nav className="gk-menu"><span ref={pill} className="gk-menu__pill" />{items with aria-current}</nav>
  * Same as indicator(pill, active) + trackIndicator(): when `current` changes, the pill stretches to the
- * element in its parent that matches `selector` (default: aria-current / aria-selected / aria-pressed / .is-active).
+ * element in its parent that matches `selector` (default: aria-current / aria-selected / aria-pressed / .gk-is-active).
  */
 export function useIndicator(active, { selector = ACTIVE, radius, line, lead, trail, cross } = {}) {
   const pill = useRef(null), first = useRef(true);
@@ -65,16 +65,16 @@ export function useIndicator(active, { selector = ACTIVE, radius, line, lead, tr
 }
 
 /**
- * <Indicator as="nav" active={page} className="menu" pillClassName="menu__pill" radius={99}>…buttons with aria-current…</Indicator>
+ * <Indicator as="nav" active={page} className="gk-menu" pillClassName="menu__pill" radius={99}>…buttons with aria-current…</Indicator>
  * A box with a stretchy pill (or underline with line) that follows the active child.
  */
 export const Indicator = forwardRef(function Indicator({ as = 'div', active, selector, radius = 13, line = false, lead, trail, cross, pillClassName, pillStyle, style, children, ...rest }, ref) {
   const pill = useIndicator(active, { selector, radius, line, lead, trail, cross });
   const base = { position: 'absolute', inset: 0, pointerEvents: 'none', opacity: 0 };
-  if (!pillClassName) base.background = 'var(--accent)';
+  if (!pillClassName) base.background = 'var(--gk-accent)';
   // isolation + z-index -1: the pill sits on the box's background but under the items, with no CSS needed
   return h(as, { ref, ...rest, style: { position: 'relative', isolation: 'isolate', ...style } },
-    h('span', { ref: pill, className: cx('indicator__pill', pillClassName), 'aria-hidden': true, style: { ...base, zIndex: -1, ...pillStyle } }),
+    h('span', { ref: pill, className: cx('gk-indicator__pill', pillClassName), 'aria-hidden': true, style: { ...base, zIndex: -1, ...pillStyle } }),
     children);
 });
 
@@ -130,7 +130,7 @@ export function useFeedback() {
       tick: (up, x) => { const el = elOf(x, ref.current); if (el) M.tick(el, !!up); },
     };
   }, []);
-  useEffect(() => () => { for (const el of used.current) { M.g.killTweensOf([el, el.querySelector?.('svg')].filter(Boolean)); el.classList?.remove('is-flash'); } used.current.clear(); }, []);
+  useEffect(() => () => { for (const el of used.current) { M.g.killTweensOf([el, el.querySelector?.('svg')].filter(Boolean)); el.classList?.remove('gk-is-flash'); } used.current.clear(); }, []);
   return api;
 }
 
@@ -308,9 +308,9 @@ export function useTheme({ storageKey = 'gecko:theme', duration, easing } = {}) 
     if (!root.dataset.theme && o.current.storageKey) M.restoreTheme(o.current.storageKey);
     setT(readTheme());
     const sync = () => setT(readTheme());
-    addEventListener('themechange', sync);
+    addEventListener('gk:themechange', sync);
     const mo = new MutationObserver(sync); mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    return () => { removeEventListener('themechange', sync); mo.disconnect(); };
+    return () => { removeEventListener('gk:themechange', sync); mo.disconnect(); };
   }, []);
   const set = useMemo(() => (next, from) => {
     const cur = readTheme();
@@ -328,13 +328,13 @@ export const ThemeToggle = forwardRef(function ThemeToggle({ storageKey, duratio
   const [t, setTheme] = useTheme(defined({ storageKey, duration, easing }));
   const dark = t === 'dark';
   return h('button', {
-    ref, type: 'button', 'aria-label': label, ...rest, className: cx('iconbtn', size && 'iconbtn--' + size, className),
+    ref, type: 'button', 'aria-label': label, ...rest, className: cx('gk-iconbtn', size && 'gk-iconbtn--' + size, className),
     onClick: (e) => {
       onClick?.(e); if (e.defaultPrevented) return;
       const next = dark ? 'light' : 'dark', b = e.currentTarget;
       M.pop(b); setTheme(next, b); onChange?.(next);
     },
-  }, h(Icon, { name: dark ? 'sun' : 'moon', className: dark ? 'i-sun' : 'i-moon' }));
+  }, h(Icon, { name: dark ? 'sun' : 'moon', className: dark ? 'gk-i-sun' : 'gk-i-moon' }));
 });
 
 /* ------------------------------------------------------------------ send / delete */
@@ -444,7 +444,7 @@ function HoldInner({ fref, confirmed, duration, look = 'fill', tone = 'bad', hin
   }, [confirmed]);
   const setRef = (n) => { el.current = n; assignRef(fref, n); };
   if (look === 'ring') {
-    return h('button', { ref: setRef, type: 'button', 'aria-label': textOf(children), ...rest, className: cx('iconbtn', size && 'iconbtn--' + size, className) }, iconNode(icon));
+    return h('button', { ref: setRef, type: 'button', 'aria-label': textOf(children), ...rest, className: cx('gk-iconbtn', size && 'gk-iconbtn--' + size, className) }, iconNode(icon));
   }
   return h(Button, { ref: setRef, variant, size, block, className, icon, ...rest }, textOf(children));
 }
@@ -457,8 +457,8 @@ export const HoldButton = keyed('HoldButton', HoldInner, (p) => [btnSig(p), p.lo
 
 /* ------------------------------------------------------------------ expanding search */
 
-const GLASS_IN = '<g class="xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g>';
-const CROSS_IN = '<path class="xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';
+const GLASS_IN = '<g class="gk-xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g>';
+const CROSS_IN = '<path class="gk-xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="gk-xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';
 const svg2 = (className, html) => h('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true, dangerouslySetInnerHTML: { __html: html } });
 
 function SearchInner({ fref, placeholder = 'Search…', label = 'Search', closeLabel = 'Close search', name = 'q', look = 'outline', size = 'md', width, typing, autoClose, shortcut,
@@ -479,10 +479,10 @@ function SearchInner({ fref, placeholder = 'Search…', label = 'Search', closeL
       const a = api.current; api.current = null; if (!a) return;
       killAll(a.el); a.destroy();
       // leave the markup closed, as React drew it (StrictMode mounts it again on the same element)
-      a.el.classList.remove('is-open', 'is-closing'); M.g.set([a.el, a.input], { clearProps: 'width,transform,opacity' });
-      a.el.querySelector('.xs__btn')?.setAttribute('aria-expanded', 'false');
-      a.input.tabIndex = -1; a.input.placeholder = ''; const c = a.el.querySelector('.xs__close'); if (c) c.tabIndex = -1;
-      a.el.querySelectorAll('.xs__x').forEach((x) => x.setAttribute('stroke-dashoffset', '1'));
+      a.el.classList.remove('gk-is-open', 'gk-is-closing'); M.g.set([a.el, a.input], { clearProps: 'width,transform,opacity' });
+      a.el.querySelector('.gk-xs__btn')?.setAttribute('aria-expanded', 'false');
+      a.input.tabIndex = -1; a.input.placeholder = ''; const c = a.el.querySelector('.gk-xs__close'); if (c) c.tabIndex = -1;
+      a.el.querySelectorAll('.gk-xs__x').forEach((x) => x.setAttribute('stroke-dashoffset', '1'));
     };
   }, []);
   useIsoLayoutEffect(() => { if (api.current) Object.assign(api.current.opts, { key: '', ...opts }); }, [width, typing, autoClose, placeholder, shortcut]);
@@ -495,11 +495,11 @@ function SearchInner({ fref, placeholder = 'Search…', label = 'Search', closeL
   }, [open]);
   return h('form', {
     ref: (n) => { box.current = n; assignRef(fref, n); }, role: 'search', 'data-placeholder': placeholder, ...rest,
-    className: cx('xs', look === 'quiet' && 'xs--quiet', size === 'sm' && 'xs--sm', className),
+    className: cx('gk-xs', look === 'quiet' && 'gk-xs--quiet', size === 'sm' && 'gk-xs--sm', className),
   },
-  h('button', { type: 'button', className: 'xs__btn', 'aria-label': label, 'aria-expanded': 'false', 'aria-controls': id }, svg2('xs__ic', GLASS_IN)),
-  h('input', { className: 'xs__input', id, type: 'search', name, 'aria-label': label, autoComplete: 'off', spellCheck: false, enterKeyHint: 'search', tabIndex: -1, defaultValue: value ?? defaultValue }),
-  h('button', { type: 'button', className: 'xs__close', 'aria-label': closeLabel, tabIndex: -1 }, svg2(undefined, CROSS_IN)));
+  h('button', { type: 'button', className: 'gk-xs__btn', 'aria-label': label, 'aria-expanded': 'false', 'aria-controls': id }, svg2('gk-xs__ic', GLASS_IN)),
+  h('input', { className: 'gk-xs__input', id, type: 'search', name, 'aria-label': label, autoComplete: 'off', spellCheck: false, enterKeyHint: 'search', tabIndex: -1, defaultValue: value ?? defaultValue }),
+  h('button', { type: 'button', className: 'gk-xs__close', 'aria-label': closeLabel, tabIndex: -1 }, svg2(undefined, CROSS_IN)));
 }
 /**
  * <ExpandSearch placeholder="Search bikes…" width={280} shortcut="/" onChange={setQuery} onSearch={go} />
@@ -525,17 +525,17 @@ function LiquidInner({ fref, items = [], value, defaultValue = 0, onChange, mode
   useIsoLayoutEffect(() => { const a = api.current; if (a && typeof v === 'number' && a.index !== v) a.select(v); }, [v]);
   return h('nav', {
     ref: (n) => { nav.current = n; assignRef(fref, n); }, 'aria-label': label, ...rest,
-    className: cx('lq', !labels && 'lq--icons', !goo && 'lq--plain', className), style: { '--lq-goo': `url(#${fid})`, ...style },
+    className: cx('gk-lq', !labels && 'gk-lq--icons', !goo && 'gk-lq--plain', className), style: { '--gk-lq-goo': `url(#${fid})`, ...style },
   },
-  h('svg', { className: 'lq__defs', width: 0, height: 0, 'aria-hidden': true, focusable: 'false' },
+  h('svg', { className: 'gk-lq__defs', width: 0, height: 0, 'aria-hidden': true, focusable: 'false' },
     h('filter', { id: fid, x: '-10%', y: '-90%', width: '120%', height: '280%', colorInterpolationFilters: 'sRGB' },
       h('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 7 }),
       h('feColorMatrix', { values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11' }))),
-  h('span', { className: 'lq__goo', 'aria-hidden': true }, h('span', { className: 'lq__body' }), h('span', { className: 'lq__drop' }), h('span', { className: 'lq__drop' }), h('span', { className: 'lq__bub' })),
-  h('span', { className: 'lq__dot', 'aria-hidden': true }),
+  h('span', { className: 'gk-lq__goo', 'aria-hidden': true }, h('span', { className: 'gk-lq__body' }), h('span', { className: 'gk-lq__drop' }), h('span', { className: 'gk-lq__drop' }), h('span', { className: 'gk-lq__bub' })),
+  h('span', { className: 'gk-lq__dot', 'aria-hidden': true }),
   items.map((it, i) => h(it.href ? (linkAs || 'a') : 'button', {
-    key: i, className: cx('lq__tab', i === first && 'is-on'), ...(it.href ? { href: it.href } : { type: 'button' }), 'aria-current': i === first ? 'page' : undefined,
-  }, h('span', { className: 'lq__ic', 'aria-hidden': true }, iconNode(it.icon)), h('span', { className: 'lq__lb' }, it.label))));
+    key: i, className: cx('gk-lq__tab', i === first && 'gk-is-on'), ...(it.href ? { href: it.href } : { type: 'button' }), 'aria-current': i === first ? 'page' : undefined,
+  }, h('span', { className: 'gk-lq__ic', 'aria-hidden': true }, iconNode(it.icon)), h('span', { className: 'gk-lq__lb' }, it.label))));
 }
 /**
  * <LiquidTabs items={[{ label: 'Home', icon: 'home' }, { label: 'Bikes', icon: 'box' }]} value={tab} onChange={setTab} mode="dip" />
@@ -560,7 +560,7 @@ export const Burger = forwardRef(function Burger({ open, defaultOpen = false, on
     M.burger(el.current, !!on, { duration: first.current ? 0 : duration });
     first.current = false;
   }, [on]);
-  useEffect(() => () => { const b = el.current; if (!b) return; b.__burger?.tl?.kill(); M.g.set(b.querySelectorAll('.burger > i'), { clearProps: 'all' }); delete b.__burger; }, []);
+  useEffect(() => () => { const b = el.current; if (!b) return; b.__burger?.tl?.kill(); M.g.set(b.querySelectorAll('.gk-burger > i'), { clearProps: 'all' }); delete b.__burger; }, []);
   const latest = useLatest({ on, set, escape });
   useEffect(() => {
     if (!escape) return;
@@ -574,7 +574,7 @@ export const Burger = forwardRef(function Burger({ open, defaultOpen = false, on
   }, [escape]);
   return h('button', {
     ref: (n) => { el.current = n; assignRef(ref, n); }, type: 'button', 'aria-expanded': !!on, 'aria-label': on ? w.close : w.open, 'aria-controls': controls || undefined, ...rest,
-    className: cx('iconbtn', size && 'iconbtn--' + size, on && 'is-open', className),
+    className: cx('gk-iconbtn', size && 'gk-iconbtn--' + size, on && 'gk-is-open', className),
     onClick: (e) => { onClick?.(e); if (!e.defaultPrevented) set(!on, e.currentTarget); },
-  }, h('span', { className: cx('burger', iconClassName), 'aria-hidden': true }, h('i'), h('i'), h('i')));
+  }, h('span', { className: cx('gk-burger', iconClassName), 'aria-hidden': true }, h('i'), h('i'), h('i')));
 });

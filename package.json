@@ -15,9 +15,10 @@
     "release": "npm publish --workspaces",
     "check:packages": "node scripts/check-packages.mjs",
     "check:smoke": "node scripts/smoke.mjs",
-    "test": "npm run check:packages && npm run check:react && npm run check:vue && npm run check:smoke",
+    "test": "npm run check:packages && npm run check:react && npm run check:vue && npm run check:smoke && npm run check:layout",
     "check:react": "node scripts/check-react.mjs",
-    "check:vue": "node scripts/check-vue.mjs"
+    "check:vue": "node scripts/check-vue.mjs",
+    "check:layout": "node scripts/check-layout.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",

@@ -1,4 +1,4 @@
-/* Hover: magnetic buttons (.magnetic) and lift ([data-lift]) */
+/* Hover: magnetic buttons (.gk-magnetic) and lift ([data-lift]) */
 import { g, RM, fine, ready, $$ } from './core.js';
 
 /* Both return { els, destroy() }: destroy() removes the listeners and puts the elements back,
@@ -8,7 +8,7 @@ const wired = (offs, els) => ({ els, destroy: () => { offs.splice(0).forEach((f)
 export const magnetic = (root = document, { strength = 0.2, strengthY = 0.28 } = {}) => {
   const offs = [], els = [];
   if (!fine.matches) return wired(offs, els);
-  $$(root.matches?.('.magnetic') ? [root] : $$('.magnetic', root)).forEach((el) => {
+  $$(root.matches?.('.gk-magnetic') ? [root] : $$('.gk-magnetic', root)).forEach((el) => {
     if (el.__mag) return; el.__mag = true; els.push(el);
     const qx = g.quickTo(el, 'x', { duration: 0.5, ease: 'power3.out' });
     const qy = g.quickTo(el, 'y', { duration: 0.5, ease: 'power3.out' });

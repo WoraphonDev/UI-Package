@@ -63,42 +63,42 @@ export const authForm = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const V = { name: '', email: '', remember: true, ...o.values };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const id = `auth${++uid}`;
+  const id = `gk-auth${++uid}`;
 
-  const field = (k, type, auto, extra = '') => `<div class="field auth__field" data-f="${k}"><label for="${id}-${k}">${esc(W[k])}</label>`
-    + `<input class="input" id="${id}-${k}" name="${k}" type="${type}" autocomplete="${auto}"${extra}>`
-    + `<small class="field__hint auth__err" id="${id}-${k}-err" hidden></small></div>`;
-  const grow = (inner, cls = '') => `<div class="auth__grow${cls}" data-only="up" hidden>${inner}</div>`;
+  const field = (k, type, auto, extra = '') => `<div class="gk-field gk-auth__field" data-f="${k}"><label for="${id}-${k}">${esc(W[k])}</label>`
+    + `<input class="gk-input" id="${id}-${k}" name="${k}" type="${type}" autocomplete="${auto}"${extra}>`
+    + `<small class="gk-field__hint gk-auth__err" id="${id}-${k}-err" hidden></small></div>`;
+  const grow = (inner, cls = '') => `<div class="gk-auth__grow${cls}" data-only="up" hidden>${inner}</div>`;
   const forgot = !F.forgot ? '' : typeof F.forgot === 'string'
-    ? `<a class="auth__forgot" href="${esc(F.forgot)}">${esc(W.forgot)}</a>`
-    : `<button type="button" class="auth__forgot">${esc(W.forgot)}</button>`;
+    ? `<a class="gk-auth__forgot" href="${esc(F.forgot)}">${esc(W.forgot)}</a>`
+    : `<button type="button" class="gk-auth__forgot">${esc(W.forgot)}</button>`;
 
-  el.innerHTML = `<form class="auth" novalidate data-mode="in" aria-label="${esc(W.signIn)}">`
-    + `<div class="seg auth__switch" role="group" aria-label="${esc(W.modes)}"><span class="seg__thumb"></span>`
+  el.innerHTML = `<form class="gk-auth" novalidate data-mode="in" aria-label="${esc(W.signIn)}">`
+    + `<div class="gk-seg gk-auth__switch" role="group" aria-label="${esc(W.modes)}"><span class="gk-seg__thumb"></span>`
     + `<button type="button" data-v="in" aria-pressed="true">${esc(W.signIn)}</button><button type="button" data-v="up" aria-pressed="false">${esc(W.signUp)}</button></div>`
     + (F.name ? grow(field('name', 'text', 'name', ` value="${esc(V.name)}"`)) : '')
     + field('email', 'email', 'email', ` value="${esc(V.email)}" inputmode="email" autocapitalize="off" spellcheck="false" placeholder="${esc(W.emailPh)}"`)
     + field('password', 'password', 'current-password')
-    + (o.meter ? grow('', ' auth__meter') : '')
+    + (o.meter ? grow('', ' gk-auth__meter') : '')
     + (F.confirm ? grow(field('confirm', 'password', 'new-password')) : '')
-    + (F.remember || forgot ? `<div class="auth__row">${F.remember ? `<label class="auth__check"><button type="button" class="check" role="checkbox" aria-checked="${!!V.remember}" aria-labelledby="${id}-rem">${icon('check')}</button><span id="${id}-rem">${esc(W.remember)}</span></label>` : '<span></span>'}${forgot}</div>` : '')
-    + `<button type="submit" class="btn btn--primary btn--lg btn--block auth__go"><span class="auth__roll"><span>${esc(W.signIn)}</span></span><span class="auth__spin" aria-hidden="true"></span></button>`
-    + '<p class="auth__msg" role="status" aria-live="polite"></p></form>';
+    + (F.remember || forgot ? `<div class="gk-auth__row">${F.remember ? `<label class="gk-auth__check"><button type="button" class="gk-check" role="checkbox" aria-checked="${!!V.remember}" aria-labelledby="${id}-rem">${icon('check')}</button><span id="${id}-rem">${esc(W.remember)}</span></label>` : '<span></span>'}${forgot}</div>` : '')
+    + `<button type="submit" class="gk-btn gk-btn--primary gk-btn--lg gk-btn--block gk-auth__go"><span class="gk-auth__roll"><span>${esc(W.signIn)}</span></span><span class="gk-auth__spin" aria-hidden="true"></span></button>`
+    + '<p class="gk-auth__msg" role="status" aria-live="polite"></p></form>';
 
   const form = el.firstElementChild;
   const q = (s) => form.querySelector(s);
   const inputs = Object.fromEntries(ORDER.map((k) => [k, q(`input[name="${k}"]`)]).filter(([, i]) => i));
-  const thumb = q('.seg__thumb'), modeBtns = $$('.auth__switch button', form), grows = $$('.auth__grow', form), meterWrap = q('.auth__meter');
-  const go = q('.auth__go'), roll = q('.auth__roll'), msg = q('.auth__msg'), check = q('.auth__check .check'), forgotEl = q('.auth__forgot');
+  const thumb = q('.gk-seg__thumb'), modeBtns = $$('.gk-auth__switch button', form), grows = $$('.gk-auth__grow', form), meterWrap = q('.gk-auth__meter');
+  const go = q('.gk-auth__go'), roll = q('.gk-auth__roll'), msg = q('.gk-auth__msg'), check = q('.gk-auth__check .gk-check'), forgotEl = q('.gk-auth__forgot');
   const eye = passwordToggle(inputs.password, { words: { show: W.show, hide: W.hide } });
-  const stopTrack = M.trackIndicator(thumb, () => q('.auth__switch [aria-pressed="true"]'), { radius: 99 });
+  const stopTrack = M.trackIndicator(thumb, () => q('.gk-auth__switch [aria-pressed="true"]'), { radius: 99 });
   let mode = '', meter = null, busy = false, first = true;
   const live = (k) => !!inputs[k] && (k === 'email' || k === 'password' || mode === 'up');
 
   /* ---------- small motions ---------- */
   const say = (t, tone = '') => {
     msg.textContent = t;
-    msg.className = `auth__msg${tone ? ` is-${tone}` : ''}`;
+    msg.className = `gk-auth__msg${tone ? ` gk-is-${tone}` : ''}`;
     g.killTweensOf(msg);
     if (t && !RM()) g.fromTo(msg, { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out', clearProps: 'transform,opacity' });
   };
@@ -129,13 +129,13 @@ export const authForm = (el, opts = {}) => {
   /* ---------- errors ---------- */
   const setErr = (k, text) => {
     const inp = inputs[k]; if (!inp) return;
-    const f = inp.closest('.field'), e = f.querySelector('.auth__err'), was = !e.hidden;
+    const f = inp.closest('.gk-field'), e = f.querySelector('.gk-auth__err'), was = !e.hidden;
     if (text) {
-      inp.setAttribute('aria-invalid', 'true'); f.classList.add('is-bad');
+      inp.setAttribute('aria-invalid', 'true'); f.classList.add('gk-is-bad');
       e.textContent = text; e.hidden = false; describe(inp, e.id, true);
       if (!was && !RM()) g.fromTo(e, { opacity: 0, y: -4 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out', clearProps: 'transform,opacity' });
     } else {
-      inp.removeAttribute('aria-invalid'); f.classList.remove('is-bad');
+      inp.removeAttribute('aria-invalid'); f.classList.remove('gk-is-bad');
       e.textContent = ''; e.hidden = true; describe(inp, e.id, false);
     }
   };
@@ -176,7 +176,7 @@ export const authForm = (el, opts = {}) => {
     mode = m; form.dataset.mode = m;
     form.setAttribute('aria-label', up ? W.signUp : W.signIn);
     modeBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === m));
-    M.indicator(thumb, q(`.auth__switch [data-v="${m}"]`), { radius: 99, animate: animate && !first });
+    M.indicator(thumb, q(`.gk-auth__switch [data-v="${m}"]`), { radius: 99, animate: animate && !first });
     const pw = inputs.password;
     pw.autocomplete = up ? 'new-password' : 'current-password';
     pw.placeholder = up ? W.newPasswordPh : '';
@@ -200,7 +200,7 @@ export const authForm = (el, opts = {}) => {
   /* ---------- busy + submit ---------- */
   const setBusy = (v) => {
     busy = v;
-    form.classList.toggle('is-busy', v); form.classList.toggle('auth--still', RM());
+    form.classList.toggle('gk-is-busy', v); form.classList.toggle('gk-auth--still', RM());
     v ? form.setAttribute('aria-busy', 'true') : form.removeAttribute('aria-busy');
     v ? go.setAttribute('aria-disabled', 'true') : go.removeAttribute('aria-disabled');
     Object.values(inputs).forEach((i) => { i.readOnly = v; });
@@ -239,13 +239,13 @@ export const authForm = (el, opts = {}) => {
   });
 
   /* ---------- wiring ---------- */
-  on(q('.auth__switch'), 'click', (e) => { const b = e.target.closest('button[data-v]'); if (b && setMode(b.dataset.v)) M.pop(b); });
-  on(q('.auth__switch'), 'keydown', (e) => {
+  on(q('.gk-auth__switch'), 'click', (e) => { const b = e.target.closest('button[data-v]'); if (b && setMode(b.dataset.v)) M.pop(b); });
+  on(q('.gk-auth__switch'), 'keydown', (e) => {
     if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
     e.preventDefault();
     const dir = document.dir === 'rtl' || getComputedStyle(form).direction === 'rtl' ? -1 : 1;
     const next = e.key === 'Home' ? 'in' : e.key === 'End' ? 'up' : (e.key === 'ArrowRight') === (dir === 1) ? 'up' : 'in';
-    setMode(next); q(`.auth__switch [data-v="${next}"]`).focus();
+    setMode(next); q(`.gk-auth__switch [data-v="${next}"]`).focus();
   });
   on(form, 'input', (e) => {               // a red field is checked again on every key and clears once fixed
     const k = e.target.name;
@@ -254,7 +254,7 @@ export const authForm = (el, opts = {}) => {
     if (!bad.length) return;
     const errs = findErrs();
     bad.forEach((x) => setErr(x, errs[x] || ''));
-    if (!ORDER.some((x) => inputs[x]?.getAttribute('aria-invalid') === 'true') && msg.classList.contains('is-bad')) say('');
+    if (!ORDER.some((x) => inputs[x]?.getAttribute('aria-invalid') === 'true') && msg.classList.contains('gk-is-bad')) say('');
   });
   if (check) on(check, 'click', () => { if (busy) return; check.setAttribute('aria-checked', check.getAttribute('aria-checked') !== 'true'); M.pop(check); });
   if (forgotEl && forgotEl.tagName === 'BUTTON') on(forgotEl, 'click', () => o.onForgot?.(inputs.email.value.trim(), api));

@@ -42,14 +42,14 @@ const FONTS = {
 const themeVars = (c) => {
   const a = c.accent, r = +c.radius;
   return {
-    '--accent': a,
-    '--accent-2': `color-mix(in oklab, ${a} 84%, black)`,
-    '--accent-ink': inkFor(a),
-    '--accent-soft': `color-mix(in oklab, ${a} 14%, var(--card))`,
-    '--accent-line': `color-mix(in oklab, ${a} 38%, var(--card))`,
-    '--accent-grad': `linear-gradient(140deg, ${a}, color-mix(in oklab, ${a} 60%, #c04cf0))`,
-    '--r-lg': `${r}px`, '--r': `${Math.round(r * 0.7)}px`, '--r-sm': `${Math.round(r * 0.5)}px`, '--r-xs': `${Math.round(r * 0.4)}px`,
-    '--font': FONTS[c.font][1],
+    '--gk-accent': a,
+    '--gk-accent-2': `color-mix(in oklab, ${a} 84%, black)`,
+    '--gk-accent-ink': inkFor(a),
+    '--gk-accent-soft': `color-mix(in oklab, ${a} 14%, var(--gk-card))`,
+    '--gk-accent-line': `color-mix(in oklab, ${a} 38%, var(--gk-card))`,
+    '--gk-accent-grad': `linear-gradient(140deg, ${a}, color-mix(in oklab, ${a} 60%, #c04cf0))`,
+    '--gk-r-lg': `${r}px`, '--gk-r': `${Math.round(r * 0.7)}px`, '--gk-r-sm': `${Math.round(r * 0.5)}px`, '--gk-r-xs': `${Math.round(r * 0.4)}px`,
+    '--gk-font': FONTS[c.font][1],
   };
 };
 const applyTheme = (stage, c) => {
@@ -110,7 +110,7 @@ import { Button } from '@gecko-ui-kit/vue'
           <div class="st-demo__kpis">
             ${C.kpi('Hours planned', '<span data-n="hours">0</span>')}
             ${C.kpi('Shifts', '<span data-n="shifts">0</span>')}
-            ${C.kpi('Covered', '<span data-n="cover">0</span>%', '', 'kpi--accent')}
+            ${C.kpi('Covered', '<span data-n="cover">0</span>%', '', 'gk-kpi--accent')}
           </div>
           <ul class="st-demo__list">${people.slice(0, 3).map((p) => `<li>${C.cell(p, p.role)}${C.meter(0)}</li>`).join('')}</ul>
         </div>`,
@@ -122,14 +122,14 @@ import { Button } from '@gecko-ui-kit/vue'
               M.count(el, d[el.dataset.n], fmt, { from: first ? 0 : undefined, delay: first ? 0.25 + i * 0.06 : 0 });
               if (!first) M.flash(el.closest('b'));
             });
-            M.$$('.meter > i', root).forEach((bar, i) => M.meter(bar, d.f[i], first ? 0.45 + i * 0.05 : i * 0.04));
+            M.$$('.gk-meter > i', root).forEach((bar, i) => M.meter(bar, d.f[i], first ? 0.45 + i * 0.05 : i * 0.04));
           };
           M.title(root.querySelector('.st-demo__title'));
-          M.rise(root.querySelectorAll('.kpi'), { delay: 0.1 });
+          M.rise(root.querySelectorAll('.gk-kpi'), { delay: 0.1 });
           M.slide(root.querySelectorAll('.st-demo__list li'), { delay: 0.3, stagger: 0.06 });
           set('week', true);
           // bindAll (run by the playground) already made the seg stretchy; we only listen for the change
-          root.querySelector('.seg').addEventListener('click', (e) => {
+          root.querySelector('.gk-seg').addEventListener('click', (e) => {
             const b = e.target.closest('button[data-v]'); if (b) set(b.dataset.v, false);
           });
         },
@@ -141,22 +141,22 @@ const card = document.querySelector('.overview')
 bindAll(card)                                    // makes the seg's thumb stretchy
 
 title(card.querySelector('h3'))                  // letters roll up
-rise(card.querySelectorAll('.kpi'))              // tiles rise one after another
+rise(card.querySelectorAll('.gk-kpi'))              // tiles rise one after another
 slide(card.querySelectorAll('li'), { delay: 0.3 })
 
 const hours = card.querySelector('[data-n="hours"]')
 count(hours, 312, (v) => Math.round(v).toLocaleString())
-card.querySelectorAll('.meter > i').forEach((bar, i) => meter(bar, [0.82, 0.64, 0.91][i]))` },
+card.querySelectorAll('.gk-meter > i').forEach((bar, i) => meter(bar, [0.82, 0.64, 0.91][i]))` },
           { label: 'HTML', lang: 'html', code: `<div class="overview">
   <h3>Good morning, Pim</h3>
-  <div class="seg" data-seg="range">
-    <span class="seg__thumb"></span>
+  <div class="gk-seg" data-seg="range">
+    <span class="gk-seg__thumb"></span>
     <button data-v="week" aria-pressed="true">Week</button>
     <button data-v="month" aria-pressed="false">Month</button>
   </div>
-  <div class="kpi"><small>Hours planned</small><b><span data-n="hours">0</span></b></div>
+  <div class="gk-kpi"><small>Hours planned</small><b><span data-n="hours">0</span></b></div>
   <ul>
-    <li>Pim Wong <span class="meter"><i></i></span></li>
+    <li>Pim Wong <span class="gk-meter"><i></i></span></li>
   </ul>
 </div>` },
         ],
@@ -214,20 +214,28 @@ import './my-styles.css'               // your own styles and brand last` },
 <link rel="stylesheet" href="node_modules/@gecko-ui-kit/shell/style.css">
 <link rel="stylesheet" href="my-styles.css">` },
           ])}
-          <p>Want only the variables without the reset? Use <code>@gecko-ui-kit/tokens/tokens.css</code> instead of <code>style.css</code>.</p>`,
+          <p>Want only the variables without the reset? Use <code>@gecko-ui-kit/tokens/tokens.css</code> instead of <code>style.css</code>.</p>
+          <p><b>Already have your own styles?</b> Every class Gecko draws starts with <code>gk-</code> and every variable with <code>--gk-</code>, and the reset only touches Gecko's own elements, so your <code>.btn</code>, <code>.card</code> or <code>--accent</code> stay as they are. Want Gecko to set the page font and background too? Also load <code>@gecko-ui-kit/tokens/page.css</code>. To match your look, set the variables in your own CSS:</p>
+          ${codeBlock([{ label: 'my-styles.css', lang: 'css', code: `:root {
+  --gk-font: 'Prompt', system-ui, sans-serif;
+  --gk-accent: #006ce4; --gk-accent-2: #0057b8; --gk-accent-soft: #ebf3ff;  /* main buttons, links, focus */
+  --gk-selected: #ffb700; --gk-selected-ink: #1a1a1a;  /* chosen segment, chip, tab line, page */
+  --gk-r-btn: 10px; --gk-r-field: 10px; --gk-r-tag: 6px; --gk-r-pill: 10px;  /* corners */
+  --gk-w-strong: 500;                                   /* lighter buttons and labels */
+}` }])}`,
       },
       {
         title: 'Hello, Gecko',
         desc: 'The smallest useful page: a card that rises in, and a button that shows a toast. Click it.',
         stage: { height: 220 },
-        html: () => `<div class="card st-hello">
+        html: () => `<div class="gk-card st-hello">
           <h3>Hello, Gecko</h3>
-          <p class="muted">Your first card, with motion.</p>
+          <p class="gk-muted">Your first card, with motion.</p>
           ${C.btn('Say hi', { variant: 'primary', icon: 'sparkle', magnetic: true })}
         </div>`,
         mount: (stage) => {
           M.rise(stage.querySelector('.st-hello'));
-          stage.querySelector('.btn').addEventListener('click', (e) => { M.pop(e.currentTarget); O.toast('Hi there!', { icon: 'sparkle' }); });
+          stage.querySelector('.gk-btn').addEventListener('click', (e) => { M.pop(e.currentTarget); O.toast('Hi there!', { icon: 'sparkle' }); });
         },
         code: [
           { label: 'main.js', lang: 'js', code: `import '@gecko-ui-kit/tokens/style.css'
@@ -240,15 +248,15 @@ import { btn, bindAll } from '@gecko-ui-kit/components'
 import { toast } from '@gecko-ui-kit/overlays'
 
 const app = document.querySelector('#app')
-app.innerHTML = \`<div class="card">
+app.innerHTML = \`<div class="gk-card">
   <h3>Hello, Gecko</h3>
-  <p class="muted">Your first card, with motion.</p>
+  <p class="gk-muted">Your first card, with motion.</p>
   \${btn('Say hi', { variant: 'primary', icon: 'sparkle', magnetic: true })}
 </div>\`
 
 bindAll(app)                 // hover effects, seg, switches…
-rise(app.querySelector('.card'))
-app.querySelector('.btn').addEventListener('click', () => toast('Hi there!', { icon: 'sparkle' }))` },
+rise(app.querySelector('.gk-card'))
+app.querySelector('.gk-btn').addEventListener('click', () => toast('Hi there!', { icon: 'sparkle' }))` },
           { label: 'index.html', lang: 'html', code: `<!doctype html>
 <html lang="en">
 <head>
@@ -274,11 +282,13 @@ npm run dev` },
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.1/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.9/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.21/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.6/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.2/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.2/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.10/motion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.22/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.7/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.3/style.css">
+  <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.2/page.css">
 
   <!-- Tell the browser where "@gecko-ui-kit/…" and "gsap" live -->
   <script type="importmap">
@@ -286,11 +296,11 @@ npm run dev` },
     "imports": {
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
-      "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.3/index.js",
-      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.9/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.21/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.6/index.js",
-      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.2/index.js"
+      "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
+      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.10/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.22/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.7/index.js",
+      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.3/index.js"
     }
   }
   </script>
@@ -302,9 +312,9 @@ npm run dev` },
     import { btn, bindAll } from '@gecko-ui-kit/components'
 
     const app = document.querySelector('#app')
-    app.innerHTML = '<div class="card">' + btn('Hello', { variant: 'primary' }) + '</div>'
+    app.innerHTML = '<div class="gk-card">' + btn('Hello', { variant: 'primary' }) + '</div>'
     bindAll(app)
-    rise(app.querySelector('.card'))
+    rise(app.querySelector('.gk-card'))
   </script>
 </body>
 </html>`, 'html')}
@@ -312,7 +322,7 @@ npm run dev` },
       },
     ],
     api: [
-      ['@gecko-ui-kit/tokens', 'CSS only. <code>style.css</code> = variables + reset, <code>tokens.css</code> = variables only, <code>base.css</code> = reset only.'],
+      ['@gecko-ui-kit/tokens', 'CSS only. <code>style.css</code> = variables + a reset for Gecko pieces only, <code>tokens.css</code> = variables only, <code>base.css</code> = that reset only, <code>page.css</code> = optional page defaults (body font, background, links, focus ring).'],
       ['@gecko-ui-kit/icons', 'JS only: <code>icon</code>, <code>ICONS</code>, <code>register</code>.'],
       ['@gecko-ui-kit/motion', 'JS + <code>motion.css</code>. Needs <code>gsap</code>.'],
       ['@gecko-ui-kit/components', 'JS + <code>style.css</code>. Uses icons and motion.'],
@@ -559,7 +569,7 @@ const nav = [{ label: 'Rentals', items: [
             </div>
           </div>
           <div class="st-th__side">
-            ${C.kpi('Tasks done', '<span data-count="128">0</span>', '+12 this week', 'kpi--accent')}
+            ${C.kpi('Tasks done', '<span data-count="128">0</span>', '+12 this week', 'gk-kpi--accent')}
             <div class="st-th__chip">${icon('sparkle')}<span>Brand gradient</span></div>
           </div>
         </div>`,
@@ -574,18 +584,18 @@ const nav = [{ label: 'Rentals', items: [
           return [
             { label: 'CSS', lang: 'css', code: `/* your-brand.css — load it after the Gecko UI Kit CSS files */
 :root {
-  --accent: ${c.accent};
-  --accent-2: ${v['--accent-2']};      /* hover */
-  --accent-ink: ${v['--accent-ink']};                     /* text on the accent */
-  --accent-soft: ${v['--accent-soft']};
-  --accent-line: ${v['--accent-line']};
-  --accent-grad: ${v['--accent-grad']};
-  --r-lg: ${v['--r-lg']}; --r: ${v['--r']}; --r-sm: ${v['--r-sm']}; --r-xs: ${v['--r-xs']};
-  --font: ${v['--font']};
+  --gk-accent: ${c.accent};
+  --gk-accent-2: ${v['--gk-accent-2']};      /* hover */
+  --gk-accent-ink: ${v['--gk-accent-ink']};                     /* text on the accent */
+  --gk-accent-soft: ${v['--gk-accent-soft']};
+  --gk-accent-line: ${v['--gk-accent-line']};
+  --gk-accent-grad: ${v['--gk-accent-grad']};
+  --gk-r-lg: ${v['--gk-r-lg']}; --gk-r: ${v['--gk-r']}; --gk-r-sm: ${v['--gk-r-sm']}; --gk-r-xs: ${v['--gk-r-xs']};
+  --gk-font: ${v['--gk-font']};
 }
 /* dark mode can have its own accent if you like */
 [data-theme="dark"] {
-  --accent: ${c.accent};
+  --gk-accent: ${c.accent};
 }` },
             { label: 'JS', lang: 'js', code: `import { restoreTheme, theme } from '@gecko-ui-kit/motion'
 
@@ -600,23 +610,23 @@ theme('${c.mode}', button)            // switch to ${c.mode}, with a circle reve
         stage: { height: 200 },
         html: () => `<div class="st-mode">
           ${C.seg('mode', [['light', 'Light', 'sun'], ['dark', 'Dark', 'moon']], M.getTheme(), { size: 'lg' })}
-          <p class="muted">Saved for next time, too.</p>
+          <p class="gk-muted">Saved for next time, too.</p>
         </div>`,
         mount: (stage) => {
-          const s = stage.querySelector('.seg');
+          const s = stage.querySelector('.gk-seg');
           s.addEventListener('click', (e) => {
             const b = e.target.closest('button[data-v]'); if (!b) return;
             M.theme(b.dataset.v, b, { storageKey: 'tandem-pg:theme' });
           });
           // keep the seg in step when the theme changes somewhere else (e.g. the top bar)
           const sync = () => {
-            if (!s.isConnected) { removeEventListener('themechange', sync); return; } // demo is gone
+            if (!s.isConnected) { removeEventListener('gk:themechange', sync); return; } // demo is gone
             const b = s.querySelector(`[data-v="${M.getTheme()}"]`); if (!b || b.getAttribute('aria-pressed') === 'true') return;
             s.querySelectorAll('button[data-v]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-            M.indicator(s.querySelector('.seg__thumb'), b, { radius: 99 });
+            M.indicator(s.querySelector('.gk-seg__thumb'), b, { radius: 99 });
           };
-          addEventListener('themechange', sync);
-          return () => removeEventListener('themechange', sync);
+          addEventListener('gk:themechange', sync);
+          return () => removeEventListener('gk:themechange', sync);
         },
         code: [
           { label: 'JS', lang: 'js', code: `import { theme, toggleTheme, getTheme, restoreTheme } from '@gecko-ui-kit/motion'
@@ -630,11 +640,11 @@ button.addEventListener('click', () => {
 
 // or pick one: theme('dark', button)
 // react to changes anywhere:
-addEventListener('themechange', (e) => console.log('now', e.detail, getTheme()))` },
+addEventListener('gk:themechange', (e) => console.log('now', e.detail, getTheme()))` },
           { label: 'HTML', lang: 'html', code: `<!-- dark mode is just this attribute on <html> -->
 <html data-theme="dark">
   …
-  <button class="iconbtn theme-btn" aria-label="Switch theme">…</button>
+  <button class="gk-iconbtn theme-btn" aria-label="Switch theme">…</button>
 </html>` },
         ],
       },
@@ -642,7 +652,7 @@ addEventListener('themechange', (e) => console.log('now', e.detail, getTheme()))
         title: 'Three ways to theme',
         body: `<ol>
             <li><b>Whole site.</b> Put your variables in <code>:root</code>, in a CSS file you load after the Gecko UI Kit files. This is what most projects need.</li>
-            <li><b>Just one section.</b> Put them on a class instead, like <code>.promo { --accent: #0f9f9a; }</code>. Everything inside picks them up. If you change <code>--accent</code> there, set <code>--accent-grad</code> there too, because it is built from the accent.</li>
+            <li><b>Just one section.</b> Put them on a class instead, like <code>.promo { --gk-accent: #0f9f9a; }</code>. Everything inside picks them up. If you change <code>--gk-accent</code> there, set <code>--gk-accent-grad</code> there too, because it is built from the accent.</li>
             <li><b>Dark mode.</b> Add <code>data-theme="dark"</code> to <code>&lt;html&gt;</code>, or let <code>theme()</code> do it with the circle reveal. Override dark values inside <code>[data-theme="dark"] { … }</code>.</li>
           </ol>
           <p>The full list of variables is on the <a href="#/foundations/colors">Colours</a>, <a href="#/foundations/type">Typography</a>, <a href="#/foundations/spacing">Spacing</a> and <a href="#/foundations/shadows">Shadows</a> pages. If you change the font, remember to load it too (for example from Google Fonts).</p>`,
@@ -653,7 +663,7 @@ addEventListener('themechange', (e) => console.log('now', e.detail, getTheme()))
       ['toggleTheme(button, opts)', 'Flip between light and dark.'],
       ['getTheme()', 'Returns <code>\'light\'</code> or <code>\'dark\'</code>.'],
       ['restoreTheme(storageKey)', 'Apply the saved theme. Call it as early as you can.'],
-      ['themechange event', 'Fired on <code>window</code> after a switch; <code>e.detail</code> is the new theme.'],
+      ['gk:themechange event', 'Fired on <code>window</code> after a switch; <code>e.detail</code> is the new theme.'],
     ],
   },
 };

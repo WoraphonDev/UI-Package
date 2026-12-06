@@ -4,9 +4,9 @@ import type { IconLike } from './core.js';
 type ButtonAttrs = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'onChange' | 'value' | 'defaultValue'>;
 type DivAttrs = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'>;
 
-/** An option: [value, label, icon?], { value, label, icon, disabled } or a plain string. */
-export type Option<V extends string = string> = [V, React.ReactNode?, IconLike?] | { value: V; label?: React.ReactNode; icon?: IconLike; disabled?: boolean } | V;
-export function normOption<V extends string>(o: Option<V>): { value: V; label: React.ReactNode; icon?: IconLike; disabled?: boolean };
+/** An option: [value, label, icon?, count?], { value, label, icon, count, disabled } or a plain string. count: a number shown after the label (Segmented). */
+export type Option<V extends string = string> = [V, React.ReactNode?, IconLike?, (number | string)?] | { value: V; label?: React.ReactNode; icon?: IconLike; count?: number | string; disabled?: boolean } | V;
+export function normOption<V extends string>(o: Option<V>): { value: V; label: React.ReactNode; icon?: IconLike; count?: number | string; disabled?: boolean };
 
 export interface SwitchProps extends ButtonAttrs {
   checked?: boolean;
@@ -153,7 +153,7 @@ export interface OtpProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'on
   /** Put the cursor in the first box. */
   autoFocus?: boolean;
 }
-/** <Otp length={6} split onComplete={(code) => verify(code)} /> — ref is the .otp element. */
+/** <Otp length={6} split onComplete={(code) => verify(code)} /> — ref is the .gk-otp element. */
 export const Otp: React.ForwardRefExoticComponent<OtpProps & React.RefAttributes<HTMLDivElement>>;
 
 export {};

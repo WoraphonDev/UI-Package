@@ -38,7 +38,7 @@ export const rangeSlider = (el, opts = {}) => {
   if (!el) return null;
   const o = { min: 0, max: 100, step: 1, value: null, minGap: 0, format: null, parse: null, marks: null, histogram: null, inputs: false, name: '', label: '', disabled: false, onInput: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const id = `rs${++seq}`;
+  const id = `gk-rs${++seq}`;
   const min = +o.min, max = Math.max(+o.max, min + 1e-9), span = max - min, step = Math.abs(+o.step) || 1;
   const gap = Math.max(0, +o.minGap || 0);
   const dec = (String(step).split('.')[1] || '').length;
@@ -64,29 +64,29 @@ export const rangeSlider = (el, opts = {}) => {
   const marks = (typeof o.marks === 'number' && o.marks > 0
     ? Array.from({ length: Math.floor(span / o.marks + 1e-9) + 1 }, (_, i) => min + i * o.marks)
     : Array.isArray(o.marks) ? o.marks.map(Number) : []).filter((v) => Number.isFinite(v) && v >= min && v <= max);
-  const thumb = (i) => `<div class="rs__thumb" data-i="${i}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(i ? W.max : W.min)}" aria-orientation="horizontal"${o.disabled ? ' aria-disabled="true"' : ''}><span class="rs__knob"></span><span class="rs__bubble" aria-hidden="true"></span></div>`;
-  const box = (i) => `<label class="rs__in"><small>${esc(i ? W.max : W.min)}</small><input class="input input--sm rs__num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"${o.disabled ? ' disabled' : ''}></label>`;
-  el.innerHTML = `<div class="rs${hist ? ' has-hist' : ''}${marks.length ? ' has-marks' : ''}${o.disabled ? ' is-disabled' : ''}${RM() ? ' is-still' : ''}" role="group"${o.label ? ` aria-labelledby="${id}-l"` : ''}>`
-    + (o.label ? `<div class="rs__head"><span class="rs__label" id="${id}-l">${esc(o.label)}</span><output class="rs__out" aria-hidden="true"></output></div>` : '')
-    + '<div class="rs__body">'
-    + (hist ? `<div class="rs__hist" aria-hidden="true">${hist.map((n) => `<i class="rs__bar" style="height:${Math.max(4, (n / top) * 100)}%"></i>`).join('')}</div>` : '')
-    + `<div class="rs__rail"><div class="rs__track"><div class="rs__fill"></div></div>${thumb(0)}${thumb(1)}</div>`
-    + (marks.length ? `<div class="rs__marks" aria-hidden="true">${marks.map((v) => `<button type="button" class="rs__mark${v === min ? ' is-start' : v === max ? ' is-end' : ''}" tabindex="-1" data-v="${v}" style="left:${pct(v)}%"${o.disabled ? ' disabled' : ''}><i></i><small>${esc(fmt(v))}</small></button>`).join('')}</div>` : '')
+  const thumb = (i) => `<div class="gk-rs__thumb" data-i="${i}" role="slider" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(i ? W.max : W.min)}" aria-orientation="horizontal"${o.disabled ? ' aria-disabled="true"' : ''}><span class="gk-rs__knob"></span><span class="gk-rs__bubble" aria-hidden="true"></span></div>`;
+  const box = (i) => `<label class="gk-rs__in"><small>${esc(i ? W.max : W.min)}</small><input class="gk-input gk-input--sm gk-rs__num" data-i="${i}" type="text" inputmode="decimal" autocomplete="off"${o.disabled ? ' disabled' : ''}></label>`;
+  el.innerHTML = `<div class="gk-rs${hist ? ' gk-has-hist' : ''}${marks.length ? ' gk-has-marks' : ''}${o.disabled ? ' gk-is-disabled' : ''}${RM() ? ' gk-is-still' : ''}" role="group"${o.label ? ` aria-labelledby="${id}-l"` : ''}>`
+    + (o.label ? `<div class="gk-rs__head"><span class="gk-rs__label" id="${id}-l">${esc(o.label)}</span><output class="gk-rs__out" aria-hidden="true"></output></div>` : '')
+    + '<div class="gk-rs__body">'
+    + (hist ? `<div class="gk-rs__hist" aria-hidden="true">${hist.map((n) => `<i class="gk-rs__bar" style="height:${Math.max(4, (n / top) * 100)}%"></i>`).join('')}</div>` : '')
+    + `<div class="gk-rs__rail"><div class="gk-rs__track"><div class="gk-rs__fill"></div></div>${thumb(0)}${thumb(1)}</div>`
+    + (marks.length ? `<div class="gk-rs__marks" aria-hidden="true">${marks.map((v) => `<button type="button" class="gk-rs__mark${v === min ? ' gk-is-start' : v === max ? ' gk-is-end' : ''}" tabindex="-1" data-v="${v}" style="left:${pct(v)}%"${o.disabled ? ' disabled' : ''}><i></i><small>${esc(fmt(v))}</small></button>`).join('')}</div>` : '')
     + '</div>'
-    + (o.inputs ? `<div class="rs__inputs">${box(0)}<span class="rs__to">${esc(W.to)}</span>${box(1)}</div>` : '')
+    + (o.inputs ? `<div class="gk-rs__inputs">${box(0)}<span class="gk-rs__to">${esc(W.to)}</span>${box(1)}</div>` : '')
     + (o.name ? `<input type="hidden" name="${esc(o.name)}_min"><input type="hidden" name="${esc(o.name)}_max">` : '')
     + '</div>';
-  const root = el.firstElementChild, rail = root.querySelector('.rs__rail');
-  const thumbs = [...root.querySelectorAll('.rs__thumb')], knobs = thumbs.map((t) => t.querySelector('.rs__knob')), bubbles = thumbs.map((t) => t.querySelector('.rs__bubble'));
-  const nums = [...root.querySelectorAll('.rs__num')], bars = [...root.querySelectorAll('.rs__bar')], markEls = [...root.querySelectorAll('.rs__mark')];
-  const hidden = [...root.querySelectorAll('input[type="hidden"]')], out = root.querySelector('.rs__out');
+  const root = el.firstElementChild, rail = root.querySelector('.gk-rs__rail');
+  const thumbs = [...root.querySelectorAll('.gk-rs__thumb')], knobs = thumbs.map((t) => t.querySelector('.gk-rs__knob')), bubbles = thumbs.map((t) => t.querySelector('.gk-rs__bubble'));
+  const nums = [...root.querySelectorAll('.gk-rs__num')], bars = [...root.querySelectorAll('.gk-rs__bar')], markEls = [...root.querySelectorAll('.gk-rs__mark')];
+  const hidden = [...root.querySelectorAll('input[type="hidden"]')], out = root.querySelector('.gk-rs__out');
 
   /* ---------- drawing ---------- */
   const pos = { a: pct(lo), b: pct(hi) };                     // what is on screen (tweened), in %
   const place = () => {
     const w = rail.clientWidth, near = ((pos.b - pos.a) / 100) * w < (bubbles[0].offsetWidth + bubbles[1].offsetWidth) / 2 + 6;
-    root.style.setProperty('--a', `${pos.a}%`); root.style.setProperty('--b', `${pos.b}%`);
-    root.classList.toggle('is-near', near);
+    root.style.setProperty('--gk-a', `${pos.a}%`); root.style.setProperty('--gk-b', `${pos.b}%`);
+    root.classList.toggle('gk-is-near', near);
   };
   const glide = (animate) => {
     g.killTweensOf(pos);
@@ -108,8 +108,8 @@ export const rangeSlider = (el, opts = {}) => {
     nums.forEach((n, i) => { if (document.activeElement !== n) n.value = fmt(val[i]); });
     if (hidden.length) { hidden[0].value = String(a); hidden[1].value = String(b); }
     const w = span / (bars.length || 1);
-    bars.forEach((x, k) => { const mid = min + (k + 0.5) * w; x.classList.toggle('is-in', mid >= a && mid <= b); });
-    markEls.forEach((m) => { const v = +m.dataset.v; m.classList.toggle('is-in', v >= a && v <= b); });
+    bars.forEach((x, k) => { const mid = min + (k + 0.5) * w; x.classList.toggle('gk-is-in', mid >= a && mid <= b); });
+    markEls.forEach((m) => { const v = +m.dataset.v; m.classList.toggle('gk-is-in', v >= a && v <= b); });
     glide(animate);
   };
 
@@ -128,11 +128,11 @@ export const rangeSlider = (el, opts = {}) => {
   const moveThumb = (i, v, how) => { const next = [...val]; next[i] = fit(i, v); return put(next, how); };
   const valueAt = (x) => { const r = rail.getBoundingClientRect(); return min + clamp((x - r.left) / (r.width || 1), 0, 1) * span; };
   const nearest = (v) => (v <= val[0] ? 0 : v >= val[1] ? 1 : v - val[0] <= val[1] - v ? 0 : 1);
-  const front = (i) => thumbs.forEach((t, k) => t.classList.toggle('is-top', k === i));
+  const front = (i) => thumbs.forEach((t, k) => t.classList.toggle('gk-is-top', k === i));
 
   /* ---------- grab motion ---------- */
   const grab = (i, on) => {
-    thumbs[i].classList.toggle('is-drag', on);
+    thumbs[i].classList.toggle('gk-is-drag', on);
     if (RM()) return;
     g.to(knobs[i], on ? { scale: 1.32, duration: 0.55, ease: 'elastic.out(1, 0.45)', overwrite: true } : { scale: 1, duration: 0.35, ease: 'back.out(2.2)', overwrite: true, clearProps: 'transform' });
   };
@@ -145,7 +145,7 @@ export const rangeSlider = (el, opts = {}) => {
   on(rail, 'pointerdown', (e) => {
     if (o.disabled || e.button > 0 || drag) return;
     e.preventDefault();
-    const v = valueAt(e.clientX), t = e.target.closest('.rs__thumb');
+    const v = valueAt(e.clientX), t = e.target.closest('.gk-rs__thumb');
     drag = { mode: '', i: -1, x0: e.clientX, v0: v, from: [...val], id: e.pointerId };
     try { rail.setPointerCapture(e.pointerId); } catch { /* fine */ }
     if (t) {
@@ -170,7 +170,7 @@ export const rangeSlider = (el, opts = {}) => {
     }
     if (drag.mode === 'middle') {
       if (Math.abs(dx) < 3 && !drag.moved) return;
-      if (!drag.moved) { drag.moved = true; root.classList.add('is-grab'); grab(0, true); grab(1, true); }
+      if (!drag.moved) { drag.moved = true; root.classList.add('gk-is-grab'); grab(0, true); grab(1, true); }
       const width = drag.from[1] - drag.from[0];
       const a = clamp(snap(drag.from[0] + valueAt(e.clientX) - drag.v0), min, max - width);
       put([a, +(a + width).toFixed(dec)]);
@@ -181,12 +181,12 @@ export const rangeSlider = (el, opts = {}) => {
   const end = (e) => {
     if (!drag || (e.pointerId != null && e.pointerId !== drag.id)) return;
     const d = drag; drag = null;
-    root.classList.remove('is-grab');
+    root.classList.remove('gk-is-grab');
     if (d.mode === 'middle' && !d.moved) {                      // a click inside the range: the nearest thumb glides there
       const i = Math.abs(d.v0 - val[0]) <= Math.abs(d.v0 - val[1]) ? 0 : 1;
       front(i); thumbs[i].focus({ preventScroll: true }); moveThumb(i, d.v0, { animate: true });
     }
-    thumbs.forEach((x, k) => { if (x.classList.contains('is-drag')) grab(k, false); });
+    thumbs.forEach((x, k) => { if (x.classList.contains('gk-is-drag')) grab(k, false); });
     if (!same(d.from, val)) changed();
   };
   on(rail, 'pointerup', end);
@@ -222,7 +222,7 @@ export const rangeSlider = (el, opts = {}) => {
     /** Read the box; raw: leave the plain number in it (still typing) rather than the formatted one. */
     const commit = (raw) => {
       const v = parse(n.value);
-      if (!Number.isFinite(v)) { n.value = raw ? String(val[i]) : fmt(val[i]); M.shake(n.closest('.rs__in')); return; }
+      if (!Number.isFinite(v)) { n.value = raw ? String(val[i]) : fmt(val[i]); M.shake(n.closest('.gk-rs__in')); return; }
       if (moveThumb(i, v, { animate: true })) changed();
       n.value = raw ? String(val[i]) : fmt(val[i]);
       if (snap(clamp(v)) !== val[i]) M.flash(n);                 // it was pulled inside the limits

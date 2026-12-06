@@ -30,7 +30,7 @@ export const accordion = (el, opts = {}) => {
   if (!el) return null;
   const o = { items: null, multiple: false, collapsible: true, look: 'lines', marker: 'chevron', level: 3, onToggle: null, ...opts };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `acc${++uid}`;
+  const base = `gk-acc${++uid}`;
 
   /* items: given, or read from <details><summary> already in the page */
   let src = o.items;
@@ -43,26 +43,26 @@ export const accordion = (el, opts = {}) => {
   }
   const level = Math.min(6, Math.max(1, +o.level || 3));
   const markerHtml = o.marker === 'plus'
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/><path class="acc__v" d="M12 6v12"/></svg>'
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 12h12"/><path class="gk-acc__v" d="M12 6v12"/></svg>'
     : icon('down');
 
-  el.innerHTML = `<div class="acc acc--${o.look === 'cards' ? 'cards' : 'lines'} acc--${o.marker === 'plus' ? 'plus' : 'chevron'}"></div>`;
+  el.innerHTML = `<div class="gk-acc gk-acc--${o.look === 'cards' ? 'cards' : 'lines'} gk-acc--${o.marker === 'plus' ? 'plus' : 'chevron'}"></div>`;
   const root = el.firstElementChild;
   const list = src.map((it, i) => {
     const id = String(it.id ?? i + 1), hid = `${base}-h${i}`, pid = `${base}-p${i}`;
     const item = document.createElement('div');
-    item.className = 'acc__item'; item.dataset.id = id;
+    item.className = 'gk-acc__item'; item.dataset.id = id;
     const title = it.titleHtml ?? esc(it.title ?? '');
-    item.innerHTML = `<h${level} class="acc__h"><button type="button" class="acc__btn" id="${hid}" aria-controls="${pid}" aria-expanded="false"${it.disabled ? ' disabled' : ''}>`
-      + `${it.icon ? `<span class="acc__lead">${icon(it.icon)}</span>` : ''}`
-      + `<span class="acc__t"><span class="acc__title">${title}</span>${it.sub ? `<small class="acc__sub">${esc(it.sub)}</small>` : ''}</span>`
-      + `${it.badge != null && it.badge !== '' ? `<span class="acc__badge">${esc(it.badge)}</span>` : ''}`
-      + `<span class="acc__mk">${markerHtml}</span></button></h${level}>`
-      + `<div class="acc__panel" id="${pid}" role="region" aria-labelledby="${hid}"><div class="acc__body">${it.body ?? ''}</div></div>`;
-    const body = item.querySelector('.acc__body');
+    item.innerHTML = `<h${level} class="gk-acc__h"><button type="button" class="gk-acc__btn" id="${hid}" aria-controls="${pid}" aria-expanded="false"${it.disabled ? ' disabled' : ''}>`
+      + `${it.icon ? `<span class="gk-acc__lead">${icon(it.icon)}</span>` : ''}`
+      + `<span class="gk-acc__t"><span class="gk-acc__title">${title}</span>${it.sub ? `<small class="gk-acc__sub">${esc(it.sub)}</small>` : ''}</span>`
+      + `${it.badge != null && it.badge !== '' ? `<span class="gk-acc__badge">${esc(it.badge)}</span>` : ''}`
+      + `<span class="gk-acc__mk">${markerHtml}</span></button></h${level}>`
+      + `<div class="gk-acc__panel" id="${pid}" role="region" aria-labelledby="${hid}"><div class="gk-acc__body">${it.body ?? ''}</div></div>`;
+    const body = item.querySelector('.gk-acc__body');
     if (it.content) body.append(it.content);
     root.append(item);
-    const x = { id, el: item, btn: item.querySelector('.acc__btn'), panel: item.querySelector('.acc__panel'), body, mk: item.querySelector('.acc__mk'), open: false, disabled: !!it.disabled, out: false };
+    const x = { id, el: item, btn: item.querySelector('.gk-acc__btn'), panel: item.querySelector('.gk-acc__panel'), body, mk: item.querySelector('.gk-acc__mk'), open: false, disabled: !!it.disabled, out: false };
     x.panel.hidden = HID;
     return x;
   });
@@ -90,7 +90,7 @@ export const accordion = (el, opts = {}) => {
 
   /* ---------- open / close ---------- */
   const turn = (x, open, animate) => {
-    const t = o.marker === 'plus' ? x.mk.querySelector('.acc__v') : x.mk.querySelector('svg');
+    const t = o.marker === 'plus' ? x.mk.querySelector('.gk-acc__v') : x.mk.querySelector('svg');
     if (!t) return;
     g.killTweensOf(t);
     const v = o.marker === 'plus' ? { rotation: open ? 90 : 0, transformOrigin: '50% 50%' } : { rotation: open ? 180 : 0 };
@@ -99,7 +99,7 @@ export const accordion = (el, opts = {}) => {
   };
   const show = (x, animate) => {
     const p = x.panel, was = p.hidden, h0 = was ? 0 : p.offsetHeight;
-    x.open = true; x.btn.setAttribute('aria-expanded', 'true'); x.el.classList.add('is-open');
+    x.open = true; x.btn.setAttribute('aria-expanded', 'true'); x.el.classList.add('gk-is-open');
     g.killTweensOf([p, x.body]); g.set(x.body, { clearProps: 'opacity' });
     p.hidden = false; turn(x, true, animate);
     if (!animate || RM()) { g.set(p, { clearProps: 'height' }); return; }
@@ -111,7 +111,7 @@ export const accordion = (el, opts = {}) => {
   };
   const hide = (x, animate) => {
     const p = x.panel;
-    x.open = false; x.btn.setAttribute('aria-expanded', 'false'); x.el.classList.remove('is-open');
+    x.open = false; x.btn.setAttribute('aria-expanded', 'false'); x.el.classList.remove('gk-is-open');
     turn(x, false, animate);
     if (p.hidden) return;
     g.killTweensOf([p, x.body]);
@@ -137,15 +137,15 @@ export const accordion = (el, opts = {}) => {
   list.forEach((x) => { if (!x.open) turn(x, false, false); });
 
   /* ---------- events ---------- */
-  const mine = (n) => n?.closest('.acc') === root;
+  const mine = (n) => n?.closest('.gk-acc') === root;
   on(root, 'click', (e) => {
-    const b = e.target.closest('.acc__btn'); if (!b || !mine(b)) return;
+    const b = e.target.closest('.gk-acc__btn'); if (!b || !mine(b)) return;
     const x = list.find((y) => y.btn === b); if (!x) return;
     if (!o.multiple && !x.open) pin(x); else anchor = null;
     if (!set(x, !x.open) && !RM()) M.shake(x.mk);
   });
   on(root, 'keydown', (e) => {
-    const b = e.target.closest?.('.acc__btn'); if (!b || !mine(b)) return;
+    const b = e.target.closest?.('.gk-acc__btn'); if (!b || !mine(b)) return;
     const bs = list.filter((x) => !x.disabled && !x.out).map((x) => x.btn), i = bs.indexOf(b);
     const go = (k) => { e.preventDefault(); bs[(k + bs.length) % bs.length]?.focus(); };
     if (e.key === 'ArrowDown') go(i + 1);
@@ -156,7 +156,7 @@ export const accordion = (el, opts = {}) => {
   list.forEach((x) => on(x.panel, 'beforematch', () => { anchor = null; set(x, true, { animate: false }); }));
 
   /* ---------- filter ---------- */
-  const unmark = (n) => n.querySelectorAll('mark.acc__hit').forEach((m) => { const p = m.parentNode; m.replaceWith(document.createTextNode(m.textContent)); p.normalize(); });
+  const unmark = (n) => n.querySelectorAll('mark.gk-acc__hit').forEach((m) => { const p = m.parentNode; m.replaceWith(document.createTextNode(m.textContent)); p.normalize(); });
   const mark = (n, q) => {
     const ql = q.toLowerCase(), tw = document.createTreeWalker(n, NodeFilter.SHOW_TEXT), hits = [];
     while (tw.nextNode()) if (tw.currentNode.nodeValue.toLowerCase().includes(ql)) hits.push(tw.currentNode);
@@ -165,7 +165,7 @@ export const accordion = (el, opts = {}) => {
       let i = 0, j;
       while ((j = sl.indexOf(ql, i)) >= 0) {
         frag.append(s.slice(i, j));
-        const m = document.createElement('mark'); m.className = 'acc__hit'; m.textContent = s.slice(j, j + q.length); frag.append(m);
+        const m = document.createElement('mark'); m.className = 'gk-acc__hit'; m.textContent = s.slice(j, j + q.length); frag.append(m);
         i = j + q.length;
       }
       frag.append(s.slice(i)); t.replaceWith(frag);
@@ -187,7 +187,7 @@ export const accordion = (el, opts = {}) => {
       if (hit) { n++; if (q) { mark(x.btn, q); mark(x.body, q); first ||= x; } }
       if (x.out !== !hit) { x.out = !hit; fold(x.el, !hit); }
     });
-    root.classList.toggle('is-filtered', !!q);
+    root.classList.toggle('gk-is-filtered', !!q);
     if (q && open) (o.multiple ? list.filter((x) => !x.out) : [first]).forEach((x) => x && set(x, true));
     return n;
   };

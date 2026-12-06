@@ -74,9 +74,9 @@ const AccordionInner = mounted('Accordion', (el, o) => {
     },
   });
   note(acc);
-  o.slots?.(slotMap(acc.root ? [...acc.root.querySelectorAll(':scope > .acc__item')].flatMap((it) => [
-    [`b:${it.dataset.id}`, it.querySelector('.acc__body')],
-    ...(o.nodeTitles?.includes(it.dataset.id) ? [[`t:${it.dataset.id}`, it.querySelector('.acc__title')]] : []),
+  o.slots?.(slotMap(acc.root ? [...acc.root.querySelectorAll(':scope > .gk-acc__item')].flatMap((it) => [
+    [`b:${it.dataset.id}`, it.querySelector('.gk-acc__body')],
+    ...(o.nodeTitles?.includes(it.dataset.id) ? [[`t:${it.dataset.id}`, it.querySelector('.gk-acc__title')]] : []),
   ]) : []));
   const destroy = acc.destroy;
   return Object.assign(acc, { destroy() { note(acc).dead = true; destroy(); } });
@@ -125,7 +125,7 @@ const CarouselInner = mounted('Carousel', (el, o) => {
     onChange: (i, h2) => { if (!isQuiet(h2)) o.onChange?.(i, h2); },
   });
   note(c);
-  o.slots?.(slotMap(c ? [...c.root.querySelectorAll('.cr__slide')].map((s, i) => [String(i), s]) : []));
+  o.slots?.(slotMap(c ? [...c.root.querySelectorAll('.gk-cr__slide')].map((s, i) => [String(i), s]) : []));
   return c;
 }, {
   update(c, next, prev) {
@@ -153,7 +153,7 @@ export const Carousel = forwardRef(function Carousel({ children, ...rest }, ref)
 
 const BeforeAfterInner = mounted('BeforeAfter', (el, o) => {
   const ba = C.beforeAfter(el, { ...without(o, ['slots', 'value', 'defaultValue']), before: '', after: '', start: o.value ?? o.defaultValue ?? o.start ?? 50 });
-  o.slots?.(slotMap(ba ? [['before', ba.root.querySelector('.ba__before')], ['after', ba.root.querySelector('.ba__after')]] : []));
+  o.slots?.(slotMap(ba ? [['before', ba.root.querySelector('.gk-ba__before')], ['after', ba.root.querySelector('.gk-ba__after')]] : []));
   return ba;
 }, {
   update(ba, next, prev) {
@@ -253,7 +253,7 @@ const VirtualListInner = mounted('VirtualList', (el, o) => {
     opts.render = (item, index) => {
       const k = vlKey(o, item, index);
       let b = boxes.get(k);
-      if (!b) { const d = document.createElement('div'); d.className = 'vl__r'; d.style.display = 'contents'; b = { el: d }; }
+      if (!b) { const d = document.createElement('div'); d.className = 'gk-vl__r'; d.style.display = 'contents'; b = { el: d }; }
       boxes.set(k, { el: b.el, item, index });
       if (!queued) { queued = true; queueMicrotask(flush); }
       return b.el;
@@ -349,9 +349,9 @@ export const Calendar = mounted('Calendar', (el, o) => C.calendar(el, { ...witho
 
 const SWIPE_TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);
 const swipeAct = (a) => h('button', {
-  key: a.id, type: 'button', className: `swp__act swp__act--${SWIPE_TONES.has(a.tone) ? a.tone : 'neutral'}`,
+  key: a.id, type: 'button', className: `gk-swp__act gk-swp__act--${SWIPE_TONES.has(a.tone) ? a.tone : 'neutral'}`,
   'data-act': a.id, 'data-remove': a.remove ? '' : undefined, tabIndex: -1,
-}, h('span', { className: 'swp__in' }, iconNode(a.icon), h('span', { className: 'swp__lb' }, a.label ?? a.id)));
+}, h('span', { className: 'gk-swp__in' }, iconNode(a.icon), h('span', { className: 'gk-swp__lb' }, a.label ?? a.id)));
 
 /**
  * <SwipeItem id={b.id} end={[{ id: 'cancel', label: 'Cancel', icon: 'trash', tone: 'bad', remove: true }]}>…your row…</SwipeItem>
@@ -361,16 +361,16 @@ const swipeAct = (a) => h('button', {
 export const SwipeItem = forwardRef(function SwipeItem({ id, start = [], end = [], look = 'both', label, children, className, ...rest }, ref) {
   return h('div', {
     ref, ...rest, 'data-id': id != null && id !== '' ? String(id) : undefined,
-    className: cx('swp', (look === 'icons' || look === 'labels') && 'swp--' + look, className),
+    className: cx('gk-swp', (look === 'icons' || look === 'labels') && 'gk-swp--' + look, className),
   },
-  h('div', { className: 'swp__main', tabIndex: 0, 'aria-label': label || undefined, 'aria-keyshortcuts': 'ArrowLeft ArrowRight' }, children),
-  h('div', { className: 'swp__acts swp__acts--start' }, start.map(swipeAct)),
-  h('div', { className: 'swp__acts swp__acts--end' }, [...end].reverse().map(swipeAct)));
+  h('div', { className: 'gk-swp__main', tabIndex: 0, 'aria-label': label || undefined, 'aria-keyshortcuts': 'ArrowLeft ArrowRight' }, children),
+  h('div', { className: 'gk-swp__acts gk-swp__acts--start' }, start.map(swipeAct)),
+  h('div', { className: 'gk-swp__acts gk-swp__acts--end' }, [...end].reverse().map(swipeAct)));
 });
 
 const SWIPE_OPTS = ['full', 'fullAt', 'single', 'haptic', 'keepRows', 'onAction', 'onOpen', 'onClose'];
 /**
- * <SwipeActions className="card card--flush" onAction={(action, ctx) => …}>{rows.map((r) => <SwipeItem key={r.id} …/>)}</SwipeActions>
+ * <SwipeActions className="gk-card gk-card--flush" onAction={(action, ctx) => …}>{rows.map((r) => <SwipeItem key={r.id} …/>)}</SwipeActions>
  * Same as swipeActions(list, options) on the element it renders. A row whose action has remove: true slides off and
  * is hidden (React still owns it: drop it from your list when you are done, or call ctx.undo() to bring it back).
  * onAction(action, ctx, sw) — ctx: { row, id, action, undo() }; return false to keep the row. onOpen(row, side) · onClose(row).
@@ -400,7 +400,7 @@ export const SwipeActions = forwardRef(function SwipeActions({ as, children, ...
 
 const KanbanInner = mounted('Kanban', (el, o) => {
   const opts = without(o, ['slots', 'react']);
-  if (o.react) opts.render = (c) => `<div class="kb__r" data-kb-r="${C.esc(String(c.id))}" style="display:contents"></div>`;
+  if (o.react) opts.render = (c) => `<div class="gk-kb__r" data-kb-r="${C.esc(String(c.id))}" style="display:contents"></div>`;
   const kb = C.kanban(el, opts);
   note(kb).scan = () => o.slots?.(slotMap([...kb.el.querySelectorAll('[data-kb-r]')].map((x) => [x.dataset.kbR, x])));
   if (o.react) note(kb).scan();
@@ -573,7 +573,7 @@ export const Skeleton = forwardRef(function Skeleton({ children, loading = true,
 
 const AlertInner = mounted('Alert', (el, o) => {
   const box = document.createElement('div');
-  box.className = 'al__node'; box.style.display = 'contents';
+  box.className = 'gk-al__node'; box.style.display = 'contents';
   const a = C.alert(el, { ...takeTitle(without(o, ['slots', 'hasBody'])), body: o.hasBody ? box : '' });
   note(a).box = box;
   o.slots?.(slotMap([['body', box]]));

@@ -43,11 +43,11 @@ const sayShift = (who) => O.toast(`Shift added for ${esc(who)}`, { tone: 'good',
 function newShift(anchor) {
   O.modal({
     title: 'New shift', sub: 'Pick a person and a time.', anchor,
-    body: `<label class="field"><span>Person</span>${C.select(TEAM.map((p) => [p.ini, p.name]), 'AB')}</label>
-      <div class="grid2"><label class="field"><span>Day</span>${C.select([0, 1, 2, 3, 4, 5, 6].map((i) => { const [d, n] = dayName(i); return [String(i), `${d} ${n}`]; }), '2')}</label>
-      <label class="field"><span>Time</span>${C.select(['09:00 – 17:00', '12:00 – 20:00', '14:00 – 22:00'])}</label></div>
-      <div class="field"><span>Slot</span>${C.seg('slot', SLOTS.map((s) => [s, s]), 'Day')}</div>`,
-    foot: `<button type="button" class="btn" data-close>Cancel</button><button type="button" class="btn btn--primary" data-ok>Add shift</button>`,
+    body: `<label class="gk-field"><span>Person</span>${C.select(TEAM.map((p) => [p.ini, p.name]), 'AB')}</label>
+      <div class="gk-grid2"><label class="gk-field"><span>Day</span>${C.select([0, 1, 2, 3, 4, 5, 6].map((i) => { const [d, n] = dayName(i); return [String(i), `${d} ${n}`]; }), '2')}</label>
+      <label class="gk-field"><span>Time</span>${C.select(['09:00 – 17:00', '12:00 – 20:00', '14:00 – 22:00'])}</label></div>
+      <div class="gk-field"><span>Slot</span>${C.seg('slot', SLOTS.map((s) => [s, s]), 'Day')}</div>`,
+    foot: `<button type="button" class="gk-btn" data-close>Cancel</button><button type="button" class="gk-btn gk-btn--primary" data-ok>Add shift</button>`,
     onMount: (el, close) => el.querySelector('[data-ok]').addEventListener('click', () => {
       const s = el.querySelector('select'); close(); sayShift(s.options[s.selectedIndex].text);
     }),
@@ -57,10 +57,10 @@ function newShift(anchor) {
 function openPerson(p) {
   O.drawer({
     title: p.name, sub: `${p.role} · ${p.team}`, head: C.av(p, 'lg', p.status === 'good'),
-    body: `<div class="kpis kpis--3 da-dkpis">${C.kpi('Hours', C.num(p.hours, '', 'h'))}${C.kpi('Shifts', C.num(Math.round(p.hours / 7.5)))}${C.kpi('On time', C.num(90 + (p.hours % 10), '', '%'))}</div>
-      <div class="dsec"><h4>Details</h4><dl class="dl"><dt>Email</dt><dd>${p.ini.toLowerCase()}@example.com</dd><dt>Team</dt><dd>${C.tag(p.team, 'accent')}</dd><dt>Today</dt><dd>${C.tag(...STATUS[p.status])}</dd></dl></div>
-      <div class="dsec"><h4>Week so far</h4>${C.meter(p.hours / 45, p.hours > 40 ? 'warn' : 'good')}</div>`,
-    foot: `<button type="button" class="btn" data-close>Close</button><button type="button" class="btn btn--primary" data-close>${icon('send')}<span>Message</span></button>`,
+    body: `<div class="gk-kpis gk-kpis--3 da-dkpis">${C.kpi('Hours', C.num(p.hours, '', 'h'))}${C.kpi('Shifts', C.num(Math.round(p.hours / 7.5)))}${C.kpi('On time', C.num(90 + (p.hours % 10), '', '%'))}</div>
+      <div class="gk-dsec"><h4>Details</h4><dl class="gk-dl"><dt>Email</dt><dd>${p.ini.toLowerCase()}@example.com</dd><dt>Team</dt><dd>${C.tag(p.team, 'accent')}</dd><dt>Today</dt><dd>${C.tag(...STATUS[p.status])}</dd></dl></div>
+      <div class="gk-dsec"><h4>Week so far</h4>${C.meter(p.hours / 45, p.hours > 40 ? 'warn' : 'good')}</div>`,
+    foot: `<button type="button" class="gk-btn" data-close>Close</button><button type="button" class="gk-btn gk-btn--primary" data-close>${icon('send')}<span>Message</span></button>`,
   });
 }
 
@@ -85,8 +85,8 @@ const rotaPage = (sub, body, mount) => ({
 });
 
 const leaveBody = () => pending.length
-  ? `<section class="card card--flush">${C.chead('Waiting for you', `${pending.length} request${pending.length > 1 ? 's' : ''}`)}<div class="da-list">${pending.map((r, i) => row(TEAM[r.who], `${r.when} · ${r.why}`, `<button type="button" class="btn btn--sm btn--ghost" data-no="${i}">Decline</button><button type="button" class="btn btn--sm btn--primary" data-yes="${i}">${icon('check')}<span>Approve</span></button>`)).join('')}</div></section>`
-  : `<section class="card">${C.empty('check', 'All done', 'No requests are waiting. Nice.')}</section>`;
+  ? `<section class="gk-card gk-card--flush">${C.chead('Waiting for you', `${pending.length} request${pending.length > 1 ? 's' : ''}`)}<div class="da-list">${pending.map((r, i) => row(TEAM[r.who], `${r.when} · ${r.why}`, `<button type="button" class="gk-btn gk-btn--sm gk-btn--ghost" data-no="${i}">Decline</button><button type="button" class="gk-btn gk-btn--sm gk-btn--primary" data-yes="${i}">${icon('check')}<span>Approve</span></button>`)).join('')}</div></section>`
+  : `<section class="gk-card">${C.empty('check', 'All done', 'No requests are waiting. Nice.')}</section>`;
 
 const pages = {
   today: {
@@ -98,23 +98,23 @@ const pages = {
     }),
     headMount: (el) => actionsHead(el, { add: newShift, share: () => O.toast('Link copied', { icon: 'copy' }) }),
     body: () => `
-      <div class="kpis">
+      <div class="gk-kpis">
         ${C.kpi('Shifts this week', C.num(42), '6 more than last week')}
         ${C.kpi('Hours planned', C.num(318, '', 'h'))}
-        ${C.kpi('Open shifts', C.num(3), 'Need someone', 'kpi--accent')}
-        ${C.kpi('On time', C.num(96, '', '%'), 'Up 2% this week', 'kpi--good')}
+        ${C.kpi('Open shifts', C.num(3), 'Need someone', 'gk-kpi--accent')}
+        ${C.kpi('On time', C.num(96, '', '%'), 'Up 2% this week', 'gk-kpi--good')}
       </div>
-      <div class="grid grid--2">
-        <section class="card card--flush">${C.chead('Up next', 'Today', '<a class="link" href="#/rota/week">See the week</a>')}<div class="da-list">${UP_NEXT.map(([i, t, w]) => row(TEAM[i], t, C.tag(w, 'plain', false))).join('')}</div></section>
-        <section class="card">${C.chead('Team load', 'Share of planned hours filled')}<div class="da-load">${LOAD.map(([t, f]) => `<div class="da-load__row"><span>${t}</span>${C.meter(f, f > 0.85 ? 'warn' : '')}<b>${Math.round(f * 100)}%</b></div>`).join('')}</div></section>
+      <div class="gk-grid gk-grid--2">
+        <section class="gk-card gk-card--flush">${C.chead('Up next', 'Today', '<a class="gk-link" href="#/rota/week">See the week</a>')}<div class="da-list">${UP_NEXT.map(([i, t, w]) => row(TEAM[i], t, C.tag(w, 'plain', false))).join('')}</div></section>
+        <section class="gk-card">${C.chead('Team load', 'Share of planned hours filled')}<div class="da-load">${LOAD.map(([t, f]) => `<div class="da-load__row"><span>${t}</span>${C.meter(f, f > 0.85 ? 'warn' : '')}<b>${Math.round(f * 100)}%</b></div>`).join('')}</div></section>
       </div>`,
     mount: (el) => { M.slide(el.querySelectorAll('.da-list > .da-row'), { y: 8, delay: 0.2 }); },
   },
   'rota/week': rotaPage('week',
-    () => `<section class="card card--flush"><div class="da-week">${WEEK.map((ids, i) => { const [d, n] = dayName(i); return `<div class="da-day"><div class="da-day__head"><small>${d}</small><b>${n}</b></div>${ids.map((id, k) => `<div class="da-shift da-shift--${TEAM[id].tone}" data-tip="${esc(TEAM[id].name)}">${C.av(TEAM[id], 'sm')}<span>${SLOTS[k % 3]}</span></div>`).join('')}</div>`; }).join('')}</div></section>`,
+    () => `<section class="gk-card gk-card--flush"><div class="da-week">${WEEK.map((ids, i) => { const [d, n] = dayName(i); return `<div class="da-day"><div class="da-day__head"><small>${d}</small><b>${n}</b></div>${ids.map((id, k) => `<div class="da-shift da-shift--${TEAM[id].tone}" data-tip="${esc(TEAM[id].name)}">${C.av(TEAM[id], 'sm')}<span>${SLOTS[k % 3]}</span></div>`).join('')}</div>`; }).join('')}</div></section>`,
     (el) => { M.deal(el.querySelectorAll('.da-shift'), { stagger: 0.025, delay: 0.15, tilt: 2 }); }),
   'rota/month': rotaPage('month',
-    () => `<section class="card"><div class="da-month">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<small>${d}</small>`).join('')}${Array.from({ length: 35 }, (_, i) => `<span class="${i % 7 > 4 ? 'is-off' : ''} ${i === 9 ? 'is-today' : ''}"><b>${(i % 31) + 1}</b><i style="--n:${(i * 7) % 5}"></i></span>`).join('')}</div></section>`,
+    () => `<section class="gk-card"><div class="da-month">${['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((d) => `<small>${d}</small>`).join('')}${Array.from({ length: 35 }, (_, i) => `<span class="${i % 7 > 4 ? 'gk-is-off' : ''} ${i === 9 ? 'gk-is-today' : ''}"><b>${(i % 31) + 1}</b><i style="--gk-n:${(i * 7) % 5}"></i></span>`).join('')}</div></section>`,
     (el) => { M.slide(el.querySelectorAll('.da-month > span'), { y: 6, stagger: 0.008, delay: 0.1 }); }),
   'rota/leave': rotaPage('leave', leaveBody, (el, sub, app) => once(el, 'leave', () => {
     el.addEventListener('click', (e) => {
@@ -129,7 +129,7 @@ const pages = {
   people: {
     head: () => ({ title: 'People', sub: `${TEAM.length} people in 6 teams.`, actions: C.btn('Invite', { variant: 'primary', icon: 'mail', attrs: 'data-act="invite"' }) }),
     headMount: (el) => actionsHead(el, { invite: () => O.toast('Invite sent', { icon: 'mail' }) }),
-    body: () => `<section class="card card--flush"><div class="table-wrap"><table class="table"><thead><tr><th>Name</th><th>Team</th><th>Today</th><th class="r">Hours</th></tr></thead><tbody>${TEAM.map((p, i) => `<tr data-p="${i}" class="da-click"><td>${C.cell(p, p.role)}</td><td>${esc(p.team)}</td><td>${C.tag(...STATUS[p.status])}</td><td class="r">${C.num(p.hours, '', 'h')}</td></tr>`).join('')}</tbody></table></div></section>`,
+    body: () => `<section class="gk-card gk-card--flush"><div class="gk-table-wrap"><table class="gk-table"><thead><tr><th>Name</th><th>Team</th><th>Today</th><th class="gk-r">Hours</th></tr></thead><tbody>${TEAM.map((p, i) => `<tr data-p="${i}" class="da-click"><td>${C.cell(p, p.role)}</td><td>${esc(p.team)}</td><td>${C.tag(...STATUS[p.status])}</td><td class="gk-r">${C.num(p.hours, '', 'h')}</td></tr>`).join('')}</tbody></table></div></section>`,
     mount: (el) => {
       M.slide(el.querySelectorAll('tbody tr'), { y: 8, delay: 0.15, stagger: 0.03 });
       once(el, 'people', () => el.addEventListener('click', (e) => { const tr = e.target.closest('[data-p]'); if (tr) openPerson(TEAM[+tr.dataset.p]); }));
@@ -139,17 +139,17 @@ const pages = {
     head: () => ({ eyebrow: 'Reports', title: 'Overview', sub: 'The last twelve weeks at a glance.' }),
     body: () => {
       const vals = [52, 61, 48, 70, 66, 74, 58, 81, 77, 69, 88, 92];
-      return `<div class="kpis kpis--3">${C.kpi('Hours worked', C.num(3840))}${C.kpi('Average week', C.num(320, '', 'h'))}${C.kpi('Cover rate', C.num(97.4, '', '%', 1), '', 'kpi--good')}</div>
-        <div class="grid grid--2">
-          <section class="card">${C.chead('Hours by week', 'Weeks 1 – 12')}<div class="da-bars">${vals.map((v, i) => `<i style="height:${v}%" data-tip="Week ${i + 1}: ${v * 4}h"></i>`).join('')}</div></section>
-          <section class="card">${C.chead('Goal for the quarter', 'Shifts covered without overtime')}<div class="da-ring">${C.ring(0.72, 120, 12, '72%')}<p class="muted">On track. 28% to go with five weeks left.</p></div></section>
+      return `<div class="gk-kpis gk-kpis--3">${C.kpi('Hours worked', C.num(3840))}${C.kpi('Average week', C.num(320, '', 'h'))}${C.kpi('Cover rate', C.num(97.4, '', '%', 1), '', 'gk-kpi--good')}</div>
+        <div class="gk-grid gk-grid--2">
+          <section class="gk-card">${C.chead('Hours by week', 'Weeks 1 – 12')}<div class="da-bars">${vals.map((v, i) => `<i style="height:${v}%" data-tip="Week ${i + 1}: ${v * 4}h"></i>`).join('')}</div></section>
+          <section class="gk-card">${C.chead('Goal for the quarter', 'Shifts covered without overtime')}<div class="da-ring">${C.ring(0.72, 120, 12, '72%')}<p class="gk-muted">On track. 28% to go with five weeks left.</p></div></section>
         </div>`;
     },
     mount: (el) => { M.growY(el.querySelectorAll('.da-bars i'), { stagger: 0.03, delay: 0.25 }); },
   },
   'reports/exports': {
     head: () => ({ eyebrow: 'Reports', title: 'Exports', sub: 'Files made for payroll and planning.' }),
-    body: () => `<section class="card card--flush">${C.chead('Ready to download')}<div class="da-list">${[['Hours — December', 'CSV · 24 KB'], ['Hours — November', 'CSV · 22 KB'], ['Time off — this year', 'PDF · 180 KB'], ['Team list', 'CSV · 4 KB']].map(([t, s]) => `<div class="da-row"><span class="da-file">${icon('table')}</span><span class="cell__text"><b>${t}</b><small>${s}</small></span><span class="da-row__right">${C.btn('Download', { size: 'sm', icon: 'download', attrs: 'data-dl' })}</span></div>`).join('')}</div></section>`,
+    body: () => `<section class="gk-card gk-card--flush">${C.chead('Ready to download')}<div class="da-list">${[['Hours — December', 'CSV · 24 KB'], ['Hours — November', 'CSV · 22 KB'], ['Time off — this year', 'PDF · 180 KB'], ['Team list', 'CSV · 4 KB']].map(([t, s]) => `<div class="da-row"><span class="da-file">${icon('table')}</span><span class="gk-cell__text"><b>${t}</b><small>${s}</small></span><span class="da-row__right">${C.btn('Download', { size: 'sm', icon: 'download', attrs: 'data-dl' })}</span></div>`).join('')}</div></section>`,
     mount: (el) => {
       M.slide(el.querySelectorAll('.da-row'), { y: 8, delay: 0.15 });
       once(el, 'dl', () => el.addEventListener('click', (e) => { const b = e.target.closest('[data-dl]'); if (b) { M.pop(b); O.toast('Download started', { icon: 'download' }); } }));
@@ -157,22 +157,22 @@ const pages = {
   },
   settings: {
     head: () => ({ title: 'Settings', sub: 'Choices for you and your team.' }),
-    body: () => `<section class="card card--flush">${C.chead('Notifications')}<div class="da-list">
+    body: () => `<section class="gk-card gk-card--flush">${C.chead('Notifications')}<div class="da-list">
         ${[['A short summary every morning', true], ['When someone asks for time off', true], ['When a shift is left open', false]].map(([t, on]) => `<div class="da-row"><span>${t}</span><span class="da-row__right">${C.sw(on, t)}</span></div>`).join('')}
       </div></section>
-      <section class="card">${C.chead('Week starts on')}${C.seg('start', [['mon', 'Monday'], ['sun', 'Sunday']], 'mon')}</section>`,
+      <section class="gk-card">${C.chead('Week starts on')}${C.seg('start', [['mon', 'Monday'], ['sun', 'Sunday']], 'mon')}</section>`,
     // the shell already wired the switches (C.bindAll), so just listen for the click after it
-    mount: (el) => once(el, 'sw', () => el.addEventListener('click', (e) => { const b = e.target.closest('.switch'); if (b) { const on = b.getAttribute('aria-checked') === 'true'; O.toast(on ? 'Turned on' : 'Turned off', { icon: on ? 'check' : 'minus' }); } })),
+    mount: (el) => once(el, 'sw', () => el.addEventListener('click', (e) => { const b = e.target.closest('.gk-switch'); if (b) { const on = b.getAttribute('aria-checked') === 'true'; O.toast(on ? 'Turned on' : 'Turned off', { icon: on ? 'check' : 'minus' }); } })),
   },
   help: {
     head: () => ({ title: 'Help', sub: 'Short answers and the keyboard shortcuts.' }),
-    body: () => `<section class="card">${C.empty('help', 'Need a hand?', 'Press <kbd>?</kbd> to see every keyboard shortcut, or <kbd>/</kbd> to search.', C.btn('Show shortcuts', { icon: 'zap', attrs: 'data-keys' }))}</section>`,
+    body: () => `<section class="gk-card">${C.empty('help', 'Need a hand?', 'Press <kbd>?</kbd> to see every keyboard shortcut, or <kbd>/</kbd> to search.', C.btn('Show shortcuts', { icon: 'zap', attrs: 'data-keys' }))}</section>`,
     mount: (el, sub, app) => { el.querySelector('[data-keys]').addEventListener('click', () => app.shortcuts()); },
   },
 };
 
 /* ---------------- shell ---------------- */
-const notes = () => `<div class="da-notes"><div class="menu__label">Notifications</div>${[[2, 'asked for time off', '5 min ago'], [1, 'swapped Friday with Niran', '1 hour ago'], [5, 'closed a big deal', 'Yesterday']].map(([i, t, w]) => `<div class="da-note">${C.av(TEAM[i], 'sm')}<span class="cell__text"><b>${esc(TEAM[i].name.split(' ')[0])} ${t}</b><small>${w}</small></span></div>`).join('')}</div>`;
+const notes = () => `<div class="da-notes"><div class="gk-menu__label">Notifications</div>${[[2, 'asked for time off', '5 min ago'], [1, 'swapped Friday with Niran', '1 hour ago'], [5, 'closed a big deal', 'Yesterday']].map(([i, t, w]) => `<div class="da-note">${C.av(TEAM[i], 'sm')}<span class="gk-cell__text"><b>${esc(TEAM[i].name.split(' ')[0])} ${t}</b><small>${w}</small></span></div>`).join('')}</div>`;
 
 const app = createShell({
   mount: '#app',
@@ -203,7 +203,7 @@ const app = createShell({
   ] },
   top: {
     search: { placeholder: 'Search Harbor…' },
-    bell: { count: bell, onClick: (btn, a) => { O.popover(btn, notes(), { align: 'end', className: 'pop--wide', label: 'Notifications' }); a.setBell((bell = 0)); } },
+    bell: { count: bell, onClick: (btn, a) => { O.popover(btn, notes(), { align: 'end', className: 'gk-pop--wide', label: 'Notifications' }); a.setBell((bell = 0)); } },
     primary: { label: 'New', icon: 'plus', run: (btn, a) => O.menu(btn, [
       { label: 'Create' },
       { icon: 'rota', label: 'Shift', kbd: 'N', run: () => newShift(btn) },
@@ -225,12 +225,12 @@ const app = createShell({
 /* small hooks for the playground (same-origin iframe) */
 function setAccent(hex) {
   const r = document.documentElement.style;
-  if (!hex) { ['--accent', '--accent-2', '--accent-soft', '--accent-line', '--accent-grad'].forEach((k) => r.removeProperty(k)); return; }
-  r.setProperty('--accent', hex);
-  r.setProperty('--accent-2', `color-mix(in oklab, ${hex} 82%, black)`);
-  r.setProperty('--accent-soft', `color-mix(in oklab, ${hex} 14%, var(--card))`);
-  r.setProperty('--accent-line', `color-mix(in oklab, ${hex} 40%, var(--card))`);
-  r.setProperty('--accent-grad', `linear-gradient(140deg, ${hex}, color-mix(in oklab, ${hex} 70%, white))`);
+  if (!hex) { ['--gk-accent', '--gk-accent-2', '--gk-accent-soft', '--gk-accent-line', '--gk-accent-grad'].forEach((k) => r.removeProperty(k)); return; }
+  r.setProperty('--gk-accent', hex);
+  r.setProperty('--gk-accent-2', `color-mix(in oklab, ${hex} 82%, black)`);
+  r.setProperty('--gk-accent-soft', `color-mix(in oklab, ${hex} 14%, var(--gk-card))`);
+  r.setProperty('--gk-accent-line', `color-mix(in oklab, ${hex} 40%, var(--gk-card))`);
+  r.setProperty('--gk-accent-grad', `linear-gradient(140deg, ${hex}, color-mix(in oklab, ${hex} 70%, white))`);
 }
 window.app = app;
 const EXTRA = [{ who: 3, when: '9 Feb', why: 'Moving house' }, { who: 1, when: '12 – 13 Feb', why: 'Conference' }, { who: 0, when: '20 Feb', why: 'Day off' }];

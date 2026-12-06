@@ -12,7 +12,7 @@ export const uses = [
   <Switch modelValue={on.value} onUpdate:modelValue={(v: boolean) => (on.value = v)} label="Wi-Fi" onChange={(v, e) => e.preventDefault()} />,
   <Segmented modelValue={view.value} options={[['list', 'List', 'list'], { value: 'grid', label: 'Grid' }, 'map']} onChange={(v) => v.toUpperCase()} />,
   <Rating modelValue={score.value} max={5} half labels={['a', 'b']} onChange={(v, hd) => hd.set(v + 1)} />,
-  <Tilt max={12} glare as="article" class="card"><h3>Lamp</h3></Tilt>,
+  <Tilt max={12} glare as="article" class="gk-card"><h3>Lamp</h3></Tilt>,
   <Modal open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Edit" size="sm" onClose={() => {}}>Body</Modal>,
   // @ts-expect-error max must be a number
   <Rating max="five" />,

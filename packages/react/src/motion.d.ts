@@ -58,7 +58,7 @@ export interface TiltOptions {
   scale?: number;
   /** px of 3D depth; smaller = stronger (900). */
   perspective?: number;
-  /** A soft light that follows the pointer (true). Colour: --tilt-glare. */
+  /** A soft light that follows the pointer (true). Colour: --gk-tilt-glare. */
   glare?: boolean;
   /** How far data-depth layers drift, as a share of their depth (0.25). */
   parallax?: number;
@@ -67,7 +67,7 @@ export interface TiltOptions {
   /** Seconds it takes to settle back (1). */
   spring?: number;
 }
-/** <Tilt max={12} glare className="card">…children with data-depth…</Tilt> */
+/** <Tilt max={12} glare className="gk-card">…children with data-depth…</Tilt> */
 export const Tilt: React.ForwardRefExoticComponent<EnhancerProps<TiltOptions> & React.RefAttributes<HTMLElement>>;
 
 /* ---------------- Spotlight ---------------- */
@@ -102,7 +102,7 @@ export interface MarqueeProps extends React.HTMLAttributes<HTMLElement> {
   direction?: 'left' | 'right';
   /** Hover or keyboard focus slows it to a stop (true). */
   pauseOnHover?: boolean;
-  /** Space between items: px, or any CSS length (default --marquee-gap, 40px). */
+  /** Space between items: px, or any CSS length (default --gk-marquee-gap, 40px). */
   gap?: number | string;
   /** Soften the left and right edges (true). */
   fade?: boolean;

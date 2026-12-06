@@ -47,7 +47,7 @@ function Marker() {
 
 function Steps({ log }: { log: Log }) {
   const [n, setN] = useState(2);
-  const [cls, setCls] = useState('steps');
+  const [cls, setCls] = useState('gk-steps');
   return <>
     <ScrollReveal className={cls} effect="fade" duration={0.2} onEnter={(el) => log('enter', el.className)}>
       <h4>Pick a bike</h4><p>Any bike in the shop, any day.</p>
@@ -56,7 +56,7 @@ function Steps({ log }: { log: Log }) {
       {Array.from({ length: n }, (_, i) => <article key={i} className="step">Step {i + 1}</article>)}
     </ScrollReveal>
     <button type="button" className="more" onClick={() => setN(n + 1)}>more</button>
-    <button type="button" className="cls" onClick={() => setCls('steps steps--wide')}>cls</button>
+    <button type="button" className="cls" onClick={() => setCls('gk-steps gk-steps--wide')}>cls</button>
   </>;
 }
 
@@ -90,7 +90,7 @@ export default [
     render: () => <Headline />,
     check: async (root, t) => {
       const h = t.$('h2.hl-title')!;
-      if (!(await until(() => h.querySelectorAll('.word .ch').length > 10))) return 'not split into .word .ch like title()';
+      if (!(await until(() => h.querySelectorAll('.gk-word .gk-ch').length > 10))) return 'not split into .gk-word .gk-ch like title()';
       if (h.getAttribute('aria-label') !== 'Bikes for every trip') return 'aria-label missing';
       await t.click('.next'); await t.sleep(80);
       if (t.$('h2.hl-title') !== h) return 'remounted';
@@ -102,15 +102,15 @@ export default [
     render: ({ log }) => <Words log={log} />,
     check: async (root, t) => {
       show(root);
-      const el = t.$('.tw')!;
-      if (!el.classList.contains('tw--bar') || !t.$('.tw > .tw__sr') || !t.$('.tw__vis[aria-hidden="true"] .tw__caret')) return 'markup differs from typewriter()';
-      if (!/scooters/.test(t.$('.tw__sr')!.textContent!) || !/city bikes/.test(t.$('.tw__sr')!.textContent!)) return 'screen-reader list missing';
-      if (!(await until(() => t.$('.tw__text')!.textContent === 'scooters'))) return 'first phrase not typed: ' + t.$('.tw__text')!.textContent;
+      const el = t.$('.gk-tw')!;
+      if (!el.classList.contains('gk-tw--bar') || !t.$('.gk-tw > .gk-tw__sr') || !t.$('.gk-tw__vis[aria-hidden="true"] .gk-tw__caret')) return 'markup differs from typewriter()';
+      if (!/scooters/.test(t.$('.gk-tw__sr')!.textContent!) || !/city bikes/.test(t.$('.gk-tw__sr')!.textContent!)) return 'screen-reader list missing';
+      if (!(await until(() => t.$('.gk-tw__text')!.textContent === 'scooters'))) return 'first phrase not typed: ' + t.$('.gk-tw__text')!.textContent;
       if (!t.logged.some((e) => e[0] === 'phrase' && e[2] === 'scooters')) return 'onPhrase not called';
       await t.click('.swap');
-      if (t.$('.tw') !== el) return 'remounted';
-      if (!/e-bikes/.test(t.$('.tw__sr')!.textContent!)) return 'new phrases not set';
-      if (!(await until(() => t.$('.tw__text')!.textContent === 'e-bikes'))) return 'new phrase not typed: ' + t.$('.tw__text')!.textContent;
+      if (t.$('.gk-tw') !== el) return 'remounted';
+      if (!/e-bikes/.test(t.$('.gk-tw__sr')!.textContent!)) return 'new phrases not set';
+      if (!(await until(() => t.$('.gk-tw__text')!.textContent === 'e-bikes'))) return 'new phrase not typed: ' + t.$('.gk-tw__text')!.textContent;
       await t.click('.pause');
       if (!t.logged.some((e) => e[0] === 'paused' && typeof e[1] === 'number')) return 'ref.pause() / ref.phrase did not work';
     },
@@ -120,8 +120,8 @@ export default [
     render: () => <Typewriter as="p" loop={false} caret={false} speed={0.01} delay={0}>Booked for Friday!</Typewriter>,
     check: async (root, t) => {
       show(root);
-      if (!t.$('p.tw.tw--none')) return 'caret={false} should give tw--none';
-      if (!(await until(() => t.$('.tw__text')?.textContent === 'Booked for Friday!'))) return 'children not typed';
+      if (!t.$('p.gk-tw.gk-tw--none')) return 'caret={false} should give tw--none';
+      if (!(await until(() => t.$('.gk-tw__text')?.textContent === 'Booked for Friday!'))) return 'children not typed';
     },
   },
   {
@@ -129,26 +129,26 @@ export default [
     render: ({ log }) => <Rot log={log} />,
     check: async (root, t) => {
       show(root);
-      const el = t.$('.rot')!;
-      if (!el.classList.contains('rot--pill') || !t.$('.rot > .rot__sr') || !t.$('.rot__box[aria-hidden="true"] .rot__w')) return 'markup differs from rotator()';
+      const el = t.$('.gk-rot')!;
+      if (!el.classList.contains('gk-rot--pill') || !t.$('.gk-rot > .gk-rot__sr') || !t.$('.gk-rot__box[aria-hidden="true"] .gk-rot__w')) return 'markup differs from rotator()';
       await t.click('.go2'); await t.sleep(400);
-      if (t.$$('.rot__w').at(-1)!.textContent !== 'e-bike') return 'index did not show the word';
+      if (t.$$('.gk-rot__w').at(-1)!.textContent !== 'e-bike') return 'index did not show the word';
       if (!t.logged.some((e) => e[0] === 2 && e[1] === 'e-bike')) return 'onChange(2, word) not called';
       await t.click('.next'); await t.sleep(400);
-      if (t.$$('.rot__w').at(-1)!.textContent !== 'scooter') return 'ref.next() did not work';
+      if (t.$$('.gk-rot__w').at(-1)!.textContent !== 'scooter') return 'ref.next() did not work';
       await t.click('.swap'); await t.sleep(400);
-      if (t.$('.rot') !== el) return 'remounted';
-      if (t.$$('.rot__w').at(-1)!.textContent !== 'kayak' || !/tandem/.test(t.$('.rot__sr')!.textContent!)) return 'new words not set';
+      if (t.$('.gk-rot') !== el) return 'remounted';
+      if (t.$$('.gk-rot__w').at(-1)!.textContent !== 'kayak' || !/tandem/.test(t.$('.gk-rot__sr')!.textContent!)) return 'new words not set';
     },
   },
   {
     name: 'Shine · look changes',
     render: () => <Shiny />,
     check: async (root, t) => {
-      const h = t.$('h2.shine')!;
-      if (!h.classList.contains('shine--gradient') || h.style.getPropertyValue('--shine-angle') !== '100deg') return 'shine() not applied';
+      const h = t.$('h2.gk-shine')!;
+      if (!h.classList.contains('gk-shine--gradient') || h.style.getPropertyValue('--gk-shine-angle') !== '100deg') return 'shine() not applied';
       await t.click('.ink'); await t.sleep(50);
-      if (t.$('h2') !== h || !h.classList.contains('shine--ink') || h.classList.contains('shine--gradient') || !h.classList.contains('shine')) return 'look did not change: ' + h.className;
+      if (t.$('h2') !== h || !h.classList.contains('gk-shine--ink') || h.classList.contains('gk-shine--gradient') || !h.classList.contains('gk-shine')) return 'look did not change: ' + h.className;
     },
   },
   {
@@ -156,10 +156,10 @@ export default [
     render: () => <Marker />,
     check: async (root, t) => {
       const marks = t.$$('p mark');
-      if (marks.length !== 2 || !marks.every((m) => m.classList.contains('hl') && m.classList.contains('hl--amber') && m.classList.contains('hl--marker'))) return 'marks not styled like highlighter()';
-      if (!reduced() && marks[0].style.getPropertyValue('--hl-p') !== '0') return 'manual should wait: ' + marks[0].style.getPropertyValue('--hl-p');
+      if (marks.length !== 2 || !marks.every((m) => m.classList.contains('gk-hl') && m.classList.contains('gk-hl--amber') && m.classList.contains('gk-hl--marker'))) return 'marks not styled like highlighter()';
+      if (!reduced() && marks[0].style.getPropertyValue('--gk-hl-p') !== '0') return 'manual should wait: ' + marks[0].style.getPropertyValue('--gk-hl-p');
       await t.click('.draw');
-      if (!(await until(() => marks[1].style.getPropertyValue('--hl-p') === '100'))) return 'active did not draw';
+      if (!(await until(() => marks[1].style.getPropertyValue('--gk-hl-p') === '100'))) return 'active did not draw';
     },
   },
   {
@@ -167,15 +167,15 @@ export default [
     render: ({ log }) => <Steps log={log} />,
     check: async (root, t) => {
       show(root);
-      const block = t.$('.steps')!;
+      const block = t.$('.gk-steps')!;
       if (!block.hasAttribute('data-reveal')) return 'data-reveal missing (server HTML would flash)';
-      if (!(await until(() => block.classList.contains('is-shown')))) return 'block not revealed';
+      if (!(await until(() => block.classList.contains('gk-is-shown')))) return 'block not revealed';
       if (!t.logged.some((e) => e[0] === 'enter')) return 'onEnter not called';
       await t.click('.cls'); await t.sleep(50);
-      if (!block.classList.contains('steps--wide') || !block.classList.contains('is-armed')) return 'className change lost the motion classes: ' + block.className;
-      if (!(await until(() => t.$$('.step').every((s) => s.classList.contains('is-shown'))))) return 'items not revealed';
+      if (!block.classList.contains('gk-steps--wide') || !block.classList.contains('gk-is-armed')) return 'className change lost the motion classes: ' + block.className;
+      if (!(await until(() => t.$$('.step').every((s) => s.classList.contains('gk-is-shown'))))) return 'items not revealed';
       await t.click('.more');
-      if (!(await until(() => t.$$('.step').length === 3 && t.$$('.step')[2].classList.contains('is-armed')))) return 'new item not armed';
+      if (!(await until(() => t.$$('.step').length === 3 && t.$$('.step')[2].classList.contains('gk-is-armed')))) return 'new item not armed';
     },
   },
   {
@@ -183,11 +183,11 @@ export default [
     render: ({ log }) => <SplitWords log={log} />,
     check: async (root, t) => {
       show(root);
-      if (!(await until(() => t.$$('p.split .reveal__w').length >= 8))) return 'words not split';
+      if (!(await until(() => t.$$('p.split .gk-reveal__w').length >= 8))) return 'words not split';
       await t.click('p.split a');
       if (!t.logged.some((e) => e[0] === 'link')) return 'React onClick inside the split text lost';
       await t.click('.change');
-      if (!(await until(() => /river path/.test(t.$('p.split')!.textContent!) && t.$$('p.split .reveal__w').some((w) => w.textContent === 'river')))) return 'new text not shown split: ' + t.$('p.split')!.textContent;
+      if (!(await until(() => /river path/.test(t.$('p.split')!.textContent!) && t.$$('p.split .gk-reveal__w').some((w) => w.textContent === 'river')))) return 'new text not shown split: ' + t.$('p.split')!.textContent;
       if (t.$$('p.split').length !== 1) return 'old element left behind';
     },
   },
@@ -195,10 +195,10 @@ export default [
     name: 'BlurIn · new text',
     render: () => <Blur />,
     check: async (root, t) => {
-      if (t.$$('p.blur .reveal__w').length !== 5) return 'words not split like blurIn()';
+      if (t.$$('p.blur .gk-reveal__w').length !== 5) return 'words not split like blurIn()';
       if (t.$('p.blur')!.hasAttribute('data-reveal')) return 'still hidden';
       await t.click('.change'); await t.sleep(50);
-      const w = t.$$('p.blur .reveal__w').map((x) => x.textContent).join(' ');
+      const w = t.$$('p.blur .gk-reveal__w').map((x) => x.textContent).join(' ');
       if (w !== 'Open every day') return 'new text not split: ' + w;
     },
   },
@@ -206,8 +206,8 @@ export default [
     name: 'ScrollProgress',
     render: ({ log }) => <ScrollProgress className="bar" onChange={(p) => log(p)} />,
     check: (root, t) => {
-      const bar = t.$('.scroll-progress.bar')!;
-      if (bar.getAttribute('aria-hidden') !== 'true' || bar.style.getPropertyValue('--progress') === '') return '--progress not set';
+      const bar = t.$('.gk-scroll-progress.bar')!;
+      if (bar.getAttribute('aria-hidden') !== 'true' || bar.style.getPropertyValue('--gk-progress') === '') return '--gk-progress not set';
       if (typeof t.logged[0]?.[0] !== 'number') return 'onChange not called';
     },
   },
@@ -216,8 +216,8 @@ export default [
     render: ({ log }) => <Price log={log} />,
     check: async (root, t) => {
       const el = t.$('.price')!;
-      if (!el.classList.contains('odo') || t.$$('.odo__vis .odo__col').length !== 4) return 'not drawn like odometer(): ' + el.innerHTML.slice(0, 80);
-      const sr = () => t.$('.odo__sr')!.textContent!.replace(/\s/g, '');
+      if (!el.classList.contains('gk-odo') || t.$$('.gk-odo__vis .gk-odo__col').length !== 4) return 'not drawn like odometer(): ' + el.innerHTML.slice(0, 80);
+      const sr = () => t.$('.gk-odo__sr')!.textContent!.replace(/\s/g, '');
       if (!/2,490/.test(sr())) return 'screen-reader text: ' + sr();
       await t.click('.cheaper'); await t.sleep(500);
       if (t.$('.price') !== el) return 'remounted';
@@ -232,7 +232,7 @@ export default [
       if (!(await until(() => el.textContent === '฿1,284'))) return 'did not count to ฿1,284: ' + el.textContent;
       await t.click('.up');
       if (t.$('.kpi-n') !== el) return 'remounted';
-      if (!el.classList.contains('tick-up')) return 'tick not applied';
+      if (!el.classList.contains('gk-tick-up')) return 'tick not applied';
       if (!(await until(() => el.textContent === '฿1,500'))) return 'did not count to the new value: ' + el.textContent;
     },
   },

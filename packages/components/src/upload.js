@@ -61,7 +61,7 @@ const shrink = async (file, { max = 2000, quality = 0.85, type } = {}) => {
   return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.' + ext, { type: out, lastModified: file.lastModified });
 };
 
-const RING = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="pu__track" cx="22" cy="22" r="19"/><circle class="pu__arc" cx="22" cy="22" r="19" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
+const RING = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="gk-pu__track" cx="22" cy="22" r="19"/><circle class="gk-pu__arc" cx="22" cy="22" r="19" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
 
 /**
  * const up = photoUpload(el, {
@@ -79,7 +79,7 @@ const RING = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="pu__tra
  * })
  * up.items · up.value (the results, in order) · up.busy · up.settled() → Promise
  * up.add(files) · up.remove(id) · up.move(id, index) · up.retry(id) · up.clear() · up.open() · up.setValue(list) · up.destroy()
- * Size: --pu-size (112px, smallest tile) · --pu-ratio (1) · --pu-gap (10px).
+ * Size: --gk-pu-size (112px, smallest tile) · --gk-pu-ratio (1) · --gk-pu-gap (10px).
  */
 export const photoUpload = (el, opts = {}) => {
   el = $$(el)[0];
@@ -88,21 +88,21 @@ export const photoUpload = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const hint = typeof W.hint === 'function' ? W.hint(o) : W.hint;
 
-  el.innerHTML = `<div class="pu${o.cover ? ' pu--cover' : ''}${o.readOnly ? ' is-readonly' : ''}">`
-    + `<input class="pu__input" type="file" tabindex="-1" aria-hidden="true"${o.accept ? ` accept="${esc(o.accept)}"` : ''}${o.max === 1 ? '' : ' multiple'}${o.capture ? ` capture="${esc(o.capture)}"` : ''}>`
-    + `<ul class="pu__grid" role="list" aria-label="${esc(W.label)}" data-drop="${esc(W.drop)}">`
-    + (o.readOnly ? '' : `<li class="pu__add"><button type="button" class="pu__pick"><span class="pu__ico">${icon('image')}</span>`
-      + `<span class="pu__big"><b>${esc(W.title)}</b><small>${esc(W.browse)}</small>${hint ? `<small class="pu__hint">${esc(hint)}</small>` : ''}</span>`
-      + `<span class="pu__small"><b>${esc(W.add)}</b><small class="pu__count"></small></span></button></li>`)
-    + `</ul><p class="pu__msg" role="alert"></p><span class="pu__sr" role="status"></span></div>`;
-  const root = el.firstElementChild, grid = root.querySelector('.pu__grid'), input = root.querySelector('.pu__input');
-  const addLi = root.querySelector('.pu__add'), pick = root.querySelector('.pu__pick');
+  el.innerHTML = `<div class="gk-pu${o.cover ? ' gk-pu--cover' : ''}${o.readOnly ? ' gk-is-readonly' : ''}">`
+    + `<input class="gk-pu__input" type="file" tabindex="-1" aria-hidden="true"${o.accept ? ` accept="${esc(o.accept)}"` : ''}${o.max === 1 ? '' : ' multiple'}${o.capture ? ` capture="${esc(o.capture)}"` : ''}>`
+    + `<ul class="gk-pu__grid" role="list" aria-label="${esc(W.label)}" data-drop="${esc(W.drop)}">`
+    + (o.readOnly ? '' : `<li class="gk-pu__add"><button type="button" class="gk-pu__pick"><span class="gk-pu__ico">${icon('image')}</span>`
+      + `<span class="gk-pu__big"><b>${esc(W.title)}</b><small>${esc(W.browse)}</small>${hint ? `<small class="gk-pu__hint">${esc(hint)}</small>` : ''}</span>`
+      + `<span class="gk-pu__small"><b>${esc(W.add)}</b><small class="gk-pu__count"></small></span></button></li>`)
+    + `</ul><p class="gk-pu__msg" role="alert"></p><span class="gk-pu__sr" role="status"></span></div>`;
+  const root = el.firstElementChild, grid = root.querySelector('.gk-pu__grid'), input = root.querySelector('.gk-pu__input');
+  const addLi = root.querySelector('.gk-pu__add'), pick = root.querySelector('.gk-pu__pick');
 
   /** @type {{ id, name, size, type, file, src, status, progress, result, error, el, ac, own }[]} */
   let items = [];
   let msgT = null, active = 0, waiters = [];
-  const say = (t) => { root.querySelector('.pu__sr').textContent = t; };
-  const tiles = () => [...grid.querySelectorAll(':scope > .pu__tile')];
+  const say = (t) => { root.querySelector('.gk-pu__sr').textContent = t; };
+  const tiles = () => [...grid.querySelectorAll(':scope > .gk-pu__tile')];
   const byId = (id) => items.find((x) => x.id === id);
   const pub = (x) => ({ id: x.id, name: x.name, size: x.size, type: x.type, file: x.file, url: x.src, status: x.status, progress: x.progress, result: x.result, error: x.error });
 
@@ -113,7 +113,7 @@ export const photoUpload = (el, opts = {}) => {
     mutate();
     if (RM()) return;
     before.forEach((r, x) => {
-      if (x === skip || !x.isConnected || x.classList.contains('is-gone')) return;
+      if (x === skip || !x.isConnected || x.classList.contains('gk-is-gone')) return;
       const n = x.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
       if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.38, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
     });
@@ -121,9 +121,9 @@ export const photoUpload = (el, opts = {}) => {
 
   const room = () => (o.max ? o.max - items.length : Infinity);
   const shape = () => {
-    root.classList.toggle('is-empty', !items.length);
-    root.classList.toggle('is-full', !!o.max && items.length >= o.max);
-    const c = root.querySelector('.pu__count'); if (c) c.textContent = o.max ? `${items.length} / ${o.max}` : '';
+    root.classList.toggle('gk-is-empty', !items.length);
+    root.classList.toggle('gk-is-full', !!o.max && items.length >= o.max);
+    const c = root.querySelector('.gk-pu__count'); if (c) c.textContent = o.max ? `${items.length} / ${o.max}` : '';
     tiles().forEach((t, i) => {
       const x = byId(t.dataset.id); if (!x) return;
       const st = { queued: W.waiting, uploading: `${W.uploading} ${Math.round(x.progress * 100)}%`, error: W.failed, done: '' }[x.status];
@@ -133,29 +133,29 @@ export const photoUpload = (el, opts = {}) => {
   const changed = () => { shape(); o.onChange?.(items.map(pub), api); };
 
   const tell = (text) => {
-    const m = root.querySelector('.pu__msg'); m.textContent = text; clearTimeout(msgT);
-    if (!RM()) { M.shake(addLi && !root.classList.contains('is-full') ? addLi : grid); g.fromTo(m, { y: -4, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 }); }
+    const m = root.querySelector('.gk-pu__msg'); m.textContent = text; clearTimeout(msgT);
+    if (!RM()) { M.shake(addLi && !root.classList.contains('gk-is-full') ? addLi : grid); g.fromTo(m, { y: -4, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 }); }
     msgT = setTimeout(() => { m.textContent = ''; }, 4500);
   };
 
   /* ---------- tiles ---------- */
-  const tileHTML = (x) => `<li class="pu__tile" data-id="${x.id}" role="listitem"${o.readOnly ? '' : ` tabindex="0" title="${esc(W.keys)}"`}>`
-    + `<img class="pu__img" alt="" draggable="false" decoding="async"><span class="pu__veil"></span>`
-    + `<span class="pu__state"><span class="pu__ring">${RING}<b>0%</b></span><span class="pu__tick">${icon('check')}</span>`
-    + `<span class="pu__err">${icon('alert')}<small>${esc(W.failed)}</small><button type="button" class="pu__retry">${esc(W.retry)}</button></span></span>`
-    + `<span class="pu__badge">${esc(W.cover)}</span>`
-    + (o.readOnly ? '' : `<button type="button" class="pu__x" aria-label="${esc(W.remove)}: ${esc(x.name)}" title="${esc(W.remove)}">${icon('close')}</button>`)
+  const tileHTML = (x) => `<li class="gk-pu__tile" data-id="${x.id}" role="listitem"${o.readOnly ? '' : ` tabindex="0" title="${esc(W.keys)}"`}>`
+    + `<img class="gk-pu__img" alt="" draggable="false" decoding="async"><span class="gk-pu__veil"></span>`
+    + `<span class="gk-pu__state"><span class="gk-pu__ring">${RING}<b>0%</b></span><span class="gk-pu__tick">${icon('check')}</span>`
+    + `<span class="gk-pu__err">${icon('alert')}<small>${esc(W.failed)}</small><button type="button" class="gk-pu__retry">${esc(W.retry)}</button></span></span>`
+    + `<span class="gk-pu__badge">${esc(W.cover)}</span>`
+    + (o.readOnly ? '' : `<button type="button" class="gk-pu__x" aria-label="${esc(W.remove)}: ${esc(x.name)}" title="${esc(W.remove)}">${icon('close')}</button>`)
     + '</li>';
 
   const build = (x) => {
     const t = document.createElement('template'); t.innerHTML = tileHTML(x);
     const li = t.content.firstElementChild; x.el = li;
-    const img = li.querySelector('.pu__img');
+    const img = li.querySelector('.gk-pu__img');
     img.addEventListener('load', () => {
-      li.classList.remove('is-broken');
+      li.classList.remove('gk-is-broken');
       if (!RM()) g.fromTo(img, { opacity: 0, scale: 1.08, filter: 'blur(10px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: 0.55, ease: 'power2.out', clearProps: 'filter,transform' });
     }, { once: true });
-    img.addEventListener('error', () => { li.classList.add('is-broken'); li.dataset.ext = (x.name.split('.').pop() || '').slice(0, 4).toUpperCase(); }, { once: true });
+    img.addEventListener('error', () => { li.classList.add('gk-is-broken'); li.dataset.ext = (x.name.split('.').pop() || '').slice(0, 4).toUpperCase(); }, { once: true });
     img.src = x.src || '';
     paint(x, true);
     return li;
@@ -164,10 +164,10 @@ export const photoUpload = (el, opts = {}) => {
   /** Show an item's state on its tile. */
   const paint = (x, quiet = false) => {
     const li = x.el; if (!li) return;
-    ['queued', 'uploading', 'done', 'error'].forEach((s) => li.classList.toggle(`is-${s}`, x.status === s));
+    ['queued', 'uploading', 'done', 'error'].forEach((s) => li.classList.toggle(`gk-is-${s}`, x.status === s));
     const pct = Math.round(x.progress * 100);
-    li.querySelector('.pu__ring b').textContent = `${pct}%`;
-    const arc = li.querySelector('.pu__arc'), veil = li.querySelector('.pu__veil');
+    li.querySelector('.gk-pu__ring b').textContent = `${pct}%`;
+    const arc = li.querySelector('.gk-pu__arc'), veil = li.querySelector('.gk-pu__veil');
     const v = x.status === 'uploading' ? x.progress : x.status === 'queued' ? 0 : 1;
     x.vt?.kill(); x.vt = null;
     if (quiet || RM()) { arc.setAttribute('stroke-dashoffset', String(1 - v)); veil.style.clipPath = x.status === 'error' ? '' : `inset(0 0 ${v * 100}% 0)`; return; }
@@ -195,7 +195,7 @@ export const photoUpload = (el, opts = {}) => {
       const result = await o.upload(x.file, { signal: ac.signal, item: pub(x), progress: (p) => { if (ac.signal.aborted || x.status !== 'uploading') return; x.progress = Math.max(0, Math.min(1, +p || 0)); paint(x); shape(); } });
       if (ac.signal.aborted) return;
       x.status = 'done'; x.progress = 1; x.result = result; paint(x);
-      if (!RM() && x.el) { const tk = x.el.querySelector('.pu__tick'); g.timeline().fromTo(tk, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.2)' }).to(tk, { scale: 0.8, opacity: 0, duration: 0.3, ease: 'power2.in', delay: 0.6 }); }
+      if (!RM() && x.el) { const tk = x.el.querySelector('.gk-pu__tick'); g.timeline().fromTo(tk, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.2)' }).to(tk, { scale: 0.8, opacity: 0, duration: 0.3, ease: 'power2.in', delay: 0.6 }); }
       say(`${x.name}: ${W.done}`); o.onUploaded?.(pub(x), api); changed();
     } catch (err) {
       if (ac.signal.aborted) return;
@@ -266,13 +266,13 @@ export const photoUpload = (el, opts = {}) => {
     },
     remove(id) {
       const x = byId(id); if (!x) return api;
-      const i = items.indexOf(x), wasFull = root.classList.contains('is-full');
+      const i = items.indexOf(x), wasFull = root.classList.contains('gk-is-full');
       items.splice(i, 1); drop(x);
       const li = x.el, next = tiles()[tiles().indexOf(li) + 1] || tiles()[tiles().indexOf(li) - 1] || pick;
       if (li?.contains(document.activeElement)) next?.focus({ preventScroll: true });
       say(W.removed(x.name));
       const gone = () => { flip(() => { li?.remove(); shape(); }); if (wasFull && addLi && !RM()) g.fromTo(addLi, { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(1.6)', clearProps: 'transform,opacity' }); };
-      if (li && !RM()) { li.classList.add('is-gone'); g.to(li, { scale: 0.5, opacity: 0, duration: 0.22, ease: 'power2.in', onComplete: gone }); }
+      if (li && !RM()) { li.classList.add('gk-is-gone'); g.to(li, { scale: 0.5, opacity: 0, duration: 0.22, ease: 'power2.in', onComplete: gone }); }
       else gone();
       changed(); pump();
       return api;
@@ -285,7 +285,7 @@ export const photoUpload = (el, opts = {}) => {
       const cover0 = items[0];
       items.splice(from, 1); items.splice(index, 0, x);
       flip(() => grid.insertBefore(x.el, items[index + 1]?.el || addLi || null));
-      if (o.cover && items[0] !== cover0 && !RM()) M.pop(items[0].el.querySelector('.pu__badge'));
+      if (o.cover && items[0] !== cover0 && !RM()) M.pop(items[0].el.querySelector('.gk-pu__badge'));
       say(W.moved(x.name, index + 1, items.length)); changed();
       return api;
     },
@@ -316,12 +316,12 @@ export const photoUpload = (el, opts = {}) => {
   // drag files in from the desktop
   let depth = 0;
   const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
-  root.addEventListener('dragenter', (e) => { if (o.readOnly || !hasFiles(e)) return; e.preventDefault(); depth++; root.classList.add('is-over'); }, on);
-  root.addEventListener('dragover', (e) => { if (o.readOnly || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = root.classList.contains('is-full') ? 'none' : 'copy'; }, on);
-  root.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; root.classList.remove('is-over'); } }, on);
+  root.addEventListener('dragenter', (e) => { if (o.readOnly || !hasFiles(e)) return; e.preventDefault(); depth++; root.classList.add('gk-is-over'); }, on);
+  root.addEventListener('dragover', (e) => { if (o.readOnly || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = root.classList.contains('gk-is-full') ? 'none' : 'copy'; }, on);
+  root.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; root.classList.remove('gk-is-over'); } }, on);
   root.addEventListener('drop', (e) => {
     if (o.readOnly || !hasFiles(e)) return;
-    e.preventDefault(); depth = 0; root.classList.remove('is-over');
+    e.preventDefault(); depth = 0; root.classList.remove('gk-is-over');
     api.add(e.dataTransfer.files, { x: e.clientX, y: e.clientY });
   }, on);
   // paste a screenshot or copied image while the box has focus
@@ -332,13 +332,13 @@ export const photoUpload = (el, opts = {}) => {
   }, on);
 
   root.addEventListener('click', (e) => {
-    const t = e.target.closest('.pu__tile'); if (!t) return;
-    if (e.target.closest('.pu__x')) api.remove(t.dataset.id);
-    else if (e.target.closest('.pu__retry')) api.retry(t.dataset.id);
+    const t = e.target.closest('.gk-pu__tile'); if (!t) return;
+    if (e.target.closest('.gk-pu__x')) api.remove(t.dataset.id);
+    else if (e.target.closest('.gk-pu__retry')) api.retry(t.dataset.id);
   }, on);
 
   root.addEventListener('keydown', (e) => {
-    const t = e.target.closest?.('.pu__tile'); if (!t || e.target !== t || o.readOnly) return;
+    const t = e.target.closest?.('.gk-pu__tile'); if (!t || e.target !== t || o.readOnly) return;
     const i = items.indexOf(byId(t.dataset.id)), list = tiles();
     if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); api.remove(t.dataset.id); return; }
     const dir = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }[e.key]; if (!dir && e.key !== 'Home' && e.key !== 'End') return;
@@ -351,7 +351,7 @@ export const photoUpload = (el, opts = {}) => {
   /* ---------- drag to reorder ---------- */
   let d = null;
   const lift = () => {
-    d.on = true; d.el.classList.add('is-lift'); root.classList.add('is-sorting');
+    d.on = true; d.el.classList.add('gk-is-lift'); root.classList.add('gk-is-sorting');
     if (d.touch) navigator.vibrate?.(8);
     if (!RM()) g.to(d.el, { scale: 1.07, rotation: d.tilt, duration: 0.2, ease: 'power2.out' });
   };
@@ -372,7 +372,7 @@ export const photoUpload = (el, opts = {}) => {
     clearTimeout(x.timer);
     removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onCancel);
     if (!x.on) return;
-    x.el.classList.remove('is-lift'); root.classList.remove('is-sorting');
+    x.el.classList.remove('gk-is-lift'); root.classList.remove('gk-is-sorting');
     if (cancelled) {
       const now = items.indexOf(byId(x.el.dataset.id));
       if (now !== x.from) { const it = items.splice(now, 1)[0]; items.splice(x.from, 0, it); flip(() => grid.insertBefore(x.el, items[x.from + 1]?.el || addLi || null), x.el); }
@@ -381,7 +381,7 @@ export const photoUpload = (el, opts = {}) => {
     else g.to(x.el, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(1.6)', clearProps: 'transform' });
     const at = items.indexOf(byId(x.el.dataset.id));
     if (!cancelled && at !== x.from) {
-      if (o.cover && (at === 0 || x.from === 0) && !RM()) M.pop(items[0].el.querySelector('.pu__badge'));
+      if (o.cover && (at === 0 || x.from === 0) && !RM()) M.pop(items[0].el.querySelector('.gk-pu__badge'));
       say(W.moved(byId(x.el.dataset.id).name, at + 1, items.length)); changed();
     }
   };
@@ -399,7 +399,7 @@ export const photoUpload = (el, opts = {}) => {
   const onUp = (e) => { if (d && e.pointerId === d.pid) endDrag(false); };
   const onCancel = (e) => { if (d && e.pointerId === d.pid) endDrag(true); };
   grid.addEventListener('pointerdown', (e) => {
-    const t = e.target.closest('.pu__tile');
+    const t = e.target.closest('.gk-pu__tile');
     if (!t || !o.sortable || o.readOnly || e.button > 0 || d || e.target.closest('button') || items.length < 2) return;
     const r = t.getBoundingClientRect();
     d = { el: t, pid: e.pointerId, sx: e.clientX, sy: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false, touch: e.pointerType === 'touch', from: items.indexOf(byId(t.dataset.id)), tilt: (Math.random() < 0.5 ? -1 : 1) * 2 };
@@ -408,7 +408,7 @@ export const photoUpload = (el, opts = {}) => {
   }, on);
   // while a finger holds a tile, the page must not scroll
   grid.addEventListener('touchmove', (e) => { if (d?.on) e.preventDefault(); }, { passive: false, signal: ac.signal });
-  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.pu__tile')) e.preventDefault(); }, on);
+  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.gk-pu__tile')) e.preventDefault(); }, on);
   ac.signal.addEventListener('abort', () => { if (d) endDrag(true); });
 
   if (o.value?.length) api.setValue(o.value); else shape();

@@ -9,13 +9,13 @@ import { g, RM, $$ } from './core.js';
 const WORDS = { open: 'Open menu', close: 'Close menu' };
 
 /**
- * burgerIcon({ cls }) → '<span class="burger">…three lines…</span>'
- * Put it inside a button (for example an .iconbtn). The lines use currentColor; size with
- * --burger-w, --burger-h and --burger-t (line thickness) on the icon or any parent.
+ * burgerIcon({ cls }) → '<span class="gk-burger">…three lines…</span>'
+ * Put it inside a button (for example an .gk-iconbtn). The lines use currentColor; size with
+ * --gk-burger-w, --gk-burger-h and --gk-burger-t (line thickness) on the icon or any parent.
  */
-export const burgerIcon = ({ cls = '' } = {}) => `<span class="burger${cls ? ' ' + cls : ''}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+export const burgerIcon = ({ cls = '' } = {}) => `<span class="gk-burger${cls ? ' ' + cls : ''}" aria-hidden="true"><i></i><i></i><i></i></span>`;
 
-const linesOf = (btn) => [...(btn.querySelector('.burger') || btn).querySelectorAll(':scope > i')].slice(0, 3);
+const linesOf = (btn) => [...(btn.querySelector('.gk-burger') || btn).querySelectorAll(':scope > i')].slice(0, 3);
 
 /**
  * burger(button, open, { duration: 0.45, words: { open: 'Open menu', close: 'Close menu' } })
@@ -34,7 +34,7 @@ export const burger = (btn, open, opts = {}) => {
   st.open = open;
   btn.setAttribute('aria-expanded', String(open));
   if (st.words) btn.setAttribute('aria-label', open ? st.words.close : st.words.open);
-  btn.classList.toggle('is-open', open);
+  btn.classList.toggle('gk-is-open', open);
 
   const [top, mid, bot] = linesOf(btn);
   st.tl?.kill();
@@ -86,7 +86,7 @@ export const bindBurger = (btn, opts = {}) => {
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const label0 = btn.getAttribute('aria-label');
   btn.__burger = { open: !!o.open, words: o.words ? { ...WORDS, ...o.words } : null, tl: null, duration: o.duration };
-  const added = !btn.querySelector('.burger');
+  const added = !btn.querySelector('.gk-burger');
   if (added) btn.insertAdjacentHTML('afterbegin', burgerIcon());
   if (o.controls) btn.setAttribute('aria-controls', o.controls);
   burger(btn, !!o.open, { duration: 0 });
@@ -105,8 +105,8 @@ export const bindBurger = (btn, opts = {}) => {
     destroy() {
       ac.abort(); btn.__burger?.tl?.kill();
       g.set(linesOf(btn), { clearProps: 'all' });
-      if (added) btn.querySelector('.burger')?.remove();
-      btn.classList.remove('is-open');
+      if (added) btn.querySelector('.gk-burger')?.remove();
+      btn.classList.remove('gk-is-open');
       if (o.words) { if (label0 === null) btn.removeAttribute('aria-label'); else btn.setAttribute('aria-label', label0); }
       delete btn.__burger; delete btn.__burgerApi;
     },

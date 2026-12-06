@@ -26,10 +26,10 @@ export const ring = (circle, f, { delay = 0.2, from = 0 } = {}) => {
   if (RM()) { circle.setAttribute('stroke-dashoffset', len * (1 - f)); return; }
   return g.to(st, { v: f, duration: 1.1, ease: 'expo.out', delay, onUpdate: () => circle.setAttribute('stroke-dashoffset', String(len * (1 - st.v))) });
 };
-/** steps(ol.steps, now, prev) — fills the bars up to step `now`, pops the new dot. */
+/** steps(ol.gk-steps, now, prev) — fills the bars up to step `now`, pops the new dot. */
 export const steps = (root, now, prev) => {
-  $$('.steps__fill', root).forEach((e, n) => g.to(e, { scaleX: +(n < now), duration: D(prev === now ? 0.9 : 0.6), delay: D(prev === now ? 0.2 + n * 0.12 : 0), ease: 'expo.out' }));
-  if (prev !== now) { const dots = $$('.steps__dot', root); const d = dots[Math.min(now, dots.length - 1)]; d && g.fromTo(d, { scale: 0.5 }, { scale: 1, duration: D(0.6), ease: 'back.out(3)', clearProps: 'transform' }); }
+  $$('.gk-steps__fill', root).forEach((e, n) => g.to(e, { scaleX: +(n < now), duration: D(prev === now ? 0.9 : 0.6), delay: D(prev === now ? 0.2 + n * 0.12 : 0), ease: 'expo.out' }));
+  if (prev !== now) { const dots = $$('.gk-steps__dot', root); const d = dots[Math.min(now, dots.length - 1)]; d && g.fromTo(d, { scale: 0.5 }, { scale: 1, duration: D(0.6), ease: 'back.out(3)', clearProps: 'transform' }); }
 };
 export const switchKnob = (btn, on, animate = true) => {
   const i = btn.querySelector('i'); const x = on ? (btn.offsetWidth ? btn.offsetWidth - i.offsetWidth - 6 : 18) : 0;

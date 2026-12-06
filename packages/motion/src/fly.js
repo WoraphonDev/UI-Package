@@ -26,16 +26,16 @@ const HEADING = -45; // the send icon points up-right
 export const sendOff = (btn, { done = 'Sent', path = 'up', trail = true, back = 2.4, duration, onDone } = {}) => {
   btn = $$(btn)[0];
   if (!btn || btn.__flying) return g.timeline();
-  const ic = btn.querySelector(':scope > svg'), label = [...btn.querySelectorAll(':scope > span:not(.fly__done)')];   // [] for an icon-only button
-  btn.__flying = true; btn.classList.add('fly'); btn.setAttribute('aria-disabled', 'true');
-  let msg = btn.querySelector('.fly__done');
-  if (!msg) { msg = document.createElement('span'); msg.className = 'fly__done'; msg.setAttribute('role', 'status'); btn.append(msg); }
+  const ic = btn.querySelector(':scope > svg'), label = [...btn.querySelectorAll(':scope > span:not(.gk-fly__done)')];   // [] for an icon-only button
+  btn.__flying = true; btn.classList.add('gk-fly'); btn.setAttribute('aria-disabled', 'true');
+  let msg = btn.querySelector('.gk-fly__done');
+  if (!msg) { msg = document.createElement('span'); msg.className = 'gk-fly__done'; msg.setAttribute('role', 'status'); btn.append(msg); }
   msg.innerHTML = `${TICK}<b>${String(done).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</b>`;
   const tick = msg.querySelector('path');
   const finish = () => { onDone?.(btn); if (back > 0) g.delayedCall(back, () => reset(btn)); };
 
   if (RM()) {
-    btn.classList.add('is-sent'); g.set([ic, ...label], { opacity: 0 }); g.set(msg, { opacity: 1, y: 0 }); g.set(tick, { strokeDashoffset: 0 });
+    btn.classList.add('gk-is-sent'); g.set([ic, ...label], { opacity: 0 }); g.set(msg, { opacity: 1, y: 0 }); g.set(tick, { strokeDashoffset: 0 });
     finish(); return g.timeline();
   }
 
@@ -59,7 +59,7 @@ export const sendOff = (btn, { done = 'Sent', path = 'up', trail = true, back = 
     .to(label, { y: -12, opacity: 0, duration: 0.25, ease: 'power2.in' }, 0.04)
     .to(ic, { x: -6, rotation: -14, duration: 0.2, ease: 'power2.out' }, 0.04)
     .to(p, { t: 1, duration: flight, ease: 'power1.in', onUpdate: place }, 0.24)
-    .add(() => btn.classList.add('is-sent'), 0.24 + flight * 0.55)
+    .add(() => btn.classList.add('gk-is-sent'), 0.24 + flight * 0.55)
     .fromTo(msg, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.45, ease: 'back.out(2)' }, 0.24 + flight * 0.6)
     .fromTo(tick, { strokeDashoffset: 22 }, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out' }, '<0.12');
   return tl;
@@ -67,7 +67,7 @@ export const sendOff = (btn, { done = 'Sent', path = 'up', trail = true, back = 
 
 /** Little dots left behind the plane; each fades and drifts down. */
 const dot = (btn, x, y) => {
-  const s = document.createElement('i'); s.className = 'fly__dot';
+  const s = document.createElement('i'); s.className = 'gk-fly__dot';
   s.style.left = x + 'px'; s.style.top = y + 'px'; btn.append(s);
   g.fromTo(s, { scale: 1, opacity: 0.9 }, { scale: 0.2, opacity: 0, y: 6, duration: 0.6, ease: 'power1.out', onComplete: () => s.remove() });
 };
@@ -75,13 +75,13 @@ const dot = (btn, x, y) => {
 /** Put the button back: "Sent" drops away, the plane glides in from the left, the label returns. */
 export const reset = (btn) => {
   btn = $$(btn)[0]; if (!btn) return g.timeline();
-  const ic = btn.querySelector(':scope > svg'), label = [...btn.querySelectorAll(':scope > span:not(.fly__done)')], msg = btn.querySelector('.fly__done');
+  const ic = btn.querySelector(':scope > svg'), label = [...btn.querySelectorAll(':scope > span:not(.gk-fly__done)')], msg = btn.querySelector('.gk-fly__done');
   g.killTweensOf([ic, ...label, msg]);
   const end = () => { btn.__flying = false; btn.removeAttribute('aria-disabled'); };
-  if (RM()) { btn.classList.remove('is-sent'); g.set([ic, ...label, msg], { clearProps: 'all' }); end(); return g.timeline(); }
+  if (RM()) { btn.classList.remove('gk-is-sent'); g.set([ic, ...label, msg], { clearProps: 'all' }); end(); return g.timeline(); }
   return g.timeline({ onComplete: end })
     .to(msg, { opacity: 0, y: -10, duration: 0.25, ease: 'power2.in' })
-    .add(() => btn.classList.remove('is-sent'))
+    .add(() => btn.classList.remove('gk-is-sent'))
     .fromTo(ic, { x: -26, y: 8, rotation: 20, scale: 0.6, opacity: 0 }, { x: 0, y: 0, rotation: 0, scale: 1, opacity: 1, duration: 0.6, ease: 'expo.out', clearProps: 'all' })
     .fromTo(label, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'all' }, '<0.08');
 };

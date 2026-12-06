@@ -23,10 +23,10 @@ const WORDS = {
   cleared: 'Nothing picked',
   part: 'Part', value: 'Value', share: 'Share',   // headings of the hidden table
 };
-const TONES = { accent: 'var(--accent)', good: 'var(--good)', warn: 'var(--warn)', bad: 'var(--bad)', ink: 'var(--ink-2)', muted: 'var(--muted)' };
+const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)', muted: 'var(--gk-muted)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const AUTO = ['var(--accent)', 'var(--hue-teal)', 'var(--hue-amber)', 'var(--hue-rose)', 'var(--hue-sky)', 'var(--hue-green)', 'var(--hue-violet)', 'var(--hue-slate)'];
-const toColor = (t, k) => (!t ? AUTO[k % AUTO.length] : TONES[t] || (HUES.includes(t) ? `var(--hue-${t})` : String(t)));
+const AUTO = ['var(--gk-accent)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-sky)', 'var(--gk-hue-green)', 'var(--gk-hue-violet)', 'var(--gk-hue-slate)'];
+const toColor = (t, k) => (!t ? AUTO[k % AUTO.length] : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 let uid = 0;
 
 const lerp = (a, b, p) => a + (b - a) * p;
@@ -56,23 +56,23 @@ export const donut = (el, opts = {}) => {
   const o = { data: [], size: 200, thickness: 26, gap: 3, legend: 'right', sort: false, format: null, centre: null, words: null, label: '', onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `dnt${++uid}`, name = o.label || W.label;
+  const base = `gk-dnt${++uid}`, name = o.label || W.label;
   const SZ = Math.max(80, +o.size || 200), LIFT = Math.max(4, Math.round(SZ * 0.035));
   const cx = SZ / 2, ro = SZ / 2 - LIFT - 2, ri = Math.max(0, ro - Math.max(4, +o.thickness || 26));
   const gap = Math.max(0, +o.gap || 0);
   const legendAt = o.legend === 'bottom' ? 'bottom' : o.legend ? 'right' : '';
   const centreOn = o.centre !== false;
 
-  el.innerHTML = `<div class="dnt${legendAt ? ` dnt--${legendAt}` : ''}" style="--dnt-size:${SZ}px"><div class="dnt__body">`
-    + `<div class="dnt__ring"><svg class="dnt__svg" viewBox="0 0 ${SZ} ${SZ}" width="${SZ}" height="${SZ}" xmlns="${NS}">`
-    + `<circle class="dnt__track" cx="${cx}" cy="${cx}" r="${r2((ro + ri) / 2)}" stroke-width="${r2(ro - ri)}" aria-hidden="true"/>`
-    + `<g class="dnt__slices" role="listbox" aria-label="${esc(name)}" aria-describedby="${base}-k"></g></svg>`
-    + (centreOn ? `<div class="dnt__mid" aria-hidden="true" style="width:${r2(((ri * 2) / SZ) * 82)}%"><b class="dnt__val"></b><span class="dnt__lab"></span></div>` : '')
-    + `</div>${legendAt ? '<ul class="dnt__legend"></ul>' : ''}</div>`
-    + `<span class="dnt__sr" id="${base}-k">${esc(W.keys)}</span><table class="dnt__sr"></table><span class="dnt__sr" role="status"></span></div>`;
+  el.innerHTML = `<div class="gk-dnt${legendAt ? ` gk-dnt--${legendAt}` : ''}" style="--gk-dnt-size:${SZ}px"><div class="gk-dnt__body">`
+    + `<div class="gk-dnt__ring"><svg class="gk-dnt__svg" viewBox="0 0 ${SZ} ${SZ}" width="${SZ}" height="${SZ}" xmlns="${NS}">`
+    + `<circle class="gk-dnt__track" cx="${cx}" cy="${cx}" r="${r2((ro + ri) / 2)}" stroke-width="${r2(ro - ri)}" aria-hidden="true"/>`
+    + `<g class="gk-dnt__slices" role="listbox" aria-label="${esc(name)}" aria-describedby="${base}-k"></g></svg>`
+    + (centreOn ? `<div class="gk-dnt__mid" aria-hidden="true" style="width:${r2(((ri * 2) / SZ) * 82)}%"><b class="gk-dnt__val"></b><span class="gk-dnt__lab"></span></div>` : '')
+    + `</div>${legendAt ? '<ul class="gk-dnt__legend"></ul>' : ''}</div>`
+    + `<span class="gk-dnt__sr" id="${base}-k">${esc(W.keys)}</span><table class="gk-dnt__sr"></table><span class="gk-dnt__sr" role="status"></span></div>`;
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
-  const svg = $('.dnt__svg'), slicesG = $('.dnt__slices'), legend = $('.dnt__legend');
-  const valEl = $('.dnt__val'), labEl = $('.dnt__lab'), table = $('table.dnt__sr'), live = $('[role="status"]');
+  const svg = $('.gk-dnt__svg'), slicesG = $('.gk-dnt__slices'), legend = $('.gk-dnt__legend');
+  const valEl = $('.gk-dnt__val'), labEl = $('.gk-dnt__lab'), table = $('table.gk-dnt__sr'), live = $('[role="status"]');
   const say = (t) => { live.textContent = ''; live.textContent = t; };
 
   /* ---------- model ---------- */
@@ -86,11 +86,11 @@ export const donut = (el, opts = {}) => {
   const make = (d) => {
     const s = { label: d.label, value: d.value, color: toColor(d.tone, ci++), leaving: false, f0: 0, f1: 0, t0: 0, t1: 0, rev: { k: 0 }, lift: { v: 0, to: 0 } };
     s.el = document.createElementNS(NS, 'path');
-    s.el.setAttribute('class', 'dnt__slice');
+    s.el.setAttribute('class', 'gk-dnt__slice');
     s.el.setAttribute('role', 'option');
     s.el.setAttribute('tabindex', '-1');
     s.el.setAttribute('fill-rule', 'evenodd');
-    s.el.style.setProperty('--c', s.color);
+    s.el.style.setProperty('--gk-c', s.color);
     return s;
   };
   const list = () => S.filter((s) => !s.leaving);
@@ -168,14 +168,14 @@ export const donut = (el, opts = {}) => {
   };
   const paint = () => {
     const act = hov || foc || sel;
-    root.classList.toggle('is-active', !!act);
+    root.classList.toggle('gk-is-active', !!act);
     S.forEach((s) => {
       const isOn = s === act && !s.leaving;
-      s.el.classList.toggle('is-on', isOn);
+      s.el.classList.toggle('gk-is-on', isOn);
       s.el.setAttribute('aria-selected', String(s === sel));
       s.el.setAttribute('tabindex', s === rove && !s.leaving ? '0' : '-1');
       const k = keyOf(s);
-      if (k) { k.classList.toggle('is-on', isOn); k.setAttribute('aria-pressed', String(s === sel)); }
+      if (k) { k.classList.toggle('gk-is-on', isOn); k.setAttribute('aria-pressed', String(s === sel)); }
       liftTo(s, isOn ? 1 : 0);
     });
     paintMid(act && !act.leaving ? act : null);
@@ -206,8 +206,8 @@ export const donut = (el, opts = {}) => {
   const paintLegend = () => {
     if (!legend) return;
     const had = legend.contains(document.activeElement) ? document.activeElement.dataset.label : null;
-    legend.innerHTML = list().map((s) => `<li><button type="button" class="dnt__key" aria-pressed="false" data-label="${esc(s.label)}" aria-label="${esc(W.slice(s.label, fmt(s.value), pctText(s)))}" style="--c:${esc(s.color)}">`
-      + `<i aria-hidden="true"></i><span class="dnt__kl">${esc(s.label)}</span><span class="dnt__kv">${esc(fmt(s.value))}</span><em>${esc(pctText(s))}</em></button></li>`).join('');
+    legend.innerHTML = list().map((s) => `<li><button type="button" class="gk-dnt__key" aria-pressed="false" data-label="${esc(s.label)}" aria-label="${esc(W.slice(s.label, fmt(s.value), pctText(s)))}" style="--gk-c:${esc(s.color)}">`
+      + `<i aria-hidden="true"></i><span class="gk-dnt__kl">${esc(s.label)}</span><span class="gk-dnt__kv">${esc(fmt(s.value))}</span><em>${esc(pctText(s))}</em></button></li>`).join('');
     if (had != null) legend.querySelector(`[data-label="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
   };
 
@@ -228,7 +228,7 @@ export const donut = (el, opts = {}) => {
 
   /* ---------- events ---------- */
   const byKeys = (t) => { try { return t.matches(':focus-visible'); } catch { return true; } };   // a mouse click focuses too: only lift for keyboard focus
-  const sliceOf = (t) => { const p = t?.closest?.('.dnt__slice'); return p ? S.find((s) => s.el === p && !s.leaving) || null : null; };
+  const sliceOf = (t) => { const p = t?.closest?.('.gk-dnt__slice'); return p ? S.find((s) => s.el === p && !s.leaving) || null : null; };
   on(svg, 'pointermove', (e) => { if (e.pointerType !== 'mouse') return; const s = sliceOf(e.target); if (s !== hov) { hov = s; paint(); } });
   on(svg, 'pointerleave', () => { if (hov) { hov = null; paint(); } });
   on(slicesG, 'click', (e) => { const s = sliceOf(e.target); if (s) { rove = s; pick(s === sel ? null : s); } });
@@ -250,7 +250,7 @@ export const donut = (el, opts = {}) => {
     rove = L[i]; foc = rove; paint(); rove.el.focus({ preventScroll: true });
   });
   if (legend) {
-    const keySlice = (t) => { const b = t?.closest?.('.dnt__key'); return b ? list().find((s) => s.label === b.dataset.label) || null : null; };
+    const keySlice = (t) => { const b = t?.closest?.('.gk-dnt__key'); return b ? list().find((s) => s.label === b.dataset.label) || null : null; };
     on(legend, 'pointerover', (e) => { if (e.pointerType !== 'mouse') return; const s = keySlice(e.target); if (s !== hov) { hov = s; paint(); } });
     on(legend, 'pointerleave', () => { if (hov) { hov = null; paint(); } });
     on(legend, 'focusin', (e) => { const s = keySlice(e.target); if (s && byKeys(e.target)) { foc = s; paint(); } });
@@ -293,7 +293,7 @@ export const donut = (el, opts = {}) => {
     const old = S.slice(), used = new Set(), order = [];
     items.forEach((d) => {
       let s = old.find((x) => x.label === d.label && !used.has(x));
-      if (s) { s.value = d.value; s.leaving = false; if (d.tone != null) { s.color = toColor(d.tone, 0); s.el.style.setProperty('--c', s.color); } }
+      if (s) { s.value = d.value; s.leaving = false; if (d.tone != null) { s.color = toColor(d.tone, 0); s.el.style.setProperty('--gk-c', s.color); } }
       else { s = make(d); s.isNew = true; if (played) s.rev.k = 1; }
       used.add(s); order.push(s);
     });

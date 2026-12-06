@@ -72,12 +72,12 @@ const NavLink = forwardRef(function NavLink({ href, onNavigate, link, onClick, .
   });
 });
 
-/* html.is-sideopen: the sidebar shown as a drawer on phones. Every part hears about it through one event. */
+/* html.gk-is-sideopen: the sidebar shown as a drawer on phones. Every part hears about it through one event. */
 const SIDE_EVENT = 'gecko:sideopen';
 const setSideOpen = (open) => {
   const root = document.documentElement;
-  if (root.classList.contains('is-sideopen') === !!open) return;
-  root.classList.toggle('is-sideopen', !!open);
+  if (root.classList.contains('gk-is-sideopen') === !!open) return;
+  root.classList.toggle('gk-is-sideopen', !!open);
   window.dispatchEvent(new CustomEvent(SIDE_EVENT, { detail: !!open }));
 };
 
@@ -99,9 +99,9 @@ export const useShell = () => useContext(ShellCtx);
 /* Sidebar                                                                 */
 /* ======================================================================= */
 /* FLIP targets and the parts that fade while the sidebar collapses / expands (same as the vanilla shell) */
-const FLIP = [['.side__head .brand', '.mark'], ['.side__head .collapse', ''], ['.snav__item', '.ico'], ['.side__me', ':scope > .av']];
-const FADE = '.brand__text, .side__group, .snav__label, .snav__chev, .snav__count, .snav__subs, .side__me .cell__text, .side__me > .ico';
-const RISE = ':scope > .card, :scope > .grid > .card, :scope > .kpis > .kpi, :scope > .stack > .card, [data-rise]';
+const FLIP = [['.gk-side__head .gk-brand', '.gk-mark'], ['.gk-side__head .gk-collapse', ''], ['.gk-snav__item', '.gk-ico'], ['.gk-side__me', ':scope > .gk-av']];
+const FADE = '.gk-brand__text, .gk-side__group, .gk-snav__label, .gk-snav__chev, .gk-snav__count, .gk-snav__subs, .gk-side__me .gk-cell__text, .gk-side__me > .gk-ico';
+const RISE = ':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, [data-rise]';
 
 /**
  * <Sidebar brand={{ name: 'MotoRent', sub: 'Chiang Mai', icon: 'logo' }} nav={nav} end={end} user={me}
@@ -131,9 +131,9 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
     railTl.current?.progress(1);
     if (state.current.rail === r) return;
     closeFly(true);
-    const root = document.documentElement, sideEl = side.current, main = document.querySelector('.t-main');
+    const root = document.documentElement, sideEl = side.current, main = document.querySelector('.gk-t-main');
     const apply = () => {
-      root.classList.toggle('is-rail', r);
+      root.classList.toggle('gk-is-rail', r);
       try { if (innerWidth >= state.current.railBreakpoint) localStorage.setItem(`${state.current.storageKey}:pinned`, r ? '0' : '1'); } catch {}
       flushSync(() => setRailState(r));
     };
@@ -141,7 +141,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
     const collect = () => FLIP.flatMap(([s, rf]) => $$(s, sideEl).map((el) => ({ el, ref: (rf ? el.querySelector(rf) : el) ?? el, key: s + (el.dataset?.id ?? '') })));
     const els = collect();
     const w0 = sideEl.offsetWidth, m0 = main?.getBoundingClientRect().left ?? 0;
-    root.classList.toggle('is-rail', r); const w1 = sideEl.offsetWidth, m1 = main?.getBoundingClientRect().left ?? 0; root.classList.toggle('is-rail', !r);
+    root.classList.toggle('gk-is-rail', r); const w1 = sideEl.offsetWidth, m1 = main?.getBoundingClientRect().left ?? 0; root.classList.toggle('gk-is-rail', !r);
     const clip = (x) => `inset(0 ${x}px 0 0 round 22px)`;
     const flipIcons = (dur, ease) => {
       const before = new Map(els.map((x) => [x.key, x.ref.getBoundingClientRect()]));
@@ -152,13 +152,13 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
         const a = x.ref.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
         if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
         tl.fromTo(x.el, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
-        if (x.el.matches('.snav__item[aria-current="page"]')) tl.fromTo(pill.current, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
+        if (x.el.matches('.gk-snav__item[aria-current="page"]')) tl.fromTo(pill.current, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
       });
       return tl;
     };
     const cleanup = () => {
       g.set(sideEl, { clearProps: 'clipPath' }); if (main) g.set(main, { clearProps: 'marginLeft' });
-      g.set([...$$(FADE, sideEl), ...$$('.snav__item, .brand, .collapse, .side__me', sideEl)], { clearProps: 'opacity,transform' });
+      g.set([...$$(FADE, sideEl), ...$$('.gk-snav__item, .gk-brand, .gk-collapse, .gk-side__me', sideEl)], { clearProps: 'opacity,transform' });
       g.set(pill.current, { clearProps: 'transform' }); railTl.current = null;
     };
     const tl = railTl.current = g.timeline({ onComplete: cleanup });
@@ -179,16 +179,16 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
   // the saved choice (or a narrow window) starts it as a rail; the classes go when the sidebar does
   useIsoLayoutEffect(() => {
     const root = document.documentElement;
-    let r = root.classList.contains('is-rail');
+    let r = root.classList.contains('gk-is-rail');
     try { const p = localStorage.getItem(KEY('pinned')); if (p === '0' || (p === null && innerWidth < railBreakpoint)) r = true; } catch {}
-    root.classList.toggle('is-rail', r); setRailState(r);
+    root.classList.toggle('gk-is-rail', r); setRailState(r);
     O.initTips();
     const mq = matchMedia(`(max-width: ${mobile}px)`), onMq = () => setPhone(mq.matches); onMq();
     mq.addEventListener('change', onMq);
-    const stopTrack = M.trackIndicator(pill.current, () => side.current?.querySelector('.snav__item[aria-current="page"]'), { radius: 14 });
+    const stopTrack = M.trackIndicator(pill.current, () => side.current?.querySelector('.gk-snav__item[aria-current="page"]'), { radius: 14 });
     return () => {
       stopTrack(); mq.removeEventListener('change', onMq); railTl.current?.kill(); railTl.current = null; flyTimer.current?.kill();
-      root.classList.remove('is-rail', 'is-sideopen');
+      root.classList.remove('gk-is-rail', 'gk-is-sideopen');
     };
   }, []);
 
@@ -199,8 +199,8 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
     const el = side.current; if (!el) return;
     const moved = shown.current.page !== m.page && shown.current.rail === rail && shown.current.phone === phone;   // a new page, not a boot / rail change
     shown.current = { page: m.page, rail, phone };
-    M.indicator(pill.current, el.querySelector('.snav__item[aria-current="page"]'), { animate: moved && !railTl.current, radius: 14 });
-    const list = el.querySelector('.snav__subs');
+    M.indicator(pill.current, el.querySelector('.gk-snav__item[aria-current="page"]'), { animate: moved && !railTl.current, radius: 14 });
+    const list = el.querySelector('.gk-snav__subs');
     if (moved && list && !list.hidden && !RM() && !railTl.current) {
       g.fromTo(list, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'height,opacity' });
       g.fromTo(list.children, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out', stagger: 0.03, delay: 0.06, clearProps: 'transform,opacity' });
@@ -209,7 +209,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
   useIsoLayoutEffect(() => {
     const now = {}; m.all.forEach((it) => { if (it.count !== undefined) now[it.id] = countOf(it); });
     if (!first.current) for (const id in now) if (now[id] !== counts.current[id] && now[id] > 0) {
-      const c = side.current?.querySelector(`.snav__item[data-id="${CSS.escape(id)}"] .snav__count`); if (c) M.flash(c);
+      const c = side.current?.querySelector(`.gk-snav__item[data-id="${CSS.escape(id)}"] .gk-snav__count`); if (c) M.flash(c);
     }
     counts.current = now; first.current = false;
   });
@@ -217,7 +217,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
   useEffect(() => { if (!first.current) { setSideOpen(false); closeFly(true); } }, [path]);
 
   const toggleSubs = () => {
-    const list = side.current?.querySelector('.snav__subs'); if (!list) return;
+    const list = side.current?.querySelector('.gk-snav__subs'); if (!list) return;
     const open = subs.shut;
     g.killTweensOf([list, ...list.children]);
     if (open) {
@@ -268,46 +268,46 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
   /* ----- markup ----- */
   const navItem = (n) => {
     const on = n.id === m.page, c = countOf(n), list = m.subsOf(n), open = on && !!list && (!rail || phone);
-    return h('div', { className: 'snav__wrap', key: n.id },
+    return h('div', { className: 'gk-snav__wrap', key: n.id },
       h(NavLink, {
-        ...L, className: 'snav__item', 'data-id': n.id, href: m.hrefOf(n), 'aria-current': on ? 'page' : undefined,
-        'aria-expanded': open ? !subs.shut : undefined, 'aria-controls': open ? `snav-subs-${n.id}` : undefined, 'aria-label': n.label,
+        ...L, className: 'gk-snav__item', 'data-id': n.id, href: m.hrefOf(n), 'aria-current': on ? 'page' : undefined,
+        'aria-expanded': open ? !subs.shut : undefined, 'aria-controls': open ? `gk-snav-subs-${n.id}` : undefined, 'aria-label': n.label,
         onClick: open ? (e) => { e.preventDefault(); toggleSubs(); } : undefined,
         onPointerEnter: (e) => { if (M.fine.matches) openFly(n, e.currentTarget); }, onPointerLeave: closeFlySoon,
         onFocus: (e) => openFly(n, e.currentTarget), onBlur: closeFlySoon,
-      }, iconNode(n.icon), h('span', { className: 'snav__label' }, n.label), c > 0 ? h('span', { className: 'snav__count' }, c) : null,
-      list && !c ? h(Icon, { name: 'chevR', className: 'snav__chev' }) : null),
-      open ? h('div', { className: 'snav__subs', id: `snav-subs-${n.id}`, hidden: subs.hidden },
+      }, iconNode(n.icon), h('span', { className: 'gk-snav__label' }, n.label), c > 0 ? h('span', { className: 'gk-snav__count' }, c) : null,
+      list && !c ? h(Icon, { name: 'chevR', className: 'gk-snav__chev' }) : null),
+      open ? h('div', { className: 'gk-snav__subs', id: `gk-snav-subs-${n.id}`, hidden: subs.hidden },
         list.map((s) => h(NavLink, { ...L, key: s.id, href: s.href, 'aria-current': s.id === m.sub ? 'page' : undefined }, s.label))) : null);
   };
   const flyItem = fly && m.itemOf(fly.id);
   const flyList = flyItem && m.subsOf(flyItem), flyCount = flyItem ? countOf(flyItem) : 0;
   return h(Fragment, null,
-    h('aside', { className: 'side', id: 't-side', 'aria-label': W.sidebar, ref: side },
-      h('div', { className: 'side__head' },
-        h(NavLink, { ...L, className: 'brand', href: brand.href ?? (m.itemOf(home) ? m.hrefOf(m.itemOf(home)) : m.all[0] ? m.hrefOf(m.all[0]) : '/'), 'aria-label': brand.name },
-          h('span', { className: 'mark' }, iconNode(brand.icon || 'logo')),
-          h('span', { className: 'brand__text' }, h('b', null, brand.name), brand.sub ? h('small', null, brand.sub) : null)),
+    h('aside', { className: 'gk-side', id: 'gk-side', 'aria-label': W.sidebar, ref: side },
+      h('div', { className: 'gk-side__head' },
+        h(NavLink, { ...L, className: 'gk-brand', href: brand.href ?? (m.itemOf(home) ? m.hrefOf(m.itemOf(home)) : m.all[0] ? m.hrefOf(m.all[0]) : '/'), 'aria-label': brand.name },
+          h('span', { className: 'gk-mark' }, iconNode(brand.icon || 'logo')),
+          h('span', { className: 'gk-brand__text' }, h('b', null, brand.name), brand.sub ? h('small', null, brand.sub) : null)),
         h('button', {
-          type: 'button', className: 'collapse', 'aria-label': rail ? W.expand : W.collapse, 'data-tip': rail ? W.expandTip : W.collapseTip,
+          type: 'button', className: 'gk-collapse', 'aria-label': rail ? W.expand : W.collapse, 'data-tip': rail ? W.expandTip : W.collapseTip,
           'data-tip-side': rail ? 'right' : undefined, onClick: (e) => { M.pop(e.currentTarget); setRail(!state.current.rail); },
         }, h(Icon, { name: 'panel' }))),
-      h('nav', { className: 'snav', 'aria-label': W.main },
-        h('span', { className: 'snav__pill', ref: pill }),
-        (nav || []).map((grp, i) => h('div', { className: 'snav__group', key: i }, grp.label ? h('span', { className: 'side__group' }, grp.label) : null, (grp.items || []).map(navItem))),
-        end?.length ? h('div', { className: 'snav__group snav__group--end' }, end.map(navItem)) : null),
-      user ? h('div', { className: 'side__foot' },
-        h('button', { type: 'button', className: 'side__me', 'aria-label': `${user.name} — ${W.account}`, 'data-tip': rail ? user.name : undefined, 'data-tip-side': rail ? 'right' : undefined, onClick: openMe },
+      h('nav', { className: 'gk-snav', 'aria-label': W.main },
+        h('span', { className: 'gk-snav__pill', ref: pill }),
+        (nav || []).map((grp, i) => h('div', { className: 'gk-snav__group', key: i }, grp.label ? h('span', { className: 'gk-side__group' }, grp.label) : null, (grp.items || []).map(navItem))),
+        end?.length ? h('div', { className: 'gk-snav__group gk-snav__group--end' }, end.map(navItem)) : null),
+      user ? h('div', { className: 'gk-side__foot' },
+        h('button', { type: 'button', className: 'gk-side__me', 'aria-label': `${user.name} — ${W.account}`, 'data-tip': rail ? user.name : undefined, 'data-tip-side': rail ? 'right' : undefined, onClick: openMe },
           h(Avatar, { person: user, online: user.online ?? true }),
-          h('span', { className: 'cell__text' }, h('b', null, user.name), user.role ? h('small', null, user.role) : null),
+          h('span', { className: 'gk-cell__text' }, h('b', null, user.name), user.role ? h('small', null, user.role) : null),
           h(Icon, { name: 'sort' }))) : null),
-    h('div', { className: 'side__scrim', onClick: () => setSideOpen(false) }),
+    h('div', { className: 'gk-side__scrim', onClick: () => setSideOpen(false) }),
     fly && flyItem ? createPortal(h('div', {
-      ref: flyEl, className: 'flyout', 'data-id': flyItem.id, role: 'menu', style: { left: fly.left, top: fly.y },
+      ref: flyEl, className: 'gk-flyout', 'data-id': flyItem.id, role: 'menu', style: { left: fly.left, top: fly.y },
       onPointerEnter: () => flyTimer.current?.kill(), onPointerLeave: closeFlySoon,
       onClick: (e) => { if (e.target.closest('a')) closeFly(); },
     },
-    h('div', { className: 'flyout__head' }, h('b', null, flyItem.label, flyCount ? h('span', { className: 'snav__count' }, flyCount) : null), flyItem.blurb ? h('small', null, flyItem.blurb) : null),
+    h('div', { className: 'gk-flyout__head' }, h('b', null, flyItem.label, flyCount ? h('span', { className: 'gk-snav__count' }, flyCount) : null), flyItem.blurb ? h('small', null, flyItem.blurb) : null),
     flyList
       ? flyList.map((s) => h(NavLink, { ...L, key: s.id, role: 'menuitem', href: s.href, 'aria-current': m.page === flyItem.id && m.sub === s.id ? 'page' : undefined }, h(Icon, { name: 'chevR' }), s.label))
       : h(NavLink, { ...L, role: 'menuitem', href: m.hrefOf(flyItem), 'aria-current': m.page === flyItem.id ? 'page' : undefined }, h(Icon, { name: 'arrowR' }), `${W.open} ${String(flyItem.label).toLowerCase()}`)), document.body) : null);
@@ -315,7 +315,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
 
 const initials = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 /* the same markup as av(person, '', online) */
-const Avatar = ({ person, online }) => h('span', { className: `av av--${person.tone || 'indigo'}`, title: person.name }, person.ini ?? initials(person.name), online ? h('i', { className: 'av__on' }) : null);
+const Avatar = ({ person, online }) => h('span', { className: `gk-av gk-av--${person.tone || 'indigo'}`, title: person.name }, person.ini ?? initials(person.name), online ? h('i', { className: 'gk-av__on' }) : null);
 
 /* ======================================================================= */
 /* Topbar                                                                  */
@@ -339,7 +339,7 @@ export const Topbar = forwardRef(function Topbar({ nav, end, path, base, home, o
     if (theme !== false) M.restoreTheme(`${storageKey}:theme`);
     const onScroll = () => setStuck(scrollY > 4); onScroll();
     addEventListener('scroll', onScroll, { passive: true });
-    const b = M.bindBurger(menuBtn.current, { controls: 't-side', escape: false, onToggle: (open) => setSideOpen(open) });
+    const b = M.bindBurger(menuBtn.current, { controls: 'gk-side', escape: false, onToggle: (open) => setSideOpen(open) });
     const sync = (e) => b?.set(e.detail, { silent: true });
     addEventListener(SIDE_EVENT, sync);
     M.magnetic(top.current);
@@ -353,29 +353,29 @@ export const Topbar = forwardRef(function Topbar({ nav, end, path, base, home, o
     const was = prevCount.current; prevCount.current = count;
     if (first.current || count <= was || RM() || !bellBtn.current) return;
     M.wiggle(bellBtn.current.querySelector('svg'));
-    g.fromTo(bellBtn.current.querySelector('.bell__n'), { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' });
+    g.fromTo(bellBtn.current.querySelector('.gk-bell__n'), { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' });
   }, [count]);
   useEffect(() => { first.current = false; }, []);
 
   const subLabel = m.sub && m.subsOf(m.item)?.find((s) => s.id === m.sub)?.label;
   const s = search === false ? null : search || {};
-  return h('header', { className: cx('top', stuck && 'is-stuck'), ref: top },
-    h('div', { className: 'top__in' },
-      h('button', { type: 'button', className: 'iconbtn top__menu', 'aria-label': W.menu, ref: menuBtn }, h('span', { className: 'burger', 'aria-hidden': true }, h('i'), h('i'), h('i'))),
-      h('nav', { className: 'crumbs', 'aria-label': W.breadcrumb, ref: crumbs },
+  return h('header', { className: cx('gk-top', stuck && 'gk-is-stuck'), ref: top },
+    h('div', { className: 'gk-top__in' },
+      h('button', { type: 'button', className: 'gk-iconbtn gk-top__menu', 'aria-label': W.menu, ref: menuBtn }, h('span', { className: 'gk-burger', 'aria-hidden': true }, h('i'), h('i'), h('i'))),
+      h('nav', { className: 'gk-crumbs', 'aria-label': W.breadcrumb, ref: crumbs },
         crumbsRoot ? h(Fragment, null, h('span', null, crumbsRoot), h(Icon, { name: 'chevR' })) : null,
         m.item ? h(NavLink, { ...L, href: m.hrefOf(m.item) }, m.item.label) : null,
         subLabel ? h(Fragment, null, h(Icon, { name: 'chevR' }), h('b', null, subLabel)) : null),
-      s ? h('button', { type: 'button', className: 'search', 'aria-label': W.search, onClick: () => (s.onOpen ? s.onOpen() : onSearch?.()) },
+      s ? h('button', { type: 'button', className: 'gk-search', 'aria-label': W.search, onClick: () => (s.onOpen ? s.onOpen() : onSearch?.()) },
         h(Icon, { name: 'search' }), h('span', null, s.placeholder || W.searchPlaceholder), h('kbd', null, W.searchKey)) : null,
       children,
       theme !== false ? h('button', {
-        type: 'button', className: 'iconbtn top__theme', 'aria-label': W.theme, 'data-tip': W.themeTip,
+        type: 'button', className: 'gk-iconbtn gk-top__theme', 'aria-label': W.theme, 'data-tip': W.themeTip,
         onClick: (e) => { M.pop(e.currentTarget); M.toggleTheme(e.currentTarget, { storageKey: `${storageKey}:theme` }); },
-      }, h(Icon, { name: 'moon', className: 'i-moon' }), h(Icon, { name: 'sun', className: 'i-sun' })) : null,
-      bell ? h('button', { type: 'button', className: 'iconbtn top__bell', 'aria-label': W.bell, 'data-tip': W.bell, ref: bellBtn, onClick: (e) => bell.onClick?.(e.currentTarget) },
-        h(Icon, { name: 'bell' }), h('span', { className: 'bell__n', hidden: !count }, count)) : null,
-      primary ? h('button', { type: 'button', className: 'btn btn--primary top__new magnetic', 'data-tip': primary.tip || '', onClick: (e) => primary.run?.(e.currentTarget) },
+      }, h(Icon, { name: 'moon', className: 'gk-i-moon' }), h(Icon, { name: 'sun', className: 'gk-i-sun' })) : null,
+      bell ? h('button', { type: 'button', className: 'gk-iconbtn gk-top__bell', 'aria-label': W.bell, 'data-tip': W.bell, ref: bellBtn, onClick: (e) => bell.onClick?.(e.currentTarget) },
+        h(Icon, { name: 'bell' }), h('span', { className: 'gk-bell__n', hidden: !count }, count)) : null,
+      primary ? h('button', { type: 'button', className: 'gk-btn gk-btn--primary gk-top__new gk-magnetic', 'data-tip': primary.tip || '', onClick: (e) => primary.run?.(e.currentTarget) },
         iconNode(primary.icon || 'plus'), h('span', null, primary.label || W.primary)) : null));
 });
 
@@ -398,8 +398,8 @@ export const MobileTabbar = forwardRef(function MobileTabbar({ nav, end, path, b
   useImperativeHandle(ref, () => el.current, []);
   useIsoLayoutEffect(() => M.trackIndicator(line.current, target, { radius: 14 }), []);
   useIsoLayoutEffect(() => { M.indicator(line.current, target(), { radius: 14 }); }, [m.page]);
-  return h('nav', { className: 'tabbar', 'aria-label': W.tabs, ref: el },
-    h('span', { className: 'tabbar__line', ref: line }),
+  return h('nav', { className: 'gk-tabbar', 'aria-label': W.tabs, ref: el },
+    h('span', { className: 'gk-tabbar__line', ref: line }),
     ids.map((id) => { const it = m.itemOf(id); return it ? h(NavLink, { ...L, key: id, href: m.hrefOf(it), 'data-id': id, 'aria-current': m.page === id ? 'page' : undefined }, iconNode(it.icon), h('small', null, it.label)) : null; }),
     rest.length ? h('button', {
       type: 'button', 'data-more': '', onClick: (e) => { O.bindEscape(); O.menu(e.currentTarget, toMenu(rest.map((it) => ({ icon: it.icon, label: it.label, run: () => go(onNavigate, m.hrefOf(it)) }))), { align: 'end' }); },
@@ -414,7 +414,7 @@ export const MobileTabbar = forwardRef(function MobileTabbar({ nav, end, path, b
 const seg = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
 const chars = (w) => (seg ? [...seg.segment(w)].map((x) => x.segment) : [...w]);
 const splitTitle = (t) => String(t).trim().split(' ').map((w, i) => h(Fragment, { key: i }, i ? ' ' : null,
-  h('span', { className: 'word', 'aria-hidden': true }, chars(w).map((c, j) => h('span', { className: 'ch', key: j }, c)))));
+  h('span', { className: 'gk-word', 'aria-hidden': true }, chars(w).map((c, j) => h('span', { className: 'gk-ch', key: j }, c)))));
 const normTab = (t) => (Array.isArray(t) ? { id: String(t[0]), label: t[1] ?? t[0], count: t[2], href: t[3] } : { ...t, id: String(t.id) });
 
 /**
@@ -442,25 +442,25 @@ export const PageHeader = forwardRef(function PageHeader({ title = '', eyebrow, 
 
   useIsoLayoutEffect(() => {
     M.title(h1.current);
-    if (first.current) M.slide(el.current.querySelectorAll('.phead__eyebrow, .phead p, .phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
+    if (first.current) M.slide(el.current.querySelectorAll('.gk-phead__eyebrow, .gk-phead p, .gk-phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
   }, [title]);
-  useIsoLayoutEffect(() => { if (!first.current) { const p = el.current.querySelector('.phead p'); if (p) M.slide([p], { y: 6 }); } }, [typeof sub === 'string' ? sub : null]);
+  useIsoLayoutEffect(() => { if (!first.current) { const p = el.current.querySelector('.gk-phead p'); if (p) M.slide([p], { y: 6 }); } }, [typeof sub === 'string' ? sub : null]);
   useIsoLayoutEffect(() => { if (line.current) M.indicator(line.current, cur(), { animate: !first.current, radius: 2, line: true }); }, [current, !!list]);
   useIsoLayoutEffect(() => (line.current ? M.trackIndicator(line.current, cur, { radius: 2, line: true }) : undefined), [!!list]);
   useEffect(() => { first.current = false; }, []);
 
-  const badge = (n) => (n ? h('span', { className: 'badge' }, n) : null);
+  const badge = (n) => (n ? h('span', { className: 'gk-badge' }, n) : null);
   return h(Fragment, null,
-    h('header', { className: cx('phead', className), ref: el },
-      h('div', { className: 'phead__text' },
-        eyebrow ? h('span', { className: 'phead__eyebrow' }, eyebrow) : null,
+    h('header', { className: cx('gk-phead', className), ref: el },
+      h('div', { className: 'gk-phead__text' },
+        eyebrow ? h('span', { className: 'gk-phead__eyebrow' }, eyebrow) : null,
         h('h1', { ref: h1, 'data-text': String(title), 'data-split': String(title), 'aria-label': String(title) }, splitTitle(title)),
         sub ? h('p', null, sub) : null),
-      actions ? h('div', { className: 'phead__actions' }, actions) : null),
+      actions ? h('div', { className: 'gk-phead__actions' }, actions) : null),
     list ? (links
-      ? h('nav', { className: 'tabs', 'aria-label': W.sections, ref: tabsEl }, h('span', { className: 'tabs__line', ref: line }),
+      ? h('nav', { className: 'gk-tabs', 'aria-label': W.sections, ref: tabsEl }, h('span', { className: 'gk-tabs__line', ref: line }),
         list.map((t) => h(NavLink, { ...L, key: t.id, href: t.href ?? '#', 'aria-current': t.id === current ? 'page' : undefined }, t.label, badge(t.count))))
-      : h('div', { className: 'tabs', role: 'tablist', ref: tabsEl }, h('span', { className: 'tabs__line', ref: line }),
+      : h('div', { className: 'gk-tabs', role: 'tablist', ref: tabsEl }, h('span', { className: 'gk-tabs__line', ref: line }),
         list.map((t) => h('button', {
           key: t.id, type: 'button', role: 'tab', 'data-v': t.id, 'aria-selected': t.id === current,
           onClick: () => { if (t.id !== current) onTabChange?.(t.id); },
@@ -483,7 +483,7 @@ export const shellBootScript = ({ storageKey = 'gecko', railBreakpoint = 1280 } 
  *           top={{ search: { placeholder: 'Search…' }, bell: { count, onClick }, primary: { label: 'New', run } }}>
  *   {page content}
  * </AppShell>
- * The whole frame: Sidebar (rail, flyout), Topbar, your page in <main class="view">, the phone tab bar,
+ * The whole frame: Sidebar (rail, flyout), Topbar, your page in <main class="gk-view">, the phone tab bar,
  * the ⌘K palette (pages + your search(q) groups), keyboard shortcuts (⌘K / search, [ rail, ? list, Esc close,
  * your keys) and the intro. When the path changes the new page slides in from the direction of travel.
  * Use <PageHeader> at the top of each page. useShell() inside gives { route, navigate, palette, setRail… }.
@@ -520,24 +520,24 @@ export function AppShell({ brand, nav, end, user, path, base, home, onNavigate, 
     O.bindEscape();
     O.modal({
       title: esc(w.shortcuts), size: 'sm',
-      body: `<dl class="keys">${list.map(([kk, v]) => `<dt>${String(kk).split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,
+      body: `<dl class="gk-keys">${list.map(([kk, v]) => `<dt>${String(kk).split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,
       onMount: (el) => M.slide(el.querySelectorAll('dt, dd'), { y: 6, stagger: 0.015 }),
     });
   };
   const playIntro = () => {
     const el = root.current; if (!el) return null;
     introTl.current?.progress(1);
-    const side = el.querySelector('.side'), pill = el.querySelector('.snav__pill'), phone = innerWidth <= mobile;
+    const side = el.querySelector('.gk-side'), pill = el.querySelector('.gk-snav__pill'), phone = innerWidth <= mobile;
     M.ready.v = false;
     const tl = g.timeline({ onComplete: () => { M.ready.v = true; } });
     if (!phone && side) {
       tl.fromTo(side, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: D(0.7), ease: 'expo.out', clearProps: 'transform,opacity' });
-      tl.fromTo($$('.side__head > *, .side__group, .snav__item, .snav__subs > a, .side__foot > *', side), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: D(0.5), ease: 'power3.out', stagger: D(0.025), clearProps: 'transform,opacity' }, D(0.1));
+      tl.fromTo($$('.gk-side__head > *, .gk-side__group, .gk-snav__item, .gk-snav__subs > a, .gk-side__foot > *', side), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: D(0.5), ease: 'power3.out', stagger: D(0.025), clearProps: 'transform,opacity' }, D(0.1));
       tl.fromTo(pill, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: D(0.6), ease: 'back.out(2)', transformOrigin: '50% 50%', clearProps: 'transform' }, D(0.45));
     }
-    const bits = el.querySelectorAll('.top__in > *');
+    const bits = el.querySelectorAll('.gk-top__in > *');
     if (bits.length) tl.fromTo(bits, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: D(0.6), ease: 'expo.out', stagger: D(0.05), clearProps: 'transform,opacity' }, D(0.15));
-    const tb = el.querySelector('.tabbar');
+    const tb = el.querySelector('.gk-tabbar');
     if (phone && tb) tl.fromTo(tb, { y: 90 }, { y: 0, duration: D(0.7), ease: 'expo.out', clearProps: 'transform' }, D(0.2));
     if (RM()) M.ready.v = true;
     introTl.current = tl;
@@ -560,7 +560,7 @@ export function AppShell({ brand, nav, end, user, path, base, home, onNavigate, 
       if (e.key === 'Escape') {
         if (e.defaultPrevented) return;
         if (O.closeTop()) { e.preventDefault(); return; }
-        if (document.documentElement.classList.contains('is-sideopen')) { setSideOpen(false); root.current?.querySelector('.top__menu')?.focus(); }
+        if (document.documentElement.classList.contains('gk-is-sideopen')) { setSideOpen(false); root.current?.querySelector('.gk-top__menu')?.focus(); }
         return;
       }
       if (!latest.current.shortcuts || e.target.closest?.('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
@@ -593,10 +593,10 @@ export function AppShell({ brand, nav, end, user, path, base, home, onNavigate, 
     ...(intro ? [{ icon: 'refresh', label: W.replay, run: () => playIntro() }] : [])] } : null;
   const bag = { nav, end, path, base, home, onNavigate, link, words };
   return h(ShellCtx.Provider, { value: ctx },
-    h('div', { className: cx('t-app', className), ref: root },
+    h('div', { className: cx('gk-t-app', className), ref: root },
       h(Sidebar, { ...bag, ref: sideRef, brand, user: me, storageKey, railBreakpoint, mobile }),
-      h('div', { className: 't-main' },
+      h('div', { className: 'gk-t-main' },
         h(Topbar, { ...bag, crumbsRoot, search: top.search, theme: top.theme, bell: top.bell, primary: top.primary, onSearch: palette, storageKey }, top.extra),
-        h('main', { className: 'view', tabIndex: -1, ref: view }, children)),
+        h('main', { className: 'gk-view', tabIndex: -1, ref: view }, children)),
       h(MobileTabbar, { ...bag, tabbar })));
 }

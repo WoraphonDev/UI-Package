@@ -41,38 +41,38 @@ export const subscribeForm = (el, opts = {}) => {
   if (!el) return null;
   const o = { value: '', name: 'email', icon: '', layout: 'row', validate: null, resetAfter: 0, words: null, onSubmit: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const id = `sub${++uid}`;
+  const id = `gk-sub${++uid}`;
   const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
 
-  el.innerHTML = `<form class="subscribe subscribe--${o.layout === 'stack' ? 'stack' : 'row'}${o.icon ? ' subscribe--icon' : ''}" novalidate>`
-    + '<div class="subscribe__stage"><div class="subscribe__row">'
-    + `<div class="subscribe__box">${o.icon ? `<span class="subscribe__ic" aria-hidden="true">${icon(o.icon)}</span>` : ''}`
-    + `<input class="input subscribe__input" id="${id}-in" type="email" name="${esc(o.name)}" value="${esc(o.value)}" placeholder=" " autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby="${id}-hint">`
-    + `<label class="subscribe__label" for="${id}-in">${esc(W.label)}</label>`
-    + '<svg class="subscribe__ok" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.2 3.2L15 6.5"/></svg></div>'
-    + `<button type="submit" class="btn btn--primary subscribe__go"><span class="subscribe__go-text">${esc(W.button)}</span>`
-    + `<span class="subscribe__spin">${spinner({ size: 18, tone: 'current', decorative: true })}</span></button></div>`
-    + '<div class="subscribe__done" tabindex="-1" hidden><svg class="subscribe__tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.4 3 3 6-6.4"/></svg>'
-    + `<span class="subscribe__done-text">${esc(W.done)}</span></div></div>`
-    + `<p class="subscribe__hint" id="${id}-hint">${esc(W.hint)}</p>`
-    + '<p class="subscribe__sr" role="status" aria-live="polite"></p></form>';
+  el.innerHTML = `<form class="gk-subscribe gk-subscribe--${o.layout === 'stack' ? 'stack' : 'row'}${o.icon ? ' gk-subscribe--icon' : ''}" novalidate>`
+    + '<div class="gk-subscribe__stage"><div class="gk-subscribe__row">'
+    + `<div class="gk-subscribe__box">${o.icon ? `<span class="gk-subscribe__ic" aria-hidden="true">${icon(o.icon)}</span>` : ''}`
+    + `<input class="gk-input gk-subscribe__input" id="${id}-in" type="email" name="${esc(o.name)}" value="${esc(o.value)}" placeholder=" " autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby="${id}-hint">`
+    + `<label class="gk-subscribe__label" for="${id}-in">${esc(W.label)}</label>`
+    + '<svg class="gk-subscribe__ok" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 10.5 3.2 3.2L15 6.5"/></svg></div>'
+    + `<button type="submit" class="gk-btn gk-btn--primary gk-subscribe__go"><span class="gk-subscribe__go-text">${esc(W.button)}</span>`
+    + `<span class="gk-subscribe__spin">${spinner({ size: 18, tone: 'current', decorative: true })}</span></button></div>`
+    + '<div class="gk-subscribe__done" tabindex="-1" hidden><svg class="gk-subscribe__tick" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7.5 12.4 3 3 6-6.4"/></svg>'
+    + `<span class="gk-subscribe__done-text">${esc(W.done)}</span></div></div>`
+    + `<p class="gk-subscribe__hint" id="${id}-hint">${esc(W.hint)}</p>`
+    + '<p class="gk-subscribe__sr" role="status" aria-live="polite"></p></form>';
 
   const form = el.firstElementChild, q = (s) => form.querySelector(s);
-  const input = q('.subscribe__input'), go = q('.subscribe__go'), row = q('.subscribe__row'), box = q('.subscribe__box');
-  const done = q('.subscribe__done'), doneText = q('.subscribe__done-text'), hint = q('.subscribe__hint'), sr = q('.subscribe__sr');
+  const input = q('.gk-subscribe__input'), go = q('.gk-subscribe__go'), row = q('.gk-subscribe__row'), box = q('.gk-subscribe__box');
+  const done = q('.gk-subscribe__done'), doneText = q('.gk-subscribe__done-text'), hint = q('.gk-subscribe__hint'), sr = q('.gk-subscribe__sr');
   let state = 'idle', timer = 0;
 
   const say = (t) => { sr.textContent = ''; if (t) requestAnimationFrame(() => { sr.textContent = t; }); };
   const setHint = (t, tone = '') => {
     const same = hint.textContent === t;
-    hint.textContent = t; hint.className = `subscribe__hint${tone ? ` is-${tone}` : ''}`;
+    hint.textContent = t; hint.className = `gk-subscribe__hint${tone ? ` gk-is-${tone}` : ''}`;
     if (!same && !RM() && tone) g.fromTo(hint, { opacity: 0, y: -4 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out', clearProps: 'opacity,transform' });
   };
   const problem = (v) => (!v ? W.missing : !EMAIL.test(v) ? W.bad : o.validate?.(v) || '');
-  const looksOk = () => { const ok = EMAIL.test(input.value.trim()); form.classList.toggle('is-valid', ok); return ok; };
+  const looksOk = () => { const ok = EMAIL.test(input.value.trim()); form.classList.toggle('gk-is-valid', ok); return ok; };
   const setState = (s) => { state = s; form.dataset.state = s; };
   const showError = (text, { loud = true, announce = false } = {}) => {
-    setState('bad'); form.classList.add('is-bad');
+    setState('bad'); form.classList.add('gk-is-bad');
     input.setAttribute('aria-invalid', 'true');
     setHint(text, 'bad');
     if (announce) say(text);
@@ -80,12 +80,12 @@ export const subscribeForm = (el, opts = {}) => {
   };
   const clearError = () => {
     if (state !== 'bad') return;
-    setState('idle'); form.classList.remove('is-bad');
+    setState('idle'); form.classList.remove('gk-is-bad');
     input.removeAttribute('aria-invalid');
     setHint(W.hint);
   };
   const setBusy = (v) => {
-    form.classList.toggle('is-busy', v); form.classList.toggle('subscribe--still', RM());
+    form.classList.toggle('gk-is-busy', v); form.classList.toggle('gk-subscribe--still', RM());
     v ? form.setAttribute('aria-busy', 'true') : form.removeAttribute('aria-busy');
     v ? go.setAttribute('aria-disabled', 'true') : go.removeAttribute('aria-disabled');
     input.readOnly = v;
@@ -113,7 +113,7 @@ export const subscribeForm = (el, opts = {}) => {
       .fromTo(done.querySelector('path'), { strokeDashoffset: 14 }, { strokeDashoffset: 0, duration: 0.35, ease: 'power2.out', clearProps: 'strokeDashoffset' }, 0.7);
   };
   const succeed = (text) => {
-    setState('done'); form.classList.add('is-done');
+    setState('done'); form.classList.add('gk-is-done');
     morph(typeof text === 'string' && text ? text : W.done);
     setHint(W.doneText, 'good');
     say(`${typeof text === 'string' && text ? text : W.done} ${W.doneText}`);
@@ -158,7 +158,7 @@ export const subscribeForm = (el, opts = {}) => {
       if (state === 'busy') return;
       const wasDone = state === 'done', refocus = wasDone && done.contains(document.activeElement);
       g.killTweensOf([done, ...done.querySelectorAll('*'), row]);
-      setState('idle'); form.classList.remove('is-done', 'is-bad', 'is-valid');
+      setState('idle'); form.classList.remove('gk-is-done', 'gk-is-bad', 'gk-is-valid');
       input.removeAttribute('aria-invalid'); input.value = '';
       setHint(W.hint); say('');
       done.hidden = true; row.inert = false; row.style.visibility = ''; g.set(row, { clearProps: 'opacity,transform' });

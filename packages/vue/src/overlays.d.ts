@@ -6,6 +6,8 @@ export type AnchorLike = Element | Ref<Element | null | undefined> | { $el: Elem
 
 /* ---------------- Modal ---------------- */
 export interface ModalProps {
+  /** Labels: { close } is the ✕ button's accessible name (default 'Close'). */
+  words?: { close?: string };
   /** Open (true) or closed (false); use v-model:open. It opens and closes with its animation. */
   open?: boolean;
   'onUpdate:open'?: (open: boolean) => void;
@@ -25,6 +27,8 @@ export const Modal: GeckoComponent<ModalProps, { default?: () => VNodeChild; tit
 
 /* ---------------- Drawer ---------------- */
 export interface DrawerProps {
+  /** Labels: { close } is the ✕ button's accessible name (default 'Close'). */
+  words?: { close?: string };
   /** Open (true) or closed (false); use v-model:open. */
   open?: boolean;
   'onUpdate:open'?: (open: boolean) => void;
@@ -68,7 +72,7 @@ export interface PopoverHandle {
   close(): void;
   /** True while it is open. */
   readonly isOpen: boolean;
-  /** The open panel (.pop), or null. */
+  /** The open panel (.gk-pop), or null. */
   readonly el: HTMLElement | null;
 }
 export interface PopoverProps {
@@ -277,7 +281,7 @@ export interface LoadingBarOptions {
   mount?: AnchorLike | string;
   /** Height in px (or any CSS length). Default 3. */
   height?: number | string;
-  /** Any CSS colour. Default var(--accent). */
+  /** Any CSS colour. Default var(--gk-accent). */
   color?: string;
   /** Creep forward on its own: true, a speed (0.5 slower, 2 faster) or false. */
   trickle?: boolean | number;

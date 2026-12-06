@@ -24,20 +24,20 @@ export const Switch = defineComponent({
       watch(() => !!on.value, (v) => { M.switchKnob(el.value, v, !first); first = false; }, { immediate: true, flush: 'post' });
     });
     return () => h('button', {
-      ref: el, type: 'button', role: 'switch', 'aria-checked': String(!!on.value), 'aria-label': props.label, class: 'switch',
+      ref: el, type: 'button', role: 'switch', 'aria-checked': String(!!on.value), 'aria-label': props.label, class: 'gk-switch',
       onClick: (e) => { props.onClick?.(e); if (!e.defaultPrevented) set(!on.value, e); },
     }, [h('i')]);
   },
 });
 
 /** [id, label, icon] | { value, label, icon, disabled } | 'id' → { value, label, icon, disabled } */
-export const normOption = (o) => Array.isArray(o) ? { value: o[0], label: o[1] ?? o[0], icon: o[2] }
+export const normOption = (o) => Array.isArray(o) ? { value: o[0], label: o[1] ?? o[0], icon: o[2], count: o[3] }
   : o && typeof o === 'object' ? { label: o.value, ...o } : { value: o, label: o };
 
 /**
  * <Segmented v-model="view" :options="[['list', 'List', 'list'], ['grid', 'Grid', 'cards']]" />
  * Same as seg(name, options, value, { size }): the thumb stretches to the pressed button.
- * options: [id, label, icon?] arrays, { value, label, icon } objects or plain strings. @change(value, event)
+ * options: [id, label, icon?, count?] arrays, { value, label, icon, count } objects or plain strings. @change(value, event)
  */
 export const Segmented = defineComponent({
   name: 'Segmented',
@@ -50,16 +50,16 @@ export const Segmented = defineComponent({
     let untrack = null;
     onMounted(() => {
       let first = true;
-      watch([v, () => list.value.length], () => { M.indicator(thumb.value, current(), { animate: !first, radius: 99 }); first = false; }, { immediate: true, flush: 'post' });
-      untrack = M.trackIndicator(thumb.value, current, { radius: 99 });
+      watch([v, () => list.value.length], () => { M.indicator(thumb.value, current(), { animate: !first, radius: 'auto' }); first = false; }, { immediate: true, flush: 'post' });
+      untrack = M.trackIndicator(thumb.value, current, { radius: 'auto' });
     });
     onBeforeUnmount(() => { untrack?.(); untrack = null; });
-    return () => h('div', { ref: root, role: 'group', 'data-seg': props.name, class: ['seg', props.size && 'seg--' + props.size] }, [
-      h('span', { class: 'seg__thumb', ref: thumb }),
+    return () => h('div', { ref: root, role: 'group', 'data-seg': props.name, class: ['gk-seg', props.size && 'gk-seg--' + props.size] }, [
+      h('span', { class: 'gk-seg__thumb', ref: thumb }),
       ...list.value.map((o) => h('button', {
         key: o.value, type: 'button', 'data-v': o.value, 'aria-pressed': String(o.value === v.value), disabled: o.disabled || undefined,
         onClick: (e) => { if (o.value === v.value) return; M.pop(e.currentTarget); set(o.value, e); },
-      }, [iconNode(o.icon), o.label])),
+      }, [iconNode(o.icon), o.label, o.count != null && o.count !== '' ? h('span', { class: 'gk-seg__count' }, String(o.count)) : null])),
     ]);
   },
 });
@@ -75,7 +75,7 @@ export const Checkbox = defineComponent({
   setup(props) {
     const [on, set] = useModel(props, { initial: false });
     return () => h('button', {
-      type: 'button', role: 'checkbox', 'aria-checked': String(!!on.value), 'aria-label': props.label, class: 'check',
+      type: 'button', role: 'checkbox', 'aria-checked': String(!!on.value), 'aria-label': props.label, class: 'gk-check',
       onClick: (e) => { props.onClick?.(e); if (e.defaultPrevented) return; M.pop(e.currentTarget); set(!on.value, e); },
     }, [iconNode('check')]);
   },
@@ -105,12 +105,12 @@ export const Tabs = defineComponent({
       untrack = M.trackIndicator(line.value, current, { radius: 2, line: true });
     });
     onBeforeUnmount(() => { untrack?.(); untrack = null; });
-    return () => h('div', { ref: root, role: 'tablist', 'data-tabs': props.name, class: 'tabs' }, [
-      h('span', { class: 'tabs__line', ref: line }),
+    return () => h('div', { ref: root, role: 'tablist', 'data-tabs': props.name, class: 'gk-tabs' }, [
+      h('span', { class: 'gk-tabs__line', ref: line }),
       ...list.value.map((o) => h('button', {
         key: o.value, type: 'button', role: 'tab', 'data-v': o.value, 'aria-selected': String(o.value === v.value), disabled: o.disabled || undefined,
         onClick: (e) => { if (o.value !== v.value) set(o.value, e); },
-      }, [o.label, o.count ? h('span', { class: 'badge' }, o.count) : null])),
+      }, [o.label, o.count ? h('span', { class: 'gk-badge' }, o.count) : null])),
     ]);
   },
 });
@@ -127,8 +127,8 @@ export const Chips = defineComponent({
     const list = computed(() => props.options.map(normOption));
     const [v, set] = useModel(props, { initial: props.multi ? [] : list.value[0]?.value });
     const isOn = (id) => (props.multi ? (v.value || []).includes(id) : id === v.value);
-    return () => h('div', { 'data-chips': props.name, 'data-multi': props.multi ? '' : undefined, class: 'chips' }, list.value.map((o) => h('button', {
-      key: o.value, type: 'button', class: 'chip', 'data-v': o.value, 'aria-pressed': String(isOn(o.value)), disabled: o.disabled || undefined,
+    return () => h('div', { 'data-chips': props.name, 'data-multi': props.multi ? '' : undefined, class: 'gk-chips' }, list.value.map((o) => h('button', {
+      key: o.value, type: 'button', class: 'gk-chip', 'data-v': o.value, 'aria-pressed': String(isOn(o.value)), disabled: o.disabled || undefined,
       onClick: (e) => {
         if (props.multi) {
           const cur = v.value || []; M.pop(e.currentTarget);
@@ -156,13 +156,13 @@ export const Range = defineComponent({
     let tw = null;
     onMounted(() => {
       const r = el.value;
-      if (!M.RM()) tw = M.g.fromTo(r, { '--p': '0%' }, { '--p': p.value, duration: 0.9, ease: 'expo.out' });
-      watch(p, (x) => { M.g.killTweensOf(r); tw = null; r.style.setProperty('--p', x); }, { flush: 'post' });
+      if (!M.RM()) tw = M.g.fromTo(r, { '--gk-p': '0%' }, { '--gk-p': p.value, duration: 0.9, ease: 'expo.out' });
+      watch(p, (x) => { M.g.killTweensOf(r); tw = null; r.style.setProperty('--gk-p', x); }, { flush: 'post' });
     });
     onBeforeUnmount(() => { tw?.kill(); tw = null; });
     return () => h('input', {
       ref: el, type: 'range', min: props.min, max: props.max, step: props.step, value: v.value,
-      class: 'range', style: { '--p': p.value },
+      class: 'gk-range', style: { '--gk-p': p.value },
       onInput: (e) => { M.g.killTweensOf(e.currentTarget); set(+e.currentTarget.value, e); },
     });
   },
@@ -179,7 +179,7 @@ export const Swatch = defineComponent({
   setup(props) {
     const [v, set] = useModel(props, { initial: '#5b4cf0' });
     return () => h('input', {
-      type: 'color', value: v.value, class: 'swatch',
+      type: 'color', value: v.value, class: 'gk-swatch',
       onInput: (e) => set(e.currentTarget.value, e),
       onChange: (e) => M.pop(e.currentTarget),   // the native "picked" event
     });
@@ -207,10 +207,10 @@ export const SearchBox = defineComponent({
     const box = ref(null);
     return () => {
       const { class: cls, style, ...rest } = attrs;
-      return h('label', { ref: box, class: ['searchbox', cls], style }, [
+      return h('label', { ref: box, class: ['gk-searchbox', cls], style }, [
         iconNode('search'),
         h('input', mergeProps({ 'aria-label': props.placeholder }, rest, {
-          placeholder: props.placeholder, value: v.value ?? '', class: ['input', props.size && 'input--' + props.size], ...composing,
+          placeholder: props.placeholder, value: v.value ?? '', class: ['gk-input', props.size && 'gk-input--' + props.size], ...composing,
           onInput: (e) => { if (!e.target.composing) set(e.currentTarget.value, e); },
           onKeydown: (e) => {
             if (e.defaultPrevented || e.key !== 'Enter' || !props.onSearch || e.isComposing) return;
@@ -229,7 +229,7 @@ const firstValue = (list) => { for (const o of list) { if (o.options) { const f 
 
 /**
  * <Select v-model="bike" :options="[['scooter', 'Scooter 125', 'moto'], ['ebike', 'E-bike', 'bike']]" />
- * A real <select class="input"> (forms, FormData and labels keep working) that dropdown() from
+ * A real <select class="gk-input"> (forms, FormData and labels keep working) that dropdown() from
  * @gecko-ui-kit/overlays turns into the animated dropdown: the list pops out of the button, a highlight follows
  * the mouse and ↑ ↓, and the chosen text rolls in. Options: [value, label, icon?], { value, label, icon, disabled },
  * 'value', or a group { group: 'Bikes', options: [...] }. @change(value, event). Attributes (name, disabled,
@@ -251,7 +251,7 @@ export const Select = defineComponent({
       if (s.value !== want) {
         s.value = want;
         // the pick is already rolling in: drop it, so the kept value snaps back instead of rolling over it
-        const val = dd?.button.querySelector('.dd__val');
+        const val = dd?.button.querySelector('.gk-dd__val');
         if (val) { M.g.killTweensOf([...val.children]); val.replaceChildren(); delete val.dataset.t; }
       }
       dd?.sync();
@@ -262,10 +262,10 @@ export const Select = defineComponent({
     const opt = (o) => h('option', { key: o.value, value: o.value, selected: String(o.value) === String(v.value ?? ''), disabled: o.disabled || undefined, 'data-icon': typeof o.icon === 'string' ? o.icon : undefined }, o.label);
     return () => {
       const { class: cls, tabindex, ...rest } = attrs;
-      return h('span', { class: 'dd-host', style: HOST }, [
+      return h('span', { class: 'gk-dd-host', style: HOST }, [
         h('select', {
           ...rest, ref: sel, tabindex: up.value ? -1 : tabindex, 'aria-hidden': up.value ? 'true' : undefined,
-          class: ['input', props.size && 'input--' + props.size, up.value && 'dd__native', cls],
+          class: ['gk-input', props.size && 'gk-input--' + props.size, up.value && 'gk-dd__native', cls],
           onChange: (e) => { set(e.currentTarget.value, e); nextTick(show); },
         }, list.value.map((o, i) => (o.options ? h('optgroup', { key: 'g' + i, label: o.group }, o.options.map(opt)) : opt(o)))),
       ]);
@@ -284,7 +284,7 @@ const ANSWER = { true: 'good', good: 'good', false: 'bad', bad: 'bad' };
  * Backspace goes back, paste / the phone's code autofill fills every box. @complete(code, el) runs when the last box
  * is filled; return (or resolve) true / 'good' to play the green wave (and gather into a tick), false / 'bad' to shake
  * and clear. v-model / @change(code) follow the code as it is typed; a new v-model value is written into the boxes.
- * The template ref's $el is the .otp element (otpState / otpClear from @gecko-ui-kit/components work on it).
+ * The template ref's $el is the .gk-otp element (otpState / otpClear from @gecko-ui-kit/components work on it).
  */
 export const Otp = defineComponent({
   name: 'Otp',
@@ -299,7 +299,7 @@ export const Otp = defineComponent({
     const write = (code) => {
       const box = el.value; if (!box) return;
       const chars = [...cleanCode(code, props.letters)];
-      box.querySelectorAll('.otp__box').forEach((b, i) => { b.value = chars[i] ?? ''; b.classList.toggle('is-filled', !!b.value); });
+      box.querySelectorAll('.gk-otp__box').forEach((b, i) => { b.value = chars[i] ?? ''; b.classList.toggle('gk-is-filled', !!b.value); });
       last = C.otpValue(box);
     };
     const report = () => {
@@ -322,7 +322,7 @@ export const Otp = defineComponent({
       };
       C.bindOtp(box, done);
       evs.forEach((t) => box.addEventListener(t, report));
-      if (props.autofocus) box.querySelector('.otp__box')?.focus();
+      if (props.autofocus) box.querySelector('.gk-otp__box')?.focus();
       watch(() => props.modelValue, (v) => { if (v !== undefined && cleanCode(v, props.letters) !== C.otpValue(box)) write(v); }, { flush: 'post' });
     });
     onBeforeUnmount(() => {
@@ -336,17 +336,17 @@ export const Otp = defineComponent({
       const half = split ? Math.ceil(length / 2) : -1;
       const boxes = [];
       for (let i = 0; i < length; i++) {
-        if (i === half) boxes.push(h('span', { key: 'dash', class: 'otp__dash', 'aria-hidden': 'true' }));
+        if (i === half) boxes.push(h('span', { key: 'dash', class: 'gk-otp__dash', 'aria-hidden': 'true' }));
         boxes.push(h('input', {
-          key: i, class: 'otp__box', type: mask ? 'password' : 'text', inputmode: letters ? 'text' : 'numeric', pattern: letters ? undefined : '[0-9]*',
+          key: i, class: 'gk-otp__box', type: mask ? 'password' : 'text', inputmode: letters ? 'text' : 'numeric', pattern: letters ? undefined : '[0-9]*',
           autocomplete: i === 0 ? 'one-time-code' : 'off', autocapitalize: 'characters', spellcheck: 'false', disabled: props.disabled || undefined,
           'aria-label': `${label}, ${i + 1} of ${length}`,
         }));
       }
       return h('div', {
         ref: el, role: 'group', 'aria-label': label, 'data-otp': props.name || 'code', 'data-len': length,
-        'data-letters': letters ? '' : undefined, class: ['otp', letters && 'otp--letters'],
-      }, [...boxes, h('span', { class: 'otp__done', 'aria-hidden': 'true' }, [
+        'data-letters': letters ? '' : undefined, class: ['gk-otp', letters && 'gk-otp--letters'],
+      }, [...boxes, h('span', { class: 'gk-otp__done', 'aria-hidden': 'true' }, [
         h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, [h('path', { d: 'M5.5 12.5l4 4L18.5 7.5' })]),
       ])]);
     };

@@ -42,7 +42,7 @@ export const pageWindow = (pages, page, siblings = 1, boundaries = 1) => {
  *   pageSize: 10, page: 1,
  *   siblings: 1,              // numbers either side of the current one
  *   boundaries: 1,            // numbers always shown at each end
- *   sizes: [10, 20, 50],      // a page-size list (a plain <select class="input">); null for none
+ *   sizes: [10, 20, 50],      // a page-size list (a plain <select class="gk-input">); null for none
  *   info: true,               // “21–30 of 240”
  *   look: 'numbers' | 'simple',   // simple: arrows + “Page 3 of 24”
  *   compact: 'auto',          // true | false | 'auto' (below compactAt px wide: no siblings, smaller buttons)
@@ -64,29 +64,29 @@ export const pagination = (el, opts = {}) => {
   const count = () => Math.max(1, Math.ceil(total / size));
   page = Math.min(count(), Math.max(1, Math.round(+o.page || 1)));
 
-  el.innerHTML = `<nav class="pgn pgn--${numbers ? 'numbers' : 'simple'}${!o.info && !sizes ? ' pgn--bare' : ''}" aria-label="${esc(W.label)}">`
-    + `${o.info ? '<p class="pgn__info"><span class="pgn__roll"></span></p>' : ''}`
-    + `${sizes ? `<div class="pgn__size"><span class="pgn__size-lb" aria-hidden="true">${esc(W.perPage)}</span><span class="pgn__sel"><select class="input input--sm" aria-label="${esc(W.perPage)}">${sizes.map((n) => `<option value="${n}"${n === size ? ' selected' : ''}>${esc(W.num(n))}</option>`).join('')}</select></span></div>` : ''}`
-    + '<div class="pgn__bar">'
-    + `<button type="button" class="pgn__arrow pgn__prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button>`
-    + (numbers ? '<div class="pgn__nums"><span class="pgn__pill" aria-hidden="true"></span><ul class="pgn__list"></ul><span class="pgn__ghosts" aria-hidden="true"></span></div>'
-      : '<span class="pgn__of"><span class="pgn__roll"></span></span>')
-    + `<button type="button" class="pgn__arrow pgn__next" aria-label="${esc(W.next)}">${icon('chevR')}</button>`
-    + '</div><span class="pgn__sr" role="status"></span></nav>';
+  el.innerHTML = `<nav class="gk-pgn gk-pgn--${numbers ? 'numbers' : 'simple'}${!o.info && !sizes ? ' gk-pgn--bare' : ''}" aria-label="${esc(W.label)}">`
+    + `${o.info ? '<p class="gk-pgn__info"><span class="gk-pgn__roll"></span></p>' : ''}`
+    + `${sizes ? `<div class="gk-pgn__size"><span class="gk-pgn__size-lb" aria-hidden="true">${esc(W.perPage)}</span><span class="gk-pgn__sel"><select class="gk-input gk-input--sm" aria-label="${esc(W.perPage)}">${sizes.map((n) => `<option value="${n}"${n === size ? ' selected' : ''}>${esc(W.num(n))}</option>`).join('')}</select></span></div>` : ''}`
+    + '<div class="gk-pgn__bar">'
+    + `<button type="button" class="gk-pgn__arrow gk-pgn__prev" aria-label="${esc(W.prev)}">${icon('chevL')}</button>`
+    + (numbers ? '<div class="gk-pgn__nums"><span class="gk-pgn__pill" aria-hidden="true"></span><ul class="gk-pgn__list"></ul><span class="gk-pgn__ghosts" aria-hidden="true"></span></div>'
+      : '<span class="gk-pgn__of"><span class="gk-pgn__roll"></span></span>')
+    + `<button type="button" class="gk-pgn__arrow gk-pgn__next" aria-label="${esc(W.next)}">${icon('chevR')}</button>`
+    + '</div><span class="gk-pgn__sr" role="status"></span></nav>';
   const root = el.firstElementChild;
   const $ = (s) => root.querySelector(s);
-  const prevB = $('.pgn__prev'), nextB = $('.pgn__next'), nums = $('.pgn__nums'), list = $('.pgn__list'), pill = $('.pgn__pill'), ghosts = $('.pgn__ghosts');
-  const infoBox = $('.pgn__info .pgn__roll'), ofBox = $('.pgn__of .pgn__roll'), sel = $('.pgn__size select'), sr = $('.pgn__sr');
+  const prevB = $('.gk-pgn__prev'), nextB = $('.gk-pgn__next'), nums = $('.gk-pgn__nums'), list = $('.gk-pgn__list'), pill = $('.gk-pgn__pill'), ghosts = $('.gk-pgn__ghosts');
+  const infoBox = $('.gk-pgn__info .gk-pgn__roll'), ofBox = $('.gk-pgn__of .gk-pgn__roll'), sel = $('.gk-pgn__size select'), sr = $('.gk-pgn__sr');
   const say = (t) => { sr.textContent = t; };
 
   /* ---------- text that rolls up (forward) or down (back) ---------- */
   const roll = (box, text, dir, animate) => {
     if (!box) return;
-    const old = box.querySelector(':scope > span:not(.is-out)');
+    const old = box.querySelector(':scope > span:not(.gk-is-out)');
     if (old && old.textContent === text) return;
     const nu = document.createElement('span'); nu.textContent = text;
     if (!animate || RM() || !old || !dir) { g.killTweensOf(box.children); box.replaceChildren(nu); return; }
-    old.classList.add('is-out'); old.setAttribute('aria-hidden', 'true');
+    old.classList.add('gk-is-out'); old.setAttribute('aria-hidden', 'true');
     box.append(nu);
     g.to(old, { yPercent: -80 * dir, opacity: 0, duration: 0.2, ease: 'power2.in', onComplete: () => old.remove() });
     g.fromTo(nu, { yPercent: 80 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.42, delay: 0.05, ease: 'power3.out', clearProps: 'transform,opacity' });
@@ -98,9 +98,9 @@ export const pagination = (el, opts = {}) => {
   const makeLi = (x) => {
     const li = document.createElement('li');
     if (typeof x === 'number') {
-      li.className = 'pgn__item';
-      li.innerHTML = `<button type="button" class="pgn__num" data-p="${x}" aria-label="${esc(W.page(x))}">${esc(W.num(x))}</button>`;
-    } else { li.className = 'pgn__item pgn__gap'; li.setAttribute('aria-hidden', 'true'); li.textContent = '…'; }
+      li.className = 'gk-pgn__item';
+      li.innerHTML = `<button type="button" class="gk-pgn__num" data-p="${x}" aria-label="${esc(W.page(x))}">${esc(W.num(x))}</button>`;
+    } else { li.className = 'gk-pgn__item gk-pgn__gap'; li.setAttribute('aria-hidden', 'true'); li.textContent = '…'; }
     return li;
   };
   const curBtn = () => list?.querySelector('[aria-current="page"]') ?? null;
@@ -121,7 +121,7 @@ export const pagination = (el, opts = {}) => {
       lis.delete(k); g.killTweensOf(li);
       if (!anim) { li.remove(); return; }
       g.set(li, { x: 0, opacity: 1 });
-      li.classList.add('is-out'); li.querySelector('button')?.setAttribute('tabindex', '-1');
+      li.classList.add('gk-is-out'); li.querySelector('button')?.setAttribute('tabindex', '-1');
       li.style.left = `${r.left - box.left + list.offsetLeft}px`; li.style.top = `${r.top - box.top + list.offsetTop}px`;
       ghosts.append(li);
       g.to(li, { x: -dir * 16, opacity: 0, duration: 0.24, ease: 'power2.in', onComplete: () => li.remove() });
@@ -182,10 +182,10 @@ export const pagination = (el, opts = {}) => {
       if (b.getAttribute('aria-disabled') === 'true') return;
       change(page + (b === nextB ? 1 : -1));
       if (!RM()) g.fromTo(b.querySelector('svg'), { x: b === nextB ? 3 : -3 }, { x: 0, duration: 0.4, ease: 'back.out(3)', clearProps: 'transform' });
-    } else if (b.classList.contains('pgn__num')) change(+b.dataset.p);
+    } else if (b.classList.contains('gk-pgn__num')) change(+b.dataset.p);
   });
   on(root, 'keydown', (e) => {
-    if (!e.target.closest?.('.pgn__num, .pgn__arrow') || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!e.target.closest?.('.gk-pgn__num, .gk-pgn__arrow') || e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.key === 'Home') { e.preventDefault(); change(1, { focus: numbers }); }
     else if (e.key === 'End') { e.preventDefault(); change(count(), { focus: numbers }); }
   });
@@ -203,7 +203,7 @@ export const pagination = (el, opts = {}) => {
   let raf = 0;
   const fit = () => {
     const c = o.compact === 'auto' ? el.clientWidth > 0 && el.clientWidth < o.compactAt : !!o.compact;
-    if (c !== compact) { compact = c; root.classList.toggle('is-compact', c); if (numbers) renderNums(false, 0); }
+    if (c !== compact) { compact = c; root.classList.toggle('gk-is-compact', c); if (numbers) renderNums(false, 0); }
     else place(false);
   };
   const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(fit); });
@@ -211,7 +211,7 @@ export const pagination = (el, opts = {}) => {
   if (numbers) ro.observe(list);
 
   compact = o.compact === 'auto' ? el.clientWidth > 0 && el.clientWidth < o.compactAt : !!o.compact;
-  root.classList.toggle('is-compact', compact);
+  root.classList.toggle('gk-is-compact', compact);
   paint(false, 0);
   document.fonts?.ready.then(() => { if (!ac.signal.aborted) place(false); });
 

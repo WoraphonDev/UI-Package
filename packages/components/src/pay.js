@@ -1,4 +1,4 @@
-/* Pay button: the busy-state button (a .btn that locks while it works, then says how it went) made for
+/* Pay button: the busy-state button (a .gk-btn that locks while it works, then says how it went) made for
    checkout. Press it and the label slides up and away, a thin card-reader slot opens in the middle, a small
    card swipes through it (the slot glows as it passes) and "Processing" slides in with three bouncing dots.
    Your onPay() runs meanwhile. When it resolves, the button turns green, "Paid" springs in with a tick that
@@ -16,7 +16,7 @@ const WORDS = {
   label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again',
   sayBusy: 'Processing payment…', sayDone: 'Payment complete', sayFail: (error) => 'Payment failed. Try again.',
 };
-const TICK = '<svg class="pay__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1"/></svg>';
+const TICK = '<svg class="gk-pay__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1"/></svg>';
 
 /**
  * payBtn({ label, variant, size, block, icon, words, cls, attrs }) → HTML string
@@ -26,12 +26,12 @@ const TICK = '<svg class="pay__tick" viewBox="0 0 24 24" aria-hidden="true" focu
 export const payBtn = (opts = {}) => {
   const W = { ...WORDS, ...opts.words };
   const variant = opts.variant ?? 'dark', size = opts.size ?? 'lg', ic = opts.icon ?? 'card';
-  return `<button type="button" class="btn${variant ? ` btn--${esc(variant)}` : ''}${size ? ` btn--${esc(size)}` : ''}${opts.block ? ' btn--block' : ''} pay${opts.cls ? ` ${esc(opts.cls)}` : ''}"${opts.attrs ? ' ' + opts.attrs : ''}>`
-    + `<span class="pay__face pay__idle">${ic ? icon(ic) : ''}<span class="pay__label">${esc(opts.label || W.label)}</span></span>`
-    + `<span class="pay__face pay__busy" aria-hidden="true"><span>${esc(W.busy)}</span><span class="pay__dots"><i></i><i></i><i></i></span></span>`
-    + `<span class="pay__face pay__done" aria-hidden="true">${TICK}<span>${esc(W.done)}</span></span>`
-    + `<span class="pay__face pay__fail" aria-hidden="true">${icon('alert')}<span>${esc(W.retry)}</span></span>`
-    + '<span class="pay__slot" aria-hidden="true"><i></i></span><span class="pay__card" aria-hidden="true"></span>'
+  return `<button type="button" class="gk-btn${variant ? ` gk-btn--${esc(variant)}` : ''}${size ? ` gk-btn--${esc(size)}` : ''}${opts.block ? ' gk-btn--block' : ''} gk-pay${opts.cls ? ` ${esc(opts.cls)}` : ''}"${opts.attrs ? ' ' + opts.attrs : ''}>`
+    + `<span class="gk-pay__face gk-pay__idle">${ic ? icon(ic) : ''}<span class="gk-pay__label">${esc(opts.label || W.label)}</span></span>`
+    + `<span class="gk-pay__face gk-pay__busy" aria-hidden="true"><span>${esc(W.busy)}</span><span class="gk-pay__dots"><i></i><i></i><i></i></span></span>`
+    + `<span class="gk-pay__face gk-pay__done" aria-hidden="true">${TICK}<span>${esc(W.done)}</span></span>`
+    + `<span class="gk-pay__face gk-pay__fail" aria-hidden="true">${icon('alert')}<span>${esc(W.retry)}</span></span>`
+    + '<span class="gk-pay__slot" aria-hidden="true"><i></i></span><span class="gk-pay__card" aria-hidden="true"></span>'
     + '</button>';
 };
 
@@ -47,21 +47,21 @@ export const payBtn = (opts = {}) => {
  * })
  * pay.state ('idle' | 'busy' | 'done' | 'failed') · pay.pay() · pay.reset() · pay.setLabel(text) · pay.destroy()
  *
- * el is a .pay button from payBtn() or an empty element to build one in.
+ * el is a .gk-pay button from payBtn() or an empty element to build one in.
  */
 export const payButton = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   if (el.__pay) { Object.assign(el.__pay.opts, opts); return el.__pay; }
   let b = el, built = false;
-  if (!el.matches('.pay')) { el.innerHTML = payBtn(opts); b = el.firstElementChild; built = true; }
+  if (!el.matches('.gk-pay')) { el.innerHTML = payBtn(opts); b = el.firstElementChild; built = true; }
   const o = { onPay: null, card: true, minBusy: 1.4, back: 3, onDone: null, onFail: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const $ = (s) => b.querySelector(s);
-  const faces = { idle: $('.pay__idle'), busy: $('.pay__busy'), done: $('.pay__done'), failed: $('.pay__fail') };
-  const slot = $('.pay__slot'), glow = $('.pay__slot i'), card = $('.pay__card'), tick = $('.pay__tick path'), label = $('.pay__label');
+  const faces = { idle: $('.gk-pay__idle'), busy: $('.gk-pay__busy'), done: $('.gk-pay__done'), failed: $('.gk-pay__fail') };
+  const slot = $('.gk-pay__slot'), glow = $('.gk-pay__slot i'), card = $('.gk-pay__card'), tick = $('.gk-pay__tick path'), label = $('.gk-pay__label');
   const sr = document.createElement('span');
-  sr.className = 'pay__sr'; sr.setAttribute('role', 'status');
+  sr.className = 'gk-pay__sr'; sr.setAttribute('role', 'status');
   b.after(sr);
   const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { sr.textContent = t; }); };
   const ac = new AbortController();
@@ -91,7 +91,7 @@ export const payButton = (el, opts = {}) => {
       const me = ++run;
       backCall?.kill();
       state = 'busy'; setBusy(true);
-      b.classList.remove('is-done', 'is-failed'); b.classList.add('is-busy'); b.classList.toggle('is-still', RM());
+      b.classList.remove('gk-is-done', 'gk-is-failed'); b.classList.add('gk-is-busy'); b.classList.toggle('gk-is-still', RM());
       say(W.sayBusy);
       const w = b.offsetWidth, t = fresh();
       if (!RM() && api.opts.card) {
@@ -114,7 +114,7 @@ export const payButton = (el, opts = {}) => {
       run++; backCall?.kill();
       if (state === 'idle') return api;
       state = 'idle'; setBusy(false); b.removeAttribute('aria-disabled');
-      b.classList.remove('is-busy', 'is-done', 'is-failed');
+      b.classList.remove('gk-is-busy', 'gk-is-done', 'gk-is-failed');
       const t = fresh(); swapTo(faces.idle, t, 0);
       t.add(() => tick?.setAttribute('stroke-dashoffset', '1'));
       return api;
@@ -131,7 +131,7 @@ export const payButton = (el, opts = {}) => {
 
   const finish = (result) => {
     state = 'done'; setBusy(false);
-    b.classList.remove('is-busy'); b.classList.add('is-done');
+    b.classList.remove('gk-is-busy'); b.classList.add('gk-is-done');
     say(W.sayDone);
     const t = fresh();
     swapTo(faces.done, t, 0);
@@ -146,7 +146,7 @@ export const payButton = (el, opts = {}) => {
   };
   const fail = (error) => {
     state = 'failed'; setBusy(false); b.removeAttribute('aria-disabled');
-    b.classList.remove('is-busy'); b.classList.add('is-failed');
+    b.classList.remove('gk-is-busy'); b.classList.add('gk-is-failed');
     say(typeof W.sayFail === 'function' ? W.sayFail(error) : W.sayFail);
     const t = fresh();
     swapTo(faces.failed, t, 0);

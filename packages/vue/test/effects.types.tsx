@@ -25,7 +25,7 @@ setTheme((t) => (t === 'dark' ? 'light' : 'dark'), flashEl).then(() => {});
 
 export const uses = [
   <Indicator as="nav" active={page.value} radius={99} pillClass="menu__pill" pillStyle={{ opacity: 0.5 }} lead={0.3}>…</Indicator>,
-  <PageSwap swapKey={page.value} dir={-1} leave=".card" timing={{ out: 0.1 }} onSwap={(view: HTMLElement) => view.focus()}>…</PageSwap>,
+  <PageSwap swapKey={page.value} dir={-1} leave=".gk-card" timing={{ out: 0.1 }} onSwap={(view: HTMLElement) => view.focus()}>…</PageSwap>,
   <ConfettiButton variant="primary" icon="sparkle" count={150} colors={['#f00']} onClick={(e: MouseEvent) => e.preventDefault()} onDone={() => {}}>Pay</ConfettiButton>,
   <Sortable modelValue={tasks.value} onUpdate:modelValue={(v: Task[]) => (tasks.value = v)} getKey={(t: Task) => t.id} group="board" itemClass="kcard"
     onReorder={(next: Task[], info: ReorderInfo<Task>) => info.from + next.length} lift={{ scale: 1.05 }} rotate={2} squash={false} handle=".grip" />,

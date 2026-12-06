@@ -46,7 +46,9 @@ export const PATHS = {
   wallet: '<path d="M19 7.5V5a1.5 1.5 0 0 0-1.5-1.5H5A2.5 2.5 0 0 0 2.5 6v12A2.5 2.5 0 0 0 5 20.5h14.5A1.5 1.5 0 0 0 21 19v-3M21 10.5h-4.5a2.3 2.3 0 0 0 0 4.5H21z"/>',
   sparkle: '<path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/>', laptop: '<rect x="4" y="4.5" width="16" height="11" rx="2"/><path d="M2 19.5h20"/>',
   tablet: '<rect x="4.5" y="2.5" width="15" height="19" rx="2.5"/><path d="M11 18.5h2"/>', knife: '<path d="M3 21 14.5 9.5 18 13 7 21zM14.5 9.5 19 5a2.1 2.1 0 0 1 3 3l-4 5"/>', shirt: '<path d="m8 3 4 2 4-2 5 3-2 4.5-2.5-1V21h-9V8.5l-2.5 1L3 6z"/>',
-  moto: '<circle cx="5.5" cy="17" r="3.5"/><circle cx="18.5" cy="17" r="3.5"/><path d="M5.5 17h6l3-5.5h-5M14.5 11.5 13 7.5h3M18.5 17 16 11.5"/>',
+  moto: '<circle cx="5.5" cy="17.5" r="3"/><circle cx="18.5" cy="17.5" r="3"/><path d="M2.5 15c0-2.8 2.2-4.5 5-4.5h3.5l1.5 4.5h4.5M16.5 7.5l2 10M14.5 6.5h4M5.5 10.5V8.5h4"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20.5 14v.01M20.5 20.5v.01M17 20.5v.01M14 20.5v.01M20.5 17.2v.01"/>',
+  scan: '<path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16M3 12h18"/>',
   coffeeBean: '<ellipse cx="12" cy="12" rx="6.5" ry="9" transform="rotate(30 12 12)"/><path d="M8.5 18c3-3 4-8 7-12"/>',
   home: '<path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/>',
   calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="3"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
@@ -85,6 +87,6 @@ export const register = (name, paths) => { PATHS[name] = paths; if (!ICONS.inclu
 
 /** Inline SVG string. Unknown names fall back to 'sparkle'. */
 export const icon = (name, cls = '', { size, stroke = 1.7 } = {}) =>
-  `<svg class="ico ${cls}" viewBox="0 0 24 24"${size ? ` width="${size}" height="${size}" style="width:${size}px;height:${size}px"` : ''} fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] ?? PATHS.sparkle}</svg>`;
+  `<svg class="gk-ico ${cls}" viewBox="0 0 24 24"${size ? ` width="${size}" height="${size}" style="width:${size}px;height:${size}px"` : ''} fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${PATHS[name] ?? PATHS.sparkle}</svg>`;
 
 export default icon;

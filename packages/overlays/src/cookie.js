@@ -55,7 +55,7 @@ export function cookieBanner(opts = {}) {
   const fixed = mount === document.body || mount === document.documentElement;
   const pos = ['start', 'end'].includes(o.position) ? o.position : 'bottom';
   const ac = new AbortController(), on = (t, ev, fn) => t.addEventListener(ev, fn, { signal: ac.signal });
-  const uid = `ck${Math.random().toString(36).slice(2, 8)}`;
+  const uid = `gk-ck${Math.random().toString(36).slice(2, 8)}`;
 
   /* ---------- saved choice ---------- */
   const saved = () => { const s = read(o.storageKey); return s && s.v === o.version && s.choices ? s : null; };
@@ -63,29 +63,29 @@ export function cookieBanner(opts = {}) {
 
   /* ---------- build ---------- */
   const el = document.createElement('section');
-  el.className = `cookie cookie--${pos}${fixed ? ' cookie--fixed' : ''}`;
+  el.className = `gk-cookie gk-cookie--${pos}${fixed ? ' gk-cookie--fixed' : ''}`;
   el.setAttribute('aria-label', W.label);
   el.tabIndex = -1;
   el.hidden = true;
-  el.innerHTML = `<div class="cookie__main"><div class="cookie__copy"><p class="cookie__title">${esc(W.title)}</p>`
-    + `<p class="cookie__text">${esc(W.text)}${o.policy ? ` <a href="${esc(o.policy)}">${esc(W.policy)}</a>` : ''}</p></div>`
-    + `<div class="cookie__acts"><button type="button" class="btn btn--dark" data-act="reject">${esc(W.reject)}</button>`
-    + `<button type="button" class="btn btn--dark" data-act="accept">${esc(W.accept)}</button>`
-    + `<button type="button" class="btn btn--ghost cookie__more" data-act="more" aria-expanded="false" aria-controls="${uid}-s">${esc(W.settings)}</button></div></div>`
-    + `<div class="cookie__settings" id="${uid}-s" hidden><ul class="cookie__cats">${cats.map((c, i) => `<li class="cookie__cat">`
-      + `<span class="cookie__cattext"><b id="${uid}-c${i}">${esc(c.label ?? c.id)}</b>${c.text ? `<small id="${uid}-d${i}">${esc(c.text)}</small>` : ''}</span>`
-      + `${c.required ? `<span class="cookie__always">${esc(W.always)}</span>` : ''}`
+  el.innerHTML = `<div class="gk-cookie__main"><div class="gk-cookie__copy"><p class="gk-cookie__title">${esc(W.title)}</p>`
+    + `<p class="gk-cookie__text">${esc(W.text)}${o.policy ? ` <a href="${esc(o.policy)}">${esc(W.policy)}</a>` : ''}</p></div>`
+    + `<div class="gk-cookie__acts"><button type="button" class="gk-btn gk-btn--dark" data-act="reject">${esc(W.reject)}</button>`
+    + `<button type="button" class="gk-btn gk-btn--dark" data-act="accept">${esc(W.accept)}</button>`
+    + `<button type="button" class="gk-btn gk-btn--ghost gk-cookie__more" data-act="more" aria-expanded="false" aria-controls="${uid}-s">${esc(W.settings)}</button></div></div>`
+    + `<div class="gk-cookie__settings" id="${uid}-s" hidden><ul class="gk-cookie__cats">${cats.map((c, i) => `<li class="gk-cookie__cat">`
+      + `<span class="gk-cookie__cattext"><b id="${uid}-c${i}">${esc(c.label ?? c.id)}</b>${c.text ? `<small id="${uid}-d${i}">${esc(c.text)}</small>` : ''}</span>`
+      + `${c.required ? `<span class="gk-cookie__always">${esc(W.always)}</span>` : ''}`
       + sw(c.required, '', `data-cat="${esc(c.id)}" aria-labelledby="${uid}-c${i}"${c.text ? ` aria-describedby="${uid}-d${i}"` : ''}${c.required ? ' disabled' : ''}`)
       + '</li>').join('')}</ul>`
-    + `<div class="cookie__save"><button type="button" class="btn btn--primary" data-act="save">${esc(W.save)}</button></div></div>`;
+    + `<div class="gk-cookie__save"><button type="button" class="gk-btn gk-btn--primary" data-act="save">${esc(W.save)}</button></div></div>`;
   let madeRelative = false;
   if (fixed) document.body.prepend(el);   // first in the page, so Tab reaches it first
   else {
     if (getComputedStyle(mount).position === 'static') { mount.style.position = 'relative'; madeRelative = true; }
     mount.prepend(el);
   }
-  const panel = el.querySelector('.cookie__settings'), moreBtn = el.querySelector('[data-act="more"]');
-  const switches = $$('.switch[data-cat]', el);
+  const panel = el.querySelector('.gk-cookie__settings'), moreBtn = el.querySelector('[data-act="more"]');
+  const switches = $$('.gk-switch[data-cat]', el);
   bindSwitches(el);
 
   /* ---------- settings part ---------- */
@@ -99,12 +99,12 @@ export function cookieBanner(opts = {}) {
   const setSettings = (open, animate = true) => {
     if (open === isOpen()) return;
     moreBtn.setAttribute('aria-expanded', String(open));
-    g.killTweensOf([panel, ...panel.querySelectorAll('.cookie__cat, .cookie__save')]);
+    g.killTweensOf([panel, ...panel.querySelectorAll('.gk-cookie__cat, .gk-cookie__save')]);
     if (RM() || !animate) { panel.hidden = !open; g.set(panel, { clearProps: 'height,opacity' }); return; }
     if (open) {
       panel.hidden = false;
       g.fromTo(panel, { height: 0, opacity: 0 }, { height: panel.scrollHeight, opacity: 1, duration: 0.45, ease: 'power3.inOut', clearProps: 'height,opacity' });
-      g.fromTo(panel.querySelectorAll('.cookie__cat, .cookie__save'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, delay: 0.12, ease: 'power3.out', clearProps: 'opacity,transform' });
+      g.fromTo(panel.querySelectorAll('.gk-cookie__cat, .gk-cookie__save'), { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.05, delay: 0.12, ease: 'power3.out', clearProps: 'opacity,transform' });
     } else {
       g.to(panel, { height: 0, opacity: 0, duration: 0.32, ease: 'power3.inOut', onComplete: () => { panel.hidden = true; g.set(panel, { clearProps: 'height,opacity' }); } });
     }

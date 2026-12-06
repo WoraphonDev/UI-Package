@@ -37,16 +37,16 @@ export const stepper = (el, opts = {}) => {
   const snap = (n) => { const base = Number.isFinite(o.min) ? o.min : 0; const s = +o.step || 1; return +(base + Math.round((n - base) / s) * s).toFixed(dec()); };
   const clamp = (n) => Math.min(o.max, Math.max(o.min, n));
 
-  el.innerHTML = `<div class="st${o.size ? ` st--${esc(o.size)}` : ''}${o.disabled ? ' is-disabled' : ''}">`
-    + `<button type="button" class="st__btn" data-d="-1" aria-label="${esc(W.less)}"${o.disabled ? ' disabled' : ''}>${icon('minus')}</button>`
-    + `<div class="st__val" role="spinbutton" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(W.label)}"${o.disabled ? ' aria-disabled="true"' : ''}>`
-    + `<span class="st__face" aria-hidden="true">${o.prefix ? `<span class="st__pre">${esc(o.prefix)}</span>` : ''}<span class="st__odo"></span><span class="st__unit"></span></span>`
-    + `<input class="st__input" type="text" inputmode="${dec() ? 'decimal' : 'numeric'}" tabindex="-1" aria-hidden="true" autocomplete="off"></div>`
-    + `<button type="button" class="st__btn" data-d="1" aria-label="${esc(W.more)}"${o.disabled ? ' disabled' : ''}>${icon('plus')}</button>`
-    + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="st__sr" role="status"></span></div>`;
-  const root = el.firstElementChild, val = root.querySelector('.st__val'), odo = root.querySelector('.st__odo'), unitEl = root.querySelector('.st__unit');
-  const input = root.querySelector('.st__input'), [less, more] = root.querySelectorAll('.st__btn');
-  const say = (t) => { root.querySelector('.st__sr').textContent = t; };
+  el.innerHTML = `<div class="gk-st${o.size ? ` gk-st--${esc(o.size)}` : ''}${o.disabled ? ' gk-is-disabled' : ''}">`
+    + `<button type="button" class="gk-st__btn" data-d="-1" aria-label="${esc(W.less)}"${o.disabled ? ' disabled' : ''}>${icon('minus')}</button>`
+    + `<div class="gk-st__val" role="spinbutton" tabindex="${o.disabled ? -1 : 0}" aria-label="${esc(W.label)}"${o.disabled ? ' aria-disabled="true"' : ''}>`
+    + `<span class="gk-st__face" aria-hidden="true">${o.prefix ? `<span class="gk-st__pre">${esc(o.prefix)}</span>` : ''}<span class="gk-st__odo"></span><span class="gk-st__unit"></span></span>`
+    + `<input class="gk-st__input" type="text" inputmode="${dec() ? 'decimal' : 'numeric'}" tabindex="-1" aria-hidden="true" autocomplete="off"></div>`
+    + `<button type="button" class="gk-st__btn" data-d="1" aria-label="${esc(W.more)}"${o.disabled ? ' disabled' : ''}>${icon('plus')}</button>`
+    + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="gk-st__sr" role="status"></span></div>`;
+  const root = el.firstElementChild, val = root.querySelector('.gk-st__val'), odo = root.querySelector('.gk-st__odo'), unitEl = root.querySelector('.gk-st__unit');
+  const input = root.querySelector('.gk-st__input'), [less, more] = root.querySelectorAll('.gk-st__btn');
+  const say = (t) => { root.querySelector('.gk-st__sr').textContent = t; };
 
   let value = clamp(snap(+o.value || 0)), shown = '';
 
@@ -54,8 +54,8 @@ export const stepper = (el, opts = {}) => {
   const isDigit = (c) => c >= '0' && c <= '9';
   const cell = (c) => {
     const s = document.createElement('span');
-    if (isDigit(c)) { s.className = 'st__d'; s.innerHTML = `<span class="st__strip">${STRIP}</span>`; g.set(s.firstChild, { yPercent: -(+c) * 5 }); }
-    else { s.className = 'st__c'; s.textContent = c; }
+    if (isDigit(c)) { s.className = 'gk-st__d'; s.innerHTML = `<span class="gk-st__strip">${STRIP}</span>`; g.set(s.firstChild, { yPercent: -(+c) * 5 }); }
+    else { s.className = 'gk-st__c'; s.textContent = c; }
     s.dataset.c = c;
     return s;
   };
@@ -72,20 +72,20 @@ export const stepper = (el, opts = {}) => {
     g.to(strip, { yPercent: -to * 5, duration: 0.45, delay, ease: 'power3.out', onComplete: () => g.set(strip, { yPercent: -n * 5 }) });
   };
   const draw = (text, dir, animate) => {
-    const leaving = [...odo.children].filter((x) => x.classList.contains('is-gone'));   // still on their way out
-    const old = [...odo.children].filter((x) => !x.classList.contains('is-gone'));
+    const leaving = [...odo.children].filter((x) => x.classList.contains('gk-is-gone'));   // still on their way out
+    const old = [...odo.children].filter((x) => !x.classList.contains('gk-is-gone'));
     const chars = [...text], seq = [], fresh = [], gone = [];
     const w0 = odo.offsetWidth;
     // line the two up from the right, so units stay units and tens stay tens
     for (let k = 1; k <= Math.max(old.length, chars.length); k++) {
       const span = old[old.length - k], c = chars[chars.length - k];
-      if (span && c != null && isDigit(c) && span.classList.contains('st__d')) {
+      if (span && c != null && isDigit(c) && span.classList.contains('gk-st__d')) {
         if (span.dataset.c !== c) roll(span, c, dir, animate ? (k - 1) * 0.03 : 0);
         seq.unshift(span);
       } else if (span && c != null && span.dataset.c === c) seq.unshift(span);
       else {
         if (c != null) { const n = cell(c); fresh.push(n); seq.unshift(n); }
-        if (span) { span.classList.add('is-gone'); gone.push(span); seq.unshift(span); }
+        if (span) { span.classList.add('gk-is-gone'); gone.push(span); seq.unshift(span); }
       }
     }
     odo.replaceChildren(...leaving, ...seq);
@@ -108,7 +108,7 @@ export const stepper = (el, opts = {}) => {
     val.setAttribute('aria-valuenow', String(value)); val.setAttribute('aria-valuetext', full);
     if (Number.isFinite(o.min)) val.setAttribute('aria-valuemin', String(o.min)); else val.removeAttribute('aria-valuemin');
     if (Number.isFinite(o.max)) val.setAttribute('aria-valuemax', String(o.max)); else val.removeAttribute('aria-valuemax');
-    less.classList.toggle('is-end', value <= o.min); more.classList.toggle('is-end', value >= o.max);
+    less.classList.toggle('gk-is-end', value <= o.min); more.classList.toggle('gk-is-end', value >= o.max);
     less.setAttribute('aria-disabled', String(value <= o.min || o.disabled)); more.setAttribute('aria-disabled', String(value >= o.max || o.disabled));
     const h = root.querySelector('input[type="hidden"]'); if (h) h.value = String(value);
   };
@@ -117,7 +117,7 @@ export const stepper = (el, opts = {}) => {
   const bump = (dir) => {
     say(dir > 0 ? W.max(fmt(o.max)) : W.min(fmt(o.min)));
     if (RM()) return;
-    const face = root.querySelector('.st__face');
+    const face = root.querySelector('.gk-st__face');
     g.fromTo(face, { y: 0 }, { keyframes: { y: [0, -dir * 5, 0] }, duration: 0.42, ease: 'power2.out', overwrite: true, clearProps: 'transform' });
     const b = dir > 0 ? more : less;
     g.fromTo(b, { x: 0 }, { keyframes: { x: [0, dir * 3, -dir * 2, 0] }, duration: 0.3, ease: 'power2.out', clearProps: 'transform' });
@@ -141,14 +141,14 @@ export const stepper = (el, opts = {}) => {
 
   /* ---------- typing a value in ---------- */
   const edit = (seed) => {
-    if (o.disabled || root.classList.contains('is-editing')) return;
-    root.classList.add('is-editing');
+    if (o.disabled || root.classList.contains('gk-is-editing')) return;
+    root.classList.add('gk-is-editing');
     input.value = seed ?? String(value); input.tabIndex = 0;
     input.focus(); if (seed == null) input.select(); else input.setSelectionRange(input.value.length, input.value.length);
   };
   const endEdit = (keep) => {
-    if (!root.classList.contains('is-editing')) return;
-    root.classList.remove('is-editing'); input.tabIndex = -1;
+    if (!root.classList.contains('gk-is-editing')) return;
+    root.classList.remove('gk-is-editing'); input.tabIndex = -1;
     if (keep) {
       const raw = input.value.replace(/[^\d.,-]/g, '').replace(/,(?=\d{3}\b)/g, '').replace(',', '.');
       const n = parseFloat(raw);
@@ -176,7 +176,7 @@ export const stepper = (el, opts = {}) => {
     b.addEventListener('click', () => { if (pressed) { pressed = false; return; } stepBy(dir); }, on);   // keyboard Enter/Space
   });
   val.addEventListener('keydown', (e) => {
-    if (e.target === input || root.classList.contains('is-editing')) return;   // keys typed into the box are the box's
+    if (e.target === input || root.classList.contains('gk-is-editing')) return;   // keys typed into the box are the box's
     const big = (+o.step || 1) * 10;
     const map = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 };
     if (map[e.key]) { e.preventDefault(); stepBy(map[e.key]); }

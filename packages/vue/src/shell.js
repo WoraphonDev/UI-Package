@@ -82,12 +82,12 @@ function navLink({ onNavigate, link }, { href, onClick, ...rest }, kids) {
     : h('a', { href, ...rest, onClick: click }, kids);
 }
 
-/* html.is-sideopen: the sidebar shown as a drawer on phones. Every part hears about it through one event. */
+/* html.gk-is-sideopen: the sidebar shown as a drawer on phones. Every part hears about it through one event. */
 const SIDE_EVENT = 'gecko:sideopen';
 const setSideOpen = (open) => {
   const root = document.documentElement;
-  if (root.classList.contains('is-sideopen') === !!open) return;
-  root.classList.toggle('is-sideopen', !!open);
+  if (root.classList.contains('gk-is-sideopen') === !!open) return;
+  root.classList.toggle('gk-is-sideopen', !!open);
   window.dispatchEvent(new CustomEvent(SIDE_EVENT, { detail: !!open }));
 };
 
@@ -111,13 +111,13 @@ export const useShell = () => inject(SHELL, null)?.api ?? null;
 /* Sidebar                                                                 */
 /* ======================================================================= */
 /* FLIP targets and the parts that fade while the sidebar collapses / expands (same as the vanilla shell) */
-const FLIP = [['.side__head .brand', '.mark'], ['.side__head .collapse', ''], ['.snav__item', '.ico'], ['.side__me', ':scope > .av']];
-const FADE = '.brand__text, .side__group, .snav__label, .snav__chev, .snav__count, .snav__subs, .side__me .cell__text, .side__me > .ico';
-const RISE = ':scope > .card, :scope > .grid > .card, :scope > .kpis > .kpi, :scope > .stack > .card, [data-rise]';
+const FLIP = [['.gk-side__head .gk-brand', '.gk-mark'], ['.gk-side__head .gk-collapse', ''], ['.gk-snav__item', '.gk-ico'], ['.gk-side__me', ':scope > .gk-av']];
+const FADE = '.gk-brand__text, .gk-side__group, .gk-snav__label, .gk-snav__chev, .gk-snav__count, .gk-snav__subs, .gk-side__me .gk-cell__text, .gk-side__me > .gk-ico';
+const RISE = ':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, [data-rise]';
 
 const initials = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
 /* the same markup as av(person, '', online) */
-const avatar = (person, online) => h('span', { class: `av av--${person.tone || 'indigo'}`, title: person.name }, [person.ini ?? initials(person.name), online ? h('i', { class: 'av__on' }) : null]);
+const avatar = (person, online) => h('span', { class: `gk-av gk-av--${person.tone || 'indigo'}`, title: person.name }, [person.ini ?? initials(person.name), online ? h('i', { class: 'gk-av__on' }) : null]);
 
 /**
  * <Sidebar :brand="{ name: 'MotoRent', sub: 'Chiang Mai', icon: 'logo' }" :nav="nav" :end="end" :user="me"
@@ -152,9 +152,9 @@ export const Sidebar = defineComponent({
       railTl?.progress(1);
       if (rail.value === r) return;
       closeFly(true);
-      const root = document.documentElement, sideEl = side.value, main = document.querySelector('.t-main');
+      const root = document.documentElement, sideEl = side.value, main = document.querySelector('.gk-t-main');
       const apply = () => {
-        root.classList.toggle('is-rail', r);
+        root.classList.toggle('gk-is-rail', r);
         try { if (innerWidth >= props.railBreakpoint) localStorage.setItem(`${props.storageKey}:pinned`, r ? '0' : '1'); } catch {}
         rail.value = r;
       };
@@ -162,7 +162,7 @@ export const Sidebar = defineComponent({
       const collect = () => FLIP.flatMap(([s, rf]) => $$(s, sideEl).map((el) => ({ el, ref: (rf ? el.querySelector(rf) : el) ?? el, key: s + (el.dataset?.id ?? '') })));
       const els = collect();
       const w0 = sideEl.offsetWidth, m0 = main?.getBoundingClientRect().left ?? 0;
-      root.classList.toggle('is-rail', r); const w1 = sideEl.offsetWidth, m1 = main?.getBoundingClientRect().left ?? 0; root.classList.toggle('is-rail', !r);
+      root.classList.toggle('gk-is-rail', r); const w1 = sideEl.offsetWidth, m1 = main?.getBoundingClientRect().left ?? 0; root.classList.toggle('gk-is-rail', !r);
       const clip = (x) => `inset(0 ${x}px 0 0 round 22px)`;
       // measure, switch, then (once Vue has drawn the new state, before the next paint) slide every icon from where
       // it was: those tweens go into the rail timeline at `at` (room is kept for them there, so it does not end first)
@@ -178,14 +178,14 @@ export const Sidebar = defineComponent({
             const a = x.ref.getBoundingClientRect(), dx = b.left - a.left, dy = b.top - a.top;
             if (Math.abs(dx) + Math.abs(dy) < 0.5) return;
             sub.fromTo(x.el, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
-            if (x.el.matches('.snav__item[aria-current="page"]')) sub.fromTo(pill.value, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
+            if (x.el.matches('.gk-snav__item[aria-current="page"]')) sub.fromTo(pill.value, { x: dx, y: dy }, { x: 0, y: 0, duration: dur, ease }, 0);
           });
           tl.add(sub, at);
         });
       };
       const cleanup = () => {
         g.set(sideEl, { clearProps: 'clipPath' }); if (main) g.set(main, { clearProps: 'marginLeft' });
-        g.set([...$$(FADE, sideEl), ...$$('.snav__item, .brand, .collapse, .side__me', sideEl)], { clearProps: 'opacity,transform' });
+        g.set([...$$(FADE, sideEl), ...$$('.gk-snav__item, .gk-brand, .gk-collapse, .gk-side__me', sideEl)], { clearProps: 'opacity,transform' });
         g.set(pill.value, { clearProps: 'transform' }); railTl = null;
       };
       tl = railTl = g.timeline({ onComplete: cleanup });
@@ -211,8 +211,8 @@ export const Sidebar = defineComponent({
       const el = side.value; if (!el) return;
       const moved = !!shown && shown.page !== m.value.page && shown.rail === rail.value && shown.phone === phone.value;   // a new page, not a boot / rail change
       shown = { page: m.value.page, rail: rail.value, phone: phone.value };
-      M.indicator(pill.value, el.querySelector('.snav__item[aria-current="page"]'), { animate: moved && !railTl, radius: 14 });
-      const list = el.querySelector('.snav__subs');
+      M.indicator(pill.value, el.querySelector('.gk-snav__item[aria-current="page"]'), { animate: moved && !railTl, radius: 14 });
+      const list = el.querySelector('.gk-snav__subs');
       if (moved && list && !list.hidden && !RM() && !railTl) {
         g.fromTo(list, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'height,opacity' });
         g.fromTo(list.children, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out', stagger: 0.03, delay: 0.06, clearProps: 'transform,opacity' });
@@ -223,12 +223,12 @@ export const Sidebar = defineComponent({
     // the saved choice (or a narrow window) starts it as a rail; the classes go when the sidebar does
     onMounted(() => {
       const root = document.documentElement;
-      let r = root.classList.contains('is-rail');
+      let r = root.classList.contains('gk-is-rail');
       try { const p = localStorage.getItem(`${props.storageKey}:pinned`); if (p === '0' || (p === null && innerWidth < props.railBreakpoint)) r = true; } catch {}
-      root.classList.toggle('is-rail', r); rail.value = r;
+      root.classList.toggle('gk-is-rail', r); rail.value = r;
       O.initTips();
       mq = matchMedia(`(max-width: ${props.mobile}px)`); onMq(); mq.addEventListener('change', onMq);
-      stopTrack = M.trackIndicator(pill.value, () => side.value?.querySelector('.snav__item[aria-current="page"]'), { radius: 14 });
+      stopTrack = M.trackIndicator(pill.value, () => side.value?.querySelector('.gk-snav__item[aria-current="page"]'), { radius: 14 });
       counts = readCounts();
       nextTick(() => {
         placePill();
@@ -242,18 +242,18 @@ export const Sidebar = defineComponent({
     onUpdated(() => {
       const now = readCounts();
       for (const id in now) if (now[id] !== counts[id] && now[id] > 0) {
-        const c = side.value?.querySelector(`.snav__item[data-id="${CSS.escape(id)}"] .snav__count`); if (c) M.flash(c);
+        const c = side.value?.querySelector(`.gk-snav__item[data-id="${CSS.escape(id)}"] .gk-snav__count`); if (c) M.flash(c);
       }
       counts = now;
     });
     onBeforeUnmount(() => {
       stopTrack?.(); stopTrack = null; mq?.removeEventListener('change', onMq); railTl?.kill(); railTl = null; flyTimer?.kill(); flyTimer = null;
       if (flyEl.value) g.killTweensOf(flyEl.value);
-      document.documentElement.classList.remove('is-rail', 'is-sideopen');
+      document.documentElement.classList.remove('gk-is-rail', 'gk-is-sideopen');
     });
 
     const toggleSubs = () => {
-      const list = side.value?.querySelector('.snav__subs'); if (!list) return;
+      const list = side.value?.querySelector('.gk-snav__subs'); if (!list) return;
       const open = subs.shut;
       g.killTweensOf([list, ...list.children]);
       if (open) {
@@ -306,16 +306,16 @@ export const Sidebar = defineComponent({
       const mm = m.value, w = W.value, l = L(), isRail = rail.value, user = props.user, brand = props.brand || { name: 'App' };
       const navItem = (n) => {
         const on = n.id === mm.page, c = countOf(n), list = mm.subsOf(n), open = on && !!list && (!isRail || phone.value);
-        return h('div', { class: 'snav__wrap', key: n.id }, [
+        return h('div', { class: 'gk-snav__wrap', key: n.id }, [
           navLink(l, {
-            class: 'snav__item', 'data-id': n.id, href: mm.hrefOf(n), 'aria-current': on ? 'page' : undefined,
-            'aria-expanded': open ? !subs.shut : undefined, 'aria-controls': open ? `snav-subs-${n.id}` : undefined, 'aria-label': n.label,
+            class: 'gk-snav__item', 'data-id': n.id, href: mm.hrefOf(n), 'aria-current': on ? 'page' : undefined,
+            'aria-expanded': open ? !subs.shut : undefined, 'aria-controls': open ? `gk-snav-subs-${n.id}` : undefined, 'aria-label': n.label,
             onClick: open ? (e) => { e.preventDefault(); toggleSubs(); } : undefined,
             onPointerenter: (e) => { if (M.fine.matches) openFly(n, e.currentTarget); }, onPointerleave: closeFlySoon,
             onFocus: (e) => openFly(n, e.currentTarget), onBlur: closeFlySoon,
-          }, [iconNode(n.icon), h('span', { class: 'snav__label' }, n.label), c > 0 ? h('span', { class: 'snav__count' }, c) : null,
-            list && !c ? h(Icon, { name: 'chevR', class: 'snav__chev' }) : null]),
-          open ? h('div', { class: 'snav__subs', id: `snav-subs-${n.id}`, hidden: subs.hidden },
+          }, [iconNode(n.icon), h('span', { class: 'gk-snav__label' }, n.label), c > 0 ? h('span', { class: 'gk-snav__count' }, c) : null,
+            list && !c ? h(Icon, { name: 'chevR', class: 'gk-snav__chev' }) : null]),
+          open ? h('div', { class: 'gk-snav__subs', id: `gk-snav-subs-${n.id}`, hidden: subs.hidden },
             list.map((s) => navLink(l, { key: s.id, href: s.href, 'aria-current': s.id === mm.sub ? 'page' : undefined }, [s.label]))) : null,
         ]);
       };
@@ -323,37 +323,37 @@ export const Sidebar = defineComponent({
       const flyList = flyItem && mm.subsOf(flyItem), flyCount = flyItem ? countOf(flyItem) : 0;
       const homeItem = mm.itemOf(props.home);
       return [
-        h('aside', { ...attrs, class: ['side', attrs.class], id: 't-side', 'aria-label': w.sidebar, ref: side }, [
-          h('div', { class: 'side__head' }, [
-            navLink(l, { class: 'brand', href: brand.href ?? (homeItem ? mm.hrefOf(homeItem) : mm.all[0] ? mm.hrefOf(mm.all[0]) : '/'), 'aria-label': brand.name }, [
-              h('span', { class: 'mark' }, [iconNode(brand.icon || 'logo')]),
-              h('span', { class: 'brand__text' }, [h('b', null, brand.name), brand.sub ? h('small', null, brand.sub) : null]),
+        h('aside', { ...attrs, class: ['gk-side', attrs.class], id: 'gk-side', 'aria-label': w.sidebar, ref: side }, [
+          h('div', { class: 'gk-side__head' }, [
+            navLink(l, { class: 'gk-brand', href: brand.href ?? (homeItem ? mm.hrefOf(homeItem) : mm.all[0] ? mm.hrefOf(mm.all[0]) : '/'), 'aria-label': brand.name }, [
+              h('span', { class: 'gk-mark' }, [iconNode(brand.icon || 'logo')]),
+              h('span', { class: 'gk-brand__text' }, [h('b', null, brand.name), brand.sub ? h('small', null, brand.sub) : null]),
             ]),
             h('button', {
-              type: 'button', class: 'collapse', 'aria-label': isRail ? w.expand : w.collapse, 'data-tip': isRail ? w.expandTip : w.collapseTip,
+              type: 'button', class: 'gk-collapse', 'aria-label': isRail ? w.expand : w.collapse, 'data-tip': isRail ? w.expandTip : w.collapseTip,
               'data-tip-side': isRail ? 'right' : undefined, onClick: (e) => { M.pop(e.currentTarget); setRail(!rail.value); },
             }, [h(Icon, { name: 'panel' })]),
           ]),
-          h('nav', { class: 'snav', 'aria-label': w.main }, [
-            h('span', { class: 'snav__pill', ref: pill }),
-            ...(props.nav || []).map((grp, i) => h('div', { class: 'snav__group', key: i }, [grp.label ? h('span', { class: 'side__group' }, grp.label) : null, ...(grp.items || []).map(navItem)])),
-            props.end?.length ? h('div', { class: 'snav__group snav__group--end', key: 'end' }, props.end.map(navItem)) : null,
+          h('nav', { class: 'gk-snav', 'aria-label': w.main }, [
+            h('span', { class: 'gk-snav__pill', ref: pill }),
+            ...(props.nav || []).map((grp, i) => h('div', { class: 'gk-snav__group', key: i }, [grp.label ? h('span', { class: 'gk-side__group' }, grp.label) : null, ...(grp.items || []).map(navItem)])),
+            props.end?.length ? h('div', { class: 'gk-snav__group gk-snav__group--end', key: 'end' }, props.end.map(navItem)) : null,
           ]),
-          user ? h('div', { class: 'side__foot' }, [
-            h('button', { type: 'button', class: 'side__me', 'aria-label': `${user.name} — ${w.account}`, 'data-tip': isRail ? user.name : undefined, 'data-tip-side': isRail ? 'right' : undefined, onClick: openMe }, [
+          user ? h('div', { class: 'gk-side__foot' }, [
+            h('button', { type: 'button', class: 'gk-side__me', 'aria-label': `${user.name} — ${w.account}`, 'data-tip': isRail ? user.name : undefined, 'data-tip-side': isRail ? 'right' : undefined, onClick: openMe }, [
               avatar(user, user.online ?? true),
-              h('span', { class: 'cell__text' }, [h('b', null, user.name), user.role ? h('small', null, user.role) : null]),
+              h('span', { class: 'gk-cell__text' }, [h('b', null, user.name), user.role ? h('small', null, user.role) : null]),
               h(Icon, { name: 'sort' }),
             ]),
           ]) : null,
         ]),
-        h('div', { class: 'side__scrim', onClick: () => setSideOpen(false) }),
+        h('div', { class: 'gk-side__scrim', onClick: () => setSideOpen(false) }),
         f && flyItem ? h(Teleport, { to: 'body' }, [h('div', {
-          ref: flyEl, class: 'flyout', 'data-id': flyItem.id, role: 'menu', style: { left: f.left + 'px', top: f.y + 'px' },
+          ref: flyEl, class: 'gk-flyout', 'data-id': flyItem.id, role: 'menu', style: { left: f.left + 'px', top: f.y + 'px' },
           onPointerenter: () => flyTimer?.kill(), onPointerleave: closeFlySoon,
           onClick: (e) => { if (e.target.closest('a')) closeFly(); },
         }, [
-          h('div', { class: 'flyout__head' }, [h('b', null, [flyItem.label, flyCount ? h('span', { class: 'snav__count' }, flyCount) : null]), flyItem.blurb ? h('small', null, flyItem.blurb) : null]),
+          h('div', { class: 'gk-flyout__head' }, [h('b', null, [flyItem.label, flyCount ? h('span', { class: 'gk-snav__count' }, flyCount) : null]), flyItem.blurb ? h('small', null, flyItem.blurb) : null]),
           ...(flyList
             ? flyList.map((s) => navLink(l, { key: s.id, role: 'menuitem', href: s.href, 'aria-current': mm.page === flyItem.id && mm.sub === s.id ? 'page' : undefined }, [h(Icon, { name: 'chevR' }), s.label]))
             : [navLink(l, { role: 'menuitem', href: mm.hrefOf(flyItem), 'aria-current': mm.page === flyItem.id ? 'page' : undefined }, [h(Icon, { name: 'arrowR' }), `${w.open} ${String(flyItem.label).toLowerCase()}`])]),
@@ -393,7 +393,7 @@ export const Topbar = defineComponent({
       if (props.theme !== false) M.restoreTheme(`${props.storageKey}:theme`);
       onScroll();
       addEventListener('scroll', onScroll, { passive: true });
-      burgerApi = M.bindBurger(menuBtn.value, { controls: 't-side', escape: false, onToggle: (open) => setSideOpen(open) });
+      burgerApi = M.bindBurger(menuBtn.value, { controls: 'gk-side', escape: false, onToggle: (open) => setSideOpen(open) });
       addEventListener(SIDE_EVENT, sync);
       mag = M.magnetic(top.value);
       // breadcrumbs slide in after a move
@@ -402,13 +402,13 @@ export const Topbar = defineComponent({
       watch(count, (now, was) => {
         if (now <= was || RM() || !bellBtn.value) return;
         M.wiggle(bellBtn.value.querySelector('svg'));
-        g.fromTo(bellBtn.value.querySelector('.bell__n'), { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' });
+        g.fromTo(bellBtn.value.querySelector('.gk-bell__n'), { scale: 0.4 }, { scale: 1, duration: 0.6, ease: 'back.out(3)' });
       }, { flush: 'post' });
     });
     onBeforeUnmount(() => {
       removeEventListener('scroll', onScroll); removeEventListener(SIDE_EVENT, sync);
       burgerApi?.destroy(); burgerApi = null; mag?.destroy(); mag = null;
-      if (bellBtn.value) g.killTweensOf([bellBtn.value.querySelector('svg'), bellBtn.value.querySelector('.bell__n')]);
+      if (bellBtn.value) g.killTweensOf([bellBtn.value.querySelector('svg'), bellBtn.value.querySelector('.gk-bell__n')]);
     });
 
     return () => {
@@ -416,24 +416,24 @@ export const Topbar = defineComponent({
       const subLabel = mm.sub && mm.subsOf(mm.item)?.find((s) => s.id === mm.sub)?.label;
       const s = props.search === false ? null : props.search || {};
       const bell = props.bell, primary = props.primary;
-      return h('header', { class: ['top', stuck.value && 'is-stuck'], ref: top }, [
-        h('div', { class: 'top__in' }, [
-          h('button', { type: 'button', class: 'iconbtn top__menu', 'aria-label': w.menu, ref: menuBtn }, [h('span', { class: 'burger', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')])]),
-          h('nav', { class: 'crumbs', 'aria-label': w.breadcrumb, ref: crumbs }, [
+      return h('header', { class: ['gk-top', stuck.value && 'gk-is-stuck'], ref: top }, [
+        h('div', { class: 'gk-top__in' }, [
+          h('button', { type: 'button', class: 'gk-iconbtn gk-top__menu', 'aria-label': w.menu, ref: menuBtn }, [h('span', { class: 'gk-burger', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')])]),
+          h('nav', { class: 'gk-crumbs', 'aria-label': w.breadcrumb, ref: crumbs }, [
             ...(props.crumbsRoot ? [h('span', null, props.crumbsRoot), h(Icon, { name: 'chevR' })] : []),
             mm.item ? navLink(l, { href: mm.hrefOf(mm.item) }, [mm.item.label]) : null,
             ...(subLabel ? [h(Icon, { name: 'chevR' }), h('b', null, subLabel)] : []),
           ]),
-          s ? h('button', { type: 'button', class: 'search', 'aria-label': w.search, onClick: () => (s.onOpen ? s.onOpen() : props.onSearch?.()) }, [
+          s ? h('button', { type: 'button', class: 'gk-search', 'aria-label': w.search, onClick: () => (s.onOpen ? s.onOpen() : props.onSearch?.()) }, [
             h(Icon, { name: 'search' }), h('span', null, s.placeholder || w.searchPlaceholder), h('kbd', null, w.searchKey)]) : null,
           ...(slots.default?.() ?? []),
           props.theme !== false ? h('button', {
-            type: 'button', class: 'iconbtn top__theme', 'aria-label': w.theme, 'data-tip': w.themeTip,
+            type: 'button', class: 'gk-iconbtn gk-top__theme', 'aria-label': w.theme, 'data-tip': w.themeTip,
             onClick: (e) => { M.pop(e.currentTarget); M.toggleTheme(e.currentTarget, { storageKey: `${props.storageKey}:theme` }); },
-          }, [h(Icon, { name: 'moon', class: 'i-moon' }), h(Icon, { name: 'sun', class: 'i-sun' })]) : null,
-          bell ? h('button', { type: 'button', class: 'iconbtn top__bell', 'aria-label': w.bell, 'data-tip': w.bell, ref: bellBtn, onClick: (e) => bell.onClick?.(e.currentTarget) }, [
-            h(Icon, { name: 'bell' }), h('span', { class: 'bell__n', hidden: !count.value }, count.value)]) : null,
-          primary ? h('button', { type: 'button', class: 'btn btn--primary top__new magnetic', 'data-tip': primary.tip || '', onClick: (e) => primary.run?.(e.currentTarget) }, [
+          }, [h(Icon, { name: 'moon', class: 'gk-i-moon' }), h(Icon, { name: 'sun', class: 'gk-i-sun' })]) : null,
+          bell ? h('button', { type: 'button', class: 'gk-iconbtn gk-top__bell', 'aria-label': w.bell, 'data-tip': w.bell, ref: bellBtn, onClick: (e) => bell.onClick?.(e.currentTarget) }, [
+            h(Icon, { name: 'bell' }), h('span', { class: 'gk-bell__n', hidden: !count.value }, count.value)]) : null,
+          primary ? h('button', { type: 'button', class: 'gk-btn gk-btn--primary gk-top__new gk-magnetic', 'data-tip': primary.tip || '', onClick: (e) => primary.run?.(e.currentTarget) }, [
             iconNode(primary.icon || 'plus'), h('span', null, primary.label || w.primary)]) : null,
         ]),
       ]);
@@ -466,8 +466,8 @@ export const MobileTabbar = defineComponent({
       const mm = m.value, w = wordsOf(props.words), l = { onNavigate: props.onNavigate, link: props.link };
       const ids = props.tabbar || mm.all.slice(0, 4).map((it) => it.id);
       const rest = mm.all.filter((it) => !ids.includes(it.id));
-      return h('nav', { class: 'tabbar', 'aria-label': w.tabs, ref: el }, [
-        h('span', { class: 'tabbar__line', ref: line }),
+      return h('nav', { class: 'gk-tabbar', 'aria-label': w.tabs, ref: el }, [
+        h('span', { class: 'gk-tabbar__line', ref: line }),
         ...ids.map((id) => { const it = mm.itemOf(id); return it ? navLink(l, { key: id, href: mm.hrefOf(it), 'data-id': id, 'aria-current': mm.page === id ? 'page' : undefined }, [iconNode(it.icon), h('small', null, it.label)]) : null; }),
         rest.length ? h('button', {
           type: 'button', 'data-more': '',
@@ -487,7 +487,7 @@ const seg = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function' 
 const chars = (w) => (seg ? [...seg.segment(w)].map((x) => x.segment) : [...w]);
 const splitTitle = (t) => String(t).trim().split(' ').flatMap((w, i) => [
   i ? ' ' : null,
-  h('span', { class: 'word', 'aria-hidden': 'true', key: 'w' + i }, chars(w).map((c, j) => h('span', { class: 'ch', key: j }, c))),
+  h('span', { class: 'gk-word', 'aria-hidden': 'true', key: 'w' + i }, chars(w).map((c, j) => h('span', { class: 'gk-ch', key: j }, c))),
 ]).filter((x) => x !== null);
 const normTab = (t) => (Array.isArray(t) ? { id: String(t[0]), label: t[1] ?? t[0], count: t[2], href: t[3] } : { ...t, id: String(t.id) });
 const filled = (x) => x != null && x !== false && x !== '';
@@ -530,17 +530,17 @@ export const PageHeader = defineComponent({
     const track = (on) => { stopTrack?.(); stopTrack = on && line.value ? M.trackIndicator(line.value, cur, { radius: 2, line: true }) : null; };
     onMounted(() => {
       M.title(h1.value);
-      M.slide(el.value.querySelectorAll('.phead__eyebrow, .phead p, .phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
+      M.slide(el.value.querySelectorAll('.gk-phead__eyebrow, .gk-phead p, .gk-phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
       if (line.value) M.indicator(line.value, cur(), { animate: false, radius: 2, line: true });
       track(!!state.value.list);
       watch(() => props.title, () => M.title(h1.value), { flush: 'post' });
-      watch(() => (typeof props.sub === 'string' ? props.sub : null), () => { const p = el.value?.querySelector('.phead p'); if (p) M.slide([p], { y: 6 }); }, { flush: 'post' });
+      watch(() => (typeof props.sub === 'string' ? props.sub : null), () => { const p = el.value?.querySelector('.gk-phead p'); if (p) M.slide([p], { y: 6 }); }, { flush: 'post' });
       watch(() => `${state.value.current}\u0001${!!state.value.list}`, () => { if (line.value) M.indicator(line.value, cur(), { animate: true, radius: 2, line: true }); }, { flush: 'post' });
       watch(() => !!state.value.list, track, { flush: 'post' });
     });
     onBeforeUnmount(() => { stopTrack?.(); stopTrack = null; });
 
-    const badge = (n) => (n ? h('span', { class: 'badge' }, n) : null);
+    const badge = (n) => (n ? h('span', { class: 'gk-badge' }, n) : null);
     return () => {
       const w = wordsOf(props.words), title = String(props.title ?? '');
       const { list, current, links, L } = state.value;
@@ -548,18 +548,18 @@ export const PageHeader = defineComponent({
       const sub = slots.sub ? slots.sub() : props.sub;
       const actions = slots.actions ? slots.actions() : props.actions;
       return [
-        h('header', { ...attrs, class: ['phead', attrs.class], ref: el }, [
-          h('div', { class: 'phead__text' }, [
-            filled(eyebrow) ? h('span', { class: 'phead__eyebrow' }, eyebrow) : null,
+        h('header', { ...attrs, class: ['gk-phead', attrs.class], ref: el }, [
+          h('div', { class: 'gk-phead__text' }, [
+            filled(eyebrow) ? h('span', { class: 'gk-phead__eyebrow' }, eyebrow) : null,
             h('h1', { ref: h1, 'data-text': title, 'data-split': title, 'aria-label': title }, splitTitle(title)),
             filled(sub) ? h('p', null, sub) : null,
           ]),
-          filled(actions) ? h('div', { class: 'phead__actions' }, actions) : null,
+          filled(actions) ? h('div', { class: 'gk-phead__actions' }, actions) : null,
         ]),
         list ? (links
-          ? h('nav', { class: 'tabs', 'aria-label': w.sections, ref: tabsEl }, [h('span', { class: 'tabs__line', ref: line }),
+          ? h('nav', { class: 'gk-tabs', 'aria-label': w.sections, ref: tabsEl }, [h('span', { class: 'gk-tabs__line', ref: line }),
             ...list.map((t) => navLink(L, { key: t.id, href: t.href ?? '#', 'aria-current': t.id === current ? 'page' : undefined }, [t.label, badge(t.count)]))])
-          : h('div', { class: 'tabs', role: 'tablist', ref: tabsEl }, [h('span', { class: 'tabs__line', ref: line }),
+          : h('div', { class: 'gk-tabs', role: 'tablist', ref: tabsEl }, [h('span', { class: 'gk-tabs__line', ref: line }),
             ...list.map((t) => h('button', {
               key: t.id, type: 'button', role: 'tab', 'data-v': t.id, 'aria-selected': t.id === current,
               onClick: () => { if (t.id !== current) choose(t.id); },
@@ -585,7 +585,7 @@ export const shellBootScript = ({ storageKey = 'gecko', railBreakpoint = 1280 } 
  *   <NuxtPage />
  *   <template #extra>…buttons before the theme switch…</template>
  * </AppShell>
- * The whole frame: Sidebar (rail, flyout), Topbar, your page in <main class="view">, the phone tab bar,
+ * The whole frame: Sidebar (rail, flyout), Topbar, your page in <main class="gk-view">, the phone tab bar,
  * the ⌘K palette (pages + your search(q) groups), keyboard shortcuts (⌘K / search, [ rail, ? list, Esc close,
  * your keys) and the intro. When the path changes the new page slides in from the direction of travel.
  * Use <PageHeader> at the top of each page. useShell() inside gives { route, navigate, palette, setRail… }.
@@ -628,24 +628,24 @@ export const AppShell = defineComponent({
       O.bindEscape();
       O.modal({
         title: esc(w.shortcuts), size: 'sm',
-        body: `<dl class="keys">${list.map(([kk, v]) => `<dt>${String(kk).split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,
+        body: `<dl class="gk-keys">${list.map(([kk, v]) => `<dt>${String(kk).split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,
         onMount: (el) => M.slide(el.querySelectorAll('dt, dd'), { y: 6, stagger: 0.015 }),
       });
     };
     const playIntro = () => {
       const el = root.value; if (!el) return null;
       introTl?.progress(1);
-      const side = el.querySelector('.side'), pill = el.querySelector('.snav__pill'), phone = innerWidth <= props.mobile;
+      const side = el.querySelector('.gk-side'), pill = el.querySelector('.gk-snav__pill'), phone = innerWidth <= props.mobile;
       M.ready.v = false;
       const tl = g.timeline({ onComplete: () => { M.ready.v = true; } });
       if (!phone && side) {
         tl.fromTo(side, { x: -30, opacity: 0 }, { x: 0, opacity: 1, duration: D(0.7), ease: 'expo.out', clearProps: 'transform,opacity' });
-        tl.fromTo($$('.side__head > *, .side__group, .snav__item, .snav__subs > a, .side__foot > *', side), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: D(0.5), ease: 'power3.out', stagger: D(0.025), clearProps: 'transform,opacity' }, D(0.1));
+        tl.fromTo($$('.gk-side__head > *, .gk-side__group, .gk-snav__item, .gk-snav__subs > a, .gk-side__foot > *', side), { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: D(0.5), ease: 'power3.out', stagger: D(0.025), clearProps: 'transform,opacity' }, D(0.1));
         tl.fromTo(pill, { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: D(0.6), ease: 'back.out(2)', transformOrigin: '50% 50%', clearProps: 'transform' }, D(0.45));
       }
-      const bits = el.querySelectorAll('.top__in > *');
+      const bits = el.querySelectorAll('.gk-top__in > *');
       if (bits.length) tl.fromTo(bits, { y: -12, opacity: 0 }, { y: 0, opacity: 1, duration: D(0.6), ease: 'expo.out', stagger: D(0.05), clearProps: 'transform,opacity' }, D(0.15));
-      const tb = el.querySelector('.tabbar');
+      const tb = el.querySelector('.gk-tabbar');
       if (phone && tb) tl.fromTo(tb, { y: 90 }, { y: 0, duration: D(0.7), ease: 'expo.out', clearProps: 'transform' }, D(0.2));
       if (RM()) M.ready.v = true;
       introTl = tl;
@@ -669,7 +669,7 @@ export const AppShell = defineComponent({
         if (e.key === 'Escape') {
           if (e.defaultPrevented) return;
           if (O.closeTop()) { e.preventDefault(); return; }
-          if (document.documentElement.classList.contains('is-sideopen')) { setSideOpen(false); root.value?.querySelector('.top__menu')?.focus(); }
+          if (document.documentElement.classList.contains('gk-is-sideopen')) { setSideOpen(false); root.value?.querySelector('.gk-top__menu')?.focus(); }
           return;
         }
         if (!props.shortcuts || e.target.closest?.('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
@@ -703,11 +703,11 @@ export const AppShell = defineComponent({
         ...(props.shortcuts ? [{ icon: 'help', label: w.shortcuts, kbd: '?', run: showShortcuts }] : []),
         ...(props.intro ? [{ icon: 'refresh', label: w.replay, run: () => playIntro() }] : [])] } : null;
       const bag = { nav: props.nav, end: props.end, path: props.path, base: props.base, home: props.home, onNavigate: props.onNavigate, link: props.link, words: props.words };
-      return h('div', { class: 't-app', ref: root }, [
+      return h('div', { class: 'gk-t-app', ref: root }, [
         h(Sidebar, { ...bag, ref: sideRef, brand: props.brand, user: me, storageKey: props.storageKey, railBreakpoint: props.railBreakpoint, mobile: props.mobile }),
-        h('div', { class: 't-main' }, [
+        h('div', { class: 'gk-t-main' }, [
           h(Topbar, { ...bag, crumbsRoot: props.crumbsRoot, search: top.search, theme: top.theme, bell: top.bell, primary: top.primary, onSearch: palette, storageKey: props.storageKey }, slots.extra ? { default: () => slots.extra() } : undefined),
-          h('main', { class: 'view', tabindex: -1, ref: view }, slots.default?.()),
+          h('main', { class: 'gk-view', tabindex: -1, ref: view }, slots.default?.()),
         ]),
         h(MobileTabbar, { ...bag, tabbar: props.tabbar }),
       ]);

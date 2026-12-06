@@ -3,7 +3,7 @@
    Most are mounted pieces: the vanilla code builds them inside one element; these components pass props in
    as options, keep the v-model value in step through the piece's own set(), and clean up on unmount.
    PasswordToggle and PasswordMeter's field are drawn by Vue; Wizard teleports your step slots into its panels;
-   useValidation is a small composable for the red-field pattern (.field.is-bad + hint + shake). */
+   useValidation is a small composable for the red-field pattern (.gk-field.gk-is-bad + hint + shake). */
 import { defineComponent, ref, shallowRef, reactive, watch, onMounted, onBeforeUnmount, useId, mergeProps, getCurrentInstance, Teleport } from 'vue';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
@@ -232,7 +232,7 @@ const EYE_WORDS = { show: 'Show password', hide: 'Hide password' };
 /** The eye with the slash (the same drawing as passwordToggle()). */
 const eye = () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [
   h('path', { d: 'M2.5 12C4.7 8.1 8 6.2 12 6.2s7.3 1.9 9.5 5.8c-2.2 3.9-5.5 5.8-9.5 5.8S4.7 15.9 2.5 12z' }), h('circle', { cx: 12, cy: 12, r: 2.9 }),
-  h('path', { class: 'pwm__cut', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }), h('path', { class: 'pwm__slash', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }),
+  h('path', { class: 'gk-pwm__cut', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }), h('path', { class: 'gk-pwm__slash', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }),
 ]);
 
 /**
@@ -251,7 +251,7 @@ export const PasswordToggle = defineComponent({
     const autoId = useId();
     const input = ref(null), btn = ref(null);
     expose({ input, focus: () => input.value?.focus() });
-    const lines = () => btn.value?.querySelectorAll('.pwm__cut, .pwm__slash') ?? [];
+    const lines = () => btn.value?.querySelectorAll('.gk-pwm__cut, .gk-pwm__slash') ?? [];
     onMounted(() => {
       let first = true;
       watch(() => !!on.value, (v) => {
@@ -266,13 +266,13 @@ export const PasswordToggle = defineComponent({
     return () => {
       const W = { ...EYE_WORDS, ...props.words };
       const inputId = props.id ?? autoId;
-      return h('span', { class: 'pwm__wrap' }, [
-        h('input', mergeProps({ class: 'input' }, attrs, {
+      return h('span', { class: 'gk-pwm__wrap' }, [
+        h('input', mergeProps({ class: 'gk-input' }, attrs, {
           ref: input, id: inputId, type: on.value ? 'text' : 'password', value: text.value,
           onInput: (e) => setText(e.target.value, e),
         })),
         h('button', {
-          ref: btn, type: 'button', class: ['pwm__eye', on.value && 'is-on'], 'aria-controls': inputId, 'aria-label': on.value ? W.hide : W.show,
+          ref: btn, type: 'button', class: ['gk-pwm__eye', on.value && 'gk-is-on'], 'aria-controls': inputId, 'aria-label': on.value ? W.hide : W.show,
           onMousedown: (e) => e.preventDefault(),                      // a mouse click keeps the caret in the field
           onClick: () => { M.pop(btn.value); setOn(!on.value); },
         }, [eye()]),
@@ -316,7 +316,7 @@ export const PasswordMeter = defineComponent({
     });
     onBeforeUnmount(destroy);
     return () => h('span', { style: { display: 'contents' }, 'data-gecko': 'PasswordMeter' }, [
-      h('input', mergeProps({ type: 'password', autocomplete: 'new-password', class: 'input' }, attrs, {
+      h('input', mergeProps({ type: 'password', autocomplete: 'new-password', class: 'gk-input' }, attrs, {
         ref: input, value: text.value, onInput: (e) => setText(e.target.value, e),
       })),
       h('span', { ref: panel, style: { display: 'contents' } }),
@@ -390,7 +390,7 @@ export const FileDrop = mounted('FileDrop', C.fileDrop, {
 const WizardBase = mounted('Wizard', (el, o) => {
   const { onPanels, index, ...opts } = o;
   const wz = C.wizard(el, { ...opts, start: index ?? opts.start });
-  onPanels?.(wz ? [...el.querySelectorAll('.wz__panel:not(.wz__fin) > .wz__body')] : []);
+  onPanels?.(wz ? [...el.querySelectorAll('.gk-wz__panel:not(.gk-wz__fin) > .gk-wz__body')] : []);
   return wz;
 }, {
   props: { ...anyProps('steps', 'index', 'start', 'header', 'level', 'label', 'words'), linear: B, onStep: Function, onFinish: Function, onPanels: Function },
@@ -443,8 +443,8 @@ const okMsg = (m) => (m == null || m === true || m === false || m === '' ? '' : 
 /**
  * const v = useValidation({ email: (value) => (/^\S+@\S+\.\S+$/.test(value) ? '' : 'That email looks incomplete.') })
  * <label :class="['field', { 'is-bad': v.errors.email }]"><span>Email</span>
- *   <input class="input" v-bind="v.field('email')" />
- *   <small class="field__hint">{{ v.errors.email || 'We send one email a month.' }}</small></label>
+ *   <input class="gk-input" v-bind="v.field('email')" />
+ *   <small class="gk-field__hint">{{ v.errors.email || 'We send one email a month.' }}</small></label>
  * <Button @click="v.validate() && send(v.values())">Join</Button>
  * A rule gets (value, values) and returns '' (fine) or the message. validate() marks every bad field, shakes it and
  * returns true when all are fine; with live (default) a red field is checked again on every key.

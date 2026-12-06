@@ -62,21 +62,21 @@ const CONTROL_CHECK = async () => {
     const title = card.querySelector('h2')?.textContent.trim() || `example ${card.dataset.ex}`;
     const code = () => [...card.querySelectorAll('[data-code] pre')].map((p) => p.textContent).join('\n');
     const note = (what, before) => { n++; if (before === code()) out.push(`"${title}": ${what} does not change the code`); };
-    for (const sw of panel.querySelectorAll('.switch')) {
+    for (const sw of panel.querySelectorAll('.gk-switch')) {
       const a = code(); sw.click(); await sleep(60); note(`switch "${sw.dataset.k}"`, a); sw.click(); await sleep(40);
     }
-    for (const s of panel.querySelectorAll('.seg')) {
+    for (const s of panel.querySelectorAll('.gk-seg')) {
       const btns = [...s.querySelectorAll('button[data-v]')];
       const start = btns.find((b) => b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-checked') === 'true') || btns[0];
       for (const o of btns.filter((b) => b !== start)) {
         const a = code(); o.click(); await sleep(60); note(`option "${s.dataset.seg}=${o.dataset.v}"`, a); start.click(); await sleep(40);
       }
     }
-    for (const el of panel.querySelectorAll('select[data-k], input.range[data-k], input.input[data-k], input.swatch[data-k]')) {
+    for (const el of panel.querySelectorAll('select[data-k], input.gk-range[data-k], input.gk-input[data-k], input.gk-swatch[data-k]')) {
       const a = code(), old = el.value;
       if (el.tagName === 'SELECT') { if (el.options.length < 2) continue; el.selectedIndex = (el.selectedIndex + 1) % el.options.length; }
-      else if (el.classList.contains('range')) el.value = String(+el.value + +el.step <= +el.max ? +el.value + +el.step : +el.value - +el.step);
-      else if (el.classList.contains('swatch')) el.value = old.toLowerCase() === '#123456' ? '#654321' : '#123456';
+      else if (el.classList.contains('gk-range')) el.value = String(+el.value + +el.step <= +el.max ? +el.value + +el.step : +el.value - +el.step);
+      else if (el.classList.contains('gk-swatch')) el.value = old.toLowerCase() === '#123456' ? '#654321' : '#123456';
       else el.value = old + 'x';
       el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true }));
       await sleep(60); note(`${el.tagName === 'SELECT' ? 'select' : 'field'} "${el.dataset.k}"`, a);
@@ -131,13 +131,13 @@ async function sidebarCheck(browser) {
   await ctx.addInitScript(() => { try { localStorage.setItem('tandem-pg:pinned', '1'); } catch {} });
   const page = await ctx.newPage();
   await page.goto(BASE + '#/motion/count', { waitUntil: 'load' });
-  await page.waitForFunction(() => document.querySelector('.snav__subs a[aria-current]'), null, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('.gk-snav__subs a[aria-current]'), null, { timeout: 15000 });
   await page.waitForTimeout(800);
   const res = await page.evaluate(async () => {
-    const before = document.querySelector('.snav__subs');
+    const before = document.querySelector('.gk-snav__subs');
     before.querySelector('a[href="#/motion/odometer"]').click();
     await new Promise((r) => setTimeout(r, 400));
-    const after = document.querySelector('.snav__subs');
+    const after = document.querySelector('.gk-snav__subs');
     return { same: before === after, current: after.querySelector('[aria-current]')?.textContent };
   });
   if (!res.same) bad('sidebar', '#/motion/odometer', 'the sub-page list was rebuilt on a click inside the same section (it flashes and unfolds again)');

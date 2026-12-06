@@ -39,10 +39,10 @@ export const typing = (el, opts = {}) => {
   let names = list(o.names), on = false, dead = false;
   const words = () => (names.length === 0 ? W.anon : names.length === 1 ? W.one(names[0]) : names.length === 2 ? W.two(names[0], names[1]) : W.many(names));
 
-  const cls = ['typing', o.bubble ? '' : 'typing--bare', o.size ? `typing--${o.size}` : '', o.tone && o.tone !== 'muted' ? `typing--${o.tone}` : '', RM() ? 'typing--still' : ''].filter(Boolean).join(' ');
-  el.innerHTML = `<div class="${esc(cls)}" hidden><span class="typing__bubble" aria-hidden="true"><i></i><i></i><i></i></span>`
-    + `${o.text ? '<span class="typing__text" aria-hidden="true"></span>' : ''}</div><span class="typing__sr" role="status" aria-live="polite"></span>`;
-  const root = el.firstElementChild, bubble = root.querySelector('.typing__bubble'), textEl = root.querySelector('.typing__text'), live = el.querySelector('.typing__sr');
+  const cls = ['gk-typing', o.bubble ? '' : 'gk-typing--bare', o.size ? `gk-typing--${o.size}` : '', o.tone && o.tone !== 'muted' ? `gk-typing--${o.tone}` : '', RM() ? 'gk-typing--still' : ''].filter(Boolean).join(' ');
+  el.innerHTML = `<div class="${esc(cls)}" hidden><span class="gk-typing__bubble" aria-hidden="true"><i></i><i></i><i></i></span>`
+    + `${o.text ? '<span class="gk-typing__text" aria-hidden="true"></span>' : ''}</div><span class="gk-typing__sr" role="status" aria-live="polite"></span>`;
+  const root = el.firstElementChild, bubble = root.querySelector('.gk-typing__bubble'), textEl = root.querySelector('.gk-typing__text'), live = el.querySelector('.gk-typing__sr');
   const paint = () => {
     const t = words();
     if (textEl) textEl.textContent = t;

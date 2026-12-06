@@ -98,9 +98,9 @@ const AccordionInner = mounted('Accordion', (el, o) => {
     },
   });
   note(acc);
-  o.report?.(slotMap(acc?.root ? [...acc.root.querySelectorAll(':scope > .acc__item')].flatMap((it) => [
-    [`b:${it.dataset.id}`, it.querySelector('.acc__body')],
-    ...(o.nodeTitles?.includes(it.dataset.id) ? [[`t:${it.dataset.id}`, it.querySelector('.acc__title')]] : []),
+  o.report?.(slotMap(acc?.root ? [...acc.root.querySelectorAll(':scope > .gk-acc__item')].flatMap((it) => [
+    [`b:${it.dataset.id}`, it.querySelector('.gk-acc__body')],
+    ...(o.nodeTitles?.includes(it.dataset.id) ? [[`t:${it.dataset.id}`, it.querySelector('.gk-acc__title')]] : []),
   ]) : []));
   const destroy = acc.destroy;
   return Object.assign(acc, { destroy() { note(acc).dead = true; destroy(); } });
@@ -159,7 +159,7 @@ const CarouselInner = mounted('Carousel', (el, o) => {
     onChange: (i, h2) => { if (!isQuiet(h2)) o.onChange?.(i, h2); },
   });
   note(c);
-  o.report?.(slotMap(c ? [...c.root.querySelectorAll('.cr__slide')].map((s, i) => [String(i), s]) : []));
+  o.report?.(slotMap(c ? [...c.root.querySelectorAll('.gk-cr__slide')].map((s, i) => [String(i), s]) : []));
   return c;
 }, {
   props: { ...CR_PROPS, count: ANY, report: Function },
@@ -188,7 +188,7 @@ export const Carousel = slotted('Carousel', CarouselInner, { ...CR_PROPS, ...mod
 const BA_PROPS = { ...anyProps('ratio', 'step', 'words', 'start'), hover: B, hint: B, labels: B };
 const BeforeAfterInner = mounted('BeforeAfter', (el, o) => {
   const ba = C.beforeAfter(el, { ...without(o, ['report', 'value', 'defaultValue']), before: '', after: '', start: o.value ?? o.defaultValue ?? o.start ?? 50 });
-  o.report?.(slotMap(ba ? [['before', ba.root.querySelector('.ba__before')], ['after', ba.root.querySelector('.ba__after')]] : []));
+  o.report?.(slotMap(ba ? [['before', ba.root.querySelector('.gk-ba__before')], ['after', ba.root.querySelector('.gk-ba__after')]] : []));
   return ba;
 }, {
   props: { ...BA_PROPS, report: Function },
@@ -304,7 +304,7 @@ const VirtualListInner = mounted('VirtualList', (el, o) => {
     opts.render = (item, index) => {
       const k = vlKey(o, item, index);
       let b = boxes.get(k);
-      if (!b) { const d = document.createElement('div'); d.className = 'vl__r'; d.style.display = 'contents'; b = { el: d }; }
+      if (!b) { const d = document.createElement('div'); d.className = 'gk-vl__r'; d.style.display = 'contents'; b = { el: d }; }
       boxes.set(k, { el: b.el, item, index });
       if (!queued) { queued = true; queueMicrotask(flush); }
       return b.el;
@@ -415,9 +415,9 @@ export const Calendar = mounted('Calendar', (el, o) => C.calendar(el, {
 
 const SWIPE_TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);
 const swipeAct = (a) => h('button', {
-  key: a.id, type: 'button', class: `swp__act swp__act--${SWIPE_TONES.has(a.tone) ? a.tone : 'neutral'}`,
+  key: a.id, type: 'button', class: `gk-swp__act gk-swp__act--${SWIPE_TONES.has(a.tone) ? a.tone : 'neutral'}`,
   'data-act': a.id, 'data-remove': a.remove ? '' : undefined, tabindex: -1,
-}, [h('span', { class: 'swp__in' }, [iconNode(a.icon), h('span', { class: 'swp__lb' }, a.label ?? a.id)])]);
+}, [h('span', { class: 'gk-swp__in' }, [iconNode(a.icon), h('span', { class: 'gk-swp__lb' }, a.label ?? a.id)])]);
 
 /**
  * <SwipeItem :id="b.id" :end="[{ id: 'cancel', label: 'Cancel', icon: 'trash', tone: 'bad', remove: true }]">…your row…</SwipeItem>
@@ -430,11 +430,11 @@ export const SwipeItem = defineComponent({
   setup(props, { slots }) {
     return () => h('div', {
       'data-id': props.id != null && props.id !== '' ? String(props.id) : undefined,
-      class: ['swp', (props.look === 'icons' || props.look === 'labels') && 'swp--' + props.look],
+      class: ['gk-swp', (props.look === 'icons' || props.look === 'labels') && 'gk-swp--' + props.look],
     }, [
-      h('div', { class: 'swp__main', tabindex: 0, 'aria-label': props.label || undefined, 'aria-keyshortcuts': 'ArrowLeft ArrowRight' }, slots.default?.()),
-      h('div', { class: 'swp__acts swp__acts--start' }, (props.start || []).map(swipeAct)),
-      h('div', { class: 'swp__acts swp__acts--end' }, [...(props.end || [])].reverse().map(swipeAct)),
+      h('div', { class: 'gk-swp__main', tabindex: 0, 'aria-label': props.label || undefined, 'aria-keyshortcuts': 'ArrowLeft ArrowRight' }, slots.default?.()),
+      h('div', { class: 'gk-swp__acts gk-swp__acts--start' }, (props.start || []).map(swipeAct)),
+      h('div', { class: 'gk-swp__acts gk-swp__acts--end' }, [...(props.end || [])].reverse().map(swipeAct)),
     ]);
   },
 });
@@ -442,7 +442,7 @@ export const SwipeItem = defineComponent({
 const SWIPE_OPTS = ['full', 'fullAt', 'single', 'haptic', 'keepRows'];
 const SWIPE_FNS = ['onAction', 'onOpen', 'onClose'];
 /**
- * <SwipeActions class="card card--flush" @action="(action, ctx) => …">
+ * <SwipeActions class="gk-card gk-card--flush" @action="(action, ctx) => …">
  *   <SwipeItem v-for="r in rows" :key="r.id" :id="r.id" :end="…">…</SwipeItem>
  * </SwipeActions>
  * Same as swipeActions(list, options) on the element it renders (`as` changes it, default div). A row whose action
@@ -480,7 +480,7 @@ export const SwipeActions = defineComponent({
 const KB_PROPS = { ...anyProps('columns', 'cards', 'render', 'canDrop', 'words'), strictLimit: B, onMove: Function, onOpen: Function, onAdd: Function };
 const KanbanInner = mounted('Kanban', (el, o) => {
   const opts = without(o, ['report', 'teleport']);
-  if (o.teleport) opts.render = (c) => `<div class="kb__r" data-kb-r="${C.esc(String(c.id))}" style="display:contents"></div>`;
+  if (o.teleport) opts.render = (c) => `<div class="gk-kb__r" data-kb-r="${C.esc(String(c.id))}" style="display:contents"></div>`;
   const kb = C.kanban(el, opts);
   note(kb).scan = () => o.report?.(slotMap([...kb.el.querySelectorAll('[data-kb-r]')].map((x) => [x.dataset.kbR, x])));
   if (o.teleport) note(kb).scan();
@@ -673,7 +673,7 @@ export const Skeleton = slotted('Skeleton', SkeletonInner, { ...SK_PROPS, loadin
 const AL_PROPS = { ...anyProps('tone', 'title', 'icon', 'look', 'actions', 'words'), dismissible: B, open: B, onClose: Function, 'onUpdate:open': Function };
 const AlertInner = mounted('Alert', (el, o) => {
   const box = document.createElement('div');
-  box.className = 'al__node'; box.style.display = 'contents';
+  box.className = 'gk-al__node'; box.style.display = 'contents';
   let a = null;
   a = C.alert(el, {
     ...without(o, ['report', 'hasBody', 'onUpdate:open']), body: o.hasBody ? box : '',

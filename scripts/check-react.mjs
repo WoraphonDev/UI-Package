@@ -71,7 +71,7 @@ const escAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(
 const page = (theme) => `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gecko react check</title>
 ${['tokens/style.css', 'motion/motion.css', 'components/style.css', 'overlays/style.css', 'shell/style.css'].map((c) => `<link rel="stylesheet" href="/packages/${c}">`).join('\n')}
-<style>body{padding:16px} section[data-fx]{display:none;max-width:100%} section[data-fx].is-on{display:block}</style></head><body>
+<style>body{padding:16px} section[data-fx]{display:none;max-width:100%} section[data-fx].gk-is-on{display:block}</style></head><body>
 ${rendered.map((r) => `<section data-fx="${escAttr(r.name)}">${r.html}</section>`).join('\n')}
 <script type="module" src="/.cache/react-check/browser.js"></script></body></html>`;
 await writeFile(join(OUT, 'light.html'), page('light'));

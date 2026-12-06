@@ -7,6 +7,7 @@ import { toast, modal, drawer, menu, popover, confirm, palette, initTips, bindEs
 initTips(); bindEscape()
 toast('Saved', { undo: () => restore() })
 modal({ title: 'Invite people', body: '…', foot: '…', anchor: button })   // zooms out of the button
+// words: { close: 'ปิด' } names the ✕ button (modal and drawer)
 drawer({ title: 'Pim Wong', body: '…' })                                  // slides in, bottom sheet on mobile
 if (await confirm({ title: 'Delete?', danger: true, ok: 'Delete' })) remove()
 menu(button, [{ label: 'Actions' }, { icon: 'edit', label: 'Rename', run: rename }, '-', { icon: 'trash', label: 'Delete', danger: true, run: del }])
@@ -114,4 +115,4 @@ footerLink.onclick = () => cookies.open({ settings: true })
 ```
 Options: `categories: [{ id, label, text, required }]` (default necessary / analytics / marketing), `show`
 (`'auto'` or `false`), `mount`, `words: { label, title, text, accept, reject, settings, save, always, policy }`.
-CSS: `--cookie-w`, `--cookie-gap`.
+CSS: `--gk-cookie-w`, `--gk-cookie-gap`.

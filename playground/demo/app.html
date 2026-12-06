@@ -27,15 +27,15 @@
         t = t || localStorage.getItem(KEY + ':theme');
         if (t) root.dataset.theme = t;
       } catch (e) {}
-      if (q.get('rail') === '1') root.classList.add('is-rail');
+      if (q.get('rail') === '1') root.classList.add('gk-is-rail');
       var a = (q.get('accent') || '').replace(/^#/, '');
       if (/^([0-9a-f]{3}|[0-9a-f]{6})$/i.test(a)) {
         a = '#' + a;
-        root.style.setProperty('--accent', a);
-        root.style.setProperty('--accent-2', 'color-mix(in oklab, ' + a + ' 82%, black)');
-        root.style.setProperty('--accent-soft', 'color-mix(in oklab, ' + a + ' 14%, var(--card))');
-        root.style.setProperty('--accent-line', 'color-mix(in oklab, ' + a + ' 40%, var(--card))');
-        root.style.setProperty('--accent-grad', 'linear-gradient(140deg, ' + a + ', color-mix(in oklab, ' + a + ' 70%, white))');
+        root.style.setProperty('--gk-accent', a);
+        root.style.setProperty('--gk-accent-2', 'color-mix(in oklab, ' + a + ' 82%, black)');
+        root.style.setProperty('--gk-accent-soft', 'color-mix(in oklab, ' + a + ' 14%, var(--gk-card))');
+        root.style.setProperty('--gk-accent-line', 'color-mix(in oklab, ' + a + ' 40%, var(--gk-card))');
+        root.style.setProperty('--gk-accent-grad', 'linear-gradient(140deg, ' + a + ', color-mix(in oklab, ' + a + ' 70%, white))');
       }
       var page = q.get('page');
       if (page && /^[\w-]+(\/[\w-]+)?$/.test(page)) history.replaceState(null, '', location.pathname + location.search + '#/' + page);

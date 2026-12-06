@@ -42,10 +42,11 @@ const pick = (props, keys) => { const o = {}; for (const k of keys) { const v = 
  * Opens when `open` turns true (zooms out of `anchor` if given; bottom sheet on phones) and closes, animated,
  * when it turns false. Closing from inside (✕, scrim, Esc) sets v-model:open to false and calls @close.
  * title / sub: text props, or #title / #sub slots for richer content; they may change while it is open.
+ * words: { close } — the ✕ button's label (default 'Close'), e.g. :words="{ close: 'ปิด' }".
  */
 export const Modal = defineComponent({
   name: 'Modal',
-  props: { open: B, title: ANY, sub: ANY, size: { type: String, default: '' }, anchor: ANY, onClose: Function, 'onUpdate:open': Function },
+  props: { open: B, title: ANY, sub: ANY, size: { type: String, default: '' }, anchor: ANY, words: Object, onClose: Function, 'onUpdate:open': Function },
   setup(props, { slots }) {
     const client = useClient();
     let box = null, hasFoot = false;
@@ -58,12 +59,12 @@ export const Modal = defineComponent({
       O.bindEscape();
       alive.value = true;
       const l = O.modal({
-        title: '', size: props.size, anchor: deref(props.anchor), body: '', foot: ' ',
+        title: '', size: props.size, anchor: deref(props.anchor), body: '', foot: ' ', words: props.words ?? {},
         onMount: (el) => {
-          const h3 = el.querySelector('.modal__head h3'); h3.id = titleId; h3.append(b.title);
+          const h3 = el.querySelector('.gk-modal__head h3'); h3.id = titleId; h3.append(b.title);
           const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-          el.querySelector('.modal__body').append(b.body);
-          const foot = el.querySelector('.modal__foot'); foot.textContent = ''; foot.append(b.foot);
+          el.querySelector('.gk-modal__body').append(b.body);
+          const foot = el.querySelector('.gk-modal__foot'); foot.textContent = ''; foot.append(b.foot);
           b.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
         },
         onClose: () => {
@@ -78,7 +79,8 @@ export const Modal = defineComponent({
     // things that may change while it is open
     const refresh = () => {
       const el = layer.current?.el; if (!el || !box) return;
-      el.className = `modal ${props.size ? 'modal--' + props.size : ''}`;
+      el.className = `gk-modal ${props.size ? 'gk-modal--' + props.size : ''}`;
+      el.querySelector('.gk-modal__head [data-close]')?.setAttribute('aria-label', props.words?.close ?? 'Close');
       if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
       else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
       const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
@@ -114,11 +116,11 @@ export const Modal = defineComponent({
  * </Drawer>
  * Slides in from the side (a bottom sheet on phones); its content drifts up as it lands. Opening a drawer
  * closes any other drawer. Closing from inside (✕, scrim, Esc, another drawer) sets v-model:open to false and
- * calls @close. title / sub / head: text props or slots of the same name.
+ * calls @close. title / sub / head: text props or slots of the same name. words: { close } — the ✕ button's label.
  */
 export const Drawer = defineComponent({
   name: 'Drawer',
-  props: { open: B, title: ANY, sub: ANY, head: ANY, side: { type: String, default: 'right' }, onClose: Function, 'onUpdate:open': Function },
+  props: { open: B, title: ANY, sub: ANY, head: ANY, side: { type: String, default: 'right' }, words: Object, onClose: Function, 'onUpdate:open': Function },
   setup(props, { slots }) {
     const client = useClient();
     let box = null, hasFoot = false;
@@ -131,13 +133,13 @@ export const Drawer = defineComponent({
       O.bindEscape();
       alive.value = true;
       const l = O.drawer({
-        title: '', side: props.side, body: '', foot: ' ',
+        title: '', side: props.side, body: '', foot: ' ', words: props.words ?? {},
         onMount: (el) => {
-          el.querySelector('.drawer__title').prepend(b.head);
-          const h3 = el.querySelector('.drawer__head h3'); h3.id = titleId; h3.append(b.title);
+          el.querySelector('.gk-drawer__title').prepend(b.head);
+          const h3 = el.querySelector('.gk-drawer__head h3'); h3.id = titleId; h3.append(b.title);
           const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-          el.querySelector('.drawer__body').append(b.body);
-          const foot = el.querySelector('.drawer__foot'); foot.textContent = ''; foot.append(b.foot);
+          el.querySelector('.gk-drawer__body').append(b.body);
+          const foot = el.querySelector('.gk-drawer__foot'); foot.textContent = ''; foot.append(b.foot);
           if (!RM() && b.body.children.length) g.fromTo(b.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
         },
         onClose: () => {
@@ -151,6 +153,7 @@ export const Drawer = defineComponent({
     const close = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
     const refresh = () => {
       const el = layer.current?.el; if (!el || !box) return;
+      el.querySelector('.gk-drawer__head [data-close]')?.setAttribute('aria-label', props.words?.close ?? 'Close');
       if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
       else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
       const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
@@ -183,8 +186,8 @@ function openConfirm({ title = 'Are you sure?', body = '', ok = 'Confirm', cance
   O.bindEscape();
   const promise = new Promise((res) => {
     layer = O.modal({
-      title: esc(title), size: 'sm', anchor: deref(anchor), body: body ? `<p class="muted">${esc(body)}</p>` : '',
-      foot: `<button type="button" class="btn" data-close>${esc(cancel)}</button><button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-ok>${esc(ok)}</button>`,
+      title: esc(title), size: 'sm', anchor: deref(anchor), body: body ? `<p class="gk-muted">${esc(body)}</p>` : '',
+      foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
       onMount: (el, close) => {
         el.setAttribute('aria-label', String(title));
         el.querySelector('[data-ok]').addEventListener('click', () => { answered = true; res(true); close(); });
@@ -414,7 +417,7 @@ export const Tooltip = defineComponent({
     return () => {
       const s = tip.value;
       const node = s ? h(Teleport, { to: 'body' }, [h('div', {
-        ref: tipEl, id, role: 'tooltip', class: cx('tip', s.right && 'is-side'),
+        ref: tipEl, id, role: 'tooltip', class: cx('gk-tip', s.right && 'gk-is-side'),
         style: { display: 'block', left: s.left + 'px', top: s.top + 'px' },
       }, slots.text ? slots.text() : props.text)]) : null;
       return trigger(wrap, 'Tooltip', undefined, [...(slots.default?.() ?? []), node]);
@@ -467,7 +470,7 @@ export const CookieBanner = defineComponent({
 
 /* ---------------- loading bar ---------------- */
 /**
- * const bar = useLoadingBar({ color: 'var(--good)' });   (in setup)   …   bar.start(); await save(); bar.done()
+ * const bar = useLoadingBar({ color: 'var(--gk-good)' });   (in setup)   …   bar.start(); await save(); bar.done()
  * The thin loading line along the top of the page (or along the top of `mount`: an element, template ref or
  * selector). options: an object, a ref or a getter; when they change the bar is made again. Returns a handle that
  * stays the same for the component's life: start() · done() · done(true) · fail() · set(0..1) · inc(n) · value ·

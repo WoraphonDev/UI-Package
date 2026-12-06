@@ -180,7 +180,7 @@ export interface TableProps<R = any> extends React.TableHTMLAttributes<HTMLTable
   rowKey?: string | ((row: R, index: number) => React.Key);
   /** Rows for a <tfoot> (e.g. a total row). */
   foot?: React.ReactNode;
-  /** Wrap in .table-wrap so it scrolls sideways on small screens (default true). */
+  /** Wrap in .gk-table-wrap so it scrolls sideways on small screens (default true). */
   wrap?: boolean;
   /** Rows slide in when they first appear (also rows added later). */
   slideRows?: boolean;

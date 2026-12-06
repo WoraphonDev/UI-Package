@@ -27,7 +27,7 @@ const ddOptions = (c) => {
     ? `<optgroup label="Working">\n${DD_OPTS.slice(0, 2).map(o).join('\n')}\n</optgroup>\n<optgroup label="Not around">\n${DD_OPTS.slice(2).map(o).join('\n')}\n</optgroup>`
     : DD_OPTS.map(o).join('\n');
 };
-const ddSelect = (c) => `<select class="input${c.size ? ' input--sm' : ''}"${c.disabled ? ' disabled' : ''}>${ddOptions(c)}</select>`;
+const ddSelect = (c) => `<select class="gk-input${c.size ? ' gk-input--sm' : ''}"${c.disabled ? ' disabled' : ''}>${ddOptions(c)}</select>`;
 
 /* booking timeline page data: dates are relative to today so the demo always looks current */
 const tlFmt = (d, time) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}${time ? `T${time}` : ''}`;
@@ -58,7 +58,7 @@ const TL_T = {
     words: undefined },
 };
 const tlBookings = (lang) => TL_RENT.map(([id, row, a, ta, b, tb, who, status]) => ({ id, row, start: tlDay(a, ta), end: tlDay(b, tb), label: status === 'service' ? TL_T[lang].service : who, status, edit: status === 'out' ? 'end' : undefined }));
-const tlLegend = (lang) => `<div class="cp-tl-legend">${TL_T[lang].legend.map(([k, l]) => `<span><i class="is-${k}"></i>${l}</span>`).join('')}</div>`;
+const tlLegend = (lang) => `<div class="cp-tl-legend">${TL_T[lang].legend.map(([k, l]) => `<span><i class="gk-is-${k}"></i>${l}</span>`).join('')}</div>`;
 /** Click on a bar: a drawer (a bottom sheet on phones) with what you can do next. */
 const tlOpen = (tl, it, T) => {
   const A = T.act, out = it.status === 'out' || it.status === 'late', when = (s) => new Date(s.length > 10 ? s : `${s}T00:00`).toLocaleString(T.locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -107,7 +107,7 @@ const KB_CARDS = [
   ['k8', 'done', 'Search across customers', 'Ops', 3, -3], ['k9', 'done', 'Price per day by season', 'Payments', 0, -5],
 ];
 const KB_TONE = { Mobile: 'accent', Payments: 'good', Ops: 'warn' };
-const kbCard = (c) => `<div class="kb__tags">${C.tag(c.module, KB_TONE[c.module], false)}</div><b class="kb__title">${esc(c.title)}</b><div class="kb__meta">${C.av(people[c.who % people.length], 'sm')}<span class="cp-kb-due${c.due < 0 ? ' is-done' : c.due <= 1 ? ' is-soon' : ''}">${icon('clock')}${c.due < 0 ? 'Done' : c.due === 0 ? 'Today' : c.due === 1 ? 'Tomorrow' : `In ${c.due} days`}</span></div>`;
+const kbCard = (c) => `<div class="gk-kb__tags">${C.tag(c.module, KB_TONE[c.module], false)}</div><b class="gk-kb__title">${esc(c.title)}</b><div class="gk-kb__meta">${C.av(people[c.who % people.length], 'sm')}<span class="cp-kb-due${c.due < 0 ? ' gk-is-done' : c.due <= 1 ? ' gk-is-soon' : ''}">${icon('clock')}${c.due < 0 ? 'Done' : c.due === 0 ? 'Today' : c.due === 1 ? 'Tomorrow' : `In ${c.due} days`}</span></div>`;
 const KB_SHOP = {
   th: { cols: [['wait', 'รอรับรถ'], ['out', 'กำลังเช่า'], ['check', 'รอตรวจสภาพ'], ['ready', 'พร้อมให้เช่า']], cards: [['s1', 'wait', '1กข 2041 · Somchai', 'นัดรับ 10:00'], ['s2', 'wait', '2กจ 3365 · Tom', 'นัดรับ 14:30'], ['s3', 'out', '3กค 5520 · Nok', 'คืน พรุ่งนี้'], ['s4', 'out', '5กค 4408 · Yui', 'คืน ศ.'], ['s5', 'check', '1กง 7731', 'ล้างรถ + เช็กยาง'], ['s6', 'ready', '4กข 9014', 'Scooter 125'], ['s7', 'ready', '1กฉ 6612', 'Scooter 125']],
     words: { empty: 'ยังไม่มีรายการ', add: 'เพิ่มรายการ', hint: 'กด Space เพื่อหยิบ ลูกศรเพื่อย้าย Space เพื่อวาง Esc เพื่อยกเลิก', grabbed: (t, c, p, n) => `หยิบ ${t} แล้ว อยู่ที่ ${c} ลำดับ ${p} จาก ${n}`, moving: (c, p, n) => `${c} ลำดับ ${p} จาก ${n}`, dropped: (t, c, p) => `วาง ${t} ที่ ${c} ลำดับ ${p}`, cancelled: (t) => `วาง ${t} คืนที่เดิม`, refused: (c) => `${c} รับรายการนี้ไม่ได้`, full: (c) => `${c} เต็มแล้ว` }, moved: (t, c) => `ย้าย ${t} ไป ${c} แล้ว` },
@@ -516,9 +516,9 @@ const SK_COUNTS = [5, 3, 6];
 /** The team as the real content for each look (n people). */
 const skTeam = (look, avatar, n = 5) => {
   const ps = people.slice(0, n), st = (i) => C.tag(...SK_STATUS[i]);
-  const who = (p) => (avatar ? C.cell(p, p.role) : `<span class="cell__text"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span>`);
+  const who = (p) => (avatar ? C.cell(p, p.role) : `<span class="gk-cell__text"><b>${esc(p.name)}</b><small>${esc(p.role)}</small></span>`);
   if (look === 'table') {
-    return `<table class="table cp-sk-table"><thead><tr><th>Name</th><th>Status</th><th class="r">Hours</th></tr></thead><tbody>${ps.map((p, i) => `<tr><td>${who(p)}</td><td>${st(i)}</td><td class="r">${SK_HOURS[i]} h</td></tr>`).join('')}</tbody></table>`;
+    return `<table class="gk-table cp-sk-table"><thead><tr><th>Name</th><th>Status</th><th class="gk-r">Hours</th></tr></thead><tbody>${ps.map((p, i) => `<tr><td>${who(p)}</td><td>${st(i)}</td><td class="gk-r">${SK_HOURS[i]} h</td></tr>`).join('')}</tbody></table>`;
   }
   if (look === 'card') {
     return `<div class="cp-sk-people">${ps.map((p, i) => `<div class="cp-sk-person">${avatar ? C.av(p, 'lg') : ''}<b>${esc(p.name)}</b><small>${esc(p.role)}</small>${st(i)}</div>`).join('')}</div>`;
@@ -526,10 +526,10 @@ const skTeam = (look, avatar, n = 5) => {
   return `<ul class="cp-sk-list">${ps.map((p, i) => `<li>${who(p)}${st(i)}</li>`).join('')}</ul>`;
 };
 /** The row template shown in the code tab, per look. */
-const SK_AV = 'const avatar = (p) => `<span class="av">${p.initials}</span>`\n';
+const SK_AV = 'const avatar = (p) => `<span class="gk-av">${p.initials}</span>`\n';
 const skTeamCode = (look, avatar) => {
   const av = avatar ? '${avatar(p)}' : '';
-  if (look === 'table') return { row: '(p) => `<tr><td>' + av + '${p.name}</td><td>${p.status}</td><td>${p.hours} h</td></tr>`', wrap: '`<table class="table"><tbody>${rows}</tbody></table>`' };
+  if (look === 'table') return { row: '(p) => `<tr><td>' + av + '${p.name}</td><td>${p.status}</td><td>${p.hours} h</td></tr>`', wrap: '`<table class="gk-table"><tbody>${rows}</tbody></table>`' };
   if (look === 'card') return { row: '(p) => `<div class="person">' + av + '<b>${p.name}</b><small>${p.role}</small></div>`', wrap: '`<div class="people">${rows}</div>`' };
   return { row: '(p) => `<li>' + av + '<b>${p.name}</b> <small>${p.role}</small></li>`', wrap: '`<ul class="team">${rows}</ul>`' };
 };
@@ -541,7 +541,7 @@ const SK_SHOP = {
 /** One product card. With no item it is the template the custom skeleton reads (sample text keeps the shape). */
 const skProd = (T, it, media) => `<article class="cp-sk-prod">${media ? `<div class="cp-sk-prod__img${it ? ` cp-sk-prod__img--${it[3]}` : ''}" data-sk>${it ? icon(it[2]) : ''}</div>` : ''}`
   + `<h4 data-sk>${esc(it ? it[0] : T.sample)}</h4><p data-sk>${it ? `฿${it[1]}` : '฿000'}</p>`
-  + `<button type="button" class="btn btn--sm">${icon('plus')}<span>${esc(T.add)}</span></button></article>`;
+  + `<button type="button" class="gk-btn gk-btn--sm">${icon('plus')}<span>${esc(T.add)}</span></button></article>`;
 /** The shop grid: a shuffled order each load so "Load again" shows a change. */
 const skShop = (T, media, k = 0, template = false) => `<div class="cp-sk-grid">${T.items.map((_, i) => skProd(T, template ? null : T.items[(i + k) % T.items.length], media)).join('')}</div>`;
 /** Put new products into the cards already on screen (the custom look keeps the markup). */
@@ -694,7 +694,7 @@ const calBookings = () => CAL_BOOK.map(([k, time, room, who, tone], i) => ({
 const calBookList = (box, date, events) => {
   const day = new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).format(date);
   box.innerHTML = `<div class="cp-cal-list__h"><b>${esc(day)}</b><small>${events.length ? `${events.length} booking${events.length === 1 ? '' : 's'}` : 'Free all day'}</small></div>`
-    + (events.length ? `<ul>${events.map((e) => `<li class="cp-cal-list__row" style="--c: var(--hue-${e.tone})"><time>${esc(e.time || 'All day')}</time><span><b>${esc(e.room)}</b>${e.who ? `<small>${esc(e.who.name)}</small>` : ''}</span>${e.who ? C.av(e.who, 'sm') : ''}</li>`).join('')}</ul>`
+    + (events.length ? `<ul>${events.map((e) => `<li class="cp-cal-list__row" style="--gk-c: var(--gk-hue-${e.tone})"><time>${esc(e.time || 'All day')}</time><span><b>${esc(e.room)}</b>${e.who ? `<small>${esc(e.who.name)}</small>` : ''}</span>${e.who ? C.av(e.who, 'sm') : ''}</li>`).join('')}</ul>`
       : `<p class="cp-cal-list__empty">${icon('calendar')}Nothing booked — both studios are free.</p>`);
   M.slide(box.querySelectorAll('.cp-cal-list__h, li, .cp-cal-list__empty'), { y: 8, stagger: 0.04 });
 };
@@ -851,7 +851,7 @@ const authFake = (result, later, T) => (values, mode) => new Promise((done, fail
 }, 1200));
 /** Fill the demo card with sample values (as if typed). */
 const authFill = (stage) => {
-  const set = (n, v) => { const i = stage.querySelector(`.auth input[name="${n}"]`); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
+  const set = (n, v) => { const i = stage.querySelector(`.gk-auth input[name="${n}"]`); if (!i) return; i.value = v; i.dispatchEvent(new Event('input', { bubbles: true })); };
   set('name', 'Ploy Chan'); set('email', 'ploy@example.com'); set('password', 'Blue-kettle-42'); set('confirm', 'Blue-kettle-42');
 };
 /** words as a JS literal for the code tab (functions print as written). */
@@ -997,7 +997,7 @@ const RT_COUNTS = [212, 64, 21, 8, 5];   // 5★ … 1★
 
 /* Carousel demo data */
 const CR_CARDS = [['indigo', 'Plan the week', 'calendar'], ['teal', 'Cover the gaps', 'people'], ['rose', 'Keep in touch', 'chat'], ['amber', 'Count the money', 'wallet'], ['violet', 'Ship it', 'send'], ['sky', 'Take a break', 'coffee'], ['green', 'Grow the team', 'sparkle']];
-const crCard = ([tone, title, ic], i) => `<div class="cp-cr-card" style="--c: var(--hue-${tone})"><span>${icon(ic)}</span><b>${String(i + 1).padStart(2, '0')}</b><h4>${esc(title)}</h4><small>Slide ${i + 1} of ${CR_CARDS.length}</small></div>`;
+const crCard = ([tone, title, ic], i) => `<div class="cp-cr-card" style="--gk-c: var(--gk-hue-${tone})"><span>${icon(ic)}</span><b>${String(i + 1).padStart(2, '0')}</b><h4>${esc(title)}</h4><small>Slide ${i + 1} of ${CR_CARDS.length}</small></div>`;
 let crPhotos = null;
 const crPics = () => (crPhotos ||= [7, 2, 9, 4, 11].map((k) => puArt(k, 800, 560).toDataURL('image/jpeg', 0.82)));
 const CR_T = {
@@ -1025,7 +1025,7 @@ const SW_T = {
   th: { done: 'เสร็จ', undo: 'ทำใหม่', later: 'ไว้ก่อน', del: 'ลบ', deleted: 'ลบแล้ว', undoBtn: 'ย้อนกลับ', undone: 'คืนให้แล้ว', snoozed: 'เลื่อนไปพรุ่งนี้', title: 'งานวันนี้' },
   en: { done: 'Done', undo: 'Not done', later: 'Later', del: 'Delete', deleted: 'Deleted', undoBtn: 'Undo', undone: 'Restored', snoozed: 'Moved to tomorrow', title: 'Today' },
 };
-const swMailRow = ([id, who, subj, text, time, unread]) => `<div class="cp-sw-mail${unread ? ' is-unread' : ''}">${C.av(people[who % people.length])}<div class="cp-sw-mail__t"><b>${esc(people[who % people.length].name)}<i class="cp-sw-flag" aria-hidden="true">${icon('flag')}</i><time>${esc(time)}</time></b><span>${esc(subj)}</span><small>${esc(text)}</small></div></div>`;
+const swMailRow = ([id, who, subj, text, time, unread]) => `<div class="cp-sw-mail${unread ? ' gk-is-unread' : ''}">${C.av(people[who % people.length])}<div class="cp-sw-mail__t"><b>${esc(people[who % people.length].name)}<i class="cp-sw-flag" aria-hidden="true">${icon('flag')}</i><time>${esc(time)}</time></b><span>${esc(subj)}</span><small>${esc(text)}</small></div></div>`;
 
 /* Pretty-print builder output for the HTML tab: tidy class lists, one element per line. */
 const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'col']);
@@ -1069,13 +1069,13 @@ const watch = (els, read, fn) => M.$$(els).forEach((el) => {
 const pressed = (el) => el.querySelector('[aria-pressed="true"]')?.dataset.v;
 const selected = (el) => el.querySelector('[aria-selected="true"]')?.dataset.v;
 const isOn = (el) => el.getAttribute('aria-checked') === 'true';
-const chipVals = (el) => M.$$('.chip[aria-pressed="true"]', el).map((x) => x.dataset.v).join(',');
+const chipVals = (el) => M.$$('.gk-chip[aria-pressed="true"]', el).map((x) => x.dataset.v).join(',');
 const labelOf = (opts, id) => (opts.find((o) => o[0] === id) || [])[1] ?? id;
 const say = (text, opts) => O.toast(esc(text), opts);
 /** Clicking the text of a .cp-set row flips the switch / checkbox in it. */
 const rowToggle = (stage) => stage.addEventListener('click', (e) => {
-  const row = e.target.closest('.cp-set'); if (!row || e.target.closest('.switch, .check, button')) return;
-  row.querySelector('.switch:not(:disabled), .check:not(:disabled)')?.click();
+  const row = e.target.closest('.cp-set'); if (!row || e.target.closest('.gk-switch, .gk-check, button')) return;
+  row.querySelector('.gk-switch:not(:disabled), .gk-check:not(:disabled)')?.click();
 });
 
 /* ---------------- shared demo data ---------------- */
@@ -1084,6 +1084,9 @@ const ICON_BTNS = [['bell', 'Notifications'], ['search', 'Search'], ['settings',
 const TOGGLE_ICONS = [['heart', 'Favourite'], ['star', 'Star'], ['bell', 'Follow'], ['flag', 'Flag']];
 const TONES = [['good', 'Paid'], ['warn', 'Pending'], ['bad', 'Overdue'], ['accent', 'New'], ['plain', 'Draft']];
 const RANGES = [['day', 'Day', 'sun'], ['week', 'Week', 'calendar'], ['month', 'Month', 'rota'], ['year', 'Year', 'layers']];
+const RANGE_COUNTS = [3, 12, 40, 210];
+/* segmented demo options: [id, label, icon?, count?] from the controls */
+const segOpts = (c) => RANGES.slice(0, +c.count).map(([id, l, i], k) => (c.counts ? [id, l, c.icons ? i : null, RANGE_COUNTS[k]] : c.icons ? [id, l, i] : [id, l]));
 const SHIFTS = [['all', 'All shifts', 'list'], ['morning', 'Morning', 'sun'], ['evening', 'Evening', 'coffee'], ['night', 'Night', 'moon']];
 const SHIFT_N = { all: 24, morning: 9, evening: 8, night: 7 };
 const TASKS = ['Book the venue', 'Send the invites', 'Order snacks', 'Print name tags'];
@@ -1102,10 +1105,10 @@ const ACTIONS_CSS = {
 };
 
 /* ---------------- forms ---------------- */
-const sized = (html, size) => (size ? html.replace('class="input"', 'class="input input--sm"') : html);
+const sized = (html, size) => (size ? html.replace('class="gk-input"', 'class="gk-input gk-input--sm"') : html);
 const STATE_HINT = { '': 'Click to change it.', readonly: 'You can select and copy it, but not change it.', disabled: 'Locked for now.' };
 const SWATCHES = ['#0ea5e9', '#16a34a', '#f59e0b', '#e11d48'];
-const brandVars = (v, soft) => `--accent:${v};--accent-2:color-mix(in srgb, ${v} 85%, black);${soft ? `--accent-soft:color-mix(in srgb, ${v} 16%, var(--card));--accent-line:color-mix(in srgb, ${v} 40%, var(--card));` : ''}`;
+const brandVars = (v, soft) => `--gk-accent:${v};--gk-accent-2:color-mix(in srgb, ${v} 85%, black);${soft ? `--gk-accent-soft:color-mix(in srgb, ${v} 16%, var(--gk-card));--gk-accent-line:color-mix(in srgb, ${v} 40%, var(--gk-card));` : ''}`;
 const MASTER_SUBS = ['New shifts', 'Swap requests', 'Reminders'];
 const STRENGTH = [['Too short', 'bad'], ['Weak', 'bad'], ['Okay', 'warn'], ['Strong', 'good'], ['Very strong', 'good']];
 const pwScore = (v, min) => (v.length >= min) + /\d/.test(v) + /[A-Z]/.test(v) + (v.length >= min + 4);
@@ -1115,7 +1118,7 @@ const TAB_ITEMS = [['overview', 'Overview'], ['activity', 'Activity', 3], ['file
 const PANELS = {
   overview: () => `<p class="cp-muted">${lorem(2)}</p><div class="cp-row cp-row--start">${C.avs(people, 4)}<small class="cp-note">6 people on this project</small></div>`,
   activity: () => `<div class="cp-stack">${[[people[1], 'Moved “Launch plan” to Done'], [people[2], 'Left a comment on the brief'], [people[4], 'Uploaded 3 images']].map(([p, s]) => C.cell(p, s)).join('')}</div>`,
-  files: () => `<div class="cp-stack">${[['Project brief', '2 pages'], ['Moodboard', '14 images'], ['Budget', 'Updated today']].map(([n, s]) => `<div class="cp-file"><span class="cp-file__icon">${icon('book')}</span><span class="cell__text"><b>${n}</b><small>${s}</small></span></div>`).join('')}</div>`,
+  files: () => `<div class="cp-stack">${[['Project brief', '2 pages'], ['Moodboard', '14 images'], ['Budget', 'Updated today']].map(([n, s]) => `<div class="cp-file"><span class="cp-file__icon">${icon('book')}</span><span class="gk-cell__text"><b>${n}</b><small>${s}</small></span></div>`).join('')}</div>`,
 };
 const AREAS = [['kitchen', 'Kitchen', 8], ['bar', 'Bar', 5], ['floor', 'Floor', 6], ['delivery', 'Delivery', 3], ['office', 'Office', 2], ['cleaning', 'Cleaning', 4], ['events', 'Events', 1]];
 const areaTabs = (c) => {
@@ -1132,7 +1135,7 @@ const teamList = (v) => people.filter((_, i) => v === 'all' || TEAM_OF[i] === v)
 const INVOICES = [['#1042', 'Lotus Café', 'paid'], ['#1043', 'Green Fork', 'pending'], ['#1044', 'Blue Door Bakery', 'overdue'], ['#1045', 'Noodle Corner', 'draft']];
 const INV_STATUS = { paid: ['Paid', 'good', 'check'], pending: ['Pending', 'warn', 'clock'], overdue: ['Overdue', 'bad', 'alert'], draft: ['Draft', 'plain', 'edit'] };
 /** tag() escapes its text, so a tag with an icon is built by hand with the same classes. */
-const iconTag = (label, tone, ic) => `<span class="tag tag--${tone}">${icon(ic)}${esc(label)}</span>`;
+const iconTag = (label, tone, ic) => `<span class="gk-tag gk-tag--${tone}">${icon(ic)}${esc(label)}</span>`;
 const invTag = (s, c) => { const [l, t, ic] = INV_STATUS[s]; return c.icons ? iconTag(l, t, ic) : C.tag(l, t, c.dot); };
 const MENU = [['inbox', 'Inbox', 'mail', 12], ['mentions', 'Mentions', 'chat', 3], ['saved', 'Saved', 'heart', 0], ['done', 'Done', 'check', 0]];
 const menuItem = ([, l, ic, n], c, cls) => `<button type="button" class="${cls}">${icon(ic)}<span>${l}</span>${n || c.zero ? C.badge(n, c.tone) : ''}</button>`;
@@ -1157,16 +1160,16 @@ const teamRow = (r, c) => `<tr>
   <td>${c.avatars ? C.cell(r.p, r.p.role) : `<b>${esc(r.p.name)}</b>`}</td>
   <td>${C.tag(...STATUS[r.status])}</td>
   <td>${c.meters ? `<span class="cp-load">${C.meter(r.load, loadTone(r.load))}<small>${Math.round(r.load * 100)}%</small></span>` : `${Math.round(r.load * 100)}%`}</td>
-  <td class="r">${r.hours} h</td></tr>`;
+  <td class="gk-r">${r.hours} h</td></tr>`;
 const teamRows = (list, c) => (list.length ? list.map((r) => teamRow(r, c)).join('')
   : `<tr><td colspan="4">${C.empty('people', 'Nobody here', 'Try another filter.')}</td></tr>`);
-const teamTable = (c, rows) => `<table class="table"><thead><tr>${COLS.map(([k, l]) => `<th class="${k === 'hours' ? 'r' : ''}"><button type="button" class="cp-sort ${k === 'name' ? 'is-on' : ''}" data-sort="${k}">${l}${icon('sort')}</button></th>`).join('')}</tr></thead><tbody>${teamRows(rows, c)}</tbody></table>`;
+const teamTable = (c, rows) => `<table class="gk-table"><thead><tr>${COLS.map(([k, l]) => `<th class="${k === 'hours' ? 'gk-r' : ''}"><button type="button" class="cp-sort ${k === 'name' ? 'gk-is-on' : ''}" data-sort="${k}">${l}${icon('sort')}</button></th>`).join('')}</tr></thead><tbody>${teamRows(rows, c)}</tbody></table>`;
 /* code field page data */
 const OTP_RIGHT = { 4: '2468', 6: '135790' };
 /** Pretend the phone pasted a code into the first box. */
 const otpPaste = (stage, code) => {
-  const b = stage.querySelector('.otp__box'); if (!b) return;
-  C.otpClear(stage.querySelector('.otp'), { focus: false }); b.focus(); b.value = code;
+  const b = stage.querySelector('.gk-otp__box'); if (!b) return;
+  C.otpClear(stage.querySelector('.gk-otp'), { focus: false }); b.focus(); b.value = code;
   b.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertFromPaste', data: code }));
 };
 
@@ -1203,9 +1206,9 @@ const ROTA = [[0, 'day', 40, false], [1, 'early', 36, true], [2, 'late', 32, fal
 
 const DAYS = [['Monday', 3, 24], ['Tuesday', 4, 30], ['Wednesday', 4, 31], ['Thursday', 5, 38], ['Friday', 6, 46]];
 const dayTable = (c, rows = DAYS) => {
-  const r = c.right ? ' class="r"' : '';
+  const r = c.right ? ' class="gk-r"' : '';
   const sum = (k) => DAYS.reduce((s, d) => s + d[k], 0);
-  return `<table class="table${c.stripes ? ' table--striped' : ''}"><thead><tr><th>Day</th><th${r}>People</th><th${r}>Hours</th></tr></thead>`
+  return `<table class="gk-table${c.stripes ? ' gk-table--striped' : ''}"><thead><tr><th>Day</th><th${r}>People</th><th${r}>Hours</th></tr></thead>`
     + `<tbody>${rows.map(([d, p, h]) => `<tr><td>${d}</td><td${r}>${p}</td><td${r}>${h} h</td></tr>`).join('')}${rows.length < DAYS.length ? '<!-- more rows -->' : ''}</tbody>`
     + `${c.total ? `<tfoot><tr><td>Total</td><td${r}>${sum(1)}</td><td${r}>${sum(2)} h</td></tr></tfoot>` : ''}</table>`;
 };
@@ -1214,14 +1217,14 @@ const dayTable = (c, rows = DAYS) => {
 const KPIS = [
   ['Hours booked', 1284, '', 'h', 0, '+8% on last week', ''],
   ['Revenue', 48250, '$', '', 0, 'This month', ''],
-  ['Fill rate', 92.4, '', '%', 1, '3 gaps left', 'kpi--good'],
-  ['Open shifts', 7, '', '', 0, 'Need cover', 'kpi--bad'],
+  ['Fill rate', 92.4, '', '%', 1, '3 gaps left', 'gk-kpi--good'],
+  ['Open shifts', 7, '', '', 0, 'Need cover', 'gk-kpi--bad'],
 ];
 const KPI_COLS = { 4: '', 3: 'kpis--3', 2: 'kpis--2' };
-const kpiCls = (c, i, cls) => (i === 0 && c.accent ? 'kpi--accent' : cls);
+const kpiCls = (c, i, cls) => (i === 0 && c.accent ? 'gk-kpi--accent' : cls);
 /** num(1284, '', 'h') as code, leaving off trailing defaults. */
 const numCall = (v, pre, suf, dec) => `num(${[v, ...(pre || suf || dec ? [q(pre)] : []), ...(suf || dec ? [q(suf)] : []), ...(dec ? [dec] : [])].join(', ')})`;
-const TREND = { up: ['+12% on last week', 'good', 'kpi--good'], down: ['−8% on last week', 'bad', 'kpi--bad'], flat: ['Same as last week', 'plain', ''] };
+const TREND = { up: ['+12% on last week', 'good', 'gk-kpi--good'], down: ['−8% on last week', 'bad', 'gk-kpi--bad'], flat: ['Same as last week', 'plain', ''] };
 const cardRight = (c) => (c.right === 'button' ? C.btn('Open', { size: 'sm', iconRight: 'arrowR' }) : c.right === 'tag' ? C.tag('On track', 'good') : '');
 const cardBody = `<p class="cp-muted">${lorem(1)}</p><div class="cp-row cp-row--start cp-mt">${C.avs(people, 3)}<span class="cp-grow">${C.meter(0.68, 'good')}</span><small class="cp-note">68%</small></div>`;
 const SHIFT_LIST = [[people[0], '7:00 – 15:00', 'Confirmed', 'good'], [people[1], '9:00 – 17:00', 'Confirmed', 'good'], [people[2], '12:00 – 20:00', 'Swap asked', 'warn'], [people[3], '14:00 – 22:00', 'Confirmed', 'good'], [people[5], '16:00 – 23:00', 'Draft', 'plain']];
@@ -1229,7 +1232,7 @@ const shiftRows = (n, cls = '') => SHIFT_LIST.slice(0, n).map(([p, t, l, tone]) 
 
 /* empty */
 const emptyOf = (c) => C.empty(c.icon, esc(c.title), esc(c.body), c.action ? C.btn(esc(c.actionLabel), { variant: 'primary', icon: 'plus', attrs: 'data-act' }) : '');
-const projectList = (list) => list.map((n) => `<div class="cp-file"><span class="cp-file__icon">${icon('layers')}</span><span class="cell__text"><b>${esc(n)}</b><small>Updated this week</small></span></div>`).join('');
+const projectList = (list) => list.map((n) => `<div class="cp-file"><span class="cp-file__icon">${icon('layers')}</span><span class="gk-cell__text"><b>${esc(n)}</b><small>Updated this week</small></span></div>`).join('');
 
 /* ---------------- progress ---------------- */
 const STEP_SETS = { 3: ['Details', 'Review', 'Done'], 4: ['Account', 'Team', 'Plan', 'Done'], 5: ['Account', 'Team', 'Plan', 'Billing', 'Done'] };
@@ -1373,7 +1376,7 @@ export default {
         ],
         html: (c) => C.btn(esc(c.label), { variant: c.variant, size: c.size, [c.side === 'right' ? 'iconRight' : 'icon']: c.icon || undefined, magnetic: c.magnetic, attrs: c.disabled ? 'disabled' : '' }),
         mount: (stage, c) => {
-          const b = stage.querySelector('.btn');
+          const b = stage.querySelector('.gk-btn');
           b.addEventListener('click', () => { M.pop(b); say(`Clicked “${c.label}”`); });
         },
         code: (c) => {
@@ -1384,7 +1387,7 @@ const box = document.querySelector('#actions')
 box.innerHTML = btn(${q(c.label)}${arg(o)})
 bindAll(box)   // wires the magnetic hover (and every other behaviour inside box)
 
-box.querySelector('.btn').addEventListener('click', save)`,
+box.querySelector('.gk-btn').addEventListener('click', save)`,
           C.btn(esc(c.label), { variant: c.variant, size: c.size, [c.side === 'right' ? 'iconRight' : 'icon']: c.icon || undefined, magnetic: c.magnetic, attrs: c.disabled ? 'disabled' : '' }));
         },
       },
@@ -1399,7 +1402,7 @@ box.querySelector('.btn').addEventListener('click', save)`,
         ],
         html: (c) => `<div class="cp-box"><p class="cp-muted">${c.danger ? 'Delete “Summer menu”? This cannot be undone.' : 'Save your changes to “Summer menu”?'}</p><div class="cp-actions cp-actions--${c.align}">${actionBtns(c, true)}</div></div>`,
         mount: (stage, c) => stage.addEventListener('click', (e) => {
-          const b = e.target.closest('.btn'); if (!b) return;
+          const b = e.target.closest('.gk-btn'); if (!b) return;
           M.pop(b);
           if (b.hasAttribute('data-cancel')) say('Cancelled', { icon: 'close' });
           else say(c.danger ? 'Deleted “Summer menu”' : 'Changes saved', { tone: c.danger ? 'warn' : 'good' });
@@ -1410,7 +1413,7 @@ footer.innerHTML =
   btn('Cancel'${arg({ variant: 'ghost', size: c.size })}) +
   btn(${q(c.danger ? 'Delete' : 'Save')}${arg({ variant: c.danger ? 'danger' : 'primary', size: c.size, icon: c.danger ? 'trash' : 'check' })})
 
-const [cancel, main] = footer.querySelectorAll('.btn')
+const [cancel, main] = footer.querySelectorAll('.gk-btn')
 cancel.addEventListener('click', close)
 main.addEventListener('click', ${c.danger ? 'removeItem' : 'save'})`,
         `<div class="actions">${actionBtns(c)}</div>`, ACTIONS_CSS[c.align]),
@@ -1418,8 +1421,8 @@ main.addEventListener('click', ${c.danger ? 'removeItem' : 'save'})`,
     ],
     api: [
       ['btn(label, opts)', 'A button. Options: <code>variant</code> (<code>primary</code> <code>dark</code> <code>ghost</code> <code>danger</code>), <code>size</code> (<code>sm</code> <code>lg</code>), <code>icon</code>, <code>iconRight</code>, <code>block</code>, <code>magnetic</code>, <code>type</code>, <code>cls</code>, <code>attrs</code>. The label is HTML, so escape text from users.'],
-      ['bindAll(root)', 'Turns on the magnetic hover for <code>.magnetic</code> buttons (and every other behaviour inside root).'],
-      ['.btn:disabled', 'Add the <code>disabled</code> attribute (<code>attrs: \'disabled\'</code>) and the button fades and ignores clicks.'],
+      ['bindAll(root)', 'Turns on the magnetic hover for <code>.gk-magnetic</code> buttons (and every other behaviour inside root).'],
+      ['.gk-btn:disabled', 'Add the <code>disabled</code> attribute (<code>attrs: \'disabled\'</code>) and the button fades and ignores clicks.'],
     ],
   },
 
@@ -1441,7 +1444,7 @@ main.addEventListener('click', ${c.danger ? 'removeItem' : 'save'})`,
           return list.map(([i, l]) => C.iconBtn(i, l, { size: c.size, attrs: `data-i="${i}"` })).join('');
         },
         mount: (stage) => stage.addEventListener('click', (e) => {
-          const b = e.target.closest('.iconbtn'); if (!b) return;
+          const b = e.target.closest('.gk-iconbtn'); if (!b) return;
           b.dataset.i === 'bell' ? M.wiggle(b.querySelector('svg')) : M.pop(b);
           say(b.getAttribute('aria-label'), { icon: b.dataset.i });
         }),
@@ -1461,7 +1464,7 @@ toolbar.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(ICON_BTNS, c.icon))}${arg(
         ],
         html: (c) => `<div class="cp-col">${C.iconBtn(c.icon, labelOf(TOGGLE_ICONS, c.icon), { size: c.size, cls: 'cp-ibt', attrs: `aria-pressed="${c.on}"` })}<small class="cp-note">${esc(labelOf(TOGGLE_ICONS, c.icon))}: <b class="cp-out">${c.on ? 'on' : 'off'}</b></small></div>`,
         mount: (stage) => {
-          const b = stage.querySelector('.iconbtn'), out = stage.querySelector('.cp-out');
+          const b = stage.querySelector('.gk-iconbtn'), out = stage.querySelector('.cp-out');
           b.addEventListener('click', () => {
             const on = b.getAttribute('aria-pressed') !== 'true';
             b.setAttribute('aria-pressed', on); M.pop(b);
@@ -1472,7 +1475,7 @@ toolbar.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(ICON_BTNS, c.icon))}${arg(
 import { pop } from '@gecko-ui-kit/motion'
 
 el.innerHTML = iconBtn(${q(c.icon)}, ${q(labelOf(TOGGLE_ICONS, c.icon))}, { ${c.size ? "size: 'sm', " : ''}attrs: 'aria-pressed="${c.on}"' })
-const b = el.querySelector('.iconbtn')
+const b = el.querySelector('.gk-iconbtn')
 
 b.addEventListener('click', () => {
   const on = b.getAttribute('aria-pressed') !== 'true'
@@ -1480,13 +1483,13 @@ b.addEventListener('click', () => {
   pop(b)
   save(on)
 })`, C.iconBtn(c.icon, labelOf(TOGGLE_ICONS, c.icon), { size: c.size, attrs: `aria-pressed="${c.on}"` }), `/* the “on” look */
-.iconbtn[aria-pressed="true"] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
-.iconbtn[aria-pressed="true"] svg { fill: currentColor; }`),
+.gk-iconbtn[aria-pressed="true"] { color: var(--gk-accent); background: var(--gk-accent-soft); border-color: var(--gk-accent-line); }
+.gk-iconbtn[aria-pressed="true"] svg { fill: currentColor; }`),
       },
     ],
     api: [
       ['iconBtn(icon, label, opts)', 'A square icon-only button. <code>label</code> becomes the <code>aria-label</code>. Options: <code>size: \'sm\'</code>, <code>cls</code>, <code>attrs</code>.'],
-      ['aria-pressed', 'For on / off buttons. Set it to <code>"true"</code> or <code>"false"</code> and style the “on” look with <code>.iconbtn[aria-pressed="true"]</code>.'],
+      ['aria-pressed', 'For on / off buttons. Set it to <code>"true"</code> or <code>"false"</code> and style the “on” look with <code>.gk-iconbtn[aria-pressed="true"]</code>.'],
       ['pop(el) / wiggle(el)', 'From <code>@gecko-ui-kit/motion</code>: a small bounce, or a bell-like wiggle, when the button is pressed.'],
     ],
   },
@@ -1506,7 +1509,7 @@ b.addEventListener('click', () => {
         ],
         html: (c) => `<div class="cp-narrow">${C.btn('Publish', { variant: c.variant, icon: 'send', block: true })}</div>`,
         mount: (stage, c) => {
-          const b = stage.querySelector('.btn'), txt = b.querySelector('span'); const timers = [];
+          const b = stage.querySelector('.gk-btn'), txt = b.querySelector('span'); const timers = [];
           const later = (ms, fn) => timers.push(setTimeout(fn, ms));
           b.addEventListener('click', () => {
             b.disabled = true; txt.textContent = 'Publishing…';
@@ -1525,10 +1528,10 @@ import { pop, shake } from '@gecko-ui-kit/motion'
 import { toast } from '@gecko-ui-kit/overlays'
 
 box.innerHTML = btn('Publish', { variant: ${q(c.variant)}, icon: 'send', block: true })
-const b = box.querySelector('.btn'), text = b.querySelector('span')
+const b = box.querySelector('.gk-btn'), text = b.querySelector('span')
 
 b.addEventListener('click', async () => {
-  b.disabled = true                 // .btn:disabled fades and ignores clicks
+  b.disabled = true                 // .gk-btn:disabled fades and ignores clicks
   text.textContent = 'Publishing…'
   const ok = await publish()        // true when it worked
   b.disabled = false
@@ -1553,7 +1556,7 @@ b.addEventListener('click', async () => {
         ],
         html: (c) => C.btn(esc(c.label), { variant: c.variant, icon: 'copy' }),
         mount: (stage, c) => {
-          const b = stage.querySelector('.btn'), txt = b.querySelector('span'); let timer;
+          const b = stage.querySelector('.gk-btn'), txt = b.querySelector('span'); let timer;
           b.addEventListener('click', () => {
             b.querySelector('svg').outerHTML = icon('check'); txt.textContent = 'Copied'; M.pop(b);
             clearTimeout(timer);
@@ -1565,7 +1568,7 @@ b.addEventListener('click', async () => {
 import { pop } from '@gecko-ui-kit/motion'
 
 box.innerHTML = btn(${q(c.label)}${arg({ variant: c.variant, icon: 'copy' })})
-const b = box.querySelector('.btn'), text = b.querySelector('span')
+const b = box.querySelector('.gk-btn'), text = b.querySelector('span')
 let timer
 
 b.addEventListener('click', async () => {
@@ -1583,7 +1586,7 @@ b.addEventListener('click', async () => {
     ],
     api: [
       ['btn(label, { block: true })', '<code>block</code> makes the button fill its row, which suits a single main action.'],
-      ['button.disabled = true', 'Locks the button while it works, so it can’t be clicked twice. <code>.btn:disabled</code> fades it.'],
+      ['button.disabled = true', 'Locks the button while it works, so it can’t be clicked twice. <code>.gk-btn:disabled</code> fades it.'],
       ['pop(el) / shake(el)', 'From <code>@gecko-ui-kit/motion</code>: a happy bounce when it worked, a “no” shake when it didn’t.'],
       ['toast(text, { tone })', 'From <code>@gecko-ui-kit/overlays</code>: a short message at the bottom of the screen.'],
     ],
@@ -1592,7 +1595,7 @@ b.addEventListener('click', async () => {
   /* ======================================================================= forms › input */
   input: {
     title: 'Text input',
-    lead: 'A box to type into. Every text field shares one look (<code>.input</code>), and <code>field()</code> adds a label above it and a small hint underneath.',
+    lead: 'A box to type into. Every text field shares one look (<code>.gk-input</code>), and <code>field()</code> adds a label above it and a small hint underneath.',
     examples: [
       {
         title: 'Text field',
@@ -1605,7 +1608,7 @@ b.addEventListener('click', async () => {
           { type: 'switch', key: 'hint', label: 'Hint', value: true },
         ],
         html: (c) => `<div class="cp-form">${C.field(esc(c.label), C.input({ type: c.type, placeholder: c.placeholder }), c.hint ? 'We only use it for shift reminders.' : '')}</div>`,
-        mount: (stage, c) => stage.querySelector('.input').addEventListener('change', (e) => { if (e.target.value) say(`${c.label} saved`); }),
+        mount: (stage, c) => stage.querySelector('.gk-input').addEventListener('change', (e) => { if (e.target.value) say(`${c.label} saved`); }),
         code: (c) => tabsOf(`import { field, input } from '@gecko-ui-kit/components'
 
 form.innerHTML = field(
@@ -1613,7 +1616,7 @@ form.innerHTML = field(
   input({ type: ${q(c.type)}, placeholder: ${q(c.placeholder)} }),${c.hint ? `\n  'We only use it for shift reminders.',` : ''}
 )
 
-form.querySelector('.input').addEventListener('change', (e) => save(e.target.value))`,
+form.querySelector('.gk-input').addEventListener('change', (e) => save(e.target.value))`,
         C.field(esc(c.label), C.input({ type: c.type, placeholder: c.placeholder }), c.hint ? 'We only use it for shift reminders.' : '')),
       },
       {
@@ -1630,24 +1633,24 @@ form.querySelector('.input').addEventListener('change', (e) => save(e.target.val
 
 form.innerHTML = field('Full name', input({ value: ${q(c.value)}${c.state ? `, a: ${q(c.state)}` : ''} }), ${q(STATE_HINT[c.state])})
 ${c.size ? `// the builder has no size option, so add the small class yourself
-form.querySelector('.input').classList.add('input--sm')` : `// want it smaller? add the class: form.querySelector('.input').classList.add('input--sm')`}`,
+form.querySelector('.gk-input').classList.add('input--sm')` : `// want it smaller? add the class: form.querySelector('.gk-input').classList.add('input--sm')`}`,
         C.field('Full name', sized(C.input({ value: c.value, a: c.state }), c.size), STATE_HINT[c.state]),
         `/* optional: make read-only and disabled fields easy to tell apart */
-.input[readonly] { background: var(--card-2); }
-.input:disabled { opacity: .55; cursor: not-allowed; }`),
+.gk-input[readonly] { background: var(--gk-card-2); }
+.gk-input:disabled { opacity: .55; cursor: not-allowed; }`),
       },
     ],
     api: [
-      ['field(label, control, hint)', 'Wraps any control in a <code>&lt;label class="field"&gt;</code> with a title and an optional hint (<code>.field__hint</code>).'],
+      ['field(label, control, hint)', 'Wraps any control in a <code>&lt;label class="gk-field"&gt;</code> with a title and an optional hint (<code>.gk-field__hint</code>).'],
       ['input({ value, placeholder, type, a })', 'A text input. <code>a</code> is extra attributes as a string, e.g. <code>\'name="email" required\'</code> or <code>\'readonly\'</code>.'],
-      ['.input--sm', 'A smaller field (34px tall). Add the class yourself — the builder always writes <code>class="input"</code>.'],
+      ['.gk-input--sm', 'A smaller field (34px tall). Add the class yourself — the builder always writes <code>class="gk-input"</code>.'],
     ],
   },
 
   /* ======================================================================= forms › textarea */
   textarea: {
     title: 'Text area',
-    lead: 'A bigger box for a few lines of text, like a note or a message. There is no special builder: a normal <code>&lt;textarea class="input"&gt;</code> gets the same look as the other fields.',
+    lead: 'A bigger box for a few lines of text, like a note or a message. There is no special builder: a normal <code>&lt;textarea class="gk-input"&gt;</code> gets the same look as the other fields.',
     examples: [
       {
         title: 'Text area with a counter',
@@ -1658,21 +1661,21 @@ form.querySelector('.input').classList.add('input--sm')` : `// want it smaller? 
           { type: 'range', key: 'max', label: 'Most characters', min: 60, max: 280, step: 20, value: 140 },
           { type: 'switch', key: 'counter', label: 'Character count', value: true },
         ],
-        html: (c) => `<div class="cp-form">${C.field('Note', `<textarea class="input" rows="${c.rows}" maxlength="${c.max}" placeholder="Anything the team should know?"></textarea>`, c.counter ? `0 / ${c.max}` : '')}</div>`,
+        html: (c) => `<div class="cp-form">${C.field('Note', `<textarea class="gk-input" rows="${c.rows}" maxlength="${c.max}" placeholder="Anything the team should know?"></textarea>`, c.counter ? `0 / ${c.max}` : '')}</div>`,
         mount: (stage, c) => {
-          const ta = stage.querySelector('textarea'), hint = ta.closest('.field').querySelector('.field__hint');
+          const ta = stage.querySelector('textarea'), hint = ta.closest('.gk-field').querySelector('.gk-field__hint');
           ta.addEventListener('input', () => { if (!hint) return; hint.textContent = `${ta.value.length} / ${c.max}`; hint.classList.toggle('cp-near', ta.value.length > c.max * 0.85); });
         },
         code: (c) => tabsOf(`import { field } from '@gecko-ui-kit/components'
 
-// there is no textarea builder — the .input class styles <textarea> too
-form.innerHTML = field('Note', '<textarea class="input" rows="${c.rows}" maxlength="${c.max}"></textarea>'${c.counter ? `, '0 / ${c.max}'` : ''})${c.counter ? `
+// there is no textarea builder — the .gk-input class styles <textarea> too
+form.innerHTML = field('Note', '<textarea class="gk-input" rows="${c.rows}" maxlength="${c.max}"></textarea>'${c.counter ? `, '0 / ${c.max}'` : ''})${c.counter ? `
 
-const note = form.querySelector('textarea'), count = form.querySelector('.field__hint')
+const note = form.querySelector('textarea'), count = form.querySelector('.gk-field__hint')
 note.addEventListener('input', () => {
   count.textContent = \`\${note.value.length} / ${c.max}\`
 })` : ''}`,
-        C.field('Note', `<textarea class="input" rows="${c.rows}" maxlength="${c.max}"></textarea>`, c.counter ? `0 / ${c.max}` : '')),
+        C.field('Note', `<textarea class="gk-input" rows="${c.rows}" maxlength="${c.max}"></textarea>`, c.counter ? `0 / ${c.max}` : '')),
       },
       {
         title: 'Grows as you type',
@@ -1682,7 +1685,7 @@ note.addEventListener('input', () => {
           { type: 'range', key: 'min', label: 'Starts at (lines)', min: 1, max: 4, step: 1, value: 1 },
           { type: 'range', key: 'max', label: 'Grows up to (lines)', min: 4, max: 10, step: 1, value: 6 },
         ],
-        html: (c) => `<div class="cp-form">${C.field('Message', `<textarea class="input cp-autogrow" rows="${c.min}" placeholder="Write a few lines…"></textarea>`, `Grows up to ${c.max} lines, then scrolls.`)}</div>`,
+        html: (c) => `<div class="cp-form">${C.field('Message', `<textarea class="gk-input cp-autogrow" rows="${c.min}" placeholder="Write a few lines…"></textarea>`, `Grows up to ${c.max} lines, then scrolls.`)}</div>`,
         mount: (stage, c) => {
           const ta = stage.querySelector('textarea');
           const fit = () => {
@@ -1698,7 +1701,7 @@ note.addEventListener('input', () => {
         },
         code: (c) => tabsOf(`import { field } from '@gecko-ui-kit/components'
 
-form.innerHTML = field('Message', '<textarea class="input" rows="${c.min}" style="resize: none"></textarea>')
+form.innerHTML = field('Message', '<textarea class="gk-input" rows="${c.min}" style="resize: none"></textarea>')
 const ta = form.querySelector('textarea')
 const MAX_LINES = ${c.max}
 
@@ -1712,11 +1715,11 @@ const fit = () => {
   ta.style.overflowY = full > max ? 'auto' : 'hidden'
 }
 ta.addEventListener('input', fit)
-fit()`, C.field('Message', `<textarea class="input" rows="${c.min}" style="resize: none"></textarea>`)),
+fit()`, C.field('Message', `<textarea class="gk-input" rows="${c.min}" style="resize: none"></textarea>`)),
       },
     ],
     api: [
-      ['<textarea class="input">', 'No builder needed — the <code>.input</code> class styles text areas too. They start 3 lines tall unless you set <code>rows</code>.'],
+      ['<textarea class="gk-input">', 'No builder needed — the <code>.gk-input</code> class styles text areas too. They start 3 lines tall unless you set <code>rows</code>.'],
       ['field(label, control, hint)', 'Put the textarea HTML in as the control to get a label and a hint (handy for a counter).'],
       ['maxlength="140"', 'A normal HTML attribute: the box stops accepting text at that length.'],
     ],
@@ -1735,12 +1738,12 @@ fit()`, C.field('Message', `<textarea class="input" rows="${c.min}" style="resiz
           { type: 'text', key: 'ph', label: 'Placeholder', value: 'Search people…' },
           { type: 'switch', key: 'full', label: 'Full width', value: false },
         ],
-        html: (c) => `<div class="cp-searchwrap${c.full ? ' is-full' : ''}">${C.searchbox(c.ph)}<small class="cp-note">Press Enter to search.</small></div>`,
+        html: (c) => `<div class="cp-searchwrap${c.full ? ' gk-is-full' : ''}">${C.searchbox(c.ph)}<small class="cp-note">Press Enter to search.</small></div>`,
         mount: (stage) => {
-          const search = stage.querySelector('.searchbox input');
+          const search = stage.querySelector('.gk-searchbox input');
           search.addEventListener('keydown', (e) => {
             if (e.key !== 'Enter') return;
-            search.value.trim() ? say(`Searching for “${search.value.trim()}”`, { icon: 'search' }) : M.shake(search.closest('.searchbox'));
+            search.value.trim() ? say(`Searching for “${search.value.trim()}”`, { icon: 'search' }) : M.shake(search.closest('.gk-searchbox'));
           });
         },
         code: (c) => tabsOf(`import { searchbox } from '@gecko-ui-kit/components'
@@ -1752,9 +1755,9 @@ const input = bar.querySelector('input')
 input.addEventListener('keydown', (e) => {
   if (e.key !== 'Enter') return
   const text = input.value.trim()
-  text ? search(text) : shake(bar.querySelector('.searchbox'))   // empty? say no
+  text ? search(text) : shake(bar.querySelector('.gk-searchbox'))   // empty? say no
 })`, C.searchbox(c.ph), c.full ? `/* the search box stops at 320px wide; let it fill its row */
-.searchbox { max-width: none; }` : ''),
+.gk-searchbox { max-width: none; }` : ''),
       },
       {
         title: 'Filter as you type',
@@ -1794,8 +1797,8 @@ input.addEventListener('input', () => {
       },
     ],
     api: [
-      ['searchbox(placeholder)', 'A <code>&lt;label class="searchbox"&gt;</code> with a search icon and an <code>.input</code> inside. The placeholder is also used as the <code>aria-label</code>.'],
-      ['.searchbox', 'Stops at 320px wide. Set <code>max-width: none</code> to let it fill its row.'],
+      ['searchbox(placeholder)', 'A <code>&lt;label class="gk-searchbox"&gt;</code> with a search icon and an <code>.gk-input</code> inside. The placeholder is also used as the <code>aria-label</code>.'],
+      ['.gk-searchbox', 'Stops at 320px wide. Set <code>max-width: none</code> to let it fill its row.'],
       ['shake(el)', 'From <code>@gecko-ui-kit/motion</code>: a quick “no” shake when there is nothing to search for.'],
       ['el.hidden = true', 'The simplest way to hide rows that don’t match — no extra CSS needed.'],
     ],
@@ -1848,8 +1851,8 @@ const ms = multiSelect(document.querySelector('#pick'), {
 })
 // ms.value · ms.add('…') · ms.remove('…') · ms.set([…]) · ms.clear()`,
           `<div id="pick"></div>`,
-          `/* it fills its box's width; the list is at most --ms-list-h tall */
-#pick { max-width: 420px; --ms-list-h: 280px; }`);
+          `/* it fills its box's width; the list is at most --gk-ms-list-h tall */
+#pick { max-width: 420px; --gk-ms-list-h: 280px; }`);
         },
       },
       {
@@ -1859,7 +1862,7 @@ const ms = multiSelect(document.querySelector('#pick'), {
         controls: [
           { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
         ],
-        html: (c) => { const T = MS_T[c.lang]; return `<form class="card cp-ms-form"><h3>${esc(T.title)}</h3><label class="cp-ms-field"><small>${esc(T.name)}</small><input class="input" name="title" value="${esc(T.task)}"></label><div class="cp-ms-field"><small>${esc(T.who)}</small><div class="cp-ms-who"></div></div><div class="cp-ms-field"><small>${esc(T.tags)}</small><div class="cp-ms-tags"></div></div>${C.btn(T.save, { variant: 'primary', icon: 'check', type: 'submit', block: true })}<p class="cp-ms-out"></p></form>`; },
+        html: (c) => { const T = MS_T[c.lang]; return `<form class="gk-card cp-ms-form"><h3>${esc(T.title)}</h3><label class="cp-ms-field"><small>${esc(T.name)}</small><input class="gk-input" name="title" value="${esc(T.task)}"></label><div class="cp-ms-field"><small>${esc(T.who)}</small><div class="cp-ms-who"></div></div><div class="cp-ms-field"><small>${esc(T.tags)}</small><div class="cp-ms-tags"></div></div>${C.btn(T.save, { variant: 'primary', icon: 'check', type: 'submit', block: true })}<p class="cp-ms-out"></p></form>`; },
         mount: (stage, c) => {
           const T = MS_T[c.lang], form = stage.querySelector('.cp-ms-form'), out = form.querySelector('.cp-ms-out');
           const show = () => { const d = new FormData(form); out.innerHTML = `${esc(T.sent)}: <code>${esc(JSON.stringify({ who: d.getAll('who'), tags: d.getAll('tags') }))}</code>`; };
@@ -1880,7 +1883,7 @@ multiSelect(form.querySelector('.who'), {
   options: team.map((p) => ({ value: p.id, label: p.name, sub: p.role, person: p })),
   max: 3, name: 'who', placeholder: '${th ? 'เลือกคน…' : 'Choose people…'}',${th ? ' words,' : ''}
 })
-multiSelect(form.querySelector('.tags'), {
+multiSelect(form.querySelector('.gk-tags'), {
   options: labels,                                  // [{ value, label, color }]
   creatable: (text) => api.createLabel(text),       // → { value, label, color }
   name: 'tags', placeholder: '${th ? 'เพิ่มป้าย…' : 'Add labels…'}',${th ? ' words,' : ''}
@@ -1891,10 +1894,10 @@ const data = new FormData(form)
 data.getAll('who')    // ['pw', …]
 data.getAll('tags')`,
           `<form>
-  <input class="input" name="title">
+  <input class="gk-input" name="title">
   <div class="who"></div>
-  <div class="tags"></div>
-  <button type="submit" class="btn btn--primary">${th ? 'สร้างงาน' : 'Create task'}</button>
+  <div class="gk-tags"></div>
+  <button type="submit" class="gk-btn gk-btn--primary">${th ? 'สร้างงาน' : 'Create task'}</button>
 </form>`,
           `/* nothing to add: it fills the width of its box */`);
         },
@@ -1904,7 +1907,7 @@ data.getAll('tags')`,
       ['multiSelect(el, { options, value, placeholder, max, creatable, closeOnSelect, name, disabled, words, onChange, onCreate })', 'Options are strings or <code>{ value, label, sub, group, person, color, icon, disabled }</code>. <code>person: true</code> (or <code>{ name, ini, tone }</code>) shows an avatar, <code>color</code> a dot.'],
       ['ms.value · ms.selected · ms.set(values) · ms.add(v) · ms.remove(v) · ms.clear()', '<code>value</code> is the chosen values in the order picked; <code>selected</code> the full options.'],
       ['ms.open() · ms.close() · ms.focus() · ms.setOptions(list) · ms.destroy()', '<code>setOptions</code> swaps the list, e.g. after loading it from a server.'],
-      ['--ms-list-h', 'Tallest the list gets (280px). It opens upwards when there is no room below.'],
+      ['--gk-ms-list-h', 'Tallest the list gets (280px). It opens upwards when there is no room below.'],
     ],
     notes: '<p>Keyboard: arrows move through the list, Enter picks, Escape closes, Backspace twice removes the last chip, Left walks along the chips (Delete removes one). Matching ignores accents and upper/lower case. The field is a combobox and the list a multi-select listbox for screen readers, and a hidden status line reads out what was added or removed. With reduced motion the chips appear and leave without flying.</p>',
   },
@@ -1922,14 +1925,14 @@ data.getAll('tags')`,
           { type: 'switch', key: 'groups', label: 'Groups', value: false },
           { type: 'switch', key: 'disabled', label: 'Disabled', value: false },
         ],
-        html: (c) => `<div class="cp-form">${C.field('Status', ddSelect(c), 'Shown to your team')}<p class="cp-dd-out muted">Picked: <b>${DD_OPTS[1][1]}</b></p></div>`,
+        html: (c) => `<div class="cp-form">${C.field('Status', ddSelect(c), 'Shown to your team')}<p class="cp-dd-out gk-muted">Picked: <b>${DD_OPTS[1][1]}</b></p></div>`,
         mount: (stage) => {
           const sel = stage.querySelector('select'), out = stage.querySelector('.cp-dd-out b');
           sel.addEventListener('change', () => { out.textContent = sel.selectedOptions[0].textContent; M.flash(out); });
         },
         code: (c) => [
-          { label: 'HTML', lang: 'html', code: `<label class="field"><span>Status</span>
-  <select class="input${c.size ? ' input--sm' : ''}" name="status"${c.disabled ? ' disabled' : ''}>
+          { label: 'HTML', lang: 'html', code: `<label class="gk-field"><span>Status</span>
+  <select class="gk-input${c.size ? ' gk-input--sm' : ''}" name="status"${c.disabled ? ' disabled' : ''}>
 ${ddOptions(c).split('\n').map((l) => '    ' + l).join('\n')}
   </select>
 </label>` },
@@ -1959,7 +1962,7 @@ dd.sync()` },
           ${C.field('Hours a week', C.range({ min: 8, max: 48, step: 1, value: 38, a: 'name="hours"' }), '<output>38</output> h')}
           ${C.btn('Save', { variant: 'primary', icon: 'check', type: 'submit' })}</form>`,
         mount: (stage) => {
-          const f = stage.querySelector('form'), r = f.querySelector('.range'), o = f.querySelector('output');
+          const f = stage.querySelector('form'), r = f.querySelector('.gk-range'), o = f.querySelector('output');
           r.addEventListener('input', () => { o.textContent = r.value; });
           f.addEventListener('submit', (e) => {
             e.preventDefault(); const d = new FormData(f);
@@ -1982,8 +1985,8 @@ form.addEventListener('submit', (e) => {
       },
     ],
     api: [
-      ['select(options, value, a)', 'Builds the <code>&lt;select class="input"&gt;</code>. Options are <code>\'id\'</code> or <code>[\'id\', \'Label\']</code>; <code>a</code> is extra attributes, e.g. <code>\'name="team"\'</code>.'],
-      ['<select class="input">', 'A normal select. With <code>@gecko-ui-kit/overlays</code> loaded, <code>bindAll()</code> turns it into a dropdown. Without it, it still gets the same look with a chevron.'],
+      ['select(options, value, a)', 'Builds the <code>&lt;select class="gk-input"&gt;</code>. Options are <code>\'id\'</code> or <code>[\'id\', \'Label\']</code>; <code>a</code> is extra attributes, e.g. <code>\'name="team"\'</code>.'],
+      ['<select class="gk-input">', 'A normal select. With <code>@gecko-ui-kit/overlays</code> loaded, <code>bindAll()</code> turns it into a dropdown. Without it, it still gets the same look with a chevron.'],
       ['dropdown(select, { size })', 'From <code>@gecko-ui-kit/overlays</code>. Upgrades one select and returns <code>{ button, open, close, sync }</code>. Use <code>sync()</code> after changing the value from code.'],
       ['dropdowns(root)', 'Upgrades every select inside <code>root</code>. Add <code>data-native</code> to a select to leave it as the browser’s own.'],
       ['&lt;option data-icon="sun"&gt;', 'Shows that icon next to the option in the list. <code>&lt;optgroup label="…"&gt;</code> becomes a small group heading.'],
@@ -2028,7 +2031,7 @@ const st = stepper(document.querySelector('#qty'), {
 // st.value · st.set(98) · st.stepBy(1) · st.setRange({ max: 5 })`,
           `<div id="qty"></div>`,
           `/* sizes: size: 'sm' | 'lg', or set your own */
-#qty .st { --st-h: ${c.size === 'lg' ? 56 : c.size === 'sm' ? 36 : 44}px; --st-fs: ${c.size === 'lg' ? 24 : c.size === 'sm' ? 14 : 17}px; }`);
+#qty .gk-st { --gk-st-h: ${c.size === 'lg' ? 56 : c.size === 'sm' ? 36 : 44}px; --gk-st-fs: ${c.size === 'lg' ? 24 : c.size === 'sm' ? 14 : 17}px; }`);
         },
       },
       {
@@ -2039,7 +2042,7 @@ const st = stepper(document.querySelector('#qty'), {
           { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
           { type: 'seg', key: 'maxd', label: 'Longest booking', options: [['7', '7 days'], ['30', '30 days']], value: '30' },
         ],
-        html: (c) => { const T = ST_T[c.lang]; return `<div class="card cp-st-card"><h3>${esc(T.title)}</h3><div class="cp-st-row"><span><b>${esc(T.days)}</b><small>${esc(T.daysSub)}</small></span><div class="cp-st-days"></div></div><div class="cp-st-row"><span><b>${esc(T.helmets)}</b><small>${esc(T.helmetsSub)}</small></span><div class="cp-st-hel"></div></div><div class="cp-st-total"><span>${esc(T.total)}</span><b class="cp-st-sum">฿0</b></div>${C.btn(T.book, { variant: 'primary', icon: 'check', block: true })}</div>`; },
+        html: (c) => { const T = ST_T[c.lang]; return `<div class="gk-card cp-st-card"><h3>${esc(T.title)}</h3><div class="cp-st-row"><span><b>${esc(T.days)}</b><small>${esc(T.daysSub)}</small></span><div class="cp-st-days"></div></div><div class="cp-st-row"><span><b>${esc(T.helmets)}</b><small>${esc(T.helmetsSub)}</small></span><div class="cp-st-hel"></div></div><div class="cp-st-total"><span>${esc(T.total)}</span><b class="cp-st-sum">฿0</b></div>${C.btn(T.book, { variant: 'primary', icon: 'check', block: true })}</div>`; },
         mount: (stage, c) => {
           const T = ST_T[c.lang], card = stage.querySelector('.cp-st-card'), sum = card.querySelector('.cp-st-sum');
           const money = (v) => `฿${Math.round(v).toLocaleString('en-US')}`;
@@ -2048,7 +2051,7 @@ const st = stepper(document.querySelector('#qty'), {
           const days = C.stepper(card.querySelector('.cp-st-days'), { value: 3, min: 1, max: +c.maxd, unit: T.day, size: 'sm', words: T.words, onChange: update });
           const hel = C.stepper(card.querySelector('.cp-st-hel'), { value: 0, min: 0, max: 2, size: 'sm', words: T.words, onChange: update });
           M.count(sum, total(), money, { duration: 0.6, from: 0 });
-          card.querySelector('.btn').addEventListener('click', () => O.toast(T.done(money(total())), { icon: 'check' }));
+          card.querySelector('.gk-btn').addEventListener('click', () => O.toast(T.done(money(total())), { icon: 'check' }));
           return () => { days.destroy(); hel.destroy(); };
         },
         code: (c) => {
@@ -2078,7 +2081,7 @@ function update() {
     api: [
       ["stepper(el, { value, min, max, step, unit, prefix, format, locale, size, name, disabled, words, onChange })", "<code>unit</code> can be a function: <code>(n) => (n === 1 ? 'day' : 'days')</code>. <code>step: 0.5</code> shows one decimal. <code>format</code> replaces the default grouping (1,250)."],
       ['st.value · st.set(n) · st.stepBy(±1) · st.setRange({ min, max })', '<code>stepBy</code> returns false at the limit (after the nudge). <code>setRange</code> pulls the value inside the new limits.'],
-      ['--st-h · --st-fs', 'Height (44px) and number size (17px); <code>size: \'sm\' | \'lg\'</code> sets both.'],
+      ['--gk-st-h · --gk-st-fs', 'Height (44px) and number size (17px); <code>size: \'sm\' | \'lg\'</code> sets both.'],
     ],
     notes: '<p>The number is a spinbutton: arrows step, Page Up/Down step ten times, Home/End go to the limits, Enter or typing a digit lets you type a value (Enter keeps it, Escape cancels). The buttons repeat while held. A hidden status line says when a limit is reached. With reduced motion the digits change without rolling.</p>',
   },
@@ -2128,7 +2131,7 @@ const stars = rating(document.querySelector('#score'), {
 })
 // stars.value · stars.set(4)${c.ro ? ' · stars.setReadOnly(false)' : ''}`,
           `<div id="score"></div>`,
-          `#score .rt { --rt-size: ${c.size === 'lg' ? 34 : c.size === 'sm' ? 17 : 24}px; --rt-on: var(--hue-${c.icon === 'heart' ? 'rose' : 'amber'}); }`);
+          `#score .gk-rt { --gk-rt-size: ${c.size === 'lg' ? 34 : c.size === 'sm' ? 17 : 24}px; --gk-rt-on: var(--gk-hue-${c.icon === 'heart' ? 'rose' : 'amber'}); }`);
         },
       },
       {
@@ -2141,9 +2144,9 @@ const stars = rating(document.querySelector('#score'), {
         ],
         html: (c) => {
           const T = RT_T[c.lang];
-          return `<div class="cp-rt-grid"><div class="card cp-rt-card"><span class="cp-rt-bike">${icon('moto')}</span><h3>${esc(T.title)}</h3><small>${esc(T.bike)}</small><div class="cp-rt-pick"></div>`
-            + `<textarea class="input cp-rt-note" rows="3" placeholder="${esc(T.note)}"></textarea>${C.btn(T.send, { variant: 'primary', icon: 'send', block: true })}</div>`
-            + `<div class="card cp-rt-sum"><small>${esc(T.avg)}</small><b class="cp-rt-avg">0</b><div class="cp-rt-avgstars"></div><small class="cp-rt-n"></small>`
+          return `<div class="cp-rt-grid"><div class="gk-card cp-rt-card"><span class="cp-rt-bike">${icon('moto')}</span><h3>${esc(T.title)}</h3><small>${esc(T.bike)}</small><div class="cp-rt-pick"></div>`
+            + `<textarea class="gk-input cp-rt-note" rows="3" placeholder="${esc(T.note)}"></textarea>${C.btn(T.send, { variant: 'primary', icon: 'send', block: true })}</div>`
+            + `<div class="gk-card cp-rt-sum"><small>${esc(T.avg)}</small><b class="cp-rt-avg">0</b><div class="cp-rt-avgstars"></div><small class="cp-rt-n"></small>`
             + `<div class="cp-rt-bars">${[5, 4, 3, 2, 1].map((n) => `<div class="cp-rt-bar"><span>${n}${icon('star')}</span>${C.meter(0)}<em>0</em></div>`).join('')}</div></div></div>`;
         },
         mount: (stage, c) => {
@@ -2158,10 +2161,10 @@ const stars = rating(document.querySelector('#score'), {
             M.count(avgEl, avg, (v) => v.toFixed(1), { duration: first ? 0.9 : 0.5, ...(first ? { from: 0 } : {}) });
             avgStars.set(avg);
             nEl.textContent = T.reviews(total);
-            bars.forEach((b, i) => { M.meter(b.querySelector('.meter > i'), counts[i] / top, first ? 0.15 + i * 0.05 : 0); b.querySelector('em').textContent = counts[i]; });
+            bars.forEach((b, i) => { M.meter(b.querySelector('.gk-meter > i'), counts[i] / top, first ? 0.15 + i * 0.05 : 0); b.querySelector('em').textContent = counts[i]; });
           };
           paint(true);
-          const send = stage.querySelector('.cp-rt-card .btn');
+          const send = stage.querySelector('.cp-rt-card .gk-btn');
           send.addEventListener('click', () => {
             const v = pick.value;
             if (!v) { M.shake(stage.querySelector('.cp-rt-pick')); O.toast(T.pick, { icon: 'info' }); return; }
@@ -2194,8 +2197,8 @@ form.addEventListener('submit', async (e) => {
 })`,
           `<form>
   <div class="stars"></div>
-  <textarea name="note" class="input"></textarea>
-  <button class="btn btn--primary">${th ? 'ส่งรีวิว' : 'Send review'}</button>
+  <textarea name="note" class="gk-input"></textarea>
+  <button class="gk-btn gk-btn--primary">${th ? 'ส่งรีวิว' : 'Send review'}</button>
 </form>
 <div class="summary"><b>4.6</b><div class="stars"></div></div>`,
           `/* nothing to add */`);
@@ -2205,7 +2208,7 @@ form.addEventListener('submit', async (e) => {
     api: [
       ["rating(el, { value, max, half, readOnly, clearable, icon, size, labels, showValue, name, disabled, words, onChange })", "<code>icon</code> is any icon name (<code>'star'</code>, <code>'heart'</code>…). <code>labels</code> puts a word beside the stars (one per score). <code>readOnly</code> shows any number with a partial fill."],
       ['r.value · r.set(n, { silent }) · r.setReadOnly(bool)', '<code>set(0)</code> clears. <code>silent</code> skips <code>onChange</code>.'],
-      ['--rt-size · --rt-on · --rt-off · --rt-gap', 'Star size (24px), filled colour (amber; rose for hearts), empty colour and the gap.'],
+      ['--gk-rt-size · --gk-rt-on · --gk-rt-off · --gk-rt-gap', 'Star size (24px), filled colour (amber; rose for hearts), empty colour and the gap.'],
     ],
     notes: '<p>When you can pick, the stars are a slider: ← → step (by halves with <code>half</code>), 1–5 jump, Home/End go to the ends and Delete clears; screen readers hear “3 out of 5 (Okay)”. Read-only stars are one image labelled with the score. On touch screens drag along the stars and lift to pick. With reduced motion the stars fill without popping.</p>',
   },
@@ -2260,7 +2263,7 @@ const acc = accordion(document.querySelector('#settings'), {
 // acc.open('billing') · acc.close(id) · acc.toggle(id) · acc.value${!c.one ? ' · acc.openAll()' : ''} · acc.closeAll()`,
           `<div id="settings"></div>`,
           `#settings { max-width: 560px; }
-#settings .acc { --acc-pad: 16px; }   /* side padding */${c.look === 'cards' ? '\n/* cards: each item is its own card; the open one is lifted */' : ''}`);
+#settings .gk-acc { --gk-acc-pad: 16px; }   /* side padding */${c.look === 'cards' ? '\n/* cards: each item is its own card; the open one is lifted */' : ''}`);
         },
       },
       {
@@ -2274,13 +2277,13 @@ const acc = accordion(document.querySelector('#settings'), {
         ],
         html: (c) => { const T = AC_FAQ[c.lang]; return `<div class="cp-acc-wrap cp-acc-faq">${C.searchbox(T.search)}<p class="cp-acc-count" aria-live="polite"></p><div class="cp-acc"></div></div>`; },
         mount: (stage, c) => {
-          const T = AC_FAQ[c.lang], box = stage.querySelector('.cp-acc'), input = stage.querySelector('.searchbox input'), count = stage.querySelector('.cp-acc-count');
+          const T = AC_FAQ[c.lang], box = stage.querySelector('.cp-acc'), input = stage.querySelector('.gk-searchbox input'), count = stage.querySelector('.cp-acc-count');
           const acc = C.accordion(box, { items: T.items.map(([title, body], i) => ({ id: `q${i + 1}`, title, body })), look: 'cards', marker: c.marker });
           let t = 0;
           const run = () => {
             const q = input.value.trim(), n = acc.filter(q, { open: c.auto && q.length > 1 });
             count.textContent = q ? (n ? T.count(n) : T.none) : '';
-            count.classList.toggle('is-none', !!q && !n);
+            count.classList.toggle('gk-is-none', !!q && !n);
           };
           input.addEventListener('input', () => { clearTimeout(t); t = setTimeout(run, 120); });
           return () => { clearTimeout(t); acc.destroy(); };
@@ -2299,11 +2302,11 @@ search.addEventListener('input', () => {
   const found = faq.filter(text${c.auto ? ', { open: text.length > 1 }' : ''})   // hides the rest, marks the words${c.auto ? ', opens the first match' : ''}
   count.textContent = text ? (found ? ${th ? '`พบ ${found} คำตอบ`' : '`${found} answers`'} : ${th ? "'ไม่พบคำตอบที่ตรงกัน'" : "'No answers match'"}) : ''
 })`,
-          `<input id="search" class="input" placeholder="${th ? 'ค้นหาคำถาม…' : 'Search questions…'}">
+          `<input id="search" class="gk-input" placeholder="${th ? 'ค้นหาคำถาม…' : 'Search questions…'}">
 <p id="count" aria-live="polite"></p>
 <div id="faq"></div>`,
           `/* the marked words */
-#faq .acc__hit { background: color-mix(in oklab, var(--warn) 30%, transparent); }`);
+#faq .gk-acc__hit { background: color-mix(in oklab, var(--gk-warn) 30%, transparent); }`);
         },
       },
       {
@@ -2334,8 +2337,8 @@ accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { $
     api: [
       ["accordion(el, { items, multiple, collapsible, look, marker, level, onToggle })", "An item is <code>{ id, title, sub, icon, badge, body, content, open, disabled }</code>. <code>body</code> is HTML (trusted); <code>content</code> is a Node moved in. Without <code>items</code>, the <code>&lt;details&gt;</code> inside <code>el</code> are used. <code>look: 'lines' | 'cards'</code>, <code>marker: 'chevron' | 'plus'</code>, <code>level</code> is the heading level (3)."],
       ['acc.value · acc.isOpen(id) · acc.open(id) · acc.close(id) · acc.toggle(id) · acc.openAll() · acc.closeAll()', '<code>openAll</code> needs <code>multiple: true</code>. With <code>collapsible: false</code> the last open item will not close (its marker gives a small shake).'],
-      ['acc.filter(text, { open })', 'Hides items that do not contain the text, marks the hits with <code>&lt;mark class="acc__hit"&gt;</code> and returns how many match. <code>open: true</code> opens the matches (the first one when one at a time). An empty text shows everything again.'],
-      ['--acc-pad', 'Side padding of headings and panels (16px).'],
+      ['acc.filter(text, { open })', 'Hides items that do not contain the text, marks the hits with <code>&lt;mark class="gk-acc__hit"&gt;</code> and returns how many match. <code>open: true</code> opens the matches (the first one when one at a time). An empty text shows everything again.'],
+      ['--gk-acc-pad', 'Side padding of headings and panels (16px).'],
     ],
     notes: '<p>Each heading is a real heading with a button inside (<code>aria-expanded</code>, <code>aria-controls</code>); each panel is a region named by its heading. ↑ ↓ Home End move between headings. Closed panels use <code>hidden="until-found"</code> where the browser supports it, so Ctrl/⌘ F finds text inside and opens the panel. With reduced motion panels open at once.</p>',
   },
@@ -2374,7 +2377,7 @@ accordion(document.querySelector('#info')${c.look !== 'lines' || c.many ? `, { $
           + '<div class="cp-tv__info"><small>Selected</small><b class="cp-tv__path"></b><p>Double-click a file, or press Enter, to open it.</p></div></div>',
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
-          const box = stage.querySelector('.cp-tv__tree'), path = stage.querySelector('.cp-tv__path'), input = stage.querySelector('.searchbox input');
+          const box = stage.querySelector('.cp-tv__tree'), path = stage.querySelector('.cp-tv__path'), input = stage.querySelector('.gk-searchbox input');
           const show = (ids) => { path.textContent = !ids.length ? '—' : ids.length === 1 ? ids[0] : `${ids.length} items: ${ids.join(', ')}`; };
           const t = box.__tv = C.tree(box, {
             items: tvFiles(), label: 'Files', select: c.sel, lines: c.lines, icons: c.icons, openOnClick: c.click,
@@ -2417,9 +2420,9 @@ const files = tree(document.querySelector('#files'), {
 ${c.search ? "\nsearch.addEventListener('input', () => files.filter(search.value))   // keeps matches and the folders above them\n" : ''}
 // files.add('src', { id: 'src/new.js', label: 'new.js' }) · files.remove(id) · files.rename(id, label)
 // files.reveal(id) · files.expandAll() · files.collapseAll() · files.value`,
-          `${c.search ? '<input id="search" class="input" placeholder="Search files…">\n' : ''}<div id="files"></div>`,
+          `${c.search ? '<input id="search" class="gk-input" placeholder="Search files…">\n' : ''}<div id="files"></div>`,
           `#files { max-width: 320px; max-height: 360px; overflow: auto; }
-#files .tv { --tv-indent: 18px; --tv-row: 32px; }   /* step per level, row height */`);
+#files .gk-tv { --gk-tv-indent: 18px; --gk-tv-row: 32px; }   /* step per level, row height */`);
         },
       },
       {
@@ -2465,7 +2468,7 @@ const perms = tree(document.querySelector('#perms'), {
 // perms.checked (groups too) · perms.checkedLeaves · perms.check('reports', true)`,
           '<p id="count" aria-live="polite"></p>\n<div id="perms"></div>',
           `#perms { max-width: 420px; }
-#perms .tv { --tv-row: 36px; }   /* roomier rows for touch */`);
+#perms .gk-tv { --gk-tv-row: 36px; }   /* roomier rows for touch */`);
         },
       },
       {
@@ -2503,16 +2506,16 @@ const org = tree(document.querySelector('#org'), {
         '<div id="org"></div>',
         `#org { max-width: 420px; }
 /* the badge beside each person */
-#org .tv__bd { font-weight: 500; }`),
+#org .gk-tv__bd { font-weight: 500; }`),
       },
     ],
     api: [
       ['tree(el, { items, select, checkable, lines, icons, openOnClick, indent, value, checked, load, label, words, onSelect, onCheck, onToggle, onActivate })', "An item is <code>{ id, label, icon, iconOpen, badge, children, open, selected, checked, disabled }</code>. <code>children: [...]</code> makes a branch (an empty array is an empty folder); <code>children: true</code> loads them with <code>load(item)</code> the first time it opens. <code>select: 'single' | 'multiple' | 'none'</code>."],
       ['t.value · t.checked · t.checkedLeaves · t.get(id)', '<code>value</code> is the picked ids in tree order. <code>checked</code> includes ticked groups; <code>checkedLeaves</code> only the items at the ends. <code>get</code> gives <code>{ id, label, item, depth, parent, open, selected, checked, branch }</code>.'],
       ['t.select(id | ids) · t.check(id, on) · t.open(id) · t.close(id) · t.toggle(id) · t.expandAll() · t.collapseAll()', '<code>select(null)</code> clears. <code>expandAll</code> skips branches that have not loaded yet.'],
-      ['t.reveal(id, { select, focus }) · t.filter(text) → matches', '<code>reveal</code> opens the branches above an item, picks it and scrolls to it. <code>filter</code> keeps the matches (marked with <code>&lt;mark class="tv__hit"&gt;</code>) and the branches that lead to them; an empty text puts back what was open before.'],
+      ['t.reveal(id, { select, focus }) · t.filter(text) → matches', '<code>reveal</code> opens the branches above an item, picks it and scrolls to it. <code>filter</code> keeps the matches (marked with <code>&lt;mark class="gk-tv__hit"&gt;</code>) and the branches that lead to them; an empty text puts back what was open before.'],
       ['t.add(parentId, item, index) · t.remove(id) · t.rename(id, label)', '<code>parentId</code> <code>null</code> adds at the top. New rows grow in and glow for a moment; removed rows fold away.'],
-      ['--tv-indent · --tv-row', 'Step per level (18px) and row height (32px).'],
+      ['--gk-tv-indent · --gk-tv-row', 'Step per level (18px) and row height (32px).'],
     ],
     notes: '<p>The list is an ARIA <code>tree</code>: items are <code>treeitem</code>s with <code>aria-expanded</code>, <code>aria-selected</code> or <code>aria-checked</code> (with “mixed” for part-ticked groups), and only one item is in the Tab order. ↑ ↓ Home End move, → opens or steps in, ← closes or steps out, Enter opens a file, Space picks or ticks, * opens the branches beside, typing jumps to a name, and with many Shift + ↑ ↓ extends and Ctrl/⌘ A picks all. With reduced motion branches open at once and the highlight jumps.</p>',
   },
@@ -2532,7 +2535,7 @@ const org = tree(document.querySelector('#org'), {
           { type: 'seg', key: 'step', label: 'Step', options: [['1', '฿1'], ['100', '฿100'], ['500', '฿500']], value: '100' },
           { type: 'button', key: 'set', label: 'Set ฿2,000 – ฿6,000', icon: 'zap', run: (stage) => stage.querySelector('.cp-rs').__rs?.set([2000, 6000]) },
         ],
-        html: (c) => `<div class="card cp-rs-card"><div class="cp-rs"></div>${C.btn(RS_T[c.lang].show(rsCount(1200, 4800)), { variant: 'primary', icon: 'search', block: true, cls: 'cp-rs-go' })}<p class="cp-rs-out"></p></div>`,
+        html: (c) => `<div class="gk-card cp-rs-card"><div class="cp-rs"></div>${C.btn(RS_T[c.lang].show(rsCount(1200, 4800)), { variant: 'primary', icon: 'search', block: true, cls: 'cp-rs-go' })}<p class="cp-rs-out"></p></div>`,
         mount: (stage, c) => {
           const T = RS_T[c.lang], box = stage.querySelector('.cp-rs'), go = stage.querySelector('.cp-rs-go span'), out = stage.querySelector('.cp-rs-out');
           const show = (v) => { go.textContent = T.show(rsCount(v[0], v[1])); out.innerHTML = `value: <code>${esc(JSON.stringify(v))}</code>`; };
@@ -2572,7 +2575,7 @@ const price = rangeSlider(document.querySelector('#price'), {
           '<div id="price"></div>',
           `/* it fills its box's width */
 #price { max-width: 420px; }
-#price .rs { --rs-hist: 56px; --rs-knob: 18px; }   /* histogram height, thumb size */`);
+#price .gk-rs { --gk-rs-hist: 56px; --gk-rs-knob: 18px; }   /* histogram height, thumb size */`);
         },
       },
       {
@@ -2623,7 +2626,7 @@ const hours = rangeSlider(document.querySelector('#hours'), {
 })
 hours.set([13 * 60, 17 * 60])   // glides to 13:00 – 17:00`,
           '<div id="hours"></div>',
-          `#hours { max-width: 460px; }${c.disabled ? '\n/* disabled: .rs.is-disabled fades it and turns the cursor to not-allowed */' : ''}`);
+          `#hours { max-width: 460px; }${c.disabled ? '\n/* disabled: .gk-rs.gk-is-disabled fades it and turns the cursor to not-allowed */' : ''}`);
         },
       },
     ],
@@ -2632,7 +2635,7 @@ hours.set([13 * 60, 17 * 60])   // glides to 13:00 – 17:00`,
       ['onInput(value, rs) · onChange(value, rs)', '<code>onInput</code> runs on every change while dragging; <code>onChange</code> when a drag ends, a key is pressed, a mark is clicked or a box is committed.'],
       ['rs.value · rs.set([low, high], { silent }) · rs.destroy()', '<code>set</code> snaps to the step, keeps the thumbs <code>minGap</code> apart and glides them there; <code>silent</code> skips the callbacks.'],
       ['words: { min, max, to, range }', 'The thumbs’ names for screen readers and the boxes (“Minimum”, “Maximum”), the word between the boxes, and <code>range: (a, b) => a + \' – \' + b</code> for the heading.'],
-      ['--rs-hist · --rs-knob', 'Histogram height (56px) and thumb size (18px).'],
+      ['--gk-rs-hist · --gk-rs-knob', 'Histogram height (56px) and thumb size (18px).'],
     ],
     notes: '<p>Each thumb is a slider for screen readers, with its own name, limits that follow the other thumb (the low one can only go up to the high one minus <code>minGap</code>) and the formatted value read out. The thumbs never cross; when they sit on top of each other, dragging left takes the low one and dragging right the high one. Clicking inside the range moves the nearest thumb there; dragging there moves both. With reduced motion the thumbs jump, the spring and the bars’ grow-in are skipped, and the bubble appears without moving.</p>',
   },
@@ -2698,7 +2701,7 @@ const to = tagsInput(document.querySelector('#to'), {
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
           { type: 'button', key: 'clear', label: 'Clear all', icon: 'refresh', run: (stage) => stage.querySelector('.cp-ti-topics').__ti?.clear() },
         ],
-        html: (c) => { const T = TI_T[c.lang]; return `<form class="card cp-ti-form"><h3>${esc(T.title)}</h3><label class="cp-ti-field"><small>${esc(T.name)}</small><input class="input" name="headline" value="${esc(T.head)}"></label><div class="cp-ti-field"><small>${esc(T.label)}</small><div class="cp-ti-topics"></div></div>${C.btn(T.save, { variant: 'primary', icon: 'send', type: 'submit', block: true })}<p class="cp-ti-out"></p></form>`; },
+        html: (c) => { const T = TI_T[c.lang]; return `<form class="gk-card cp-ti-form"><h3>${esc(T.title)}</h3><label class="cp-ti-field"><small>${esc(T.name)}</small><input class="gk-input" name="headline" value="${esc(T.head)}"></label><div class="cp-ti-field"><small>${esc(T.label)}</small><div class="cp-ti-topics"></div></div>${C.btn(T.save, { variant: 'primary', icon: 'send', type: 'submit', block: true })}<p class="cp-ti-out"></p></form>`; },
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
           const T = TI_T[c.lang], form = stage.querySelector('.cp-ti-form'), out = form.querySelector('.cp-ti-out');
@@ -2736,12 +2739,12 @@ const topics = tagsInput(form.querySelector('.topics'), {
   ${opts.join('\n  ')}
 })`,
           `<form>
-  <input class="input" name="headline">
+  <input class="gk-input" name="headline">
   <div class="topics"></div>
-  <button type="submit" class="btn btn--primary">${esc(T.save)}</button>
+  <button type="submit" class="gk-btn gk-btn--primary">${esc(T.save)}</button>
 </form>`,
-          `/* the suggestion list is at most --ti-list-h tall */
-.topics { --ti-list-h: 220px; }`);
+          `/* the suggestion list is at most --gk-ti-list-h tall */
+.topics { --gk-ti-list-h: 220px; }`);
         },
       },
     ],
@@ -2749,7 +2752,7 @@ const topics = tagsInput(form.querySelector('.topics'), {
       ['tagsInput(el, { value, placeholder, suggestions, max, unique, separators, validate, transform, name, disabled, words, onChange })', '<code>separators</code> are single characters or the keys <code>\'Enter\'</code> and <code>\'Tab\'</code> (default <code>[\',\', \'Enter\']</code>); pasted text is also split on new lines. <code>transform</code> runs first, then the repeat check (<code>unique</code> ignores upper/lower case and accents), <code>max</code>, then <code>validate</code>, which returns <code>true</code> or a message to show. <code>name</code> adds one hidden input with the tags joined by commas.'],
       ['ti.value · ti.add(text) · ti.remove(text | index) · ti.clear() · ti.focus() · ti.destroy()', '<code>add</code> goes through the same checks as typing and returns <code>true</code> when the tag went in. <code>onChange(tags, ti)</code> runs after every add and remove.'],
       ['words: { label, placeholder, hint, remove, added, removed, duplicate, invalid, max, count, suggestions }', 'Every text it shows or reads out. <code>remove(t)</code> names each × button (“Remove design”); <code>hint</code> is read with the field, so change it if you change the separators.'],
-      ['--ti-list-h', 'Tallest the suggestion list gets (220px).'],
+      ['--gk-ti-list-h', 'Tallest the suggestion list gets (220px).'],
     ],
     notes: '<p>Keyboard: a separator or Enter adds, Backspace in an empty box marks the last tag and a second Backspace removes it, ← at the start of the box steps onto the tags, ← → walk along them, Delete or Backspace removes the one in focus, Escape goes back to the box. With suggestions the box is a combobox: ↑ ↓ move, Enter picks, Escape closes. A hidden status line reads out what was added or removed, and the message under the field (repeat, too many, not valid) is a live region. With reduced motion the tags appear and go at once and nothing shakes; the messages still show.</p>',
   },
@@ -2801,7 +2804,7 @@ const pager = pagination(document.querySelector('#pager'), {
 
 // pager.page · pager.pages · pager.go(3) · pager.next() · pager.prev() · pager.setTotal(180)`,
           '<div id="orders"></div>\n<div id="pager"></div>',
-          `#pager .pgn { --pgn-size: 36px; }   /* button size (32px when it turns compact) */`);
+          `#pager .gk-pgn { --gk-pgn-size: 36px; }   /* button size (32px when it turns compact) */`);
         },
       },
       {
@@ -2856,7 +2859,7 @@ pager.setTotal(newResults.length)`,
       ['p.page · p.pageSize · p.pages · p.total', 'Where it is now. <code>pages</code> is never less than 1.'],
       ['p.go(n) · p.next() · p.prev() · p.setTotal(n) · p.destroy()', '<code>go</code> clamps to the range and returns <code>false</code> when nothing changed. <code>setTotal</code> pulls the page back into range when the list gets shorter.'],
       ['words: { label, prev, next, perPage, none, page(n), pageOf(n, pages), info(from, to, total), num(n) }', 'Every word it shows or says. Numbers reach <code>pageOf</code> and <code>info</code> already formatted by <code>num</code> (1,234).'],
-      ['--pgn-size', 'Button size (36px; 32px when compact).'],
+      ['--gk-pgn-size', 'Button size (36px; 32px when compact).'],
     ],
     notes: '<p>It is a <code>&lt;nav&gt;</code> with its own label. The numbers are buttons named “Page 4”; the current one has <code>aria-current="page"</code>, and a hidden live region says “Page 4 of 24” after each change. The arrows stay focusable at the ends (marked <code>aria-disabled</code>) so focus never gets lost. Home and End jump to the first and last page. With reduced motion the highlight jumps and the numbers change at once.</p>',
   },
@@ -2929,7 +2932,7 @@ function openFolder(folder) {
   showFolder(folder.id)
 }`,
           '<div id="path"></div>\n<div id="folder"></div>',
-          `#path .bc { --bc-max: 200px; }   /* longest label before it is cut off with “…” */`);
+          `#path .gk-bc { --gk-bc-max: 200px; }   /* longest label before it is cut off with “…” */`);
         },
       },
       {
@@ -2943,7 +2946,7 @@ function openFolder(folder) {
         ],
         html: (c) => {
           const T = BC_SHOP[c.lang];
-          return `<div class="cp-breadcrumbs-shop${c.narrow ? ' is-narrow' : ''}"><div class="cp-breadcrumbs-crumbs"></div><h3 class="cp-breadcrumbs-page"></h3>`
+          return `<div class="cp-breadcrumbs-shop${c.narrow ? ' gk-is-narrow' : ''}"><div class="cp-breadcrumbs-crumbs"></div><h3 class="cp-breadcrumbs-page"></h3>`
             + `<div class="cp-breadcrumbs-routes"><small>${esc(T.go)}</small>${['brakes', 'helmets', 's125', 'home'].map((k) => C.btn(esc(T[k].length > 22 ? `${T[k].slice(0, 20)}…` : T[k]), { size: 'sm', attrs: `data-route="${k}"` })).join('')}</div></div>`;
         },
         mount: (stage, c) => {
@@ -2986,7 +2989,7 @@ router.on('change', (route) => crumbs.set(route.crumbs))`,
       ['onNavigate(item, index, e)', 'A click on a step that is not the current page. Links still follow their <code>href</code> unless you call <code>e.preventDefault()</code>.'],
       ['bc.items · bc.set(items, { animate }) · bc.expand() · bc.destroy()', '<code>set</code> keeps the steps at the start that match (same <code>id</code>, or the same <code>href</code> and label), slides the rest out and the new ones in. <code>expand</code> opens the folded steps, like pressing “…”.'],
       ['words: { label, more(n) }', 'The name of the <code>&lt;nav&gt;</code> (“Breadcrumb”) and the “…” button (“Show 3 more”).'],
-      ['--bc-max', 'Longest label before it is cut off with “…” (200px). The whole label shows on hover.'],
+      ['--gk-bc-max', 'Longest label before it is cut off with “…” (200px). The whole label shows on hover.'],
     ],
     notes: '<p>It is a <code>&lt;nav&gt;</code> with an ordered list, so screen readers hear how many steps there are. The separators are hidden from them. The current page is plain text with <code>aria-current="page"</code>. The “…” button says how many steps it hides; after pressing it, focus moves to the first step that appeared. When the row is too narrow, more middle steps fold until it fits (the first step goes last). With reduced motion steps appear and go at once.</p>',
   },
@@ -3047,8 +3050,8 @@ ${rows}
 })
 // place.value · place.option · place.set('${ctry ? 'jp' : 'pkt'}') · place.clear() · place.open()`,
           `<div id="${ctry ? 'country' : 'province'}"></div>`,
-          `/* it fills its box's width; the list is at most --cb-list-h tall */
-#${ctry ? 'country' : 'province'} { max-width: 420px; --cb-list-h: 300px; }`);
+          `/* it fills its box's width; the list is at most --gk-cb-list-h tall */
+#${ctry ? 'country' : 'province'} { max-width: 420px; --gk-cb-list-h: 300px; }`);
         },
       },
       {
@@ -3099,7 +3102,7 @@ const who = combobox(document.querySelector('#assignee'), {
       ['onChange(value, option, cb) · onInput(text, cb)', '<code>onChange</code> runs when the pick changes (<code>null</code> when cleared). Typed text kept with <code>allowCustom</code> comes as <code>{ value, label, custom: true }</code>.'],
       ['cb.value · cb.option · cb.isOpen · cb.set(value) · cb.clear() · cb.open() · cb.close() · cb.focus() · cb.setOptions(list) · cb.destroy()', '<code>set</code> picks without calling <code>onChange</code>.'],
       ['words: { placeholder, empty, loading, error, retry, clear, toggle, custom, min, results, chosen, cleared }', 'Every text it shows or reads out. <code>custom(text)</code>, <code>min(n)</code>, <code>results(n)</code> and <code>chosen(label)</code> are functions.'],
-      ['--cb-list-h', 'Tallest the list gets (300px). It opens upwards when there is no room below.'],
+      ['--gk-cb-list-h', 'Tallest the list gets (300px). It opens upwards when there is no room below.'],
     ],
     notes: '<p>The field is an ARIA 1.2 <code>combobox</code> (<code>aria-expanded</code>, <code>aria-controls</code>, <code>aria-autocomplete="list"</code>, <code>aria-activedescendant</code>) and the list a <code>listbox</code> of <code>option</code>s, with groups as labelled <code>group</code>s; focus never leaves the field. ↓ opens (Alt + ↓ opens without moving), ↑ ↓ move, Home / End jump to the first or last row, Enter picks, Escape closes and puts the pick back, a second Escape clears, Tab just closes. Leaving the field with empty text clears the pick (when <code>clearable</code>); with <code>allowCustom</code> the typed text is kept. Matching ignores accents and upper/lower case. A hidden status line reads out the number of results and the pick. With reduced motion the list appears at once, the highlight jumps and the pick doesn’t travel.</p>',
   },
@@ -3152,7 +3155,7 @@ const invoices = fileDrop(document.querySelector('#invoices'), {
   onChange: (files) => save(invoices.value),       // the results of finished uploads
 })`,
           '<div id="invoices"></div>',
-          `#invoices { max-width: 520px; }${c.compact ? '' : '\n#invoices .fd { --fd-zone-h: 160px; }   /* height of the drop zone */'}`);
+          `#invoices { max-width: 520px; }${c.compact ? '' : '\n#invoices .gk-fd { --gk-fd-zone-h: 160px; }   /* height of the drop zone */'}`);
         },
       },
       {
@@ -3164,7 +3167,7 @@ const invoices = fileDrop(document.querySelector('#invoices'), {
           { type: 'seg', key: 'when', label: 'Upload', options: [['add', 'Straight away'], ['send', 'When sending']], value: 'add' },
           { type: 'button', key: 'samples', label: 'Add sample receipts', icon: 'image', run: async (stage) => { const fd = stage.querySelector('.cp-fd-form').__fd; fd?.add([await fdReceipt(7), await fdReceipt(8)]); } },
         ],
-        html: (c) => { const T = FD_T[c.lang]; return `<form class="card cp-fd-form"><h3>${esc(T.title)}</h3><label class="cp-fd-field"><small>${esc(T.what)}</small><input class="input" name="what" value="${esc(T.whatV)}"></label><label class="cp-fd-field"><small>${esc(T.amount)}</small><input class="input" name="amount" inputmode="decimal" value="1,280.00"></label><div class="cp-fd-field"><small>${esc(T.files)}</small><div class="cp-fd-box"></div></div>${C.btn(T.send, { variant: 'primary', icon: 'send', type: 'submit', block: true })}</form>`; },
+        html: (c) => { const T = FD_T[c.lang]; return `<form class="gk-card cp-fd-form"><h3>${esc(T.title)}</h3><label class="cp-fd-field"><small>${esc(T.what)}</small><input class="gk-input" name="what" value="${esc(T.whatV)}"></label><label class="cp-fd-field"><small>${esc(T.amount)}</small><input class="gk-input" name="amount" inputmode="decimal" value="1,280.00"></label><div class="cp-fd-field"><small>${esc(T.files)}</small><div class="cp-fd-box"></div></div>${C.btn(T.send, { variant: 'primary', icon: 'send', type: 'submit', block: true })}</form>`; },
         mount: (stage, c) => {
           const T = FD_T[c.lang], form = stage.querySelector('.cp-fd-form'), save = form.querySelector('button[type="submit"]');
           const fd = C.fileDrop(form.querySelector('.cp-fd-box'), { accept: '.pdf,image/*', maxSize: 5 * FD_MB, maxFiles: 4, compact: true, auto: c.when === 'add', upload: fdFake, words: T.words });
@@ -3204,10 +3207,10 @@ form.addEventListener('submit', async (e) => {
   await api.sendClaim({ what: form.what.value, amount: form.amount.value, receipts: files.map((f) => f.id) })
 })`,
           `<form>
-  <input class="input" name="what">
-  <input class="input" name="amount" inputmode="decimal">
+  <input class="gk-input" name="what">
+  <input class="gk-input" name="amount" inputmode="decimal">
   <div class="receipts"></div>
-  <button type="submit" class="btn btn--primary">${th ? 'ส่งเรื่องเบิก' : 'Send claim'}</button>
+  <button type="submit" class="gk-btn gk-btn--primary">${th ? 'ส่งเรื่องเบิก' : 'Send claim'}</button>
 </form>`,
           `/* nothing to add: it fills the width of its box */`);
         },
@@ -3219,7 +3222,7 @@ form.addEventListener('submit', async (e) => {
       ['fd.add(files) · fd.remove(id) · fd.retry(id) · fd.cancel(id) · fd.clear() · fd.browse() · fd.upload() · fd.destroy()', '<code>upload()</code> starts files that wait (with <code>auto: false</code>) and resolves with <code>value</code> once nothing is left to send.'],
       ['onChange(files, fd) · onError({ id, file, name, reason, message, error }, fd)', '<code>reason</code> is <code>type</code>, <code>size</code>, <code>count</code> or <code>upload</code>. Rejected files get a row that says why; only failed uploads can be retried.'],
       ['words: { title, browse, compact, drop, hint, kinds, queued, uploading, done, ready, failed, cancelled, retry, cancel, remove, tooBig, wrongType, tooMany, added, removed, uploaded, problem, size }', '<code>hint({ types, size, maxSize, maxFiles, multiple, accept })</code> writes the small line under the title; <code>size(bytes)</code> formats sizes (2.4 MB).'],
-      ['--fd-zone-h', 'Height of the drop zone (160px; 56px when compact).'],
+      ['--gk-fd-zone-h', 'Height of the drop zone (160px; 56px when compact).'],
     ],
     notes: '<p>The zone is a real <code>&lt;button&gt;</code>: Enter or Space opens the file picker, and pasting files works while it (or a row) has focus. Dragging over the page lights it up; the highlight over the zone counts enter and leave events so it never flickers over the text inside. A hidden status line reads out what was added, rejected, uploaded or removed, and each bar is a <code>progressbar</code>. Image previews use object URLs that are released when a row is removed or the zone is destroyed. With reduced motion rows appear and leave at once and the zone doesn’t lift; the bars still show progress.</p>',
   },
@@ -3279,9 +3282,9 @@ load()
 
 // “Load again”: placeholders over the list at the same height, then the new rows
 document.querySelector('#reload').addEventListener('click', () => { team.loading(true); load() })`,
-          '<button type="button" id="reload" class="btn btn--sm">Load again</button>\n<div id="team"></div>',
+          '<button type="button" id="reload" class="gk-btn gk-btn--sm">Load again</button>\n<div id="team"></div>',
           `#team { max-width: 560px; }
-#team .sk { --sk-gap: 14px; --sk-speed: 2s;${c.look === 'card' ? ' --sk-card: 150px;' : ''} }   /* space between rows, one sweep${c.look === 'card' ? ', smallest card' : ''} */`);
+#team .gk-sk { --gk-sk-gap: 14px; --gk-sk-speed: 2s;${c.look === 'card' ? ' --gk-sk-card: 150px;' : ''} }   /* space between rows, one sweep${c.look === 'card' ? ', smallest card' : ''} */`);
         },
       },
       {
@@ -3321,8 +3324,8 @@ document.querySelector('#reload').addEventListener('click', () => { team.loading
         code: (c) => {
           const th = c.lang === 'th', T = SK_SHOP[c.lang];
           const words = th ? "\n  words: { loading: 'กำลังโหลดสินค้า…', loaded: 'โหลดสินค้าแล้ว' },   // what screen readers hear" : '';
-          const css = `#shop .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
-#shop .sk { --sk-card: 150px; }   /* placeholder cards as wide as the real ones */`;
+          const css = `#shop .gk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+#shop .gk-sk { --gk-sk-card: 150px; }   /* placeholder cards as wide as the real ones */`;
           if (c.mode === 'custom') {
             return tabsOf(`import { skeleton } from '@gecko-ui-kit/components'
 
@@ -3340,11 +3343,11 @@ shop.reveal()   // the grey bars fade and the real text fades in where they were
 
 // later: shop.loading(true) draws the bars over whatever is there now`,
             `<div id="shop">
-  <div class="grid">
+  <div class="gk-grid">
     <article class="product">
 ${c.media ? '      <img data-sk src="product.jpg" alt="" width="300" height="188">\n' : ''}      <h4 data-sk>${T.sample}</h4>
       <p data-sk>฿000</p>
-      <button type="button" class="btn btn--sm">${T.add}</button>
+      <button type="button" class="gk-btn gk-btn--sm">${T.add}</button>
     </article>
     <!-- …more cards -->
   </div>
@@ -3359,9 +3362,9 @@ const shop = skeleton(document.querySelector('#shop'), {
 })
 
 const products = await fetch('/api/products').then((r) => r.json())
-shop.reveal(\`<div class="grid">\${products.map((p) => \`
+shop.reveal(\`<div class="gk-grid">\${products.map((p) => \`
   <article class="product">${c.media ? '<img src="${p.photo}" alt="">' : ''}<h4>\${p.name}</h4><p>฿\${p.price}</p>
-    <button type="button" class="btn btn--sm">${T.add}</button></article>\`).join('')}</div>\`)`,
+    <button type="button" class="gk-btn gk-btn--sm">${T.add}</button></article>\`).join('')}</div>\`)`,
           '<div id="shop"></div>', css);
         },
       },
@@ -3371,9 +3374,9 @@ shop.reveal(\`<div class="grid">\${products.map((p) => \`
       ["look: 'custom' · data-sk", 'The content already inside <code>el</code> stays, and every element marked <code>data-sk</code> becomes a grey block of its own size and corners. Plain text gets one rounded bar per line, as long as the line. <code>data-sk="box"</code> or <code>"circle"</code> forces a shape. Give images a width and height so they keep their size while loading.'],
       ['sk.reveal(content, { stagger }) → Promise', 'Content is an HTML string, a Node, or <code>(box) =&gt; …</code> that fills the box (it may return HTML). The placeholders fade row by row while the real rows rise in (<code>stagger: false</code> fades it in as one), and the height moves from the skeleton’s to the real one. With no content it shows what is already there (for <code>custom</code>: after you filled in the text). Called while content is showing, it swaps old for new.'],
       ['sk.loading(true) → Promise · sk.loading(false)', 'Placeholders over the current content again, keeping its height (enough rows are drawn to fill it). <code>loading(false)</code> is the same as <code>reveal()</code>.'],
-      ['sk.busy · sk.content · sk.destroy({ keep })', '<code>content</code> is the element that holds the real content (inside <code>.sk</code>). <code>destroy({ keep: true })</code> leaves the content in <code>el</code> without the wrapper.'],
+      ['sk.busy · sk.content · sk.destroy({ keep })', '<code>content</code> is the element that holds the real content (inside <code>.gk-sk</code>). <code>destroy({ keep: true })</code> leaves the content in <code>el</code> without the wrapper.'],
       ["skeletonHtml(look, { rows, avatar, media, lines, cols, shimmer, label, words })", 'The same placeholder markup as an HTML string, for pages that render HTML themselves (not for <code>custom</code>). Swap it for the content when it arrives.'],
-      ['--sk-base · --sk-hi · --sk-speed · --sk-gap · --sk-card', 'Block colour, the sweeping light, one sweep (2s), space between rows (14px), smallest card width (180px).'],
+      ['--gk-sk-base · --gk-sk-hi · --gk-sk-speed · --gk-sk-gap · --gk-sk-card', 'Block colour, the sweeping light, one sweep (2s), space between rows (14px), smallest card width (180px).'],
     ],
     notes: '<p>While loading, <code>el</code> has <code>aria-busy="true"</code>, the content is <code>inert</code>, and a hidden status line says “Loading…” (then “Loaded”); the grey blocks are hidden from screen readers. The sweep is one light for the whole screen, so it crosses every block at the same moment. With reduced motion (or <code>shimmer: false</code>) the blocks stay still — no sweep and no pulsing — and the content swaps in at once.</p>',
   },
@@ -3402,7 +3405,7 @@ shop.reveal(\`<div class="grid">\${products.map((p) => \`
           M.reduceMotion(c.rm ? true : null);
           const slot = stage.querySelector('.cp-al-slot');
           const a = slot.__al = C.alert(slot, { tone: c.tone, look: c.look, ...AL_MSG[c.tone], dismissible: c.dismiss, actions: alActions(c.tone, c.acts) });
-          const save = stage.querySelector('.cp-al-foot .btn');
+          const save = stage.querySelector('.cp-al-foot .gk-btn');
           save.addEventListener('click', () => alSay(stage, c, a.tone === 'good' ? 'bad' : 'good'));
           return () => { a.destroy(); M.reduceMotion(null); };
         },
@@ -3433,15 +3436,15 @@ form.addEventListener('submit', async (e) => {
   if (!note.open) note.show()   // grow it back if it was closed
 })
 // note.shake() — a nudge when the same message shows again · await note.close()`,
-            `<form id="shop-form" class="card">
+            `<form id="shop-form" class="gk-card">
   <div id="save-note"></div>
-  <label class="field"><span>Shop name</span><input class="input" value="Corner Bakery"></label>
-  <label class="field"><span>Contact email</span><input class="input" type="email" value="hello@example.com"></label>
-  <button class="btn btn--primary btn--sm">Save</button>
+  <label class="gk-field"><span>Shop name</span><input class="gk-input" value="Corner Bakery"></label>
+  <label class="gk-field"><span>Contact email</span><input class="gk-input" type="email" value="hello@example.com"></label>
+  <button class="gk-btn gk-btn--primary gk-btn--sm">Save</button>
 </form>`,
             c.look === 'banner'
-              ? '#save-note { margin: -18px -18px 16px; }   /* the bar runs edge to edge of the card */\n#save-note .al__box { border-radius: var(--r-lg) var(--r-lg) 0 0; }'
-              : '#save-note { margin-bottom: 14px; }\n/* (optional) your own colours for a tone */\n#save-note .al--info { --al-c: #0e7c86; --al-soft: #e0f4f5; --al-on: #fff; }');
+              ? '#save-note { margin: -18px -18px 16px; }   /* the bar runs edge to edge of the card */\n#save-note .gk-al__box { border-radius: var(--gk-r-lg) var(--gk-r-lg) 0 0; }'
+              : '#save-note { margin-bottom: 14px; }\n/* (optional) your own colours for a tone */\n#save-note .gk-al--info { --gk-al-c: #0e7c86; --gk-al-soft: #e0f4f5; --gk-al-on: #fff; }');
         },
       },
       {
@@ -3515,7 +3518,7 @@ addEventListener('online', () => {
       ['a.update({ tone, title, body, icon, actions })', 'Changes it in place: colours cross-fade, the icon spins out and the new one pops in, the old text slides up and away while the new text slides in, and the height follows. Only what you pass changes. While closed it just remembers the new message for <code>show()</code>.'],
       ['a.close() → Promise · a.show() → Promise', '<code>close</code> folds it away (the height closes smoothly), then empties <code>el</code> and calls <code>onClose(a)</code>. <code>show</code> grows it back; called while it is closing, it opens again from where it is.'],
       ['a.shake() · a.open · a.tone · a.destroy()', '<code>shake</code> nudges it (and wiggles the icon) — for “it’s still wrong”. Nothing happens with reduced motion.'],
-      ['--al-c · --al-soft · --al-on', 'The tone colour, the soft background (soft and banner), and the text on the solid look. Set them on <code>.al</code> or on <code>.al--good</code> etc. to use your own colours.'],
+      ['--gk-al-c · --gk-al-soft · --gk-al-on', 'The tone colour, the soft background (soft and banner), and the text on the solid look. Set them on <code>.gk-al</code> or on <code>.gk-al--good</code> etc. to use your own colours.'],
     ],
     notes: '<p>Screen readers: the text is a live region — <code>role="status"</code> (polite) for info and good, <code>role="alert"</code> (assertive) for warn and bad — so an <code>update()</code> is read out. The buttons sit outside it, so they are not read with every change. The close button is a real button named by <code>words.close</code>; Esc closes it while focus is inside. If focus was on the close button, move it somewhere useful in <code>onClose</code>. With reduced motion it opens, changes and closes at once, with no colour fade.</p>',
   },
@@ -3597,7 +3600,7 @@ chart.update({ series: [
 // chart.toggle('Last year') · chart.highlight(3) · chart.destroy()`,
           '<div id="revenue"></div>',
           `#revenue { max-width: 760px; }
-#revenue .lc__line { stroke-width: 2.5; }      /* thicker lines */`);
+#revenue .gk-lc__line { stroke-width: 2.5; }      /* thicker lines */`);
         },
       },
       {
@@ -3646,7 +3649,7 @@ const income = lineChart(document.querySelector('#income'), {
 })`,
           '<div id="income"></div>',
           `#income { max-width: 760px; }
-#income .lc__tip { min-width: 170px; }   /* a wider card for long names */`);
+#income .gk-lc__tip { min-width: 170px; }   /* a wider card for long names */`);
         },
       },
     ],
@@ -3656,7 +3659,7 @@ const income = lineChart(document.querySelector('#income'), {
       ['chart.toggle(name, on?) → shown · chart.highlight(index | -1)', '<code>toggle</code> hides or shows a series like its legend key (the last one shown stays). <code>highlight</code> moves the crosshair from code.'],
       ['onPoint(index, { label, values }, chart)', 'Runs when the crosshair moves to another label; <code>index</code> is <code>-1</code> when it hides. <code>values</code> is <code>{ [series name]: value }</code>.'],
       ['words: { label, keys, x, total, none, shown, hidden, point, range, summary }', 'Every text a person can see or hear. <code>point(label, parts)</code>, <code>range(name, first, last, lo, hi)</code> and <code>summary(label, n, parts)</code> are functions.'],
-      ['.lc__line · .lc__area · .lc__tip · --c', 'Style the parts with CSS; each series sets <code>--c</code> to its colour.'],
+      ['.gk-lc__line · .gk-lc__area · .gk-lc__tip · --gk-c', 'Style the parts with CSS; each series sets <code>--gk-c</code> to its colour.'],
     ],
     notes: '<p>The drawing is an <code>svg</code> with <code>role="img"</code> and a spoken summary (the first, last, lowest and highest value of each series), and the full data is in a visually hidden <code>&lt;table&gt;</code>. The chart can take focus: ← → (and Home / End) move the crosshair and each month is read out; Esc hides it. Legend keys are buttons with <code>aria-pressed</code>. Smooth lines use a monotone curve, so a line never bulges above or below the points it joins. With reduced motion the lines appear at once, changes jump to the new values and the crosshair jumps.</p>',
   },
@@ -3676,7 +3679,7 @@ const income = lineChart(document.querySelector('#income'), {
         html: () => `<div class="cp-vl"><div class="cp-vl__bar">${C.searchbox('Search 10,000 contacts…')}<span class="cp-vl__count" aria-hidden="true"></span></div><div class="cp-vl__list"></div></div>`,
         mount: (stage, c) => {
           const all = vlContacts(), auto = c.rowh === 'auto';
-          const count = stage.querySelector('.cp-vl__count'), input = stage.querySelector('.searchbox input');
+          const count = stage.querySelector('.cp-vl__count'), input = stage.querySelector('.gk-searchbox input');
           const list = C.virtualList(stage.querySelector('.cp-vl__list'), {
             items: all, rowHeight: auto ? 'auto' : 56, estimate: 64, height: 380, overscan: c.over, selectable: c.sel,
             label: 'Contacts', words: { empty: 'No contacts match' },
@@ -3698,7 +3701,7 @@ const income = lineChart(document.querySelector('#income'), {
           const auto = c.rowh === 'auto';
           return tabsOf(`import { virtualList } from '@gecko-ui-kit/components'
 
-const row = (p) => \`<span class="av">\${p.ini}</span>
+const row = (p) => \`<span class="gk-av">\${p.ini}</span>
   <span class="who"><b>\${p.name}</b><small>\${p.role} · \${p.city}</small>${auto ? "${p.note ? `<em>${p.note}</em>` : ''}" : ''}</span>\`
 
 const list = virtualList(document.querySelector('#contacts'), {
@@ -3719,9 +3722,9 @@ search.addEventListener('input', () => {
   const q = search.value.trim().toLowerCase()
   list.update(contacts.filter((p) => p.name.toLowerCase().includes(q)))   // stays on the same row when it can
 })`,
-          '<input id="search" class="input" placeholder="Search 10,000 contacts…">\n<span id="counter"></span>\n<div id="contacts"></div>',
-          `#contacts { border: 1px solid var(--line); border-radius: 16px; }
-#contacts .vl__row { border-bottom: 1px solid var(--line); }${auto ? '\n#contacts .vl__row { padding-block: 10px; }   /* auto rows: padding counts in the measured height */' : ''}`);
+          '<input id="search" class="gk-input" placeholder="Search 10,000 contacts…">\n<span id="counter"></span>\n<div id="contacts"></div>',
+          `#contacts { border: 1px solid var(--gk-line); border-radius: 16px; }
+#contacts .gk-vl__row { border-bottom: 1px solid var(--gk-line); }${auto ? '\n#contacts .gk-vl__row { padding-block: 10px; }   /* auto rows: padding counts in the measured height */' : ''}`);
         },
       },
       {
@@ -3738,7 +3741,7 @@ search.addEventListener('input', () => {
         ],
         html: (c) => {
           const T = VL_T[c.lang];
-          return `<div class="cp-vl"><form class="cp-vl__bar cp-vl__jump"><label>${esc(T.row)}<input class="input input--sm" type="number" min="1" max="5000" value="2500" inputmode="numeric"></label>`
+          return `<div class="cp-vl"><form class="cp-vl__bar cp-vl__jump"><label>${esc(T.row)}<input class="gk-input gk-input--sm" type="number" min="1" max="5000" value="2500" inputmode="numeric"></label>`
             + `<span class="cp-vl__of">${esc(T.of)}</span>${C.btn(esc(T.go), { variant: 'primary', size: 'sm', type: 'submit', iconRight: 'arrowR' })}</form><div class="cp-vl__list"></div></div>`;
         },
         mount: (stage, c) => {
@@ -3779,8 +3782,8 @@ jumpForm.addEventListener('submit', async (e) => {
   list.select(i, { scroll: false })     // pick it: the highlight slides onto it
 })`,
           `<form id="jumpForm">
-  <label>${esc(T.row)} <input id="rowInput" class="input" type="number" min="1" max="5000" value="2500"></label>
-  <button class="btn btn--primary">${esc(T.go)}</button>
+  <label>${esc(T.row)} <input id="rowInput" class="gk-input" type="number" min="1" max="5000" value="2500"></label>
+  <button class="gk-btn gk-btn--primary">${esc(T.go)}</button>
 </form>
 <div id="bookings"></div>`);
         },
@@ -3792,7 +3795,7 @@ jumpForm.addEventListener('submit', async (e) => {
       ["list.scrollTo(index, { align, smooth }) → Promise", "<code>align: 'auto' | 'start' | 'center' | 'end'</code> — <code>'auto'</code> only scrolls when the row is out of view. <code>smooth</code> glides there. The promise resolves <code>true</code> when it arrives, <code>false</code> if a wheel or touch stopped it."],
       ['list.select(index, { scroll }) · list.selected · list.active', 'Pick a row from code (selectable). <code>selected</code> is the picked row’s index (-1 when none), <code>active</code> the row with the highlight.'],
       ['list.range → { start, end, rendered, count } · list.count · list.item(i) · list.refresh() · list.destroy()', '<code>start</code> / <code>end</code> are the first and last rows in view, <code>rendered</code> the rows in the page. <code>refresh()</code> draws the visible rows again (after you change an item in place).'],
-      ['words: { label, empty, count } · --vl-h · --vl-row', '<code>count(n)</code> is announced when <code>update</code> changes the number of rows. <code>--vl-h</code> and <code>--vl-row</code> are the viewport and row heights.'],
+      ['words: { label, empty, count } · --gk-vl-h · --gk-vl-row', '<code>count(n)</code> is announced when <code>update</code> changes the number of rows. <code>--gk-vl-h</code> and <code>--gk-vl-row</code> are the viewport and row heights.'],
     ],
     notes: '<p>The rows carry <code>aria-setsize</code> and <code>aria-posinset</code>, so screen readers say “row 2,500 of 5,000” even though only a few rows exist. A plain list is a focusable <code>list</code> you can scroll with the keyboard. With <code>selectable</code> it is a <code>listbox</code>: focus stays on the list and <code>aria-activedescendant</code> points at the active <code>option</code>; ↑ ↓ PageUp PageDown Home End move it and keep it in view, Enter or Space picks it (<code>aria-selected</code>). Row elements are reused, so keep state in your items, not in the row elements. With reduced motion rows appear at once, <code>scrollTo</code> jumps and the highlight moves without sliding.</p>',
   },
@@ -3865,7 +3868,7 @@ const team = calendar(document.querySelector('#team'), {
 // team.addEvent({ id, title, start }) · team.removeEvent(id) · team.setEvents(list) · team.events`,
           '<div id="team"></div>',
           `#team { max-width: 900px; }
-#team .cal { --cal-lane: 23px; --cal-head: 32px; }   /* height of each event row, room for the date */`);
+#team .gk-cal { --gk-cal-lane: 23px; --gk-cal-head: 32px; }   /* height of each event row, room for the date */`);
         },
       },
       {
@@ -3877,7 +3880,7 @@ const team = calendar(document.querySelector('#team'), {
           { type: 'seg', key: 'max', label: 'Bars per day', options: [['3', '3'], ['4', '4']], value: '3' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
         ],
-        html: (c) => `<div class="cp-cal-book${c.size === 'sm' ? '' : ' is-wide'}"><div class="cp-cal-book__cal"></div><div class="cp-cal-list" aria-live="polite"></div></div>`,
+        html: (c) => `<div class="cp-cal-book${c.size === 'sm' ? '' : ' gk-is-wide'}"><div class="cp-cal-book__cal"></div><div class="cp-cal-list" aria-live="polite"></div></div>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
           const box = stage.querySelector('.cp-cal-book__cal'), list = stage.querySelector('.cp-cal-list');
@@ -3912,7 +3915,7 @@ const studio = calendar(document.querySelector('#studio'), {
       ['cal.month · cal.value · cal.events', 'The first day of the month on show, the picked day, and the events as they are now (a moved event keeps the shape of its dates: a string stays a string, a Date keeps its time).'],
       ['cal.go(date) · cal.next() · cal.prev() · cal.today() · cal.select(date)', 'Change month (the weeks slide the way you go) or pick a day from code. <code>select(null)</code> clears.'],
       ['cal.setEvents(events) · cal.addEvent(event) · cal.removeEvent(id) · cal.destroy()', 'New events pop in; removed ones shrink away.'],
-      ['--cal-lane · --cal-head · --cal-more', 'Height of each event row (23px), of the space for the date (32px) and of the “+2 more” row (20px).'],
+      ['--gk-cal-lane · --gk-cal-head · --gk-cal-more', 'Height of each event row (23px), of the space for the date (32px) and of the “+2 more” row (20px).'],
     ],
     notes: '<p>The month is an ARIA <code>grid</code>: weeks are rows, days are <code>gridcell</code>s with a date button (only one day is in the Tab order, and Tab goes on into that day’s events). ← → ↑ ↓ move a day or a week and cross into the next or last month, Home / End go to the start or end of the week, Page Up / Page Down a month (with Shift a year), Enter picks the day. Events are buttons; with <code>draggable</code>, Alt + arrow keys move the focused one. “+2 more” opens a small dialog with every event of that day; Esc closes it. With reduced motion months swap at once and events land without the bounce.</p>',
   },
@@ -3973,7 +3976,7 @@ const checkout = wizard(document.querySelector('#checkout'), {
         '<div id="checkout"></div>',
         `#checkout { max-width: 560px; }
 /* a radio drawn as a card */
-.pay-card:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); }`),
+.pay-card:has(input:checked) { border-color: var(--gk-accent); background: var(--gk-accent-soft); }`),
       },
       {
         title: 'Sign up (Thai)',
@@ -4031,7 +4034,7 @@ const signup = wizard(document.querySelector('#signup'), {
     ],
     api: [
       ['wizard(el, { steps, start, linear, header, level, label, words, onStep, onFinish })', "A step is <code>{ id, title, sub, content, validate, optional }</code>. <code>content</code> is HTML or a Node; fields stay in the page between steps. <code>header: 'steps' | 'bar' | 'none'</code>. <code>linear</code> (default true): the steps along the top can go back, but forward only past finished (or optional) steps. <code>level</code>: heading level of the panel titles (3)."],
-      ['validate(panel, wz) → true | \'message\' | Promise', "Runs on Next. A message is shown in the panel and read out; set <code>aria-invalid=\"true\"</code> on the field at fault and it is marked (its <code>.field</code> or <code>[data-field]</code> wrapper gets <code>.is-bad</code>), shaken and focused. A Promise shows a spinner on Next until it settles. Without <code>validate</code> the browser’s own checks run (<code>required</code>, <code>type=\"email\"</code>, <code>pattern</code>…)."],
+      ['validate(panel, wz) → true | \'message\' | Promise', "Runs on Next. A message is shown in the panel and read out; set <code>aria-invalid=\"true\"</code> on the field at fault and it is marked (its <code>.gk-field</code> or <code>[data-field]</code> wrapper gets <code>.gk-is-bad</code>), shaken and focused. A Promise shows a spinner on Next until it settles. Without <code>validate</code> the browser’s own checks run (<code>required</code>, <code>type=\"email\"</code>, <code>pattern</code>…)."],
       ['onStep(index, wz) · onFinish(values, wz)', '<code>onFinish</code> gets every named field — <code>{ name: value }</code>, checkboxes as true / false (a list when several share a name), radios as the picked value, and library switches and checkboxes with <code>data-name</code>. It may return a Promise (spinner on the button); <code>false</code> or a message keeps the last step open.'],
       ['wz.index · wz.values · wz.finished', '<code>index</code> counts from 0 and is <code>steps.length</code> once finished.'],
       ['wz.next() → Promise&lt;boolean&gt; · wz.back() · wz.go(i) · wz.reset() · wz.setBusy(on) · wz.destroy()', '<code>go</code> moves without checking; <code>reset</code> puts the fields back as they started and goes to the first step.'],
@@ -4096,7 +4099,7 @@ chart.set([
 // chart.select('Tea') · chart.select(-1) · chart.data · chart.total · chart.destroy()`,
           '<div id="sales"></div>',
           `#sales { max-width: 620px; }
-#sales .dnt__slice { cursor: default; }   /* style the parts with CSS; each slice sets --c */`);
+#sales .gk-dnt__slice { cursor: default; }   /* style the parts with CSS; each slice sets --gk-c */`);
         },
       },
       {
@@ -4140,7 +4143,7 @@ ${dntTeam(c.lang).map((d) => `    { label: ${q(d.label)}, value: ${d.value} },`)
   },` : ''}
 })`,
           '<div id="hours"></div>',
-          `#hours { max-width: 620px; }${c.size < 170 ? '\n#hours .dnt__val { font-size: 15px; }   /* a smaller number in a small ring */' : ''}`);
+          `#hours { max-width: 620px; }${c.size < 170 ? '\n#hours .gk-dnt__val { font-size: 15px; }   /* a smaller number in a small ring */' : ''}`);
         },
       },
     ],
@@ -4150,7 +4153,7 @@ ${dntTeam(c.lang).map((d) => `    { label: ${q(d.label)}, value: ${d.value} },`)
       ['chart.select(index | label | -1) · chart.data · chart.total · chart.selected', '<code>select</code> picks a slice from code (it does not call <code>onSelect</code>). <code>data</code> is <code>[{ label, value, share }]</code> with <code>share</code> from 0 to 1.'],
       ['onSelect(index, { label, value, share }, chart)', 'Runs when someone picks a slice (click, Enter or a legend row); <code>index</code> is <code>-1</code> and the item <code>null</code> when nothing is picked.'],
       ['words: { label, total, keys, pct, slice, summary, selected, cleared, part, value, share }', 'Every text a person can see or hear. <code>pct(n)</code>, <code>slice(label, value, pct)</code>, <code>summary(label, total, n)</code> and <code>selected(label)</code> are functions.'],
-      ['.dnt__slice · .dnt__key · .dnt__val · --c', 'Style the parts with CSS; each slice and legend row sets <code>--c</code> to its colour.'],
+      ['.gk-dnt__slice · .gk-dnt__key · .gk-dnt__val · --gk-c', 'Style the parts with CSS; each slice and legend row sets <code>--gk-c</code> to its colour.'],
     ],
     notes: '<p>The slices are a <code>listbox</code> with one tab stop: ← → (and Home / End) move between them, Enter or Space picks one and Esc lets go. Each slice is read as “Coffee: $2,480, 43%”. Legend rows are buttons with <code>aria-pressed</code>. The full data, with a total row, is in a visually hidden <code>&lt;table&gt;</code>, and picking is announced. Colours come from the tone tokens, so they follow light and dark mode. With reduced motion the ring appears at once, the total does not count and changes jump to the new shares.</p>',
   },
@@ -4201,7 +4204,7 @@ const sales = gauge(document.querySelector('#today'), {
 sales.set(${c.goal ? 1248 : 1040})${c.goal ? '   // past the goal: the tick pops, "Goal reached"' : ''}`,
           '<div id="today"></div>',
           `#today { max-width: ${c.size}px; margin: 0 auto; }
-#today .gge__fill { stroke: var(--good); }   /* style the parts; the fill uses --c */`);
+#today .gk-gge__fill { stroke: var(--gk-good); }   /* style the parts; the fill uses --gk-c */`);
         },
       },
       {
@@ -4242,7 +4245,7 @@ ${z.map((x) => `    { to: ${x.to}, tone: ${q(x.tone)}, label: ${q(x.label)} },`)
 })
 score.set(64)   // swings back${c.zones ? ' and the arc turns to the warn colour' : ''}`,
           '<div id="score"></div>',
-          `#score .gge__zone { stroke-opacity: .3; }   /* stronger zone tints */`);
+          `#score .gk-gge__zone { stroke-opacity: .3; }   /* stronger zone tints */`);
         },
       },
     ],
@@ -4251,7 +4254,7 @@ score.set(64)   // swings back${c.zones ? ' and the arc turns to the warn colour
       ['gg.set(value) · gg.value', 'Swings from where the needle is now: the arc fills or empties, the needle overshoots a little and settles, the number counts. Above <code>max</code> the arc stays full and the number keeps counting.'],
       ['words: { label, goal, reached, valuetext }', '<code>goal(formattedGoal)</code> and <code>valuetext(value, goal, zone)</code> are functions; <code>reached</code> replaces the goal line once the value gets there.'],
       ['gg.destroy()', 'Stops the motion and empties the element.'],
-      ['.gge__fill · .gge__zone · .gge__needle · .gge__num · --c', 'Style the parts with CSS; the filled arc and each zone set <code>--c</code>.'],
+      ['.gk-gge__fill · .gk-gge__zone · .gk-gge__needle · .gk-gge__num · --gk-c', 'Style the parts with CSS; the filled arc and each zone set <code>--gk-c</code>.'],
     ],
     notes: '<p>The dial is a <code>role="meter"</code> with <code>aria-valuemin</code>, <code>aria-valuemax</code>, <code>aria-valuenow</code> (kept inside the range) and <code>aria-valuetext</code> that says the formatted value, its zone and the goal. Each <code>set()</code> is read out by a polite live region. The drawing itself is hidden from screen readers. With reduced motion the arc, needle and number jump straight to the value.</p>',
   },
@@ -4274,7 +4277,7 @@ score.set(64)   // swings back${c.zones ? ' and the arc turns to the warn colour
           { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => pwmType(stage, '') },
         ],
         html: (c) => `<div class="cp-form cp-pwm">
-          <div class="field"><label for="cp-pwm-new">New password</label>${C.input({ type: 'password', placeholder: `At least ${c.min} characters`, a: 'id="cp-pwm-new" autocomplete="new-password"' })}</div>
+          <div class="gk-field"><label for="cp-pwm-new">New password</label>${C.input({ type: 'password', placeholder: `At least ${c.min} characters`, a: 'id="cp-pwm-new" autocomplete="new-password"' })}</div>
           <p class="cp-note cp-pwm-out"></p></div>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
@@ -4302,12 +4305,12 @@ const pw = passwordMeter(document.querySelector('#new-password'), {
 })
 // pw.score (0–4) · pw.level ('tooWeak' … 'strong') · pw.valid · pw.rules
 // set input.value yourself? call pw.check()`,
-          `<div class="field">
+          `<div class="gk-field">
   <label for="new-password">New password</label>
-  <input class="input" id="new-password" type="password" autocomplete="new-password" placeholder="At least ${c.min} characters">
+  <input class="gk-input" id="new-password" type="password" autocomplete="new-password" placeholder="At least ${c.min} characters">
 </div>`,
           `/* the meter is placed right after the field; colours follow the level */
-.pwm[data-level="strong"] { --pwm-c: var(--good); }${c.list ? '\n.pwm__rules { gap: 7px; }        /* space between the rules */' : ''}`);
+.gk-pwm[data-level="strong"] { --gk-pwm-c: var(--gk-good); }${c.list ? '\n.pwm__rules { gap: 7px; }        /* space between the rules */' : ''}`);
         },
       },
       {
@@ -4320,7 +4323,7 @@ const pw = passwordMeter(document.querySelector('#new-password'), {
         ],
         html: (c) => {
           const T = PWM_TEAM[c.lang];
-          return `<div class="cp-form cp-pwm"><div class="field"><label for="cp-pwm-team">${esc(T.label)}</label>${C.input({ type: 'password', a: 'id="cp-pwm-team" autocomplete="new-password"' })}<small class="field__hint">${esc(T.hint)}</small></div></div>`;
+          return `<div class="cp-form cp-pwm"><div class="gk-field"><label for="cp-pwm-team">${esc(T.label)}</label>${C.input({ type: 'password', a: 'id="cp-pwm-team" autocomplete="new-password"' })}<small class="gk-field__hint">${esc(T.hint)}</small></div></div>`;
         },
         mount: (stage, c) => {
           const T = PWM_TEAM[c.lang];
@@ -4350,10 +4353,10 @@ const pw = passwordMeter(document.querySelector('#team-password'), {
     needs: 'รหัสผ่านต้องมี:', met: 'ผ่านแล้ว', unmet: 'ยังไม่ผ่าน', show: 'แสดงรหัสผ่าน', hide: 'ซ่อนรหัสผ่าน',
   },` : ''}
 })`,
-          `<div class="field">
+          `<div class="gk-field">
   <label for="team-password">${esc(T.label)}</label>
-  <input class="input" id="team-password" type="password" autocomplete="new-password">
-  <small class="field__hint">${esc(T.hint)}</small>
+  <input class="gk-input" id="team-password" type="password" autocomplete="new-password">
+  <small class="gk-field__hint">${esc(T.hint)}</small>
 </div>`);
         },
       },
@@ -4365,7 +4368,7 @@ const pw = passwordMeter(document.querySelector('#team-password'), {
           { type: 'seg', key: 'size', label: 'Field size', options: [['md', 'Regular'], ['sm', 'Small']], value: 'md' },
           { type: 'switch', key: 'shown', label: 'Start with letters visible', value: false },
         ],
-        html: (c) => `<div class="cp-form cp-pwm"><div class="field"><label for="cp-pwm-in">Password</label><input class="input${c.size === 'sm' ? ' input--sm' : ''}" id="cp-pwm-in" type="password" autocomplete="current-password" value="kettle-2024"></div><p class="cp-note cp-pwm-out" aria-live="polite"></p></div>`,
+        html: (c) => `<div class="cp-form cp-pwm"><div class="gk-field"><label for="cp-pwm-in">Password</label><input class="gk-input${c.size === 'sm' ? ' gk-input--sm' : ''}" id="cp-pwm-in" type="password" autocomplete="current-password" value="kettle-2024"></div><p class="cp-note cp-pwm-out" aria-live="polite"></p></div>`,
         mount: (stage, c) => {
           const out = stage.querySelector('.cp-pwm-out');
           const show = (on) => { out.innerHTML = on ? 'Letters <b>visible</b>' : 'Letters <b>hidden</b>'; };
@@ -4381,12 +4384,12 @@ const eye = passwordToggle(document.querySelector('#password'), {
 })${c.shown ? `
 eye.show(true)          // start with the letters visible (the slash draws in)` : ''}
 // eye.shown · eye.show(false) · eye.destroy() puts the field back as it was`,
-        `<div class="field">
+        `<div class="gk-field">
   <label for="password">Password</label>
-  <input class="input${c.size === 'sm' ? ' input--sm' : ''}" id="password" type="password" autocomplete="current-password">
+  <input class="gk-input${c.size === 'sm' ? ' gk-input--sm' : ''}" id="password" type="password" autocomplete="current-password">
 </div>`,
         c.size === 'sm' ? `/* the eye shrinks to fit a small field (already in @gecko-ui-kit/components/style.css) */
-.pwm__wrap > .input--sm ~ .pwm__eye { width: 28px; height: 28px; }` : ''),
+.gk-pwm__wrap > .gk-input--sm ~ .gk-pwm__eye { width: 28px; height: 28px; }` : ''),
       },
     ],
     api: [
@@ -4395,7 +4398,7 @@ eye.show(true)          // start with the letters visible (the slash draws in)` 
       ['pw.check() · pw.reveal(on) · pw.destroy()', '<code>check</code> re-reads the field after you set its value in code (it also runs on the form’s reset). <code>destroy</code> removes the meter and the eye and puts the field back.'],
       ['passwordToggle(input, { words: { show, hide }, onToggle })', 'Only the show / hide eye. Returns <code>{ shown, show(on), button, destroy() }</code>.'],
       ['words', '<code>{ empty, tooWeak, weak, okay, strong, strength(level), needs, length(n), case, number, symbol, met, unmet, show, hide }</code>.'],
-      ['--pwm-c · .pwm[data-level]', 'The colour of the bars, word and padlock, set per level (red, amber, amber-green, green). Override it per level in your CSS.'],
+      ['--gk-pwm-c · .gk-pwm[data-level]', 'The colour of the bars, word and padlock, set per level (red, amber, amber-green, green). Override it per level in your CSS.'],
     ],
     notes: '<p>The level word and the rules are linked to the field with <code>aria-describedby</code>, so a screen reader reads them when the field gets focus, and each rule says “done” or “not yet”. A polite live region reads the new level only when it changes, a moment after typing stops. The eye is a real button whose name switches between “Show password” and “Hide password”. With reduced motion the bars, ticks, word and padlock change at once.</p>',
   },
@@ -4465,9 +4468,9 @@ const auth = authForm(document.querySelector('#auth'), {
 // auth.mode · auth.setMode('up') · auth.values · auth.setError('email', '…') · auth.reset() · auth.destroy()`,
           '<div id="auth"></div>',
           `/* the card is 380px wide at most; make it wider or narrower here */
-#auth .auth { width: min(${c.confirm ? 400 : 380}px, 100%); }${c.meter ? `
+#auth .gk-auth { width: min(${c.confirm ? 400 : 380}px, 100%); }${c.meter ? `
 /* the strength meter under the password (see Password strength) */
-#auth .pwm[data-level="strong"] { --pwm-c: var(--good); }` : ''}`);
+#auth .gk-pwm[data-level="strong"] { --gk-pwm-c: var(--gk-good); }` : ''}`);
         },
       },
       {
@@ -4534,7 +4537,7 @@ ${authLit(AUTH_T.th.words)}
           { type: 'seg', key: 'label', label: 'Label', options: [['hidden', 'Hidden'], ['beside', 'Beside'], ['under', 'Under']], value: 'hidden' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
         ],
-        html: (c) => `<div class="cp-spinner-stage">${C.spinner({ size: c.size, tone: c.tone, speed: c.speed, track: c.track, label: SPN_LABEL[c.label], stack: c.label === 'under', cls: c.rm ? 'orb--still' : '' })}</div>`,
+        html: (c) => `<div class="cp-spinner-stage">${C.spinner({ size: c.size, tone: c.tone, speed: c.speed, track: c.track, label: SPN_LABEL[c.label], stack: c.label === 'under', cls: c.rm ? 'gk-orb--still' : '' })}</div>`,
         code: (c) => {
           const o = [+c.size !== 28 ? `size: ${c.size}` : '', c.tone !== 'accent' ? `tone: '${c.tone}'` : '', +c.speed !== 1 ? `speed: ${c.speed}` : '', c.track ? '' : 'track: false',
             c.label !== 'hidden' ? `label: 'Loading…'` : '', c.label === 'under' ? 'stack: true' : ''].filter(Boolean);
@@ -4547,12 +4550,12 @@ reduceMotion(true)   // spinners built after this breathe instead of turning (th
 box.innerHTML = spinner(${o.length ? `{ ${o.join(', ')} }` : ''})${c.label === 'hidden' ? '   // a hidden “Loading…” for screen readers' : ''}
 
 // when the data is here, replace it
-box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still' : '' }), `/* .orb comes from @gecko-ui-kit/components/style.css; the ring is 1em across */
-.orb {
-  --orb-c: var(--${c.tone === 'accent' ? 'accent' : c.tone});      /* set by tone */
-  --orb-w: .11em;          /* ring thickness */
-  --orb-head: .18em;       /* the glowing head */${c.track ? '' : '\n  /* track: false → .orb--bare, no ring behind */'}
-}${c.rm ? '\n/* reduced motion → .orb--still: the comet stays put and the ring breathes */' : ''}`);
+box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'gk-orb--still' : '' }), `/* .gk-orb comes from @gecko-ui-kit/components/style.css; the ring is 1em across */
+.gk-orb {
+  --gk-orb-c: var(--gk-${c.tone === 'accent' ? 'accent' : c.tone});      /* set by tone */
+  --gk-orb-w: .11em;          /* ring thickness */
+  --gk-orb-head: .18em;       /* the glowing head */${c.track ? '' : '\n  /* track: false → .gk-orb--bare, no ring behind */'}
+}${c.rm ? '\n/* reduced motion → .gk-orb--still: the comet stays put and the ring breathes */' : ''}`);
         },
       },
       {
@@ -4567,7 +4570,7 @@ box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still'
         ],
         html: (c) => {
           const T = SPN_T[c.lang];
-          return `<div class="card card--flush cp-spinner-list">
+          return `<div class="gk-card gk-card--flush cp-spinner-list">
             <div class="cp-spinner-list__head"><b>${esc(T.title)}</b>${C.btn(T.refresh, { size: 'sm', icon: 'refresh', cls: 'cp-spinner-refresh' })}</div>
             <div class="cp-spinner-list__body"><ul>${spnRows(T)}</ul></div>
           </div>`;
@@ -4587,7 +4590,7 @@ box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still'
               body.innerHTML = `<ul>${spnRows(T)}</ul>`; body.style.minHeight = '';
               M.rise(body.querySelectorAll('li'), { y: 10 });
               b.disabled = false; b.querySelector('span').textContent = T.refresh;
-              b.querySelector('.orb')?.replaceWith(Object.assign(document.createElement('template'), { innerHTML: icon('refresh') }).content);
+              b.querySelector('.gk-orb')?.replaceWith(Object.assign(document.createElement('template'), { innerHTML: icon('refresh') }).content);
               say(T.done, { tone: 'good' });
             }, c.wait * 1000);
           });
@@ -4597,7 +4600,7 @@ box.innerHTML = renderList(data)`, C.spinner({ ...opts, cls: c.rm ? 'orb--still'
           const T = SPN_T[c.lang];
           return tabsOf(`import { spinner, btn, icon } from '@gecko-ui-kit/components'
 
-const button = box.querySelector('.btn'), list = box.querySelector('.list')
+const button = box.querySelector('.gk-btn'), list = box.querySelector('.list')
 
 button.addEventListener('click', async () => {
   button.disabled = true
@@ -4610,20 +4613,20 @@ button.addEventListener('click', async () => {
   list.innerHTML = renderRows(rows)
   button.disabled = false
   button.querySelector('span').textContent = ${q(T.refresh)}${c.inBtn ? `
-  button.querySelector('.orb').outerHTML = icon('refresh')` : ''}
+  button.querySelector('.gk-orb').outerHTML = icon('refresh')` : ''}
 })`, C.spinner({ size: 36, label: T.loading, stack: true }), c.inBtn ? `/* tone: 'current' takes the button's text colour */
-.btn .orb { margin: 0 1px; }` : '');
+.gk-btn .gk-orb { margin: 0 1px; }` : '');
         },
       },
     ],
     api: [
-      ['spinner(options) → HTML', 'The orbit loader as a string for <code>innerHTML</code>: <code>&lt;span class="orb" role="status"&gt;</code>. Remove or replace it when loading is done.'],
+      ['spinner(options) → HTML', 'The orbit loader as a string for <code>innerHTML</code>: <code>&lt;span class="gk-orb" role="status"&gt;</code>. Remove or replace it when loading is done.'],
       ['size · tone · speed', "Pixels or any CSS length (28; <code>'1.15em'</code> to match the text around it). Tones: accent · ink · muted · good · warn · bad · current (the text colour). Seconds per lap (1)."],
       ['track · label · stack', 'The faint full ring behind (true). Text shown beside it, or under it with <code>stack</code>; without a label a hidden “Loading…” is read out.'],
       ['words · decorative · cls', "<code>words: { loading }</code> for the hidden text. <code>decorative: true</code> hides it from screen readers (inside a button that already says “Saving…”)."],
-      ['--orb-c · --orb-track · --orb-w · --orb-head · --orb-speed', 'Colour, ring colour, ring thickness, head size and lap time in CSS.'],
+      ['--gk-orb-c · --gk-orb-track · --gk-orb-w · --gk-orb-head · --gk-orb-speed', 'Colour, ring colour, ring thickness, head size and lap time in CSS.'],
     ],
-    notes: '<p>The motion is pure CSS (one rotation for tail and head together), so it needs no JavaScript and keeps going while scripts are busy. With <code>prefers-reduced-motion</code>, or <code>reduceMotion(true)</code> before you build it (it adds <code>.orb--still</code>), the comet stops and the ring breathes slowly. Only one spinner per loading area should be a status; mark the others <code>decorative</code>.</p>',
+    notes: '<p>The motion is pure CSS (one rotation for tail and head together), so it needs no JavaScript and keeps going while scripts are busy. With <code>prefers-reduced-motion</code>, or <code>reduceMotion(true)</code> before you build it (it adds <code>.gk-orb--still</code>), the comet stops and the ring breathes slowly. Only one spinner per loading area should be a status; mark the others <code>decorative</code>.</p>',
   },
   heatmap: {
     title: 'Heatmap',
@@ -4701,7 +4704,7 @@ const busy = heatmap(document.querySelector('#busy'), {
           { type: 'switch', key: 'closed', label: 'Closed on Mondays', value: true },
           { type: 'button', key: 'shuffle', label: 'Shuffle', icon: 'refresh', run: (stage) => stage.__hmShuffle?.() },
         ],
-        html: () => '<div class="cp-heatmap is-narrow"><div class="cp-heatmap__head"><b>Shop orders</b><small>Last 16 weeks</small></div><div class="cp-heatmap__map"></div></div>',
+        html: () => '<div class="cp-heatmap gk-is-narrow"><div class="cp-heatmap__head"><b>Shop orders</b><small>Last 16 weeks</small></div><div class="cp-heatmap__map"></div></div>',
         mount: (stage, c) => {
           let seed = 3;
           const opts = (s) => ({ data: hmapOrders(s, c.closed), weeks: 16, tone: c.tone, locale: 'en-GB',
@@ -4729,7 +4732,7 @@ heatmap(document.querySelector('#orders'), {
   },
 })`,
         '<div id="orders"></div>',
-        `#orders .hmap { --hm-max: 18px; }   /* bigger squares (default 16px) */${c.tone === 'rose' ? '\n/* any CSS colour works too: tone: \'#e25577\' */' : ''}`),
+        `#orders .gk-hmap { --gk-hm-max: 18px; }   /* bigger squares (default 16px) */${c.tone === 'rose' ? '\n/* any CSS colour works too: tone: \'#e25577\' */' : ''}`),
       },
     ],
     api: [
@@ -4737,7 +4740,7 @@ heatmap(document.querySelector('#orders'), {
       ['words: { label, keys, less, more, count, tip, cell, range, summary, selected }', "<code>count(value, text)</code> turns a number into “14 bookings” (text is the formatted number); <code>tip(day, count)</code> is the hover card, <code>cell(day, count)</code> what a screen reader reads for a square, <code>summary(label, from, to, total, best)</code> the description of the whole grid, <code>range(lo, hi)</code> the hover text on the key squares."],
       ['onSelect(day) · hm.select(date) · hm.value', 'A click, Enter or Space picks a day and calls <code>onSelect({ date, value, level })</code>. <code>select(date)</code> picks from code without calling it; <code>select(null)</code> clears. <code>value</code> is the picked day as a Date.'],
       ['hm.set(data) · hm.destroy()', 'New numbers re-shade every square in a ripple from the focused (or picked, or last) day; squares that changed level pop.'],
-      ['--hm-c · --hm-max · --hm-min · --hm-gap · --hm-lab · --hm-empty', 'Colour, the largest (16px) and smallest (9px) square, the space between (3px), the width of the weekday names (30px) and the colour of an empty day. Squares shrink to fit the width; below <code>--hm-min</code> the weeks scroll sideways (the latest week starts in view).'],
+      ['--gk-hm-c · --gk-hm-max · --gk-hm-min · --gk-hm-gap · --gk-hm-lab · --gk-hm-empty', 'Colour, the largest (16px) and smallest (9px) square, the space between (3px), the width of the weekday names (30px) and the colour of an empty day. Squares shrink to fit the width; below <code>--gk-hm-min</code> the weeks scroll sideways (the latest week starts in view).'],
     ],
     notes: '<p>The squares are an ARIA <code>grid</code>: weekdays are rows, each day a <code>gridcell</code> with its full date and count as its label, and only one day is in the Tab order. ↑ ↓ move a day, ← → a week, Home / End go to the start or end of that week, Ctrl + Home / End to the first or last day, Page Up / Page Down a month; Enter or Space picks the day and a polite status says so. The grid is described by a summary (dates, total, busiest day). The intro waits until the heatmap scrolls into view. With reduced motion the squares are there at once and new data re-shades without the ripple.</p>',
   },
@@ -4819,7 +4822,7 @@ team.items           // [{ …item, rank }] in rank order`,
           { type: 'button', key: 'sales', label: 'New sales', icon: 'plus', primary: true, run: (stage) => stage.__lbdSales?.() },
           { type: 'button', key: 'lamp', label: 'Desk lamp in / out', icon: 'sparkle', run: (stage) => stage.__lbdLamp?.() },
         ],
-        html: () => '<div class="cp-lbd is-shop"><div class="cp-lbd__head"><b>Best sellers</b><small>This month</small></div><div class="cp-lbd__board"></div></div>',
+        html: () => '<div class="cp-lbd gk-is-shop"><div class="cp-lbd__head"><b>Best sellers</b><small>This month</small></div><div class="cp-lbd__board"></div></div>',
         mount: (stage, c) => {
           const units = Object.fromEntries(LBD_SHOP.map((p) => [p[0], p[3]]));
           const lb = C.leaderboard(stage.querySelector('.cp-lbd__board'), {
@@ -4846,7 +4849,7 @@ const best = leaderboard(document.querySelector('#best'), {
 // when new orders come in
 best.set(products.map(toItem))`,
         '<div id="best"></div>',
-        '#best .lbd { --lbd-c: var(--hue-teal); }   /* bar colour (default var(--accent)) */'),
+        '#best .gk-lbd { --gk-lbd-c: var(--gk-hue-teal); }   /* bar colour (default var(--gk-accent)) */'),
       },
     ],
     api: [
@@ -4854,7 +4857,7 @@ best.set(products.map(toItem))`,
       ['lb.set(items)', 'Rows are matched by <code>id</code>. Each glides to its new rank (FLIP), bars stretch, numbers count; climbers flash and show “▲2”, fallers a quiet “▼1”, new rows slide in marked “New” and rows that drop out fade where they stood. A polite status sums it up (“Malee moved up to 1st”).'],
       ['lb.items · lb.root · lb.destroy()', '<code>items</code>: every item in rank order with its <code>rank</code> (rows beyond <code>max</code> included).'],
       ['words: { label, place, rank, up, down, fresh, freshSr, movedUp, joined, dropped, more }', '<code>place(n)</code> “1st” in announcements, <code>rank(n)</code> the hidden “1st place:” read before each row, <code>up(n)</code> / <code>down(n)</code> the hidden text beside ▲ / ▼, <code>fresh</code> / <code>freshSr</code> the visible and read “New” mark, <code>movedUp(label, place)</code>, <code>joined(label, place)</code>, <code>dropped(label)</code>, <code>more(n)</code> for the summary.'],
-      ['--lbd-c', 'Bar colour (default <code>var(--accent)</code>). Medal colours come from <code>--hue-amber</code> and <code>--hue-slate</code>.'],
+      ['--gk-lbd-c', 'Bar colour (default <code>var(--gk-accent)</code>). Medal colours come from <code>--gk-hue-amber</code> and <code>--gk-hue-slate</code>.'],
     ],
     notes: '<p>The rows are an ordered list (<code>role="list"</code> is set, since the list style is removed). Each row reads as “1st place: Malee, Product, up 2, 36” — the rank, ▲ / ▼ and “New” marks have hidden text, and the bar is hidden from screen readers. After <code>set()</code> a polite status names who moved up, who joined and who dropped out (the first three, then “2 more changes”); it says nothing when only the numbers changed. With reduced motion rows jump to their place and numbers change at once.</p>',
   },
@@ -4902,7 +4905,7 @@ const slider = carousel(document.querySelector('#tips'), {
 })
 // slider.go(2) · slider.next() · slider.prev() · slider.index${c.auto !== '0' ? ' · slider.pause() · slider.play()' : ''}`,
           `<div id="tips"></div>`,
-          `#tips .cr__slide > * { height: 220px; border-radius: 16px; }${c.focus ? '\n/* focus look: .cr--focus — the scale comes from the script */' : ''}`);
+          `#tips .gk-cr__slide > * { height: 220px; border-radius: 16px; }${c.focus ? '\n/* focus look: .gk-cr--focus — the scale comes from the script */' : ''}`);
         },
       },
       {
@@ -4916,18 +4919,18 @@ const slider = carousel(document.querySelector('#tips'), {
         ],
         html: (c) => {
           const T = CR_T[c.lang];
-          return `<div class="card cp-cr-shop"><div class="cp-cr-photos"></div>${c.thumbs ? `<div class="cp-cr-thumbs">${crPics().map((u, i) => `<button type="button" aria-label="${esc(T.alt(i + 1))}"><img src="${u}" alt=""></button>`).join('')}</div>` : ''}`
+          return `<div class="gk-card cp-cr-shop"><div class="cp-cr-photos"></div>${c.thumbs ? `<div class="cp-cr-thumbs">${crPics().map((u, i) => `<button type="button" aria-label="${esc(T.alt(i + 1))}"><img src="${u}" alt=""></button>`).join('')}</div>` : ''}`
             + `<div class="cp-cr-info"><div><h3>${esc(T.name)}</h3><small>${esc(T.sub)}</small><div class="cp-cr-rate"><span class="cp-cr-stars"></span><small>4.8 · ${esc(T.reviews)}</small></div></div>`
             + `<div class="cp-cr-price"><b>฿350</b><small>${esc(T.per)}</small></div></div>${C.btn(T.book, { variant: 'primary', icon: 'calendar', block: true })}</div>`;
         },
         mount: (stage, c) => {
           const T = CR_T[c.lang], thumbs = [...stage.querySelectorAll('.cp-cr-thumbs button')];
-          const mark = (i) => thumbs.forEach((b, k) => { b.classList.toggle('is-on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+          const mark = (i) => thumbs.forEach((b, k) => { b.classList.toggle('gk-is-on', k === i); if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
           const cr = C.carousel(stage.querySelector('.cp-cr-photos'), { slides: crPics().map((u, i) => `<img src="${u}" alt="${esc(T.alt(i + 1))}">`), gap: 0, autoplay: c.auto ? 4000 : 0, dots: !c.thumbs || c.auto, label: T.name, words: T.words, onChange: (i) => { mark(i); thumbs[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } });
           thumbs.forEach((b, i) => b.addEventListener('click', () => { M.pop(b); cr.go(i); }));
           mark(0);
           const stars = C.rating(stage.querySelector('.cp-cr-stars'), { readOnly: true, value: 4.8, size: 'sm', words: T.rate });
-          stage.querySelector('.cp-cr-shop > .btn').addEventListener('click', () => O.toast(T.booked, { icon: 'check' }));
+          stage.querySelector('.cp-cr-shop > .gk-btn').addEventListener('click', () => O.toast(T.booked, { icon: 'check' }));
           return () => { cr.destroy(); stars.destroy(); };
         },
         code: (c) => {
@@ -4939,24 +4942,24 @@ const photos = carousel(card.querySelector('.photos'), {
   slides: bike.photos.map((url, i) => \`<img src="\${url}" alt="${th ? 'รูปที่ ${i + 1}' : 'Photo ${i + 1}'}">\`),
   gap: 0,${c.auto ? '\n  autoplay: 4000,' : ''}${c.thumbs && !c.auto ? '\n  dots: false,                       // the thumbnails do that job' : ''}
   label: ${th ? "'สกู๊ตเตอร์ 125'" : "'Scooter 125'"},${th ? "\n  words: { prev: 'รูปก่อนหน้า', next: 'รูปถัดไป', slide: (i, n) => `${i} จาก ${n}`, goTo: (i) => `ไปรูปที่ ${i}` }," : ''}
-  onChange: (i) => thumbs.forEach((b, k) => b.classList.toggle('is-on', k === i)),
+  onChange: (i) => thumbs.forEach((b, k) => b.classList.toggle('gk-is-on', k === i)),
 })${c.thumbs ? "\nthumbs.forEach((b, i) => b.addEventListener('click', () => photos.go(i)))" : ''}`,
-          `<div class="card">
+          `<div class="gk-card">
   <div class="photos"></div>${c.thumbs ? `
   <div class="thumbs">
     <button aria-label="${th ? 'รูปที่ 1' : 'Photo 1'}"><img src="…" alt=""></button>
     …
   </div>` : ''}
 </div>`,
-          `.photos .cr__vp { border-radius: 14px; aspect-ratio: 10 / 7; }
-.photos img { width: 100%; height: 100%; object-fit: cover; }${c.thumbs ? '\n.thumbs button.is-on { outline: 2px solid var(--accent); }' : ''}`);
+          `.photos .gk-cr__vp { border-radius: 14px; aspect-ratio: 10 / 7; }
+.photos img { width: 100%; height: 100%; object-fit: cover; }${c.thumbs ? '\n.thumbs button.gk-is-on { outline: 2px solid var(--gk-accent); }' : ''}`);
         },
       },
     ],
     api: [
       ['carousel(el, { slides, perView, gap, peek, focus, rewind, autoplay, arrows, dots, start, label, words, onChange })', "<code>slides</code> are HTML strings or nodes; leave it out and the children of <code>el</code> are used. <code>perView</code> is a number or <code>{ minWidth: count }</code> by the carousel's own width. More than 12 positions show “3 / 20” instead of dots."],
       ['c.index · c.count · c.positions · c.go(i) · c.next() · c.prev() · c.play() · c.pause() · c.update()', '<code>next</code>/<code>prev</code> return false at an end (after a small nudge) unless <code>rewind</code>. <code>update()</code> measures again after you change the layout yourself.'],
-      ['.cr__vp · .cr__slide · .cr__dot', 'Style the frame, the slides and the dots; slide width is set by the script.'],
+      ['.gk-cr__vp · .gk-cr__slide · .gk-cr__dot', 'Style the frame, the slides and the dots; slide width is set by the script.'],
     ],
     notes: '<p>The carousel is a region with slide groups (“2 of 5”); slides out of view are <code>inert</code>, so Tab skips them. ← → Home End work when the slides have focus. Autoplay pauses on hover, focus, drag and hidden tabs, has a pause button, and stays off with reduced motion. Vertical swipes scroll the page as usual; a drag that moved does not click links inside the slide.</p>',
   },
@@ -5014,7 +5017,7 @@ nf.add({
 // nf.readAll() · nf.read(id) · nf.remove(id) · nf.setFilter('unread') · nf.unread`,
           `<div id="inbox"></div>`,
           `#inbox { max-width: 440px; }
-#inbox .nf { --nf-h: ${c.h}px; }${!c.dismiss ? '' : '\n/* the ✕ shows on hover; on touch screens it is always there */'}`);
+#inbox .gk-nf { --gk-nf-h: ${c.h}px; }${!c.dismiss ? '' : '\n/* the ✕ shows on hover; on touch screens it is always there */'}`);
         },
       },
       {
@@ -5026,7 +5029,7 @@ nf.add({
           { type: 'seg', key: 'badge', label: 'Badge', options: [['count', 'Number'], ['dot', 'Dot']], value: 'count' },
           { type: 'button', key: 'ring', label: 'Simulate a new one', icon: 'bell', primary: true, run: (stage) => stage.querySelector('.cp-nf-bar').__ring?.() },
         ],
-        html: (c) => { const T = NF_T[c.lang]; return `<div class="cp-nf-bar"><b class="cp-nf-brand">${icon('moto')}${esc(T.brand)}</b><button type="button" class="iconbtn cp-nf-bell" aria-label="${esc(T.bell)}" aria-haspopup="dialog" aria-expanded="false">${icon('bell')}<span class="cp-nf-n${c.badge === 'dot' ? ' is-dot' : ''}" hidden></span></button></div><div class="cp-nf-page">${'<i></i>'.repeat(6)}</div>`; },
+        html: (c) => { const T = NF_T[c.lang]; return `<div class="cp-nf-bar"><b class="cp-nf-brand">${icon('moto')}${esc(T.brand)}</b><button type="button" class="gk-iconbtn cp-nf-bell" aria-label="${esc(T.bell)}" aria-haspopup="dialog" aria-expanded="false">${icon('bell')}<span class="cp-nf-n${c.badge === 'dot' ? ' gk-is-dot' : ''}" hidden></span></button></div><div class="cp-nf-page">${'<i></i>'.repeat(6)}</div>`; },
         mount: (stage, c) => {
           const T = NF_T[c.lang], bar = stage.querySelector('.cp-nf-bar'), bell = bar.querySelector('.cp-nf-bell'), n = bell.querySelector('.cp-nf-n');
           let store = T.items(), live = null, layer = null, k = 0, last = null;
@@ -5088,14 +5091,14 @@ function setBadge(count) {
   badge.hidden = !count
   ${c.badge === 'dot' ? "badge.textContent = ''            // just a dot" : "badge.textContent = count > 9 ? '9+' : count"}
 }`,
-          `<button class="iconbtn bell" aria-label="${th ? 'การแจ้งเตือน' : 'Notifications'}" aria-haspopup="dialog">
+          `<button class="gk-iconbtn gk-bell" aria-label="${th ? 'การแจ้งเตือน' : 'Notifications'}" aria-haspopup="dialog">
   <svg>…bell…</svg>
-  <span class="badge"${c.badge === 'dot' ? ' data-dot' : ''} hidden></span>
+  <span class="gk-badge"${c.badge === 'dot' ? ' data-dot' : ''} hidden></span>
 </button>`,
-          `.bell { position: relative; }
-.bell .badge { position: absolute; top: -5px; right: -5px; border: 2px solid var(--bg); }${c.badge === 'dot' ? '\n.bell .badge[data-dot] { min-width: 0; width: 12px; height: 12px; padding: 0; top: -2px; right: -2px; }' : ''}
+          `.gk-bell { position: relative; }
+.gk-bell .gk-badge { position: absolute; top: -5px; right: -5px; border: 2px solid var(--gk-bg); }${c.badge === 'dot' ? '\n.bell .gk-badge[data-dot] { min-width: 0; width: 12px; height: 12px; padding: 0; top: -2px; right: -2px; }' : ''}
 /* the popover: */
-.pop:has(.feed) { width: min(400px, calc(100vw - 16px)); padding: 0; }`);
+.gk-pop:has(.feed) { width: min(400px, calc(100vw - 16px)); padding: 0; }`);
         },
       },
     ],
@@ -5103,7 +5106,7 @@ function setBadge(count) {
       ['notifications(el, { items, group, filter, header, tabs, markAll, dismissible, height, plain, locale, when, words, onOpen, onAction, onDismiss, onChange })', 'An item is <code>{ id, time, title, body, meta, person, icon, tone, href, read, actions, dismissible }</code>. <code>person</code> adds an avatar and the name in bold; <code>icon</code> without a person draws a coloured tile. <code>html</code> replaces the title with your own (trusted) markup.'],
       ['actions: [{ id, label, variant, done }]', '<code>onAction(item, id)</code> may return a Promise. The button spins until it settles; then the buttons turn into <code>done</code> (or the string the Promise gives). A rejected Promise shakes the button; <code>false</code> leaves things as they were.'],
       ["nf.add(item | items) · nf.update(id, patch) · nf.read(id | ids, read = true) · nf.readAll() · nf.remove(id) · nf.setFilter('all' | 'unread') · nf.setItems(items)", '<code>nf.items</code>, <code>nf.unread</code> and <code>nf.filter</code> read the state. <code>onChange(unread)</code> runs when the unread count changes — handy for a bell badge.'],
-      ['--nf-h · .nf--plain', 'Height of the scrolling list (or <code>height</code>); <code>plain: true</code> drops the border and background for use inside a popover or card.'],
+      ['--gk-nf-h · .gk-nf--plain', 'Height of the scrolling list (or <code>height</code>); <code>plain: true</code> drops the border and background for use inside a popover or card.'],
     ],
     notes: '<p>Times are written for the <code>locale</code> (“5 min ago”, “Yesterday 16:20”) and stay fresh while the page is open; pass <code>when(date)</code> for your own. Each row is one button (or a link with <code>href</code>) whose label starts with “Unread:” while it is unread, so screen readers hear it. ↑ ↓ Home End move between rows and Delete dismisses. A hidden status line announces new notifications, dismissals and results. With reduced motion rows appear and go without sliding.</p>',
   },
@@ -5121,7 +5124,7 @@ function setBadge(count) {
         ],
         html: (c) => `<div class="cp-form">${C.field('Volume', C.range({ min: 0, max: 100, step: c.step, value: 60, a: c.disabled ? 'disabled' : '' }), '<output>60</output>%')}</div>`,
         mount: (stage) => {
-          const r = stage.querySelector('.range'), o = stage.querySelector('output');
+          const r = stage.querySelector('.gk-range'), o = stage.querySelector('output');
           r.addEventListener('input', () => { o.textContent = r.value; });
         },
         code: (c) => tabsOf(`import { field, range, bindAll } from '@gecko-ui-kit/components'
@@ -5129,10 +5132,10 @@ function setBadge(count) {
 form.innerHTML = field('Volume', range({ min: 0, max: 100, step: ${c.step}, value: 60${c.disabled ? ", a: 'disabled'" : ''} }), '<output>60</output>%')
 bindAll(form)   // keeps the filled part of the track in step with the thumb
 
-const slider = form.querySelector('.range'), out = form.querySelector('output')
+const slider = form.querySelector('.gk-range'), out = form.querySelector('output')
 slider.addEventListener('input', () => { out.textContent = slider.value })
 
-// already have the markup? just add the class: <input type="range" class="range">`,
+// already have the markup? just add the class: <input type="range" class="gk-range">`,
         C.field('Volume', C.range({ min: 0, max: 100, step: c.step, value: 60, a: c.disabled ? 'disabled' : '' }), '<output>60</output>%')),
       },
       {
@@ -5148,7 +5151,7 @@ slider.addEventListener('input', () => { out.textContent = slider.value })
           return `<div class="cp-box"><div class="cp-preview" style="font-size:${mid}px">Hello</div>${C.field('Text size', C.range({ min: c.min, max: c.max, value: mid }), `<output>${mid}</output> px`)}</div>`;
         },
         mount: (stage) => {
-          const r = stage.querySelector('.range'), o = stage.querySelector('output'), p = stage.querySelector('.cp-preview');
+          const r = stage.querySelector('.gk-range'), o = stage.querySelector('output'), p = stage.querySelector('.cp-preview');
           r.addEventListener('input', () => { o.textContent = r.value; p.style.fontSize = r.value + 'px'; });
         },
         code: (c) => {
@@ -5158,7 +5161,7 @@ slider.addEventListener('input', () => { out.textContent = slider.value })
 box.innerHTML = field('Text size', range({ min: ${c.min}, max: ${c.max}, value: ${mid} }), '<output>${mid}</output> px')
 bindAll(box)
 
-const slider = box.querySelector('.range'), out = box.querySelector('output')
+const slider = box.querySelector('.gk-range'), out = box.querySelector('output')
 slider.addEventListener('input', () => {
   out.textContent = slider.value
   preview.style.fontSize = slider.value + 'px'   // anything can follow the value
@@ -5167,7 +5170,7 @@ slider.addEventListener('input', () => {
       },
     ],
     api: [
-      ['range({ min, max, step, value, a })', 'A slider (<code>&lt;input type="range" class="range"&gt;</code>). <code>a</code> is extra attributes, e.g. <code>\'name="hours"\'</code> or <code>\'disabled\'</code>.'],
+      ['range({ min, max, step, value, a })', 'A slider (<code>&lt;input type="range" class="gk-range"&gt;</code>). <code>a</code> is extra attributes, e.g. <code>\'name="hours"\'</code> or <code>\'disabled\'</code>.'],
       ['bindRanges(root)', 'Keeps the filled part of the track in step with the value, and fills it up from zero when it first shows. <code>bindAll(root)</code> calls it for you.'],
       ['input event', 'Fires on every move while dragging. Use <code>change</code> if you only want the final value.'],
     ],
@@ -5187,11 +5190,11 @@ slider.addEventListener('input', () => {
           { type: 'switch', key: 'hex', label: 'Show the colour code', value: true },
         ],
         html: (c) => `<div class="cp-form">
-          <div class="cp-dd-swatches">${[c.value, ...SWATCHES].map((v) => C.swatch(v, `aria-label="Colour ${v}"`)).join('')}<span class="muted">Pick a colour</span></div>
+          <div class="cp-dd-swatches">${[c.value, ...SWATCHES].map((v) => C.swatch(v, `aria-label="Colour ${v}"`)).join('')}<span class="gk-muted">Pick a colour</span></div>
           <div class="cp-dd-chip" style="--chip:${c.value}">${icon('droplet')}<span>${c.hex ? c.value : 'Label colour'}</span></div></div>`,
         mount: (stage, c) => {
           const chip = stage.querySelector('.cp-dd-chip');
-          stage.querySelectorAll('.swatch').forEach((s) => s.addEventListener('input', () => {
+          stage.querySelectorAll('.gk-swatch').forEach((s) => s.addEventListener('input', () => {
             chip.style.setProperty('--chip', s.value); if (c.hex) chip.querySelector('span').textContent = s.value; M.flash(chip);
           }));
         },
@@ -5200,15 +5203,15 @@ slider.addEventListener('input', () => {
 box.innerHTML = swatch(${q(c.value)}, 'aria-label="Label colour"')
 bindAll(box)   // the swatch pops when a colour is picked
 
-box.querySelector('.swatch').addEventListener('input', (e) => {
+box.querySelector('.gk-swatch').addEventListener('input', (e) => {
   label.style.background = e.target.value${c.hex ? '\n  label.textContent = e.target.value      // show the colour code' : ''}
 })
 
-// already have the markup? just add the class: <input type="color" class="swatch">`, C.swatch(c.value, 'aria-label="Label colour"')),
+// already have the markup? just add the class: <input type="color" class="gk-swatch">`, C.swatch(c.value, 'aria-label="Label colour"')),
       },
       {
         title: 'Pick the brand colour',
-        desc: 'One swatch changes <code>--accent</code> for everything inside the box: the button, the tag, the tick and the bar all follow.',
+        desc: 'One swatch changes <code>--gk-accent</code> for everything inside the box: the button, the tag, the tick and the bar all follow.',
         stage: { height: 270 },
         controls: [
           { type: 'color', key: 'value', label: 'Start colour', value: '#0ea5e9' },
@@ -5221,7 +5224,7 @@ box.querySelector('.swatch').addEventListener('input', (e) => {
         mount: (stage, c) => {
           C.animateBits(stage);
           const box = stage.querySelector('.cp-brand'), hex = stage.querySelector('.cp-hex');
-          stage.querySelector('.swatch').addEventListener('input', (e) => { box.style.cssText = brandVars(e.target.value, c.soft); hex.textContent = e.target.value; });
+          stage.querySelector('.gk-swatch').addEventListener('input', (e) => { box.style.cssText = brandVars(e.target.value, c.soft); hex.textContent = e.target.value; });
         },
         code: (c) => tabsOf(`import { swatch, bindAll } from '@gecko-ui-kit/components'
 
@@ -5229,24 +5232,24 @@ picker.innerHTML = swatch(${q(c.value)}, 'aria-label="Brand colour"')
 bindAll(picker)
 
 const root = document.documentElement   // or any box: only what is inside it changes
-picker.querySelector('.swatch').addEventListener('input', (e) => {
+picker.querySelector('.gk-swatch').addEventListener('input', (e) => {
   const c = e.target.value
-  root.style.setProperty('--accent', c)
-  root.style.setProperty('--accent-2', \`color-mix(in srgb, \${c} 85%, black)\`)   // hover shade${c.soft ? `
-  root.style.setProperty('--accent-soft', \`color-mix(in srgb, \${c} 16%, var(--card))\`)
-  root.style.setProperty('--accent-line', \`color-mix(in srgb, \${c} 40%, var(--card))\`)` : ''}
+  root.style.setProperty('--gk-accent', c)
+  root.style.setProperty('--gk-accent-2', \`color-mix(in srgb, \${c} 85%, black)\`)   // hover shade${c.soft ? `
+  root.style.setProperty('--gk-accent-soft', \`color-mix(in srgb, \${c} 16%, var(--gk-card))\`)
+  root.style.setProperty('--gk-accent-line', \`color-mix(in srgb, \${c} 40%, var(--gk-card))\`)` : ''}
 })`, C.swatch(c.value, 'aria-label="Brand colour"'), `/* the starting colour, set once for the whole page */
 :root {
-  --accent: ${c.value};${c.soft ? `
-  --accent-soft: color-mix(in srgb, ${c.value} 16%, var(--card));` : ''}
+  --gk-accent: ${c.value};${c.soft ? `
+  --gk-accent-soft: color-mix(in srgb, ${c.value} 16%, var(--gk-card));` : ''}
 }`),
       },
     ],
     api: [
-      ['swatch(value, a)', 'A round colour picker (<code>&lt;input type="color" class="swatch"&gt;</code>). <code>value</code> is a colour like <code>\'#5b4cf0\'</code>; <code>a</code> is extra attributes.'],
+      ['swatch(value, a)', 'A round colour picker (<code>&lt;input type="color" class="gk-swatch"&gt;</code>). <code>value</code> is a colour like <code>\'#5b4cf0\'</code>; <code>a</code> is extra attributes.'],
       ['bindSwatches(root)', 'Gives each swatch a small pop when a colour is picked. <code>bindAll(root)</code> calls it for you.'],
       ['input / change events', '<code>input</code> fires while the colour is being chosen, <code>change</code> when the chooser closes.'],
-      ['--accent', 'The brand colour every component uses. See <a href="#/start/theming">Theme &amp; brand</a>.'],
+      ['--gk-accent', 'The brand colour every component uses. See <a href="#/start/theming">Theme &amp; brand</a>.'],
     ],
   },
 
@@ -5267,7 +5270,7 @@ picker.querySelector('.swatch').addEventListener('input', (e) => {
         html: (c) => `<div class="cp-box cp-list">${[[c.label, c.on], ['Weekly summary', false], ['Show weekends', true]].map(([l, on], i) => `<div class="cp-set"><span>${esc(l)}</span>${C.sw(on, l, i === 2 && c.disabled ? 'disabled' : '')}</div>`).join('')}</div>`,
         mount: (stage) => {
           rowToggle(stage);
-          watch(M.$$('.switch', stage), isOn, (on, el) => say(`${el.getAttribute('aria-label')} ${on ? 'on' : 'off'}`, { icon: on ? 'check' : 'minus' }));
+          watch(M.$$('.gk-switch', stage), isOn, (on, el) => say(`${el.getAttribute('aria-label')} ${on ? 'on' : 'off'}`, { icon: on ? 'check' : 'minus' }));
         },
         code: (c) => tabsOf(`import { sw, bindSwitches } from '@gecko-ui-kit/components'
 
@@ -5275,10 +5278,10 @@ list.innerHTML = [
   [${q(c.label)}, ${c.on}],
   ['Weekly summary', false],
   ['Show weekends', true${c.disabled ? ", 'disabled'" : ''}],
-].map(([label, on, attrs]) => \`<div class="row"><span>\${label}</span>\${sw(on, label, attrs)}</div>\`).join('')
+].map(([label, on, attrs]) => \`<div class="gk-row"><span>\${label}</span>\${sw(on, label, attrs)}</div>\`).join('')
 
 bindSwitches(list, (button, on) => saveSetting(button.getAttribute('aria-label'), on))`,
-        `<div class="row"><span>${esc(c.label)}</span>${C.sw(c.on, c.label)}</div>`),
+        `<div class="gk-row"><span>${esc(c.label)}</span>${C.sw(c.on, c.label)}</div>`),
       },
       {
         title: 'Main switch',
@@ -5288,15 +5291,15 @@ bindSwitches(list, (button, on) => saveSetting(button.getAttribute('aria-label')
           { type: 'switch', key: 'on', label: 'Starts on', value: true },
           { type: 'seg', key: 'hide', label: 'When off', options: [['dim', 'Grey out'], ['hide', 'Fold away']], value: 'dim' },
         ],
-        html: (c) => `<div class="cp-box cp-list cp-master${c.on ? '' : ' is-off'}${c.hide === 'dim' ? ' cp-master--dim' : ''}">
+        html: (c) => `<div class="cp-box cp-list cp-master${c.on ? '' : ' gk-is-off'}${c.hide === 'dim' ? ' cp-master--dim' : ''}">
           <div class="cp-set cp-set--head"><b>Notifications</b>${C.sw(c.on, 'Notifications', 'data-master')}</div>
           <div class="cp-master__subs"${!c.on && c.hide === 'hide' ? ' style="height:0;opacity:0"' : ''}>${MASTER_SUBS.map((l) => `<div class="cp-set"><span>${l}</span>${C.sw(true, l, c.on ? '' : 'disabled')}</div>`).join('')}</div></div>`,
         mount: (stage, c) => {
           rowToggle(stage);
           const box = stage.querySelector('.cp-master'), master = stage.querySelector('[data-master]'), subs = stage.querySelector('.cp-master__subs');
           watch(master, isOn, (on) => {
-            M.$$('.switch', subs).forEach((s) => (s.disabled = !on));
-            box.classList.toggle('is-off', !on);
+            M.$$('.gk-switch', subs).forEach((s) => (s.disabled = !on));
+            box.classList.toggle('gk-is-off', !on);
             if (c.hide === 'hide') M.g.to(subs, { height: on ? 'auto' : 0, opacity: on ? 1 : 0, duration: M.D(0.45), ease: 'power3.inOut' });
             say(`Notifications ${on ? 'on' : 'off'}`, { icon: on ? 'bell' : 'minus' });
           });
@@ -5305,19 +5308,19 @@ bindSwitches(list, (button, on) => saveSetting(button.getAttribute('aria-label')
 
 const on = ${c.on}
 box.innerHTML = \`
-  <div class="row"><b>Notifications</b>\${sw(on, 'Notifications', 'data-main')}</div>
+  <div class="gk-row"><b>Notifications</b>\${sw(on, 'Notifications', 'data-main')}</div>
   <div class="subs">\${${lit(MASTER_SUBS)}.map((label) =>
-    \`<div class="row"><span>\${label}</span>\${sw(true, label, on ? '' : 'disabled')}</div>\`).join('')}</div>\`
+    \`<div class="gk-row"><span>\${label}</span>\${sw(true, label, on ? '' : 'disabled')}</div>\`).join('')}</div>\`
 const subs = box.querySelector('.subs')
 
 bindSwitches(box, (button, on) => {
   if (!button.hasAttribute('data-main')) return saveSetting(button.getAttribute('aria-label'), on)
-  subs.querySelectorAll('.switch').forEach((s) => (s.disabled = !on))   // lock the rows
-  ${c.hide === 'hide' ? 'gsap.to(subs, { height: on ? \'auto\' : 0, opacity: on ? 1 : 0, duration: 0.45 })   // fold away' : 'subs.classList.toggle(\'is-off\', !on)                              // grey out (CSS tab)'}
-})`, `<div class="row"><b>Notifications</b>${C.sw(c.on, 'Notifications', 'data-main')}</div><div class="subs">${MASTER_SUBS.slice(0, 1).map((l) => `<div class="row"><span>${l}</span>${C.sw(true, l, c.on ? '' : 'disabled')}</div>`).join('')}<!-- one row per setting --></div>`,
+  subs.querySelectorAll('.gk-switch').forEach((s) => (s.disabled = !on))   // lock the rows
+  ${c.hide === 'hide' ? 'gsap.to(subs, { height: on ? \'auto\' : 0, opacity: on ? 1 : 0, duration: 0.45 })   // fold away' : 'subs.classList.toggle(\'gk-is-off\', !on)                              // grey out (CSS tab)'}
+})`, `<div class="gk-row"><b>Notifications</b>${C.sw(c.on, 'Notifications', 'data-main')}</div><div class="subs">${MASTER_SUBS.slice(0, 1).map((l) => `<div class="gk-row"><span>${l}</span>${C.sw(true, l, c.on ? '' : 'disabled')}</div>`).join('')}<!-- one row per setting --></div>`,
         c.hide === 'dim' ? `/* grey out the rows while the main switch is off */
 .subs { transition: opacity .3s; }
-.subs.is-off { opacity: .45; }` : `/* needed so the rows can fold away */
+.subs.gk-is-off { opacity: .45; }` : `/* needed so the rows can fold away */
 .subs { overflow: hidden; }`),
       },
     ],
@@ -5349,7 +5352,7 @@ bindSwitches(box, (button, on) => {
         },
         mount: (stage) => {
           rowToggle(stage);
-          const items = M.$$('.check:not([data-all])', stage), all = stage.querySelector('[data-all]'), count = stage.querySelector('.cp-count');
+          const items = M.$$('.gk-check:not([data-all])', stage), all = stage.querySelector('[data-all]'), count = stage.querySelector('.cp-count');
           const sync = () => {
             const n = items.filter(isOn).length;
             if (count) { count.textContent = `${n} of ${items.length} done`; M.flash(count); }
@@ -5366,7 +5369,7 @@ bindSwitches(box, (button, on) => {
         code: (c) => {
           const done = TASKS.map((_, i) => c.start === 'some' && i < 2), n = done.filter(Boolean).length;
           const data = TASKS.map((t, i) => `  { title: ${q(t)}, done: ${done[i]} },`).join('\n');
-          const row = '`<div class="row">${chk(t.done, t.title)}<span>${t.title}</span></div>`';
+          const row = '`<div class="gk-row">${chk(t.done, t.title)}<span>${t.title}</span></div>`';
           const js = c.all ? `import { chk, bindChecks } from '@gecko-ui-kit/components'
 
 const tasks = [
@@ -5375,11 +5378,11 @@ ${data}
 const allDone = tasks.every((t) => t.done)
 
 list.innerHTML =
-  \`<div class="row">\${chk(allDone, 'Select all', 'data-all')}<b>All tasks</b></div>\` +
+  \`<div class="gk-row">\${chk(allDone, 'Select all', 'data-all')}<b>All tasks</b></div>\` +
   tasks.map((t) => ${row}).join('')
 
 bindChecks(list, (button, on) => {
-  const items = [...list.querySelectorAll('.check:not([data-all])')]
+  const items = [...list.querySelectorAll('.gk-check:not([data-all])')]
   if (button.hasAttribute('data-all')) items.forEach((b) => b.setAttribute('aria-checked', on))   // tick or clear them all
   const done = items.filter((b) => b.getAttribute('aria-checked') === 'true').length
   list.querySelector('[data-all]').setAttribute('aria-checked', done === items.length)
@@ -5392,10 +5395,10 @@ ${data}
 list.innerHTML = tasks.map((t) => ${row}).join('')
 
 bindChecks(list, (button, on) => {
-  const done = list.querySelectorAll('.check[aria-checked="true"]').length
+  const done = list.querySelectorAll('.gk-check[aria-checked="true"]').length
   counter.textContent = \`\${done} of \${tasks.length} done\`
 })`;
-          const html = `${c.all ? `<div class="row">${C.chk(n === TASKS.length, 'Select all', 'data-all')}<b>All tasks</b></div>` : ''}${TASKS.slice(0, 2).map((t, i) => `<div class="row">${C.chk(done[i], t)}<span>${t}</span></div>`).join('')}<!-- one row per task -->`;
+          const html = `${c.all ? `<div class="gk-row">${C.chk(n === TASKS.length, 'Select all', 'data-all')}<b>All tasks</b></div>` : ''}${TASKS.slice(0, 2).map((t, i) => `<div class="gk-row">${C.chk(done[i], t)}<span>${t}</span></div>`).join('')}<!-- one row per task -->`;
           return tabsOf(js, html);
         },
       },
@@ -5422,14 +5425,14 @@ bindChecks(list, (button, on) => {
         code: (c) => tabsOf(`import { chk, btn, bindChecks } from '@gecko-ui-kit/components'
 
 box.innerHTML =
-  \`<div class="row">\${chk(false, ${q(c.label)})}<span>${esc(c.label)}</span></div>\` +${c.hint ? `
+  \`<div class="gk-row">\${chk(false, ${q(c.label)})}<span>${esc(c.label)}</span></div>\` +${c.hint ? `
   '<small class="hint">Tick the box to continue.</small>' +` : ''}
   btn('Continue', { variant: 'primary', block: true, attrs: 'disabled' })
 
-const go = box.querySelector('.btn')${c.hint ? ", hint = box.querySelector('.hint')" : ''}
+const go = box.querySelector('.gk-btn')${c.hint ? ", hint = box.querySelector('.hint')" : ''}
 bindChecks(box, (button, on) => {
   go.disabled = !on   // the button only works once the box is ticked${c.hint ? "\n  hint.textContent = on ? 'All set.' : 'Tick the box to continue.'" : ''}
-})`, `<div class="row">${C.chk(false, c.label)}<span>${esc(c.label)}</span></div>${c.hint ? '<small class="hint">Tick the box to continue.</small>' : ''}${C.btn('Continue', { variant: 'primary', block: true, attrs: 'disabled' })}`),
+})`, `<div class="gk-row">${C.chk(false, c.label)}<span>${esc(c.label)}</span></div>${c.hint ? '<small class="hint">Tick the box to continue.</small>' : ''}${C.btn('Continue', { variant: 'primary', block: true, attrs: 'disabled' })}`),
       },
     ],
     api: [
@@ -5462,10 +5465,10 @@ bindChecks(box, (button, on) => {
             email: (v) => (!v.trim() ? 'Please type your email.' : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) ? '' : 'That email looks incomplete.'),
           };
           const inputs = M.$$('[data-rule]', stage);
-          inputs.forEach((i) => { const h = i.closest('.field').querySelector('.field__hint'); h.dataset.base = h.textContent; });
+          inputs.forEach((i) => { const h = i.closest('.gk-field').querySelector('.gk-field__hint'); h.dataset.base = h.textContent; });
           const check = (i, loud) => {
-            const msg = rules[i.dataset.rule](i.value), f = i.closest('.field'), h = f.querySelector('.field__hint');
-            f.classList.toggle('is-bad', !!msg); h.textContent = msg || h.dataset.base;
+            const msg = rules[i.dataset.rule](i.value), f = i.closest('.gk-field'), h = f.querySelector('.gk-field__hint');
+            f.classList.toggle('gk-is-bad', !!msg); h.textContent = msg || h.dataset.base;
             if (msg && loud && c.shake) M.shake(i);
             return !msg;
           };
@@ -5477,7 +5480,7 @@ bindChecks(box, (button, on) => {
           };
           stage.querySelector('[data-submit]').addEventListener('click', submit);
           stage.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('[data-rule]')) submit(); });
-          stage.addEventListener('input', (e) => { const i = e.target; if (c.live && i.matches('[data-rule]') && i.closest('.field').classList.contains('is-bad')) check(i, false); });
+          stage.addEventListener('input', (e) => { const i = e.target; if (c.live && i.matches('[data-rule]') && i.closest('.gk-field').classList.contains('gk-is-bad')) check(i, false); });
         },
         code: (c) => tabsOf(`import { field, input, btn } from '@gecko-ui-kit/components'${c.shake ? "\nimport { shake } from '@gecko-ui-kit/motion'" : ''}
 
@@ -5486,25 +5489,25 @@ form.innerHTML =
   field('Email', input({ type: 'email', placeholder: 'you@company.com' }), hint) +
   btn('Join the waitlist', { variant: 'primary', block: true })
 
-const email = form.querySelector('.input'), f = email.closest('.field')
+const email = form.querySelector('.gk-input'), f = email.closest('.gk-field')
 const check = (${c.shake ? 'loud' : ''}) => {
   const ok = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email.value)
-  f.classList.toggle('is-bad', !ok)          // red border + red hint (see CSS tab)
-  f.querySelector('.field__hint').textContent = ok ? hint : 'That email looks incomplete.'${c.shake ? '\n  if (!ok && loud) shake(email)              // only when the button is pressed' : ''}
+  f.classList.toggle('gk-is-bad', !ok)          // red border + red hint (see CSS tab)
+  f.querySelector('.gk-field__hint').textContent = ok ? hint : 'That email looks incomplete.'${c.shake ? '\n  if (!ok && loud) shake(email)              // only when the button is pressed' : ''}
   return ok
 }
 
-form.querySelector('.btn').addEventListener('click', () => check(${c.shake ? 'true' : ''}))
+form.querySelector('.gk-btn').addEventListener('click', () => check(${c.shake ? 'true' : ''}))
 ${c.live ? `
 // clear the error as soon as it is fixed: re-check a red field on every key
 email.addEventListener('input', () => {
-  if (f.classList.contains('is-bad')) check(${c.shake ? 'false' : ''})
+  if (f.classList.contains('gk-is-bad')) check(${c.shake ? 'false' : ''})
 })` : `
 // errors stay red until the button is pressed again`}`,
         `${C.field('Email', C.input({ type: 'email', placeholder: 'you@company.com' }), 'We will send one email when we launch.')}${C.btn('Join the waitlist', { variant: 'primary', block: true })}`,
-        `/* error state: add .is-bad to the .field (already in @gecko-ui-kit/components/style.css) */
-.field.is-bad .input { border-color: var(--bad); box-shadow: 0 0 0 4px var(--bad-soft); }
-.field.is-bad .field__hint { color: var(--bad); }`),
+        `/* error state: add .gk-is-bad to the .gk-field (already in @gecko-ui-kit/components/style.css) */
+.gk-field.gk-is-bad .gk-input { border-color: var(--gk-bad); box-shadow: 0 0 0 4px var(--gk-bad-soft); }
+.gk-field.gk-is-bad .gk-field__hint { color: var(--gk-bad); }`),
       },
       {
         title: 'Password strength',
@@ -5516,14 +5519,14 @@ email.addEventListener('input', () => {
         ],
         html: (c) => `<div class="cp-form">${C.field('New password', `<span class="cp-pw">${C.input({ type: 'password', placeholder: `At least ${c.min} characters`, a: 'autocomplete="new-password"' })}${c.show ? C.iconBtn('eye', 'Show password', { size: 'sm', attrs: 'aria-pressed="false"' }) : ''}</span><span class="cp-pw__meter">${C.meter(0, 'bad')}</span>`, `Use ${c.min}+ characters, a number and a capital letter.`)}</div>`,
         mount: (stage, c) => {
-          const pw = stage.querySelector('.input'), bar = stage.querySelector('.meter'), hint = stage.querySelector('.field__hint'), base = hint.textContent;
+          const pw = stage.querySelector('.gk-input'), bar = stage.querySelector('.gk-meter'), hint = stage.querySelector('.gk-field__hint'), base = hint.textContent;
           pw.addEventListener('input', () => {
             const s = pwScore(pw.value, c.min), [word, tone] = STRENGTH[s];
-            bar.className = `meter is-${tone}`;
+            bar.className = `gk-meter gk-is-${tone}`;
             M.g.to(bar.firstElementChild, { scaleX: s / 4, duration: M.D(0.4), ease: 'power3.out', overwrite: true });
             hint.textContent = pw.value ? `${word}${s < 4 ? ' — ' + base.charAt(0).toLowerCase() + base.slice(1) : ''}` : base;
           });
-          stage.querySelector('.iconbtn')?.addEventListener('click', (e) => {
+          stage.querySelector('.gk-iconbtn')?.addEventListener('click', (e) => {
             const b = e.currentTarget, show = pw.type === 'password';
             pw.type = show ? 'text' : 'password'; b.setAttribute('aria-pressed', show); M.pop(b);
           });
@@ -5535,29 +5538,29 @@ form.innerHTML = field('New password',
   '<span class="pw">' + input({ type: 'password' })${c.show ? " + iconBtn('eye', 'Show password', { size: 'sm' })" : ''} + '</span>' + meter(0, 'bad'),
   'Use ${c.min}+ characters, a number and a capital letter.')
 
-const pw = form.querySelector('.input'), bar = form.querySelector('.meter')
+const pw = form.querySelector('.gk-input'), bar = form.querySelector('.gk-meter')
 pw.addEventListener('input', () => {
   const v = pw.value
   // one point each: long enough, has a number, has a capital, extra long
   const score = (v.length >= ${c.min}) + /\\d/.test(v) + /[A-Z]/.test(v) + (v.length >= ${c.min + 4})   // 0–4
-  bar.className = 'meter is-' + (score < 2 ? 'bad' : score < 3 ? 'warn' : 'good')
+  bar.className = 'gk-meter gk-is-' + (score < 2 ? 'bad' : score < 3 ? 'warn' : 'good')
   gsap.to(bar.firstElementChild, { scaleX: score / 4, duration: 0.4 })
 })${c.show ? `
 
-form.querySelector('.iconbtn').addEventListener('click', () => {
+form.querySelector('.gk-iconbtn').addEventListener('click', () => {
   pw.type = pw.type === 'password' ? 'text' : 'password'   // show or hide the letters
 })` : ''}`, C.field('New password', `<span class="pw">${C.input({ type: 'password' })}${c.show ? C.iconBtn('eye', 'Show password', { size: 'sm' }) : ''}</span>${C.meter(0, 'bad')}`, `Use ${c.min}+ characters, a number and a capital letter.`),
         `/* space under the field for the bar */
-.field .meter { margin-top: 4px; }${c.show ? `
+.gk-field .gk-meter { margin-top: 4px; }${c.show ? `
 /* the eye button sits inside the field, on the right */
 .pw { position: relative; display: block; }
-.pw .input { padding-right: 44px; }
-.pw .iconbtn { position: absolute; right: 3px; top: 3px; border: 0; background: transparent; }` : ''}`),
+.pw .gk-input { padding-right: 44px; }
+.pw .gk-iconbtn { position: absolute; right: 3px; top: 3px; border: 0; background: transparent; }` : ''}`),
       },
     ],
     api: [
-      ['.field.is-bad', 'Add this class to a <code>.field</code> to turn its border and hint red. Remove it when the value is fixed.'],
-      ['.field__hint', 'The small line under the field. Swap its text for the reason, then put the normal hint back.'],
+      ['.gk-field.gk-is-bad', 'Add this class to a <code>.gk-field</code> to turn its border and hint red. Remove it when the value is fixed.'],
+      ['.gk-field__hint', 'The small line under the field. Swap its text for the reason, then put the normal hint back.'],
       ['shake(el)', 'From <code>@gecko-ui-kit/motion</code>: a quick “no” shake for a field with an error.'],
       ['meter(fraction, tone)', 'A bar from 0 to 1. Tones <code>bad</code> <code>warn</code> <code>good</code> — handy for strength.'],
     ],
@@ -5578,7 +5581,7 @@ form.querySelector('.iconbtn').addEventListener('click', () => {
           { type: 'switch', key: 'mask', label: 'Hide digits (PIN)', value: false },
           { type: 'switch', key: 'gather', label: 'Gather into a tick', value: true },
           { type: 'button', key: 'paste', label: 'Paste the code', icon: 'copy', primary: true, run: (stage, c) => otpPaste(stage, OTP_RIGHT[c.length]) },
-          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.otp')) },
+          { type: 'button', key: 'clear', label: 'Clear', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.gk-otp')) },
         ],
         html: (c) => `<div class="cp-box cp-otp">
           <span class="cp-otp__icon">${icon('phone')}</span>
@@ -5588,7 +5591,7 @@ form.querySelector('.iconbtn').addEventListener('click', () => {
           <p class="cp-note cp-otp__msg" aria-live="polite">Didn’t get it? <button type="button" class="cp-link">Send again</button></p>
         </div>`,
         mount: (stage, c) => {
-          const msg = stage.querySelector('.cp-otp__msg'), el = stage.querySelector('.otp');
+          const msg = stage.querySelector('.cp-otp__msg'), el = stage.querySelector('.gk-otp');
           C.bindOtp(stage, (code) => {
             const ok = code === OTP_RIGHT[c.length];
             C.otpState(el, ok ? 'good' : 'bad', { gather: c.gather });
@@ -5617,7 +5620,7 @@ bindOtp(box, async (code, el) => {      // runs when the last box is filled
           { type: 'seg', key: 'length', label: 'Length', options: [['5', '5'], ['6', '6'], ['8', '8']], value: '6' },
           { type: 'switch', key: 'letters', label: 'Letters allowed', value: true },
           { type: 'switch', key: 'gather', label: 'Gather into a tick', value: false },
-          { type: 'button', key: 'again', label: 'Try again', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.otp')) },
+          { type: 'button', key: 'again', label: 'Try again', icon: 'refresh', run: (stage) => C.otpClear(stage.querySelector('.gk-otp')) },
         ],
         html: (c) => `<div class="cp-col">${C.otp({ length: +c.length, letters: c.letters, split: +c.length === 8, label: 'Invite code' })}<p class="cp-note cp-otp__msg" aria-live="polite">${c.letters ? 'Try GECKO7 or PLAY42' : 'Numbers only'}</p></div>`,
         mount: (stage, c) => {
@@ -5652,18 +5655,19 @@ bindOtp(box, (code, el) => otpState(el, 'good'${c.gather ? '' : ', { gather: fal
         controls: [
           { type: 'seg', key: 'count', label: 'Options', options: [['2', '2'], ['3', '3'], ['4', '4']], value: '3' },
           { type: 'switch', key: 'icons', label: 'Icons', value: true },
+          { type: 'switch', key: 'counts', label: 'Counts', value: false },
           { type: 'seg', key: 'size', label: 'Size', options: [['', 'Regular'], ['lg', 'Large']], value: '' },
         ],
         html: (c) => {
-          const opts = RANGES.slice(0, +c.count).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
+          const opts = segOpts(c);
           return `<div class="cp-col">${C.seg('range', opts, 'week', { size: c.size })}<p class="cp-note">Range: <b class="cp-out">Week</b></p></div>`;
         },
         mount: (stage) => {
           const out = stage.querySelector('.cp-out');
-          watch(stage.querySelector('.seg'), pressed, (v) => { out.textContent = labelOf(RANGES, v); M.flash(out); say(`Range: ${labelOf(RANGES, v)}`, { icon: 'calendar' }); });
+          watch(stage.querySelector('.gk-seg'), pressed, (v) => { out.textContent = labelOf(RANGES, v); M.flash(out); say(`Range: ${labelOf(RANGES, v)}`, { icon: 'calendar' }); });
         },
         code: (c) => {
-          const opts = RANGES.slice(0, +c.count).map(([id, l, i]) => (c.icons ? [id, l, i] : [id, l]));
+          const opts = segOpts(c);
           return tabsOf(`import { seg, bindSeg } from '@gecko-ui-kit/components'
 
 bar.innerHTML = seg('range', ${lit(opts)}, 'week'${arg({ size: c.size })})
@@ -5679,11 +5683,11 @@ bindSeg(bar, (name, value, button) => loadRange(value))`, C.seg('range', opts, '
           { type: 'seg', key: 'start', label: 'Start with', options: [['list', 'List'], ['grid', 'Grid']], value: 'list' },
         ],
         html: (c) => `<div class="cp-box cp-box--wide">${C.seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], c.start)}
-          <div class="cp-views ${c.start === 'grid' ? 'is-grid' : ''}">${people.map((p) => `<div class="cp-views__item">${C.cell(p, p.role)}</div>`).join('')}</div></div>`,
+          <div class="cp-views ${c.start === 'grid' ? 'gk-is-grid' : ''}">${people.map((p) => `<div class="cp-views__item">${C.cell(p, p.role)}</div>`).join('')}</div></div>`,
         mount: (stage) => {
           const views = stage.querySelector('.cp-views');
-          watch(stage.querySelector('.seg'), pressed, (v) => {
-            views.classList.toggle('is-grid', v === 'grid');
+          watch(stage.querySelector('.gk-seg'), pressed, (v) => {
+            views.classList.toggle('gk-is-grid', v === 'grid');
             M.rise(views.children, { y: 10, stagger: 0.03, duration: 0.5 });
           });
         },
@@ -5693,7 +5697,7 @@ import { rise } from '@gecko-ui-kit/motion'
 toolbar.innerHTML = seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], ${q(c.start)})
 
 bindSeg(toolbar, (name, value) => {
-  items.classList.toggle('is-grid', value === 'grid')
+  items.classList.toggle('gk-is-grid', value === 'grid')
   rise(items.children, { y: 10, stagger: 0.03 })
 })`, C.seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], c.start)),
       },
@@ -5721,7 +5725,7 @@ bindSeg(toolbar, (name, value) => {
         html: (c) => `<div class="cp-box cp-box--wide">${C.tabs(TAB_ITEMS.map(([id, l, n]) => (c.counts && n ? [id, l, n] : [id, l])), c.start, { name: 'project' })}<div class="cp-tabpanel">${PANELS[c.start]()}</div></div>`,
         mount: (stage) => {
           const panel = stage.querySelector('.cp-tabpanel');
-          watch(stage.querySelector('.tabs'), selected, (v) => {
+          watch(stage.querySelector('.gk-tabs'), selected, (v) => {
             panel.innerHTML = PANELS[v]();
             M.rise(panel.children, { y: 10, stagger: 0.05, duration: 0.5 });
             say(`Opened ${labelOf(TAB_ITEMS, v)}`, { icon: 'layers' });
@@ -5750,7 +5754,7 @@ bindTabs(head, (name, value) => {
         ],
         html: (c) => `<div class="cp-box cp-tabsnarrow">${C.tabs(areaTabs(c), 'all', { name: 'area' })}<p class="cp-note">Showing: <b class="cp-out">All areas</b></p></div>`,
         mount: (stage) => {
-          const row = stage.querySelector('.tabs'), out = stage.querySelector('.cp-out');
+          const row = stage.querySelector('.gk-tabs'), out = stage.querySelector('.cp-out');
           watch(row, selected, (v) => {
             centerTab(row, row.querySelector(`[data-v="${v}"]`));
             out.textContent = v === 'all' ? 'All areas' : labelOf(AREAS, v); M.flash(out);
@@ -5758,9 +5762,9 @@ bindTabs(head, (name, value) => {
         },
         code: (c) => tabsOf(`import { tabs, bindTabs } from '@gecko-ui-kit/components'
 
-// .tabs scrolls sideways by itself when the tabs don't fit (the scrollbar is hidden)
+// .gk-tabs scrolls sideways by itself when the tabs don't fit (the scrollbar is hidden)
 head.innerHTML = tabs(${lit(areaTabs(c))}, 'all', { name: 'area' })
-const row = head.querySelector('.tabs')
+const row = head.querySelector('.gk-tabs')
 
 bindTabs(head, (name, value, button) => {
   // slide the picked tab into the middle of the row (without scrolling the page)
@@ -5772,7 +5776,7 @@ bindTabs(head, (name, value, button) => {
     api: [
       ['tabs(items, value, { name })', 'Items are <code>[\'id\', \'Label\']</code> or <code>[\'id\', \'Label\', count]</code>. A count adds a badge.'],
       ['bindTabs(root, onChange)', 'Sets <code>aria-selected</code>, stretches the line, keeps it in place on resize. <code>onChange(name, value, button)</code>.'],
-      ['Links as tabs', 'Use <code>&lt;a aria-current="page"&gt;</code> inside <code>.tabs</code> with a <code>.tabs__line</code> for page-level tabs.'],
+      ['Links as tabs', 'Use <code>&lt;a aria-current="page"&gt;</code> inside <code>.gk-tabs</code> with a <code>.gk-tabs__line</code> for page-level tabs.'],
     ],
   },
 
@@ -5796,7 +5800,7 @@ bindTabs(head, (name, value, button) => {
         },
         mount: (stage) => {
           const out = stage.querySelector('.cp-out');
-          watch(stage.querySelector('.chips'), chipVals, (v) => {
+          watch(stage.querySelector('.gk-chips'), chipVals, (v) => {
             const ids = v ? v.split(',') : [];
             out.textContent = ids.reduce((s, id) => s + SHIFT_N[id], 0); M.flash(out);
             say(ids.length ? `Filter: ${ids.map((id) => labelOf(SHIFTS, id)).join(', ')}` : 'No filter', { icon: 'filter' });
@@ -5824,7 +5828,7 @@ bindChips(filters, (name, value) => showShifts(value))`, C.chips(items, val, { n
         html: (c) => `<div class="cp-box cp-box--wide">${C.chips(teamChips(c), c.all ? 'all' : 'design', { name: 'team' })}<div class="cp-views cp-chiplist">${teamList(c.all ? 'all' : 'design')}</div></div>`,
         mount: (stage) => {
           const list = stage.querySelector('.cp-chiplist');
-          watch(stage.querySelector('.chips'), pressed, (v) => { list.innerHTML = teamList(v); M.rise(list.children, { y: 10, stagger: 0.04, duration: 0.5 }); });
+          watch(stage.querySelector('.gk-chips'), pressed, (v) => { list.innerHTML = teamList(v); M.rise(list.children, { y: 10, stagger: 0.04, duration: 0.5 }); });
         },
         code: (c) => tabsOf(`import { chips, cell, bindChips } from '@gecko-ui-kit/components'
 import { rise } from '@gecko-ui-kit/motion'
@@ -5861,7 +5865,7 @@ bindChips(bar, (name, team) => {
           { type: 'switch', key: 'dot', label: 'Dot', value: true },
         ],
         html: (c) => `<div class="cp-col"><div class="cp-zoom">${C.tag(c.text, c.tone, c.dot)}</div><div class="cp-row">${TONES.map(([t, l]) => C.tag(l, t, c.dot)).join('')}</div></div>`,
-        mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) M.pop(t); }),
+        mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.gk-tag'); if (t) M.pop(t); }),
         code: (c) => tabsOf(`import { tag } from '@gecko-ui-kit/components'
 
 cell.innerHTML = tag(${q(c.text)}, ${q(c.tone)}${c.dot ? '' : ', false'})`, C.tag(c.text, c.tone, c.dot)),
@@ -5875,7 +5879,7 @@ cell.innerHTML = tag(${q(c.text)}, ${q(c.tone)}${c.dot ? '' : ', false'})`, C.ta
           { type: 'switch', key: 'icons', label: 'Icons instead of dots', value: false },
         ],
         html: (c) => `<div class="cp-box cp-list">${INVOICES.map(([n, who, s]) => `<div class="cp-set cp-inv"><span><b>${n}</b> <small class="cp-note">${esc(who)}</small></span>${invTag(s, c)}</div>`).join('')}</div>`,
-        mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.tag'); if (t) M.pop(t); }),
+        mount: (stage) => stage.addEventListener('click', (e) => { const t = e.target.closest('.gk-tag'); if (t) M.pop(t); }),
         code: (c) => tabsOf(c.icons ? `import { icon, esc } from '@gecko-ui-kit/components'
 
 const status = {
@@ -5887,7 +5891,7 @@ const status = {
 // tag() escapes its text, so a tag with an icon is built by hand with the same classes
 const statusTag = (s) => {
   const [label, tone, name] = status[s]
-  return \`<span class="tag tag--\${tone}">\${icon(name)}\${esc(label)}</span>\`
+  return \`<span class="gk-tag gk-tag--\${tone}">\${icon(name)}\${esc(label)}</span>\`
 }
 cell.innerHTML = statusTag(invoice.status)` : `import { tag } from '@gecko-ui-kit/components'
 
@@ -5903,7 +5907,7 @@ cell.innerHTML = statusTag(invoice.status)`, INVOICES.slice(0, 2).map(([, , s]) 
     ],
     api: [
       ['tag(text, tone, dot)', 'A status label. Tones: <code>good</code> <code>warn</code> <code>bad</code> <code>accent</code> <code>plain</code>. <code>dot = false</code> hides the dot. The text is escaped for you.'],
-      ['<span class="tag tag--good">', 'The same markup by hand — put an <code>icon()</code> inside it for a tag with an icon.'],
+      ['<span class="gk-tag gk-tag--good">', 'The same markup by hand — put an <code>icon()</code> inside it for a tag with an icon.'],
     ],
   },
 
@@ -5927,11 +5931,11 @@ cell.innerHTML = statusTag(invoice.status)`, INVOICES.slice(0, 2).map(([, , s]) 
             ${C.btn('New message', { size: 'sm', icon: 'plus', attrs: 'data-add' })}</div>`;
         },
         mount: (stage, c) => {
-          let n = c.n; const badges = M.$$('.badge', stage);
+          let n = c.n; const badges = M.$$('.gk-badge', stage);
           const show = () => badges.forEach((b) => { b.textContent = n > 99 ? '99+' : n; b.style.display = n ? '' : 'none'; });
           show();
-          stage.querySelector('[data-add]').addEventListener('click', (e) => { n++; show(); badges.forEach(M.flash); M.wiggle(stage.querySelector('.iconbtn svg')); M.pop(e.currentTarget); });
-          stage.querySelector('.iconbtn').addEventListener('click', () => { if (!n) return; n = 0; show(); say('All caught up', { icon: 'bell' }); });
+          stage.querySelector('[data-add]').addEventListener('click', (e) => { n++; show(); badges.forEach(M.flash); M.wiggle(stage.querySelector('.gk-iconbtn svg')); M.pop(e.currentTarget); });
+          stage.querySelector('.gk-iconbtn').addEventListener('click', () => { if (!n) return; n = 0; show(); say('All caught up', { icon: 'bell' }); });
         },
         code: (c) => tabsOf(`import { iconBtn, btn, badge } from '@gecko-ui-kit/components'
 import { flash } from '@gecko-ui-kit/motion'
@@ -5941,11 +5945,11 @@ bell.innerHTML = iconBtn('bell', 'Notifications') + badge(${c.n > 99 ? "'99+'" :
 inbox.innerHTML = btn(\`Inbox \${badge(${c.n > 99 ? "'99+'" : c.n}${c.tone ? `, ${q(c.tone)}` : ''})}\`, { variant: 'ghost' })
 
 // when the number changes
-const b = bell.querySelector('.badge')
+const b = bell.querySelector('.gk-badge')
 b.textContent = count
 flash(b)`, `<span class="notify">${C.iconBtn('bell', 'Notifications')}${C.badge(c.n > 99 ? '99+' : c.n, c.tone)}</span>`, `/* pin the badge to the corner of the icon button */
 .notify { position: relative; display: inline-flex; }
-.notify .badge { position: absolute; top: -6px; right: -6px; border: 2px solid var(--card); }`),
+.notify .gk-badge { position: absolute; top: -6px; right: -6px; border: 2px solid var(--gk-card); }`),
       },
       {
         title: 'Counts in a menu',
@@ -5959,7 +5963,7 @@ flash(b)`, `<span class="notify">${C.iconBtn('bell', 'Notifications')}${C.badge(
         mount: (stage, c) => stage.addEventListener('click', (e) => {
           const b = e.target.closest('.cp-menu__item'); if (!b) return;
           M.pop(b.querySelector('svg'));
-          const badge = b.querySelector('.badge'), name = b.querySelector('span').textContent;
+          const badge = b.querySelector('.gk-badge'), name = b.querySelector('span').textContent;
           if (badge && badge.textContent !== '0') {
             if (c.zero) { badge.textContent = '0'; M.flash(badge); }
             else M.g.to(badge, { scale: 0, opacity: 0, duration: M.D(0.25), ease: 'power2.in', onComplete: () => badge.remove() });
@@ -5976,8 +5980,8 @@ menu.innerHTML = items.map((it) => \`<button type="button" class="menu-item">
   \${icon(it.icon)}<span>\${it.label}</span>${c.zero ? `\${badge(it.count${c.tone ? `, ${q(c.tone)}` : ''})}` : `\${it.count ? badge(it.count${c.tone ? `, ${q(c.tone)}` : ''}) : ''}`}
 </button>\`).join('')`, MENU.slice(0, 3).map((m) => menuItem(m, c, 'menu-item')).join(''), `/* the badge sits at the right end of the row */
 .menu-item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border-radius: 10px; }
-.menu-item:hover { background: var(--card-2); }
-.menu-item .badge { margin-left: auto; }`),
+.menu-item:hover { background: var(--gk-card-2); }
+.menu-item .gk-badge { margin-left: auto; }`),
       },
     ],
     api: [
@@ -6029,7 +6033,7 @@ ${c.open ? '// null = an empty “open slot” with a plus' : `// no ini? it is 
           { type: 'range', key: 'max', label: 'Show at most', min: 2, max: 6, step: 1, value: 4 },
         ],
         html: (c) => `<div class="cp-col"><div class="cp-zoom">${C.avs(people.slice(0, c.count), c.max)}</div><small class="cp-note">${c.count} ${c.count === 1 ? 'person' : 'people'} · showing ${Math.min(c.count, c.max)}</small></div>`,
-        mount: (stage) => { M.slide(stage.querySelectorAll('.avs .av'), { x: -10, y: 0, stagger: 0.05 }); },
+        mount: (stage) => { M.slide(stage.querySelectorAll('.gk-avs .gk-av'), { x: -10, y: 0, stagger: 0.05 }); },
         code: (c) => tabsOf(`import { avs } from '@gecko-ui-kit/components'
 
 // people = [{ name, ini, tone }, …] — here ${c.count} ${c.count === 1 ? 'person' : 'people'}
@@ -6047,13 +6051,13 @@ el.innerHTML = avs(people, ${c.max})${c.count > c.max ? `   // shows ${c.max}, t
           const sub = (p, i) => (c.sub === 'role' ? p.role : c.sub === 'status' ? (i % 3 ? 'Online' : 'Away') : undefined);
           // cell() has no online option — with dots on, the same markup is built with av(p, '', true)
           const cellOf = (p, i) => (c.online
-            ? `<span class="cell">${C.av(p, '', i % 3 !== 0)}<span class="cell__text"><b>${esc(p.name)}</b>${sub(p, i) !== undefined ? `<small>${esc(sub(p, i))}</small>` : ''}</span></span>`
+            ? `<span class="gk-cell">${C.av(p, '', i % 3 !== 0)}<span class="gk-cell__text"><b>${esc(p.name)}</b>${sub(p, i) !== undefined ? `<small>${esc(sub(p, i))}</small>` : ''}</span></span>`
             : C.cell(p, sub(p, i)));
           return `<div class="cp-box cp-list">${people.slice(0, 4).map((p, i) => `<button type="button" class="cp-person" data-i="${i}">${cellOf(p, i)}${icon('chevR')}</button>`).join('')}</div>`;
         },
         mount: (stage) => {
           M.slide(stage.querySelectorAll('.cp-person'), { y: 8 });
-          stage.addEventListener('click', (e) => { const b = e.target.closest('.cp-person'); if (!b) return; M.pop(b.querySelector('.av')); say(`Opened ${people[+b.dataset.i].name}`, { icon: 'user' }); });
+          stage.addEventListener('click', (e) => { const b = e.target.closest('.cp-person'); if (!b) return; M.pop(b.querySelector('.gk-av')); say(`Opened ${people[+b.dataset.i].name}`, { icon: 'user' }); });
         },
         code: (c) => {
           const p = people[0], sub = c.sub === 'role' ? p.role : c.sub === 'status' ? 'Away' : undefined;
@@ -6061,14 +6065,14 @@ el.innerHTML = avs(people, ${c.max})${c.count > c.max ? `   // shows ${c.max}, t
             ? `import { av, esc } from '@gecko-ui-kit/components'
 
 // cell() has no online dot, so build the same markup around av(person, '', true)
-row.innerHTML = \`<span class="cell">\${av(person, '', true)}<span class="cell__text">
+row.innerHTML = \`<span class="gk-cell">\${av(person, '', true)}<span class="gk-cell__text">
   <b>\${esc(person.name)}</b>${sub ? `<small>${sub}</small>` : ''}
 </span></span>\``
             : `import { cell } from '@gecko-ui-kit/components'
 
 row.innerHTML = cell(${pLit(p)}${sub ? `, ${q(sub)}` : ''})`;
           const html = c.online
-            ? `<span class="cell">${C.av(p, '', true)}<span class="cell__text"><b>${esc(p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></span>`
+            ? `<span class="gk-cell">${C.av(p, '', true)}<span class="gk-cell__text"><b>${esc(p.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></span>`
             : C.cell(p, sub);
           return tabsOf(js, html);
         },
@@ -6100,7 +6104,7 @@ row.innerHTML = cell(${pLit(p)}${sub ? `, ${q(sub)}` : ''})`;
         html: (c) => `<div class="cp-cardwrap">${C.card({ title: esc(c.title), sub: esc(c.sub), right: cardRight(c), body: cardBody, lift: c.lift })}</div>`,
         mount: (stage, c) => {
           C.animateBits(stage);
-          stage.querySelector('.chead .btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say(`Opening ${c.title}`, { icon: 'arrowR' }); });
+          stage.querySelector('.gk-chead .gk-btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say(`Opening ${c.title}`, { icon: 'arrowR' }); });
         },
         code: (c) => {
           const right = c.right === 'button' ? `btn('Open', { size: 'sm', iconRight: 'arrowR' })` : c.right === 'tag' ? `tag('On track', 'good')` : '';
@@ -6129,7 +6133,7 @@ bindAll(box)   // ${c.lift ? 'turns on the hover lift' : 'wires behaviours insid
         })}</div>`,
         mount: (stage) => {
           M.slide(stage.querySelectorAll('.cp-rows > div'), { y: 8, stagger: 0.04 });
-          stage.querySelector('.chead .btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say('Opening all shifts', { icon: 'arrowR' }); });
+          stage.querySelector('.gk-chead .gk-btn')?.addEventListener('click', (e) => { M.pop(e.currentTarget); say('Opening all shifts', { icon: 'arrowR' }); });
         },
         code: (c) => tabsOf(`import { card, cell, tag, btn } from '@gecko-ui-kit/components'
 
@@ -6144,7 +6148,7 @@ box.innerHTML = card({${c.head ? `
   body: shifts.map(row).join(''),
 })`, C.card({ title: c.head ? 'Today' : '', sub: `${c.count} shifts`, right: C.btn('See all', { size: 'sm', variant: 'ghost', iconRight: 'arrowR' }), flush: c.flush, body: `${shiftRows(Math.min(c.count, 2), 'list-row')}${c.count > 2 ? '<!-- more rows -->' : ''}` }),
         `/* one row: person on the left, status on the right, a line between rows */
-.list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px ${c.flush ? '18px' : '0'}; border-top: 1px solid var(--line); }${c.head ? '' : `
+.list-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px ${c.flush ? '18px' : '0'}; border-top: 1px solid var(--gk-line); }${c.head ? '' : `
 .list-row:first-child { border-top: 0; }`}`),
       },
     ],
@@ -6152,7 +6156,7 @@ box.innerHTML = card({${c.head ? `
       ['card({ title, sub, right, body, flush, lift, cls })', 'A card. <code>right</code> is HTML for the header’s right side. <code>flush</code> removes the padding (for lists and tables). <code>lift</code> adds <code>data-lift</code>.'],
       ['chead(title, sub, right)', 'Just the title row, if you build the card yourself.'],
       ['bindAll(root)', 'Turns on the hover lift for cards with <code>data-lift</code>.'],
-      ['.grid .grid--2 / --3 / --4', 'Put cards side by side. They stack into one column on phones.'],
+      ['.gk-grid .gk-grid--2 / --3 / --4', 'Put cards side by side. They stack into one column on phones.'],
     ],
   },
 
@@ -6178,18 +6182,18 @@ box.innerHTML = card({${c.head ? `
             });
           } },
         ],
-        html: (c) => `<div class="kpis ${KPI_COLS[c.cols]}">${KPIS.slice(0, +c.cols).map(([l, v, pre, suf, dec, sub, cls], i) => C.kpi(l, C.num(v, pre, suf, dec), sub, kpiCls(c, i, cls))).join('')}</div>`,
-        mount: (stage) => { C.animateBits(stage); M.rise(stage.querySelectorAll('.kpi'), { y: 14 }); },
+        html: (c) => `<div class="gk-kpis ${KPI_COLS[c.cols]}">${KPIS.slice(0, +c.cols).map(([l, v, pre, suf, dec, sub, cls], i) => C.kpi(l, C.num(v, pre, suf, dec), sub, kpiCls(c, i, cls))).join('')}</div>`,
+        mount: (stage) => { C.animateBits(stage); M.rise(stage.querySelectorAll('.gk-kpi'), { y: 14 }); },
         code: (c) => {
           const list = KPIS.slice(0, +c.cols);
           const tiles = list.map(([l, v, pre, suf, dec, sub, cls], i) => { const k = kpiCls(c, i, cls); return `  \${kpi(${q(l)}, ${numCall(v, pre, suf, dec)}, ${q(sub)}${k ? `, ${q(k)}` : ''})}`; }).join('\n');
           return tabsOf(`import { kpi, num, animateBits } from '@gecko-ui-kit/components'
 
-row.innerHTML = \`<div class="kpis${KPI_COLS[c.cols] ? ' ' + KPI_COLS[c.cols] : ''}">
+row.innerHTML = \`<div class="gk-kpis${KPI_COLS[c.cols] ? ' ' + KPI_COLS[c.cols] : ''}">
 ${tiles}
 </div>\`
 animateBits(row)   // every num() counts up from 0`,
-          `<div class="kpis ${KPI_COLS[c.cols]}">${list.map(([l, v, pre, suf, dec, sub, cls], i) => C.kpi(l, C.num(v, pre, suf, dec), sub, kpiCls(c, i, cls))).join('')}</div>`);
+          `<div class="gk-kpis ${KPI_COLS[c.cols]}">${list.map(([l, v, pre, suf, dec, sub, cls], i) => C.kpi(l, C.num(v, pre, suf, dec), sub, kpiCls(c, i, cls))).join('')}</div>`);
         },
       },
       {
@@ -6218,7 +6222,7 @@ animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), 
     ],
     api: [
       ['kpi(label, value, sub, cls)', 'A number tile. <code>sub</code> is HTML (text or a <code>tag()</code>). <code>cls</code>: <code>kpi--accent</code>, <code>kpi--good</code>, <code>kpi--bad</code>.'],
-      ['.kpis / .kpis--3 / .kpis--2', 'Wrap tiles in <code>.kpis</code> for 4 columns, or add <code>kpis--3</code> / <code>kpis--2</code>. On phones they fall to 2 columns.'],
+      ['.gk-kpis / .gk-kpis--3 / .gk-kpis--2', 'Wrap tiles in <code>.gk-kpis</code> for 4 columns, or add <code>kpis--3</code> / <code>kpis--2</code>. On phones they fall to 2 columns.'],
       ['num(value, prefix, suffix, decimals)', 'A number that counts up when <code>animateBits</code> runs.'],
       ['animateBits(root)', 'Plays count-ups, meters, rings and steps inside root.'],
       ['count(el, to, format)', 'From <code>@gecko-ui-kit/motion</code>: count an element from its current value to a new one.'],
@@ -6228,7 +6232,7 @@ animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), 
   /* ======================================================================= data › table */
   table: {
     title: 'Table',
-    lead: 'A plain HTML table styled by <code>.table</code>. Fill the cells with other builders — people cells, status tags, load meters — and rows can slide in each time the list changes.',
+    lead: 'A plain HTML table styled by <code>.gk-table</code>. Fill the cells with other builders — people cells, status tags, load meters — and rows can slide in each time the list changes.',
     examples: [
       {
         title: 'Team table',
@@ -6243,10 +6247,10 @@ animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), 
           title: 'Team this week', sub: `${TEAM.length} people`, flush: true,
           cls: `cp-table ${c.density === 'compact' ? 'cp-table--compact' : ''}`,
           right: C.chips(STATUS_CHIPS, 'all', { name: 'status' }),
-          body: `<div class="table-wrap">${teamTable(c, sortBy(TEAM, 'name', 1))}</div>`,
+          body: `<div class="gk-table-wrap">${teamTable(c, sortBy(TEAM, 'name', 1))}</div>`,
         }),
         mount: (stage, c) => {
-          const tbody = stage.querySelector('tbody'), sub = stage.querySelector('.chead p');
+          const tbody = stage.querySelector('tbody'), sub = stage.querySelector('.gk-chead p');
           let filter = 'all', key = 'name', dir = 1;
           const render = () => {
             const list = sortBy(TEAM.filter((r) => filter === 'all' || r.status === filter), key, dir);
@@ -6256,11 +6260,11 @@ animateBits(tile)`, C.kpi('Sales today', C.num(c.value, c.pre), C.tag(t, tone), 
             return list.length;
           };
           M.slide(tbody.rows, { y: 10, stagger: 0.04 }); C.animateBits(stage);
-          watch(stage.querySelector('.chips'), pressed, (v) => { filter = v; const n = render(); say(`${labelOf(STATUS_CHIPS, v)}: ${n} ${n === 1 ? 'person' : 'people'}`, { icon: 'filter' }); });
+          watch(stage.querySelector('.gk-chips'), pressed, (v) => { filter = v; const n = render(); say(`${labelOf(STATUS_CHIPS, v)}: ${n} ${n === 1 ? 'person' : 'people'}`, { icon: 'filter' }); });
           stage.querySelector('thead').addEventListener('click', (e) => {
             const b = e.target.closest('[data-sort]'); if (!b) return;
             if (key === b.dataset.sort) dir = -dir; else { key = b.dataset.sort; dir = 1; }
-            M.$$('[data-sort]', stage).forEach((x) => x.classList.toggle('is-on', x === b));
+            M.$$('[data-sort]', stage).forEach((x) => x.classList.toggle('gk-is-on', x === b));
             M.pop(b); render();
           });
         },
@@ -6274,13 +6278,13 @@ const row = (r) => \`<tr>
   <td>\${${c.avatars ? 'cell(r.person, r.role)' : '`<b>${r.person.name}</b>`'}}</td>
   <td>\${tag(r.statusLabel, tones[r.status])}</td>
   <td>\${${c.meters ? 'meter(r.load)' : '`${Math.round(r.load * 100)}%`'}}</td>
-  <td class="r">\${r.hours} h</td>
+  <td class="gk-r">\${r.hours} h</td>
 </tr>\`
 
 box.innerHTML = card({
   title: 'Team this week', flush: true,
   right: chips([['all', 'All'], ['active', 'Active'], ['away', 'Away'], ['off', 'Off']], 'all', { name: 'status' }),
-  body: '<div class="table-wrap"><table class="table${compact ? ' table--compact' : ''}"><thead>…</thead><tbody></tbody></table></div>',${compact ? '   // tighter rows (CSS tab)' : ''}
+  body: '<div class="gk-table-wrap"><table class="gk-table${compact ? ' gk-table--compact' : ''}"><thead>…</thead><tbody></tbody></table></div>',${compact ? '   // tighter rows (CSS tab)' : ''}
 })
 const tbody = box.querySelector('tbody')
 
@@ -6291,11 +6295,11 @@ const render = (status) => {
 }
 bindAll(box, { chips: (name, status) => render(status) })
 render('all')`,
-          `<div class="table-wrap"><table class="table${compact ? ' table--compact' : ''}"><thead><tr><th>Person</th><th>Status</th><th>Load</th><th class="r">Hours</th></tr></thead><tbody>${sortBy(TEAM, 'name', 1).slice(0, 2).map((r) => teamRow(r, c)).join('')}<!-- more rows --></tbody></table></div>`,
+          `<div class="gk-table-wrap"><table class="gk-table${compact ? ' gk-table--compact' : ''}"><thead><tr><th>Person</th><th>Status</th><th>Load</th><th class="gk-r">Hours</th></tr></thead><tbody>${sortBy(TEAM, 'name', 1).slice(0, 2).map((r) => teamRow(r, c)).join('')}<!-- more rows --></tbody></table></div>`,
           compact ? `/* compact density: tighter rows */
-.table--compact td { padding-top: 6px; padding-bottom: 6px; }` : `/* comfortable is the default — no extra CSS needed.
-   for tighter rows, add .table--compact to the table and: */
-/* .table--compact td { padding-top: 6px; padding-bottom: 6px; } */`);
+.gk-table--compact td { padding-top: 6px; padding-bottom: 6px; }` : `/* comfortable is the default — no extra CSS needed.
+   for tighter rows, add .gk-table--compact to the table and: */
+/* .gk-table--compact td { padding-top: 6px; padding-bottom: 6px; } */`);
         },
       },
       {
@@ -6307,28 +6311,28 @@ render('all')`,
           { type: 'switch', key: 'total', label: 'Total row', value: true },
           { type: 'switch', key: 'stripes', label: 'Striped rows', value: false },
         ],
-        html: (c) => `<div class="cp-box cp-box--flush cp-simple"><div class="table-wrap">${dayTable(c)}</div></div>`,
+        html: (c) => `<div class="cp-box cp-box--flush cp-simple"><div class="gk-table-wrap">${dayTable(c)}</div></div>`,
         mount: (stage) => { M.slide(stage.querySelectorAll('tbody tr'), { y: 8, stagger: 0.04 }); },
         code: (c) => {
-          const r = c.right ? ' class="r"' : '';
-          const css = [c.stripes && '/* every second row gets a light background */\n.table--striped tbody tr:nth-child(even) { background: var(--card-2); }',
-            c.total && '/* the total row stands out */\n.table tfoot td { font-weight: 700; border-top: 1px solid var(--line-2); }'].filter(Boolean).join('\n');
-          return tabsOf(`// no builder needed: .table styles a normal <table>
+          const r = c.right ? ' class="gk-r"' : '';
+          const css = [c.stripes && '/* every second row gets a light background */\n.table--striped tbody tr:nth-child(even) { background: var(--gk-card-2); }',
+            c.total && '/* the total row stands out */\n.table tfoot td { font-weight: 700; border-top: 1px solid var(--gk-line-2); }'].filter(Boolean).join('\n');
+          return tabsOf(`// no builder needed: .gk-table styles a normal <table>
 const days = ${lit(DAYS.slice(0, 2))} // …${c.total ? `
 const sum = (i) => days.reduce((total, d) => total + d[i], 0)` : ''}
 
-table.className = 'table${c.stripes ? ' table--striped' : ''}'
+table.className = 'gk-table${c.stripes ? ' gk-table--striped' : ''}'
 table.innerHTML = \`
   <thead><tr><th>Day</th><th${r}>People</th><th${r}>Hours</th></tr></thead>
   <tbody>\${days.map(([day, people, hours]) =>
     \`<tr><td>\${day}</td><td${r}>\${people}</td><td${r}>\${hours} h</td></tr>\`).join('')}</tbody>${c.total ? `
-  <tfoot><tr><td>Total</td><td${r}>\${sum(1)}</td><td${r}>\${sum(2)} h</td></tr></tfoot>` : ''}\`${c.right ? '\n// class="r" right-aligns a cell' : ''}`,
-          `<div class="table-wrap">${dayTable(c, DAYS.slice(0, 2))}</div>`, css);
+  <tfoot><tr><td>Total</td><td${r}>\${sum(1)}</td><td${r}>\${sum(2)} h</td></tr></tfoot>` : ''}\`${c.right ? '\n// class="gk-r" right-aligns a cell' : ''}`,
+          `<div class="gk-table-wrap">${dayTable(c, DAYS.slice(0, 2))}</div>`, css);
         },
       },
     ],
     api: [
-      ['<table class="table">', 'The table style. Wrap it in <code>.table-wrap</code> so it scrolls sideways on small screens. <code>td.r</code> / <code>th.r</code> right-aligns numbers.'],
+      ['<table class="gk-table">', 'The table style. Wrap it in <code>.gk-table-wrap</code> so it scrolls sideways on small screens. <code>td.gk-r</code> / <code>th.gk-r</code> right-aligns numbers.'],
       ['card({ flush: true })', 'A card without padding, so the table reaches the edges.'],
       ['cell / tag / meter', 'The person, status and load columns. See their own pages.'],
       ['slide(els, { x, y, stagger })', 'From <code>@gecko-ui-kit/motion</code>: rows fade and slide into place.'],
@@ -6355,7 +6359,7 @@ table.innerHTML = \`
           { type: 'seg', key: 'density', label: 'Density', options: [['comfy', 'Comfortable'], ['compact', 'Compact']], value: 'comfy' },
           { type: 'switch', key: 'stripes', label: 'Striped rows', value: false },
         ],
-        html: () => '<div class="card card--flush cp-grid"></div>',
+        html: () => '<div class="gk-card gk-card--flush cp-grid"></div>',
         mount: (stage, c) => {
           const g = C.grid(stage.querySelector('.cp-grid'), stockOpts(c));
           return () => g.destroy();
@@ -6393,14 +6397,14 @@ ${[
 
 // later: stock.rows(), stock.visible(), stock.search('mug'), stock.filter('cat', 'gear'), stock.sort('price', -1)`,
         `<!-- grid() fills an empty element; a flush card gives it a frame -->
-<div id="stock" class="card card--flush"></div>`,
+<div id="stock" class="gk-card gk-card--flush"></div>`,
         c.density === 'compact' || c.stripes
           ? `/* nothing to add: ${[c.density === 'compact' && "density: 'compact'", c.stripes && 'stripes: true'].filter(Boolean).join(' and ')} come${c.density === 'compact' && c.stripes ? '' : 's'} from @gecko-ui-kit/components/style.css.
    to tune them in your own CSS: */
-${c.density === 'compact' ? '.gd--compact .table td { padding-top: 7px; padding-bottom: 7px; }\n' : ''}${c.stripes ? '.gd--stripes tbody tr:nth-child(even) { background: var(--card-2); }\n' : ''}`
+${c.density === 'compact' ? '.gk-gd--compact .gk-table td { padding-top: 7px; padding-bottom: 7px; }\n' : ''}${c.stripes ? '.gk-gd--stripes tbody tr:nth-child(even) { background: var(--gk-card-2); }\n' : ''}`
           : `/* no extra CSS: the grid's look comes with @gecko-ui-kit/components/style.css.
    recolour it with the tokens, e.g. */
-:root { --accent: #5b4cf0; }`),
+:root { --gk-accent: #5b4cf0; }`),
       },
       {
         title: 'Rota with a running total',
@@ -6411,7 +6415,7 @@ ${c.density === 'compact' ? '.gd--compact .table td { padding-top: 7px; padding-
           { type: 'switch', key: 'total', label: 'Running total', value: true },
           { type: 'switch', key: 'remove', label: 'Delete buttons', value: true },
         ],
-        html: (c) => `<div class="cp-rota"><div class="card card--flush cp-grid"></div>${c.total ? `<p class="cp-note cp-rota__total">Total this week: <b class="cp-out">0 h</b></p>` : ''}</div>`,
+        html: (c) => `<div class="cp-rota"><div class="gk-card gk-card--flush cp-grid"></div>${c.total ? `<p class="cp-note cp-rota__total">Total this week: <b class="cp-out">0 h</b></p>` : ''}</div>`,
         mount: (stage, c) => {
           const out = stage.querySelector('.cp-rota__total b');
           const showSum = (n) => M.count(out, n, (v) => `${Math.round(v)} h`, { duration: 0.6 });
@@ -6455,7 +6459,7 @@ const showTotal = () => { total.textContent = sum(rota.rows()) + ' h'; flash(tot
   onChange: showTotal,${c.remove ? `
   onRemove: showTotal,` : ''}` : ''}
 })${c.total ? '\nshowTotal()' : ''}`,
-        `<div id="rota" class="card card--flush"></div>${c.total ? '\n<p>Total this week: <b id="total">0 h</b></p>' : ''}`),
+        `<div id="rota" class="gk-card gk-card--flush"></div>${c.total ? '\n<p>Total this week: <b id="total">0 h</b></p>' : ''}`),
       },
     ],
     api: [
@@ -6463,7 +6467,7 @@ const showTotal = () => { total.textContent = sum(rota.rows()) + ' h'; flash(tot
       ['columns: [{ … }]', '<code>key</code>, <code>label</code>, <code>type</code> (<code>text number select bool date</code>), <code>options</code> for select, <code>edit</code>, <code>filter</code> (adds a dropdown above), <code>align: \'right\'</code>, <code>width</code>, <code>wrap</code> (text wraps by default), <code>sort: false</code>, <code>format(v, row)</code>, <code>render(v, row)</code> → HTML, <code>validate(v, row)</code> → a message to refuse.'],
       ['onChange(row, key, value, old)', 'Runs after a cell is saved. Also <code>onAdd(row)</code>, <code>onRemove(rows)</code>, <code>onView({ rows, total })</code>.'],
       ['.rows() · .visible() · .selected()', 'Every row, the rows that pass the search and filters, or the ticked ones (copies, after edits).'],
-      ['.search(q) · .filter(key, v) · .sort(key, dir)', 'Drive it from your own controls. <code>.reset()</code> clears them all, <code>.page(n)</code> jumps to a page.'],
+      ['.gk-search(q) · .filter(key, v) · .sort(key, dir)', 'Drive it from your own controls. <code>.reset()</code> clears them all, <code>.page(n)</code> jumps to a page.'],
       ['.add(row) · .remove(ids) · .setRows(rows)', 'Change the data from code. New rows open their first cell for editing.'],
       ['Keyboard', 'Enter or F2 edits, Enter saves and moves down, Tab saves and moves right, Esc cancels, arrows move, typing starts editing.'],
     ],
@@ -6491,7 +6495,7 @@ const showTotal = () => { total.textContent = sum(rota.rows()) + ' h'; flash(tot
           { type: 'button', key: 'next', label: '7 days ›', run: (stage) => stage.querySelector('.cp-tl').__tl?.go(7) },
           { type: 'button', key: 'undo', label: 'Undo', icon: 'refresh', primary: true, run: (stage, c) => { const t = stage.querySelector('.cp-tl').__tl; if (t && !t.undo()) O.toast(TL_T[c.lang].nothing, { icon: 'info' }); } },
         ],
-        html: (c) => `${tlLegend(c.lang)}<div class="card card--flush cp-tl"></div>`,
+        html: (c) => `${tlLegend(c.lang)}<div class="gk-card gk-card--flush cp-tl"></div>`,
         mount: (stage, c) => {
           const T = TL_T[c.lang], box = stage.querySelector('.cp-tl');
           M.reduceMotion(c.rm ? true : null);
@@ -6539,14 +6543,14 @@ const cal = timeline(document.querySelector('#bikes'), {
 
 // cal.go(7) · cal.today() · cal.undo() · cal.update(id, { status: 'done' }) · cal.add({ … }) · cal.items()`,
           `<!-- timeline() fills an empty element; a flush card gives it a frame -->
-<div id="bikes" class="card card--flush"></div>`,
+<div id="bikes" class="gk-card gk-card--flush"></div>`,
           c.w !== 56
-            ? `/* dayWidth: ${c.w} sets --tl-day on this timeline. To size every timeline at once: */
-.tl { --tl-day: ${c.w}px; }
-@media (max-width: 640px) { .tl { --tl-day: 46px; } }   /* phones: narrower days */`
+            ? `/* dayWidth: ${c.w} sets --gk-tl-day on this timeline. To size every timeline at once: */
+.gk-tl { --gk-tl-day: ${c.w}px; }
+@media (max-width: 640px) { .gk-tl { --gk-tl-day: 46px; } }   /* phones: narrower days */`
             : `/* the look comes with @gecko-ui-kit/components/style.css. Tune it with: */
-.tl { --tl-day: 56px; --tl-row: 58px; --tl-label: 172px; }
-.tl__bar.is-out { --tl-c: var(--accent); }   /* colour of a bike that is out */`);
+.gk-tl { --gk-tl-day: 56px; --gk-tl-row: 58px; --gk-tl-label: 172px; }
+.gk-tl__bar.gk-is-out { --gk-tl-c: var(--gk-accent); }   /* colour of a bike that is out */`);
         },
       },
       {
@@ -6558,7 +6562,7 @@ const cal = timeline(document.querySelector('#bikes'), {
           { type: 'seg', key: 'days', label: 'Days shown', options: [['14', '14'], ['21', '21']], value: '14' },
           { type: 'seg', key: 'colour', label: 'Colour', options: [['module', 'By module'], ['one', 'One colour']], value: 'module' },
         ],
-        html: () => '<div class="card card--flush cp-tl2"></div>',
+        html: () => '<div class="gk-card gk-card--flush cp-tl2"></div>',
         mount: (stage, c) => {
           const tl = C.timeline(stage.querySelector('.cp-tl2'), {
             title: 'Team', days: +c.days, edit: c.edit, from: tlDay(-3),
@@ -6580,7 +6584,7 @@ timeline(document.querySelector('#plan'), {
   })),
   sub: (item, days) => item.module + ' · ' + days + 'd',${c.edit ? `
   onChange: (item) => api.patch('/tasks/' + item.id, { assigneeId: item.row, startDate: item.start, dueDate: item.end }),` : ''}
-})`, '<div id="plan" class="card card--flush"></div>', c.colour === 'module' ? `/* item.color sets --tl-c on that bar; the tint and border follow it */
+})`, '<div id="plan" class="gk-card gk-card--flush"></div>', c.colour === 'module' ? `/* item.color sets --gk-tl-c on that bar; the tint and border follow it */
 const moduleColour = { Booking: '#5b4cf0', Payments: '#16a36a', Mobile: '#d97706', Ops: '#e0464c' }` : ''),
       },
     ],
@@ -6632,7 +6636,7 @@ const tp = timePicker(document.querySelector('#time'), {
 // tp.value · tp.set('13:30') · tp.setDisabled([…]) · tp.format() → '${c.h12 === '12' ? '9:30 AM' : '09:30'}'`,
           `<div id="time"></div>`,
           `/* row height and how many rows show */
-#time { --tp-item: 38px; --tp-rows: 5; }`);
+#time { --gk-tp-item: 38px; --gk-tp-rows: 5; }`);
         },
       },
       {
@@ -6645,9 +6649,9 @@ const tp = timePicker(document.querySelector('#time'), {
           { type: 'switch', key: 'taken', label: 'Some times taken', value: true },
           { type: 'switch', key: 'h12', label: '12-hour clock', value: false },
         ],
-        html: (c) => { const T = TP_T[c.lang]; return `<div class="card cp-tp-card"><h3>${esc(T.title)}</h3><small>${esc(T.day)}</small><div class="cp-tp-slots"></div><div class="cp-tp-foot"><span class="cp-tp-pick">${esc(T.pick)}</span>${C.btn(T.go, { variant: 'primary', icon: 'check' })}</div></div>`; },
+        html: (c) => { const T = TP_T[c.lang]; return `<div class="gk-card cp-tp-card"><h3>${esc(T.title)}</h3><small>${esc(T.day)}</small><div class="cp-tp-slots"></div><div class="cp-tp-foot"><span class="cp-tp-pick">${esc(T.pick)}</span>${C.btn(T.go, { variant: 'primary', icon: 'check' })}</div></div>`; },
         mount: (stage, c) => {
-          const T = TP_T[c.lang], card = stage.querySelector('.cp-tp-card'), pick = card.querySelector('.cp-tp-pick'), go = card.querySelector('.btn');
+          const T = TP_T[c.lang], card = stage.querySelector('.cp-tp-card'), pick = card.querySelector('.cp-tp-pick'), go = card.querySelector('.gk-btn');
           go.disabled = true;
           const tp = C.timePicker(card.querySelector('.cp-tp-slots'), { look: 'slots', step: +c.step, min: '08:00', max: '19:00', hour12: c.h12, disabled: c.taken ? TP_TAKEN : null, words: T.words,
             onChange: (v) => { go.disabled = !v; pick.textContent = v ? T.chosen(tp.format(v)) : T.pick; if (v) M.pop(pick); } });
@@ -6668,9 +6672,9 @@ const tp = timePicker(document.querySelector('#slots'), {
 // another day picked? load its bookings and update the grid
 tp.setDisabled(await api.bookedTimes(day))`,
           `<div id="slots"></div>
-<button class="btn btn--primary" disabled>${th ? 'ยืนยัน' : 'Confirm'}</button>`,
-          `/* slots never get narrower than --tp-slot */
-#slots { --tp-slot: ${c.h12 ? '92px' : '76px'}; }`);
+<button class="gk-btn gk-btn--primary" disabled>${th ? 'ยืนยัน' : 'Confirm'}</button>`,
+          `/* slots never get narrower than --gk-tp-slot */
+#slots { --gk-tp-slot: ${c.h12 ? '92px' : '76px'}; }`);
         },
       },
     ],
@@ -6678,7 +6682,7 @@ tp.setDisabled(await api.bookedTimes(day))`,
       ["timePicker(el, { look: 'wheel' | 'slots', value, step, min, max, disabled, hour12, words, onChange })", "Times are <code>'HH:MM'</code> (24-hour) going in and coming out; <code>hour12</code> only changes what is shown. <code>disabled</code>: a list of times, or <code>(time) => true</code>."],
       ['tp.value · tp.set(time) · tp.setDisabled(list | fn) · tp.format(time?)', 'On the wheel, a time that isn’t allowed goes to the nearest one that is. Slots can have nothing picked (<code>null</code>).'],
       ["formatTime('14:30', { hour12 })", "<code>'2:30 PM'</code>, for showing a time somewhere else."],
-      ['--tp-item · --tp-rows · --tp-slot', 'Wheel row height (38px) and rows shown (5); the narrowest a slot gets (76px).'],
+      ['--gk-tp-item · --gk-tp-rows · --gk-tp-slot', 'Wheel row height (38px) and rows shown (5); the narrowest a slot gets (76px).'],
     ],
     notes: '<p>The wheel columns are spinbuttons: Tab to one, arrows move by one, Page Up/Down by five, Home/End to the ends; taken times are skipped. Touch and trackpads scroll the columns natively; a mouse can drag and flick them. Slots are buttons with arrow-key movement in the grid, and taken ones can’t be picked. With reduced motion the wheel doesn’t curve and the highlight jumps.</p>',
   },
@@ -6702,7 +6706,7 @@ tp.setDisabled(await api.bookedTimes(day))`,
           { type: 'button', key: 'clear', label: 'Clear', icon: 'close', run: (stage) => stage.querySelector('.cp-rp').__dp?.clear() },
           { type: 'button', key: 'today', label: 'This month', icon: 'calendar', primary: true, run: (stage) => stage.querySelector('.cp-rp').__dp?.go(tlDay(0)) },
         ],
-        html: () => '<div class="cp-rp-wrap"><div class="card cp-rp"></div><p class="cp-rp-out" aria-live="polite"></p></div>',
+        html: () => '<div class="cp-rp-wrap"><div class="gk-card cp-rp"></div><p class="cp-rp-out" aria-live="polite"></p></div>',
         mount: (stage, c) => {
           const T = RP_T[c.lang], box = stage.querySelector('.cp-rp'), out = stage.querySelector('.cp-rp-out');
           M.reduceMotion(c.rm ? true : null);
@@ -6736,10 +6740,10 @@ const dp = dateRange(document.querySelector('#dates'), {
 })
 
 // dp.value · dp.set({ start, end }) · dp.clear() · dp.go(+1 | -1 | '2027-01-01')`,
-          `<div id="dates" class="card"></div>
+          `<div id="dates" class="gk-card"></div>
 <p id="label"></p>`,
           `/* bigger days (the default is 40px; 44px on phones) */
-#dates { --rp-cell: 44px; }`);
+#dates { --gk-rp-cell: 44px; }`);
         },
       },
       {
@@ -6766,7 +6770,7 @@ const dp = dateRange(document.querySelector('#dates'), {
           const open = () => {
             let dp = null;
             const body = '<div class="cp-rp-pick"></div>';
-            const foot = `<button type="button" class="btn" data-x="clear">${esc(T.clear)}</button><button type="button" class="btn btn--primary" data-x="apply">${esc(T.apply)}</button>`;
+            const foot = `<button type="button" class="gk-btn" data-x="clear">${esc(T.clear)}</button><button type="button" class="gk-btn gk-btn--primary" data-x="apply">${esc(T.apply)}</button>`;
             const mount = (el, close) => {
               dp = C.dateRange(el.querySelector('.cp-rp-pick'), { months: 2, count: c.count, locale: T.locale, words: T.words, min: tlDay(0), disabled: rpTaken(), value, presets: c.presets ? rpPresets(c.lang) : [] });
               el.querySelector('[data-x="clear"]').addEventListener('click', () => dp.clear());
@@ -6788,7 +6792,7 @@ let value = { start: null, end: null }
 field.addEventListener('click', () => {
   let dp
   const body = '<div class="pick"></div>'
-  const foot = '<button class="btn" data-x="clear">${th ? 'ล้าง' : 'Clear'}</button><button class="btn btn--primary" data-x="apply">${th ? 'ตกลง' : 'Apply'}</button>'
+  const foot = '<button class="gk-btn" data-x="clear">${th ? 'ล้าง' : 'Clear'}</button><button class="gk-btn gk-btn--primary" data-x="apply">${th ? 'ตกลง' : 'Apply'}</button>'
   const onMount = (el, close) => {
     dp = dateRange(el.querySelector('.pick'), {
       months: 2, value, min: today,${c.count === 'nights' ? " count: 'nights'," : ''}${th ? " locale: 'th-TH'," : ''}
@@ -6802,9 +6806,9 @@ field.addEventListener('click', () => {
   if (innerWidth < config.mobile) modal({ title: '${th ? 'เลือกวัน' : 'Pick dates'}', body, foot, onMount })
   else popover(field, body + '<footer>' + foot + '</footer>', { onMount })
 })`,
-          `<button type="button" id="field" class="input" aria-haspopup="dialog">${th ? 'เลือกวัน' : 'Pick dates'}</button>`,
+          `<button type="button" id="field" class="gk-input" aria-haspopup="dialog">${th ? 'เลือกวัน' : 'Pick dates'}</button>`,
           `/* the calendar takes any width; two months drop to one when there is no room */
-.pop .pick { padding: 12px; }`);
+.gk-pop .pick { padding: 12px; }`);
         },
       },
     ],
@@ -6815,7 +6819,7 @@ field.addEventListener('click', () => {
       ['onChange({ start, end, count }) · onInvalid(reason)', 'Dates are <code>YYYY-MM-DD</code> strings. <code>end</code> is null while the end is still to be picked. Reasons: blocked · short · long · off.'],
       ['dp.value · dp.set(v) · dp.clear() · dp.go(+1 | date) · dp.destroy()', 'Read or change it from code; <code>go</code> slides to another month.'],
       ['formatRange(v, { locale, count, words })', 'A short label for a field: “4–7 Dec 2026 · 4 days”.'],
-      ['--rp-cell', 'Size of one day (40px, 44px on phones).'],
+      ['--gk-rp-cell', 'Size of one day (40px, 44px on phones).'],
     ],
     notes: '<p>Every day is a button with its full date as its name (and “not available” when it is taken). Only one day takes Tab; the arrow keys move from there, Page Up / Page Down change month, and a hidden status line says what was picked. Month and weekday names come from the browser for the locale you give, so <code>th-TH</code> shows Thai names and the Buddhist year. With reduced motion there is no fill or sliding.</p>',
   },
@@ -6837,7 +6841,7 @@ field.addEventListener('click', () => {
           { type: 'button', key: 'move', label: 'Move a card from code', icon: 'move', run: (stage) => { const kb = stage.querySelector('.cp-kb').__kb; const c = kb?.cards().find((x) => x.column === 'todo'); if (c) kb.move(c.id, 'doing', 0); } },
           { type: 'button', key: 'reset', label: 'Reset board', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.cp-kb').__reset?.() },
         ],
-        html: (c) => `<div class="cp-kb"${c.col !== 260 ? ` style="--kb-col:${c.col}px"` : ''}></div>`,
+        html: (c) => `<div class="cp-kb"${c.col !== 260 ? ` style="--gk-kb-col:${c.col}px"` : ''}></div>`,
         mount: (stage, c) => {
           const box = stage.querySelector('.cp-kb');
           M.reduceMotion(c.rm ? true : null);
@@ -6865,7 +6869,7 @@ const board = kanban(document.querySelector('#board'), {
     { id: 'done', title: 'Done', color: '#16a36a' },
   ],
   cards: tasks.map((t) => ({ id: t.id, column: t.status, title: t.title, module: t.module, who: t.owner, due: t.due })),
-  render: (card) => \`<b class="kb__title">\${card.title}</b><div class="kb__meta">\${avatar(card.who)} \${dueLabel(card.due)}</div>\`,${c.strict ? '\n  strictLimit: true,                        // a full column takes no more cards' : ''}${c.rule ? `
+  render: (card) => \`<b class="gk-kb__title">\${card.title}</b><div class="gk-kb__meta">\${avatar(card.who)} \${dueLabel(card.due)}</div>\`,${c.strict ? '\n  strictLimit: true,                        // a full column takes no more cards' : ''}${c.rule ? `
   canDrop: (card, to) => to !== 'done' || card.column === 'review',   // Done only from Review` : ''}
   onMove: async (card, { from, to, index }) => {
     await api.patch('/tasks/' + card.id, { status: to, order: index })
@@ -6879,7 +6883,7 @@ const board = kanban(document.querySelector('#board'), {
 // board.cards() · board.add(card, index) · board.update(id, patch) · board.move(id, column, index) · board.remove(id)`,
           `<!-- give the board a height; columns scroll on their own -->
 <div id="board" style="height: 520px"></div>`,
-          c.col !== 260 ? `#board { --kb-col: ${c.col}px; }   /* phones: most of the screen, one column at a time */` : `#board { --kb-col: 260px; }   /* default 280px; phones: most of the screen */`),
+          c.col !== 260 ? `#board { --gk-kb-col: ${c.col}px; }   /* phones: most of the screen, one column at a time */` : `#board { --gk-kb-col: 260px; }   /* default 280px; phones: most of the screen */`),
       },
       {
         title: 'Plain cards',
@@ -6923,7 +6927,7 @@ kanban(document.querySelector('#bikes'), {
       ['canDrop(card, columnId) · strictLimit', 'Your own rules; a column that says no tints red and the gap stays where it was. <code>strictLimit</code> makes a full column refuse cards (otherwise the count just turns amber, then red).'],
       ['onMove(card, { from, to, index, fromIndex })', 'After a drop. Return <code>false</code> to slide it back (for example when saving fails).'],
       ['board.cards() · add(card, index) · update(id, patch) · move(id, column, index) · remove(id) · setCards(list)', 'Read or change the board from code; every change slides into place.'],
-      ['--kb-col', 'Column width (280px). On phones a column takes most of the screen and the board snaps one column at a time.'],
+      ['--gk-kb-col', 'Column width (280px). On phones a column takes most of the screen and the board snaps one column at a time.'],
     ],
     notes: '<p>Cards are focusable. Space picks one up, the arrow keys move it within and between columns (skipping columns that refuse it), Space drops it and Escape puts it back, and a hidden status line reads out every step. Links and buttons inside a card still work and never start a drag. With reduced motion, cards jump instead of flying.</p>',
   },
@@ -6974,8 +6978,8 @@ const data = sig.toJSON()                              // save it…
 sig.fromJSON(data, { animate: true })                  // …and show it again later, drawn stroke by stroke
 // sig.undo() · sig.clear() · sig.replay() · sig.isEmpty`,
           `<div id="sign"></div>`,
-          `/* the pad fills its box's width; its shape comes from --sig-ratio */
-#sign { max-width: 520px; --sig-ratio: 3 / 1; }${c.ink === 'auto' ? '\n/* the ink follows the text colour, so it stays readable in dark mode;\n   toImage() and toSVG() use dark ink unless you pass color */' : ''}`);
+          `/* the pad fills its box's width; its shape comes from --gk-sig-ratio */
+#sign { max-width: 520px; --gk-sig-ratio: 3 / 1; }${c.ink === 'auto' ? '\n/* the ink follows the text colour, so it stays readable in dark mode;\n   toImage() and toSVG() use dark ink unless you pass color */' : ''}`);
         },
       },
       {
@@ -6986,9 +6990,9 @@ sig.fromJSON(data, { animate: true })                  // …and show it again l
           { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
           { type: 'seg', key: 'ratio', label: 'Pad shape', options: [['3 / 1', 'Wide'], ['2 / 1', 'Taller']], value: '2 / 1' },
         ],
-        html: (c) => { const T = SIG_T[c.lang]; return `<form class="card cp-sig-form" style="--sig-ratio:${c.ratio}"><h3>${esc(T.title)}</h3><p>${esc(T.terms)}</p><label class="cp-sig-field"><small>${esc(T.name)}</small><input class="input" name="n" autocomplete="name"></label><small class="cp-sig-lab">${esc(T.sign)}</small><div class="cp-sig-pad"></div><label class="cp-sig-agree">${C.chk(false, T.agree)}<span>${esc(T.agree)}</span></label>${C.btn(T.submit, { variant: 'primary', icon: 'check', type: 'submit', block: true })}</form>`; },
+        html: (c) => { const T = SIG_T[c.lang]; return `<form class="gk-card cp-sig-form" style="--gk-sig-ratio:${c.ratio}"><h3>${esc(T.title)}</h3><p>${esc(T.terms)}</p><label class="cp-sig-field"><small>${esc(T.name)}</small><input class="gk-input" name="n" autocomplete="name"></label><small class="cp-sig-lab">${esc(T.sign)}</small><div class="cp-sig-pad"></div><label class="cp-sig-agree">${C.chk(false, T.agree)}<span>${esc(T.agree)}</span></label>${C.btn(T.submit, { variant: 'primary', icon: 'check', type: 'submit', block: true })}</form>`; },
         mount: (stage, c) => {
-          const T = SIG_T[c.lang], form = stage.querySelector('.cp-sig-form'), send = form.querySelector('button[type="submit"]'), check = form.querySelector('.check');
+          const T = SIG_T[c.lang], form = stage.querySelector('.cp-sig-form'), send = form.querySelector('button[type="submit"]'), check = form.querySelector('.gk-check');
           let sig = null;
           const ready = () => { send.disabled = !sig || sig.isEmpty || check.getAttribute('aria-checked') !== 'true'; };
           const fresh = () => { sig?.destroy(); sig = C.signaturePad(form.querySelector('.cp-sig-pad'), { words: T.words, onChange: ready }); ready(); };
@@ -7009,7 +7013,7 @@ sig.fromJSON(data, { animate: true })                  // …and show it again l
           const th = c.lang === 'th';
           return tabsOf(`import { signaturePad } from '@gecko-ui-kit/components'
 
-// the pad's shape comes from CSS: --sig-ratio: ${c.ratio} (${c.ratio === '2 / 1' ? 'taller, easier on a phone' : 'wide and short'})
+// the pad's shape comes from CSS: --gk-sig-ratio: ${c.ratio} (${c.ratio === '2 / 1' ? 'taller, easier on a phone' : 'wide and short'})
 const sig = signaturePad(form.querySelector('.pad'), {${th ? `
   words: { label: 'ลายเซ็น', hint: 'เซ็นชื่อตรงนี้', undo: 'ย้อนเส้นล่าสุด', clear: 'ล้างลายเซ็น', signed: 'เซ็นแล้ว', empty: 'ยังไม่ได้เซ็น' },` : ''}
   onChange: () => { send.disabled = sig.isEmpty || !agreed() },
@@ -7027,11 +7031,11 @@ form.addEventListener('submit', async (e) => {
 // show a saved signature, read-only, drawn stroke by stroke
 signaturePad(box, { readOnly: true, tools: false }).fromJSON(saved.strokes, { animate: true })`,
           `<form>
-  <input class="input" name="n">
-  <div class="pad" style="--sig-ratio: ${c.ratio}"></div>
-  <button type="submit" class="btn btn--primary" disabled>${th ? 'เซ็นและส่ง' : 'Sign and send'}</button>
+  <input class="gk-input" name="n">
+  <div class="pad" style="--gk-sig-ratio: ${c.ratio}"></div>
+  <button type="submit" class="gk-btn gk-btn--primary" disabled>${th ? 'เซ็นและส่ง' : 'Sign and send'}</button>
 </form>`,
-          `.pad { --sig-ratio: ${c.ratio}; }   /* ${c.ratio === '2 / 1' ? 'taller: easier on a phone' : 'wide and short'} */`);
+          `.pad { --gk-sig-ratio: ${c.ratio}; }   /* ${c.ratio === '2 / 1' ? 'taller: easier on a phone' : 'wide and short'} */`);
         },
       },
     ],
@@ -7040,7 +7044,7 @@ signaturePad(box, { readOnly: true, tools: false }).fromJSON(saved.strokes, { an
       ['sig.undo() · sig.clear() · sig.replay() · sig.isEmpty', 'Undo lifts the last stroke off, clear dissolves it all, replay draws it again (returns a promise).'],
       ['sig.toImage({ type, background, color, trim, scale })', 'A data URL. Trimmed to the ink with a small margin, dark ink and a transparent background unless you say otherwise.'],
       ['sig.toSVG({ color }) · sig.toJSON() · sig.fromJSON(data, { animate })', 'An SVG string, or the strokes as plain data to save and show again later (it scales to any pad size).'],
-      ['--sig-ratio', 'The pad’s shape (3 / 1). Taller pads are easier to sign on a phone.'],
+      ['--gk-sig-ratio', 'The pad’s shape (3 / 1). Taller pads are easier to sign on a phone.'],
     ],
     notes: '<p>The pad stops the page from scrolling only while a finger is on it. A pen’s pressure is used when there is one. The pad has an accessible name that says whether it is signed, and a hidden status line reads out changes; people who cannot draw need another way to sign (a typed name and a checkbox, for example). With reduced motion, undo, clear and replay happen at once.</p>',
   },
@@ -7064,7 +7068,7 @@ signaturePad(box, { readOnly: true, tools: false }).fromJSON(saved.strokes, { an
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
           { type: 'button', key: 'samples', label: 'Add sample photos', icon: 'image', primary: true, run: async (stage) => {
             const up = stage.querySelector('.cp-up').__up; if (!up) return;
-            const b = stage.querySelector('.cp-up .pu__pick').getBoundingClientRect();
+            const b = stage.querySelector('.cp-up .gk-pu__pick').getBoundingClientRect();
             up.add(await puFiles(3, up.items.length + Math.floor(Math.random() * 6)), { x: b.left + b.width / 2, y: b.top + b.height / 2 });
           } },
           { type: 'button', key: 'big', label: 'Try a file that is too big', icon: 'alert', run: (stage, c) => {
@@ -7110,8 +7114,8 @@ form.addEventListener('submit', (e) => {
   up.value.forEach((file) => data.append('photos', file))   // in the order shown
 })`}`,
           `<div id="photos"></div>`,
-          `/* tiles fill the width; they are never narrower than --pu-size */
-#photos { --pu-size: 112px; --pu-ratio: 1; --pu-gap: 10px; }`);
+          `/* tiles fill the width; they are never narrower than --gk-pu-size */
+#photos { --gk-pu-size: 112px; --gk-pu-ratio: 1; --gk-pu-gap: 10px; }`);
         },
       },
       {
@@ -7122,7 +7126,7 @@ form.addEventListener('submit', (e) => {
           { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
           { type: 'seg', key: 'ratio', label: 'Photo shape', options: [['1', 'Square'], ['4 / 3', '4 : 3']], value: '4 / 3' },
         ],
-        html: (c) => { const T = PU_T[c.lang]; return `<form class="card cp-up-form" style="--pu-ratio:${c.ratio}"><h3>${esc(T.title)}</h3><label class="cp-up-field"><small>${esc(T.name)}</small><input class="input" name="t" value="${c.lang === 'th' ? 'จักรยานสีฟ้า' : 'Blue city bike'}" placeholder="${esc(T.ph)}"></label><div class="cp-up-field"><small>${esc(T.photos)}</small><div class="cp-up-box"></div><small class="cp-up-tip">${esc(T.tip)}</small></div>${C.btn(T.save, { variant: 'primary', icon: 'check', type: 'submit', block: true })}</form>`; },
+        html: (c) => { const T = PU_T[c.lang]; return `<form class="gk-card cp-up-form" style="--gk-pu-ratio:${c.ratio}"><h3>${esc(T.title)}</h3><label class="cp-up-field"><small>${esc(T.name)}</small><input class="gk-input" name="t" value="${c.lang === 'th' ? 'จักรยานสีฟ้า' : 'Blue city bike'}" placeholder="${esc(T.ph)}"></label><div class="cp-up-field"><small>${esc(T.photos)}</small><div class="cp-up-box"></div><small class="cp-up-tip">${esc(T.tip)}</small></div>${C.btn(T.save, { variant: 'primary', icon: 'check', type: 'submit', block: true })}</form>`; },
         mount: (stage, c) => {
           const T = PU_T[c.lang], form = stage.querySelector('.cp-up-form'), save = form.querySelector('button[type="submit"]');
           const start = [0, 3, 4].map((i) => ({ url: puArt(i + 6, 480, c.ratio === '1' ? 480 : 360).toDataURL('image/jpeg', 0.8), name: `bike-${i + 1}.jpg` }));
@@ -7140,7 +7144,7 @@ form.addEventListener('submit', (e) => {
           const th = c.lang === 'th';
           return tabsOf(`import { photoUpload } from '@gecko-ui-kit/components'
 
-// tile shape comes from CSS: --pu-ratio: ${c.ratio} (${c.ratio === '1' ? 'square' : 'like most phone photos'})
+// tile shape comes from CSS: --gk-pu-ratio: ${c.ratio} (${c.ratio === '1' ? 'square' : 'like most phone photos'})
 const up = photoUpload(form.querySelector('.photos'), {
   max: 6,
   value: listing.photos,                 // [{ url, … }] already uploaded: shown straight away
@@ -7159,11 +7163,11 @@ form.addEventListener('submit', async (e) => {
   await api.save({ title: form.t.value, photos })   // in the order shown, the cover first
 })`,
           `<form>
-  <input class="input" name="t">
-  <div class="photos" style="--pu-ratio: ${c.ratio}"></div>
-  <button type="submit" class="btn btn--primary">${th ? 'บันทึกประกาศ' : 'Save listing'}</button>
+  <input class="gk-input" name="t">
+  <div class="photos" style="--gk-pu-ratio: ${c.ratio}"></div>
+  <button type="submit" class="gk-btn gk-btn--primary">${th ? 'บันทึกประกาศ' : 'Save listing'}</button>
 </form>`,
-          `.photos { --pu-ratio: ${c.ratio}; }   /* ${c.ratio === '1' ? 'square tiles' : 'a little wider than tall, like most phone photos'} */`);
+          `.photos { --gk-pu-ratio: ${c.ratio}; }   /* ${c.ratio === '1' ? 'square tiles' : 'a little wider than tall, like most phone photos'} */`);
         },
       },
     ],
@@ -7172,7 +7176,7 @@ form.addEventListener('submit', async (e) => {
       ['onChange(items, up) · onReject(file, reason, up) · onUploaded(item, up) · onError(item, error, up)', '<code>reason</code> is <code>type</code>, <code>size</code> or <code>count</code>; the box also shakes and says why.'],
       ['up.value · up.items · up.busy · up.settled()', '<code>value</code>: the results in order (the cover first). <code>settled()</code> waits for uploads still running.'],
       ['up.add(files) · up.remove(id) · up.move(id, index) · up.retry(id) · up.clear() · up.open() · up.setValue(list)', 'Removing a photo that is still uploading cancels it (through <code>signal</code>).'],
-      ['--pu-size · --pu-ratio · --pu-gap · --pu-empty-h', 'Smallest tile (112px), tile shape (1), gap (10px), height of the empty drop area (180px).'],
+      ['--gk-pu-size · --gk-pu-ratio · --gk-pu-gap · --gk-pu-empty-h', 'Smallest tile (112px), tile shape (1), gap (10px), height of the empty drop area (180px).'],
     ],
     notes: '<p>On a phone, hold a photo for a moment to pick it up; a quick swipe still scrolls the page. <code>capture: \'environment\'</code> opens the camera instead of the gallery. With the keyboard, arrows move between photos, Alt + arrows move a photo, Delete removes it; a hidden status line reads out what happened. With reduced motion photos appear, move and leave without animation, and the progress still shows.</p>',
   },
@@ -7194,7 +7198,7 @@ form.addEventListener('submit', async (e) => {
           { type: 'button', key: 'peek', label: 'Show the hint', icon: 'sparkle', run: (stage) => stage.querySelector('.cp-sw-list').__swp?.peek() },
           { type: 'button', key: 'reset', label: 'Reset list', icon: 'refresh', primary: true, run: (stage) => stage.querySelector('.cp-sw-list').__reset?.() },
         ],
-        html: (c) => `<div class="card card--flush cp-sw-list"${c.w !== 76 ? ` style="--swp-w:${c.w}px"` : ''}>${SW_MAIL.map((m) => C.swipeItem({
+        html: (c) => `<div class="gk-card gk-card--flush cp-sw-list"${c.w !== 76 ? ` style="--gk-swp-w:${c.w}px"` : ''}>${SW_MAIL.map((m) => C.swipeItem({
           id: m[0], look: c.look, body: swMailRow(m),
           start: c.sides === 'both' ? [{ id: 'read', label: m[5] ? 'Read' : 'Unread', icon: 'mail', tone: 'accent' }] : [],
           end: [{ id: 'delete', label: 'Delete', icon: 'trash', tone: 'bad', remove: true }, { id: 'flag', label: 'Flag', icon: 'flag', tone: 'warn' }],
@@ -7206,8 +7210,8 @@ form.addEventListener('submit', async (e) => {
             full: c.full, single: c.single,
             onAction: (id, ctx) => {
               const box = ctx.row.querySelector('.cp-sw-mail');
-              if (id === 'read') { const unread = box.classList.toggle('is-unread'); ctx.row.querySelector('[data-act="read"] .swp__lb').textContent = unread ? 'Read' : 'Unread'; }
-              if (id === 'flag') box.classList.toggle('is-flagged');
+              if (id === 'read') { const unread = box.classList.toggle('gk-is-unread'); ctx.row.querySelector('[data-act="read"] .gk-swp__lb').textContent = unread ? 'Read' : 'Unread'; }
+              if (id === 'flag') box.classList.toggle('gk-is-flagged');
               if (id === 'delete') O.toast('Message deleted', { undo: () => ctx.undo() });
             },
           });
@@ -7243,17 +7247,17 @@ const sw = swipeActions(list, {${opts.length ? `\n  ${opts.join(', ')},` : ''}
   },
 })
 sw.peek()   // a small nudge the first time, so people know rows can be swiped`,
-          `<div id="inbox" class="card card--flush"></div>
+          `<div id="inbox" class="gk-card gk-card--flush"></div>
 
 <!-- each row swipeItem() makes: -->
-<div class="swp${c.look !== 'both' ? ` swp--${c.look}` : ''}" data-id="m1">
-  <div class="swp__main" tabindex="0">…your row…</div>
-  <div class="swp__acts swp__acts--start">…</div>
-  <div class="swp__acts swp__acts--end">…</div>
+<div class="gk-swp${c.look !== 'both' ? ` gk-swp--${c.look}` : ''}" data-id="m1">
+  <div class="gk-swp__main" tabindex="0">…your row…</div>
+  <div class="gk-swp__acts gk-swp__acts--start">…</div>
+  <div class="gk-swp__acts gk-swp__acts--end">…</div>
 </div>`,
           c.w !== 76 ? `/* every button ${c.w}px wide (set it on the list or any parent) */
-#inbox { --swp-w: ${c.w}px; }` : `/* the defaults; change them on the list or any parent */
-#inbox { --swp-w: 76px; --swp-bg: var(--card); }`);
+#inbox { --gk-swp-w: ${c.w}px; }` : `/* the defaults; change them on the list or any parent */
+#inbox { --gk-swp-w: 76px; --gk-swp-bg: var(--gk-card); }`);
         },
       },
       {
@@ -7278,8 +7282,8 @@ sw.peek()   // a small nudge the first time, so people know rows can be swiped`,
             onAction: (id, ctx) => {
               const task = ctx.row.querySelector('.cp-sw-task');
               if (id === 'done') {
-                const on = task.classList.toggle('is-done');
-                ctx.row.querySelector('[data-act="done"] .swp__lb').textContent = on ? T.undo : T.done;
+                const on = task.classList.toggle('gk-is-done');
+                ctx.row.querySelector('[data-act="done"] .gk-swp__lb').textContent = on ? T.undo : T.done;
                 if (on && !M.RM()) M.g.fromTo(task.querySelector('.cp-sw-task__tick'), { scale: 0.4 }, { scale: 1, duration: 0.5, ease: 'back.out(3)', delay: 0.2, clearProps: 'transform' });
               }
               if (id === 'later') O.toast(T.snoozed, { icon: 'clock' });
@@ -7311,7 +7315,7 @@ swipeActions(list, {${c.full ? '' : '\n  full: false,                           
 })`,
           `<div class="tasks">…rows from swipeItem()…</div>`,
           `/* icons only on a phone, a little narrower */
-.tasks { --swp-w: 68px; }`);
+.tasks { --gk-swp-w: 68px; }`);
         },
       },
     ],
@@ -7321,7 +7325,7 @@ swipeActions(list, {${c.full ? '' : '\n  full: false,                           
       ['swipeActions(list, { full, fullAt, single, haptic, onAction, onOpen, onClose })', 'Wires every row inside <code>list</code> (rows added later too). <code>fullAt</code>: how far a long swipe must go (0.55 of the row). <code>haptic</code>: a tiny buzz on phones that support it.'],
       ['onAction(id, ctx) · ctx.undo()', '<code>ctx</code> = { row, id, action, undo }. Return <code>false</code> to keep a row that would be removed. <code>ctx.undo()</code> slides a removed row back in.'],
       ['sw.open(row, side) · sw.close(row?) · sw.peek(row?, side) · sw.openRow', 'Open or shut from code. <code>peek</code> nudges a row so people learn it can be swiped. A row can be an element, its <code>data-id</code> or a selector.'],
-      ['--swp-w · --swp-bg', 'Button width (76px) and row colour, on the list or any parent.'],
+      ['--gk-swp-w · --gk-swp-bg', 'Button width (76px) and row colour, on the list or any parent.'],
     ],
     notes: '<p>Every action is a real button. With the keyboard, focus a row and press ← or → to open it; the buttons join the Tab order, and Escape shuts the row again. Screen readers can reach the buttons without swiping. Rows use <code>touch-action: pan-y</code>, so the page still scrolls up and down. With reduced motion, rows open and shut without gliding.</p>',
   },
@@ -7357,7 +7361,7 @@ list.innerHTML = empty(
   ${q(c.icon)},
   ${q(c.title)},
   ${q(c.body)},${c.action ? `\n  btn(${q(c.actionLabel)}, { variant: 'primary', icon: 'plus' }),` : ''}
-)${c.action ? `\n\nlist.querySelector('.btn').addEventListener('click', createProject)` : ''}`,
+)${c.action ? `\n\nlist.querySelector('.gk-btn').addEventListener('click', createProject)` : ''}`,
         C.empty(c.icon, esc(c.title), esc(c.body), c.action ? C.btn(esc(c.actionLabel), { variant: 'primary', icon: 'plus' }) : '')),
       },
       {
@@ -7369,7 +7373,7 @@ list.innerHTML = empty(
         ],
         html: () => `<div class="cp-box"><div class="cp-form cp-form--full">${C.searchbox('Search projects…')}</div><div class="cp-results">${projectList(PROJECTS)}</div></div>`,
         mount: (stage, c) => {
-          const input = stage.querySelector('.searchbox input'), out = stage.querySelector('.cp-results');
+          const input = stage.querySelector('.gk-searchbox input'), out = stage.querySelector('.cp-results');
           let wasEmpty = false;
           const filter = () => {
             const v = input.value.trim(), hits = PROJECTS.filter((p) => p.toLowerCase().includes(v.toLowerCase()));
@@ -7414,8 +7418,8 @@ input.addEventListener('input', () => {
         html: (c) => meterBox(c),
         mount: (stage) => { C.animateBits(stage); },
         update: (stage, c) => {
-          const m = stage.querySelector('.meter'); if (!m) return;
-          m.className = `meter ${c.tone ? 'is-' + c.tone : ''}`;
+          const m = stage.querySelector('.gk-meter'); if (!m) return;
+          m.className = `gk-meter ${c.tone ? 'gk-is-' + c.tone : ''}`;
           M.g.to(m.querySelector('i'), { scaleX: c.value / 100, duration: M.D(0.6), ease: 'expo.out', overwrite: true });
           M.count(stage.querySelector('[data-count]'), c.value, (v) => `${Math.round(v)}%`, { duration: 0.6 });
           stage.querySelector('.cp-gb').textContent = gb(c.value);
@@ -7439,13 +7443,13 @@ animateBits(bar)   // fills from 0 to ${c.value}%`, C.meter(c.value / 100, c.ton
 ${c.auto ? `
 const tone = (f) => (f > 0.9 ? 'bad' : f > 0.75 ? 'warn' : 'good')   // colour by level` : ''}
 // teams = [{ name: 'Kitchen', used: 0.42 }, …]
-list.innerHTML = teams.map((t) => \`<div class="row">
+list.innerHTML = teams.map((t) => \`<div class="gk-row">
   <span>\${t.name}</span>\${meter(t.used${c.auto ? ', tone(t.used)' : ''})}${c.label === 'pct' ? '<small>${Math.round(t.used * 100)}%</small>' : ''}
 </div>\`).join('')
 animateBits(list)   // the bars fill one after another`,
         BUDGET.slice(0, 2).map((b) => budgetRow(b, c, 'row')).join(''),
         `/* name | bar | number, lined up in columns */
-.row { display: grid; grid-template-columns: 80px 1fr${c.label === 'pct' ? ' 40px' : ''}; align-items: center; gap: 12px; }${c.label === 'pct' ? '\n.row small { text-align: right; color: var(--muted); }' : ''}`),
+.gk-row { display: grid; grid-template-columns: 80px 1fr${c.label === 'pct' ? ' 40px' : ''}; align-items: center; gap: 12px; }${c.label === 'pct' ? '\n.row small { text-align: right; color: var(--gk-muted); }' : ''}`),
       },
     ],
     api: [
@@ -7472,8 +7476,8 @@ animateBits(list)   // the bars fill one after another`,
         html: (c) => ringBox(c),
         mount: (stage) => { C.animateBits(stage); },
         update: (stage, c, k) => {
-          if (k !== 'value' || !stage.querySelector('.ring__fg')) { stage.innerHTML = ringBox(c); C.animateBits(stage); return; }
-          const circ = stage.querySelector('.ring__fg'), prev = +circ.dataset.f;
+          if (k !== 'value' || !stage.querySelector('.gk-ring__fg')) { stage.innerHTML = ringBox(c); C.animateBits(stage); return; }
+          const circ = stage.querySelector('.gk-ring__fg'), prev = +circ.dataset.f;
           circ.dataset.f = c.value / 100;
           M.ring(circ, c.value / 100, { from: prev, delay: 0 });
           M.count(stage.querySelector('[data-count]'), c.value, (v) => `${Math.round(v)}%`, { duration: 0.6 });
@@ -7503,13 +7507,13 @@ row.innerHTML = goals.map((g) => \`<div class="goal">
 </div>\`).join('')
 animateBits(row)   // every ring sweeps${c.label ? ' and its number counts up' : ''}`,
         GOALS.slice(0, 1).map(([l, f]) => `<div class="goal">${C.ring(f, c.size, ringStroke(c.size), c.label ? C.num(Math.round(f * 100), '', '%') : '')}<small>${l}</small></div>`).join(''),
-        `.goal { display: flex; flex-direction: column; align-items: center; gap: 8px; }${c.size < 56 && c.label ? '\n/* small rings: a smaller number */\n.goal .ring b { font-size: 12px; }' : ''}`),
+        `.goal { display: flex; flex-direction: column; align-items: center; gap: 8px; }${c.size < 56 && c.label ? '\n/* small rings: a smaller number */\n.goal .gk-ring b { font-size: 12px; }' : ''}`),
       },
     ],
     api: [
       ['ring(fraction, size = 56, stroke = 6, label)', 'A circular progress. <code>label</code> is HTML in the middle — <code>num()</code> makes it count.'],
       ['animateBits(root)', 'Sweeps every ring inside root and plays count-ups.'],
-      ['ring(circle, f, { from }) — motion', 'From <code>@gecko-ui-kit/motion</code>: sweep one ring (<code>.ring__fg</code>) to a new value yourself.'],
+      ['ring(circle, f, { from }) — motion', 'From <code>@gecko-ui-kit/motion</code>: sweep one ring (<code>.gk-ring__fg</code>) to a new value yourself.'],
     ],
   },
 
@@ -7534,13 +7538,13 @@ animateBits(row)   // every ring sweeps${c.label ? ' and its number counts up' :
         },
         mount: (stage, c) => {
           const labels = STEP_SETS[c.count], n = labels.length;
-          const ol = stage.querySelector('.steps'), box = stage.querySelector('.cp-wizard__meter'), text = stage.querySelector('.cp-wizard__text');
+          const ol = stage.querySelector('.gk-steps'), box = stage.querySelector('.cp-wizard__meter'), text = stage.querySelector('.cp-wizard__text');
           const back = stage.querySelector('[data-go="-1"]'), next = stage.querySelector('[data-go="1"]');
           let now = 0;
           C.animateBits(stage);
           const go = (to) => {
             const prev = now; now = Math.max(0, Math.min(n, to)); if (now === prev) return;
-            M.$$('li', ol).forEach((li, i) => { li.classList.toggle('is-done', i < now); li.classList.toggle('is-now', i === now); });
+            M.$$('li', ol).forEach((li, i) => { li.classList.toggle('gk-is-done', i < now); li.classList.toggle('gk-is-now', i === now); });
             M.steps(ol, now, prev);
             // re-render the meter, then glide it from the old fill to the new one
             box.innerHTML = C.meter(now / n, now === n ? 'good' : '');
@@ -7561,14 +7565,14 @@ import { steps as playSteps, gsap } from '@gecko-ui-kit/motion'
 const labels = ${lit(STEP_SETS[c.count])}
 let now = 0
 box.innerHTML = steps(labels, now) + '<div class="bar"></div>'
-const ol = box.querySelector('.steps'), bar = box.querySelector('.bar')
+const ol = box.querySelector('.gk-steps'), bar = box.querySelector('.bar')
 
 function go(to) {
   const prev = now
   now = Math.max(0, Math.min(labels.length, to))
   ol.querySelectorAll('li').forEach((li, i) => {
-    li.classList.toggle('is-done', i < now)
-    li.classList.toggle('is-now', i === now)
+    li.classList.toggle('gk-is-done', i < now)
+    li.classList.toggle('gk-is-now', i === now)
   })
   playSteps(ol, now, prev)                        // fill the bars, pop the new dot
   bar.innerHTML = meter(now / labels.length)       // re-render the meter…
@@ -7604,7 +7608,7 @@ animateBits(bar)   // fills the bars up to the current step`, C.steps(labels, i)
     api: [
       ['steps(labels, now)', 'Numbered steps. Steps before <code>now</code> are done (ticked), <code>now</code> is current. <code>now</code> counts from 0.'],
       ['animateBits(root)', 'Fills the bars between the finished steps.'],
-      ['steps(ol, now, prev) — motion', 'From <code>@gecko-ui-kit/motion</code> (import it under another name): animate a step change after you update the <code>is-done</code> / <code>is-now</code> classes.'],
+      ['steps(ol, now, prev) — motion', 'From <code>@gecko-ui-kit/motion</code> (import it under another name): animate a step change after you update the <code>gk-is-done</code> / <code>gk-is-now</code> classes.'],
     ],
   },
   /* ======================================================================= forms › radio cards */
@@ -7653,9 +7657,9 @@ ${opts.map((x) => `    ${rcLit(x)},`).join('\n')}
 // delivery.value · delivery.set('express') · delivery.focus() · delivery.destroy()`,
           '<form>\n  <div id="delivery"></div>\n</form>',
           `/* the picked colour; every part follows it */
-#delivery .rcards { --rc-c: var(--accent); }${c.layout === 'grid' ? `
+#delivery .gk-rcards { --gk-rc-c: var(--gk-accent); }${c.layout === 'grid' ? `
 /* grid cards: price at the bottom */
-#delivery .rcards--grid .rcard__price { font-size: 18px; }` : ''}`);
+#delivery .gk-rcards--grid .gk-rcard__price { font-size: 18px; }` : ''}`);
         },
       },
       {
@@ -7698,7 +7702,7 @@ ${rcBikes(c.lang).map((x) => `    ${rcLit(x)},`).join('\n')}
       ['radioCards(el, { label, hideLabel, options, value, layout, min, name, required, disabled, words, onChange })', 'Each option is <code>{ value, title, desc, price, icon, badge, disabled }</code> (only <code>value</code> and <code>title</code> are needed; a plain string works too). <code>layout: \'list\'</code> (one per row, mark on the left) or <code>\'grid\'</code> (side by side, mark in the corner; <code>min</code> is the narrowest card in px). <code>name</code> is the radios\' name for forms; <code>required</code> asks the browser to insist on a pick.'],
       ['onChange(value, option, rc)', 'Runs when the person picks a card (click, tap or arrow keys).'],
       ['rc.value · rc.set(value, { silent }) · rc.focus() · rc.destroy()', '<code>set</code> picks from code (no <code>onChange</code> unless <code>silent: false</code>); <code>set(\'\')</code> clears the pick.'],
-      ['.rcards · .rcard · .rcard__mark · .rcard__price · --rc-c', 'Style the parts with CSS; <code>--rc-c</code> is the picked colour (the accent by default).'],
+      ['.gk-rcards · .gk-rcard · .gk-rcard__mark · .gk-rcard__price · --gk-rc-c', 'Style the parts with CSS; <code>--gk-rc-c</code> is the picked colour (the accent by default).'],
     ],
     notes: '<p>The cards are real <code>&lt;input type="radio"&gt;</code> inside a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>, so the browser handles everything a radio group should: Tab goes to the picked card, the arrow keys move and pick, a form sends the value, and screen readers say “radio button, 2 of 3, checked”. Each radio is named by its title and described by its description and price. The focused card shows a clear outline. With reduced motion the mark and tick appear at once and the cards do not bounce.</p>',
   },
@@ -7761,8 +7765,8 @@ ${plans.map(planLit).join('\n')}
           '<div id="prices"></div>',
           `/* prices use the odometer: load motion.css too */
 @import '@gecko-ui-kit/motion/motion.css';
-#prices .pricing { --pr-min: 220px; }          /* narrowest plan card */
-#prices .pricing__amount { font-size: 44px; }`);
+#prices .gk-pricing { --gk-pr-min: 220px; }          /* narrowest plan card */
+#prices .gk-pricing__amount { font-size: 44px; }`);
         },
       },
       {
@@ -7833,7 +7837,7 @@ ${T.plans.map(([id, name, prices, desc, tag]) => `    { id: ${q(id)}, name: ${q(
           { type: 'switch', key: 'icon', label: 'Mail icon', value: false },
           { type: 'switch', key: 'again', label: 'Empty again after 4 s', value: false },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'fill', label: 'Fill in', icon: 'edit', primary: true, run: (stage) => { const i = stage.querySelector('.subscribe__input'); if (!i || i.readOnly) return; i.value = 'ploy@example.com'; i.dispatchEvent(new Event('input', { bubbles: true })); } },
+          { type: 'button', key: 'fill', label: 'Fill in', icon: 'edit', primary: true, run: (stage) => { const i = stage.querySelector('.gk-subscribe__input'); if (!i || i.readOnly) return; i.value = 'ploy@example.com'; i.dispatchEvent(new Event('input', { bubbles: true })); } },
           { type: 'button', key: 'reset', label: 'Reset', icon: 'refresh', run: (stage) => stage.__sub?.reset() },
         ],
         html: () => `<div class="cp-sub"><h4 class="cp-sub__title">${esc(SUB_T.en.title)}</h4><p class="cp-sub__lead">${esc(SUB_T.en.lead)}</p><div class="cp-sub__form"></div></div>`,
@@ -7866,9 +7870,9 @@ const signup = subscribeForm(document.querySelector('#signup'), {${c.layout === 
 // signup.value · signup.state · signup.setError('…') · signup.reset() · signup.destroy()`,
           `<h4>${esc(SUB_T.en.title)}</h4>\n<p>${esc(SUB_T.en.lead)}</p>\n<div id="signup"></div>`,
           `/* the form is 440px wide at most */
-#signup .subscribe { width: min(${c.layout === 'stack' ? 360 : 440}px, 100%); }
+#signup .gk-subscribe { width: min(${c.layout === 'stack' ? 360 : 440}px, 100%); }
 /* the thank-you colours */
-#signup .subscribe__done { background: var(--good-soft); color: var(--good); }`);
+#signup .gk-subscribe__done { background: var(--gk-good-soft); color: var(--gk-good); }`);
         },
       },
       {
@@ -7912,7 +7916,7 @@ ${Object.entries(W).map(([k, v]) => `    ${k}: ${q(v)},`).join('\n')}
       ['onSubmit(email, sub)', 'Return a Promise to show the spinner. Resolve to show the thank-you (a string replaces the big line); reject or throw to show the message in red (no message → <code>words.failed</code>). Without <code>onSubmit</code> it thanks straight away.'],
       ['sub.value · sub.state · sub.setError(text) · sub.reset() · sub.destroy()', "<code>state</code> is <code>'idle' | 'bad' | 'busy' | 'done'</code>. <code>setError</code> marks the field from outside (<code>''</code> clears it). <code>reset</code> brings back the empty form after the thank-you."],
       ['words', '<code>label, button, hint, missing, bad, busy, done, doneText, failed</code>'],
-      ['.subscribe__input · .subscribe__go · .subscribe__done · .subscribe__hint', 'Style the parts with CSS; the field and button are the kit’s own <code>.input</code> and <code>.btn--primary</code>.'],
+      ['.gk-subscribe__input · .gk-subscribe__go · .gk-subscribe__done · .gk-subscribe__hint', 'Style the parts with CSS; the field and button are the kit’s own <code>.gk-input</code> and <code>.gk-btn--primary</code>.'],
     ],
     notes: '<p>It is a real <code>&lt;form&gt;</code> with a labelled <code>type="email"</code> field (<code>autocomplete="email"</code>), so Enter sends it and phones show the email keyboard. The line under the field is linked with <code>aria-describedby</code>; a wrong address sets <code>aria-invalid</code> and puts the focus back in the field. “Subscribing…”, errors from your server and the thank-you are read out by a polite live region, and the thank-you takes the focus so keyboard users are not left on a button that has gone. With reduced motion the thank-you appears at once and nothing shakes. This component sends nothing by itself — <code>onSubmit</code> is where your mailing list goes.</p>',
   },
@@ -7984,7 +7988,7 @@ feed.add({ who: ${q(T.fresh[1].who)}, what: ${q(T.fresh[1].what)}, icon: 'box', 
           { type: 'seg', key: 'line', label: 'Line', options: [['plain', 'Grey'], ['accent', 'Brand']], value: 'plain' },
           { type: 'button', key: 'next', label: 'Next step', icon: 'arrowR', primary: true, run: (stage) => stage.__actNext?.() },
         ],
-        html: (c) => `<div class="cp-act cp-act--order${c.line === 'accent' ? ' is-accent' : ''}" style="--cp-gap:${c.gap}px"><div class="cp-act__head"><b>Order #1042</b><small>Flat white × 2 · Almond croissant</small></div><div class="cp-act__feed"></div></div>`,
+        html: (c) => `<div class="cp-act cp-act--order${c.line === 'accent' ? ' gk-is-accent' : ''}" style="--cp-gap:${c.gap}px"><div class="cp-act__head"><b>Order #1042</b><small>Flat white × 2 · Almond croissant</small></div><div class="cp-act__feed"></div></div>`,
         mount: (stage, c) => {
           const clock = (d) => d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
           const mk = (n) => ACT_ORDER.slice(0, n).map((s, i) => ({ id: `s${i}`, title: s[0], detail: s[1], tone: i === n - 1 && n === ACT_ORDER.length ? 'good' : 'accent', time: new Date(Date.now() - (n - i) * 7 * 60000) }));
@@ -8014,9 +8018,9 @@ const track = activity(document.querySelector('#order'), {
 track.add({ id: 'out', title: 'Out for delivery', detail: 'Rider is 1.2 km away', time: new Date() })
 track.add({ id: 'done', title: 'Delivered', tone: 'good' })   // tone colours the mark`,
         '<div id="order" class="order-track"></div>',
-        `.order-track .act {
-  --act-gap: ${c.gap}px;            /* space between events (default 18px) */${c.line === 'accent' ? `
-  --act-line: var(--accent-line);   /* the line (default var(--line-2)) */` : ''}
+        `.order-track .gk-act {
+  --gk-act-gap: ${c.gap}px;            /* space between events (default 18px) */${c.line === 'accent' ? `
+  --gk-act-line: var(--gk-accent-line);   /* the line (default var(--gk-line-2)) */` : ''}
 }`),
       },
     ],
@@ -8028,7 +8032,7 @@ track.add({ id: 'done', title: 'Delivered', tone: 'good' })   // tone colours th
       ['feed.items · feed.root · feed.destroy()', '<code>items</code>: the events, newest first.'],
       ['locale · format(date) · refresh', 'Times use <code>Intl.RelativeTimeFormat</code> in <code>locale</code> (“5 min ago”, “5 นาทีที่แล้ว”) and are refreshed every <code>refresh</code> seconds (30). <code>format(date)</code> writes your own. Hovering a time shows the full date.'],
       ['words: { label, now, added, more }', '<code>label</code> names the list, <code>now</code> is “Just now”, <code>added(text)</code> and <code>more(n)</code> make the announcement.'],
-      ['--act-mark · --act-gap · --act-line · --act-bg', 'Mark size (30px), space between events (18px), line colour, and the surface colour the marks use to cut a gap in the line (set it if the list is not on a card).'],
+      ['--gk-act-mark · --gk-act-gap · --gk-act-line · --gk-act-bg', 'Mark size (30px), space between events (18px), line colour, and the surface colour the marks use to cut a gap in the line (set it if the list is not on a card).'],
     ],
     notes: '<p>The events are an ordered list (<code>role="list"</code> is set, since the list style is removed) with a name. Marks and the line are hidden from screen readers; each event reads as its text, then the time (a real <code>&lt;time datetime&gt;</code>). New events are announced in a polite live region. With reduced motion (the OS setting, or <code>reduceMotion(true)</code>) everything is simply there: no drawing, rising or sliding.</p>',
   },
@@ -8053,7 +8057,7 @@ track.add({ id: 'done', title: 'Delivered', tone: 'good' })   // tone colours th
           const T = TY_T[c.lang], log = stage.querySelector('.cp-chat__log'), timers = [];
           const ty = C.typing(stage.querySelector('.cp-chat__typing'), { names: T.shop, text: c.text, tone: c.tone, words: c.lang === 'th' ? T.words : undefined });
           const add = (who, text) => {
-            const li = document.createElement('li'); li.className = `cp-chat__msg is-${who}`; li.textContent = text; log.append(li);
+            const li = document.createElement('li'); li.className = `cp-chat__msg gk-is-${who}`; li.textContent = text; log.append(li);
             while (log.children.length > 6) log.firstElementChild.remove();
             if (!M.RM()) M.g.fromTo(li, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.2)', clearProps: 'transform,opacity' });
             log.scrollTop = log.scrollHeight;
@@ -8124,7 +8128,7 @@ t.hide()`, '<div id="typing"></div>');
       ['t.show(names?) · t.hide() · t.toggle(on?)', '<code>show</code> pops the bubble up (and can set who at the same time); <code>hide</code> shrinks it away.'],
       ['t.set(names) · t.visible · t.text · t.root · t.destroy()', '<code>text</code>: what it says right now.'],
       ['words: { anon, one(name), two(a, b), many(names) }', 'The text for no name, one, two and three or more people.'],
-      ['--typing-c · --typing-bg · --typing-dot · --typing-speed', 'Dot colour, bubble colour, dot size (7px) and one bounce round (1.2s).'],
+      ['--gk-typing-c · --gk-typing-bg · --gk-typing-dot · --gk-typing-speed', 'Dot colour, bubble colour, dot size (7px) and one bounce round (1.2s).'],
     ],
     notes: '<p>The bubble and the visible text are hidden from screen readers; a separate polite <code>role="status"</code> says the same words once when it shows (and when <code>set()</code> changes who), and is emptied when it hides, so nothing is read over and over. The dots bounce with CSS, so they keep going while the page is busy. With reduced motion (the OS setting, or <code>reduceMotion(true)</code> before you build it) the dots fade one after another instead of bouncing, and show / hide is a soft fade.</p>',
   },
@@ -8207,7 +8211,7 @@ beforeAfter(document.querySelector('#themes'), {
       ['ba.set(v, animate = true) · ba.value · ba.root · ba.destroy()', '<code>set</code> glides the divider (or jumps with <code>false</code>).'],
       ['onChange(value, ba)', 'Called with 0–100 while the divider moves.'],
       ['words: { before, after, label, value(n) }', 'The two tags, the slider’s name and what it reads out (“50% before”).'],
-      ['--ba-line · --ba-knob', 'Divider and knob colour (<code>var(--card)</code>) and knob size (44px).'],
+      ['--gk-ba-line · --gk-ba-knob', 'Divider and knob colour (<code>var(--gk-card)</code>) and knob size (44px).'],
     ],
     notes: '<p>The handle is an ARIA <code>slider</code> (0–100) with a name and a spoken value: ← → ↑ ↓ move it, Shift for bigger steps, Page Up / Page Down 20, Home and End to the ends. Give your pictures real <code>alt</code> text that says which is which. Dragging works with mouse, pen and touch; a vertical swipe on a phone still scrolls the page. Pictures inside cannot be dragged out by accident. With reduced motion the divider jumps instead of gliding and there is no sweep.</p>',
   },
@@ -8218,7 +8222,7 @@ beforeAfter(document.querySelector('#themes'), {
     examples: [
       {
         title: 'Like, star and save',
-        desc: 'Click them, then click again to take it back. Each is a real button with <code>aria-pressed</code>; <code>bindAll()</code> wires every <code>.lk</code> button inside it for you.',
+        desc: 'Click them, then click again to take it back. Each is a real button with <code>aria-pressed</code>; <code>bindAll()</code> wires every <code>.gk-lk</code> button inside it for you.',
         stage: { height: 280 },
         controls: [
           { type: 'seg', key: 'kind', label: 'First button', options: [['heart', 'Heart'], ['star', 'Star']], value: 'heart' },
@@ -8231,7 +8235,7 @@ beforeAfter(document.querySelector('#themes'), {
         html: (c) => `<article class="cp-post"><div class="cp-post__pic">${icon('coffee')}</div><div class="cp-post__body"><b>Iced oat latte is back</b><small>Corner Café · 2 h ago</small></div><div class="cp-post__bar">${lkPair(c).map(C.likeBtn).join('')}</div></article>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
-          stage.querySelectorAll('.lk').forEach((b) => C.likeButton(b, {
+          stage.querySelectorAll('.gk-lk').forEach((b) => C.likeButton(b, {
             onChange: (on, n) => say(`${LK_T.en[on ? 'on' : 'off'][b.dataset.kind]}${n != null ? ` · ${n.toLocaleString()}` : ''}`, { icon: on ? 'check' : 'minus' }),
           }));
           return () => M.reduceMotion(null);
@@ -8243,14 +8247,14 @@ ${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(tr
 bar.innerHTML =
   likeBtn(${obj(a)}) +
   likeBtn(${obj(b)})
-bindAll(bar)   // wires every .lk button inside bar
+bindAll(bar)   // wires every .gk-lk button inside bar
 
 // likeButton() on a wired button gives you its handle (new options are merged in)
-likeButton(bar.querySelector('.lk--${c.kind}'), {
+likeButton(bar.querySelector('.gk-lk--${c.kind}'), {
   onChange: (on, count) => api.react(postId, on),   // return the promise: if it fails, the button goes back
 })`, lkPair(c).map(C.likeBtn).join('\n'), `/* the "on" colour and the second colour of the burst */
-.lk--${c.kind} { --lk-c: var(--hue-${c.kind === 'star' ? 'amber' : 'rose'}); --lk-c2: var(--hue-${c.kind === 'star' ? 'rose' : 'amber'}); }
-.lk--bookmark { --lk-c: var(--accent); }`);
+.gk-lk--${c.kind} { --gk-lk-c: var(--gk-hue-${c.kind === 'star' ? 'amber' : 'rose'}); --gk-lk-c2: var(--gk-hue-${c.kind === 'star' ? 'rose' : 'amber'}); }
+.gk-lk--bookmark { --gk-lk-c: var(--gk-accent); }`);
         },
       },
       {
@@ -8287,11 +8291,11 @@ const like = likeButton(document.querySelector('#save'), {
     ],
     api: [
       ['likeBtn({ kind, pressed, count, label, onLabel, iconOnly, size, tone, format, words, cls, attrs })', "The button as HTML. <code>kind</code>: <code>'heart'</code> (default), <code>'star'</code> or <code>'bookmark'</code>. <code>count</code>: a number shows a rolling count (leave it out for none). <code>label</code> / <code>onLabel</code>: the text and the text while on (bookmark: Save / Saved). <code>size</code>: <code>'sm'</code> <code>''</code> <code>'lg'</code>. <code>iconOnly</code>: a round button; the label (and count) become its <code>aria-label</code>. <code>tone</code>: <code>'accent'</code>, a palette name or any CSS colour."],
-      ['likeButton(el, { …same options, onChange })', 'Wires a <code>.lk</code> button (its state is read from the markup) or builds one inside an empty element. Called again on the same button it returns the same handle with the new options merged in. <code>onChange(pressed, count, like)</code> — return a promise and the button goes back (with a shake) if it fails.'],
+      ['likeButton(el, { …same options, onChange })', 'Wires a <code>.gk-lk</code> button (its state is read from the markup) or builds one inside an empty element. Called again on the same button it returns the same handle with the new options merged in. <code>onChange(pressed, count, like)</code> — return a promise and the button goes back (with a shake) if it fails.'],
       ['like.pressed · like.count · like.set(on, { silent, animate }) · like.toggle() · like.setCount(n) · like.destroy()', '<code>set()</code> counts ±1 like a click but does not call <code>onChange</code> unless <code>silent: false</code>. <code>setCount()</code> rolls to a new number (for example from the server).'],
-      ['bindLikes(root) · bindAll(root)', '<code>bindAll</code> calls <code>bindLikes</code>, which wires every <code>.lk</code> inside root and returns the handles.'],
+      ['bindLikes(root) · bindAll(root)', '<code>bindAll</code> calls <code>bindLikes</code>, which wires every <code>.gk-lk</code> inside root and returns the handles.'],
       ['words: { like, star, save, saved, withCount(label, count) }', 'The default labels per kind, and the <code>aria-label</code> of an icon-only button with a count.'],
-      ['--lk-c · --lk-c2 · --lk-s', 'The "on" colour, the second burst colour and the icon size.'],
+      ['--gk-lk-c · --gk-lk-c2 · --gk-lk-s', 'The "on" colour, the second burst colour and the icon size.'],
     ],
     notes: '<p>Each one is a real <code>&lt;button aria-pressed&gt;</code>, so screen readers say “Like, toggle button, pressed”. When the text changes (Save → Saved) the name read out stays “Save” and the change is in <code>aria-pressed</code>. The count is real text inside the button; icon-only buttons put it in their <code>aria-label</code>. The ring, dots and sparks are decoration and hidden from screen readers. With reduced motion there is no pop, burst, fill or roll: the colour changes and the number swaps at once.</p>',
   },
@@ -8311,20 +8315,20 @@ const like = likeButton(document.querySelector('#save'), {
           { type: 'switch', key: 'icon', label: 'Icon only', value: false },
           { type: 'seg', key: 'tone', label: 'Colour', options: [['accent', 'Accent'], ['good', 'Good'], ['teal', 'Teal']], value: 'accent' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
-          { type: 'button', key: 'ring', label: 'Ring it', icon: 'bell', run: (stage) => stage.querySelector('.nbell')?.__nbell?.ring() },
+          { type: 'button', key: 'ring', label: 'Ring it', icon: 'bell', run: (stage) => stage.querySelector('.gk-nbell')?.__nbell?.ring() },
         ],
         html: (c) => `<div class="cp-col">${C.bellBtn(bellOpts(c))}</div>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
-          C.bellSwitch(stage.querySelector('.nbell'), { onChange: (on) => say(on ? `${c.label || 'Notifications'}: on` : `${c.label || 'Notifications'}: off`, { icon: 'bell' }) });
+          C.bellSwitch(stage.querySelector('.gk-nbell'), { onChange: (on) => say(on ? `${c.label || 'Notifications'}: on` : `${c.label || 'Notifications'}: off`, { icon: 'bell' }) });
           return () => M.reduceMotion(null);
         },
         code: (c) => tabsOf(`import { bellBtn, bellSwitch, bindAll } from '@gecko-ui-kit/components'
 ${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no ring, the slash appears at once\n" : ''}
 box.innerHTML = bellBtn(${obj(bellOpts(c))})
-bindAll(box)   // wires every .nbell switch inside box
+bindAll(box)   // wires every .gk-nbell switch inside box
 
-const bell = bellSwitch(box.querySelector('.nbell'), {
+const bell = bellSwitch(box.querySelector('.gk-nbell'), {
   onChange: (on) => saveSetting('booking-alerts', on),   // return a promise: if it fails, it switches back
 })
 // later, when something new comes in:
@@ -8359,17 +8363,17 @@ topics.forEach(({ id, label, on }) => bellSwitch(list.querySelector(\`[data-topi
   onChange: (on) => fetch(\`/api/notify/\${id}\`, { method: 'PUT', body: JSON.stringify({ on }) })
     .then((r) => { if (!r.ok) throw new Error(r.status) }),${c.fail ? '   // ← “Saving fails” is on: the demo throws here' : ''}
 }))`, `<div id="topics">\n${T.topics.map(([id]) => `  <div data-topic="${id}"></div>`).join('\n')}\n</div>`, `#topics { display: grid; gap: 8px; }
-#topics .nbell { width: 100%; }   /* one full-width row each */`);
+#topics .gk-nbell { width: 100%; }   /* one full-width row each */`);
         },
       },
     ],
     api: [
       ['bellBtn({ on, label, iconOnly, tone, words, cls, attrs })', "The switch as HTML. <code>label</code> is its visible name (default “Notifications”). <code>iconOnly</code>: only the round bell; the label becomes its <code>aria-label</code>. <code>tone</code>: <code>'accent'</code> <code>'good'</code>, a palette name or any CSS colour."],
-      ['bellSwitch(el, { …same options, onChange })', 'Wires a <code>.nbell</code> button (state read from the markup) or builds one inside an empty element. Called again on the same button it returns the same handle. <code>onChange(on, bell)</code> — return a promise and it switches back (with a shake) if it fails.'],
+      ['bellSwitch(el, { …same options, onChange })', 'Wires a <code>.gk-nbell</code> button (state read from the markup) or builds one inside an empty element. Called again on the same button it returns the same handle. <code>onChange(on, bell)</code> — return a promise and it switches back (with a shake) if it fails.'],
       ['bell.on · bell.set(on, { silent, animate }) · bell.toggle() · bell.ring() · bell.destroy()', '<code>set()</code> does not call <code>onChange</code> unless <code>silent: false</code>. <code>ring()</code> rings it again, for example when something new arrives.'],
-      ['bindBells(root) · bindAll(root)', '<code>bindAll</code> calls <code>bindBells</code>, which wires every <code>.nbell</code> inside root.'],
+      ['bindBells(root) · bindAll(root)', '<code>bindAll</code> calls <code>bindBells</code>, which wires every <code>.gk-nbell</code> inside root.'],
       ['words: { label, on, off }', 'The default label and the state line under it.'],
-      ['--nb-c · --nb-bg', 'The "on" colour, and the circle behind the bell (the slash cuts through the bell in this colour).'],
+      ['--gk-nb-c · --gk-nb-bg', 'The "on" colour, and the circle behind the bell (the slash cuts through the bell in this colour).'],
     ],
     notes: '<p>It is a <code>&lt;button role="switch" aria-checked&gt;</code> named by its label (<code>aria-labelledby</code>), so screen readers say “Booking alerts, switch, on”. The “On / Off” line is only for the eyes (<code>aria-hidden</code>) so it is not read twice. Space and Enter switch it like any button. With reduced motion the bell does not ring and the slash appears at once.</p>',
   },
@@ -8394,7 +8398,7 @@ topics.forEach(({ id, label, on }) => bellSwitch(list.querySelector(\`[data-topi
         html: (c) => `<div class="cp-pay"><div class="cp-pay__row"><span>${PAY_T.en.item}</span><b>฿700</b></div><div class="cp-pay__row cp-pay__total"><span>${PAY_T.en.total}</span><b>฿700</b></div>${C.payBtn({ label: PAY_T.en.label, variant: c.variant, block: c.block })}</div>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
-          const p = C.payButton(stage.querySelector('.pay'), {
+          const p = C.payButton(stage.querySelector('.gk-pay'), {
             card: c.card, back: c.back, onPay: () => fakePay(c.result === 'ok'),
             onDone: () => say(PAY_T.en.paid, { tone: 'good', icon: 'check' }), onFail: () => say(PAY_T.en.failed, { tone: 'warn' }),
           });
@@ -8404,7 +8408,7 @@ topics.forEach(({ id, label, on }) => bellSwitch(list.querySelector(\`[data-topi
 ${c.rm ? "import { reduceMotion } from '@gecko-ui-kit/motion'\n\nreduceMotion(true)   // no swipe or slides: the faces simply swap\n" : ''}
 box.innerHTML = payBtn(${obj({ label: PAY_T.en.label, variant: c.variant, block: c.block })})
 
-const pay = payButton(box.querySelector('.pay'), {
+const pay = payButton(box.querySelector('.gk-pay'), {
   onPay: async () => {
     const r = await fetch('/api/checkout', { method: 'POST', body: JSON.stringify(cart) })
     if (!r.ok) throw new Error('Card declined')${c.result === 'fail' ? '   // ← “Declined” is picked: the demo fails here' : ''}
@@ -8426,7 +8430,7 @@ const pay = payButton(box.querySelector('.pay'), {
         html: (c) => { const T = PAY_T[c.lang]; return `<div class="cp-pay"><div class="cp-pay__row"><span>${T.item}</span><b>฿700</b></div>${C.payBtn({ label: T.label, variant: 'primary', block: true, ...(T.words ? { words: T.words } : {}) })}</div>`; },
         mount: (stage, c) => {
           const T = PAY_T[c.lang];
-          const p = C.payButton(stage.querySelector('.pay'), { minBusy: c.min, back: 3, ...(T.words ? { words: T.words } : {}), onPay: () => fakePay(true, 100) });
+          const p = C.payButton(stage.querySelector('.gk-pay'), { minBusy: c.min, back: 3, ...(T.words ? { words: T.words } : {}), onPay: () => fakePay(true, 100) });
           return () => p.destroy();
         },
         code: (c) => {
@@ -8443,11 +8447,11 @@ pay.setLabel(${q(c.lang === 'th' ? 'ชำระ ฿850' : 'Pay ฿850')})   // 
       },
     ],
     api: [
-      ['payBtn({ label, variant, size, block, icon, words, cls, attrs })', "The button as HTML, built on <code>.btn</code>. <code>variant</code>: <code>'dark'</code> (default) or <code>'primary'</code>. <code>size</code>: <code>'lg'</code> (default), <code>''</code> or <code>'sm'</code>. <code>icon</code>: shown before the label (<code>'card'</code>; <code>''</code> for none)."],
-      ['payButton(el, { onPay, card, minBusy, back, words, onDone, onFail, …payBtn options })', '<code>onPay(pay)</code> runs while it is busy: resolve to pay, throw / reject / return <code>false</code> to fail. <code>card</code> (true): the card swipe. <code>minBusy</code> (1.4 s): the shortest busy time. <code>back</code> (3 s): when it returns to the start after paying, <code>0</code> = stays “Paid”. <code>el</code> is a <code>.pay</code> button or an empty element to build one in.'],
+      ['payBtn({ label, variant, size, block, icon, words, cls, attrs })', "The button as HTML, built on <code>.gk-btn</code>. <code>variant</code>: <code>'dark'</code> (default) or <code>'primary'</code>. <code>size</code>: <code>'lg'</code> (default), <code>''</code> or <code>'sm'</code>. <code>icon</code>: shown before the label (<code>'card'</code>; <code>''</code> for none)."],
+      ['payButton(el, { onPay, card, minBusy, back, words, onDone, onFail, …payBtn options })', '<code>onPay(pay)</code> runs while it is busy: resolve to pay, throw / reject / return <code>false</code> to fail. <code>card</code> (true): the card swipe. <code>minBusy</code> (1.4 s): the shortest busy time. <code>back</code> (3 s): when it returns to the start after paying, <code>0</code> = stays “Paid”. <code>el</code> is a <code>.gk-pay</code> button or an empty element to build one in.'],
       ['pay.state · pay.pay() · pay.reset() · pay.setLabel(text) · pay.destroy()', "<code>state</code> is <code>'idle'</code>, <code>'busy'</code>, <code>'done'</code> or <code>'failed'</code>. <code>pay()</code> starts as if pressed and resolves to true / false."],
       ['words: { label, busy, done, retry, sayBusy, sayDone, sayFail(error) }', 'The faces and what the live region says. <code>sayFail</code> gets the error, so you can read out your own message.'],
-      ['--pay-card · .pay.is-done · .pay.is-failed', 'The card colour, and the green / red finished looks.'],
+      ['--gk-pay-card · .gk-pay.gk-is-done · .gk-pay.gk-is-failed', 'The card colour, and the green / red finished looks.'],
     ],
     notes: '<p>While it works the button has <code>aria-busy="true"</code> and <code>aria-disabled="true"</code> and ignores presses, but it is not <code>disabled</code>, so the keyboard focus stays on it. A polite <code>role="status"</code> next to it says “Processing payment…”, then “Payment complete” or the failure. The busy, paid and retry faces are hidden from screen readers (the live region says it instead). With reduced motion there is no swipe, slide or bounce: the faces swap and the dots stand still.</p>',
   },
@@ -8469,7 +8473,7 @@ pay.setLabel(${q(c.lang === 'th' ? 'ชำระ ฿850' : 'Pay ฿850')})   // 
           { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
           { type: 'switch', key: 'rm', label: 'Reduced motion', value: false },
         ],
-        html: (c) => `<div class="cp-sd${c.dir === 'down' ? ' cp-sd--down' : ''}${c.side === 'left' ? ' cp-sd--left' : ''}"><div class="cp-sd__head"><b>Bikes</b><small>4 of 12</small></div><ul class="cp-sd__list">${SD_ROWS.map(([plate, model, st, tone]) => `<li><span class="cell__text"><b>${plate}</b><small>${model}</small></span>${C.tag(st, tone)}</li>`).join('')}</ul><div class="cp-sd__dial"></div></div>`,
+        html: (c) => `<div class="cp-sd${c.dir === 'down' ? ' cp-sd--down' : ''}${c.side === 'left' ? ' cp-sd--left' : ''}"><div class="cp-sd__head"><b>Bikes</b><small>4 of 12</small></div><ul class="cp-sd__list">${SD_ROWS.map(([plate, model, st, tone]) => `<li><span class="gk-cell__text"><b>${plate}</b><small>${model}</small></span>${C.tag(st, tone)}</li>`).join('')}</ul><div class="cp-sd__dial"></div></div>`,
         mount: (stage, c) => {
           M.reduceMotion(c.rm ? true : null);
           const d = C.speedDial(stage.querySelector('.cp-sd__dial'), {
@@ -8491,11 +8495,11 @@ ${sdActs(c).map((a) => `    { id: ${q(a.id)}, label: ${q(a.label)}, icon: ${q(a.
       },
     ],
     api: [
-      ['speedDial(el, { actions, direction, side, labels, fixed, icon, words, onSelect, onToggle })', "<code>actions</code>: <code>[{ id, label, icon, onClick }]</code> — <code>icon</code> is an icon name or an <code>&lt;svg&gt;</code> string. <code>direction</code>: <code>'up'</code> (default) or <code>'down'</code>. <code>side</code>: <code>'right'</code> (default) or <code>'left'</code>. <code>labels: false</code> shows icons only. <code>fixed: true</code> pins it to the screen corner (<code>--sd-x</code> / <code>--sd-y</code> set the gap). <code>icon</code>: the main button's icon (<code>'plus'</code>)."],
+      ['speedDial(el, { actions, direction, side, labels, fixed, icon, words, onSelect, onToggle })', "<code>actions</code>: <code>[{ id, label, icon, onClick }]</code> — <code>icon</code> is an icon name or an <code>&lt;svg&gt;</code> string. <code>direction</code>: <code>'up'</code> (default) or <code>'down'</code>. <code>side</code>: <code>'right'</code> (default) or <code>'left'</code>. <code>labels: false</code> shows icons only. <code>fixed: true</code> pins it to the screen corner (<code>--gk-sd-x</code> / <code>--gk-sd-y</code> set the gap). <code>icon</code>: the main button's icon (<code>'plus'</code>)."],
       ['onSelect(action, dial) · onToggle(open, dial)', 'Picking an action closes the dial, gives the focus back to the button, then calls <code>action.onClick</code> and <code>onSelect</code>.'],
       ['dial.isOpen · dial.open({ focus }) · dial.close({ focus }) · dial.toggle() · dial.setActions(list) · dial.destroy()', '<code>focus: true</code> moves the focus to the nearest action (open) or back to the button (close).'],
       ['words: { label, actions }', 'The main button’s name (“Create new”) and the list’s name.'],
-      ['--sd-c · .sdial__fab · .sdial__act · .sdial__label', 'The main colour, and the parts to style.'],
+      ['--gk-sd-c · .gk-sdial__fab · .gk-sdial__act · .gk-sdial__label', 'The main colour, and the parts to style.'],
     ],
     notes: '<p>The main button has <code>aria-expanded</code> and <code>aria-controls</code> and keeps one name (“Create new”); the open state is in <code>aria-expanded</code>. The actions are a list of real buttons that is <code>hidden</code> while closed, so nobody tabs into buttons they cannot see. Opened from the keyboard, the focus goes to the nearest action; ↑ / ↓ (Home / End) walk along them and back to the button; Escape closes and returns the focus; tabbing out or clicking outside closes it. With reduced motion the actions appear and go at once and the + jumps to ×.</p>',
   },
@@ -8561,10 +8565,10 @@ const TY_T = {
 
 /* ---------------- before / after page data ---------------- */
 const BA_TH = { before: 'สว่าง', after: 'มืด', label: 'เส้นแบ่งสว่างกับมืด', value: (n) => `ฝั่งสว่าง ${n}%` };
-const baScene = (side) => `<div class="cp-ba-scene is-${side}" role="img" aria-label="${side === 'before' ? 'Before: the shop front, grey and unlit' : 'After: the shop front with warm lights, a striped awning and a plant by the door'}">`
+const baScene = (side) => `<div class="cp-ba-scene gk-is-${side}" role="img" aria-label="${side === 'before' ? 'Before: the shop front, grey and unlit' : 'After: the shop front with warm lights, a striped awning and a plant by the door'}">`
   + '<i class="cp-ba-scene__sun"></i><i class="cp-ba-scene__wall"></i><i class="cp-ba-scene__sign"></i><i class="cp-ba-scene__awning"></i><i class="cp-ba-scene__win"></i><i class="cp-ba-scene__door"></i><i class="cp-ba-scene__plant"></i></div>';
 const baCard = (theme, th) => `<div class="cp-ba-card" data-theme="${theme}" inert><div class="cp-ba-card__in">`
   + `<div class="cp-ba-card__top">${C.av(th ? ACT_TH_PEOPLE[0] : people[0])}<span class="cp-ba-card__who"><b>${th ? 'พิม' : 'Pim Wong'}</b><small>${th ? 'หัวหน้าทีมออกแบบ' : 'Design lead'}</small></span>${C.tag(th ? 'ออนไลน์' : 'Online', 'good')}</div>`
   + `<div class="cp-ba-card__kpis">${C.kpi(th ? 'งานจอง' : 'Bookings', '128', th ? '+12 วันนี้' : '+12 today')}${C.kpi(th ? 'ยอดขาย' : 'Revenue', '฿42k', th ? 'เดือนนี้' : 'this month')}</div>`
-  + `<span class="meter is-good"><i style="transform:scaleX(.68)"></i></span>`
+  + `<span class="gk-meter gk-is-good"><i style="transform:scaleX(.68)"></i></span>`
   + `<div class="cp-ba-card__btns">${C.btn(th ? 'ส่งข้อความ' : 'Message', { size: 'sm', icon: 'chat' })}${C.btn(th ? 'ดูโปรไฟล์' : 'View profile', { size: 'sm', variant: 'primary' })}</div></div></div>`;

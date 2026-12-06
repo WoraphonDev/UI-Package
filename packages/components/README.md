@@ -6,7 +6,7 @@ Small HTML builders + the behaviour that brings them to life.
 import '@gecko-ui-kit/components/style.css'
 import { btn, seg, sw, tabs, meter, bindAll, animateBits } from '@gecko-ui-kit/components'
 
-el.innerHTML = btn('Save', { variant: 'primary', icon: 'check' }) + seg('view', [['list', 'List'], ['grid', 'Grid']], 'list')
+el.innerHTML = btn('Save', { variant: 'primary', icon: 'check' }) + seg('view', [['list', 'List'], ['grid', 'Grid', null, 3]], 'list')   // 4th item = a count after the label
 bindAll(el, { seg: (name, value) => console.log(name, value) })   // stretchy thumbs, switches, tabs, hover
 animateBits(el)                                                    // meters, rings, steps, count-ups
 ```
@@ -15,8 +15,8 @@ Don't want the builders? Copy the HTML from the playground — the CSS works on 
 
 ## Slider and colour swatch
 ```js
-range({ min: 0, max: 100, step: 1, value: 60 })   // <input type="range" class="range">
-swatch('#5b4cf0')                                  // <input type="color" class="swatch">
+range({ min: 0, max: 100, step: 1, value: 60 })   // <input type="range" class="gk-range">
+swatch('#5b4cf0')                                  // <input type="color" class="gk-swatch">
 bindAll(root)                                      // keeps the slider's filled track in step
 ```
 
@@ -37,7 +37,7 @@ const stock = grid(document.querySelector('#stock'), {
   search: true, pageSize: 8, select: true, remove: true, add: true,
   onChange: (row, key, value, old) => save(row),
 })
-stock.rows()          // every row after edits; also .visible(), .selected(), .search(q), .filter(key, v), .sort(key, dir)
+stock.rows()          // every row after edits; also .visible(), .selected(), .gk-search(q), .filter(key, v), .sort(key, dir)
 ```
 Keys: Enter or F2 edits, Enter saves and moves down, Tab moves right, Esc cancels, arrows move, typing starts editing.
 Load `@gecko-ui-kit/overlays` too and the filter becomes the animated dropdown.
@@ -85,7 +85,7 @@ swipeActions(list, {
   },
 }).peek()                                                      // a small nudge that hints at the gesture
 ```
-Tones: good · bad · warn · accent · neutral. Button width: `--swp-w` (76px). Up-and-down scrolling still works.
+Tones: good · bad · warn · accent · neutral. Button width: `--gk-swp-w` (76px). Up-and-down scrolling still works.
 Keyboard: focus a row, ← or → opens it, Escape shuts it.
 
 ## Date range picker
@@ -126,7 +126,7 @@ const board = kanban(document.querySelector('#board'), {      // give #board a h
 board.move(id, 'done'); board.add(card, 0); board.cards()
 ```
 On a phone, hold a card to pick it up (a swipe still scrolls; columns snap one at a time). Keyboard: Space picks
-up, arrows move, Space drops, Escape cancels. Column width: `--kb-col` (280px).
+up, arrows move, Space drops, Escape cancels. Column width: `--gk-kb-col` (280px).
 
 ## Signature pad
 Sign with a finger, a pen or the mouse. The line gets thinner when you move fast and thicker when you slow down.
@@ -144,7 +144,7 @@ const data = sig.toJSON()              // save the strokes…
 sig.fromJSON(data, { animate: true })  // …and show them again, drawn stroke by stroke
 sig.undo(); sig.clear(); sig.replay(); sig.isEmpty
 ```
-`readOnly: true, tools: false` shows a saved signature. Shape: `--sig-ratio` (3 / 1); taller is easier on a phone.
+`readOnly: true, tools: false` shows a saved signature. Shape: `--gk-sig-ratio` (3 / 1); taller is easier on a phone.
 Pass `words` to translate the hint, buttons and screen-reader text.
 
 ## Photo upload
@@ -164,7 +164,7 @@ up.add(files); up.remove(id); up.move(id, 0); up.retry(id); up.open(); up.busy; 
 ```
 Without `upload` the files are kept and `up.value` gives the `File`s, ready for `FormData`. Removing a photo that is
 still uploading aborts its `signal`. `onReject(file, 'type' | 'size' | 'count')`. Keyboard: arrows move between
-photos, Alt + arrows move one, Delete removes it. Sizes: `--pu-size` (112px), `--pu-ratio` (1), `--pu-gap` (10px).
+photos, Alt + arrows move one, Delete removes it. Sizes: `--gk-pu-size` (112px), `--gk-pu-ratio` (1), `--gk-pu-gap` (10px).
 
 ## Multi-select
 Pick several people, tags or options. Typing narrows the list; picked ones become chips.
@@ -182,7 +182,7 @@ const ms = multiSelect(document.querySelector('#who'), {
 ms.value; ms.add('ab'); ms.remove('pw'); ms.set(['ab']); ms.clear(); ms.setOptions(list)
 ```
 Backspace twice removes the last chip; Left walks along the chips. Pass `words` to translate it. List height:
-`--ms-list-h` (280px).
+`--gk-ms-list-h` (280px).
 
 ## Time picker
 A wheel like a phone's clock, or a grid of time slots.
@@ -199,8 +199,8 @@ const tp = timePicker(document.querySelector('#time'), {
 })
 tp.value; tp.set('13:30'); tp.setDisabled(booked); tp.format()   // '09:30' or '9:30 AM'
 ```
-Pass `words` for the group names (morning, afternoon, evening) and other text. Wheel size: `--tp-item`, `--tp-rows`;
-slots: `--tp-slot`.
+Pass `words` for the group names (morning, afternoon, evening) and other text. Wheel size: `--gk-tp-item`, `--gk-tp-rows`;
+slots: `--gk-tp-slot`.
 
 ## Number stepper
 A number with − and +; the digits roll like an odometer. Hold a button to count fast; click the number to type.
@@ -216,7 +216,7 @@ const days = stepper(document.querySelector('#days'), {
 days.value; days.set(7); days.stepBy(1); days.setRange({ max: 14 })
 ```
 `step: 0.5` shows one decimal; `format` replaces the default grouping; `name` adds a hidden input. Sizes:
-`--st-h`, `--st-fs`.
+`--gk-st-h`, `--gk-st-fs`.
 
 ## Rating
 Stars (or hearts) to pick or show a score.
@@ -231,7 +231,7 @@ const stars = rating(document.querySelector('#score'), {
 })
 rating(avgEl, { readOnly: true, value: 4.3 })      // the fifth star filled by a third
 ```
-`icon: 'heart'`, `showValue: true`, `clearable: false`. Colours and size: `--rt-on`, `--rt-off`, `--rt-size`.
+`icon: 'heart'`, `showValue: true`, `clearable: false`. Colours and size: `--gk-rt-on`, `--gk-rt-off`, `--gk-rt-size`.
 
 ## Carousel
 Swipe, drag or step through slides; the current dot stretches and fills with autoplay.
@@ -274,7 +274,7 @@ files.filter('main'); files.reveal('src/theme.css'); files.add('src', { id: 'src
 files.value; files.checkedLeaves; files.expandAll(); files.collapseAll(); files.remove(id); files.rename(id, label)
 ```
 Keyboard follows the ARIA tree pattern: ↑ ↓ Home End, → / ← open, close or step in and out, Enter, Space, `*`, and type to jump.
-`--tv-indent` and `--tv-row` set the step per level and the row height.
+`--gk-tv-indent` and `--gk-tv-row` set the step per level and the row height.
 
 ## Accordion
 Headings that open to show more — one at a time or many, chevron or plus, lines or cards.
@@ -290,7 +290,7 @@ const acc = accordion(document.querySelector('#faq'), {
 })
 acc.open('park'); acc.value; acc.filter('park', { open: true })   // FAQ search: hides the rest, marks the words
 ```
-No `items`? The `<details>` inside the element become the accordion. Side padding: `--acc-pad`.
+No `items`? The `<details>` inside the element become the accordion. Side padding: `--gk-acc-pad`.
 
 ## Notification feed
 Newest first, grouped by day, unread dots, All / Unread tabs, "Mark all as read", row buttons and dismiss.
@@ -309,7 +309,7 @@ nf.add(item)          // slides in at the top (or waits behind a "1 new" pill if
 nf.readAll(); nf.read(id); nf.remove(id); nf.setFilter('unread'); nf.unread
 ```
 `plain: true` for inside a popover; `group: false` for one list; `words` and `locale` for other languages;
-`when(date)` for your own time text. Height: `--nf-h`.
+`when(date)` for your own time text. Height: `--gk-nf-h`.
 
 ## Code field (one-time code / PIN)
 ```js
@@ -342,7 +342,7 @@ const pager = pagination(document.querySelector('#pager'), {
 pager.go(3); pager.next(); pager.prev(); pager.setTotal(180); pager.page; pager.pages
 ```
 Every word comes from `words` (`label`, `prev`, `next`, `perPage`, `none`, `page(n)`, `pageOf(n, pages)`, `info(from, to, total)`, `num(n)`).
-`--pgn-size` sets the button size. Call `dropdowns(pager.root)` from `@gecko-ui-kit/overlays` for an animated page-size list.
+`--gk-pgn-size` sets the button size. Call `dropdowns(pager.root)` from `@gecko-ui-kit/overlays` for an animated page-size list.
 
 ## Breadcrumbs
 The path to the current page, each step a way back up. A long path folds its middle steps into “…” (press it
@@ -363,7 +363,7 @@ const crumbs = breadcrumbs(document.querySelector('#crumbs'), {
 })
 crumbs.set(newItems); crumbs.expand(); crumbs.items
 ```
-A step without `href` is a button. `words: { label, more(n) }`; `--bc-max` sets the longest label before it is cut off.
+A step without `href` is a button. `words: { label, more(n) }`; `--gk-bc-max` sets the longest label before it is cut off.
 
 ## Range slider
 Two thumbs on one track pick a low and a high value: a price filter, opening hours. Drag a thumb, press the
@@ -387,7 +387,7 @@ const price = rangeSlider(document.querySelector('#price'), {
 })
 price.value; price.set([2000, 6000]); price.set([0, 10000], { silent: true })
 ```
-Pass `words: { min, max, to, range }` to translate it. Sizes: `--rs-hist` (histogram height), `--rs-knob` (thumb).
+Pass `words: { min, max, to, range }` to translate it. Sizes: `--gk-rs-hist` (histogram height), `--gk-rs-knob` (thumb).
 
 ## Tags input
 Type words (emails, topics, skills) and each one becomes a tag. A comma or Enter makes a tag; pasting
@@ -409,7 +409,7 @@ const to = tagsInput(document.querySelector('#to'), {
 })
 to.value; to.add('ops@example.com'); to.remove(0); to.remove('ops@example.com'); to.clear(); to.focus()
 ```
-`unique` (on by default) ignores upper/lower case. Pass `words` to translate every text. List height: `--ti-list-h`.
+`unique` (on by default) ignores upper/lower case. Pass `words` to translate every text. List height: `--gk-ti-list-h`.
 
 ## Combobox
 A text field you type into to find one option. The matching letters are marked, the highlight stretches from row to
@@ -460,7 +460,7 @@ team.loading(true)           // placeholders over the content again, same height
 box.innerHTML = skeletonHtml('table', { rows: 4 })   // the same markup, if you render HTML yourself
 ```
 Sets `aria-busy` on the element and says “Loading…” to screen readers (`words: { loading, loaded }`).
-Colours and speed: `--sk-base`, `--sk-hi`, `--sk-speed`, `--sk-gap`, `--sk-card`. No sweep with reduced motion.
+Colours and speed: `--gk-sk-base`, `--gk-sk-hi`, `--gk-sk-speed`, `--gk-sk-gap`, `--gk-sk-card`. No sweep with reduced motion.
 
 ## Alert / banner
 A message that sits in the page. It grows open while its icon pops in; `update()` changes it in place (colours
@@ -479,7 +479,7 @@ note.update({ tone: 'good', title: 'Saved', body: 'Your changes are live.', acti
 note.shake(); await note.close(); note.show()
 ```
 `role="status"` for info / good, `role="alert"` for warn / bad. `words: { close }`, `onClose(a)`, `open: false`.
-Colours: `--al-c`, `--al-soft`, `--al-on`.
+Colours: `--gk-al-c`, `--gk-al-soft`, `--gk-al-on`.
 
 ## Wizard
 A long form split into steps. Panels slide the way you go while the box resizes; Next checks the step first
@@ -593,7 +593,7 @@ pw.score; pw.level; pw.valid; pw.check(); pw.destroy()
 const eye = passwordToggle(document.querySelector('#password'))   // just the eye
 ```
 The level word and the rules describe the field (`aria-describedby`); a polite live region reads the level when it changes.
-Colour: `--pwm-c` per `.pwm[data-level]`.
+Colour: `--gk-pwm-c` per `.gk-pwm[data-level]`.
 
 ## Sign in / sign up
 A sign in / create account card. The switch slides between the two, the name (and confirm) field grows in for sign-up,
@@ -697,7 +697,7 @@ const best = leaderboard(document.querySelector('#best'), {
 best.set(newItems)            // matched by id
 best.items                    // [{ …item, rank }]
 ```
-`--lbd-c` sets the bar colour.
+`--gk-lbd-c` sets the bar colour.
 
 ## Spinner
 An orbit loader: a comet with a glowing head sweeps round a faint ring. Pure CSS (keeps turning while scripts are busy),
@@ -709,8 +709,8 @@ list.innerHTML = spinner({ size: 36, label: 'Loading bookings…', stack: true }
 button.querySelector('svg').outerHTML = spinner({ size: '1.15em', tone: 'current', decorative: true })
 ```
 Options: `size` (28), `tone` (`accent ink muted good warn bad current`), `speed` (s per lap), `track`, `label`, `stack`,
-`words: { loading }` (the hidden text when there is no label), `decorative`, `cls`. CSS: `--orb-c`, `--orb-track`,
-`--orb-w`, `--orb-head`, `--orb-speed`. It has `role="status"`, so the label (or a hidden "Loading…") is read out.
+`words: { loading }` (the hidden text when there is no label), `decorative`, `cls`. CSS: `--gk-orb-c`, `--gk-orb-track`,
+`--gk-orb-w`, `--gk-orb-head`, `--gk-orb-speed`. It has `role="status"`, so the label (or a hidden "Loading…") is read out.
 
 ## Radio cards
 Pick one of a few choices drawn as cards: title, short description, a price on the right, an icon and a badge.
@@ -732,7 +732,7 @@ const delivery = radioCards(document.querySelector('#delivery'), {
 })
 delivery.value; delivery.set('express'); delivery.focus(); delivery.destroy()
 ```
-Also `hideLabel`, `required`, `disabled`, `words: { group }` (the name read out when there is no label). `--rc-c` sets the picked colour.
+Also `hideLabel`, `required`, `disabled`, `words: { group }` (the name read out when there is no label). `--gk-rc-c` sets the picked colour.
 
 ## Pricing toggle
 Plan cards under a billing-period switch. Picking another period slides the switch’s thumb and every price rolls
@@ -759,7 +759,7 @@ const prices = pricingToggle(document.querySelector('#prices'), {
 })
 prices.period; prices.set('year'); prices.destroy()
 ```
-A price can be text (`'Custom'`); a note can be `(periodId, plan) => text`. `--pr-min` is the narrowest plan card.
+A price can be text (`'Custom'`); a note can be `(periodId, plan) => text`. `--gk-pr-min` is the narrowest plan card.
 
 ## Email subscribe
 An email field and a button for a newsletter or waitlist. The label floats up, a tick draws once the address looks
@@ -803,7 +803,7 @@ feed.add({ who: 'Online shop', what: 'received order #1043', icon: 'box', time: 
 // feed.remove(id) · feed.set(items) · feed.play() · feed.items · feed.destroy()
 ```
 Options: `format(date)` (your own time text), `refresh` (seconds, 30), `label`, `words: { label, now, added, more }`.
-CSS: `--act-mark`, `--act-gap`, `--act-line`, `--act-bg`.
+CSS: `--gk-act-mark`, `--gk-act-gap`, `--gk-act-line`, `--gk-act-bg`.
 
 ## Typing indicator
 Three dots that bounce one after another in a chat bubble, with optional “Pim is typing…” text. `show()` pops it
@@ -817,7 +817,7 @@ dots.show()                    // or dots.show(['Pim', 'Mali']) → “Pim and M
 dots.hide()
 ```
 Options: `text`, `bubble`, `size` (`sm` / `lg`), `tone` (`muted` / `accent` / `ink`), `collapse`, `visible`,
-`words: { anon, one, two, many }`. CSS: `--typing-c`, `--typing-bg`, `--typing-dot`, `--typing-speed`.
+`words: { anon, one, two, many }`. CSS: `--gk-typing-c`, `--gk-typing-bg`, `--gk-typing-dot`, `--gk-typing-speed`.
 
 ## Before / after
 Two pictures (or any two pieces of content) with a divider you drag to wipe between them. Mouse, touch and pen
@@ -833,25 +833,25 @@ const ba = beforeAfter(document.querySelector('#shop'), {
 })
 ba.set(30)                     // ba.value · ba.destroy()
 ```
-Options: `labels`, `step`, `words: { before, after, label, value }`. CSS: `--ba-line`, `--ba-knob`.
+Options: `labels`, `step`, `words: { before, after, label, value }`. CSS: `--gk-ba-line`, `--gk-ba-knob`.
 
 ## Like & bookmark
 On / off icon buttons that celebrate when they turn on: the heart (or star) pops with a ring and a burst of dots,
 the bookmark fills from the top, dips and throws a few sparks. An optional count rolls up, or down when the like is
-taken back. Real `<button aria-pressed>`; `bindAll(root)` wires every `.lk` button inside root.
+taken back. Real `<button aria-pressed>`; `bindAll(root)` wires every `.gk-lk` button inside root.
 ```js
 import { likeBtn, likeButton, bindAll } from '@gecko-ui-kit/components'
 
 bar.innerHTML = likeBtn({ kind: 'heart', count: 128 }) + likeBtn({ kind: 'bookmark' })   // bookmark: Save → Saved
 bindAll(bar)
 
-const like = likeButton(bar.querySelector('.lk--heart'), {
+const like = likeButton(bar.querySelector('.gk-lk--heart'), {
   onChange: (on, count) => api.react(postId, on),   // return the promise: if it fails, the button goes back and shakes
 })
 like.pressed; like.count; like.set(true); like.setCount(200); like.destroy()
 ```
 Options: `kind` (`heart` `star` `bookmark`), `pressed`, `count` (leave out for none), `label`, `onLabel`, `iconOnly`,
-`size` (`sm` `lg`), `tone`, `format`, `words: { like, star, save, saved, withCount }`. CSS: `--lk-c`, `--lk-c2`, `--lk-s`.
+`size` (`sm` `lg`), `tone`, `format`, `words: { like, star, save, saved, withCount }`. CSS: `--gk-lk-c`, `--gk-lk-c2`, `--gk-lk-s`.
 
 ## Notification bell
 A `role="switch"` for notifications: turning it on rings the bell (the clapper a beat behind, two little sound
@@ -860,23 +860,23 @@ waves), turning it off draws a slash across it. The “On / Off” line under th
 import { bellBtn, bellSwitch } from '@gecko-ui-kit/components'
 
 box.innerHTML = bellBtn({ label: 'Booking alerts', on: true })   // bindAll(box) wires it too
-const bell = bellSwitch(box.querySelector('.nbell'), {
+const bell = bellSwitch(box.querySelector('.gk-nbell'), {
   words: { on: 'เปิดอยู่', off: 'ปิดอยู่' },
   onChange: (on) => saveSetting('booking-alerts', on),   // a failed promise switches it back
 })
 bell.ring()   // ring again when something new arrives
 ```
-Options: `on`, `label`, `iconOnly`, `tone`, `words: { label, on, off }`. CSS: `--nb-c`, `--nb-bg`.
+Options: `on`, `label`, `iconOnly`, `tone`, `words: { label, on, off }`. CSS: `--gk-nb-c`, `--gk-nb-bg`.
 
 ## Pay button
-The busy-state button for checkout, built on `.btn`: a card swipes through a little reader slot, “Processing”
+The busy-state button for checkout, built on `.gk-btn`: a card swipes through a little reader slot, “Processing”
 slides in, then the button turns green and “Paid” springs in with a drawn tick — or turns red, shakes and offers
 “Try again”. A polite live region reads each step; while busy it is `aria-busy` / `aria-disabled` (the focus stays).
 ```js
 import { payBtn, payButton } from '@gecko-ui-kit/components'
 
 box.innerHTML = payBtn({ label: 'Pay ฿700', variant: 'dark', block: true })
-const pay = payButton(box.querySelector('.pay'), {
+const pay = payButton(box.querySelector('.gk-pay'), {
   onPay: async () => { const r = await fetch('/api/checkout', { method: 'POST' }); if (!r.ok) throw new Error('Declined'); return r.json() },
   back: 3,            // seconds before it returns to the start after paying (0 = stays "Paid")
   minBusy: 1.4,       // the shortest busy time, so the swipe is seen
@@ -885,7 +885,7 @@ const pay = payButton(box.querySelector('.pay'), {
 pay.state; pay.pay(); pay.reset(); pay.setLabel('Pay ฿850')
 ```
 Options: `card` (the swipe), `variant`, `size`, `block`, `icon`, `words: { label, busy, done, retry, sayBusy, sayDone, sayFail(error) }`,
-`onFail(error, pay)`. CSS: `--pay-card`, `.pay.is-done`, `.pay.is-failed`.
+`onFail(error, pay)`. CSS: `--gk-pay-card`, `.gk-pay.gk-is-done`, `.gk-pay.gk-is-failed`.
 
 ## Speed dial
 A round floating + button that fans out a few labelled actions, nearest first; the + turns into an ×. Escape, a
@@ -897,9 +897,9 @@ import { speedDial } from '@gecko-ui-kit/components'
 const dial = speedDial(document.querySelector('#create'), {
   actions: [{ id: 'booking', label: 'New booking', icon: 'calendar' }, { id: 'photo', label: 'Photo', icon: 'image' }],
   direction: 'up', side: 'right',   // 'down' for a button near the top, 'left' for the left edge
-  fixed: false,                     // true = pinned to the screen corner (--sd-x / --sd-y)
+  fixed: false,                     // true = pinned to the screen corner (--gk-sd-x / --gk-sd-y)
   onSelect: (action) => openEditor(action.id),
 })
 dial.open({ focus: true }); dial.close(); dial.setActions(list); dial.destroy()
 ```
-Options: `labels` (false = icons only), `icon` (`'plus'`), `words: { label, actions }`, `onToggle(open, dial)`. CSS: `--sd-c`.
+Options: `labels` (false = icons only), `icon` (`'plus'`), `words: { label, actions }`, `onToggle(open, dial)`. CSS: `--gk-sd-c`.

@@ -52,9 +52,9 @@ export const activity = (el, opts = {}) => {
   const max = +o.max > 0 ? Math.round(+o.max) : Infinity;
   let seq = 0, list = [], dead = false, io = null, timer = 0;
 
-  el.innerHTML = `<div class="act${o.latest ? ' act--latest' : ''}"><ol class="act__list" role="list" aria-label="${esc(o.label || W.label)}"></ol>`
-    + '<span class="act__sr" role="status" aria-live="polite"></span></div>';
-  const root = el.firstElementChild, ol = root.querySelector('.act__list'), live = root.querySelector('.act__sr');
+  el.innerHTML = `<div class="gk-act${o.latest ? ' gk-act--latest' : ''}"><ol class="gk-act__list" role="list" aria-label="${esc(o.label || W.label)}"></ol>`
+    + '<span class="gk-act__sr" role="status" aria-live="polite"></span></div>';
+  const root = el.firstElementChild, ol = root.querySelector('.gk-act__list'), live = root.querySelector('.gk-act__sr');
   const say = (t) => { live.textContent = ''; if (t) requestAnimationFrame(() => { if (!dead) live.textContent = t; }); };
 
   /* ---------- time ---------- */
@@ -70,7 +70,7 @@ export const activity = (el, opts = {}) => {
     return new Intl.DateTimeFormat(L, { day: 'numeric', month: 'short' }).format(ms);
   };
   const stamp = (it, li) => {
-    const t = li.querySelector('.act__time'), d = new Date(it.ms);
+    const t = li.querySelector('.gk-act__time'), d = new Date(it.ms);
     t.textContent = when(it.ms); t.dateTime = d.toISOString();
     t.title = new Intl.DateTimeFormat(o.locale, { dateStyle: 'medium', timeStyle: 'short' }).format(d);
   };
@@ -86,23 +86,23 @@ export const activity = (el, opts = {}) => {
   };
   const mark = (it) => {
     const kind = o.marks === 'auto' ? (it.icon ? 'icon' : it.who && typeof it.who === 'object' ? 'avatar' : 'dot') : o.marks;
-    if (kind === 'avatar' && it.who && typeof it.who === 'object') return `<span class="act__mark act__mark--av">${av(it.who, 'sm')}</span>`;
-    if (kind === 'icon' || (kind === 'avatar' && it.icon)) return `<span class="act__mark act__tone--${tone(it.tone)}">${icon(it.icon || 'check')}</span>`;
-    return `<span class="act__mark act__mark--dot act__tone--${tone(it.tone)}"></span>`;
+    if (kind === 'avatar' && it.who && typeof it.who === 'object') return `<span class="gk-act__mark gk-act__mark--av">${av(it.who, 'sm')}</span>`;
+    if (kind === 'icon' || (kind === 'avatar' && it.icon)) return `<span class="gk-act__mark gk-act__tone--${tone(it.tone)}">${icon(it.icon || 'check')}</span>`;
+    return `<span class="gk-act__mark gk-act__mark--dot gk-act__tone--${tone(it.tone)}"></span>`;
   };
   const make = (it) => {
     const li = document.createElement('li');
-    li.className = 'act__row'; li.dataset.id = it.id;
+    li.className = 'gk-act__row'; li.dataset.id = it.id;
     const text = it.html != null ? it.html : `${whoName(it) ? `<b>${esc(whoName(it))}</b> ` : ''}${esc(it.what ?? '')}`;
-    li.innerHTML = `<span class="act__rail" aria-hidden="true">${mark(it)}<i class="act__seg"></i></span>`
-      + `<div class="act__body"><div class="act__head"><p class="act__text">${text}</p><time class="act__time"></time></div>`
-      + `${it.detail ? `<p class="act__detail">${esc(it.detail)}</p>` : ''}</div>`;
+    li.innerHTML = `<span class="gk-act__rail" aria-hidden="true">${mark(it)}<i class="gk-act__seg"></i></span>`
+      + `<div class="gk-act__body"><div class="gk-act__head"><p class="gk-act__text">${text}</p><time class="gk-act__time"></time></div>`
+      + `${it.detail ? `<p class="gk-act__detail">${esc(it.detail)}</p>` : ''}</div>`;
     stamp(it, li);
     it.li = li;
     return li;
   };
-  const markLatest = () => list.forEach((it, i) => it.li.classList.toggle('is-latest', i === 0));
-  const parts = (li) => ({ seg: li.querySelector('.act__seg'), mk: li.querySelector('.act__mark'), body: li.querySelector('.act__body') });
+  const markLatest = () => list.forEach((it, i) => it.li.classList.toggle('gk-is-latest', i === 0));
+  const parts = (li) => ({ seg: li.querySelector('.gk-act__seg'), mk: li.querySelector('.gk-act__mark'), body: li.querySelector('.gk-act__body') });
 
   /* ---------- the intro: line draws down, events rise in after it ---------- */
   let introTl = null;
@@ -129,7 +129,7 @@ export const activity = (el, opts = {}) => {
       const it = list.pop(), li = it.li;
       g.killTweensOf([li, ...Object.values(parts(li))]);
       if (!animate) { li.remove(); continue; }
-      li.classList.add('is-leaving'); li.setAttribute('aria-hidden', 'true');
+      li.classList.add('gk-is-leaving'); li.setAttribute('aria-hidden', 'true');
       g.to(li, { opacity: 0, y: 8, height: 0, paddingBottom: 0, duration: 0.4, ease: 'power2.inOut', onComplete: () => li.remove() });
     }
   };

@@ -10,12 +10,12 @@ export const stack = [];
 export const config = { mobile: 760 };
 const isMobile = () => innerWidth <= config.mobile;
 const host = () => {
-  let h = document.getElementById('t-layers');
-  if (!h) { h = document.createElement('div'); h.id = 't-layers'; document.body.appendChild(h); }
+  let h = document.getElementById('gk-layers');
+  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
   return h;
 };
 const focusFirst = (el) => { const f = el.querySelector('[data-autofocus], input, button, [href], select, textarea'); f?.focus({ preventScroll: true }); };
-const lockScroll = () => document.documentElement.classList.toggle('is-locked', stack.some((l) => l.lock));
+const lockScroll = () => document.documentElement.classList.toggle('gk-is-locked', stack.some((l) => l.lock));
 const remove = (layer) => { const i = stack.indexOf(layer); if (i > -1) stack.splice(i, 1); lockScroll(); };
 
 /* ---------------- popover ---------------- */
@@ -25,7 +25,7 @@ const remove = (layer) => { const i = stack.indexOf(layer); if (i > -1) stack.sp
 export function popover(anchor, html, { align = 'start', className = '', label = '', bind = true, onMount, onClose } = {}) {
   closeAll('pop');
   const el = document.createElement('div');
-  el.className = `pop ${className}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', label);
+  el.className = `gk-pop ${className}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', label);
   host().appendChild(el);
   const layer = { kind: 'pop', el, anchor, close: () => close() };
   const content = typeof html === 'function' ? html(() => close()) : html;
@@ -53,12 +53,12 @@ export function popover(anchor, html, { align = 'start', className = '', label =
 /* ---------------- menu ---------------- */
 /** menu(anchor, [{ label:'Section' }, { icon, label, kbd, run }, '-', …], { align }) */
 export function menu(anchor, items, opts = {}) {
-  return popover(anchor, () => `<div class="menu">${items.map((it, i) => it === '-' ? '<hr>' : it.label && !it.run ? `<div class="menu__label">${esc(it.label)}</div>` : `<button type="button" class="menu__item${it.danger ? ' is-danger' : ''}" data-i="${i}">${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span>${it.kbd ? `<kbd>${it.kbd}</kbd>` : ''}</button>`).join('')}</div>`,
-    { ...opts, className: 'pop--menu ' + (opts.className || ''), onMount: (el, close) => {
-      M.slide(el.querySelectorAll('.menu__item'), { x: -6, y: 0, stagger: 0.025, delay: 0.04 });
-      el.addEventListener('click', (e) => { const b = e.target.closest('.menu__item'); if (!b) return; close(); setTimeout(() => items[+b.dataset.i].run?.(anchor), 120); });
+  return popover(anchor, () => `<div class="gk-menu">${items.map((it, i) => it === '-' ? '<hr>' : it.label && !it.run ? `<div class="gk-menu__label">${esc(it.label)}</div>` : `<button type="button" class="gk-menu__item${it.danger ? ' gk-is-danger' : ''}" data-i="${i}">${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span>${it.kbd ? `<kbd>${it.kbd}</kbd>` : ''}</button>`).join('')}</div>`,
+    { ...opts, className: 'gk-pop--menu ' + (opts.className || ''), onMount: (el, close) => {
+      M.slide(el.querySelectorAll('.gk-menu__item'), { x: -6, y: 0, stagger: 0.025, delay: 0.04 });
+      el.addEventListener('click', (e) => { const b = e.target.closest('.gk-menu__item'); if (!b) return; close(); setTimeout(() => items[+b.dataset.i].run?.(anchor), 120); });
       el.addEventListener('keydown', (e) => {
-        const all = $$('.menu__item', el), i = all.indexOf(document.activeElement);
+        const all = $$('.gk-menu__item', el), i = all.indexOf(document.activeElement);
         if (e.key === 'ArrowDown') { e.preventDefault(); all[(i + 1) % all.length]?.focus(); }
         if (e.key === 'ArrowUp') { e.preventDefault(); all[(i - 1 + all.length) % all.length]?.focus(); }
       });
@@ -80,10 +80,10 @@ export function dropdown(sel, { size = '' } = {}) {
   if (sel.__dd) return sel.__dd;
   const btn = document.createElement('button');
   btn.type = 'button';
-  btn.className = `dd${size === 'sm' || sel.classList.contains('input--sm') ? ' dd--sm' : ''}`;
+  btn.className = `gk-dd${size === 'sm' || sel.classList.contains('gk-input--sm') ? ' gk-dd--sm' : ''}`;
   btn.setAttribute('aria-haspopup', 'listbox'); btn.setAttribute('aria-expanded', 'false');
-  btn.innerHTML = `<span class="dd__val"></span>${icon('down')}`;
-  sel.classList.add('dd__native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
+  btn.innerHTML = `<span class="gk-dd__val"></span>${icon('down')}`;
+  sel.classList.add('gk-dd__native'); sel.tabIndex = -1; sel.setAttribute('aria-hidden', 'true');
   sel.after(btn);
   const val = btn.firstElementChild;
   const label = () => sel.getAttribute('aria-label') || sel.labels?.[0]?.querySelector('span')?.textContent?.trim() || sel.labels?.[0]?.textContent?.trim() || '';
@@ -99,16 +99,16 @@ export function dropdown(sel, { size = '' } = {}) {
     const nu = document.createElement('span'); nu.textContent = t;
     const old = val.firstElementChild;
     if (!anim || !old || RM()) { val.replaceChildren(nu); return; }
-    old.classList.add('is-out'); val.appendChild(nu);
+    old.classList.add('gk-is-out'); val.appendChild(nu);
     g.to(old, { yPercent: -100 * dir, opacity: 0, duration: 0.28, ease: 'power2.in', onComplete: () => old.remove() });
     g.fromTo(nu, { yPercent: 100 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'expo.out', clearProps: 'transform,opacity' });
   };
 
   const rowsHTML = () => {
     let k = 0;
-    const opt = (o) => `<button type="button" class="dd__opt" role="option" data-i="${o.index}" aria-selected="${o.selected}"${o.disabled ? ' disabled' : ''}${o.selected ? ' data-autofocus' : ''} tabindex="-1">${o.dataset.icon ? icon(o.dataset.icon) : ''}<span>${esc(o.textContent)}</span>${icon('check', 'dd__tick')}</button>`;
+    const opt = (o) => `<button type="button" class="gk-dd__opt" role="option" data-i="${o.index}" aria-selected="${o.selected}"${o.disabled ? ' disabled' : ''}${o.selected ? ' data-autofocus' : ''} tabindex="-1">${o.dataset.icon ? icon(o.dataset.icon) : ''}<span>${esc(o.textContent)}</span>${icon('check', 'gk-dd__tick')}</button>`;
     return [...sel.children].map((c) => c.tagName === 'OPTGROUP'
-      ? `<div class="dd__group">${esc(c.label)}</div>${[...c.children].map(opt).join('')}`
+      ? `<div class="gk-dd__group">${esc(c.label)}</div>${[...c.children].map(opt).join('')}`
       : opt(c)).join('');
   };
 
@@ -123,24 +123,24 @@ export function dropdown(sel, { size = '' } = {}) {
   const open = () => {
     if (sel.disabled || (layer && !layer.closing)) return;
     const w = btn.offsetWidth;
-    layer = popover(btn, `<div class="dd__list" role="listbox" aria-label="${esc(label())}"><div class="dd__in" style="min-width:${Math.max(120, w - 14)}px"><span class="dd__sel"></span>${rowsHTML()}</div></div>`, {
-      className: 'pop--dd', label: label(),
+    layer = popover(btn, `<div class="gk-dd__list" role="listbox" aria-label="${esc(label())}"><div class="gk-dd__in" style="min-width:${Math.max(120, w - 14)}px"><span class="gk-dd__sel"></span>${rowsHTML()}</div></div>`, {
+      className: 'gk-pop--dd', label: label(),
       onMount: (el, close) => {
-        const list = el.querySelector('.dd__list'), ind = el.querySelector('.dd__sel');
-        const rows = $$('.dd__opt', el).filter((r) => !r.disabled);
+        const list = el.querySelector('.gk-dd__list'), ind = el.querySelector('.gk-dd__sel');
+        const rows = $$('.gk-dd__opt', el).filter((r) => !r.disabled);
         let idx = Math.max(0, rows.findIndex((r) => r.getAttribute('aria-selected') === 'true'));
         const mark = (i, anim = true, focus = true) => {
           idx = Math.max(0, Math.min(rows.length - 1, i));
-          rows.forEach((r, j) => r.classList.toggle('is-on', j === idx));
+          rows.forEach((r, j) => r.classList.toggle('gk-is-on', j === idx));
           M.indicator(ind, rows[idx], { animate: anim, radius: 9 });
           if (focus) rows[idx]?.focus({ preventScroll: true });
           const r = rows[idx]; if (r) { const top = r.offsetTop, bot = top + r.offsetHeight; if (top < list.scrollTop) list.scrollTop = top - 4; else if (bot > list.scrollTop + list.clientHeight) list.scrollTop = bot - list.clientHeight + 4; }
         };
         mark(idx, false, false);
         if (!RM()) g.fromTo(ind, { opacity: 0 }, { opacity: 1, duration: 0.3, delay: 0.1 });
-        M.slide(el.querySelectorAll('.dd__opt, .dd__group'), { x: 0, y: 6, stagger: 0.018, delay: 0.03 });
-        el.addEventListener('pointermove', (e) => { const r = e.target.closest('.dd__opt'); const i = rows.indexOf(r); if (i > -1 && i !== idx) mark(i); });
-        el.addEventListener('click', (e) => { const r = e.target.closest('.dd__opt'); if (r && !r.disabled) pick(r, close); });
+        M.slide(el.querySelectorAll('.gk-dd__opt, .gk-dd__group'), { x: 0, y: 6, stagger: 0.018, delay: 0.03 });
+        el.addEventListener('pointermove', (e) => { const r = e.target.closest('.gk-dd__opt'); const i = rows.indexOf(r); if (i > -1 && i !== idx) mark(i); });
+        el.addEventListener('click', (e) => { const r = e.target.closest('.gk-dd__opt'); if (r && !r.disabled) pick(r, close); });
         let typed = '', typedAt = 0;
         el.addEventListener('keydown', (e) => {
           const k = e.key;
@@ -178,7 +178,7 @@ enhance((root) => dropdowns(root));
 
 /* ---------------- scrim layers ---------------- */
 function scrimLayer(kind, build) {
-  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const scrim = document.createElement('div'); scrim.className = 'gk-scrim';
   const el = document.createElement('div');
   host().append(scrim, el);
   const layer = { kind, el, scrim, lock: true };
@@ -195,18 +195,18 @@ const closer = (layer, el, out) => () => {
   g.to(el, { ...out(), onComplete: done });
 };
 
-/** modal({ title, sub, body, foot, anchor, size: 'sm'|'lg', onMount(el, close), onClose }) — zooms out of the anchor; bottom sheet on mobile */
-export function modal({ title, sub = '', body = '', foot = '', anchor, size = '', onMount, onClose } = {}) {
+/** modal({ title, sub, body, foot, anchor, size: 'sm'|'lg', words: { close }, onMount(el, close), onClose }) — zooms out of the anchor; bottom sheet on mobile */
+export function modal({ title, sub = '', body = '', foot = '', anchor, size = '', words = {}, onMount, onClose } = {}) {
   return scrimLayer('modal', (el, layer) => {
     layer.onClose = onClose;
-    el.className = `modal ${size ? 'modal--' + size : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
-    el.innerHTML = `<div class="modal__head"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="iconbtn iconbtn--sm" data-close aria-label="Close">${icon('close')}</button></div><div class="modal__body">${body}</div>${foot ? `<div class="modal__foot">${foot}</div>` : ''}`;
+    el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
+    el.innerHTML = `<div class="gk-modal__head"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? 'Close')}">${icon('close')}</button></div><div class="gk-modal__body">${body}</div>${foot ? `<div class="gk-modal__foot">${foot}</div>` : ''}`;
     M.fadeIn(layer.scrim);
     if (isMobile()) g.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: D(0.55), ease: 'expo.out', clearProps: 'transform' });
     else M.zoomFrom(el, anchor);
     layer.close = closer(layer, el, () => (isMobile() ? { yPercent: 100, duration: 0.3, ease: 'power3.in' } : { scale: 0.94, opacity: 0, duration: 0.2, ease: 'power2.in' }));
     el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) layer.close(); });
-    bindAll(el); animateBits(el); focusFirst(el.querySelector('.modal__body') || el);
+    bindAll(el); animateBits(el); focusFirst(el.querySelector('.gk-modal__body') || el);
     onMount?.(el, layer.close);
   });
 }
@@ -214,23 +214,23 @@ export function modal({ title, sub = '', body = '', foot = '', anchor, size = ''
 /** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → Promise<boolean> */
 export const confirm = ({ title = 'Are you sure?', body = '', ok = 'Confirm', cancel = 'Cancel', danger = false, anchor } = {}) => new Promise((res) => {
   let answered = false;
-  modal({ title, size: 'sm', anchor, body: body ? `<p class="muted">${body}</p>` : '',
-    foot: `<button type="button" class="btn" data-close>${esc(cancel)}</button><button type="button" class="btn ${danger ? 'btn--danger' : 'btn--primary'}" data-ok>${esc(ok)}</button>`,
+  modal({ title, size: 'sm', anchor, body: body ? `<p class="gk-muted">${body}</p>` : '',
+    foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
     onMount: (el, close) => el.querySelector('[data-ok]').addEventListener('click', () => { answered = true; res(true); close(); }),
     onClose: () => { if (!answered) res(false); } });
 });
 
-/** drawer({ title, sub, head, body, foot, side: 'right'|'left', onMount(el, close), onClose }) — slides in; bottom sheet on mobile */
-export function drawer({ title, sub = '', head = '', body = '', foot = '', side = 'right', onMount, onClose } = {}) {
+/** drawer({ title, sub, head, body, foot, side: 'right'|'left', words: { close }, onMount(el, close), onClose }) — slides in; bottom sheet on mobile */
+export function drawer({ title, sub = '', head = '', body = '', foot = '', side = 'right', words = {}, onMount, onClose } = {}) {
   closeAll('drawer');
   return scrimLayer('drawer', (el, layer) => {
     layer.onClose = onClose;
     const off = () => (isMobile() ? { yPercent: 100 } : { xPercent: side === 'left' ? -104 : 104 });
-    el.className = `drawer drawer--${side}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title); el.tabIndex = -1;
-    el.innerHTML = `<div class="drawer__head"><div class="drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="iconbtn iconbtn--sm" data-close aria-label="Close">${icon('close')}</button></div><div class="drawer__body">${body}</div>${foot ? `<div class="drawer__foot">${foot}</div>` : ''}`;
+    el.className = `gk-drawer gk-drawer--${side}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title); el.tabIndex = -1;
+    el.innerHTML = `<div class="gk-drawer__head"><div class="gk-drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? 'Close')}">${icon('close')}</button></div><div class="gk-drawer__body">${body}</div>${foot ? `<div class="gk-drawer__foot">${foot}</div>` : ''}`;
     M.fadeIn(layer.scrim);
     g.fromTo(el, off(), { xPercent: 0, yPercent: 0, duration: D(0.6), ease: 'expo.out', clearProps: 'transform' });
-    const kids = el.querySelectorAll('.drawer__body > *');
+    const kids = el.querySelectorAll('.gk-drawer__body > *');
     if (!RM() && kids.length) g.fromTo(kids, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
     layer.close = closer(layer, el, () => ({ ...off(), duration: 0.32, ease: 'power3.in' }));
     el.addEventListener('click', (e) => { if (e.target.closest('[data-close]')) layer.close(); });
@@ -245,13 +245,13 @@ export function closeTop() { const l = stack[stack.length - 1]; if (l) { l.close
 /* ---------------- toast ---------------- */
 /** toast('Saved', { undo: () => {}, tone: 'warn', icon: 'check', duration: 4200, undoLabel: 'Undo' }) → close() */
 export function toast(text, { undo, warn = false, tone = warn ? 'warn' : '', icon: ic, duration = 4200, undoLabel = 'Undo', undoneText = 'Undone' } = {}) {
-  let box = document.querySelector('.toasts'); if (!box) { box = document.createElement('div'); box.className = 'toasts'; document.body.appendChild(box); }
-  const el = document.createElement('div'); el.className = `toast ${tone ? 'is-' + tone : ''}`; el.setAttribute('role', 'status');
-  el.innerHTML = `${icon(ic || (tone === 'warn' ? 'alert' : 'check'))}<span>${text}</span>${undo ? `<button type="button" class="toast__undo">${esc(undoLabel)}</button>` : ''}`;
+  let box = document.querySelector('.gk-toasts'); if (!box) { box = document.createElement('div'); box.className = 'gk-toasts'; document.body.appendChild(box); }
+  const el = document.createElement('div'); el.className = `gk-toast ${tone ? 'gk-is-' + tone : ''}`; el.setAttribute('role', 'status');
+  el.innerHTML = `${icon(ic || (tone === 'warn' ? 'alert' : 'check'))}<span>${text}</span>${undo ? `<button type="button" class="gk-toast__undo">${esc(undoLabel)}</button>` : ''}`;
   box.appendChild(el);
   g.fromTo(el, { y: 30, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: D(0.5), ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
   const close = () => { if (el.__c) return; el.__c = true; RM() ? el.remove() : g.to(el, { y: 16, opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: () => el.remove() }); };
-  el.querySelector('.toast__undo')?.addEventListener('click', () => { undo(); close(); toast(undoneText, { icon: 'refresh' }); });
+  el.querySelector('.gk-toast__undo')?.addEventListener('click', () => { undo(); close(); toast(undoneText, { icon: 'refresh' }); });
   setTimeout(close, duration);
   return close;
 }
@@ -260,14 +260,14 @@ export function toast(text, { undo, warn = false, tone = warn ? 'warn' : '', ico
 /** initTips() once: any element with data-tip="Text" shows a tooltip below it
     (data-tip-side="right" puts it to the right, as in a collapsed sidebar). */
 export function initTips({ selector = '[data-tip]' } = {}) {
-  if (document.querySelector('.tip')) return;
-  const tip = document.createElement('div'); tip.className = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+  if (document.querySelector('.gk-tip')) return;
+  const tip = document.createElement('div'); tip.className = 'gk-tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
   let cur = null;
   const show = (e) => {
     const t = e.target.closest?.(selector);
     if (!t || isMobile() || t === cur || !t.dataset.tip) return; cur = t;
     const r = t.getBoundingClientRect(), side = t.dataset.tipSide === 'right' || !!t.closest('[data-tips-right]');
-    tip.textContent = t.dataset.tip; tip.classList.toggle('is-side', side); tip.style.display = 'block';
+    tip.textContent = t.dataset.tip; tip.classList.toggle('gk-is-side', side); tip.style.display = 'block';
     if (side) Object.assign(tip.style, { left: r.right + 12 + 'px', top: r.top + r.height / 2 + 'px', transform: 'translate(0,-50%)' });
     else Object.assign(tip.style, { left: r.left + r.width / 2 + 'px', top: r.bottom + 10 + 'px', transform: 'translate(-50%,0)' });
     g.fromTo(tip, { opacity: 0, x: side ? -4 : 0, y: side ? 0 : -4 }, { opacity: 1, x: 0, y: 0, duration: D(0.25), ease: 'power3.out', overwrite: true });
@@ -289,20 +289,20 @@ export function initTips({ selector = '[data-tip]' } = {}) {
 export function palette({ placeholder = 'Search…', search = () => [], emptyTitle = 'Nothing found', emptyBody = 'Try another word.' } = {}) {
   if (stack.some((l) => l.kind === 'palette')) return;
   return scrimLayer('palette', (el, layer) => {
-    el.className = 'palette'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', placeholder);
-    el.innerHTML = `<div class="palette__in">${icon('search')}<input placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" data-autofocus><kbd>esc</kbd></div><div class="palette__list"></div><div class="palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>`;
-    const input = el.querySelector('input'), list = el.querySelector('.palette__list');
+    el.className = 'gk-palette'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', placeholder);
+    el.innerHTML = `<div class="gk-palette__in">${icon('search')}<input placeholder="${esc(placeholder)}" aria-label="${esc(placeholder)}" data-autofocus><kbd>esc</kbd></div><div class="gk-palette__list"></div><div class="gk-palette__foot"><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>↵</kbd> open</span><span><kbd>esc</kbd> close</span></div>`;
+    const input = el.querySelector('input'), list = el.querySelector('.gk-palette__list');
     let idx = 0, rows = [], items = [];
     const draw = () => {
       const groups = search(input.value.trim().toLowerCase()).filter((gr) => gr.items.length);
       items = groups.flatMap((gr) => gr.items);
       let k = 0;
-      list.innerHTML = '<span class="palette__sel"></span>' + groups.map((gr) => `<div class="palette__group">${esc(gr.label)}</div>` + gr.items.map((it) => `<button type="button" class="palette__row" data-k="${k++}">${it.html ?? `<span class="palette__ico">${icon(it.icon || 'arrowR')}</span>`}<span class="cell__text"><b>${esc(it.title)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>${icon('arrowR')}</button>`).join('')).join('') +
+      list.innerHTML = '<span class="gk-palette__sel"></span>' + groups.map((gr) => `<div class="gk-palette__group">${esc(gr.label)}</div>` + gr.items.map((it) => `<button type="button" class="gk-palette__row" data-k="${k++}">${it.html ?? `<span class="gk-palette__ico">${icon(it.icon || 'arrowR')}</span>`}<span class="gk-cell__text"><b>${esc(it.title)}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>${icon('arrowR')}</button>`).join('')).join('') +
         (items.length ? '' : empty('search', emptyTitle, emptyBody));
-      rows = $$('.palette__row', list); idx = 0; mark(false);
+      rows = $$('.gk-palette__row', list); idx = 0; mark(false);
       M.slide(rows, { y: 6, stagger: 0.015 });
     };
-    const mark = (anim = true) => { rows.forEach((r, i) => r.classList.toggle('is-on', i === idx)); M.indicator(list.querySelector('.palette__sel'), rows[idx], { animate: anim, radius: 10 }); rows[idx]?.scrollIntoView({ block: 'nearest' }); };
+    const mark = (anim = true) => { rows.forEach((r, i) => r.classList.toggle('gk-is-on', i === idx)); M.indicator(list.querySelector('.gk-palette__sel'), rows[idx], { animate: anim, radius: 10 }); rows[idx]?.scrollIntoView({ block: 'nearest' }); };
     const open = (r) => { if (!r) return; const it = items[+r.dataset.k]; layer.close(); setTimeout(() => it?.run?.(), 120); };
     input.addEventListener('input', draw);
     input.addEventListener('keydown', (e) => {
@@ -310,8 +310,8 @@ export function palette({ placeholder = 'Search…', search = () => [], emptyTit
       else if (e.key === 'ArrowUp') { e.preventDefault(); idx = Math.max(0, idx - 1); mark(); }
       else if (e.key === 'Enter') open(rows[idx]);
     });
-    list.addEventListener('pointermove', (e) => { const r = e.target.closest('.palette__row'); if (r && rows.indexOf(r) !== idx) { idx = rows.indexOf(r); mark(); } });
-    list.addEventListener('click', (e) => open(e.target.closest('.palette__row')));
+    list.addEventListener('pointermove', (e) => { const r = e.target.closest('.gk-palette__row'); if (r && rows.indexOf(r) !== idx) { idx = rows.indexOf(r); mark(); } });
+    list.addEventListener('click', (e) => open(e.target.closest('.gk-palette__row')));
     M.fadeIn(layer.scrim, 0.25);
     g.fromTo(el, { y: -18, scale: 0.97, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: D(0.45), ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
     layer.close = closer(layer, el, () => ({ y: -10, scale: 0.97, opacity: 0, duration: 0.18, ease: 'power2.in' }));

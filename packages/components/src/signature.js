@@ -25,7 +25,7 @@ const WORDS = { label: 'Signature', hint: 'Sign here', undo: 'Undo last stroke',
  * sig.isEmpty · sig.undo() · sig.clear() · sig.replay() · sig.toJSON() · sig.fromJSON(data, { animate })
  * sig.toImage({ type: 'image/png', background: '#fff', color: '#14161c', trim: true, scale: 2 }) → data URL
  * sig.toSVG({ color }) → '<svg …>' · sig.destroy()
- * Shape: --sig-ratio (3 / 1) on the pad or a parent.
+ * Shape: --gk-sig-ratio (3 / 1) on the pad or a parent.
  */
 export const signaturePad = (el, opts = {}) => {
   el = $$(el)[0];
@@ -34,12 +34,12 @@ export const signaturePad = (el, opts = {}) => {
   const o = { color: 'currentColor', width: [1.2, 3.6], pressure: true, guide: true, tools: true, readOnly: false, ...opts };
   const [wMin, wMax] = o.width;
 
-  el.innerHTML = `<div class="sig${o.readOnly ? ' is-readonly' : ''}">`
-    + `<canvas class="sig__pad" role="img" aria-label="${esc(W.label)}: ${esc(W.empty)}"></canvas><canvas class="sig__fx" aria-hidden="true"></canvas>`
-    + (o.guide ? `<div class="sig__guide" aria-hidden="true"><span class="sig__x">×</span><i></i><span class="sig__hint">${esc(W.hint)}</span></div>` : '')
-    + (o.tools && !o.readOnly ? `<div class="sig__tools"><button type="button" class="sig__tool" data-t="undo" aria-label="${esc(W.undo)}" title="${esc(W.undo)}" disabled>${icon('refresh')}</button><button type="button" class="sig__tool" data-t="clear" aria-label="${esc(W.clear)}" title="${esc(W.clear)}" disabled>${icon('close')}</button></div>` : '')
-    + '<span class="sig__sr" role="status"></span></div>';
-  const root = el.firstElementChild, pad = root.querySelector('.sig__pad'), fx = root.querySelector('.sig__fx');
+  el.innerHTML = `<div class="gk-sig${o.readOnly ? ' gk-is-readonly' : ''}">`
+    + `<canvas class="gk-sig__pad" role="img" aria-label="${esc(W.label)}: ${esc(W.empty)}"></canvas><canvas class="gk-sig__fx" aria-hidden="true"></canvas>`
+    + (o.guide ? `<div class="gk-sig__guide" aria-hidden="true"><span class="gk-sig__x">×</span><i></i><span class="gk-sig__hint">${esc(W.hint)}</span></div>` : '')
+    + (o.tools && !o.readOnly ? `<div class="gk-sig__tools"><button type="button" class="gk-sig__tool" data-t="undo" aria-label="${esc(W.undo)}" title="${esc(W.undo)}" disabled>${icon('refresh')}</button><button type="button" class="gk-sig__tool" data-t="clear" aria-label="${esc(W.clear)}" title="${esc(W.clear)}" disabled>${icon('close')}</button></div>` : '')
+    + '<span class="gk-sig__sr" role="status"></span></div>';
+  const root = el.firstElementChild, pad = root.querySelector('.gk-sig__pad'), fx = root.querySelector('.gk-sig__fx');
   const ctx = pad.getContext('2d'), fctx = fx.getContext('2d');
 
   /** Strokes are kept as points in a 1000-wide space, so the signature scales with the pad. */
@@ -72,12 +72,12 @@ export const signaturePad = (el, opts = {}) => {
   };
   const redraw = () => { ctx.clearRect(0, 0, box.w, box.h); const color = ink(); strokes.forEach((s) => paint(ctx, s, k(), color)); };
 
-  const say = (t) => { const s = root.querySelector('.sig__sr'); if (s) s.textContent = t; };
+  const say = (t) => { const s = root.querySelector('.gk-sig__sr'); if (s) s.textContent = t; };
   const changed = () => {
     const empty = !strokes.length;
-    root.classList.toggle('is-signed', !empty);
+    root.classList.toggle('gk-is-signed', !empty);
     pad.setAttribute('aria-label', `${W.label}: ${empty ? W.empty : W.signed}`);
-    root.querySelectorAll('.sig__tool').forEach((b) => { b.disabled = empty; });
+    root.querySelectorAll('.gk-sig__tool').forEach((b) => { b.disabled = empty; });
     o.onChange?.(empty, api);
   };
 
@@ -107,7 +107,7 @@ export const signaturePad = (el, opts = {}) => {
     if (o.readOnly || replaying || e.button > 0) return;
     e.preventDefault(); pid = e.pointerId; try { pad.setPointerCapture(pid); } catch { /* fine */ }
     cur = { pts: [] }; strokes.push(cur); add(e);
-    if (strokes.length === 1) root.classList.add('is-signed');
+    if (strokes.length === 1) root.classList.add('gk-is-signed');
   }, on);
   pad.addEventListener('pointermove', (e) => {
     if (e.pointerId !== pid || !cur) return;
@@ -122,7 +122,7 @@ export const signaturePad = (el, opts = {}) => {
   };
   pad.addEventListener('pointerup', finish, on);
   pad.addEventListener('pointercancel', finish, on);
-  root.addEventListener('click', (e) => { const t = e.target.closest('.sig__tool'); if (t) (t.dataset.t === 'undo' ? api.undo() : api.clear()); }, on);
+  root.addEventListener('click', (e) => { const t = e.target.closest('.gk-sig__tool'); if (t) (t.dataset.t === 'undo' ? api.undo() : api.clear()); }, on);
 
   const ro = new ResizeObserver(() => size());
   ro.observe(pad);

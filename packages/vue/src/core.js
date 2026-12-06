@@ -267,7 +267,7 @@ export function mounted(name, mount, spec = {}) {
  * Turn a motion `fn(el, options) → handle | tween | stop()` into a wrapper component around slot content.
  *
  *   export const Tilt = enhancer('Tilt', tilt, { props: { ...anyProps('max', 'scale'), glare: B } });
- *   <Tilt :max="10" glare class="card"><h3>Lamp</h3></Tilt>
+ *   <Tilt :max="10" glare class="gk-card"><h3>Lamp</h3></Tilt>
  *
  * spec:
  *   props     the option props (B / ANY / Function); every other attribute goes on the element
@@ -370,14 +370,14 @@ export function useMotion(fn, opts) {
 
 /**
  * <Icon name="search" /> — the same 24×24 stroke icon as icon('search') from @gecko-ui-kit/icons,
- * as a real <svg class="ico">, so `.btn > svg` style rules keep working. size: px or any CSS length.
+ * as a real <svg class="gk-ico">, so `.gk-btn > svg` style rules keep working. size: px or any CSS length.
  */
 export const Icon = defineComponent({
   name: 'Icon',
   props: { name: { type: String, required: true }, size: ANY, stroke: { type: [Number, String], default: 1.7 } },
   setup(props) {
     return () => h('svg', {
-      class: 'ico', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': props.stroke,
+      class: 'gk-ico', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': props.stroke,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true',
       ...(props.size != null ? { width: props.size, height: props.size, style: { width: px(props.size), height: px(props.size) } } : null),
       innerHTML: PATHS[props.name] ?? PATHS.sparkle,

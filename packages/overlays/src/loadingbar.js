@@ -2,7 +2,7 @@
    first, so loads that finish quickly never show it. Then it slides in to a small start and creeps
    forward on its own: big steps at first, smaller and smaller ones the closer it gets to the end,
    so it never gets there by itself. On done it shoots to the end and fades away; on fail it turns
-   red (--bad), runs to the end, holds a beat and fades. A soft glow rides on its leading edge.
+   red (--gk-bad), runs to the end, holds a beat and fades. A soft glow rides on its leading edge.
    Loads can overlap: every start() needs its done(), and the bar only finishes when the last one
    is done. With reduced motion the bar still shows progress, but jumps instead of gliding. */
 import * as M from '@gecko-ui-kit/motion';
@@ -16,7 +16,7 @@ const CAP = 0.94;   // trickling never goes past this
  *   mount: document.body,     // element or selector. body = fixed along the top of the window;
  *                             // any other element = along its top edge (made position: relative if it is static)
  *   height: 3,                // px (or any CSS length)
- *   color: '',                // any CSS colour; '' = var(--accent)
+ *   color: '',                // any CSS colour; '' = var(--gk-accent)
  *   trickle: true,            // creep forward on its own. A number sets the speed (0.5 slower, 2 faster); false = off
  *   delay: 150,               // ms to wait before showing; loads done sooner never show the bar
  *   label: '',                // shortcut for words.label
@@ -34,15 +34,15 @@ export function loadingBar(opts = {}) {
   const speed = o.trickle === true ? 1 : Math.max(0, +o.trickle || 0);
 
   const bar = document.createElement('div');
-  bar.className = `lbar${fixed ? ' lbar--fixed' : ''}`;
+  bar.className = `gk-lbar${fixed ? ' gk-lbar--fixed' : ''}`;
   bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', W.label);
   bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', '100'); bar.setAttribute('aria-valuenow', '0');
   bar.setAttribute('aria-hidden', 'true');
-  bar.innerHTML = '<div class="lbar__fill"><span class="lbar__tip"></span></div>';
-  if (o.height !== 3 && o.height != null) bar.style.setProperty('--lbar-h', typeof o.height === 'number' ? `${o.height}px` : o.height);
-  if (o.color) bar.style.setProperty('--lbar-c', o.color);
+  bar.innerHTML = '<div class="gk-lbar__fill"><span class="gk-lbar__tip"></span></div>';
+  if (o.height !== 3 && o.height != null) bar.style.setProperty('--gk-lbar-h', typeof o.height === 'number' ? `${o.height}px` : o.height);
+  if (o.color) bar.style.setProperty('--gk-lbar-c', o.color);
   const sr = document.createElement('span');
-  sr.className = 'lbar__sr'; sr.setAttribute('role', 'status'); sr.setAttribute('aria-live', 'polite');
+  sr.className = 'gk-lbar__sr'; sr.setAttribute('role', 'status'); sr.setAttribute('aria-live', 'polite');
   let madeRelative = false;
   if (!fixed && getComputedStyle(mount).position === 'static') { mount.style.position = 'relative'; madeRelative = true; }
   mount.append(bar, sr);
@@ -72,7 +72,7 @@ export function loadingBar(opts = {}) {
     clearTimeout(showT); showT = 0;
     if (shown) return;
     shown = true;
-    bar.removeAttribute('aria-hidden'); bar.classList.add('is-on');
+    bar.removeAttribute('aria-hidden'); bar.classList.add('gk-is-on');
     g.killTweensOf(bar);
     if (RM()) g.set(bar, { opacity: 1 }); else g.to(bar, { opacity: 1, duration: 0.15, ease: 'power1.out' });
     say(W.loading);
@@ -88,7 +88,7 @@ export function loadingBar(opts = {}) {
     clearTimeout(showT); clearTimeout(trickT); fin?.kill(); fin = null;
     phase = 'idle'; shown = false; loads = 0; v = 0;
     g.killTweensOf([fill, bar]); g.set(fill, { xPercent: -100 }); g.set(bar, { opacity: 0 });
-    bar.classList.remove('is-on', 'is-bad'); bar.setAttribute('aria-hidden', 'true'); bar.setAttribute('aria-valuenow', '0');
+    bar.classList.remove('gk-is-on', 'gk-is-bad'); bar.setAttribute('aria-hidden', 'true'); bar.setAttribute('aria-valuenow', '0');
   };
   /** run to the end, then fade (bad = the red “failed” look, held a little longer) */
   const finish = (bad) => {
@@ -96,8 +96,8 @@ export function loadingBar(opts = {}) {
     if (!shown && !bad) { reset(); return; }        // finished before the delay was up: never shown
     clearTimeout(showT);
     phase = 'end'; loads = 0; v = 1;
-    if (!shown) { shown = true; bar.classList.add('is-on'); bar.removeAttribute('aria-hidden'); g.killTweensOf(bar); g.set(bar, { opacity: 1 }); }
-    bar.classList.toggle('is-bad', !!bad);
+    if (!shown) { shown = true; bar.classList.add('gk-is-on'); bar.removeAttribute('aria-hidden'); g.killTweensOf(bar); g.set(bar, { opacity: 1 }); }
+    bar.classList.toggle('gk-is-bad', !!bad);
     bar.setAttribute('aria-valuenow', '100');
     say(bad ? W.failed : W.done);
     g.killTweensOf([fill, bar]); fin?.kill();
@@ -121,7 +121,7 @@ export function loadingBar(opts = {}) {
       if (phase === 'run') { loads += 1; return api; }
       if (phase === 'end') {                       // a new load while the last one is fading: go again from the start
         fin?.kill(); fin = null; g.killTweensOf([fill, bar]);
-        bar.classList.remove('is-bad'); g.set(bar, { opacity: 1 });
+        bar.classList.remove('gk-is-bad'); g.set(bar, { opacity: 1 });
         v = 0; g.set(fill, { xPercent: -100 });
       } else { v = 0; g.set(fill, { xPercent: -100 }); }
       phase = 'run'; loads = 1;

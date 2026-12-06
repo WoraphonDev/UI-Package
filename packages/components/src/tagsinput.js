@@ -56,7 +56,7 @@ export const tagsInput = (el, opts = {}) => {
   const o = { value: [], placeholder: null, suggestions: [], max: 0, unique: true, separators: [',', 'Enter'], validate: null, transform: null, name: '', disabled: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
-  const id = `ti${++seq}`;
+  const id = `gk-ti${++seq}`;
   const seps = (o.separators || []).map(String);
   const chars = seps.filter((s) => !KEYS[s]);
   const split = new RegExp(`[${[...chars, '\n', '\r'].map(reEsc).join('')}]`);
@@ -67,28 +67,28 @@ export const tagsInput = (el, opts = {}) => {
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
 
-  el.innerHTML = `<div class="ti${o.disabled ? ' is-disabled' : ''}">`
-    + `<div class="ti__box"><div class="ti__field"><div class="ti__tags" role="list" aria-label="${esc(W.label)}"></div>`
-    + `<input class="ti__input" type="text" aria-label="${esc(W.label)}" aria-describedby="${id}-h ${id}-m" autocomplete="off" autocapitalize="off" spellcheck="false"`
+  el.innerHTML = `<div class="gk-ti${o.disabled ? ' gk-is-disabled' : ''}">`
+    + `<div class="gk-ti__box"><div class="gk-ti__field"><div class="gk-ti__tags" role="list" aria-label="${esc(W.label)}"></div>`
+    + `<input class="gk-ti__input" type="text" aria-label="${esc(W.label)}" aria-describedby="${id}-h ${id}-m" autocomplete="off" autocapitalize="off" spellcheck="false"`
     + (sugg.length ? ` role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}-s"` : '')
     + `${o.disabled ? ' disabled' : ''}>`
-    + `${o.max ? '<span class="ti__count" aria-hidden="true"></span>' : ''}</div>`
-    + (sugg.length ? `<div class="ti__sug" id="${id}-s" role="listbox" aria-label="${esc(W.suggestions)}" hidden></div>` : '') + '</div>'
-    + `<p class="ti__msg" id="${id}-m" aria-live="polite"></p>`
-    + `<span class="ti__sr" id="${id}-h">${esc(W.hint)}</span><span class="ti__sr" role="status"></span>`
+    + `${o.max ? '<span class="gk-ti__count" aria-hidden="true"></span>' : ''}</div>`
+    + (sugg.length ? `<div class="gk-ti__sug" id="${id}-s" role="listbox" aria-label="${esc(W.suggestions)}" hidden></div>` : '') + '</div>'
+    + `<p class="gk-ti__msg" id="${id}-m" aria-live="polite"></p>`
+    + `<span class="gk-ti__sr" id="${id}-h">${esc(W.hint)}</span><span class="gk-ti__sr" role="status"></span>`
     + (o.name ? `<input type="hidden" name="${esc(o.name)}">` : '')
     + '</div>';
-  const root = el.firstElementChild, field = root.querySelector('.ti__field'), list = root.querySelector('.ti__tags');
-  const input = root.querySelector('.ti__input'), count = root.querySelector('.ti__count'), msg = root.querySelector('.ti__msg');
-  const sug = root.querySelector('.ti__sug'), hidden = root.querySelector('input[type="hidden"]');
+  const root = el.firstElementChild, field = root.querySelector('.gk-ti__field'), list = root.querySelector('.gk-ti__tags');
+  const input = root.querySelector('.gk-ti__input'), count = root.querySelector('.gk-ti__count'), msg = root.querySelector('.gk-ti__msg');
+  const sug = root.querySelector('.gk-ti__sug'), hidden = root.querySelector('input[type="hidden"]');
   const say = (t) => { root.querySelector('[role="status"]').textContent = t; };
-  const tagEls = () => [...list.querySelectorAll('.ti__tag:not(.is-gone)')];
+  const tagEls = () => [...list.querySelectorAll('.gk-ti__tag:not(.gk-is-gone)')];
   const full = () => !!o.max && tags.length >= o.max;
   const indexOf = (t) => { const f = fold(t); return tags.findIndex((x) => fold(x) === f); };
 
   /* ---------- pieces ---------- */
-  const tagHTML = (t) => `<span class="ti__tag" role="listitem" tabindex="-1"><span class="ti__text">${esc(t)}</span>`
-    + `<button type="button" class="ti__x" tabindex="-1" aria-label="${esc(W.remove(t))}"${o.disabled ? ' disabled' : ''}>${icon('close')}</button></span>`;
+  const tagHTML = (t) => `<span class="gk-ti__tag" role="listitem" tabindex="-1"><span class="gk-ti__text">${esc(t)}</span>`
+    + `<button type="button" class="gk-ti__x" tabindex="-1" aria-label="${esc(W.remove(t))}"${o.disabled ? ' disabled' : ''}>${icon('close')}</button></span>`;
   const make = (t) => { const x = document.createElement('template'); x.innerHTML = tagHTML(t); return x.content.firstElementChild; };
 
   /** Change the tags in the field, then slide every tag (and the text box) from where it was. */
@@ -113,29 +113,29 @@ export const tagsInput = (el, opts = {}) => {
   };
 
   const sync = () => {
-    root.classList.toggle('has-value', tags.length > 0);
-    root.classList.toggle('is-full', full());
+    root.classList.toggle('gk-has-value', tags.length > 0);
+    root.classList.toggle('gk-is-full', full());
     input.placeholder = full() ? '' : tags.length ? '' : W.placeholder;
     if (count) count.textContent = `${tags.length}/${o.max}`;
     if (hidden) hidden.value = tags.join(',');
   };
   const emit = () => { sync(); o.onChange?.([...tags], api); };
-  const note = (text, bad = false) => { msg.textContent = text || ''; root.classList.toggle('is-bad', !!text && bad); root.classList.toggle('has-msg', !!text); };
-  const disarm = () => { if (armed < 0) return; tagEls()[armed]?.classList.remove('is-armed'); armed = -1; };
+  const note = (text, bad = false) => { msg.textContent = text || ''; root.classList.toggle('gk-is-bad', !!text && bad); root.classList.toggle('gk-has-msg', !!text); };
+  const disarm = () => { if (armed < 0) return; tagEls()[armed]?.classList.remove('gk-is-armed'); armed = -1; };
 
   /* ---------- feedback ---------- */
   const pulse = () => {
     note(W.max(o.max));                                          // the message line is aria-live
     if (!count) return;
-    count.classList.remove('is-pulse'); void count.offsetWidth; count.classList.add('is-pulse');
-    later(() => count.classList.remove('is-pulse'), 700);
+    count.classList.remove('gk-is-pulse'); void count.offsetWidth; count.classList.add('gk-is-pulse');
+    later(() => count.classList.remove('gk-is-pulse'), 700);
     if (!RM()) g.fromTo(count, { scale: 1.45 }, { scale: 1, duration: 0.6, ease: 'elastic.out(1, 0.4)', overwrite: true, clearProps: 'transform' });
   };
   const dup = (i, t) => {
     const x = tagEls()[i]; note(W.duplicate(t));
     if (!x) return;
-    x.classList.remove('is-dup'); void x.offsetWidth; x.classList.add('is-dup');
-    later(() => x.classList.remove('is-dup'), 900);
+    x.classList.remove('gk-is-dup'); void x.offsetWidth; x.classList.add('gk-is-dup');
+    later(() => x.classList.remove('gk-is-dup'), 900);
     if (!RM()) g.fromTo(x, { x: 0 }, { keyframes: { x: [0, -5, 5, -3, 2, 0] }, duration: 0.42, ease: 'power2.out', clearProps: 'transform' });
   };
   const bad = (t, why) => {
@@ -185,7 +185,7 @@ export const tagsInput = (el, opts = {}) => {
     if (armed === i) armed = -1; else if (armed > i) armed--;
     if (focus) (els[i - 1] || els[i + 1] || input).focus({ preventScroll: true });
     if (x) {
-      x.classList.add('is-gone');
+      x.classList.add('gk-is-gone');
       if (RM()) x.remove();
       else g.to(x, { scale: 0.4, opacity: 0, duration: 0.18, ease: 'power2.in', overwrite: true, onComplete: () => flip(() => x.remove()) });
     }
@@ -205,13 +205,13 @@ export const tagsInput = (el, opts = {}) => {
     const pool = sugg.filter((s) => !(o.unique && indexOf(o.transform ? String(o.transform(s)) : s) >= 0));
     const starts = pool.filter((s) => f && fold(s).startsWith(f)), has = pool.filter((s) => f && !fold(s).startsWith(f) && fold(s).includes(f));
     rows = (f ? [...starts, ...has] : pool).slice(0, 6);
-    sug.innerHTML = rows.map((s, i) => `<div class="ti__opt" role="option" id="${id}-o${i}" data-i="${i}" aria-selected="false">${icon('plus')}<span>${mark(s, q)}</span></div>`).join('');
+    sug.innerHTML = rows.map((s, i) => `<div class="gk-ti__opt" role="option" id="${id}-o${i}" data-i="${i}" aria-selected="false">${icon('plus')}<span>${mark(s, q)}</span></div>`).join('');
     if (active >= rows.length) active = rows.length - 1;
     highlight();
     if (!rows.length) close();
   };
   const highlight = () => {
-    sug.querySelectorAll('.ti__opt').forEach((r, i) => { r.classList.toggle('is-active', i === active); r.setAttribute('aria-selected', String(i === active)); });
+    sug.querySelectorAll('.gk-ti__opt').forEach((r, i) => { r.classList.toggle('gk-is-active', i === active); r.setAttribute('aria-selected', String(i === active)); });
     const row = active >= 0 ? sug.querySelector(`[data-i="${active}"]`) : null;
     if (row) { input.setAttribute('aria-activedescendant', row.id); row.scrollIntoView?.({ block: 'nearest' }); }
     else input.removeAttribute('aria-activedescendant');
@@ -248,15 +248,15 @@ export const tagsInput = (el, opts = {}) => {
   };
   on(field, 'pointerdown', (e) => {
     if (o.disabled) return;
-    const x = e.target.closest('.ti__x');
-    if (x) { e.preventDefault(); remove(tagEls().indexOf(x.closest('.ti__tag'))); input.focus({ preventScroll: true }); return; }
-    if (e.target.closest('.ti__tag') || e.target === input) return;
+    const x = e.target.closest('.gk-ti__x');
+    if (x) { e.preventDefault(); remove(tagEls().indexOf(x.closest('.gk-ti__tag'))); input.focus({ preventScroll: true }); return; }
+    if (e.target.closest('.gk-ti__tag') || e.target === input) return;
     e.preventDefault(); input.focus();
   });
   on(field, 'click', (e) => {              // the × from the keyboard or a screen reader (no pointerdown)
-    const x = e.target.closest('.ti__x');
+    const x = e.target.closest('.gk-ti__x');
     if (!x || o.disabled || e.detail) return;
-    remove(tagEls().indexOf(x.closest('.ti__tag')), { focus: true });
+    remove(tagEls().indexOf(x.closest('.gk-ti__tag')), { focus: true });
   });
   on(input, 'input', () => {
     disarm();
@@ -298,7 +298,7 @@ export const tagsInput = (el, opts = {}) => {
         if (input.value || !tags.length) break;
         const last = tags.length - 1;
         if (armed === last) { e.preventDefault(); remove(last); }
-        else { e.preventDefault(); armed = last; const x = tagEls()[last]; x?.classList.add('is-armed'); }
+        else { e.preventDefault(); armed = last; const x = tagEls()[last]; x?.classList.add('gk-is-armed'); }
         break;
       }
       case 'ArrowLeft':
@@ -309,7 +309,7 @@ export const tagsInput = (el, opts = {}) => {
     }
   });
   on(list, 'keydown', (e) => {
-    const x = e.target.closest?.('.ti__tag'); if (!x || o.disabled) return;
+    const x = e.target.closest?.('.gk-ti__tag'); if (!x || o.disabled) return;
     const all = tagEls(), i = all.indexOf(x);
     if (e.key === 'ArrowLeft') { e.preventDefault(); (all[i - 1] || x).focus(); }
     else if (e.key === 'ArrowRight') { e.preventDefault(); (all[i + 1] || input).focus(); }
@@ -322,8 +322,8 @@ export const tagsInput = (el, opts = {}) => {
   on(input, 'focus', () => { if (input.value.trim()) show(); });
   if (sug) {
     on(sug, 'pointerdown', (e) => e.preventDefault());           // keep the focus in the box
-    on(sug, 'click', (e) => { const r = e.target.closest('.ti__opt'); if (r) pick(+r.dataset.i); });
-    on(sug, 'pointermove', (e) => { const r = e.target.closest('.ti__opt'); if (r && +r.dataset.i !== active) { active = +r.dataset.i; highlight(); } });
+    on(sug, 'click', (e) => { const r = e.target.closest('.gk-ti__opt'); if (r) pick(+r.dataset.i); });
+    on(sug, 'pointermove', (e) => { const r = e.target.closest('.gk-ti__opt'); if (r && +r.dataset.i !== active) { active = +r.dataset.i; highlight(); } });
   }
   on(root, 'focusout', (e) => {
     if (root.contains(e.relatedTarget)) return;
@@ -349,7 +349,7 @@ export const tagsInput = (el, opts = {}) => {
       const els = tagEls();
       tags = []; armed = -1;
       els.forEach((x, k) => {
-        x.classList.add('is-gone');
+        x.classList.add('gk-is-gone');
         if (RM()) x.remove();
         else g.to(x, { scale: 0.4, opacity: 0, duration: 0.18, delay: (els.length - 1 - k) * 0.03, ease: 'power2.in', onComplete: () => x.remove() });
       });

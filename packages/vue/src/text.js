@@ -141,10 +141,10 @@ export const Typewriter = owned('Typewriter', {
   props: { ...anyProps('phrases', 'speed', 'jitter', 'eraseSpeed', 'erase', 'hold', 'gap', 'delay', 'caret', 'locale', 'label'), loop: B, whenVisible: B, paused: B, onPhrase: Function },
   handle: true,
   fromSlot: (o, nodes) => { if (!o.phrases) { const t = textOf(nodes); o.phrases = t ? [t] : []; } },
-  cls: (o) => ['tw', 'tw--' + caretOf(o.caret)],
+  cls: (o) => ['gk-tw', 'gk-tw--' + caretOf(o.caret)],
   kids: (o) => [
-    h('span', { class: 'tw__sr', 'data-allow-mismatch': 'text' }, o.label ?? listText(o.phrases, o.locale)),
-    h('span', { class: 'tw__vis', 'aria-hidden': 'true' }, [h('span', { class: 'tw__text' }), h('i', { class: 'tw__caret' })]),
+    h('span', { class: 'gk-tw__sr', 'data-allow-mismatch': 'text' }, o.label ?? listText(o.phrases, o.locale)),
+    h('span', { class: 'gk-tw__vis', 'aria-hidden': 'true' }, [h('span', { class: 'gk-tw__text' }), h('i', { class: 'gk-tw__caret' })]),
   ],
   run: (el, { paused, ...o }) => { const t = M.typewriter(el, o); if (paused) t?.pause(); return t; },
   update(t, next, prev) {
@@ -167,12 +167,12 @@ export const Rotator = owned('Rotator', {
   props: { ...anyProps('words', 'every', 'effect', 'duration', 'ease', 'stagger', 'locale', 'label', 'index'), auto: B, whenVisible: B, paused: B, pill: B, onChange: Function },
   defaults: { words: [] },
   handle: true,
-  cls: (o) => ['rot', o.pill && 'rot--pill'],
+  cls: (o) => ['gk-rot', o.pill && 'gk-rot--pill'],
   kids: (o) => {
     const w = o.words[o.index ?? 0] ?? o.words[0] ?? '';
     return [
-      h('span', { class: 'rot__sr', 'data-allow-mismatch': 'text' }, o.label ?? listText(o.words, o.locale)),
-      h('span', { class: 'rot__box', 'aria-hidden': 'true' }, [h('span', { class: 'rot__sizer' }, w), h('span', { class: 'rot__w' }, w)]),
+      h('span', { class: 'gk-rot__sr', 'data-allow-mismatch': 'text' }, o.label ?? listText(o.words, o.locale)),
+      h('span', { class: 'gk-rot__box', 'aria-hidden': 'true' }, [h('span', { class: 'gk-rot__sizer' }, w), h('span', { class: 'gk-rot__w' }, w)]),
     ];
   },
   run: (el, { index, paused, pill, ...o }) => {
@@ -205,7 +205,7 @@ export const Shine = defineComponent({
   setup(props, { slots }) {
     return () => {
       const look = SHINE_LOOKS.includes(props.look) ? props.look : 'gradient';
-      return h(ShineMotion, { ...props, class: ['shine', 'shine--' + look] }, { default: () => slots.default?.() });
+      return h(ShineMotion, { ...props, class: ['gk-shine', 'gk-shine--' + look] }, { default: () => slots.default?.() });
     };
   },
 });
@@ -318,7 +318,7 @@ export const BlurIn = defineComponent({
 
 /**
  * <ScrollProgress />   or   <ScrollProgress :root="panel" @change="(p) => (read = p)" />
- * Same as scrollProgress(bar, { root, onChange }): a thin line on .scroll-progress that fills as the page (or the
+ * Same as scrollProgress(bar, { root, onChange }): a thin line on .gk-scroll-progress that fills as the page (or the
  * scrolling box root: element, template ref or selector) is read. @change(progress 0…1).
  */
 export const ScrollProgress = defineComponent({
@@ -330,7 +330,7 @@ export const ScrollProgress = defineComponent({
     const go = () => { p?.destroy(); p = M.scrollProgress(el.value, { root: deref(props.root), onChange: (v) => props.onChange?.(v) }); };
     onMounted(() => { go(); watch(() => deref(props.root), go, { flush: 'post' }); });
     onBeforeUnmount(() => { p?.destroy(); p = null; });
-    return () => h('div', { ref: el, 'aria-hidden': 'true', class: 'scroll-progress' });
+    return () => h('div', { ref: el, 'aria-hidden': 'true', class: 'gk-scroll-progress' });
   },
 });
 
@@ -350,7 +350,7 @@ const ODO_PROPS = anyProps('value', 'format', 'locale', 'duration', 'stagger', '
 export const Odometer = owned('Odometer', {
   props: ODO_PROPS,
   defaults: { value: 0 },
-  cls: () => 'odo',
+  cls: () => 'gk-odo',
   // without a locale the number is written in the reader's language, which the server may not share
   rootAttrs: (o) => (o.locale == null ? { 'data-allow-mismatch': 'text' } : null),
   kids: (o) => odoText(o.from ?? o.value, o),

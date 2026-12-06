@@ -75,7 +75,7 @@ async function checkAll(names?: string[]) {
     const sec = document.querySelector<HTMLElement>(`section[data-fx="${CSS.escape(f.name)}"]`);
     if (!sec) continue;
     current = f.name;
-    sec.classList.add('is-on'); scrollTo(0, 0);
+    sec.classList.add('gk-is-on'); scrollTo(0, 0);
     hydrate(f, sec);
     await sleep(250);
     if (!sec.childElementCount && !sec.textContent) report('renders nothing');
@@ -93,7 +93,7 @@ async function checkAll(names?: string[]) {
     left = visibleOutside(true);
     if (left.length) report('left on screen after unmount: ' + [...new Set(left)].slice(0, 5).join(' '));
     if (sec.childElementCount) report('section not empty after unmount');
-    sec.classList.remove('is-on');
+    sec.classList.remove('gk-is-on');
   }
   current = '(page)';
   return problems;

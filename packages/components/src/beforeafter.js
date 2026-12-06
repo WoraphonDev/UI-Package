@@ -44,23 +44,23 @@ export const beforeAfter = (el, opts = {}) => {
   const take = (v, i) => (v == null ? own[i] || null : v);
   const parts = [take(o.before, 0), take(o.after, 1)];
 
-  el.innerHTML = `<div class="ba${o.ratio ? '' : ' ba--auto'}"${o.ratio ? ` style="aspect-ratio:${esc(String(o.ratio).replace(/[^\d./ ]/g, ''))}"` : ''}>`
-    + '<div class="ba__pane ba__after"></div><div class="ba__pane ba__before"></div>'
-    + (o.labels ? `<span class="ba__tag ba__tag--before" aria-hidden="true">${esc(W.before)}</span><span class="ba__tag ba__tag--after" aria-hidden="true">${esc(W.after)}</span>` : '')
-    + `<div class="ba__handle" role="slider" tabindex="0" aria-label="${esc(W.label)}" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100">`
-    + `<span class="ba__knob">${icon('chevL')}${icon('chevR')}</span></div></div>`;
-  const root = el.firstElementChild, handle = root.querySelector('.ba__handle'), knob = root.querySelector('.ba__knob');
-  const tagB = root.querySelector('.ba__tag--before'), tagA = root.querySelector('.ba__tag--after');
+  el.innerHTML = `<div class="gk-ba${o.ratio ? '' : ' gk-ba--auto'}"${o.ratio ? ` style="aspect-ratio:${esc(String(o.ratio).replace(/[^\d./ ]/g, ''))}"` : ''}>`
+    + '<div class="gk-ba__pane gk-ba__after"></div><div class="gk-ba__pane gk-ba__before"></div>'
+    + (o.labels ? `<span class="gk-ba__tag gk-ba__tag--before" aria-hidden="true">${esc(W.before)}</span><span class="gk-ba__tag gk-ba__tag--after" aria-hidden="true">${esc(W.after)}</span>` : '')
+    + `<div class="gk-ba__handle" role="slider" tabindex="0" aria-label="${esc(W.label)}" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100">`
+    + `<span class="gk-ba__knob">${icon('chevL')}${icon('chevR')}</span></div></div>`;
+  const root = el.firstElementChild, handle = root.querySelector('.gk-ba__handle'), knob = root.querySelector('.gk-ba__knob');
+  const tagB = root.querySelector('.gk-ba__tag--before'), tagA = root.querySelector('.gk-ba__tag--after');
   const fillPane = (pane, v) => { if (v == null) return; if (typeof v === 'string') pane.innerHTML = v; else pane.append(v); };
-  fillPane(root.querySelector('.ba__before'), parts[0]);
-  fillPane(root.querySelector('.ba__after'), parts[1]);
+  fillPane(root.querySelector('.gk-ba__before'), parts[0]);
+  fillPane(root.querySelector('.gk-ba__after'), parts[1]);
 
   /* ---------- the value ---------- */
   const st = { v: clamp(+o.start || 0) };
   let shown = -1, ready = false;
   const paint = () => {
     const v = clamp(st.v);
-    root.style.setProperty('--ba-pos', `${v}%`);
+    root.style.setProperty('--gk-ba-pos', `${v}%`);
     const n = Math.round(v);
     if (n !== shown) {
       shown = n;
@@ -68,8 +68,8 @@ export const beforeAfter = (el, opts = {}) => {
       handle.setAttribute('aria-valuetext', W.value(n));
       if (ready) o.onChange?.(n, api);
     }
-    if (tagB) tagB.classList.toggle('is-away', v < 22);
-    if (tagA) tagA.classList.toggle('is-away', v > 78);
+    if (tagB) tagB.classList.toggle('gk-is-away', v < 22);
+    if (tagA) tagA.classList.toggle('gk-is-away', v > 78);
   };
   const glide = (to, duration = 0.45) => {
     g.killTweensOf(st);
@@ -86,7 +86,7 @@ export const beforeAfter = (el, opts = {}) => {
     stopHint();
     drag = e.pointerId;
     try { root.setPointerCapture(e.pointerId); } catch {}
-    root.classList.add('is-drag');
+    root.classList.add('gk-is-drag');
     if (!RM()) g.to(knob, { scale: 0.9, duration: 0.2, ease: 'power2.out' });
     glide(at(e), 0.25);
     handle.focus({ preventScroll: true });
@@ -99,7 +99,7 @@ export const beforeAfter = (el, opts = {}) => {
   const up = (e) => {
     if (drag !== e.pointerId) return;
     drag = null;
-    root.classList.remove('is-drag');
+    root.classList.remove('gk-is-drag');
     if (!RM()) g.to(knob, { scale: 1, duration: 0.5, ease: 'back.out(3)' }); else g.set(knob, { scale: 1 });
   };
   on(root, 'pointerup', up);

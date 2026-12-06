@@ -63,6 +63,29 @@ function book() { open.value = false; toast('Booked!') }
 **Plain Vue (Vite):** import the same CSS files in `main.ts` and call `app.use(GeckoUI)`, or import each component
 where you use it: `import { Button, Modal } from '@gecko-ui-kit/vue'`.
 
+## Fit it into an app that already has its own look
+
+- **Nothing clashes.** Every class Gecko draws starts with `gk-` (`gk-btn`, `gk-card`, `gk-is-open`) and every CSS
+  variable with `--gk-` (`--gk-accent`), so your own `.btn`, `.card` or `--accent` keep working as before.
+- **The reset stays inside Gecko.** `tokens/style.css` only resets Gecko's own elements; your `body`, links and buttons
+  are left alone. Want Gecko to set the page font, background and focus ring too? Add `@gecko-ui-kit/tokens/page.css`.
+- **Match your theme** by setting variables after the imports (e.g. in `~/assets/main.css`):
+
+```css
+:root {
+  --gk-font: 'Prompt', system-ui, sans-serif;
+  --gk-bg: #eef1f6; --gk-card: #ffffff; --gk-line: #e2e6ee; --gk-ink: #1a1a1a; --gk-muted: #595959;
+  --gk-accent: #006ce4; --gk-accent-2: #0057b8; --gk-accent-soft: #ebf3ff;   /* main buttons, links, focus */
+  --gk-selected: #ffb700; --gk-selected-ink: #1a1a1a;  /* the chosen segment, chip, tab line and page */
+  --gk-r-card: 14px; --gk-r-btn: 10px; --gk-r-field: 10px; --gk-r-tag: 6px; --gk-r-badge: 6px; --gk-r-pill: 10px;
+  --gk-w-strong: 500; --gk-w-semibold: 600;            /* lighter buttons and labels */
+}
+```
+Corners: `--gk-r-btn`, `--gk-r-iconbtn`, `--gk-r-field`, `--gk-r-chip`, `--gk-r-check`, `--gk-r-tag`, `--gk-r-badge`,
+`--gk-r-pill` (segmented), `--gk-r-card`, `--gk-r-kpi`, `--gk-r-pop`, `--gk-r-toast`. Weights: `--gk-w-light` 300,
+`--gk-w-medium` 500, `--gk-w-label` 550, `--gk-w-semibold` 600, `--gk-w-strong` 650, `--gk-w-bold` 700, `--gk-w-heavy` 750,
+`--gk-w-black` 800. `--gk-selected` / `--gk-selected-ink` are unset by default (each piece keeps its own look).
+
 ## How the components behave
 
 - **Same look as the vanilla kit.** Each component draws the same HTML (same classes) as its vanilla piece, or runs the
@@ -189,7 +212,7 @@ A white panel with an optional head (title, small line, things on the right); `l
 ### Kpi
 A number tile: a caption, a big value and a small line.
 ```vue
-<div class="kpis">
+<div class="gk-kpis">
   <Kpi label="Bikes out" :value="12" sub="of 20" />
   <Kpi label="Revenue" value="฿48,250" sub="This month" tone="good" />
 </div>
@@ -206,7 +229,7 @@ What to show when a list has nothing in it.
 - `icon` (default `inbox`), `title`, `body`: props or `#title` / `#body` slots · `#action`: a button under the text
 
 ### Table
-A table styled by `.table`, inside `.table-wrap` so it scrolls sideways on phones. Give it columns and rows (and draw cells with slots), or write the `<thead>`/`<tbody>` yourself.
+A table styled by `.gk-table`, inside `.gk-table-wrap` so it scrolls sideways on phones. Give it columns and rows (and draw cells with slots), or write the `<thead>`/`<tbody>` yourself.
 ```vue
 <script setup>
 const columns = [{ key: 'rider', title: 'Rider' }, { key: 'status', title: 'Status' }, { key: 'days', title: 'Days', align: 'right' }];
@@ -216,7 +239,7 @@ const columns = [{ key: 'rider', title: 'Rider' }, { key: 'status', title: 'Stat
     <Table :rows="bookings" :columns="columns" row-key="id" slide-rows>
       <template #cell-rider="{ row }"><Cell :name="row.rider" :sub="row.phone" /></template>
       <template #cell-status="{ row }"><Tag :tone="row.paid ? 'good' : 'warn'">{{ row.paid ? 'Paid' : 'Unpaid' }}</Tag></template>
-      <template #foot><tr><td>Total</td><td></td><td class="r">{{ totalDays }}</td></tr></template>
+      <template #foot><tr><td>Total</td><td></td><td class="gk-r">{{ totalDays }}</td></tr></template>
     </Table>
   </Card>
 </template>
@@ -264,7 +287,7 @@ A label above a control and a small hint under it.
 - `label`, `hint`: text props or `#label` / `#hint` slots · `invalid`: red border and hint · default slot: the control
 
 ### Input
-A text box with the kit's look: an `<input class="input">`.
+A text box with the kit's look: an `<input class="gk-input">`.
 ```vue
 <Input v-model.trim="email" type="email" placeholder="you@shop.com" size="sm" @blur="checkEmail" />
 ```
@@ -292,7 +315,8 @@ A row of options where exactly one is picked; the thumb stretches to the new cho
 ```vue
 <Segmented v-model="view" :options="[['list', 'List', 'list'], ['board', 'Board', 'cards']]" />
 ```
-- `options`: `[value, label, icon?]`, `{ value, label, icon, disabled }` or strings · `v-model` / `default-value` · `@change(value, event)` · `size: 'sm'`
+- `options`: `[value, label, icon?, count?]`, `{ value, label, icon, count, disabled }` or strings · `v-model` / `default-value` · `@change(value, event)` · `size: 'sm'`
+- `count` — a number after the label, e.g. `['free', 'Free', null, 4]` shows **Free 4**
 
 ### normOption
 Turns any option form (`['id', 'Label', 'icon']`, `{ value, label }`, `'id'`) into `{ value, label, icon, disabled }`, for your own option lists.
@@ -365,7 +389,7 @@ A code field with one box per character: typing moves on, Backspace goes back, p
 ```
 - `length` (6), `split`, `mask` (PIN dots), `letters` (A–Z too), `label`, `name`
 - `@complete(code, el)`: return / resolve `true` (green wave, then a tick) or `false` (shake, then clear) · `gather`, `clear`
-- `v-model` / `default-value`, `@change(code)` as it is typed · `disabled` · `autofocus` · the template ref's `$el` is the `.otp` element (`otpState` / `otpClear` work on it)
+- `v-model` / `default-value`, `@change(code)` as it is typed · `disabled` · `autofocus` · the template ref's `$el` is the `.gk-otp` element (`otpState` / `otpClear` work on it)
 
 ## Forms
 
@@ -462,7 +486,7 @@ async function join(email) {
 ### PasswordMeter
 A password field with the strength meter after it: bars, a checklist that ticks off and a padlock.
 ```vue
-<div class="field">
+<div class="gk-field">
   <label for="team-pw">Password for the team account</label>
   <PasswordMeter id="team-pw" v-model="pw" reveal :min="10" @change="(s) => (canSave = s.valid)" />
 </div>
@@ -578,7 +602,7 @@ const steps = [
 <template>
   <Wizard :steps="steps" :words="{ finish: 'Book' }" @finish="(values) => book(values)">
     <template #bike><BikePicker /></template>
-    <template #rider><label class="field"><span>Phone</span><input class="input" name="phone" required /></label></template>
+    <template #rider><label class="gk-field"><span>Phone</span><input class="gk-input" name="phone" required /></label></template>
     <template #pay><PaymentStep /></template>
   </Wizard>
 </template>
@@ -589,7 +613,7 @@ const steps = [
 - Without `validate`, the browser's own checks run on the step's fields (`required`, `type="email"`…)
 
 ### useValidation
-The red-field pattern from the Validation page (`.field.is-bad`, the reason in `.field__hint`, a small shake) as a composable.
+The red-field pattern from the Validation page (`.gk-field.gk-is-bad`, the reason in `.gk-field__hint`, a small shake) as a composable.
 It is a pattern, not a piece: you draw the fields, the composable keeps the messages.
 ```vue
 <script setup>
@@ -602,8 +626,8 @@ const v = useValidation({
 <template>
   <label :class="['field', { 'is-bad': v.errors.email }]">
     <span>Email</span>
-    <input class="input" type="email" v-bind="v.field('email')" />
-    <small class="field__hint">{{ v.errors.email || 'We send one email when we launch.' }}</small>
+    <input class="gk-input" type="email" v-bind="v.field('email')" />
+    <small class="gk-field__hint">{{ v.errors.email || 'We send one email when we launch.' }}</small>
   </label>
   <Button variant="primary" @click="v.validate() && join(v.values())">Join the waitlist</Button>
 </template>
@@ -744,7 +768,7 @@ A month of days with your events on them. Drag an event to another day.
 Rows you swipe left or right to show actions behind them, like a phone's mail app.
 
 ```vue
-<SwipeActions class="card card--flush" @action="(action, ctx) => action === 'cancel' && cancelBooking(ctx.id)">
+<SwipeActions class="gk-card gk-card--flush" @action="(action, ctx) => action === 'cancel' && cancelBooking(ctx.id)">
   <SwipeItem v-for="b in bookings" :key="b.id" :id="b.id"
     :start="[{ id: 'call', label: 'Call', icon: 'phone', tone: 'accent' }]"
     :end="[{ id: 'cancel', label: 'Cancel', icon: 'trash', tone: 'bad', remove: true }]">
@@ -1089,7 +1113,7 @@ A slanted band of light sweeps across the letters, like light on a shiny sign. T
 
 - `look` (`'gradient'` | `'ink'` | `'color'`), `trigger` (`'loop'` | `'view'` | `'hover'`).
 - `duration` (1.4), `repeat-delay` (1.8), `delay`, `ease`, `angle` (110°), `width` (12), `color`, `as` (`'span'`).
-- CSS only, no Vue needed: `<span class="shine shine--ink shine--loop">…</span>`.
+- CSS only, no Vue needed: `<span class="gk-shine gk-shine--ink gk-shine--loop">…</span>`.
 
 ### Highlighter
 
@@ -1161,7 +1185,7 @@ const read = ref(0);
 ```
 
 - `root` — the scrolling box (element, template ref or selector; default the page). `@change(progress)` with 0…1.
-- Colour and height: `--scroll-progress-c`, `--scroll-progress-h`.
+- Colour and height: `--gk-scroll-progress-c`, `--gk-scroll-progress-h`.
 
 ### Odometer
 
@@ -1183,7 +1207,7 @@ A number that counts up on mount, and from the number on screen to the new one w
 
 ```vue
 <template>
-  <div class="kpi"><small>Revenue today</small><b><CountUp :value="stats.revenue" prefix="฿" tick /></b></div>
+  <div class="gk-kpi"><small>Revenue today</small><b><CountUp :value="stats.revenue" prefix="฿" tick /></b></div>
   <CountUp :value="4.8" :decimals="1" suffix=" / 5" />
 </template>
 ```
@@ -1200,7 +1224,7 @@ Children that arrive one after another: they fade in and float up (or slide, or 
 
 ```vue
 <template>
-  <Rise class="grid" :stagger="0.05">
+  <Rise class="gk-grid" :stagger="0.05">
     <BikeCard v-for="bike in bikes" :key="bike.id" :bike="bike" />
   </Rise>
 
@@ -1228,7 +1252,7 @@ The element leans toward the pointer and springs back when it leaves (mouse and 
 ```
 
 - `strength` (0.2) and `strength-y` (0.28): how far it follows the pointer; `magnet` multiplies it for this element.
-- It renders an inline-block `<span class="magnetic">` around your content; `as="a"` makes the element itself magnetic.
+- It renders an inline-block `<span class="gk-magnetic">` around your content; `as="a"` makes the element itself magnetic.
 
 ### Lift
 
@@ -1236,7 +1260,7 @@ The element rises a few pixels while the pointer is over it (mouse and trackpad 
 
 ```vue
 <template>
-  <Lift as="article" :y="-6" class="card">
+  <Lift as="article" :y="-6" class="gk-card">
     <h3>Old town tour</h3>
     <p>2 hours · 3 stops</p>
   </Lift>
@@ -1251,7 +1275,7 @@ A card that leans toward the pointer in 3D, with a soft glare; children with `da
 
 ```vue
 <template>
-  <Tilt :max="10" glare as="article" class="card">
+  <Tilt :max="10" glare as="article" class="gk-card">
     <img data-depth="40" :src="bike.photo" :alt="bike.name" />
     <h3 data-depth="20">{{ bike.name }}</h3>
   </Tilt>
@@ -1268,7 +1292,7 @@ A soft light follows the pointer across a group of cards and lights up their edg
 ```vue
 <template>
   <Spotlight class="plans" :size="300">
-    <div v-for="plan in plans" :key="plan.id" class="card">
+    <div v-for="plan in plans" :key="plan.id" class="gk-card">
       <h3>{{ plan.name }}</h3>
       <p>{{ plan.price }} ฿ / day</p>
     </div>
@@ -1294,7 +1318,7 @@ const strip = ref(null);      // strip.value.pause(), .play(), .toggle(), .pause
   <Marquee ref="strip" aria-label="Shops that ride with us" :speed="50" :gap="48" :button="pause">
     <img v-for="p in partners" :key="p.id" :src="p.logo" :alt="p.name" height="28" />
   </Marquee>
-  <button ref="pause" class="btn btn--sm">⏸</button>
+  <button ref="pause" class="gk-btn gk-btn--sm">⏸</button>
 </template>
 ```
 
@@ -1316,14 +1340,14 @@ const page = ref('bikes');
 </script>
 
 <template>
-  <Indicator as="nav" :active="page" :radius="99" class="menu" style="display: flex; gap: 4px">
+  <Indicator as="nav" :active="page" :radius="99" class="gk-menu" style="display: flex; gap: 4px">
     <button v-for="p in ['today', 'bikes', 'returns']" :key="p" type="button"
       :aria-current="page === p ? 'page' : undefined" @click="page = p">{{ p }}</button>
   </Indicator>
 </template>
 ```
 
-- The active item is the child with `aria-current`, `aria-selected="true"`, `aria-pressed="true"` or `.is-active` (`selector` to change).
+- The active item is the child with `aria-current`, `aria-selected="true"`, `aria-pressed="true"` or `.gk-is-active` (`selector` to change).
 - `radius` (13; 99 = round ends), `line` (an underline), `lead` / `trail` / `cross` (seconds per edge).
 - `pill-class` / `pill-style` style the pill (with `pill-class` the accent background is left off).
 
@@ -1340,8 +1364,8 @@ const pill = useIndicator(view, { radius: 99 });
 </script>
 
 <template>
-  <nav class="menu">
-    <span ref="pill" class="menu__pill" />
+  <nav class="gk-menu">
+    <span ref="pill" class="gk-menu__pill" />
     <button v-for="v in ['day', 'week', 'month']" :key="v" :aria-pressed="String(view === v)" @click="view = v">{{ v }}</button>
   </nav>
 </template>
@@ -1355,14 +1379,14 @@ A page transition: when `swap-key` changes, the old page steps back and fades, t
 
 ```vue
 <template>
-  <PageSwap :swap-key="route.path" :dir="forward ? 1 : -1" @swap="(view) => rise(view.querySelectorAll('.card'))">
+  <PageSwap :swap-key="route.path" :dir="forward ? 1 : -1" @swap="(view) => rise(view.querySelectorAll('.gk-card'))">
     <RouterView />
   </PageSwap>
 </template>
 ```
 
 - `dir` — 1 forward (new page from the right), -1 back.
-- `leave` — blocks that fade and drop on the way out (`.card, .kpi, .lane, [data-swap]`); `head` — header parts that lift away.
+- `leave` — blocks that fade and drop on the way out (`.gk-card, .gk-kpi, .lane, [data-swap]`); `head` — header parts that lift away.
 - `timing` — `{ out, in, shift, enter }` for this swap only. `@swap(view)` runs once the new page is in.
 
 ### useFeedback · useFlash · useTick
@@ -1587,6 +1611,7 @@ const editBtn = ref(null);
 - `v-model:open`, `@close` — closing from inside (✕, scrim, Esc) sets `open` to false, then calls `@close`.
 - `title`, `sub` — text props, or `#title` / `#sub` slots for richer content; they may change while it is open.
 - `size` — `''`, `'sm'` or `'lg'`. `anchor` — element, template ref or component it zooms out of.
+- `words` — `{ close }`, the ✕ button's label for screen readers (default `'Close'`), e.g. `:words="{ close: 'ปิด' }"`.
 - Slots: default (the body), `#footer` (buttons at the bottom), `#title`, `#sub`.
 
 ### Drawer
@@ -1595,13 +1620,13 @@ A panel that slides in from the side (a bottom sheet on phones); its content dri
 
 ```vue
 <Drawer v-model:open="riderOpen" :title="rider.name" :sub="'Rider since ' + rider.since" side="right">
-  <template #head><span class="av av--teal">{{ rider.initials }}</span></template>
+  <template #head><span class="gk-av gk-av--teal">{{ rider.initials }}</span></template>
   <RiderBookings :id="rider.id" />
   <template #footer><Button variant="primary">Message</Button></template>
 </Drawer>
 ```
 
-- `v-model:open`, `@close`, `title`, `sub` — as in Modal.
+- `v-model:open`, `@close`, `title`, `sub`, `words` — as in Modal.
 - `head` — something before the title (text prop, or the `#head` slot for an avatar). `side` — `'right'` (default) or `'left'`.
 - Opening a drawer closes any other drawer (its `open` turns false and its `@close` runs).
 - Slots: default (the body), `#head`, `#title`, `#sub`, `#footer`.
@@ -1706,7 +1731,7 @@ A small label that fades in under (or beside) an element on hover or keyboard fo
 <Tooltip text="Edit booking"><IconButton icon="edit" label="Edit booking" /></Tooltip>
 <Tooltip side="right">
   <template #text>Somchai K.<br />Mechanic</template>
-  <span class="av av--teal" tabindex="0">SK</span>
+  <span class="gk-av gk-av--teal" tabindex="0">SK</span>
 </Tooltip>
 ```
 
@@ -1761,7 +1786,7 @@ import { useLoadingBar } from '@gecko-ui-kit/vue';
 const saving = ref(false);
 
 // or by hand
-const bar = useLoadingBar({ color: 'var(--good)' });
+const bar = useLoadingBar({ color: 'var(--gk-good)' });
 async function save() { bar.start(); try { await api.save(booking); bar.done(); } catch { bar.fail(); } }
 </script>
 
@@ -1812,7 +1837,7 @@ const steps = [
 </script>
 
 <template>
-  <button ref="searchBtn" class="btn">Search</button>
+  <button ref="searchBtn" class="gk-btn">Search</button>
   <Tour v-model:open="touring" :steps="steps" @end="(finished) => finished && markTourSeen()">
     <template #drag><p>Drag a booking to <b>move</b> it to another bike.</p></template>
   </Tour>
@@ -1864,7 +1889,7 @@ The no-state version: wrap links to big images and clicking one opens its whole 
 
 ### AppShell
 
-The whole frame around your pages: Sidebar, Topbar, the page in `<main class="view">`, the phone tab bar, the ⌘K
+The whole frame around your pages: Sidebar, Topbar, the page in `<main class="gk-view">`, the phone tab bar, the ⌘K
 palette, keyboard shortcuts and the opening animation. When the path changes, the new page slides in from the
 direction of travel. It works with Nuxt and vue-router: give it the current path and a way to navigate.
 

@@ -3,10 +3,10 @@ import { g, RM } from './core.js';
 
 export const flash = (el) => {
   if (!el) return;
-  el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash');
+  el.classList.remove('gk-is-flash'); void el.offsetWidth; el.classList.add('gk-is-flash');
   if (!RM()) g.fromTo(el, { y: -4, scale: 1.08 }, { y: 0, scale: 1, duration: 0.55, ease: 'back.out(2.4)', overwrite: 'auto', clearProps: 'transform' });
 };
-export const tick = (el, up) => { if (!el) return; el.classList.remove('tick-up', 'tick-down'); void el.offsetWidth; el.classList.add(up ? 'tick-up' : 'tick-down'); };
+export const tick = (el, up) => { if (!el) return; el.classList.remove('gk-tick-up', 'gk-tick-down'); void el.offsetWidth; el.classList.add(up ? 'gk-tick-up' : 'gk-tick-down'); };
 
 /** Springs the icon (or the element) back after a press. */
 export const pop = (el) => {

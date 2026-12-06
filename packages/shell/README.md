@@ -26,7 +26,7 @@ const app = createShell({
   user: { name: 'Pim Wong', role: 'Design lead', tone: 'indigo' },
   top: { bell: { count: 2 }, primary: { label: 'New', run: (btn) => {} } },
   pages: {
-    home: { head: () => ({ title: 'Home', sub: 'Welcome back' }), body: () => '<div class="card">Hi</div>' },
+    home: { head: () => ({ title: 'Home', sub: 'Welcome back' }), body: () => '<div class="gk-card">Hi</div>' },
     'projects/all': { head: () => ({ title: 'All projects' }), body: () => '…', mount: (el, sub, app) => {} },
   },
 })

@@ -24,8 +24,8 @@ const WORDS = {
 };
 
 /** The card a board shows when you don't give it your own render(): tags, a title, a line of text, a footer. */
-const defaultCard = (c) => `${c.tags?.length ? `<div class="kb__tags">${c.tags.map((t) => (typeof t === 'string' ? tag(t, 'plain', false) : tag(t.label, t.tone || 'plain', false))).join('')}</div>` : ''}`
-  + `<b class="kb__title">${esc(c.title ?? '')}</b>${c.text ? `<p class="kb__text">${esc(c.text)}</p>` : ''}${c.meta ? `<div class="kb__meta">${c.meta}</div>` : ''}`;
+const defaultCard = (c) => `${c.tags?.length ? `<div class="gk-kb__tags">${c.tags.map((t) => (typeof t === 'string' ? tag(t, 'plain', false) : tag(t.label, t.tone || 'plain', false))).join('')}</div>` : ''}`
+  + `<b class="gk-kb__title">${esc(c.title ?? '')}</b>${c.text ? `<p class="gk-kb__text">${esc(c.text)}</p>` : ''}${c.meta ? `<div class="gk-kb__meta">${c.meta}</div>` : ''}`;
 
 let uid = 0;
 /**
@@ -41,55 +41,55 @@ let uid = 0;
  *   words: { … }                     // every text, for another language
  * })
  * kb.cards() · kb.add(card, index?) · kb.update(id, patch) · kb.remove(id) · kb.move(id, column, index) · kb.destroy()
- * Column width: --kb-col (280px; most of the screen on phones).
+ * Column width: --gk-kb-col (280px; most of the screen on phones).
  */
 export const kanban = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   const W = { ...WORDS, ...opts.words };
   const o = { strictLimit: false, render: defaultCard, ...opts };
-  const hintId = `kb-hint-${++uid}`;
+  const hintId = `gk-kb-hint-${++uid}`;
   let columns = (o.columns || []).map((c) => ({ ...c }));
   const data = new Map((o.cards || []).map((c) => [String(c.id), { ...c }]));
 
   const root = document.createElement('div');
-  root.className = 'kb';
+  root.className = 'gk-kb';
   el.innerHTML = ''; el.append(root);
 
-  const cardHTML = (c) => `<div class="kb__card${c.color ? ' has-c' : ''}" role="listitem" tabindex="0" data-id="${esc(c.id)}" aria-describedby="${hintId}"${c.color ? ` style="--kb-c:${esc(c.color)}"` : ''}>${o.render(c)}</div>`;
-  const colHTML = (col) => `<section class="kb__col" data-col="${esc(col.id)}"${col.color ? ` style="--kb-c:${esc(col.color)}"` : ''}>`
-    + `<header class="kb__head"><i class="kb__dot" aria-hidden="true"></i><h3>${esc(col.title)}</h3><span class="kb__count"></span></header>`
-    + `<div class="kb__list" role="list" aria-label="${esc(col.title)}" data-empty="${esc(W.empty)}">${[...data.values()].filter((c) => String(c.column) === String(col.id)).map(cardHTML).join('')}</div>`
-    + `${o.onAdd ? `<button type="button" class="kb__add">${icon('plus')}<span>${esc(W.add)}</span></button>` : ''}</section>`;
+  const cardHTML = (c) => `<div class="gk-kb__card${c.color ? ' gk-has-c' : ''}" role="listitem" tabindex="0" data-id="${esc(c.id)}" aria-describedby="${hintId}"${c.color ? ` style="--gk-kb-c:${esc(c.color)}"` : ''}>${o.render(c)}</div>`;
+  const colHTML = (col) => `<section class="gk-kb__col" data-col="${esc(col.id)}"${col.color ? ` style="--gk-kb-c:${esc(col.color)}"` : ''}>`
+    + `<header class="gk-kb__head"><i class="gk-kb__dot" aria-hidden="true"></i><h3>${esc(col.title)}</h3><span class="gk-kb__count"></span></header>`
+    + `<div class="gk-kb__list" role="list" aria-label="${esc(col.title)}" data-empty="${esc(W.empty)}">${[...data.values()].filter((c) => String(c.column) === String(col.id)).map(cardHTML).join('')}</div>`
+    + `${o.onAdd ? `<button type="button" class="gk-kb__add">${icon('plus')}<span>${esc(W.add)}</span></button>` : ''}</section>`;
 
   const render = () => {
-    root.innerHTML = columns.map(colHTML).join('') + `<p class="kb__sr" id="${hintId}">${esc(W.hint)}</p><p class="kb__sr" role="status"></p>`;
+    root.innerHTML = columns.map(colHTML).join('') + `<p class="gk-kb__sr" id="${hintId}">${esc(W.hint)}</p><p class="gk-kb__sr" role="status"></p>`;
     counts(true);
   };
 
-  const colEl = (id) => root.querySelector(`.kb__col[data-col="${CSS.escape(String(id))}"]`);
-  const listOf = (id) => colEl(id)?.querySelector('.kb__list');
-  const colOf = (cardEl) => cardEl.closest('.kb__col')?.dataset.col;
+  const colEl = (id) => root.querySelector(`.gk-kb__col[data-col="${CSS.escape(String(id))}"]`);
+  const listOf = (id) => colEl(id)?.querySelector('.gk-kb__list');
+  const colOf = (cardEl) => cardEl.closest('.gk-kb__col')?.dataset.col;
   const colData = (id) => columns.find((c) => String(c.id) === String(id));
-  const cardsIn = (list) => [...list.children].filter((x) => x.classList.contains('kb__card') && !x.classList.contains('is-src'));
-  const elOf = (id) => root.querySelector(`.kb__card[data-id="${CSS.escape(String(id))}"]`);
+  const cardsIn = (list) => [...list.children].filter((x) => x.classList.contains('gk-kb__card') && !x.classList.contains('gk-is-src'));
+  const elOf = (id) => root.querySelector(`.gk-kb__card[data-id="${CSS.escape(String(id))}"]`);
   const pub = (id) => ({ ...data.get(String(id)) });
-  const say = (t) => { const s = root.querySelector('.kb__sr[role="status"]'); if (s) s.textContent = t; };
+  const say = (t) => { const s = root.querySelector('.gk-kb__sr[role="status"]'); if (s) s.textContent = t; };
   const titleOf = (id) => data.get(String(id))?.title ?? String(id);
 
   /** Update the count beside each column title (and its full / over-the-limit look). */
   const counts = (quiet) => columns.forEach((col) => {
     const c = colEl(col.id); if (!c) return;
-    const n = cardsIn(c.querySelector('.kb__list')).length + (c.querySelector('.kb__ph') ? 1 : 0);   // the gap counts where the card will land
-    const span = c.querySelector('.kb__count'), text = col.limit ? `${n}/${col.limit}` : String(n);
+    const n = cardsIn(c.querySelector('.gk-kb__list')).length + (c.querySelector('.gk-kb__ph') ? 1 : 0);   // the gap counts where the card will land
+    const span = c.querySelector('.gk-kb__count'), text = col.limit ? `${n}/${col.limit}` : String(n);
     if (span.textContent !== text) { span.textContent = text; if (!quiet && !RM()) M.pop(span); }
-    c.classList.toggle('is-full', !!col.limit && n >= col.limit); c.classList.toggle('is-over', !!col.limit && n > col.limit);
+    c.classList.toggle('gk-is-full', !!col.limit && n >= col.limit); c.classList.toggle('gk-is-over', !!col.limit && n > col.limit);
     span.title = col.limit && n >= col.limit ? W.full(col.title) : '';
   });
 
   /** Move things in the DOM, then slide every card from where it was to where it is now. */
   const flip = (mutate, skip) => {
-    const els = [...root.querySelectorAll('.kb__card:not(.is-src), .kb__ph')];
+    const els = [...root.querySelectorAll('.gk-kb__card:not(.gk-is-src), .gk-kb__ph')];
     const before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
     mutate();
     if (RM()) return;
@@ -114,13 +114,13 @@ export const kanban = (el, opts = {}) => {
     const { card } = d, r = card.getBoundingClientRect();
     d.ox = d.x - r.left; d.oy = d.y - r.top; d.w = r.width; d.h = r.height;
     d.from = colOf(card); d.fromIndex = cardsIn(card.parentElement).indexOf(card);
-    d.ph = document.createElement('div'); d.ph.className = 'kb__ph'; d.ph.style.height = `${r.height}px`;
+    d.ph = document.createElement('div'); d.ph.className = 'gk-kb__ph'; d.ph.style.height = `${r.height}px`;
     card.before(d.ph);
-    d.ghost = card.cloneNode(true); d.ghost.classList.add('is-ghost'); d.ghost.removeAttribute('tabindex'); d.ghost.setAttribute('aria-hidden', 'true');
+    d.ghost = card.cloneNode(true); d.ghost.classList.add('gk-is-ghost'); d.ghost.removeAttribute('tabindex'); d.ghost.setAttribute('aria-hidden', 'true');
     Object.assign(d.ghost.style, { width: `${r.width}px`, height: `${r.height}px`, left: `${r.left}px`, top: `${r.top}px` });
     document.body.append(d.ghost);
-    card.classList.add('is-src');                   // stays in the page (hidden), so the touch keeps reaching it
-    root.classList.add('is-dragging'); colEl(d.from)?.classList.add('is-from');
+    card.classList.add('gk-is-src');                   // stays in the page (hidden), so the touch keeps reaching it
+    root.classList.add('gk-is-dragging'); colEl(d.from)?.classList.add('gk-is-from');
     d.rot = RM() ? null : g.quickTo(d.ghost, 'rotation', { duration: 0.35, ease: 'power3.out' });
     if (!RM()) g.fromTo(d.ghost, { scale: 1 }, { scale: 1.04, duration: 0.2, ease: 'back.out(3)', transformOrigin: `${d.ox}px ${d.oy}px` });
     if (d.touch) navigator.vibrate?.(8);
@@ -130,9 +130,9 @@ export const kanban = (el, opts = {}) => {
   };
   /** Where the card would land under the pointer: { list, index } (null over nothing). */
   const target = (d) => {
-    const hit = document.elementFromPoint(d.x, d.y)?.closest('.kb__col');
+    const hit = document.elementFromPoint(d.x, d.y)?.closest('.gk-kb__col');
     if (!hit || !root.contains(hit)) return null;
-    const list = hit.querySelector('.kb__list');
+    const list = hit.querySelector('.gk-kb__list');
     const items = cardsIn(list);
     let index = items.length;
     for (let i = 0; i < items.length; i++) { const r = items[i].getBoundingClientRect(); if (d.y < r.top + r.height / 2) { index = i; break; } }
@@ -141,10 +141,10 @@ export const kanban = (el, opts = {}) => {
   const follow = (d) => {
     d.ghost.style.left = `${d.x - d.ox}px`; d.ghost.style.top = `${d.y - d.oy}px`;
     const t = target(d);
-    root.querySelectorAll('.kb__col.is-no, .kb__col.is-over-t').forEach((c) => c.classList.remove('is-no', 'is-over-t'));
+    root.querySelectorAll('.gk-kb__col.gk-is-no, .gk-kb__col.gk-is-over-t').forEach((c) => c.classList.remove('gk-is-no', 'gk-is-over-t'));
     if (!t) return;
-    if (!allowed(d.card.dataset.id, t.col, d.from)) { colEl(t.col)?.classList.add('is-no'); return; }
-    colEl(t.col)?.classList.add('is-over-t');
+    if (!allowed(d.card.dataset.id, t.col, d.from)) { colEl(t.col)?.classList.add('gk-is-no'); return; }
+    colEl(t.col)?.classList.add('gk-is-over-t');
     const items = cardsIn(t.list), ref = items[t.index] || null;
     if (d.ph.parentElement === t.list && (d.ph.nextElementSibling === ref || (ref == null && !d.ph.nextElementSibling))) return;
     flip(() => { t.list.insertBefore(d.ph, ref); }, d.ph);
@@ -160,7 +160,7 @@ export const kanban = (el, opts = {}) => {
       let scrolled = false;
       const br = root.getBoundingClientRect(), E = 56;
       if (d.x > br.right - E) { root.scrollLeft += Math.ceil((d.x - (br.right - E)) / 4); scrolled = true; } else if (d.x < br.left + E) { root.scrollLeft -= Math.ceil((br.left + E - d.x) / 4); scrolled = true; }
-      const list = document.elementFromPoint(d.x, d.y)?.closest('.kb__list');
+      const list = document.elementFromPoint(d.x, d.y)?.closest('.gk-kb__list');
       if (list && root.contains(list)) { const lr = list.getBoundingClientRect(); if (d.y > lr.bottom - 40) { list.scrollTop += 6; scrolled = true; } else if (d.y < lr.top + 40) { list.scrollTop -= 6; scrolled = true; } }
       if (scrolled) follow(d);
       raf = requestAnimationFrame(step);
@@ -168,11 +168,11 @@ export const kanban = (el, opts = {}) => {
   };
   const end = (d, cancel) => {
     cancelAnimationFrame(raf);
-    root.querySelectorAll('.kb__col.is-no, .kb__col.is-over-t, .kb__col.is-from').forEach((c) => c.classList.remove('is-no', 'is-over-t', 'is-from'));
+    root.querySelectorAll('.gk-kb__col.gk-is-no, .gk-kb__col.gk-is-over-t, .gk-kb__col.gk-is-from').forEach((c) => c.classList.remove('gk-is-no', 'gk-is-over-t', 'gk-is-from'));
     const { card, ghost, ph } = d;
     if (cancel) flip(() => { const list = listOf(d.from); list.insertBefore(ph, cardsIn(list)[d.fromIndex] || null); }, ph);
     const finish = () => {
-      ph.replaceWith(card); card.classList.remove('is-src'); ghost.remove(); root.classList.remove('is-dragging');
+      ph.replaceWith(card); card.classList.remove('gk-is-src'); ghost.remove(); root.classList.remove('gk-is-dragging');
       counts();
       if (!RM()) g.fromTo(card, { scaleY: 0.94, scaleX: 1.02 }, { scaleY: 1, scaleX: 1, duration: 0.4, ease: 'back.out(3)', clearProps: 'transform' });
       if (cancel) { say(W.cancelled(titleOf(card.dataset.id))); return; }
@@ -199,7 +199,7 @@ export const kanban = (el, opts = {}) => {
   const ac = new AbortController(), on = { signal: ac.signal };
   root.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || keyGrab) return;
-    const card = e.target.closest('.kb__card'); if (!card || !root.contains(card)) return;
+    const card = e.target.closest('.gk-kb__card'); if (!card || !root.contains(card)) return;
     if (e.target.closest('a, button, input, select, textarea, [data-no-drag]')) return;
     drag = { card, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, pid: e.pointerId, touch: e.pointerType === 'touch', live: false };
     eatClick = false;
@@ -227,11 +227,11 @@ export const kanban = (el, opts = {}) => {
   addEventListener('pointerup', up(false), on);
   addEventListener('pointercancel', up(true), on);
   document.addEventListener('touchmove', (e) => { if (drag?.live) e.preventDefault(); }, { passive: false, signal: ac.signal });
-  root.addEventListener('contextmenu', (e) => { if (e.target.closest('.kb__card')) e.preventDefault(); }, on);
+  root.addEventListener('contextmenu', (e) => { if (e.target.closest('.gk-kb__card')) e.preventDefault(); }, on);
   root.addEventListener('click', (e) => {
     if (eatClick) { eatClick = false; e.stopPropagation(); return; }
-    const add = e.target.closest('.kb__add'); if (add) { o.onAdd?.(colOf(add), api); return; }
-    const card = e.target.closest('.kb__card');
+    const add = e.target.closest('.gk-kb__add'); if (add) { o.onAdd?.(colOf(add), api); return; }
+    const card = e.target.closest('.gk-kb__card');
     if (card && !keyGrab && !e.target.closest('a, button, input, select, textarea')) o.onOpen?.(pub(card.dataset.id), card, api);
   }, on);
 
@@ -240,10 +240,10 @@ export const kanban = (el, opts = {}) => {
   const place = (card, col, index) => flip(() => { const list = listOf(col); list.insertBefore(card, cardsIn(list).filter((x) => x !== card)[index] || null); });
   const where = (card) => { const col = colOf(card), list = card.parentElement; return { col, index: cardsIn(list).indexOf(card), total: cardsIn(list).length }; };
   root.addEventListener('keydown', (e) => {
-    const card = e.target.closest('.kb__card'); if (!card || !root.contains(card)) return;
+    const card = e.target.closest('.gk-kb__card'); if (!card || !root.contains(card)) return;
     const id = card.dataset.id;
     if (!keyGrab) {
-      if (e.key === ' ') { e.preventDefault(); const w = where(card); keyGrab = { card, from: w.col, fromIndex: w.index }; card.classList.add('is-grabbed'); root.classList.add('is-dragging'); say(W.grabbed(titleOf(id), colData(w.col)?.title ?? '', w.index + 1, w.total)); if (!RM()) g.fromTo(card, { scale: 1 }, { scale: 1.03, duration: 0.2, ease: 'back.out(3)' }); }
+      if (e.key === ' ') { e.preventDefault(); const w = where(card); keyGrab = { card, from: w.col, fromIndex: w.index }; card.classList.add('gk-is-grabbed'); root.classList.add('gk-is-dragging'); say(W.grabbed(titleOf(id), colData(w.col)?.title ?? '', w.index + 1, w.total)); if (!RM()) g.fromTo(card, { scale: 1 }, { scale: 1.03, duration: 0.2, ease: 'back.out(3)' }); }
       else if (e.key === 'Enter') { e.preventDefault(); o.onOpen?.(pub(id), card, api); }
       return;
     }
@@ -251,7 +251,7 @@ export const kanban = (el, opts = {}) => {
     const w = where(card), ci = columns.findIndex((c) => String(c.id) === String(w.col));
     const done = (cancel) => {
       e.preventDefault(); const k = keyGrab; keyGrab = null;
-      card.classList.remove('is-grabbed'); root.classList.remove('is-dragging');
+      card.classList.remove('gk-is-grabbed'); root.classList.remove('gk-is-dragging');
       if (!RM()) g.to(card, { scale: 1, duration: 0.2, clearProps: 'transform' });
       if (cancel) { place(card, k.from, k.fromIndex); counts(); say(W.cancelled(titleOf(id))); }
       else commit(card, k.from, k.fromIndex);
@@ -294,7 +294,7 @@ export const kanban = (el, opts = {}) => {
     update(id, patch) {
       const it = data.get(String(id)); if (!it) return null;
       const col = patch.column ?? it.column; Object.assign(it, patch, { column: it.column });
-      const x = elOf(id); if (x) { const t = document.createElement('template'); t.innerHTML = cardHTML(it).trim(); x.innerHTML = t.content.firstElementChild.innerHTML; x.style.cssText = t.content.firstElementChild.style.cssText; x.classList.toggle('has-c', !!it.color); }
+      const x = elOf(id); if (x) { const t = document.createElement('template'); t.innerHTML = cardHTML(it).trim(); x.innerHTML = t.content.firstElementChild.innerHTML; x.style.cssText = t.content.firstElementChild.style.cssText; x.classList.toggle('gk-has-c', !!it.color); }
       if (String(col) !== String(it.column)) api.move(id, col);
       return pub(id);
     },

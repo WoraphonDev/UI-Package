@@ -7,7 +7,8 @@
    <nav class="x"><span class="x__pill"></span><a>…</a><a aria-current="page">…</a></nav>
    indicator(pill, activeLink)                  → animate to it
    indicator(pill, activeLink, { animate:false })→ jump
-   trackIndicator(pill, () => nav.querySelector('[aria-current]')) → keep glued on resize */
+   trackIndicator(pill, () => nav.querySelector('[aria-current]')) → keep glued on resize
+   radius: px, or 'auto' = the target's own corner radius (so a theme's --gk-r-pill shapes the thumb too) */
 import { g, RM } from './core.js';
 
 export const indicatorTiming = { lead: 0.36, trail: 0.55, cross: 0.45 };
@@ -28,7 +29,8 @@ export const indicator = (ind, target, { animate = true, radius = 13, line = fal
     : { l: ox, r: W - (ox + target.offsetWidth), t: oy, b: H - (oy + target.offsetHeight) };
   W === par.offsetWidth ? ind.style.removeProperty('width') : (ind.style.width = W + 'px');
   !line && H !== par.offsetHeight ? (ind.style.height = H + 'px') : ind.style.removeProperty('height');
-  const clip = (e) => `inset(${e.t}px ${e.r}px ${e.b}px ${e.l}px round ${radius}px)`;
+  const rad = radius === 'auto' ? Math.min(parseFloat(getComputedStyle(target).borderTopLeftRadius) || 0, 999) : radius;
+  const clip = (e) => `inset(${e.t}px ${e.r}px ${e.b}px ${e.l}px round ${rad}px)`;
   const prev = ind.__e;
   const same = (a, b) => Math.abs(a.l - b.l) < 1 && Math.abs(a.r - b.r) < 1 && Math.abs(a.t - b.t) < 1 && Math.abs(a.b - b.b) < 1;
   if (!animate && prev && same(prev, to) && ind.__st && g.isTweening(ind.__st)) return;

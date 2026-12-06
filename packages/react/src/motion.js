@@ -10,7 +10,7 @@ import { h, cx, same, changedOnly, useLatest, useIsoLayoutEffect, enhancer } fro
 
 const KINDS = ['rise', 'slide', 'deal', 'reveal'];
 /**
- * <Rise className="grid">{bikes.map((b) => <BikeCard key={b.id} bike={b} />)}</Rise>
+ * <Rise className="gk-grid">{bikes.map((b) => <BikeCard key={b.id} bike={b} />)}</Rise>
  * <Rise kind="slide" x={-24} stagger={0.04}>{rows}</Rise>     <Rise kind="deal" tilt={4}>{cards}</Rise>
  * Same as rise / slide / deal(els, options): the children arrive one after another when it mounts, and children
  * added later arrive the same way (animateNew). kind="reveal" is the small fade-down of reveal(el, y) on the
@@ -63,7 +63,7 @@ const MagneticMotion = enhancer('Magnetic', (el, o) => M.magnetic(el, o), { tag:
  */
 export const Magnetic = forwardRef(function Magnetic({ magnet, className, style, ...props }, ref) {
   return h(MagneticMotion, {
-    ...props, ref, 'data-magnet': magnet, className: cx('magnetic', className),
+    ...props, ref, 'data-magnet': magnet, className: cx('gk-magnetic', className),
     style: props.as ? style : { display: 'inline-block', ...style },
   });
 });
@@ -71,7 +71,7 @@ Magnetic.displayName = 'Magnetic';
 
 const LiftMotion = enhancer('Lift', (el, o) => M.lift(el, o.y), { options: ['y'] });
 /**
- * <Lift as="article" y={-6} className="card">…</Lift>
+ * <Lift as="article" y={-6} className="gk-card">…</Lift>
  * Same as lift(el, y): the element rises a few pixels while the pointer is over it (mouse / trackpad only).
  */
 export const Lift = forwardRef(function Lift(props, ref) {
@@ -85,11 +85,11 @@ const TiltMotion = enhancer('Tilt', (el, o) => M.tilt(el, o), {
   options: ['max', 'scale', 'perspective', 'glare', 'parallax', 'follow', 'spring'], rerunOnChildren: true,
 });
 /**
- * <Tilt max={12} glare className="card"><img data-depth="40" src="lamp.png" alt="" /><h3 data-depth="20">Lamp</h3></Tilt>
+ * <Tilt max={12} glare className="gk-card"><img data-depth="40" src="lamp.png" alt="" /><h3 data-depth="20">Lamp</h3></Tilt>
  * Same as tilt(el, options). Children with data-depth float above the card. as="article" changes the element.
  */
 export const Tilt = forwardRef(function Tilt({ className, ...props }, ref) {
-  return h(TiltMotion, { ...props, ref, className: cx('tilt', className) });
+  return h(TiltMotion, { ...props, ref, className: cx('gk-tilt', className) });
 });
 Tilt.displayName = 'Tilt';
 
@@ -99,14 +99,14 @@ const SpotlightMotion = enhancer('Spotlight', (el, o) => M.spotlight(el, o), {
   options: ['items', 'size', 'follow', 'border', 'fill', 'focus'], rerunOnChildren: true,
 });
 /**
- * <Spotlight className="plans" size={300}>{plans.map((p) => <div className="card" key={p.id}>…</div>)}</Spotlight>
+ * <Spotlight className="plans" size={300}>{plans.map((p) => <div className="gk-card" key={p.id}>…</div>)}</Spotlight>
  * Same as spotlight(group, options): a soft light follows the pointer across the cards (its children, or `items`)
  * and lights up their edges; a card with keyboard focus pulls the light onto itself.
  */
 export const Spotlight = forwardRef(function Spotlight({ className, ...props }, ref) {
   return h(SpotlightMotion, {
     ...props, ref,
-    className: cx('spotlight', props.border === false && 'spotlight--no-ring', props.fill === false && 'spotlight--no-fill', className),
+    className: cx('gk-spotlight', props.border === false && 'gk-spotlight--no-ring', props.fill === false && 'gk-spotlight--no-fill', className),
   });
 });
 Spotlight.displayName = 'Spotlight';
@@ -137,7 +137,7 @@ export const Marquee = forwardRef(function Marquee({ as, listAs = 'ul', classNam
   const latest = useLatest(o);
   const el = useRef(null), cur = useRef(null), mine = useRef('');
   const items = keyOf(children);
-  const own = cx('marquee', o.fade !== false && 'marquee--fade', className);
+  const own = cx('gk-marquee', o.fade !== false && 'gk-marquee--fade', className);
   const node = el.current, ours = new Set(mine.current.split(/\s+/));
   const kept = node ? [...node.classList].filter((c) => !ours.has(c)).join(' ') : '';
   const proxy = useRef(null);
@@ -169,8 +169,8 @@ export const Marquee = forwardRef(function Marquee({ as, listAs = 'ul', classNam
     }
     if (c.items !== items) { c.items = items; c.m.refresh(); }
   });
-  const gap = o.gap != null ? { '--marquee-gap': typeof o.gap === 'number' ? `${o.gap}px` : o.gap } : null;
+  const gap = o.gap != null ? { '--gk-marquee-gap': typeof o.gap === 'number' ? `${o.gap}px` : o.gap } : null;
   const item = listAs === 'ul' || listAs === 'ol' ? 'li' : 'div';
   return h(as || 'div', { ref: el, ...dom, className: cx(own, kept), style: gap ? { ...gap, ...style } : style },
-    h(listAs, { className: 'marquee__list' }, Children.map(children, (c) => (c == null || typeof c === 'boolean' ? null : h(item, null, c)))));
+    h(listAs, { className: 'gk-marquee__list' }, Children.map(children, (c) => (c == null || typeof c === 'boolean' ? null : h(item, null, c)))));
 });

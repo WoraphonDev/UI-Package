@@ -32,9 +32,9 @@ const graphemes = (s) => (typeof Intl !== 'undefined' && Intl.Segmenter ? [...ne
  *   locale, label,       // the screen-reader list ("a, b and c") in this language, or your own text
  *   onChange(i, word),
  * })
- * <h2>We build <span class="rot rot--pill" id="what">websites</span></h2>  →  rotator('#what', { words: [...] })
+ * <h2>We build <span class="gk-rot gk-rot--pill" id="what">websites</span></h2>  →  rotator('#what', { words: [...] })
  * r.next() · r.go(i) · r.play() · r.pause() · r.set(words) · r.destroy() · r.index
- * Line height inside the slot: --rot-lh (default 1.2). Pill colours: --rot-bg, --rot-c.
+ * Line height inside the slot: --gk-rot-lh (default 1.2). Pill colours: --gk-rot-bg, --gk-rot-c.
  */
 export const rotator = (el, opts = {}) => {
   el = $$(el)[0];
@@ -47,8 +47,8 @@ export const rotator = (el, opts = {}) => {
   let words = clean(o.words ?? (el.dataset.words ? el.dataset.words.split('|') : el.children.length ? [...el.children].map((c) => c.textContent) : [el.textContent]));
   if (!words.length) words = [''];
 
-  el.classList.add('rot');
-  el.innerHTML = '<span class="rot__sr"></span><span class="rot__box" aria-hidden="true"><span class="rot__sizer">​</span></span>';
+  el.classList.add('gk-rot');
+  el.innerHTML = '<span class="gk-rot__sr"></span><span class="gk-rot__box" aria-hidden="true"><span class="gk-rot__sizer">​</span></span>';
   const sr = el.firstChild, box = el.lastChild;
   const label = () => { sr.textContent = o.label ?? listText(words, lang); };
   label();
@@ -56,8 +56,8 @@ export const rotator = (el, opts = {}) => {
   const fx = () => EFFECTS[o.effect] || EFFECTS.roll;
   const make = (word) => {
     const w = document.createElement('span');
-    w.className = 'rot__w';
-    w.innerHTML = o.effect === 'letters' ? graphemes(word).map((c) => `<span class="rot__ch">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('') : esc(word);
+    w.className = 'gk-rot__w';
+    w.innerHTML = o.effect === 'letters' ? graphemes(word).map((c) => `<span class="gk-rot__ch">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('') : esc(word);
     box.append(w);
     return w;
   };
@@ -83,7 +83,7 @@ export const rotator = (el, opts = {}) => {
     if (RM()) { old.remove(); box.style.width = cur.offsetWidth + 'px'; }
     else {
       const e = fx(), letters = o.effect === 'letters', d = o.duration;
-      const outs = letters ? old.querySelectorAll('.rot__ch') : old, ins = letters ? cur.querySelectorAll('.rot__ch') : cur;
+      const outs = letters ? old.querySelectorAll('.gk-rot__ch') : old, ins = letters ? cur.querySelectorAll('.gk-rot__ch') : cur;
       if (letters) g.set(cur, { opacity: 1 });
       tl = g.timeline({ onComplete: () => { old.remove(); g.set(cur, { clearProps: 'all' }); if (letters) g.set(ins, { clearProps: 'all' }); } });
       const w0 = parseFloat(box.style.width) || 0, w1 = cur.offsetWidth;   // a shrinking slot waits a moment so the old word is not cut off
@@ -112,7 +112,7 @@ export const rotator = (el, opts = {}) => {
     set(list) { words = clean(list); if (!words.length) words = ['']; label(); go(0); return h; },
     destroy() {
       dead = true; call?.kill(); tl?.kill(); io?.disconnect(); ro?.disconnect();
-      el.classList.remove('rot'); el.innerHTML = original; state.delete(el);
+      el.classList.remove('gk-rot'); el.innerHTML = original; state.delete(el);
     },
   };
   state.set(el, h);
