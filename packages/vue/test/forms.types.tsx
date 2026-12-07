@@ -3,6 +3,7 @@ import { ref } from 'vue';
 import {
   MultiSelect, Combobox, TagsInput, RangeSlider, Stepper, RadioCards, PricingToggle, DateRange, TimePicker, SubscribeForm,
   AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, InlineEdit, MentionInput, MoneyInput, PhoneInput,
+  InspectPins, PhotoOrder, AdBooking, BoostPicker, type InspectPin, type InspectPinsHandle, type OrderedPhoto, type PhotoOrderHandle, type AdBookingValue, type AdBookingHandle, type BoostPickerHandle,
   type InlineEditHandle, type MentionInputHandle, type MoneyInputHandle, type PhoneInputHandle,
   type MultiSelectHandle, type SignaturePadHandle, type WizardHandle, type PasswordMeterHandle, type DateRangeValue, type AuthMode,
 } from '@gecko-ui-kit/vue';
@@ -22,6 +23,12 @@ const ie = ref<InlineEditHandle>(); ie.value?.edit().cancel(); ie.value?.save().
 const mi = ref<MentionInputHandle>(); mi.value?.insert({ id: 1, name: 'Pim' }).focus(); mi.value?.mentions.map((p) => p.name);
 const mo = ref<MoneyInputHandle>(); mo.value?.set(10).focus();
 const ph = ref<PhoneInputHandle>(); ph.value?.set('081').complete;
+const pins = ref<InspectPin[]>([]), pics = ref<OrderedPhoto[]>([]), slotBooking = ref<Partial<AdBookingValue> | null>(null), plan = ref<string | number | null>('7d');
+const ins = ref<InspectPinsHandle>(); ins.value?.add({ x: 10, y: 20, kind: 'dent' }); ins.value?.select(null).set([]);
+const po = ref<PhotoOrderHandle>(); po.value?.makeCover('a').move('b', 0).undo();
+const abk = ref<AdBookingHandle>(); abk.value?.set({ placement: 'top', from: '2026-12-10', to: '2026-12-12' }).refresh().go(1);
+const bst = ref<BoostPickerHandle>(); bst.value?.set('30d', { silent: false }).setStart('2026-12-20'); bst.value?.card?.setPromoted(true);
+
 export const uses = [
   <MultiSelect modelValue={ids.value} onUpdate:modelValue={(x: string[]) => (ids.value = x)} options={[{ value: 'ploy', label: 'Ploy', person: true }, 'Tom']} max={3} creatable onChange={(vals, opts, h) => h.close()} />,
   <Combobox modelValue={country.value} onUpdate:modelValue={(x: string | null) => (country.value = x)} options={['Thailand']} label="Country" onInput={(text, cb) => cb.open()} />,
@@ -53,5 +60,11 @@ export const uses = [
   <PhoneInput modelValue={tel.value} onUpdate:modelValue={(v: string) => (tel.value = v)} pattern={(d) => (d.startsWith('02') ? '##-###-####' : '###-###-####')} prefix="+66" onComplete={(d) => d} />,
   // @ts-expect-error decimals is a number
   <MoneyInput decimals="2" />,
+  <InspectPins modelValue={pins.value} onUpdate:modelValue={(v: InspectPin[]) => (pins.value = v)} image="/img/side.jpg" alt="Scooter" ratio="16 / 10" stage="return" compare readOnly={false} photos onPhoto={(file) => URL.createObjectURL(file)} max={20} list kinds={[{ id: 'scratch', label: 'Scratch', color: '#e39a14' }]} words={{ mark: (n: number) => `จุด ${n}`, stages: { pickup: 'รับรถ' } }} onSelect={(p) => p?.note} />,
+  <PhotoOrder modelValue={pics.value} onUpdate:modelValue={(v: OrderedPhoto[]) => (pics.value = v)} max={12} accept="image/*" maxSize={8} undo={4000} cover upload={(file, progress, { signal }) => { progress(1); return Promise.resolve(signal.aborted ? '' : file.name); }} onReject={(f, why) => why} onError={(p, e) => e} />,
+  <AdBooking modelValue={slotBooking.value} onUpdate:modelValue={(v) => (slotBooking.value = v)} placements={[{ id: 'top', label: 'Top banner', price: 300, area: 'top', size: '728 × 90' }]} booked={(id) => Promise.resolve(id === 'top' ? ['2026-12-10'] : { '2026-12-11': 2 })} capacity={2} minDays={1} maxDays={30} min="2026-12-08" weekStart={1} format={(n) => `฿${n}`} onChange={(v, info) => info.total} onBook={(b) => b.days > 0} />,
+  <BoostPicker modelValue={plan.value} onUpdate:modelValue={(v) => (plan.value = v)} plans={[{ id: '7d', days: 7, price: 99, tag: 'Popular', reach: 3 }]} listing={{ title: 'Honda Click', price: 350, photos: ['/a.jpg'] }} start="2026-12-08" format={(n) => `฿${n}`} onBuy={(p, b) => b.set(p.id)} />,
+  // @ts-expect-error placement area must be top, side, feed or bottom
+  <AdBooking placements={[{ id: 'x', label: 'X', price: 1, area: 'middle' }]} />,
 ];
 export { err };

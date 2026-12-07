@@ -2,6 +2,38 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.35.0 — 2026-12-08
+**Sixteen new components for a rental marketplace that sells ads, plus a checklist and a Gantt chart.** Not on npm yet.
+- Listing card: photos you swipe inside the card, price per day, stars, place, a save heart, Promoted and Instant book
+  tags. Listings with ads: a grid of cards with an ad every few cards, more loaded near the end behind skeleton cards.
+- Filter bar: category, price, place and dates in popovers (one bottom sheet on phones), removable chips and a result
+  count that rolls. Review summary: a big score, star bars that grow in and filter when tapped, sub-scores.
+- Seller badge: photo, name, a Verified seal that draws itself, “Top lender”, rating, rentals and reply time.
+- Share button: the phone’s own share sheet, or LINE, Facebook, X, email and Copy link. Report listing: a two-step
+  dialog (reason, then details and screenshots) with a drawn thank-you.
+- Photo order: drag photos into order, the first is the cover, remove with Undo, an upload bar on each new photo.
+- Price summary: rate × days, extras, discount, coupon, fee and deposit; amounts roll when anything changes.
+- Inspection pins: tap a picture of the vehicle to mark scratches and dents with numbered pins, a note and a photo,
+  at pickup and at return.
+- Ad slot: standard ad sizes that keep their space, load when scrolled near and count viewable impressions and
+  clicks. Boost a listing: promotion packages with a live preview of the card. Ad booking: pick a spot on a page map
+  and dates with sold-out days blocked. Ad stats: impressions, clicks, click rate and spend that count up, a daily
+  chart and the days left.
+- Checklist: ticks draw a line through the text, a progress bar fills, drag to reorder. Gantt chart: drag and
+  stretch task bars; arrows between tasks follow and push the tasks that wait.
+- `@gecko-ui-kit/components` 0.25.0: new `inspectPins`, `priceSummary`, `checklist`, `gantt`, `adSlot`,
+  `listingCard`, `bindListing`, `bindListings`, `listingGrid`, `boostPicker`, `adBooking`, `reviewSummary`,
+  `photoOrder`, `adStats`, `sellerBadge`, `bindSeller`, `bindSellers` and their CSS.
+- `@gecko-ui-kit/overlays` 0.10.0: new `shareButton`, `shareBtn`, `bindShares`, `filterBar`, `reportDialog`,
+  `reportButton`.
+- `@gecko-ui-kit/react` 0.7.0 and `@gecko-ui-kit/vue` 0.7.0: new `InspectPins`, `PriceSummary`, `Checklist`, `Gantt`,
+  `AdSlot`, `ListingCard`, `ListingGrid`, `BoostPicker`, `AdBooking`, `ReviewSummary`, `PhotoOrder`, `AdStats`,
+  `SellerBadge`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`.
+- `@gecko-ui-kit/shell` 0.4.4: asks for components 0.25 and overlays 0.10.
+- Playground: a new menu section, Components → Marketplace & ads (14 pages); Data display → Checklist, Gantt chart.
+  API tables no longer run off the card when a signature is long (they wrap), and code samples with a link inside
+  quotes are coloured right.
+
 ## 0.34.0 — 2026-12-08
 **Eight new components: copy button, inline edit, mentions, money & phone fields, chat, countdown, compare plans and
 hover card.** Not on npm yet.

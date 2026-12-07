@@ -289,8 +289,8 @@ npm run dev` },
   <meta charset="utf-8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.24/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.9/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.25/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.10/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/page.css">
@@ -303,8 +303,8 @@ npm run dev` },
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
       "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.24/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.9/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.25/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.10/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/index.js"
     }
   }
@@ -427,7 +427,8 @@ export default function Layout({ children }) {
       ['Basics', 'Button · IconButton · Spinner · Tag · Badge · Avatar · AvatarGroup · Cell · Card · Kpi · Empty · Table · Meter · Ring · Steps · Bars · Field · Input · Textarea'],
       ['Controls', 'Switch · Segmented · Checkbox · Tabs · Chips · Range · Swatch · SearchBox · Select · Otp'],
       ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation · InlineEdit · MentionInput · MoneyInput · PhoneInput'],
-      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable'],
+      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable · Checklist · Gantt'],
+      ['Marketplace & ads', 'ListingCard · ListingGrid · ReviewSummary · SellerBadge · PriceSummary · InspectPins · PhotoOrder · AdSlot · BoostPicker · AdBooking · AdStats · FilterBar · ShareButton · ReportButton · ReportDialog'],
       ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
@@ -529,7 +530,8 @@ const nav = [{ label: 'Rentals', items: [
       ['Basics', 'Button · IconButton · Spinner · Tag · Badge · Avatar · AvatarGroup · Cell · Card · Kpi · Empty · Table · Meter · Ring · Steps · Bars · Field · Input · Textarea'],
       ['Controls', 'Switch · Segmented · Checkbox · Tabs · Chips · Range · Swatch · SearchBox · Select · Otp'],
       ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation · InlineEdit · MentionInput · MoneyInput · PhoneInput'],
-      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable'],
+      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable · Checklist · Gantt'],
+      ['Marketplace & ads', 'ListingCard · ListingGrid · ReviewSummary · SellerBadge · PriceSummary · InspectPins · PhotoOrder · AdSlot · BoostPicker · AdBooking · AdStats · FilterBar · ShareButton · ReportButton · ReportDialog'],
       ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],

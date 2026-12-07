@@ -114,14 +114,14 @@ your native shell already pads for the notch. React Native does not draw with HT
 
 - [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
-- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`
+- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`
-- [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
+- [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`
 - [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -622,6 +622,66 @@ Fields that shape the number while you type.
 - PhoneInput: `value` (digits), `pattern` (`'###-###-####'` or `(digits) => pattern`), `prefix`, `placeholder`, `label`, `size`; `onChange(digits, text)`, `onComplete(digits)`.
 - `ref` → `{ value, text, set(), focus(), el }` (PhoneInput also `complete`).
 
+### InspectPins
+
+Tap a picture to drop numbered damage pins (kind, note, photo) for a pickup or return check.
+
+```tsx
+<InspectPins image="/img/scooter-side.jpg" alt="Scooter, left side" stage="return" value={pins} onChange={setPins}
+  onPhoto={(file) => api.upload(file)} />
+```
+
+- `value` / `defaultValue`: `[{ id, x, y, kind, note, photo, stage }]`, `x` and `y` in % of the picture. A new `value` is applied in place: pins that stay keep their place, new ones drop in.
+- `image` + `alt`, or `backdrop` (an HTML string such as an `<svg>` outline) with `ratio` (`'16 / 10'`).
+- `kinds` (`[{ id, label, color }]`), `stage` (`'pickup'`), `compare` (pins of another stage show faded and locked), `readOnly`, `photos`, `max`, `list`, `words`.
+- `onChange(pins)`, `onSelect(pin | null)`, `onPhoto(file, pin)` → a URL (or a promise of one). Keyboard: Enter drops a pin, arrows move it, Delete removes it.
+- `ref` → `{ value, set(pins), add(pin), remove(id), select(id), picture, el }`.
+
+### PhotoOrder
+
+A listing's photos in a grid you arrange; the first one is the cover.
+
+```tsx
+<PhotoOrder value={photos} onChange={setPhotos} max={10} upload={(file, progress, { signal }) => api.upload(file, progress, signal)} />
+```
+
+- `value` / `defaultValue`: `[{ id, url, name }]` in order (`[0]` is the cover). A new `value` is applied in place; the same list does nothing.
+- Drag (a long press on touch) or Alt + arrows to move a photo; "Make cover" flies it to the front; remove shows an Undo chip.
+- `upload(file, onProgress, { signal })` → a URL or `{ url, id }` (each tile shows a bar, and Retry when it fails). Without it the photo keeps its local URL.
+- `max` (10), `accept` (`'image/*'`), `maxSize` (MB, 10), `undo` (ms, 5000), `cover`, `words`; `onReject(file, 'type' | 'size' | 'count')`, `onError(photo, error)`.
+- `ref` → `{ photos, items, busy, set, add(files), remove, move(id, i), makeCover(id), retry(id), undo(), open(), el }`.
+
+### AdBooking
+
+Book an ad: a spot on a small page map, the days on a calendar and a total that rolls.
+
+```tsx
+<AdBooking placements={spots} booked={(id) => api.soldDays(id)} value={booking} onChange={setBooking}
+  format={(n) => '฿' + n.toLocaleString()} onBook={(b) => api.book(b)} />
+```
+
+- `placements`: `[{ id, label, price, size, area: 'top' | 'side' | 'feed' | 'bottom', capacity }]` (price per day).
+- `value` / `defaultValue`: `{ placement, from, to }` (`'YYYY-MM-DD'`); a new `value` is applied in place. Other props redraw it and keep the value.
+- `booked`: `(placementId) => days | Promise`, a map `{ [id]: days }`, or one list for every spot. Days: `['2026-12-12', …]` (listed twice = 2 sold) or `{ '2026-12-12': 2 }`.
+- `capacity`, `minDays`, `maxDays`, `min` (today), `max`, `locale`, `weekStart`, `format`, `words`.
+- `onChange(value, { days, total, placement })`, `onBook({ placement, from, to, days, total })` (may return a promise; `false` or a rejection = failed).
+- `ref` → `{ value, total, days, set(value), refresh(), go(month), el }` (call `refresh()` after a sale).
+
+### BoostPicker
+
+Buy a promotion for a listing: package cards, dates, a pay button and a live preview card.
+
+```tsx
+<BoostPicker plans={plans} listing={{ title: bike.name, photos: bike.photos, price: bike.price }} value={plan}
+  onChange={(id) => setPlan(id)} onBuy={(plan) => api.boost(bike.id, plan.id)} format={(n) => '฿' + n} />
+```
+
+- `plans`: `[{ id, days, price, note, tag, reach }]`. `value` / `defaultValue`: the chosen plan id; a new `value` moves the rim.
+- `listing`: [ListingCard](#listingcard) options for the preview (it gains its Promoted tag); none = no preview.
+- `start` (today), `format`, `locale`, `formatDate`, `words`.
+- `onChange(id, plan)` (people only), `onBuy(plan)` (may return a promise: busy, then done or failed).
+- `ref` → `{ value, plan, card, set(id), setStart(date), el }`.
+
 ## Data display
 
 These components wrap the vanilla data pieces. The vanilla code builds and animates each piece inside one
@@ -892,6 +952,115 @@ Plans side by side; a band glides behind the column under the pointer.
 - `value` / `defaultValue`: the chosen plan's id. `highlight`, `narrow` (620), `words`.
 - `ref` → `{ value, select(id), el }`.
 
+### Checklist
+
+The small steps inside a task: a drawn strike-through, a progress bar and a count that rolls.
+
+```tsx
+<Checklist title="Before handover" value={steps} onChange={setSteps} hideDone celebrate="confetti" />
+```
+
+- `value` / `defaultValue`: `[{ id, text, done }]`. A new `value` with the same ids changes ticks and words in place (with motion); a different list draws it again.
+- Drag by the handle or Alt + arrows to reorder; type at the bottom to add; double-click (or Enter) to change the words; the × deletes.
+- `title` (`true`, your text, or `false`), `hideDone`, `add`, `edit`, `remove`, `sort`, `readOnly`, `celebrate` (`'glow'` `'confetti'` `false`), `words`.
+- `onChange(items)`. `ref` → `{ items, add(text), set(items), toggle(id, done), remove(id), el }`.
+
+### Gantt
+
+A project plan: bars from start to end day with progress, milestones, groups, a today line and finish → start arrows.
+
+```tsx
+<Gantt value={tasks} onChange={(tasks, changed) => { setTasks(tasks); api.save(changed) }} onConflict="push" />
+```
+
+- `value` / `defaultValue`: `[{ id, name, start, end, progress, deps, group, who, color, milestone }]` (`'YYYY-MM-DD'`, the end day counts). A new `value` glides the bars in place.
+- Drag a bar to move it, an end to stretch it (snaps to days); Tab to a bar and use the arrows (Shift = its end).
+- `from`, `to`, `today` (a Date made on each render is fine), `dayWidth`, `labelWidth`, `readOnly`, `onConflict` (`'push'` `'warn'`), `groups`, `links`, `scrollToToday`, `locale`, `sub(task, days)`, `words`.
+- `onChange(tasks, changedTask)`, `onOpen(task, bar)`. `ref` → `{ tasks, from, to, set(tasks), scrollTo(date), el }`.
+
+### PriceSummary
+
+A booking's price breakdown whose amounts roll when anything changes.
+
+```tsx
+<PriceSummary rate={320} units={days} extras={extras} discount={promo} fee={50} deposit={2000}
+  format={(n) => '฿' + n.toLocaleString()} coupon={(code) => api.coupon(code)} />
+```
+
+- `rate` × `units`, `extras` (`[{ id, label, price, per: 'unit' | 'once', on }]`), `discount` (`{ type: 'percent' | 'amount', value, label }`), `fee`, `deposit`, `depositMode` (`'separate'` `'included'`).
+- New props are applied in place: amounts roll digit by digit, lines grow in or fold away.
+- `toggleExtras`: a tick box on each extra. `coupon(code)` → a discount or `null` (shows a coupon field). `title`, `saving`, `format`, `round`, `words`.
+- `onChange({ total, lines, extras, discount })` when people tick an extra or use a coupon. `ref` → `{ total, lines, extras, toggle(id, on), el }`.
+
+### ReviewSummary
+
+The average with stars filled to the fraction and five bars that filter by stars.
+
+```tsx
+<ReviewSummary counts={{ 5: 96, 4: 22, 3: 6, 2: 2, 1: 2 }} aspects={[{ label: 'Cleanliness', score: 4.8 }]} value={stars} onFilter={setStars} />
+```
+
+- `counts` or `reviews` (`[{ stars }]`), `average`, `aspects`, `aspectMax`, `filterable`, `barText` (`'count'` `'percent'`), `locale`, `words`.
+- `value` / `defaultValue`: the star bar picked (1–5) or `null` for all; a new `value` lights its bar in place. New counts glide the bars.
+- `onFilter(stars | null)`. `ref` → `{ filter, average, total, setFilter(n), el }`.
+
+### ListingCard
+
+One thing for rent: swipeable photos, price per day, stars, place, a save heart and Promoted / Instant book tags.
+
+```tsx
+<ListingCard id={bike.id} href={`/bikes/${bike.id}`} title={bike.name} photos={bike.photos} price={bike.price} unit="day"
+  rating={4.86} reviews={128} location="Nimman, Chiang Mai" badges={['instant']} format={(n) => '฿' + n.toLocaleString()}
+  saved={saved} onSave={(on) => api.save(bike.id, on)} onOpen={(id, e) => { e.preventDefault(); router.push(`/bikes/${id}`) }} />
+```
+
+- Draws the same HTML as `listingCard()`, so it renders on the server; the photos, heart and lift wake up in the browser.
+- `saved` (controlled) or `defaultSaved`; `onSave(saved, id)` may return a promise (the heart goes back if it fails). `promoted`: a new value pops the tag in with a shine.
+- `title`, `photos`, `price`, `unit`, `rating`, `reviews`, `location`, `distance`, `badges` (`'instant'`, `'new'`, text or `{ text, icon, tone }`), `layout` (`'grid'` `'row'`), `heading`, `ratio`, `format`, `words`, `className`.
+- `onOpen(id, event)`, `onPhoto(index)`. Other props draw the card again. `ref` → `{ id, saved, setSaved, promoted, setPromoted, index, go(i), next(), prev(), el }`.
+
+### ListingGrid
+
+A feed of listing cards with an in-feed ad every few cards and more pages near the end.
+
+```tsx
+<ListingGrid items={firstPage} load={(page) => api.search(query, page)} loadAd={(n) => api.ad('feed', n)}
+  card={{ format: (n) => '฿' + n }} onOpen={(id, e) => { e.preventDefault(); router.push(`/bikes/${id}`) }} />
+```
+
+- `items`: listings on hand (page 1; each is [ListingCard](#listingcard) options). New `items` start it again with them (a new search).
+- `load(page)` → a promise of the next page (`[]` = the end; a failure shows "Try again"). `auto` (load near the end) or `false` for a "Load more" button.
+- `loadAd(n)`, `adFirst` (3), `adEvery` (6), `ad` ([AdSlot](#adslot) options). `layout`, `min` (smallest card width) apply at once. `card`, `render`, `skeletons`, `margin`, `words`.
+- `onSave(saved, id, item)`, `onOpen(id, event, item)`, `onLoad(items, page)`, `onAdImpression(info)`, `onAdClick(info)`.
+- `ref` → `{ items, page, loading, done, cards, ads, more(), append(items), reset(items), el }`.
+
+### SellerBadge
+
+Who you would rent from: photo or initials, a Verified seal, a level tag and the numbers that build trust.
+
+```tsx
+<SellerBadge name="Somchai P." photo={seller.photo} verified level="top" rating={4.9} reviews={128} rentals={312} reply={45}
+  since={2021} layout="card" following={following} onFollow={(on) => api.follow(seller.id, on)} onContact={openChat} />
+```
+
+- Draws the same HTML as `sellerBadge()` (renders on the server); in the browser the tick draws itself, the level tag pops and the numbers count up when it comes into view.
+- `layout` (`'row'` `'card'`), `href`, `initials`, `tone`, `location`, `actions` (card default `['contact', 'follow']`), `words`, `className`.
+- `following` (controlled) or `defaultFollowing`; `onFollow(on)` may return a promise (the heart goes back if it fails). `onContact()`, `onAction(id)`.
+- `ref` → `{ following, setFollowing(on), el }`.
+
+### AdSlot
+
+A place for an ad that keeps its size from the start, loads when it scrolls near and counts viewable impressions.
+
+```tsx
+<AdSlot size="rectangle" load={(info) => api.ad('sidebar', info)} fallback={{ href: '/advertise' }} onImpression={(info) => track(info)} />
+```
+
+- `size`: `'leaderboard'` (a mobile banner when narrow), `'mobile-banner'`, `'rectangle'`, `'skyscraper'`, `'billboard'`, `'infeed'` or `{ w, h }`.
+- `load(info)` → `{ html }`, `{ image, href, title, text, alt, brand, cta }` or `null` (sync or a promise). `fallback`: `null` folds away, a creative, or `{ href, text, sub }` for an "Advertise here" panel.
+- `lazy`, `margin`, `label`, `target`, `index`, `words`. A new size, label or words redraws it and asks again; a new `load` is used from the next `reload()`.
+- `onImpression(info)` (half on screen for a second, once per ad), `onClick(info)`, `onLoad(info)`, `onError(err)`. `ref` → `{ loaded, state, creative, reload(), el }`.
+
 ## Action buttons
 
 ### LikeButton
@@ -1118,6 +1287,21 @@ const [day, setDay] = useState<Date | null>(null);
 - `end` (default today), `weeks`, `weekStart`, `levels`, `tone`, `format(v)`, `locale`, `words`.
 - The scroll area reaches 4px past its box (room for the focus ring): give its container a little padding.
 - `ref` → `{ value, set(data), select(date | null), el }`.
+
+### AdStats
+
+How an ad is doing: numbers that count up with ▲ / ▼ against the last period, a daily chart and the campaign's days.
+
+```tsx
+<AdStats title="Honda Click · boost" daily={days} previous={lastWeek} start="2026-12-01" end="2026-12-14"
+  actions={['pause', 'extend']} format={(n) => '฿' + n} onAction={(id) => api.campaign(bike.id, id)} />
+```
+
+- `daily`: `[{ date, impressions, clicks, spend }]`. Click rate and cost per click are worked out for you; money tiles show when there is spend.
+- `previous` (`{ impressions, clicks, spend }`) or `compare` (rows of the period before), `spend`, `start`, `end`, `today`, `status`.
+- `actions`: `'pause'` (Pause / Resume), `'extend'` or `{ id, label, icon, primary }`; `onAction(id)` may return a promise.
+- `title`, `sub`, `clicksAs` (`'bars'` `'line'`), `chart`, `format`, `number`, `date`, `words`. New props count from where they were and the chart morphs.
+- `ref` → `{ totals, status, el }`.
 
 ## Text & scroll motion
 
@@ -1918,6 +2102,58 @@ A card that rises when the pointer rests on its child (or it gets focus).
 - `delay`, `hideDelay`, `align` (`'start'` `'center'` `'end'`), `width`, `touch`, `className` (on the card), `onOpen`, `onClose`.
 - `HoverCardBody`: `title`, `sub`, `image`, `initials`, `tone`, `body`, `meta`, `cover`, plus children.
 - `ref` → `{ open(), close(), isOpen, el }`.
+
+### ShareButton
+
+The phone's own share sheet, or a panel with LINE, Facebook, X, email and "Copy link".
+
+```tsx
+<ShareButton url={`https://motorent.example/bikes/${bike.id}`} title={bike.name} onShare={(target) => track('share', target)} />
+<ShareButton iconOnly label="Share this bike" url={() => location.href} />
+```
+
+- Draws the same button as `shareBtn()` (renders on the server). `url`, `title`, `text`: a string or `() => string` (default: the page).
+- `targets` (order and choice, or your own `{ id, label, href, icon }`), `native` (`'mobile'` `true` `false`), `align`, `reset`, `words`.
+- `label`, `iconOnly`, `variant` (`''` `'primary'` `'ghost'`), `size`, or your own children instead of the label.
+- `onShare(target)`, `onOpen(panel)`, `onClose()`. `ref` → `{ open(), close(), isOpen, el }`.
+
+### FilterBar
+
+Filter buttons with panels, removable chips and a result count that rolls; one bottom sheet on phones.
+
+```tsx
+<FilterBar filters={filters} value={value} onChange={setValue} count={(v) => api.count(v)} onApply={search} />
+```
+
+- `filters`: `{ id, type, label, … }` with `type` `'options'` (`options`, `multi`), `'range'` (`min`, `max`, `step`, `format`, `histogram`), `'search'` (`options`, `placeholder`), `'dates'` (`min`, `max`, `minDays`) or `'toggle'` (`hint`).
+- `value` / `defaultValue`: `{ [id]: value }` (inactive filters are left out); a new `value` is applied in place. New filters or words redraw it and keep the values that still fit.
+- `inline` (4 buttons, the rest under "More"), `count(value)` → a number or a promise, `delay`, `chips`, `locale`, `words`.
+- `onChange(value)`, `onApply(value)`. `ref` → `{ value, count, set, clear(), open(id), close(), refresh(), el }`.
+
+### ReportButton
+
+A quiet "Report listing" link (or a small button) that opens the report dialog.
+
+```tsx
+<ReportButton subject={`${bike.name} · ${bike.place}`} onSubmit={(data) => api.report(bike.id, data)} once />
+```
+
+- `look` (`'link'` `'button'`), `once` (after a sent report it turns into a disabled "Reported"), `onResult(data | null)`.
+- Every [ReportDialog](#reportdialog) option is a prop. `ref` → `{ reported, open(), el }`.
+
+### ReportDialog
+
+A calm two-step dialog: reason cards, then details, screenshots and an email; a thank-you that closes by itself.
+
+```tsx
+<ReportDialog open={open} onOpenChange={setOpen} subject={bike.name} allowFiles
+  onSubmit={(data) => api.report(bike.id, data)} onResult={(data) => data && toast('Thanks')} />
+```
+
+- Opens when `open` turns true; turning it false closes it (a sent report's thank-you is left to finish).
+- `onResult(data | null)` when it is sent (`{ reason, details, files?, email? }`) or closed without sending, then `onOpenChange(false)`.
+- `reasons`, `subject`, `reason`, `details`, `requireDetails`, `minLength`, `maxLength`, `allowFiles`, `maxFiles`, `accept`, `maxSize`, `askEmail`, `email`, `autoClose`, `anchor`, `words`.
+- `onSubmit(data)` may return a promise; reject (with a string for your own words) to show an error.
 
 ## App shell
 

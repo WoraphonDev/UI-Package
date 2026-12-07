@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { LineChart, Donut, Gauge, Leaderboard, Heatmap } from '@gecko-ui-kit/react';
-import type { Mounted, LineChartHandle, DonutHandle, HeatmapDay } from '@gecko-ui-kit/react';
+import { LineChart, Donut, Gauge, Leaderboard, Heatmap, AdStats } from '@gecko-ui-kit/react';
+import type { Mounted, LineChartHandle, DonutHandle, HeatmapDay, AdStatsDay, AdStatsHandle } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
 type Log = (...a: unknown[]) => void;
@@ -53,6 +53,25 @@ function Busy({ log }: { log: Log }) {
     <Heatmap style={{ padding: 4 }} data={days(k)} end={END} weeks={12} value={day} onSelect={(d: HeatmapDay) => { log(d.date.getDate()); setDay(null); }} />
     <button type="button" className="redo" onClick={() => setK(4)}>redo</button>
     <button type="button" className="pick" onClick={() => setDay('2026-12-03')}>pick</button>
+  </>;
+}
+
+/* ---------- AdStats ---------- */
+const AD_DAYS: AdStatsDay[] = [
+  { date: '2027-01-04', impressions: 820, clicks: 31, spend: 60 },
+  { date: '2027-01-05', impressions: 940, clicks: 38, spend: 60 },
+  { date: '2027-01-06', impressions: 1100, clicks: 52, spend: 60 },
+  { date: '2027-01-07', impressions: 1010, clicks: 44, spend: 60 },
+];
+function AdStatsDemo({ log }: { log: Log }) {
+  const [days, setDays] = useState(AD_DAYS);
+  const ref = useRef<Mounted<AdStatsHandle>>(null);
+  return <>
+    <AdStats ref={ref} title="Honda Click · boost" sub="Top of search" daily={days} previous={{ impressions: 3200, clicks: 120, spend: 240 }}
+      start="2027-01-04" end="2027-01-10" today="2027-01-07" actions={['pause', 'extend']} format={(n) => '฿' + n}
+      onAction={(id) => { log('action', id); }} />
+    <button type="button" className="more" onClick={() => setDays((d) => [...d, { date: '2027-01-08', impressions: 1200, clicks: 60, spend: 60 }])}>more</button>
+    <button type="button" className="read" onClick={() => log('totals', ref.current!.totals.impressions, ref.current!.totals.clicks)}>read</button>
   </>;
 }
 
@@ -130,6 +149,26 @@ export default [
       if (cell('2026-12-03')?.getAttribute('aria-selected') !== 'true') return 'a new value did not pick the day';
       await t.click(cell('2026-11-30')); await t.sleep(100);
       if (t.logged[0]?.[0] !== 30) return 'onSelect got ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'AdStats · numbers, update and actions',
+    render: ({ log }) => <AdStatsDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="AdStats"] > *');
+      if (!box || t.$$('.gk-ads__m').length !== 5) return 'metrics: ' + t.$$('.gk-ads__m').length;
+      if (t.$('.gk-ads__title')!.textContent !== 'Honda Click · boost') return 'title not used';
+      if (root.querySelector('[data-gecko="AdStats"] [title]')) return 'title landed on the element as a tooltip';
+      await t.sleep(1500);
+      if (t.$('.gk-ads__m[data-k="impressions"] .gk-ads__v')!.textContent !== '3,870') return 'impressions: ' + t.$('.gk-ads__m[data-k="impressions"] .gk-ads__v')!.textContent;
+      if (!t.$('.gk-ads__delta.gk-is-good')) return 'no ▲ against the previous period';
+      await t.click('.more'); await t.sleep(200);
+      await t.click('.read'); await t.sleep(30);
+      if (t.logged.at(-1)?.[1] !== 5070 || t.logged.at(-1)?.[2] !== 225) return 'new daily not applied: ' + JSON.stringify(t.logged.at(-1));
+      if (t.$('[data-gecko="AdStats"] > *') !== box) return 'remounted on new data';
+      await t.click('.gk-ads__actions [data-act="pause"]'); await t.sleep(300);
+      if (!t.logged.some((x) => x[0] === 'action' && x[1] === 'pause')) return 'onAction: ' + JSON.stringify(t.logged);
+      if (!t.$('.gk-ads__actions [data-act="resume"]')) return 'Pause did not turn into Resume';
     },
   },
 ] satisfies Fixture[];

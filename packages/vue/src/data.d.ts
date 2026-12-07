@@ -858,4 +858,384 @@ export interface CompareTableProps extends ModelProps<string | number | null> {
 /** <CompareTable v-model="plan" :plans="plans" :features="features" /> — template ref → CompareTableHandle */
 export const CompareTable: GeckoComponent<CompareTableProps>;
 
+/* ---------------- Checklist ---------------- */
+export interface ChecklistItem { id?: string | number; text: string; done?: boolean }
+export interface ChecklistHandle {
+  readonly el: HTMLElement;
+  readonly items: { id: string; text: string; done: boolean }[];
+  /** Add an item at the end (it grows in). */
+  add(text: string): { id: string; text: string; done: boolean };
+  /** New items: same ids in the same order update in place, else it redraws. */
+  set(items: ChecklistItem[]): ChecklistHandle;
+  toggle(id: string | number, done?: boolean): ChecklistHandle;
+  remove(id: string | number): ChecklistHandle;
+  update(options: Partial<ChecklistProps>): ChecklistHandle;
+  destroy(): void;
+}
+export interface ChecklistProps extends ModelProps<ChecklistItem[]> {
+  /** The heading (true = words.title, false = none). */
+  title?: boolean | string;
+  /** Done items fold into a group at the end (false). */
+  hideDone?: boolean;
+  /** Let people add, edit, delete and reorder (all true). */
+  add?: boolean;
+  edit?: boolean;
+  remove?: boolean;
+  sort?: boolean;
+  readOnly?: boolean;
+  /** When the last one is ticked: 'glow' (default) | 'confetti' | false. */
+  celebrate?: 'glow' | 'confetti' | false;
+  words?: Words<'title' | 'add' | 'addButton' | 'remove' | 'edit' | 'move' | 'done' | 'allDone' | 'progress' | 'hint' | 'added' | 'removed' | 'moved' | 'empty'>;
+  onChange?: (items: { id: string; text: string; done: boolean }[], cl: ChecklistHandle) => void;
+}
+/** <Checklist v-model="subtasks" /> — template ref → ChecklistHandle */
+export const Checklist: GeckoComponent<ChecklistProps>;
+
+/* ---------------- Gantt ---------------- */
+export interface GanttTask {
+  id: string | number;
+  name: string;
+  /** 'YYYY-MM-DD' (or a Date). */
+  start: DateLike;
+  /** 'YYYY-MM-DD', inclusive (a milestone needs only start). */
+  end?: DateLike;
+  /** 0–100. */
+  progress?: number;
+  /** Ids this task waits for (finish → start). */
+  deps?: (string | number)[];
+  group?: string;
+  /** Who does it (shown under the name). */
+  who?: string;
+  color?: string;
+  milestone?: boolean;
+}
+export interface GanttHandle {
+  readonly el: HTMLElement;
+  readonly tasks: GanttTask[];
+  readonly from: string;
+  readonly to: string;
+  /** New tasks: bars still there glide to their new days; a different list redraws. */
+  set(tasks: GanttTask[]): GanttHandle;
+  update(options: Partial<GanttProps>): GanttHandle;
+  scrollTo(date: DateLike, smooth?: boolean): void;
+  destroy(): void;
+}
+export interface GanttProps extends ModelProps<GanttTask[]> {
+  /** First and last day shown (default: from the tasks). */
+  from?: DateLike;
+  to?: DateLike;
+  /** px per day (34; 30 on phones). */
+  dayWidth?: number;
+  /** px of the names column (210; 128 on phones). */
+  labelWidth?: number;
+  readOnly?: boolean;
+  /** When a bar moves into a task that waits for it: 'push' the later ones along, or 'warn'. */
+  onConflict?: 'push' | 'warn';
+  /** Group headers (true). */
+  groups?: boolean;
+  /** Dependency arrows (true). */
+  links?: boolean;
+  /** The today line (a date, or false for none). */
+  today?: DateLike | false;
+  /** Scroll so today is in view at the start (true). */
+  scrollToToday?: boolean;
+  locale?: string;
+  /** The line under a name. */
+  sub?: (task: GanttTask, days: number) => string;
+  words?: Words<'chart' | 'task' | 'today' | 'milestone' | 'day' | 'days' | 'done' | 'tasks' | 'pushed' | 'late' | 'hint' | 'week'>;
+  onChange?: (tasks: GanttTask[], changed: GanttTask, gt: GanttHandle) => void;
+  onOpen?: (task: GanttTask, bar: HTMLElement, gt: GanttHandle) => void;
+}
+/** <Gantt v-model="tasks" /> — template ref → GanttHandle */
+export const Gantt: GeckoComponent<GanttProps>;
+
+/* ---------------- PriceSummary ---------------- */
+export interface PriceExtra { id: string | number; label: string; price: number; per?: 'unit' | 'once'; on?: boolean }
+export interface PriceDiscount { type: 'percent' | 'amount'; value: number; label?: string }
+export interface PriceLine { id: string; label: string; amount: number; [key: string]: unknown }
+export interface PriceSummaryHandle {
+  readonly el: HTMLElement;
+  readonly total: number;
+  readonly lines: PriceLine[];
+  readonly extras: (PriceExtra & { on: boolean })[];
+  update(options: Partial<PriceSummaryProps>): PriceSummaryHandle;
+  /** Turn an extra on or off (flips it when on is left out). */
+  toggle(id: string | number, on?: boolean): PriceSummaryHandle;
+  destroy(): void;
+}
+export interface PriceSummaryProps {
+  /** Price per unit (per day…). */
+  rate?: number;
+  units?: number;
+  extras?: PriceExtra[];
+  /** Let people tick extras on and off (false). */
+  toggleExtras?: boolean;
+  discount?: PriceDiscount | null;
+  /** A service fee: an amount, or { value, type: 'percent' | 'amount', label }. */
+  fee?: number | { value: number; type?: 'percent' | 'amount'; label?: string };
+  deposit?: number;
+  /** The deposit on its own line under the total ('separate'), or in it ('included'). */
+  depositMode?: 'separate' | 'included';
+  /** Shows a coupon field: code → a discount, null (not valid) or a promise of one. */
+  coupon?: (code: string) => PriceDiscount | null | Promise<PriceDiscount | null>;
+  /** Money. */
+  format?: (n: number) => string;
+  round?: number | ((n: number) => number);
+  /** The heading (true = words.title, false = none). */
+  title?: boolean | string;
+  /** "You save …" under the total (true). */
+  saving?: boolean;
+  words?: Words<'title' | 'unit' | 'units' | 'base' | 'perUnit' | 'once' | 'extras' | 'discount' | 'fee' | 'deposit' | 'refundable' | 'depositNote' | 'total' | 'save' | 'coupon' | 'apply' | 'couponBad' | 'couponOk' | 'removeCoupon'>;
+  onChange?: (summary: { total: number; lines: PriceLine[]; extras: (PriceExtra & { on: boolean })[]; discount: PriceDiscount | null }, ps: PriceSummaryHandle) => void;
+}
+/** <PriceSummary :rate="350" :units="3" /> — template ref → PriceSummaryHandle */
+export const PriceSummary: GeckoComponent<PriceSummaryProps>;
+
+/* ---------------- ReviewSummary ---------------- */
+export type StarCounts = Partial<Record<1 | 2 | 3 | 4 | 5 | '1' | '2' | '3' | '4' | '5', number>>;
+export interface ReviewSummaryHandle {
+  readonly el: HTMLElement;
+  readonly filter: number | null;
+  readonly value: number | null;
+  readonly average: number;
+  readonly total: number;
+  /** Pick a star bar (1–5) or null for all (no @filter). */
+  setFilter(stars: number | null): ReviewSummaryHandle;
+  set(stars: number | null): ReviewSummaryHandle;
+  update(options: Partial<ReviewSummaryProps>): ReviewSummaryHandle;
+  destroy(): void;
+}
+export interface ReviewSummaryProps extends ModelProps<number | null> {
+  /** How many reviews gave each number of stars. */
+  counts?: StarCounts;
+  /** Or the reviews themselves (each with stars). */
+  reviews?: { stars?: number; rating?: number }[];
+  /** The average to show (default: from the counts). */
+  average?: number;
+  /** Sub-scores with meters. */
+  aspects?: { label: string; score: number }[];
+  /** The top of the sub-score scale (5). */
+  aspectMax?: number;
+  /** Tapping a bar filters by those stars (true). */
+  filterable?: boolean;
+  /** What the bars say: 'count' (default) or 'percent'. */
+  barText?: 'count' | 'percent';
+  locale?: string;
+  words?: Words<'label' | 'reviews' | 'outOf' | 'filterBy' | 'bar' | 'showing' | 'all' | 'aspects' | 'aspect'>;
+  onFilter?: (stars: number | null, rs: ReviewSummaryHandle) => void;
+}
+/** <ReviewSummary v-model="stars" :counts="counts" /> — template ref → ReviewSummaryHandle */
+export const ReviewSummary: GeckoComponent<ReviewSummaryProps>;
+
+/* ---------------- ListingCard ---------------- */
+export type ListingBadge = 'instant' | 'new' | (string & {}) | { text: string; icon?: string; tone?: string };
+/** What listingCard() draws (also the items of ListingGrid and the preview of BoostPicker). */
+export interface ListingCardOptions {
+  id?: string | number;
+  /** The whole card links here (none = the title is a button: use @open). */
+  href?: string;
+  title?: string;
+  photos?: (string | { src: string; alt?: string })[];
+  price?: number;
+  /** 'day' (default), 'hour', 'night', 'week', 'month' or any word. */
+  unit?: string;
+  /** Stars (no rating = none; null also hides the "New" pill). */
+  rating?: number | null;
+  reviews?: number;
+  location?: string;
+  /** km (shown through words.distance) or your own text. */
+  distance?: number | string;
+  badges?: ListingBadge[];
+  promoted?: boolean;
+  saved?: boolean;
+  layout?: 'grid' | 'row';
+  /** Heading level of the title (3). */
+  heading?: 2 | 3 | 4 | 5 | 6;
+  /** Photo shape ('4/3'). */
+  ratio?: string;
+  /** Money. */
+  format?: (n: number) => string;
+  words?: Words<'save' | 'prev' | 'next' | 'photos' | 'photo' | 'promoted' | 'instant' | 'new' | 'per' | 'rated' | 'reviews' | 'distance'> & { units?: Record<string, string> };
+}
+/** A listing in a ListingGrid: card options plus any data of your own. */
+export type ListingItem = ListingCardOptions & { [key: string]: unknown };
+export interface ListingCardHandle {
+  readonly el: HTMLElement;
+  readonly id: string | null;
+  readonly saved: boolean;
+  /** Fill or empty the heart (silent: true skips @save). */
+  setSaved(on: boolean, opts?: { silent?: boolean; animate?: boolean }): ListingCardHandle;
+  readonly promoted: boolean;
+  setPromoted(on: boolean, opts?: { animate?: boolean }): ListingCardHandle;
+  /** The photo on show. */
+  readonly index: number;
+  go(index: number, animate?: boolean): ListingCardHandle;
+  next(): ListingCardHandle;
+  prev(): ListingCardHandle;
+  destroy(): void;
+}
+export interface ListingCardProps extends Omit<ListingCardOptions, 'saved' | 'promoted'> {
+  /** The heart (v-model:saved). */
+  saved?: boolean;
+  'onUpdate:saved'?: (saved: boolean) => void;
+  /** Adds or takes away the Promoted tag (with a shine). */
+  promoted?: boolean;
+  /** The heart was pressed: return a promise that fails to put it back. */
+  onSave?: (saved: boolean, id: string | null, card: ListingCardHandle) => unknown;
+  /** The card was opened (link or photo): call event.preventDefault() to route yourself. */
+  onOpen?: (id: string | null, event: MouseEvent, card: ListingCardHandle) => void;
+  onPhoto?: (index: number, card: ListingCardHandle) => void;
+}
+/** <ListingCard v-bind="bike" v-model:saved="saved" /> — template ref → ListingCardHandle */
+export const ListingCard: GeckoComponent<ListingCardProps>;
+
+/* ---------------- ListingGrid ---------------- */
+export interface ListingGridHandle {
+  readonly el: HTMLElement;
+  readonly items: ListingItem[];
+  readonly page: number;
+  readonly loading: boolean;
+  readonly done: boolean;
+  /** The bindListing handles of the cards. */
+  readonly cards: ListingCardHandle[];
+  readonly ads: AdSlotHandle[];
+  /** Load the next page now. */
+  more(): unknown;
+  /** Add listings at the end (they rise in). */
+  append(items: ListingItem[]): ListingGridHandle;
+  /** Start again: with these items as page 1, or empty and load page 1. */
+  reset(items?: ListingItem[]): ListingGridHandle;
+  update(options: Partial<ListingGridProps>): ListingGridHandle;
+  destroy(): void;
+}
+export interface ListingGridProps {
+  /** Listings on hand (page 1); a new array starts again from it. */
+  items?: ListingItem[];
+  /** The next page (2, 3… when items were given): resolve to [] at the end; throw = "Try again". */
+  load?: (page: number) => Promise<ListingItem[]> | ListingItem[];
+  /** Load when the end comes near (true; false = a "Load more" button). */
+  auto?: boolean;
+  /** How near the end before loading ('400px'). */
+  margin?: string;
+  /** Placeholder cards while loading (3). */
+  skeletons?: number;
+  layout?: 'grid' | 'row';
+  /** Smallest card width in px (240). */
+  min?: number;
+  /** Options for every card (format, words, unit…). */
+  card?: Partial<ListingCardOptions>;
+  /** Your own card markup, as an HTML string (instead of listingCard). */
+  render?: (item: ListingItem, index: number) => string;
+  /** The n-th ad (0, 1, 2…); see AdSlot's load. None = no ads. */
+  loadAd?: (n: number) => AdCreative | null | Promise<AdCreative | null>;
+  /** The first ad after this many cards (3), then one after every adEvery (6; 0 = only the first). */
+  adFirst?: number;
+  adEvery?: number;
+  /** More AdSlot options (fallback, label, margin, words); size is 'infeed'. */
+  ad?: Partial<AdSlotProps>;
+  words?: Words<'more' | 'loading' | 'end' | 'error' | 'retry' | 'loaded' | 'empty'>;
+  onSave?: (saved: boolean, id: string | null, item: ListingItem) => unknown;
+  onOpen?: (id: string | null, event: MouseEvent, item: ListingItem) => void;
+  onLoad?: (items: ListingItem[], page: number) => void;
+  onAdImpression?: (info: AdInfo) => void;
+  onAdClick?: (info: AdInfo) => void;
+}
+/** <ListingGrid :items="results" :load="nextPage" /> — template ref → ListingGridHandle */
+export const ListingGrid: GeckoComponent<ListingGridProps>;
+
+/* ---------------- SellerBadge ---------------- */
+export type SellerAction = 'contact' | 'follow' | (string & {}) | { id: string; label?: string; icon?: string; primary?: boolean };
+export interface SellerBadgeHandle {
+  readonly el: HTMLElement;
+  readonly following: boolean;
+  /** Fill or empty the Follow heart (no @follow). */
+  setFollowing(on: boolean): SellerBadgeHandle;
+  destroy(): void;
+}
+export interface SellerBadgeProps {
+  name: string;
+  /** A photo URL (else initials on a tinted circle). */
+  photo?: string;
+  initials?: string;
+  tone?: Person['tone'];
+  /** The name links here. */
+  href?: string;
+  verified?: boolean;
+  /** 'top' (words.levels.top = 'Top lender') or any key you add to words.levels. */
+  level?: string;
+  /** A short line under the name (card). */
+  location?: string;
+  rating?: number | null;
+  reviews?: number | null;
+  rentals?: number | null;
+  /** Minutes (60 → 'Replies within an hour') or your own text. */
+  reply?: number | string | null;
+  /** Member since: 2021, '2021-03' or a Date (only the year shows). */
+  since?: number | string | Date | null;
+  layout?: 'row' | 'card';
+  /** Card buttons (default ['contact', 'follow']). */
+  actions?: SellerAction[];
+  /** The Follow heart (v-model:following). */
+  following?: boolean;
+  'onUpdate:following'?: (on: boolean) => void;
+  words?: Words<'verified' | 'verifiedHint' | 'rating' | 'noRating' | 'reviews' | 'rentals' | 'since' | 'reply' | 'contact' | 'follow' | 'following' | 'ratingOf'> & { levels?: Record<string, string> };
+  onContact?: (badge: SellerBadgeHandle) => void;
+  /** May return a promise: if it fails the heart goes back. */
+  onFollow?: (on: boolean, badge: SellerBadgeHandle) => unknown;
+  onAction?: (id: string, badge: SellerBadgeHandle) => void;
+}
+/** <SellerBadge name="Somchai P." verified layout="card" /> — template ref → SellerBadgeHandle */
+export const SellerBadge: GeckoComponent<SellerBadgeProps>;
+
+/* ---------------- AdSlot ---------------- */
+export type AdSize = 'leaderboard' | 'mobile-banner' | 'rectangle' | 'skyscraper' | 'billboard' | 'infeed' | { w: number; h: number };
+/** An ad: your own HTML, or a picture with a link and texts. */
+export type AdCreative = { html: string } | { image?: string; href?: string; title?: string; alt?: string; text?: string; brand?: string; cta?: string };
+export interface AdInfo {
+  size: AdSize;
+  /** The size shown now ('mobile-banner' for a narrow leaderboard). */
+  fit: string;
+  index: number;
+  creative: AdCreative | null;
+  house: boolean;
+  slot: HTMLElement;
+  href?: string;
+  event?: Event;
+}
+export interface AdSlotHandle {
+  readonly el: HTMLElement;
+  readonly loaded: boolean;
+  readonly state: 'waiting' | 'loading' | 'shown' | 'fallback' | 'empty';
+  readonly creative: AdCreative | null;
+  /** Ask for a new ad (the old one fades out first). */
+  reload(): AdSlotHandle;
+  update(options: Partial<AdSlotProps>): AdSlotHandle;
+  destroy(): void;
+}
+export interface AdSlotProps {
+  size?: AdSize;
+  /** The ad, sync or a promise; null = no ad. */
+  load?: (info: AdInfo) => AdCreative | null | Promise<AdCreative | null>;
+  /** When there is no ad: null folds it away; a creative; { href, text, sub } = a house "Advertise here"; or a function. */
+  fallback?: AdCreative | { href: string; text?: string; sub?: string } | null | ((info: AdInfo) => unknown);
+  /** Ask only when it comes near the screen (true; false = now). */
+  lazy?: boolean;
+  margin?: string;
+  /** The "Ad" tag (true), your own text, or false. */
+  label?: boolean | string;
+  /** e.g. '_blank' for creative links. */
+  target?: string;
+  /** Passed back in info (feeds). */
+  index?: number;
+  words?: Words<'ad' | 'sponsored' | 'loading' | 'advertise' | 'advertiseSub'>;
+  /** Seen: ≥ 50 % in view for 1 s, once per creative. */
+  onImpression?: (info: AdInfo) => void;
+  /** The ad was clicked (info.event.preventDefault() is allowed). */
+  onClick?: (info: AdInfo) => void;
+  onLoad?: (info: AdInfo) => void;
+  onError?: (error: unknown) => void;
+}
+/** <AdSlot size="leaderboard" :load="getAd" /> — template ref → AdSlotHandle */
+export const AdSlot: GeckoComponent<AdSlotProps>;
+
 export {};

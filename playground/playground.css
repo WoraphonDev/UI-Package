@@ -49,7 +49,9 @@
 .pg-prose li + li { margin-top: 4px; }
 .pg-prose .pg-code { border: 0; border-radius: 14px; overflow: hidden; margin-top: 12px; }
 .pg-prose a { color: var(--gk-accent); font-weight: 600; }
-.pg-api td:first-child { width: 40%; white-space: nowrap; }
+.pg-api td:first-child { width: 44%; }
+/* long signatures wrap inside the column (the chip continues on the next line) instead of pushing the table wider */
+.pg-api td:first-child code { white-space: normal; overflow-wrap: break-word; line-height: 1.8; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .pg-api td { color: var(--gk-ink-2); }
 
 /* small reusable demo bits */

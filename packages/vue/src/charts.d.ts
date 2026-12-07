@@ -216,4 +216,50 @@ export interface HeatmapProps {
 /** <Heatmap v-model="day" :data="[{ date: '2026-12-03', value: 14 }]" /> — template ref → HeatmapHandle */
 export const Heatmap: GeckoComponent<HeatmapProps>;
 
+/* ---------- AdStats ---------- */
+type DayLike = Date | string | number;
+export interface AdDay { date: DayLike; impressions: number; clicks: number; spend?: number }
+export type AdAction = 'pause' | 'extend' | { id: string; label?: string; icon?: string; primary?: boolean };
+export interface AdTotals { impressions: number; clicks: number; ctr: number; spend?: number; cpc?: number }
+export interface AdStatsHandle {
+  readonly el: HTMLElement;
+  readonly totals: AdTotals;
+  readonly status: 'running' | 'paused' | 'ended' | 'scheduled';
+  /** Change options: numbers count on from where they were, the chart morphs. */
+  update(options: Partial<AdStatsProps>): AdStatsHandle;
+  destroy(): void;
+}
+export interface AdStatsProps {
+  title?: string;
+  sub?: string;
+  daily?: AdDay[];
+  /** Totals of the period before (for ▲ / ▼). */
+  previous?: { impressions: number; clicks: number; spend?: number } | null;
+  /** Or the rows of the period before. */
+  compare?: AdDay[] | null;
+  /** Total spent (else the sum of daily spend); null = no money tiles. */
+  spend?: number | null;
+  /** Campaign days. */
+  start?: DayLike | null;
+  end?: DayLike | null;
+  /** Default: now. */
+  today?: DayLike | null;
+  /** null = from the dates. */
+  status?: 'running' | 'paused' | 'ended' | 'scheduled' | null;
+  actions?: AdAction[];
+  clicksAs?: 'bars' | 'line';
+  /** The daily chart (true). */
+  chart?: boolean;
+  /** Money. */
+  format?: (n: number) => string;
+  /** Counts. */
+  number?: (n: number) => string;
+  date?: (d: Date) => string;
+  words?: { status?: Record<string, string>; actions?: Record<string, string>; [key: string]: string | ((...a: any[]) => string) | Record<string, string> | undefined };
+  /** May return a promise (the button is busy; 'pause' / 'resume' then flip the status; false = don't). */
+  onAction?: (id: string, ad: AdStatsHandle) => unknown;
+}
+/** <AdStats :daily="rows" :previous="lastWeek" /> — template ref → AdStatsHandle */
+export const AdStats: GeckoComponent<AdStatsProps>;
+
 export {};

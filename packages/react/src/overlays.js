@@ -15,7 +15,7 @@ import { createPortal } from 'react-dom';
 import * as O from '@gecko-ui-kit/overlays';
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
-import { h, cx, same, useLatest, useControllable, useIsoLayoutEffect, enhancer } from './core.js';
+import { h, cx, same, useLatest, useControllable, useIsoLayoutEffect, enhancer, mounted } from './core.js';
 
 const { g, RM, D } = M;
 
@@ -634,4 +634,120 @@ export function HoverCardBody({ title = '', sub = '', image = '', initials = '',
     body ? h('p', { className: 'gk-hcard__body' }, body) : null,
     meta.length ? h('dl', { className: 'gk-hcard__meta' }, meta.map(([k, v], i) => h('div', { key: i }, h('dt', null, k), h('dd', null, v)))) : null,
     children);
+}
+
+/* ---------------- share button ---------------- */
+const SHARE_WORDS = { share: 'Share' };
+const shareInner = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(O.SHARE_GLYPHS.share)?.[1] ?? '';
+const shareGlyph = () => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: shareInner } });
+
+/**
+ * <ShareButton url={`https://motorent.example/bikes/${id}`} title={bike.name} onShare={(target) => track('share', target)} />
+ * The same button as shareBtn(), wired by shareButton(): on a phone the phone's own share sheet opens; elsewhere a panel
+ * pops out with LINE, Facebook, X, email and "Copy link" (its icon turns into a tick). url / title / text: a string or
+ * () => string (default: the page). targets, native ('mobile' | true | false), align, reset, words.
+ * label, iconOnly, variant ('' | 'primary' | 'ghost'), size, or your own children instead of the label.
+ * onShare(target, sh), onOpen(panel), onClose(). ref → { open(), close(), isOpen, el }.
+ */
+export const ShareButton = forwardRef(function ShareButton({ url, title, text, targets, native, align, reset, words, onShare, onOpen, onClose,
+  label, iconOnly = false, variant = '', size = '', className, children, ...rest }, ref) {
+  const btn = useRef(null), cur = useRef(null);
+  const latest = useLatest({ url, title, text, onShare, onOpen, onClose });
+  const W = { ...SHARE_WORDS, ...words };
+  const L = label || W.share;
+  const api = useRef(null);
+  if (!api.current) api.current = { open: (x) => { cur.current?.open(x); }, close: () => { cur.current?.close(); }, get isOpen() { return !!cur.current?.isOpen; }, get el() { return btn.current; } };
+  useImperativeHandle(ref, () => api.current, []);
+  const v = useVersion({ targets, native, align, reset, words });
+  useIsoLayoutEffect(() => {
+    O.bindEscape();
+    const read = (k) => () => { const x = latest.current[k]; return typeof x === 'function' ? x() : x ?? undefined; };
+    const o = {
+      url: read('url'), title: read('title'), text: read('text'),
+      onShare: (t) => latest.current.onShare?.(t, api.current), onOpen: (p) => latest.current.onOpen?.(p), onClose: () => latest.current.onClose?.(),
+    };
+    if (targets !== undefined) o.targets = targets;
+    if (native !== undefined) o.native = native;
+    if (align !== undefined) o.align = align;
+    if (reset !== undefined) o.reset = reset;
+    if (words !== undefined) o.words = words;
+    const x = O.shareButton(btn.current, o);
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x.destroy(); };
+  }, [v]);
+  const cls = iconOnly
+    ? cx('gk-iconbtn', size && 'gk-iconbtn--' + size, 'gk-share-btn', className)
+    : cx('gk-btn', variant && 'gk-btn--' + variant, size && 'gk-btn--' + size, 'gk-share-btn', className);
+  return h('button', { ref: btn, type: 'button', ...rest, className: cls, 'aria-haspopup': 'dialog', 'aria-expanded': false, ...(iconOnly ? { 'aria-label': L } : null), suppressHydrationWarning: true },
+    shareGlyph(), iconOnly ? null : children ?? h('span', null, L));
+});
+
+/* ---------------- filter bar ---------------- */
+/**
+ * <FilterBar filters={filters} value={filters} onChange={setFilters} count={(f) => api.count(f)} onApply={search} />
+ * Same as filterBar(el, options): filter buttons with panels (tick lists, a price range, a place search, dates, on/off),
+ * removable chips under the bar and a result count that rolls; one bottom sheet on phones.
+ * value: { [filterId]: value } (inactive filters are left out). A new `value` is applied in place (no onChange);
+ * new filters / words redraw it and keep the values that still fit. onChange(value, fb), onApply(value, fb).
+ * ref → { value, count, set, clear(), open(id), close(), refresh(), el }.
+ */
+export const FilterBar = mounted('FilterBar', (el, o) => {
+  O.bindEscape();
+  const { value, defaultValue, ...r } = o;
+  const v = value !== undefined ? value : defaultValue;
+  return O.filterBar(el, v !== undefined ? { ...r, value: v } : r);
+}, {
+  update(fb, next, prev) {
+    const ch = {};
+    for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
+      if (same(next[k], prev[k])) continue;
+      if (!(k in next)) return false;
+      ch[k] = next[k];
+    }
+    const has = 'value' in ch && ch.value !== undefined, v = ch.value;
+    delete ch.value; delete ch.defaultValue;
+    if (Object.keys(ch).length) fb.update(ch);   // redraws and keeps the values
+    if (has && !same(v || {}, fb.value)) fb.set(v || {});
+    return true;
+  },
+});
+
+/* ---------------- report ---------------- */
+/**
+ * <ReportButton subject={`${bike.name} · ${bike.place}`} onSubmit={(data) => api.report(bike.id, data)} once onResult={log} />
+ * Same as reportButton(): a quiet "Report listing" link (look="button" for a small button) that opens the report dialog.
+ * once: after a sent report it turns into a disabled "Reported". onResult(result | null). Every reportDialog() option
+ * is a prop (reasons, requireDetails, minLength, allowFiles, askEmail, onSubmit, autoClose, words…).
+ * ref → { reported, open(), el }.
+ */
+export const ReportButton = mounted('ReportButton', (el, o) => { O.bindEscape(); return O.reportButton(el, o); }, { tag: 'span' });
+
+/**
+ * <ReportDialog open={open} onOpenChange={setOpen} subject={bike.name} onSubmit={(data) => api.report(bike.id, data)} onResult={log} />
+ * The report dialog of reportDialog(), opened by state: two steps (reason cards → details, screenshots, email), a busy
+ * Send while onSubmit runs, then a thank-you that closes by itself. Opens when `open` turns true; turning it false
+ * closes it (a sent report's thank-you is left to finish). onResult(data | null) when it is sent or closed without
+ * sending, then onOpenChange(false). Every reportDialog() option is a prop; anchor: an element or ref it grows out of.
+ */
+export function ReportDialog({ open = false, onOpenChange, onResult, anchor, ...opts }) {
+  const cur = useRef(null);
+  const latest = useLatest({ onOpenChange, onResult, opts, anchor });
+  useIsoLayoutEffect(() => () => { const c = cur.current; cur.current = null; c?.p.close(); }, []);   // unmounted: close it
+  useIsoLayoutEffect(() => {
+    if (!open) return;
+    O.bindEscape();
+    const L = latest.current, o = {};
+    for (const k in L.opts) { const v = L.opts[k]; o[k] = typeof v === 'function' ? (...a) => latest.current.opts[k]?.(...a) : v; }
+    const p = O.reportDialog({ ...o, anchor: deref(L.anchor) });
+    const c = { p, settled: false };
+    cur.current = c;
+    p.then((res) => {
+      c.settled = true;
+      if (cur.current !== c) return;
+      latest.current.onResult?.(res);
+      latest.current.onOpenChange?.(false);
+    });
+    return () => { if (cur.current === c) { cur.current = null; if (!c.settled) p.close(); } };
+  }, [open]);
+  return null;
 }

@@ -16,6 +16,7 @@ const TASKS = [
 ];
 const RIDERS = Array.from({ length: 2000 }, (_, i) => ({ id: i + 1, name: `Rider ${i + 1}` }));
 
+const DOT = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="8" height="6"><rect width="8" height="6" fill="#5b4cf0"/></svg>');
 const setField = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => { el.value = v; el.setSelectionRange(v.length, v.length); el.dispatchEvent(new Event('input', { bubbles: true })); };
 
 export default [
@@ -521,12 +522,13 @@ export default [
   },
   {
     name: 'Chat · messages, send and typing',
-    template: `<Chat :messages="msgs" :people="people" :typing="who" :on-send="(t) => { log(t); return Promise.resolve(); }" />
+    template: `<Chat :messages="msgs" :people="people" :typing="who" :on-send="send" />
       <button type="button" class="reply" @click="msgs = [...msgs, { id: 3, from: 'pim', text: 'Great, see you soon' }]">reply</button>
       <button type="button" class="typing" @click="who = who ? false : ['pim']">typing</button>`,
-    setup: () => ({
+    setup: ({ log }) => ({
       msgs: ref<any[]>([{ id: 1, from: 'pim', text: 'Hi! Is the bike ready?' }, { id: 2, from: 'me', text: 'Yes, all set.', status: 'read' }]),
       who: ref<any>(false), people: { pim: { name: 'Pim Wong', tone: 'rose' } },
+      send: (text: string) => { log(text); return Promise.resolve(); },   // promises are made here: Vue templates cannot use Promise
     }),
     async check(root, t) {
       if (t.$$('.gk-chat__row').length !== 2 || !t.$('.gk-chat__row.gk-is-me')) return 'rows wrong';
@@ -567,6 +569,188 @@ export default [
       t.state.plan.value = 'basic'; await t.tick(); await t.sleep(200);
       if (t.$('.gk-cmp__cta[data-plan="basic"]')!.getAttribute('aria-pressed') !== 'true') return 'v-model did not choose';
       if (t.logged.length !== 1) return 'select fired for a v-model change';
+    },
+  },
+
+  /* ---------- marketplace ---------- */
+  {
+    name: 'Checklist · v-model, tick and add',
+    template: `<Checklist v-model="items" title="Before handover" @change="(list) => log(list.filter((x) => x.done).length)" /><output>{{ items.length }}/{{ items.filter((x) => x.done).length }}</output>`,
+    setup: () => ({ items: ref<any[]>([{ id: 'tyres', text: 'Check the tyres', done: true }, { id: 'lights', text: 'Test the lights', done: false }, { id: 'helmet', text: 'Pack two helmets', done: false }]) }),
+    async check(root, t) {
+      const list = t.$('.gk-cl__list');
+      if (!list || t.$$('.gk-cl__item').length !== 3 || t.$$('.gk-cl__item.gk-is-done').length !== 1) return 'items not drawn';
+      await t.click('.gk-cl__item[data-id="lights"] .gk-cl__check'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== '3/2') return 'tick did not reach v-model: ' + t.$('output')!.textContent;
+      const inp = t.$<HTMLInputElement>('.gk-cl__input')!;
+      inp.focus(); setField(inp, 'Fill the tank'); inp.form!.requestSubmit(); await t.sleep(400); await t.tick();
+      if (t.$('output')!.textContent !== '4/2' || t.state.items.value[3]?.text !== 'Fill the tank') return 'add did not reach v-model: ' + t.$('output')!.textContent;
+      const n = t.logged.length;
+      t.state.items.value = t.state.items.value.map((x: any) => (x.id === 'helmet' ? { ...x, done: true } : x)); await t.tick(); await t.sleep(400);
+      if (t.$$('.gk-cl__item.gk-is-done').length !== 3) return 'a new v-model did not tick in place';
+      if (t.$('.gk-cl__list') !== list) return 'drawn again for a v-model change with the same ids';
+      if (t.logged.length !== n) return 'change fired for a v-model change';
+    },
+  },
+  {
+    name: 'Gantt · v-model, move a bar with the keyboard',
+    template: `<Gantt v-model="tasks" from="2030-03-01" to="2030-03-31" today="2030-03-05" :scroll-to-today="false" @change="(list, t) => log(t.id, t.start)" />`,
+    setup: () => ({
+      tasks: ref<any[]>([
+        { id: 'svc', name: 'Service fleet', start: '2030-03-02', end: '2030-03-05', progress: 40, group: 'Workshop', who: 'Tom' },
+        { id: 'tyre', name: 'New tyres', start: '2030-03-07', end: '2030-03-09', deps: ['svc'], group: 'Workshop' },
+        { id: 'open', name: 'Season opens', start: '2030-03-12', milestone: true },
+      ]),
+    }),
+    async check(root, t) {
+      await t.sleep(200);
+      const body = t.$('.gk-gt__body');
+      if (!body || t.$$('.gk-gt__bar').length !== 3 || !t.$('.gk-gt__bar--ms')) return 'bars not drawn';
+      const bar = t.$<HTMLElement>('.gk-gt__bar[data-id="svc"]')!;
+      bar.focus(); await t.key(bar, 'ArrowRight'); await t.sleep(400); await t.tick();
+      const svc = t.state.tasks.value.find((x: any) => x.id === 'svc');
+      if (svc.start !== '2030-03-03' || svc.end !== '2030-03-06') return 'move did not reach v-model: ' + JSON.stringify(svc);
+      if (t.logged[0]?.[0] !== 'svc') return 'change not emitted: ' + JSON.stringify(t.logged);
+      const n = t.logged.length;
+      t.state.tasks.value = t.state.tasks.value.map((x: any) => (x.id === 'svc' ? { ...x, progress: 90 } : x)); await t.tick(); await t.sleep(700);
+      const fill = t.$<HTMLElement>('.gk-gt__bar[data-id="svc"] .gk-gt__fill');
+      if (!fill || Math.round(parseFloat(fill.style.width)) !== 90) return 'a new v-model did not change the progress: ' + fill?.style.width;
+      if (t.$('.gk-gt__body') !== body) return 'drawn again for a progress change';
+      if (t.logged.length !== n) return 'change fired for a v-model change';
+    },
+  },
+  {
+    name: 'PriceSummary · extras and props',
+    template: `<PriceSummary ref="ps" :rate="350" :units="units" :extras="[{ id: 'helmet', label: 'Second helmet', price: 40, on: false }, { id: 'clean', label: 'Cleaning', price: 100, per: 'once' }]"
+        toggle-extras :format="(n) => '฿' + n.toLocaleString()" @change="(s) => log(s.total)" />`,
+    setup: () => ({ units: ref(3), ps: ref<any>(null) }),
+    async check(root, t) {
+      await t.sleep(200);
+      const box = t.$('.gk-ps');
+      if (!box || t.state.ps.value?.total !== 1150) return 'first total wrong: ' + t.state.ps.value?.total;
+      await t.click('.gk-ps__tick[data-extra="helmet"]'); await t.sleep(300);
+      if (t.logged[0]?.[0] !== 1270) return 'ticking an extra did not change the total: ' + JSON.stringify(t.logged);
+      t.state.units.value = 4; await t.tick(); await t.sleep(300);
+      if (t.state.ps.value.total !== 1660) return 'a new units prop did not update the total: ' + t.state.ps.value.total;
+      if (t.$('.gk-ps') !== box) return 'drawn again for a new units prop';
+      if (t.logged.length !== 1) return 'change fired for a prop change';
+    },
+  },
+  {
+    name: 'ReviewSummary · v-model filter',
+    template: `<ReviewSummary v-model="stars" :counts="counts" :aspects="[{ label: 'Cleanliness', score: 4.9 }, { label: 'Value', score: 4.6 }]" @filter="(s) => log(s)" /><output>{{ stars }}</output>`,
+    setup: () => ({ stars: ref<number | null>(null), counts: ref<any>({ 5: 120, 4: 31, 3: 6, 2: 0, 1: 2 }) }),
+    async check(root, t) {
+      await t.sleep(300);
+      const box = t.$('.gk-rvs');
+      if (!box || t.$$('.gk-rvs__bar').length !== 5 || t.$$('.gk-rvs__asp').length !== 2) return 'markup wrong';
+      if (!t.$<HTMLButtonElement>('.gk-rvs__bar[data-s="2"]')!.disabled) return 'an empty bar should be off';
+      await t.click('.gk-rvs__bar[data-s="5"]'); await t.tick();
+      if (t.$('output')!.textContent !== '5' || t.logged[0]?.[0] !== 5) return 'tap did not filter: ' + t.$('output')!.textContent;
+      t.state.stars.value = 4; await t.tick();
+      if (t.$('.gk-rvs__bar[data-s="4"]')!.getAttribute('aria-pressed') !== 'true') return 'a new v-model did not filter';
+      t.state.counts.value = { 5: 130, 4: 31, 3: 6, 2: 1, 1: 2 }; await t.tick(); await t.sleep(300);
+      if (t.$('.gk-rvs') !== box) return 'drawn again for new numbers';
+      if (t.$<HTMLButtonElement>('.gk-rvs__bar[data-s="2"]')!.disabled) return 'new numbers not applied';
+      if (t.logged.length !== 1) return 'filter fired for a v-model change';
+    },
+  },
+  {
+    name: 'ListingCard · v-model:saved, promoted, server markup',
+    template: `<ListingCard ref="card" :id="7" :title="title" :photos="[dot, dot, dot]" :price="350" :format="(n) => '฿' + n" :rating="4.86" :reviews="128"
+        location="Nimman, Chiang Mai" :distance="2.4" :badges="['instant']" v-model:saved="saved" :promoted="promoted" class="mine"
+        @save="(on, id) => log('save', on, id)" @open="(id) => log('open', id)" /><output>{{ saved }}</output>`,
+    setup: () => ({ dot: DOT, title: ref('Honda Click 125'), saved: ref(false), promoted: ref(false), card: ref<any>(null) }),
+    async check(root, t) {
+      const art = t.$('article.gk-lst.gk-lst--grid.mine[data-id="7"]');
+      if (!art || t.$('.gk-lst__price b')?.textContent !== '฿350' || !t.$('.gk-lst__badge')) return 'markup differs from listingCard()';
+      await t.click('.gk-lst__save'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== 'true' || JSON.stringify(t.logged[0]) !== '["save",true,"7"]') return 'heart did not reach v-model:saved: ' + JSON.stringify(t.logged);
+      await t.click('.gk-lst__nav--next'); await t.sleep(600);
+      if (t.state.card.value?.index !== 1) return 'next photo did not move: ' + t.state.card.value?.index;
+      t.state.promoted.value = true; await t.tick(); await t.sleep(300);
+      if (!t.$('.gk-lst__promo') || !art.classList.contains('gk-lst--promoted')) return 'promoted did not add the tag';
+      if (t.$('article.gk-lst') !== art) return 'drawn again for promoted';
+      t.state.saved.value = false; await t.tick(); await t.sleep(200);
+      if (t.$('.gk-lst__save')!.getAttribute('aria-pressed') !== 'false') return 'v-model:saved false did not empty the heart';
+      t.state.title.value = 'Honda Click 160'; await t.tick(); await t.sleep(200);
+      if (t.$('.gk-lst__link')?.textContent !== 'Honda Click 160' || t.$$('.gk-lst__promo').length !== 1) return 'a new title did not draw the card again (with its tag)';
+      await t.click('.gk-lst__save'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== 'true') return 'heart not wired after drawing again';
+      await t.click('.gk-lst__link'); await t.sleep(50);
+      if (!t.logged.some((x) => x[0] === 'open' && x[1] === '7')) return 'open not emitted';
+      if (t.logged.filter((x) => x[0] === 'save').length !== 2) return 'save fired for a prop change: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'ListingGrid · load more, reset with items',
+    template: `<ListingGrid :items="items" :auto="false" :load="load" :card="{ format: (n) => '฿' + n }" :load-ad="(n) => ({ image: dot, href: '#ad', title: 'Helmet sale ' + n })"
+        :ad-first="2" :ad-every="0" :ad="{ lazy: false }" @save="(on, id) => log('save', on, id)" @load="(list, page) => log('page', page, list.length)" />`,
+    setup: () => {
+      const bike = (id: number, title: string) => ({ id, title, price: 300 + id * 10, photos: [DOT], rating: 4.5, reviews: id, location: 'Chiang Mai' });
+      return {
+        dot: DOT,
+        items: ref<any[]>([bike(1, 'Honda Click'), bike(2, 'Yamaha NMAX'), bike(3, 'Vespa Sprint')]),
+        load: (page: number) => Promise.resolve(page === 2 ? [bike(4, 'Honda PCX'), bike(5, 'Honda Wave')] : []),
+        bike,
+      };
+    },
+    async check(root, t) {
+      await t.sleep(300);
+      const grid = t.$('.gk-lgrid');
+      if (!grid || t.$$('.gk-lst').length !== 3) return 'first page not drawn: ' + t.$$('.gk-lst').length;
+      if (!t.$('.gk-lgrid__cell--ad .gk-ad')) return 'no ad after the second card';
+      await t.click('.gk-lgrid__more'); await t.sleep(700);
+      if (t.$$('.gk-lst').length !== 5 || !t.logged.some((x) => x[0] === 'page' && x[1] === 2)) return 'load more did not add page 2: ' + t.$$('.gk-lst').length;
+      await t.click(t.$$('.gk-lst__save')[0]); await t.sleep(200);
+      if (!t.logged.some((x) => x[0] === 'save' && x[1] === true)) return 'save not emitted';
+      t.state.items.value = [t.state.bike(9, 'Kawasaki Z')]; await t.tick(); await t.sleep(500);
+      if (t.$$('.gk-lst').length !== 1 || !/Kawasaki/.test(t.$('.gk-lst__link')!.textContent || '')) return 'new items did not start again: ' + t.$$('.gk-lst').length;
+      if (t.$('.gk-lgrid') !== grid) return 'mounted again for new items';
+    },
+  },
+  {
+    name: 'SellerBadge · card, v-model:following, server markup',
+    template: `<SellerBadge :name="name" verified level="top" location="Chiang Mai" :rating="4.9" :reviews="128" :rentals="312" :reply="45" :since="2021" layout="card"
+        v-model:following="following" :on-follow="follow" @contact="log('contact')" /><output>{{ following }}</output>`,
+    setup: () => ({
+      name: ref('Somchai P.'), following: ref(false),
+      // the server takes a follow, but not an unfollow
+      follow: (on: boolean) => (on ? Promise.resolve() : Promise.reject(new Error('offline'))),
+    }),
+    async check(root, t) {
+      const box = t.$('.gk-slr.gk-slr--card.gk-is-leveled');
+      if (!box || !t.$('.gk-slr__ok') || !t.$('.gk-slr__lvl--top') || t.$('.gk-slr__name')?.textContent !== 'Somchai P.') return 'markup differs from sellerBadge()';
+      await t.click('.gk-slr__act[data-act="contact"]');
+      if (t.logged[0]?.[0] !== 'contact') return 'contact not emitted';
+      await t.click('.gk-slr__follow'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== 'true') return 'follow did not reach v-model:following';
+      if (t.$('.gk-slr__follow')!.getAttribute('aria-pressed') !== 'true') return 'follow did not stay on';
+      await t.click('.gk-slr__follow'); await t.sleep(600); await t.tick();
+      if (t.$('output')!.textContent !== 'true' || t.$('.gk-slr__follow')!.getAttribute('aria-pressed') !== 'true') return 'a failed unfollow did not go back: ' + t.$('output')!.textContent;
+      t.state.following.value = false; await t.tick(); await t.sleep(200);
+      if (t.$('.gk-slr__follow')!.getAttribute('aria-pressed') !== 'false') return 'v-model:following false did not empty the heart';
+      t.state.name.value = 'Somchai Prasert'; await t.tick(); await t.sleep(200);
+      if (t.$('.gk-slr__name')?.textContent !== 'Somchai Prasert') return 'a new name did not draw it again';
+      await t.click('.gk-slr__follow'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== 'true') return 'follow not wired after drawing again';
+    },
+  },
+  {
+    name: 'AdSlot · creative, click and size',
+    template: `<AdSlot :size="size" :lazy="false" :load="() => ({ image: dot, href: '#helmet-sale', title: 'Helmet sale', text: 'Two for one this week', brand: 'Moto Shop', cta: 'Shop now' })"
+        @load="log('load')" @click="(info) => { info.event.preventDefault(); log('click', info.href) }" @impression="log('seen')" />`,
+    setup: () => ({ dot: DOT, size: ref<any>('rectangle') }),
+    async check(root, t) {
+      await t.sleep(400);
+      const ad = t.$('.gk-ad.gk-ad--rectangle.gk-is-shown');
+      if (!ad || !t.$('.gk-ad__link')) return 'creative not shown';
+      await t.click('.gk-ad__link');
+      if (!t.logged.some((x) => x[0] === 'click' && x[1] === '#helmet-sale')) return 'click not emitted: ' + JSON.stringify(t.logged);
+      await t.sleep(1300);
+      if (!t.logged.some((x) => x[0] === 'seen')) return 'impression not counted';
+      t.state.size.value = 'infeed'; await t.tick(); await t.sleep(500);
+      if (!t.$('.gk-ad.gk-ad--infeed.gk-is-shown')) return 'a new size did not redraw';
     },
   },
 ] satisfies Fixture[];

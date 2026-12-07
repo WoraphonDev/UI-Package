@@ -1,4 +1,4 @@
-/* Charts: LineChart, Donut, Gauge, Heatmap, Leaderboard. The vanilla code draws and animates each one inside
+/* Charts: LineChart, Donut, Gauge, Heatmap, Leaderboard, AdStats. The vanilla code draws and animates each one inside
    its own element; new data never draws them again from zero: it goes through the handle (update / set),
    so lines morph, slices change size, the needle swings and rows glide to their new places. */
 import * as C from '@gecko-ui-kit/components';
@@ -88,6 +88,24 @@ export const Heatmap = mounted('Heatmap', (el, o) => {
       const want = next.value ?? null, now = hm.value instanceof Date ? ymd(hm.value) : null;
       if (want !== now) hm.select(want);
     }
+    return true;
+  },
+});
+
+/**
+ * <AdStats title="Honda Click · top of search" :daily="rows" :previous="lastWeek" :spend="840" start="2026-12-01" end="2026-12-14"
+ *          :actions="['pause', 'extend']" :format="baht" @action="(id) => api.campaign(id)" />
+ * Same as adStats(el, options): impressions, clicks, click rate, spend and cost per click that count up (once in view)
+ * with ▲ / ▼ against the last period, a daily chart that draws in, campaign days and status. Every changed prop goes
+ * through update(): numbers count on from where they were and the chart morphs. @action(id, ad) may return a promise
+ * (the button is busy; 'pause' / 'resume' then flip the status; false = don't). Template ref → { totals, status, update, el }.
+ */
+export const AdStats = mounted('AdStats', (el, o) => C.adStats(el, o), {
+  props: { ...anyProps('title', 'sub', 'daily', 'previous', 'compare', 'spend', 'start', 'end', 'today', 'status', 'actions', 'clicksAs', 'format', 'number', 'date', 'words'), chart: B, onAction: Function },
+  update(ad, next, prev) {
+    const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => !same(next[k], prev[k]));
+    if (ks.some((k) => next[k] === undefined)) return false;   // a prop taken away: its default comes back
+    ad.update(Object.fromEntries(ks.map((k) => [k, next[k]])));
     return true;
   },
 });

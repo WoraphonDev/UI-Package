@@ -124,14 +124,14 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 
 - [Basics](#basics): `Spinner`, `Button`, `IconButton`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `CardHead`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
-- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`
+- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`
-- [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
+- [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -693,6 +693,66 @@ Fields that shape the number while you type.
 - PhoneInput: `v-model` is the digits; `pattern` (`'###-###-####'` or `(digits) => pattern`), `prefix`, `placeholder`, `label`, `size`, `@complete(digits)`.
 - Template ref → `{ value, text, set(), focus(), el }` (PhoneInput also `complete`).
 
+### InspectPins
+
+Damage marks on a picture of the thing being handed over: tap to drop a numbered pin, pick its kind, write a note, add a photo.
+
+```vue
+<template>
+  <InspectPins v-model="pins" image="/img/scooter-side.jpg" alt="Scooter, left side" stage="return" @change="save" />
+</template>
+```
+
+- `v-model`: the pins `[{ id, x, y, kind, note, photo, stage }]` (`x`, `y` in % of the picture); a new value is applied in place (pins still there stay put, new ones drop in).
+- `image` + `alt`, or `backdrop` (an SVG string or element) with `ratio`. `kinds` (`{ id, label, color }`), `stage` (`'pickup'`; pins of another stage show faded and locked with `compare`), `read-only`, `photos`, `on-photo(file, pin)` → URL or promise, `max`, `list`, `words`.
+- `@select(pin | null)`. Other props go through `update()`.
+- Template ref → `{ value, picture, set, add({ x, y, kind }), remove(id), select(id), update, el }`.
+
+### PhotoOrder
+
+A listing's photos in a grid: drag (or Alt + arrows) to reorder, the first is the cover, remove with Undo, a bar per upload.
+
+```vue
+<template>
+  <PhotoOrder v-model="listing.photos" :upload="(file, progress, { signal }) => api.upload(file, progress, signal)" :max="12" />
+</template>
+```
+
+- `v-model`: the uploaded photos in order `[{ id, url, name }]` (`[0]` is the cover); tiles still uploading are not in it yet.
+- `upload(file, onProgress, { signal })` → URL or `{ url, id }` (none = keep the local URL). `max` (10), `accept`, `max-size` (MB), `undo` (ms, 0 = none), `cover`, `words`.
+- `@reject(file, 'type' | 'size' | 'count')`, `@error(photo, error)`.
+- Template ref → `{ photos, items, busy, set, add(files), remove(id), undo(), move(id, i), makeCover(id), retry(id), open(), el }`.
+
+### AdBooking
+
+Book an ad spot: pick it on a small page map, then the days on a calendar with sold-out and "1 left" days; the total rolls.
+
+```vue
+<template>
+  <AdBooking v-model="booking" :placements="spots" :booked="(id) => api.soldDays(id)" :format="baht" @book="pay" />
+</template>
+```
+
+- `v-model`: `{ placement, from, to }` (`'YYYY-MM-DD'` or `null`). `placements`: `{ id, label, price, size, area: 'top' | 'side' | 'feed' | 'bottom', capacity }`.
+- `booked`: sold days per spot (`(id) => days | Promise`, a map by id, or the same days for all); days are `['2026-12-10', …]` (a repeat = one more sold) or `{ '2026-12-10': 2 }`.
+- `capacity`, `min-days`, `max-days`, `min`, `max`, `locale`, `week-start`, `format`, `words`. `@change(value, { days, total, placement })`, `@book(booking)` may return a promise (false / reject = failed).
+- Template ref → `{ value, total, days, set, update, refresh(), go(month | ±1), el }` (call `refresh()` after a sale).
+
+### BoostPicker
+
+Buy a promotion for a listing: package cards with a stretchy rim on the choice, start and end dates, a pay button and a live preview card.
+
+```vue
+<template>
+  <BoostPicker v-model="plan" :plans="plans" :listing="{ title: bike.name, photos: bike.photos, price: bike.price }" :on-buy="(p) => api.boost(bike.id, p.id)" />
+</template>
+```
+
+- `v-model`: the chosen plan id (`null` = none). `plans`: `{ id, days, price, note, tag, reach }`.
+- `listing`: the ListingCard options of the preview (none = no preview). `start` (today), `format`, `locale`, `format-date`, `words`.
+- `@change(id, plan)`; `on-buy(plan)` may return a promise (the button is busy; reject / false = failed).
+- Template ref → `{ value, plan, card, set(id), setStart(date), update, el }`.
+
 ## Data display
 
 ### Accordion
@@ -961,6 +1021,129 @@ Plans side by side; a band glides behind the column under the pointer.
 - `highlight`, `narrow` (620), `words`.
 - Template ref → `{ value, select(id), el }`.
 
+### Checklist
+
+Sub-tasks with a drawn strike-through, a progress bar and count, drag or Alt + arrows to reorder, add / edit / delete in place.
+
+```vue
+<template>
+  <Checklist v-model="task.subtasks" title="Before handover" celebrate="confetti" />
+</template>
+```
+
+- `v-model`: `[{ id, text, done }]`; with the same ids in the same order a new value ticks and renames in place.
+- `title` (true / text / false), `hide-done`, `add`, `edit`, `remove`, `sort`, `read-only`, `celebrate` (`'glow'` `'confetti'` `false`), `words`.
+- Template ref → `{ items, add(text), set, toggle(id, done?), remove(id), update, el }`.
+
+### Gantt
+
+Tasks against days with progress, milestones, groups, a today line and finish → start arrows; drag or stretch a bar.
+
+```vue
+<template>
+  <Gantt v-model="tasks" on-conflict="push" @open="(task) => openTask(task.id)" />
+</template>
+```
+
+- `v-model`: `[{ id, name, start, end, progress, deps, group, who, color, milestone }]` (`'YYYY-MM-DD'`, end included); bars still there glide to a new value.
+- `from`, `to`, `day-width`, `label-width`, `read-only`, `on-conflict` (`'push'` `'warn'`), `groups`, `links`, `today` (a date or `false`), `scroll-to-today`, `locale`, `sub(task, days)`, `words`.
+- `@change(tasks, changed)`, `@open(task, bar)`. Template ref → `{ tasks, from, to, set, update, scrollTo(date), el }`.
+
+### PriceSummary
+
+Rate × units, extras, discount, fee, deposit and total; every amount rolls to its new value.
+
+```vue
+<template>
+  <PriceSummary :rate="bike.price" :units="days" :extras="extras" toggle-extras :deposit="3000" :format="baht" />
+</template>
+```
+
+- `rate`, `units`, `extras` (`{ id, label, price, per: 'unit' | 'once', on }`), `toggle-extras`, `discount` (`{ type: 'percent' | 'amount', value, label }`), `fee`, `deposit`, `deposit-mode`, `format`, `round`, `title`, `saving`, `words`.
+- `coupon(code)` → a discount, `null` or a promise of one (shows the coupon field).
+- A changed prop goes through `update()`; `@change({ total, lines, extras, discount })` when the person ticks an extra or applies a coupon.
+- Template ref → `{ total, lines, extras, update, toggle(id, on?), el }`.
+
+### ReviewSummary
+
+The average with stars filled to the fraction, five bars that grow in and filter by stars, and sub-score meters.
+
+```vue
+<template>
+  <ReviewSummary v-model="stars" :counts="{ 5: 120, 4: 31, 3: 6, 2: 1, 1: 2 }" :aspects="[{ label: 'Cleanliness', score: 4.9 }]" />
+</template>
+```
+
+- `v-model`: the star filter (1–5, `null` = all), set by tapping a bar (`@filter(stars)`).
+- `counts` or `reviews` (`[{ stars }]`), `average`, `aspects`, `aspect-max`, `filterable`, `bar-text` (`'count'` `'percent'`), `locale`, `words`. New numbers glide in place.
+- Template ref → `{ filter, average, total, setFilter(n), update, el }`.
+
+### ListingCard
+
+Something for rent in a marketplace grid: swipeable photos, price per day, stars, place, a save heart and Promoted / Instant book tags.
+Drawn on the server (same HTML as `listingCard()`), wired after mount.
+
+```vue
+<template>
+  <ListingCard v-bind="bike" v-model:saved="bike.saved" :href="`/bikes/${bike.id}`" :format="baht"
+               @save="(on, id) => api.save(id, on)" />
+</template>
+```
+
+- `v-model:saved`: the heart. `@save(saved, id, card)` may return a promise: if it fails the heart and `saved` go back.
+- `promoted`: adds or takes away the Promoted tag with a shine.
+- `id`, `href` (none = the title is a button), `title`, `photos`, `price`, `unit`, `rating`, `reviews`, `location`, `distance`, `badges` (`'instant'`, `'new'`, text or `{ text, icon, tone }`), `layout` (`'grid'` `'row'`), `heading`, `ratio`, `format`, `words`. Any of these draws the card again.
+- `@open(id, event, card)` (call `event.preventDefault()` to route yourself), `@photo(index, card)`.
+- Template ref → `{ id, saved, setSaved, promoted, setPromoted, index, go(i), next(), prev(), el }`.
+
+### ListingGrid
+
+Listing cards in a grid with an infeed ad every few cards; the next page loads near the end behind skeleton cards.
+
+```vue
+<template>
+  <ListingGrid :items="results" :load="(page) => api.search(query, page)" :card="{ format: baht }" :load-ad="(n) => ads.next(n)" />
+</template>
+```
+
+- `items`: page 1 (ListingCard options); a new array starts again from it (a new search). `load(page)` → a promise of the next items (`[]` = the end).
+- `auto` (false = a "Load more" button), `margin`, `skeletons`, `layout`, `min`, `card` (options for every card), `render(item, i)` → HTML string for your own card, `load-ad(n)`, `ad-first`, `ad-every`, `ad` (AdSlot options), `words`.
+- `@save(saved, id, item)`, `@open(id, event, item)`, `@load(items, page)`, `@ad-impression(info)`, `@ad-click(info)`.
+- Template ref → `{ items, page, loading, done, cards, ads, more(), append(items), reset(items?), el }`.
+
+### SellerBadge
+
+Who you rent from: photo or initials, name, a Verified seal, a "Top lender" tag, rating, rentals and reply time; `'row'` or `'card'` (with Contact and Follow).
+Drawn on the server (same HTML as `sellerBadge()`); when it first comes into view the seal draws itself and the numbers count up.
+
+```vue
+<template>
+  <SellerBadge :name="owner.name" :photo="owner.photo" verified level="top" :rating="4.9" :reviews="128" :rentals="312"
+               :reply="45" :since="2021" layout="card" v-model:following="follows" @contact="openChat" />
+</template>
+```
+
+- `v-model:following`: the Follow heart; `@follow(on, badge)` may return a promise (if it fails both go back).
+- `name`, `photo`, `initials`, `tone`, `href`, `verified`, `level`, `location`, `rating`, `reviews`, `rentals`, `reply` (minutes or text), `since`, `layout`, `actions` (`'contact'`, `'follow'` or `{ id, label, icon, primary }`), `words`.
+- `@contact(badge)`, `@action(id, badge)`. Template ref → `{ following, setFollowing(on), el }`.
+
+### AdSlot
+
+A place for an ad that keeps its size from the start, loads when scrolled near, and reports viewable impressions and clicks.
+
+```vue
+<template>
+  <AdSlot size="leaderboard" :load="(info) => ads.fetch('home-top', info)" :fallback="{ href: '/advertise', text: 'Advertise here' }"
+          @impression="(info) => ads.seen(info)" />
+</template>
+```
+
+- `size`: `'leaderboard'` `'mobile-banner'` `'rectangle'` `'skyscraper'` `'billboard'` `'infeed'` or `{ w, h }`.
+- `load(info)` → `{ html }`, `{ image, href, title, text, brand, cta }` or `null` (sync or a promise). `fallback`: `null` folds it away, a creative, or `{ href, text, sub }` for a house ad.
+- `lazy`, `margin`, `label`, `target`, `index`, `words`. A new `size`, `label` or `words` redraws and asks again.
+- `@impression(info)` (≥ 50 % in view for 1 s), `@click(info)`, `@load(info)`, `@error(err)`.
+- Template ref → `{ loaded, state, creative, reload(), update, el }`.
+
 ## Action buttons
 
 ### LikeButton
@@ -1167,6 +1350,22 @@ const day = ref(null)   // 'YYYY-MM-DD'
 - `@select(day, hm)` with `day = { date, value, level }`; `end` (default today), `weeks`, `week-start`, `levels`, `tone`, `format(v)`, `locale`, `words`
 - The scroll area reaches 4px past its box (room for the focus ring): give its container a little padding
 - ref: `value`, `set(data)`, `select(date | null)`, `el`
+
+### AdStats
+
+How an ad is doing: impressions, clicks, click rate, spend and cost per click that count up with ▲ / ▼ against the last period, a daily chart, campaign days and status.
+
+```vue
+<template>
+  <AdStats title="Top of search" :daily="rows" :previous="lastWeek" :spend="840" start="2026-12-01" end="2026-12-14"
+           :actions="['pause', 'extend']" :format="baht" @action="(id) => api.campaign(id)" />
+</template>
+```
+
+- `daily`: `[{ date, impressions, clicks, spend }]`. `previous` (totals) or `compare` (rows) for the ▲ / ▼.
+- `title`, `sub`, `spend`, `start`, `end`, `today`, `status`, `actions` (`'pause'`, `'extend'` or `{ id, label, icon, primary }`), `clicks-as` (`'bars'` `'line'`), `chart`, `format`, `number`, `date`, `words`.
+- Every changed prop goes through `update()`: numbers count on from where they were and the chart morphs.
+- `@action(id, ad)` may return a promise. Template ref → `{ totals, status, update, el }`.
 
 ## Text & scroll motion
 
@@ -2107,6 +2306,66 @@ A card that rises when the pointer rests on the default slot (or it gets focus).
 - `delay`, `hide-delay`, `align` (`'start'` `'center'` `'end'`), `width`, `touch`, `card-class`, `@open`, `@close`.
 - `HoverCardBody`: `title`, `sub`, `image`, `initials`, `tone`, `body`, `meta`, `cover`, plus a default slot.
 - Template ref → `{ open(), close(), isOpen, el }`.
+
+### ShareButton
+
+A Share button (drawn on the server, same HTML as `shareBtn()`): on a phone the device's own share sheet, elsewhere a panel with
+LINE, Facebook, X, email and "Copy link".
+
+```vue
+<template>
+  <ShareButton :url="`https://rent.example/bikes/${bike.id}`" :title="bike.name" variant="primary" @share="(t) => track('share', t)" />
+</template>
+```
+
+- `url`, `title`, `text`: text or `() => text` (default: this page). `label`, `icon-only`, `variant` (`''` `'primary'` `'ghost'`), `size`.
+- `targets` (ids, or your own `{ id, label, href, icon }`), `native` (`'mobile'` `true` `false`), `align`, `reset`, `words`.
+- `@share(target)`, `@open(panel)`, `@close`. Template ref → `{ open(), close(), isOpen, el }`.
+
+### FilterBar
+
+Filter buttons with small panels (ticks, a price range, a place search, dates, on / off), removable chips and a result count; one bottom sheet on phones.
+
+```vue
+<template>
+  <FilterBar v-model="filters" :filters="[{ id: 'type', type: 'options', label: 'Category', options: types },
+                                          { id: 'price', type: 'range', label: 'Price', min: 0, max: 2000 }]"
+             :count="(f) => api.count(f)" @apply="search" />
+</template>
+```
+
+- `v-model`: `{ id: value }` (filters that are off are left out): options → an array, range → `[lo, hi]`, search → the value, dates → `{ start, end }`, toggle → `true`.
+- `filters`: `{ id, type: 'options' | 'range' | 'search' | 'dates' | 'toggle', label, … }`. `inline` (4), `count(value)` → number or promise, `delay`, `chips`, `locale`, `words`.
+- `@change(value)`, `@apply(value)`. Template ref → `{ value, count, set, clear(), open(id?), close(), refresh(), el }`.
+
+### ReportButton
+
+A quiet "Report listing" link (or `look="button"`) that opens the report dialog. `once`: after a sent report it becomes a disabled "Reported".
+
+```vue
+<template>
+  <ReportButton :subject="`${bike.name} · ${bike.city}`" once :on-submit="(r) => api.report(bike.id, r)" />
+</template>
+```
+
+- Every ReportDialog option below, plus `look`, `once` and `@result(result | null)`. `words.button` / `words.reported` for its own text.
+- Template ref → `{ open(), reported, el }`.
+
+### ReportDialog
+
+A two-step report dialog: reason cards, then details (with a counter), screenshots and an email; busy while sending, then a drawn thank-you.
+
+```vue
+<template>
+  <ReportDialog v-model:open="reporting" :subject="review.title" ask-email :on-submit="(r) => api.report(review.id, r)"
+                @result="(r) => r && toast('Thanks, we will look at it')" />
+</template>
+```
+
+- `v-model:open`: true opens it, false closes it. Sent or closed from inside: `open` turns false and `@result(result | null)` runs
+  (`result = { reason, details, files?, email? }`); the thank-you stays until it closes itself (`auto-close`, ms).
+- `on-submit(result)` may return a promise; reject with a string to show your own words.
+- `reasons`, `subject`, `reason`, `details`, `require-details`, `min-length`, `max-length`, `allow-files`, `max-files`, `accept`, `max-size`, `ask-email`, `email`, `anchor`, `words`.
 
 ## App shell
 

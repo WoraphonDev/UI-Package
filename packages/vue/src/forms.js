@@ -1,5 +1,6 @@
 /* Form pieces from @gecko-ui-kit/components (multi-select, combobox, tags, sliders, rating, radio cards,
-   subscribe, password, sign-in, signature, uploads, pricing, date and time pickers, wizard).
+   subscribe, password, sign-in, signature, uploads, pricing, date and time pickers, wizard, inline edit, mentions,
+   money and phone, and the marketplace pieces: inspection pins, photo order, ad booking, boost picker).
    Most are mounted pieces: the vanilla code builds them inside one element; these components pass props in
    as options, keep the v-model value in step through the piece's own set(), and clean up on unmount.
    PasswordToggle and PasswordMeter's field are drawn by Vue; Wizard teleports your step slots into its panels;
@@ -541,4 +542,76 @@ export const PhoneInput = mounted('PhoneInput', withDefault(C.phoneInput), {
     defaultValue: null,
     value: (ph, v) => { if (v !== undefined && String(v ?? '').replace(/\D/g, '') !== ph.value) ph.set(v ?? ''); },
   }),
+});
+
+/* ---------- marketplace: inspection pins, photo order, ad booking, boost ---------- */
+
+/* Changed options applied in place: the v-model value (option `key`) with put(handle, value) when it differs from
+   what the piece holds, every other changed option with handle.update({ …changed }). A prop that was taken away
+   mounts the piece again (so its own default comes back). */
+const valueOr = (key, put) => (hd, next, prev) => {
+  const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
+  if (ks.some((k) => next[k] === undefined)) return false;
+  const patch = Object.fromEntries(ks.filter((k) => k !== key).map((k) => [k, next[k]]));
+  if (Object.keys(patch).length) hd.update(patch);
+  if (ks.includes(key)) put(hd, next[key]);
+  return true;
+};
+
+/**
+ * <InspectPins v-model="pins" image="/img/scooter-side.jpg" alt="Scooter, left side" stage="return" />
+ * Same as inspectPins(el, options): tap the picture to drop a numbered pin (kind, note, photo), drag it, list beside.
+ * v-model = the pins [{ id, x, y, kind, note, photo, stage }] (x, y in % of the picture); a new value is applied with
+ * set() (pins still there stay put, new ones drop in). Other props are applied with update().
+ * @change(pins, ins), @select(pin | null, ins), on-photo(file, pin) → URL | Promise.
+ * Template ref → { value, picture, set, add, remove, select, update, el }.
+ */
+export const InspectPins = mounted('InspectPins', withDefault(C.inspectPins), {
+  props: { ...anyProps('image', 'alt', 'backdrop', 'ratio', 'kinds', 'stage', 'onPhoto', 'max', 'words'), compare: B, readOnly: B, photos: B, list: B, onChange: Function, onSelect: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (ip, v) => { if (!same(v ?? [], ip.value)) ip.set(v ?? []); }),
+});
+
+/**
+ * <PhotoOrder v-model="listing.photos" :upload="(file, progress, { signal }) => api.upload(file, progress, signal)" :max="12" />
+ * Same as photoOrder(el, options): drag (or Alt + arrows) to reorder, the first is the cover, remove with Undo,
+ * a progress bar per upload and Retry. v-model = the uploaded photos in order [{ id, url, name }] (tiles still
+ * uploading are not in it yet); a new value is applied with set(). @change(photos, po), @reject(file, reason, po),
+ * @error(photo, error, po). Template ref → { photos, items, busy, set, add, remove, undo, move, makeCover, retry, open, el }.
+ */
+export const PhotoOrder = mounted('PhotoOrder', withDefault(C.photoOrder), {
+  props: { ...anyProps('max', 'accept', 'maxSize', 'upload', 'undo', 'words'), cover: B, onChange: Function, onReject: Function, onError: Function },
+  model: { event: 'onChange' },
+  update: inPlace({
+    defaultValue: null,
+    value: (po, v) => { if (v !== undefined && !same(v ?? [], po.photos)) po.set(v ?? []); },
+  }),
+});
+
+const adbSame = (a, b) => ['placement', 'from', 'to'].every((k) => String(a?.[k] ?? '') === String(b?.[k] ?? ''));
+/**
+ * <AdBooking v-model="booking" :placements="spots" :booked="(id) => api.soldDays(id)" :format="baht" @book="pay" />
+ * Same as adBooking(el, options): pick a spot on the small page map, then days on the calendar (sold-out and
+ * "1 left" days marked); the total rolls. v-model = { placement, from, to } ('YYYY-MM-DD' or null), applied with
+ * set(); other props redraw with update() and keep the value. @change(value, { days, total, placement }),
+ * @book({ placement, from, to, days, total }) may return a promise (false / reject = failed).
+ * Template ref → { value, total, days, set, update, refresh, go, el }.
+ */
+export const AdBooking = mounted('AdBooking', withDefault(C.adBooking), {
+  props: { ...anyProps('placements', 'booked', 'capacity', 'minDays', 'maxDays', 'min', 'max', 'locale', 'weekStart', 'format', 'words'), onChange: Function, onBook: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (ab, v) => { if (!adbSame(v, ab.value)) ab.set(v ?? null); }),
+});
+
+/**
+ * <BoostPicker v-model="plan" :plans="plans" :listing="{ title: bike.name, photos: bike.photos, price: bike.price }" :on-buy="(p) => api.boost(bike.id, p.id)" />
+ * Same as boostPicker(el, options): package cards with a stretchy rim on the choice, start / end dates, a pay
+ * button and a live preview of the listing card. v-model = the chosen plan id (null = none), applied with set()
+ * (no @change). Other props: update() (the same plans or listing again change nothing).
+ * @change(id, plan, boost), on-buy(plan, boost) → may return a promise. Template ref → { value, plan, card, set, setStart, update, el }.
+ */
+export const BoostPicker = mounted('BoostPicker', withDefault(C.boostPicker), {
+  props: { ...anyProps('plans', 'listing', 'start', 'format', 'locale', 'formatDate', 'words'), onChange: Function, onBuy: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (bo, v) => { if (String(v ?? '') !== String(bo.value ?? '')) bo.set(v ?? null, { silent: true }); }),
 });

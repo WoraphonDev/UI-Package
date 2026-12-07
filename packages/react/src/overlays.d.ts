@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import type { HostProps, Mounted } from './core.js';
 
 /** An element, a ref to one, or (where it says so) a CSS selector. */
 export type AnchorLike = HTMLElement | React.RefObject<HTMLElement | null> | null | undefined;
@@ -497,5 +498,149 @@ export interface HoverCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 
 export const HoverCard: React.ForwardRefExoticComponent<HoverCardProps & React.RefAttributes<HoverCardHandle>>;
 /** The ready-made card layout: avatar, name, a line, text and label / value rows. */
 export function HoverCardBody(props: HoverCardBodyProps & { children?: React.ReactNode }): React.ReactElement;
+
+/* ---------------- ShareButton ---------------- */
+export interface ShareTarget { id: string; label?: string; href?: string | ((d: { url: string; title: string; text: string }) => string); /** An <svg> string. */ icon?: string }
+export interface ShareButtonHandle {
+  open(x?: { native?: boolean | 'mobile' }): void;
+  close(): void;
+  readonly isOpen: boolean;
+  readonly el: HTMLButtonElement | null;
+}
+export interface ShareButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'title'> {
+  /** What is shared (default: the page). A string or () => string. */
+  url?: string | (() => string);
+  title?: string | (() => string);
+  text?: string | (() => string);
+  /** Order and choice (default ['line', 'facebook', 'x', 'email', 'copy']), or your own targets. */
+  targets?: (string | ShareTarget)[];
+  /** The device's share sheet: 'mobile' (default: touch screens that have it) | true | false (always the panel). */
+  native?: 'mobile' | boolean;
+  align?: 'start' | 'center' | 'end';
+  /** ms before "Copied" rolls back (1600). */
+  reset?: number;
+  words?: Partial<Record<'share' | 'title' | 'line' | 'facebook' | 'x' | 'email' | 'copy' | 'copied' | 'failed' | 'announce', string>>;
+  /** The button's text (default words.share); with iconOnly its aria-label. */
+  label?: string;
+  iconOnly?: boolean;
+  variant?: '' | 'primary' | 'ghost';
+  size?: '' | 'sm' | 'lg';
+  /** 'line' | 'facebook' | 'x' | 'email' | 'copy' | 'native' | your id. */
+  onShare?: (target: string, sh: ShareButtonHandle) => void;
+  onOpen?: (panel: HTMLElement) => void;
+  onClose?: () => void;
+  /** Your own content instead of the label (the share glyph stays in front). */
+  children?: React.ReactNode;
+}
+/** <ShareButton url={link} title={bike.name} /> — the phone's share sheet, or a panel with LINE, Facebook, X, email and Copy link. */
+export const ShareButton: React.ForwardRefExoticComponent<ShareButtonProps & React.RefAttributes<ShareButtonHandle>>;
+
+/* ---------------- FilterBar ---------------- */
+export type FilterOption = string | number | [string | number, string?] | { value: string | number; label?: string; count?: number; sub?: string };
+interface FilterBase { id: string; label: string; /** Extra options for the RangeSlider / DateRange inside. */ picker?: Record<string, unknown> }
+export type FilterDef = FilterBase & (
+  | { type: 'options'; options: FilterOption[]; /** Several at once (default true). */ multi?: boolean }
+  | { type: 'range'; min: number; max: number; step?: number; format?: (n: number) => string; histogram?: number[]; marks?: unknown; inputs?: boolean; minGap?: number }
+  | { type: 'search'; options: FilterOption[]; placeholder?: string }
+  | { type: 'dates'; min?: string; max?: string; minDays?: number; maxDays?: number; disabled?: unknown; locale?: string; weekStart?: number; count?: boolean }
+  | { type: 'toggle'; hint?: string }
+);
+/** { [filterId]: value }: options → an array (or one value with multi: false), range → [lo, hi], search → the value,
+    dates → { start, end }, toggle → true. Inactive filters are left out. */
+export type FilterValue = Record<string, unknown>;
+export interface FilterBarHandle {
+  readonly value: FilterValue;
+  /** The last result count (null until count() answers). */
+  readonly count: number | null;
+  /** From code (no onChange); filters left out are cleared. */
+  set(value: FilterValue): FilterBarHandle;
+  /** Clear every filter (calls onChange). */
+  clear(): FilterBarHandle;
+  open(id?: string): FilterBarHandle;
+  close(): FilterBarHandle;
+  /** Ask count() again now. */
+  refresh(): FilterBarHandle;
+  update(options: Partial<FilterBarProps>): FilterBarHandle;
+  destroy(): void;
+}
+export interface FilterBarProps {
+  filters: FilterDef[];
+  /** The chosen filters (controlled; applied in place). */
+  value?: FilterValue;
+  defaultValue?: FilterValue;
+  /** Filters shown as buttons on wide screens (4); the rest go under "More". */
+  inline?: number;
+  /** Results for these filters (asked again `delay` ms after a change). */
+  count?: (value: FilterValue) => number | null | Promise<number | null>;
+  delay?: number;
+  /** Removable chips under the bar (default true). */
+  chips?: boolean;
+  locale?: string;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  onChange?: (value: FilterValue, fb: FilterBarHandle) => void;
+  /** The "Show … results" button. */
+  onApply?: (value: FilterValue, fb: FilterBarHandle) => void;
+}
+/** <FilterBar filters={filters} value={value} onChange={setValue} /> — filter buttons with panels, chips and a rolling count. */
+export const FilterBar: React.ForwardRefExoticComponent<FilterBarProps & HostProps & React.RefAttributes<Mounted<FilterBarHandle>>>;
+
+/* ---------------- report ---------------- */
+export interface ReportReason { id: string; label?: string; hint?: string }
+export interface ReportData { reason: string; details: string; files?: File[]; email?: string }
+export interface ReportDialogOptions {
+  /** Default: scam, photos, price, prohibited, spam, other. */
+  reasons?: (string | ReportReason)[] | null;
+  /** What is reported, shown on top ('Honda Click 125 · Chiang Mai'). */
+  subject?: string;
+  /** Start with these filled in. */
+  reason?: string | null;
+  details?: string;
+  /** Reasons that need a description (default ['other']; true = all, false = none). */
+  requireDetails?: string[] | boolean;
+  minLength?: number;
+  maxLength?: number;
+  /** Screenshots (data.files). */
+  allowFiles?: boolean;
+  maxFiles?: number;
+  accept?: string;
+  /** MB each. */
+  maxSize?: number;
+  /** Ask for an email (data.email). */
+  askEmail?: boolean;
+  email?: string;
+  /** Send it; a rejected promise shows words.failed (reject with a string to show your own words). */
+  onSubmit?: (data: ReportData) => unknown;
+  /** ms the thank-you stays before it closes (2600; 0 = until Close). */
+  autoClose?: number;
+  words?: Record<string, unknown>;
+}
+export interface ReportButtonHandle {
+  readonly reported: boolean;
+  /** Open the dialog: its promise of the data, or null. */
+  open(): Promise<ReportData | null> | null;
+  destroy(): void;
+}
+export interface ReportButtonProps extends ReportDialogOptions {
+  /** 'link' (quiet text with a flag; default) | 'button'. */
+  look?: 'link' | 'button';
+  /** After a sent report it turns into a disabled "Reported". */
+  once?: boolean;
+  /** What the dialog gave back (null when closed). */
+  onResult?: (result: ReportData | null) => void;
+}
+/** <ReportButton subject={bike.name} onSubmit={send} /> — a "Report listing" link that opens the report dialog. */
+export const ReportButton: React.ForwardRefExoticComponent<ReportButtonProps & HostProps & React.RefAttributes<Mounted<ReportButtonHandle>>>;
+export interface ReportDialogProps extends ReportDialogOptions {
+  /** Opens when it turns true; turning it false closes it (a sent report's thank-you is left to finish). */
+  open: boolean;
+  /** Called with false once the dialog is done (sent or closed): set open to false here. */
+  onOpenChange?: (open: boolean) => void;
+  /** The data once sent, or null when closed without sending. */
+  onResult?: (result: ReportData | null) => void;
+  /** The dialog grows out of it (desktop). */
+  anchor?: AnchorLike;
+}
+/** <ReportDialog open={open} onOpenChange={setOpen} onSubmit={send} /> — the two-step report dialog, opened by state. */
+export function ReportDialog(props: ReportDialogProps): null;
 
 export {};

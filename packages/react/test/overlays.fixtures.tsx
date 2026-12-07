@@ -3,6 +3,7 @@ import {
   Modal, Drawer, Button, Popover, Menu, ContextMenu, Tooltip, toast, confirm, useConfirm, CookieBanner, LoadingBar, useLoadingBar,
   CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   type CookieBannerHandle, type TourHandle, type PopoverHandle, type MenuHandle, type ContextMenuHandle, type LoadingBarHandle,
+  ShareButton, FilterBar, ReportButton, ReportDialog, type ShareButtonHandle, type FilterDef, type FilterValue, type FilterBarHandle, type Mounted,
 } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
@@ -199,6 +200,53 @@ function Profile({ log }: { log: (...a: unknown[]) => void }) {
     <button type="button" className="open" onClick={() => r.current?.open()}>open</button>
     <button type="button" className="close" onClick={() => r.current?.close()}>close</button>
   </p>;
+}
+
+/* ---------------- marketplace overlays ---------------- */
+function ShareDemo({ log }: { log: Log }) {
+  const r = useRef<ShareButtonHandle>(null);
+  return <>
+    <ShareButton ref={r} url="https://motorent.example/bikes/click-125" title="Honda Click 125" native={false} className="mine"
+      onShare={(target) => log('share', target)} onOpen={() => log('open')} onClose={() => log('close')} />
+    <ShareButton iconOnly label="Share this bike" url={() => 'https://motorent.example/bikes/nmax'} native={false} className="round" />
+    <button type="button" className="open" onClick={() => r.current?.open()}>open</button>
+    <button type="button" className="close" onClick={() => r.current?.close()}>close</button>
+  </>;
+}
+
+const FILTERS: FilterDef[] = [
+  { id: 'type', type: 'options', label: 'Category', options: [{ value: 'bike', label: 'Motorbikes', count: 84 }, { value: 'car', label: 'Cars', count: 21 }, { value: 'bicycle', label: 'Bicycles', count: 9 }] },
+  { id: 'price', type: 'range', label: 'Price', min: 0, max: 2000, step: 50, format: (n) => '฿' + n },
+  { id: 'deliver', type: 'toggle', label: 'Free delivery', hint: 'They bring it to you' },
+];
+function FilterDemo({ log }: { log: Log }) {
+  const [value, setValue] = useState<FilterValue>({ type: ['bike'] });
+  const r = useRef<Mounted<FilterBarHandle>>(null);
+  return <>
+    <FilterBar ref={r} filters={FILTERS} value={value} count={(v) => 100 - Object.keys(v).length * 10} delay={50}
+      onChange={(v) => { setValue(v); log('change', Object.keys(v).join()); }} onApply={(v) => log('apply', Object.keys(v).join())} />
+    <button type="button" className="server" onClick={() => setValue({ type: ['car'], deliver: true })}>server</button>
+    <button type="button" className="open-type" onClick={() => r.current?.open('type')}>open</button>
+    <button type="button" className="close-all" onClick={() => r.current?.close()}>close</button>
+    <output>{JSON.stringify(value)}</output>
+  </>;
+}
+
+function ReportBtnDemo({ log }: { log: Log }) {
+  return <ReportButton subject="Honda Click 125 · Nimman" once autoClose={400}
+    onSubmit={(data) => { log('submit', data.reason, data.details.length > 20); return Promise.resolve(); }}
+    onResult={(res) => log('result', res?.reason ?? null)} />;
+}
+
+function ReportDialogDemo({ log }: { log: Log }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <button type="button" className="report" onClick={() => setOpen(true)}>Report</button>
+    <button type="button" className="shut" onClick={() => setOpen(false)}>shut</button>
+    <ReportDialog open={open} subject="Yamaha NMAX · Old Town" reasons={['scam', 'photos', 'other']}
+      onOpenChange={(o) => { setOpen(o); log('open', o); }} onResult={(res) => log('result', res)} />
+    <output>{open ? 'open' : 'closed'}</output>
+  </>;
 }
 
 export default [
@@ -507,6 +555,91 @@ export default [
       await t.click('.close'); await t.sleep(500);
       const c2 = document.querySelector<HTMLElement>('.gk-hcard');
       if (c2 && c2.offsetParent && getComputedStyle(c2).visibility !== 'hidden') return 'did not close';
+    },
+  },
+  {
+    name: 'ShareButton · panel and targets',
+    render: ({ log }) => <ShareDemo log={log} />,
+    check: async (root, t) => {
+      const b = t.$('button.gk-btn.gk-share-btn.mine');
+      if (!b || !b.querySelector('svg') || b.querySelector('span')?.textContent !== 'Share') return 'markup differs from shareBtn()';
+      if (b.hasAttribute('title')) return 'the share title landed on the button as a tooltip';
+      const round = t.$('button.gk-iconbtn.gk-share-btn.round');
+      if (!round || round.getAttribute('aria-label') !== 'Share this bike') return 'iconOnly button wrong';
+      await t.click(b); await t.sleep(400);
+      const panel = $('.gk-share');
+      if (!panel || panel.querySelectorAll('.gk-share__t').length !== 4 || !panel.querySelector('.gk-share__copy')) return 'panel not shown with 4 targets + copy';
+      if (b.getAttribute('aria-expanded') !== 'true') return 'aria-expanded not true';
+      if (!panel.querySelector<HTMLAnchorElement>('.gk-share__t--x')!.href.includes(encodeURIComponent('https://motorent.example/bikes/click-125'))) return 'url not used';
+      const stop = (e: Event) => e.preventDefault();
+      document.addEventListener('click', stop, true);
+      try { await t.click(panel.querySelector('.gk-share__t--line')); } finally { document.removeEventListener('click', stop, true); }
+      await t.sleep(500);
+      if (!t.logged.some((x) => x[0] === 'share' && x[1] === 'line')) return 'onShare: ' + JSON.stringify(t.logged);
+      if ($('.gk-share') && !$('.gk-share')!.closest('.gk-is-closing, [data-closing]') && t.logged.at(-1)?.[0] !== 'close') return 'picking a target did not close the panel';
+      await t.click('.open'); await t.sleep(400);
+      if (!$('.gk-share')) return 'ref.open() did not open it';
+      await t.click('.close'); await t.sleep(400);
+      if (t.logged.filter((x) => x[0] === 'close').length < 2) return 'onClose: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'FilterBar · controlled',
+    render: ({ log }) => <FilterDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="FilterBar"] > *');
+      if (!box || !t.$('.gk-fbar .gk-fbar__bar')) return 'markup differs from filterBar()';
+      const chips = () => t.$$('.gk-fbar__chip:not(.gk-is-gone)').map((c) => c.dataset.key).join();
+      if (!/^type/.test(chips())) return 'value chip missing: ' + chips();
+      await t.sleep(300);
+      if (!/90/.test(t.$('.gk-fbar__count')?.textContent || '')) return 'count not shown: ' + t.$('.gk-fbar__count')?.textContent;
+      await t.click('.server'); await t.sleep(400);
+      if (chips().split(',').length !== 2 || !/deliver/.test(chips())) return 'a new value was not applied: ' + chips();
+      if (t.logged.length) return 'a value from props called onChange';
+      if (t.$('[data-gecko="FilterBar"] > *') !== box) return 'remounted on a value change';
+      await t.click(t.$('.gk-fbar__chip[data-key^="deliver"]')); await t.sleep(400);
+      if (t.logged[0]?.[0] !== 'change' || t.logged[0]?.[1] !== 'type' || t.$('output')!.textContent !== '{"type":["car"]}') return 'removing a chip did not reach state: ' + JSON.stringify(t.logged) + t.$('output')!.textContent;
+      await t.click('.open-type'); await t.sleep(500);
+      if (!$('.gk-fbar-pop, .gk-fbar-sec')) return 'open() did not show the panel';
+      await t.click('.close-all'); await t.sleep(500);
+    },
+  },
+  {
+    name: 'ReportButton · send a report',
+    render: ({ log }) => <ReportBtnDemo log={log} />,
+    check: async (root, t) => {
+      const b = t.$<HTMLButtonElement>('[data-gecko="ReportButton"] button.gk-rptbtn.gk-rptbtn--link');
+      if (!b || b.textContent !== 'Report listing') return 'markup differs from reportButton()';
+      await t.click(b); await t.sleep(500);
+      if (!$('.gk-rpt') || !/Honda Click 125/.test($('.gk-rpt__subject')?.textContent || '')) return 'dialog not open with the subject';
+      await t.click($('.gk-rpt__reason[data-id="photos"]')); await t.sleep(150);
+      await t.click($('.gk-rpt__next')); await t.sleep(500);
+      const ta = $<HTMLTextAreaElement>('.gk-rpt textarea')!;
+      ta.value = 'The photos show a newer bike than the one at the shop.'; ta.dispatchEvent(new Event('input', { bubbles: true }));
+      await t.click($('.gk-rpt__next')); await t.sleep(500);
+      if (!t.logged.some((x) => x[0] === 'submit' && x[1] === 'photos' && x[2] === true)) return 'onSubmit: ' + JSON.stringify(t.logged);
+      if (!t.logged.some((x) => x[0] === 'result' && x[1] === 'photos')) return 'onResult: ' + JSON.stringify(t.logged);
+      await t.sleep(900);
+      if (!b.classList.contains('gk-is-reported') || !b.disabled) return 'once did not mark it Reported';
+    },
+  },
+  {
+    name: 'ReportDialog · open state',
+    render: ({ log }) => <ReportDialogDemo log={log} />,
+    check: async (root, t) => {
+      if ($('.gk-rpt')) return 'open={false} showed the dialog';
+      await t.click('.report'); await t.sleep(500);
+      if (!$('.gk-rpt') || document.querySelectorAll('.gk-rpt__reason').length !== 3) return 'open={true} did not open it with 3 reasons';
+      await t.click($('.gk-rpt__back')); await t.sleep(600);
+      if (!t.logged.some((x) => x[0] === 'result' && x[1] === null)) return 'onResult(null): ' + JSON.stringify(t.logged);
+      if (!t.logged.some((x) => x[0] === 'open' && x[1] === false) || t.$('output')!.textContent !== 'closed') return 'onOpenChange(false): ' + JSON.stringify(t.logged);
+      if ($('.gk-rpt')) return 'dialog still on screen';
+      await t.click('.report'); await t.sleep(500);
+      if (!$('.gk-rpt')) return 'did not open again';
+      const n = t.logged.length;
+      await t.click('.shut'); await t.sleep(600);
+      if ($('.gk-rpt')) return 'open={false} did not close it';
+      if (t.logged.length !== n) return 'closing from props called back: ' + JSON.stringify(t.logged.slice(n));
     },
   },
 ] satisfies Fixture[];

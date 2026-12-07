@@ -869,4 +869,382 @@ export interface CompareTableProps extends HostProps {
 /** <CompareTable plans={plans} features={features} highlight="plus" /> — plans side by side. */
 export const CompareTable: React.ForwardRefExoticComponent<CompareTableProps & Ref<CompareTableHandle>>;
 
+/* ---------------- Checklist ---------------- */
+export interface ChecklistItem { id?: string | number; text: string; done?: boolean; [key: string]: unknown }
+export interface ChecklistHandle {
+  readonly items: (ChecklistItem & { id: string; done: boolean })[];
+  add(text: string): ChecklistItem;
+  /** Same ids in the same order: ticks and words change in place; else it redraws (no onChange). */
+  set(items: ChecklistItem[]): ChecklistHandle;
+  toggle(id: string | number, done?: boolean): ChecklistHandle;
+  remove(id: string | number): ChecklistHandle;
+  update(options: Partial<ChecklistProps>): ChecklistHandle;
+  destroy(): void;
+}
+export interface ChecklistProps extends Omit<HostProps, 'title'> {
+  /** The items (controlled; applied in place). */
+  value?: ChecklistItem[];
+  defaultValue?: ChecklistItem[];
+  /** The heading: true (words.title), your text, or false for none. */
+  title?: boolean | string;
+  /** Ticked items move into a folded "Done (n)" group. */
+  hideDone?: boolean;
+  /** What people may do (all true by default). */
+  add?: boolean;
+  edit?: boolean;
+  remove?: boolean;
+  sort?: boolean;
+  readOnly?: boolean;
+  /** When all are done: 'glow' (default) | 'confetti' | false. */
+  celebrate?: 'glow' | 'confetti' | false;
+  words?: Words<'title' | 'add' | 'addButton' | 'remove' | 'edit' | 'move' | 'done' | 'allDone' | 'progress' | 'hint' | 'added' | 'removed' | 'moved' | 'empty'>;
+  onChange?: (items: (ChecklistItem & { id: string; done: boolean })[], list: ChecklistHandle) => void;
+}
+/** <Checklist value={steps} onChange={setSteps} /> — sub-tasks with a drawn strike-through and a progress bar. */
+export const Checklist: React.ForwardRefExoticComponent<ChecklistProps & Ref<ChecklistHandle>>;
+
+/* ---------------- Gantt ---------------- */
+export interface GanttTask {
+  id: string | number;
+  name: string;
+  /** 'YYYY-MM-DD'. */
+  start: string;
+  /** 'YYYY-MM-DD', the last day of work (counts). Ignored for a milestone. */
+  end?: string;
+  /** 0–100. */
+  progress?: number;
+  /** Ids of tasks that must end before this one starts. */
+  deps?: (string | number)[];
+  group?: string;
+  who?: string;
+  /** Any CSS colour. */
+  color?: string;
+  /** A diamond on its start day. */
+  milestone?: boolean;
+  [key: string]: unknown;
+}
+export interface GanttHandle {
+  readonly tasks: GanttTask[];
+  /** First and last day shown ('YYYY-MM-DD'). */
+  readonly from: string;
+  readonly to: string;
+  /** New tasks: bars glide to their new days (no onChange). */
+  set(tasks: GanttTask[]): GanttHandle;
+  update(options: Partial<GanttProps>): GanttHandle;
+  scrollTo(date: DateLike, smooth?: boolean): unknown;
+  destroy(): void;
+}
+export interface GanttProps extends HostProps {
+  /** The tasks (controlled; bars glide in place). */
+  value?: GanttTask[];
+  defaultValue?: GanttTask[];
+  /** First and last day shown (default: from the tasks). */
+  from?: DateLike;
+  to?: DateLike;
+  /** px per day (default from CSS --gk-gt-day). */
+  dayWidth?: number;
+  /** px for the names column (default from CSS --gk-gt-label). */
+  labelWidth?: number;
+  readOnly?: boolean;
+  /** 'push' later tasks along (default) | 'warn' (the arrow turns red). */
+  onConflict?: 'push' | 'warn';
+  /** Header rows for task.group (default true). */
+  groups?: boolean;
+  /** Dependency arrows (default true). */
+  links?: boolean;
+  /** The day of the red line (default today; false = none). */
+  today?: DateLike | false;
+  scrollToToday?: boolean;
+  locale?: string;
+  /** The small line under a name. */
+  sub?: (task: GanttTask, days: number) => string;
+  words?: Words<'chart' | 'task' | 'today' | 'milestone' | 'day' | 'days' | 'done' | 'tasks' | 'pushed' | 'late' | 'hint'>;
+  onChange?: (tasks: GanttTask[], changed: GanttTask, plan: GanttHandle) => void;
+  onOpen?: (task: GanttTask, bar: HTMLElement, plan: GanttHandle) => void;
+}
+/** <Gantt value={tasks} onChange={setTasks} /> — a project plan with bars you drag and stretch. */
+export const Gantt: React.ForwardRefExoticComponent<GanttProps & Ref<GanttHandle>>;
+
+/* ---------------- PriceSummary ---------------- */
+export interface PriceExtra { id: string | number; label: string; price: number; /** 'unit' (× units, default) | 'once'. */ per?: 'unit' | 'once'; /** Ticked (default true). */ on?: boolean }
+export interface PriceDiscount { type: 'percent' | 'amount'; value: number; label?: string }
+export interface PriceLine { id: string; kind: string; label: string; amount: number; [key: string]: unknown }
+export interface PriceSummaryHandle {
+  readonly total: number;
+  readonly lines: PriceLine[];
+  readonly extras: (PriceExtra & { on: boolean })[];
+  /** Turn an extra on or off (flips it when on is left out). */
+  toggle(id: string | number, on?: boolean): PriceSummaryHandle;
+  update(options: Partial<PriceSummaryProps>): PriceSummaryHandle;
+  destroy(): void;
+}
+export interface PriceSummaryProps extends Omit<HostProps, 'title'> {
+  /** Price per unit (day, night, hour…). */
+  rate: number;
+  /** How many units (1). */
+  units?: number;
+  extras?: PriceExtra[];
+  /** Every extra gets a tick box inside the summary. */
+  toggleExtras?: boolean;
+  discount?: PriceDiscount | null;
+  /** A service fee: an amount or { value, type, label } (0 = none). */
+  fee?: number | { value: number; type?: 'percent' | 'amount'; label?: string };
+  deposit?: number;
+  /** 'separate' (refundable, not in the total; default) | 'included'. */
+  depositMode?: 'separate' | 'included';
+  /** Shows a coupon field: return a discount, or null when the code does not work. */
+  coupon?: (code: string) => PriceDiscount | null | Promise<PriceDiscount | null>;
+  /** Money. */
+  format?: (n: number) => string;
+  /** Rounding for % amounts. */
+  round?: (n: number) => number;
+  /** The heading: true, your text, or false. */
+  title?: boolean | string;
+  /** The "You save" tag (default true). */
+  saving?: boolean;
+  words?: Words<'title' | 'unit' | 'units' | 'base' | 'perUnit' | 'once' | 'extras' | 'discount' | 'fee' | 'deposit' | 'refundable' | 'depositNote' | 'total' | 'save' | 'coupon' | 'apply' | 'couponBad' | 'couponOk' | 'removeCoupon'>;
+  /** People ticking an extra or using a coupon. */
+  onChange?: (sum: { total: number; lines: PriceLine[]; extras: (PriceExtra & { on: boolean })[]; discount: PriceDiscount | null }, ps: PriceSummaryHandle) => void;
+}
+/** <PriceSummary rate={320} units={3} extras={extras} /> — a booking's breakdown whose amounts roll. */
+export const PriceSummary: React.ForwardRefExoticComponent<PriceSummaryProps & Ref<PriceSummaryHandle>>;
+
+/* ---------------- ReviewSummary ---------------- */
+export interface ReviewSummaryHandle {
+  /** The star bar picked (1–5) or null. */
+  readonly filter: number | null;
+  readonly value: number | null;
+  readonly average: number;
+  readonly total: number;
+  /** From code (no onFilter). */
+  setFilter(stars: number | null): ReviewSummaryHandle;
+  update(options: Partial<ReviewSummaryProps>): ReviewSummaryHandle;
+  destroy(): void;
+}
+export interface ReviewSummaryProps extends HostProps {
+  /** How many reviews gave each score. */
+  counts?: Partial<Record<1 | 2 | 3 | 4 | 5, number>>;
+  /** Or the reviews themselves. */
+  reviews?: ({ stars?: number; rating?: number } | number)[];
+  /** Your own average (default: from the counts). */
+  average?: number | null;
+  /** Sub-scores shown as small meters. */
+  aspects?: { label: string; score: number }[];
+  aspectMax?: number;
+  /** The star bar picked (1–5) or null for all (controlled; lit in place). */
+  value?: number | null;
+  defaultValue?: number | null;
+  /** Bars are buttons that filter (default true). */
+  filterable?: boolean;
+  barText?: 'count' | 'percent';
+  locale?: string;
+  words?: Words<'label' | 'reviews' | 'outOf' | 'filterBy' | 'bar' | 'showing' | 'all' | 'aspects' | 'aspect'>;
+  onFilter?: (stars: number | null, rs: ReviewSummaryHandle) => void;
+}
+/** <ReviewSummary counts={counts} value={stars} onFilter={setStars} /> — the average and five bars that filter. */
+export const ReviewSummary: React.ForwardRefExoticComponent<ReviewSummaryProps & Ref<ReviewSummaryHandle>>;
+
+/* ---------------- ListingCard ---------------- */
+export type ListingBadge = 'instant' | 'new' | (string & {}) | { text: string; icon?: string; tone?: string };
+/** What listingCard() draws (also the items of ListingGrid and BoostPicker's preview). */
+export interface ListingCardOptions {
+  id?: string | number;
+  /** The whole card links there (none = the title is a button; use onOpen). */
+  href?: string;
+  title: string;
+  photos?: (string | { src: string; alt?: string })[];
+  price?: number | null;
+  /** A key of words.units ('hour' | 'day' | 'night' | 'week' | 'month') or any word (default 'day'). */
+  unit?: string;
+  /** No rating = no stars; null also hides the "New" pill. */
+  rating?: number | null;
+  reviews?: number;
+  location?: string;
+  /** km (a number, through words.distance) or a text. */
+  distance?: number | string;
+  badges?: ListingBadge[];
+  promoted?: boolean;
+  saved?: boolean;
+  layout?: 'grid' | 'row';
+  /** Heading level of the title (3). */
+  heading?: number;
+  /** Photo box ratio ('4/3'). */
+  ratio?: string;
+  /** Money. */
+  format?: (n: number) => string;
+  words?: Partial<Record<'save' | 'prev' | 'next' | 'photos' | 'promoted' | 'instant' | 'new', string>> & {
+    photo?: (i: number, n: number) => string; per?: (unit: string) => string; units?: Record<string, string>;
+    rated?: (r: number, n: number) => string; reviews?: (n: string) => string; distance?: (km: number) => string;
+  };
+  /** Extra classes and raw attributes on the card. */
+  cls?: string;
+  attrs?: string;
+  [key: string]: unknown;
+}
+export interface ListingCardHandle {
+  readonly id: string | null;
+  readonly saved: boolean;
+  setSaved(on: boolean, x?: { silent?: boolean; animate?: boolean }): ListingCardHandle;
+  readonly promoted: boolean;
+  setPromoted(on: boolean, x?: { animate?: boolean }): ListingCardHandle;
+  /** The photo shown. */
+  readonly index: number;
+  go(i: number, animate?: boolean): ListingCardHandle;
+  next(): ListingCardHandle;
+  prev(): ListingCardHandle;
+  readonly el: HTMLElement;
+}
+export interface ListingCardProps extends Omit<ListingCardOptions, 'saved'> {
+  className?: string;
+  /** The heart (controlled). */
+  saved?: boolean;
+  defaultSaved?: boolean;
+  /** A new value pops the Promoted tag in (or away). */
+  promoted?: boolean;
+  /** The heart; return a promise that fails to put it back. */
+  onSave?: (saved: boolean, id: string | null, card: ListingCardHandle) => unknown;
+  /** The card was opened (link or photo); call event.preventDefault() for your router. */
+  onOpen?: (id: string | null, event: MouseEvent, card: ListingCardHandle) => void;
+  onPhoto?: (index: number, card: ListingCardHandle) => void;
+}
+/** <ListingCard title="Honda Click 125" photos={photos} price={320} /> — an item for rent with swipeable photos and a save heart. */
+export const ListingCard: React.ForwardRefExoticComponent<ListingCardProps & React.RefAttributes<ListingCardHandle>>;
+
+/* ---------------- ListingGrid ---------------- */
+export interface ListingGridHandle {
+  readonly items: ListingCardOptions[];
+  readonly page: number;
+  readonly loading: boolean;
+  readonly done: boolean;
+  readonly cards: ListingCardHandle[];
+  readonly ads: AdSlotHandle[];
+  /** Load the next page now. */
+  more(): unknown;
+  append(items: ListingCardOptions[]): ListingGridHandle;
+  /** Start again (with these items as page 1, or empty and load page 1). */
+  reset(items?: ListingCardOptions[]): ListingGridHandle;
+  update(options: Partial<ListingGridProps>): ListingGridHandle;
+  destroy(): void;
+}
+export interface ListingGridProps extends HostProps {
+  /** Listings on hand (page 1). New items start it again with them. */
+  items?: ListingCardOptions[];
+  /** The next page (1, 2, 3…); [] = the end; throw = an error with "Try again". */
+  load?: (page: number) => Promise<ListingCardOptions[]> | ListingCardOptions[];
+  /** Load when the end comes near (default true; false = a "Load more" button). */
+  auto?: boolean;
+  margin?: string;
+  /** Placeholder cards while loading (3). */
+  skeletons?: number;
+  layout?: 'grid' | 'row';
+  /** Smallest card width in px (240). */
+  min?: number;
+  /** ListingCard options for every card (format, words, unit…). */
+  card?: Partial<ListingCardOptions>;
+  /** Your own card markup (an HTML string) instead of listingCard(). */
+  render?: (item: ListingCardOptions, i: number) => string;
+  /** The n-th ad (0, 1, 2…); see AdSlot load. None = no ads. */
+  loadAd?: (n: number) => AdCreative | null | Promise<AdCreative | null>;
+  adFirst?: number;
+  /** One ad after every n cards (6; 0 = only the first). */
+  adEvery?: number;
+  /** More AdSlot options (fallback, label, margin, words). */
+  ad?: Partial<AdSlotProps>;
+  words?: Words<'more' | 'loading' | 'end' | 'error' | 'retry' | 'loaded' | 'empty'>;
+  onSave?: (saved: boolean, id: string | null, item: ListingCardOptions) => unknown;
+  onOpen?: (id: string | null, event: MouseEvent, item: ListingCardOptions) => void;
+  onLoad?: (items: ListingCardOptions[], page: number) => void;
+  onAdImpression?: (info: AdInfo) => void;
+  onAdClick?: (info: AdInfo) => void;
+}
+/** <ListingGrid items={page1} load={loadPage} loadAd={loadAd} /> — a feed of listing cards with in-feed ads. */
+export const ListingGrid: React.ForwardRefExoticComponent<ListingGridProps & Ref<ListingGridHandle>>;
+
+/* ---------------- SellerBadge ---------------- */
+export interface SellerAction { id: string; label?: string; icon?: string; primary?: boolean }
+export interface SellerBadgeHandle {
+  readonly following: boolean;
+  setFollowing(on: boolean): SellerBadgeHandle;
+  readonly el: HTMLElement;
+}
+export interface SellerBadgeProps {
+  name: string;
+  /** A photo URL, else initials on a tinted circle. */
+  photo?: string;
+  initials?: string;
+  tone?: string;
+  /** The name links to the profile. */
+  href?: string;
+  verified?: boolean;
+  /** 'top' ("Top lender") or a key you add to words.levels. */
+  level?: string;
+  /** A short line under the name (card layout). */
+  location?: string;
+  rating?: number | null;
+  reviews?: number | null;
+  rentals?: number | null;
+  /** Minutes (60 → "Replies within an hour") or your own text. */
+  reply?: number | string | null;
+  /** A year, 'YYYY-MM' or a Date (only the year shows). */
+  since?: number | string | Date | null;
+  layout?: 'row' | 'card';
+  /** Card buttons (default ['contact', 'follow']). */
+  actions?: (string | SellerAction)[];
+  /** The Follow heart (controlled). */
+  following?: boolean;
+  defaultFollowing?: boolean;
+  className?: string;
+  cls?: string;
+  words?: Partial<Record<'verified' | 'verifiedHint' | 'rating' | 'noRating' | 'contact' | 'follow' | 'following', string>> & {
+    levels?: Record<string, string>; reviews?: string | ((n: number) => string); rentals?: string | ((n: number) => string);
+    since?: (year: number | string) => string; reply?: (min: number) => string; ratingOf?: (r: string) => string;
+  };
+  onContact?: (s: SellerBadgeHandle) => void;
+  /** May return a promise: if it fails the heart goes back. */
+  onFollow?: (on: boolean, s: SellerBadgeHandle) => unknown;
+  onAction?: (id: string, s: SellerBadgeHandle) => void;
+}
+/** <SellerBadge name="Somchai P." verified rating={4.9} /> — who you would rent from, at a glance. */
+export const SellerBadge: React.ForwardRefExoticComponent<SellerBadgeProps & React.RefAttributes<SellerBadgeHandle>>;
+
+/* ---------------- AdSlot ---------------- */
+/** An ad: your own HTML, or a picture / text ad the slot draws. */
+export type AdCreative = { html: string } | { image?: string; href?: string; title?: string; alt?: string; text?: string; brand?: string; cta?: string };
+export type AdSize = 'leaderboard' | 'mobile-banner' | 'rectangle' | 'skyscraper' | 'billboard' | 'infeed' | { w: number; h: number };
+export interface AdInfo { size: string; fit: string; index: number; creative: AdCreative | null; house: boolean; slot: AdSlotHandle; href?: string; event?: Event }
+export interface AdSlotHandle {
+  readonly loaded: boolean;
+  readonly state: 'waiting' | 'loading' | 'shown' | 'fallback' | 'empty';
+  readonly creative: AdCreative | null;
+  /** Ask for a new ad (the old one fades out first). */
+  reload(): AdSlotHandle;
+  update(options: Partial<AdSlotProps>): AdSlotHandle;
+  destroy(): void;
+}
+export interface AdSlotProps extends HostProps {
+  /** Default 'rectangle'. */
+  size?: AdSize;
+  /** The ad (sync or a promise); null = no ad. */
+  load?: (info: AdInfo) => AdCreative | null | Promise<AdCreative | null>;
+  /** No ad: null folds away; a creative; { href, text, sub } = a house "Advertise here"; or a function returning one. */
+  fallback?: AdCreative | { href?: string; text?: string; sub?: string } | ((info: AdInfo) => unknown) | null;
+  /** Ask only when it comes near the screen (default true). */
+  lazy?: boolean;
+  margin?: string;
+  /** The "Ad" tag: true, your text, or false. */
+  label?: boolean | string;
+  /** e.g. '_blank' for creative links. */
+  target?: string;
+  /** Passed back in info (handy in feeds). */
+  index?: number;
+  words?: Words<'ad' | 'sponsored' | 'loading' | 'advertise' | 'advertiseSub'>;
+  /** Once per creative, when at least half has been on screen for one second. */
+  onImpression?: (info: AdInfo) => void;
+  onClick?: (info: AdInfo) => void;
+  onLoad?: (info: AdInfo) => void;
+  onError?: (error: unknown) => void;
+}
+/** <AdSlot size="rectangle" load={loadAd} /> — a place for an ad that keeps its size and counts viewable impressions. */
+export const AdSlot: React.ForwardRefExoticComponent<AdSlotProps & Ref<AdSlotHandle>>;
+
 export {};

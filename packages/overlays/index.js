@@ -342,3 +342,11 @@ export { loadingBar } from './src/loadingbar.js';
 export { cookieBanner } from './src/cookie.js';
 /** Hover card: rest the pointer (or keyboard focus) on a name and a small card with details grows out of it; it glides between names. See src/hovercard.js. */
 export { hoverCard, hoverCardHTML } from './src/hovercard.js';
+/** Share button: the phone's own share sheet, or a panel with LINE, Facebook, X, email and "Copy link" whose icon turns into a tick; bindAll wires [data-share] buttons. See src/share.js. */
+export { shareButton, shareBtn, bindShares, SHARE_TARGETS, SHARE_GLYPHS } from './src/share.js';
+/** Filter bar: filter buttons with popovers (ticks, price range, place search, dates, toggles), removable chips, a rolling result count; one bottom sheet on phones. See src/filterbar.js. */
+export { filterBar } from './src/filterbar.js';
+/** Report dialog: a two-step modal (reason cards → details, screenshots, email) whose height glides between steps; busy, inline errors, a drawn thank-you; reportButton() opens it. See src/report.js. */
+export { reportDialog, reportButton } from './src/report.js';
+import { bindShares as _bindShares } from './src/share.js';
+enhance((root) => _bindShares(root));

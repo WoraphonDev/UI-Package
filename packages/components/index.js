@@ -233,9 +233,39 @@ export { countdown } from './src/countdown.js';
 export { chat } from './src/chat.js';
 /** Compare table: plans in columns, a band that glides to the column you point at, ticks that draw in, one plan at a time on phones. See src/compare.js. */
 export { compareTable } from './src/compare.js';
+/** Inspection pins: tap a picture to drop numbered damage pins (kind, note, photo), drag them, list beside; pickup vs return stages, % positions. See src/inspect.js. */
+export { inspectPins } from './src/inspect.js';
+/** Price summary: rate × units, extras (tickable), discount, fee, deposit and total; amounts roll and lines grow in / fold away when anything changes. See src/pricesummary.js. */
+export { priceSummary } from './src/pricesummary.js';
+/** Checklist: sub-tasks with a drawn strike-through, progress bar and rolling count, drag / Alt+arrow reorder, inline add / edit / delete, folded done group. See src/checklist.js. */
+export { checklist } from './src/checklist.js';
+/** Gantt chart: tasks against days with progress, milestones, groups, today line and finish→start arrows; drag / stretch bars (snaps to days), push or warn on dependencies. See src/gantt.js. */
+export { gantt } from './src/gantt.js';
+/** Ad slot: a place for an ad that keeps its size from the start, loads when scrolled near behind a shimmer, falls back to a house ad or folds away, and reports viewable impressions and clicks. See src/adslot.js. */
+export { adSlot } from './src/adslot.js';
+/** Listing card: an item for rent with swipeable photos, price per day, stars, place, a save heart and Promoted / Instant book tags; the whole card is one link; bindAll wires .gk-lst cards. See src/listing.js. */
+export { listingCard, bindListing, bindListings } from './src/listing.js';
+/** Listing grid: listing cards with an infeed ad every few cards, more pages loaded near the end behind skeleton cards, new cards rising in. See src/listinggrid.js. */
+export { listingGrid } from './src/listinggrid.js';
+/** Boost picker: promotion packages with a stretchy rim that follows the choice, start / end dates, a pay button and a live listing preview that gains its Promoted tag. See src/boost.js. */
+export { boostPicker } from './src/boost.js';
+/** Ad booking: pick a spot on a small page map, days on a calendar with sold-out / "1 left" days, and a total that rolls; onBook may be async. See src/adbooking.js. */
+export { adBooking } from './src/adbooking.js';
+/** Review summary: big average with stars filled to the fraction, five bars that grow into view and filter by stars when tapped, sub-score meters. See src/reviews.js. */
+export { reviewSummary } from './src/reviews.js';
+/** Photo order: a listing's photos in a grid; drag (or Alt + arrows) to reorder, the first is the cover, remove with Undo, per-photo upload bar and Retry. See src/photoorder.js. */
+export { photoOrder } from './src/photoorder.js';
+/** Ad stats: impressions, clicks, click rate, spend and cost per click that count up with ▲ / ▼ vs the last period, a daily chart that draws in, campaign days and status. See src/adstats.js. */
+export { adStats } from './src/adstats.js';
+/** Seller badge: photo or initials, name, a Verified seal, a "Top lender" tag, rating, rentals, reply time; row or card (Contact + Follow); bindAll wires .gk-slr. See src/seller.js. */
+export { sellerBadge, bindSeller, bindSellers } from './src/seller.js';
 import { bindLikes as _bindLikes } from './src/like.js';
 import { bindBells as _bindBells } from './src/bell.js';
 import { bindCopies as _bindCopies } from './src/copy.js';
 enhance(_bindCopies);
 enhance(_bindLikes);
 enhance(_bindBells);
+import { bindListings as _bindListings } from './src/listing.js';
+import { bindSellers as _bindSellers } from './src/seller.js';
+enhance(_bindListings);
+enhance(_bindSellers);

@@ -66,7 +66,8 @@ for (const [dir, pj] of Object.entries(pkgs)) {
 
   for (const f of walk(base, new Set(['node_modules'])).filter((f) => f.endsWith('.js'))) {
     const src = readFileSync(f, 'utf8'), rel = relative(ROOT, f);
-    const re = /(?:^|\n)\s*(?:import|export)\s[^;]*?from\s*['"]([^'"]+)['"]|(?:^|\n)\s*import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
+    // `from` must follow a space, } or * (so a quoted 'from' option, e.g. anyProps('from', 'to'), is not read as an import)
+    const re = /(?:^|\n)\s*(?:import|export)\s[^;]*?[\s}*]from\s*['"]([^'"]+)['"]|(?:^|\n)\s*import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
     for (const m of src.matchAll(re)) {
       const spec = m[1] || m[2] || m[3];
       if (spec.startsWith('.')) { if (!existsSync(resolve(dirname(f), spec))) bad(rel, `imports ${spec}, which does not exist`); continue; }

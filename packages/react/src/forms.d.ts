@@ -1,5 +1,6 @@
 import type * as React from 'react';
 import type { HostProps, Mounted, DateLike } from './core.js';
+import type { ListingCardOptions } from './data.js';
 
 type Ref<H> = React.RefAttributes<Mounted<H>>;
 type MountedComponent<P, H> = React.ForwardRefExoticComponent<P & HostProps & Ref<H>>;
@@ -852,5 +853,213 @@ export interface PhoneInputProps {
 }
 /** <PhoneInput value={phone} onChange={setPhone} prefix="+66" /> — 081-234-5678 as you type. */
 export const PhoneInput: MountedComponent<PhoneInputProps, PhoneInputHandle>;
+
+/* ---------------- InspectPins ---------------- */
+/** One damage mark. x and y are % of the picture (0–100), so pins stay on the same spot at any size. */
+export interface InspectPin {
+  id?: string | number;
+  x: number;
+  y: number;
+  /** An id from `kinds` (default the first kind). */
+  kind?: string;
+  note?: string;
+  /** A photo URL. */
+  photo?: string;
+  /** The check it belongs to ('pickup' | 'return'; default the current `stage`). */
+  stage?: string;
+}
+export interface InspectKind { id: string; label: string; /** Any CSS colour. */ color?: string }
+export interface InspectPinsHandle {
+  /** The pins now (ids are strings). */
+  readonly value: Required<InspectPin>[];
+  /** The box the pins sit on. */
+  readonly picture: HTMLElement;
+  /** New pins: pins still there stay put, new ones drop in (no onChange). */
+  set(pins: InspectPin[]): InspectPinsHandle;
+  add(pin?: Partial<InspectPin>): Required<InspectPin> | null;
+  remove(id: string | number): unknown;
+  select(id: string | number | null): InspectPinsHandle;
+  update(options: Partial<InspectPinsProps>): InspectPinsHandle;
+  destroy(): void;
+}
+export interface InspectPinsProps {
+  /** The picture of the thing being checked. */
+  image?: string;
+  alt?: string;
+  /** Instead of an image: an HTML string (e.g. an <svg> outline) or an element. */
+  backdrop?: string | Element;
+  /** The box shape for a backdrop ('16 / 10'). */
+  ratio?: string;
+  /** The pins (controlled; applied in place). */
+  value?: InspectPin[];
+  defaultValue?: InspectPin[];
+  /** Default: scratch, dent, crack, missing part. */
+  kinds?: InspectKind[];
+  /** The check being done now ('pickup'): new pins get this stage. */
+  stage?: string;
+  /** Pins from another stage show faded and locked (default true). */
+  compare?: boolean;
+  readOnly?: boolean;
+  /** Let each pin carry a photo (default true). */
+  photos?: boolean;
+  /** Upload the photo and return its URL (default: a local object URL). */
+  onPhoto?: (file: File, pin: Required<InspectPin>) => string | Promise<string>;
+  /** Most pins allowed. */
+  max?: number;
+  /** Show the list of marks beside the picture (default true). */
+  list?: boolean;
+  words?: Partial<Record<'label' | 'hint' | 'marks' | 'empty' | 'emptyRead' | 'kind' | 'note' | 'notePlaceholder' | 'photo' | 'photoChange' | 'photoRemove' | 'photoFailed' | 'remove' | 'done' | 'close' | 'earlier' | 'full', string>>
+    & { mark?: (n: number) => string; added?: (n: number, kind: string) => string; removed?: (n: number) => string; moved?: (n: number) => string; stages?: Record<string, string> };
+  onChange?: (pins: Required<InspectPin>[], ins: InspectPinsHandle) => void;
+  onSelect?: (pin: Required<InspectPin> | null, ins: InspectPinsHandle) => void;
+}
+/** <InspectPins image={photo} value={pins} onChange={setPins} /> — tap a picture to mark damage. */
+export const InspectPins: MountedComponent<InspectPinsProps, InspectPinsHandle>;
+
+/* ---------------- PhotoOrder ---------------- */
+export interface OrderedPhoto { id?: string | number; url: string; name?: string; [key: string]: unknown }
+export interface PhotoOrderItem { id: string; url: string; name: string; status: 'done' | 'uploading' | 'error'; progress: number }
+export interface PhotoOrderHandle {
+  /** The value: uploaded photos in order, [0] is the cover. */
+  readonly photos: (OrderedPhoto & { id: string; name: string })[];
+  /** Every tile, with its upload state. */
+  readonly items: PhotoOrderItem[];
+  readonly busy: boolean;
+  /** A new list (the same list does nothing; never calls onChange). */
+  set(photos: (OrderedPhoto | string)[]): PhotoOrderHandle;
+  add(files: FileList | File[]): unknown[];
+  remove(id: string): unknown;
+  move(id: string, index: number): unknown;
+  makeCover(id: string): unknown;
+  retry(id: string): unknown;
+  undo(): unknown;
+  /** Open the file picker. */
+  open(): PhotoOrderHandle;
+  destroy(): void;
+}
+export interface PhotoOrderProps {
+  /** The photos in order (controlled; applied in place). */
+  value?: (OrderedPhoto | string)[];
+  defaultValue?: (OrderedPhoto | string)[];
+  /** Most photos (10; 0 = no limit). */
+  max?: number;
+  /** Like <input accept> ('image/*'). */
+  accept?: string;
+  /** MB per photo (10; 0 = no limit). */
+  maxSize?: number;
+  /** Upload a file; call onProgress(0…1). Resolve to its URL or { url, id }. None = keep the local URL. */
+  upload?: (file: File, onProgress: (fraction: number) => void, x: { signal: AbortSignal }) => Promise<string | { url: string; id?: string | number }>;
+  /** ms the Undo chip waits after a remove (5000; 0 = no undo). */
+  undo?: number;
+  /** The first photo is the cover (default true). */
+  cover?: boolean;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  onChange?: (photos: (OrderedPhoto & { id: string; name: string })[], po: PhotoOrderHandle) => void;
+  onReject?: (file: File, reason: 'type' | 'size' | 'count', po: PhotoOrderHandle) => void;
+  onError?: (photo: PhotoOrderItem, error: unknown, po: PhotoOrderHandle) => void;
+}
+/** <PhotoOrder value={photos} onChange={setPhotos} /> — arrange a listing's photos; the first is the cover. */
+export const PhotoOrder: MountedComponent<PhotoOrderProps, PhotoOrderHandle>;
+
+/* ---------------- AdBooking ---------------- */
+export interface AdPlacement {
+  id: string | number;
+  label: string;
+  /** Price per day. */
+  price: number;
+  /** A size note ('728 × 90'). */
+  size?: string;
+  /** Where it sits on the little page map (default 'feed'). */
+  area?: 'top' | 'side' | 'feed' | 'bottom';
+  /** Ads that can share the spot on one day (default: the capacity prop). */
+  capacity?: number;
+  note?: string;
+}
+/** Sold days: dates (a date listed n times = n sold) or { 'YYYY-MM-DD': n | true }. */
+export type BookedDays = string[] | Record<string, number | true>;
+export interface AdBookingValue { placement: string | number | null; from: string | null; to: string | null }
+export interface AdBookingHandle {
+  readonly value: AdBookingValue;
+  readonly total: number;
+  readonly days: number;
+  /** From code (no onChange); null clears. */
+  set(value: Partial<AdBookingValue> | null, x?: { animate?: boolean }): AdBookingHandle;
+  /** Ask booked() again (after a sale). */
+  refresh(): AdBookingHandle;
+  /** A month ('YYYY-MM-DD' / days) or ±1. */
+  go(where: number | string): AdBookingHandle;
+  update(options: Partial<AdBookingProps>): AdBookingHandle;
+  destroy(): void;
+}
+export interface AdBookingProps {
+  placements: AdPlacement[];
+  /** { placement, from, to } (controlled; applied in place). */
+  value?: Partial<AdBookingValue> | null;
+  defaultValue?: Partial<AdBookingValue> | null;
+  /** (placementId) → days | Promise, a map { [placementId]: days }, or one list for every spot. */
+  booked?: ((placementId: string) => BookedDays | Promise<BookedDays>) | Record<string, BookedDays> | BookedDays;
+  /** Ads per spot per day (1). */
+  capacity?: number;
+  minDays?: number;
+  /** 0 = no limit. */
+  maxDays?: number;
+  /** First / last day that can be booked (default today / none). */
+  min?: DateLike | null;
+  max?: DateLike | null;
+  locale?: string;
+  /** 0 = Sunday, 1 = Monday (default). */
+  weekStart?: number;
+  /** Money. */
+  format?: (n: number) => string;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  onChange?: (value: AdBookingValue, info: { days: number; total: number; placement: AdPlacement | null }) => void;
+  /** May return a promise; false / a rejected promise = failed. */
+  onBook?: (booking: { placement: string; from: string; to: string; days: number; total: number }) => unknown;
+}
+/** <AdBooking placements={spots} value={booking} onChange={setBooking} onBook={book} /> — a spot, days and a total. */
+export const AdBooking: MountedComponent<AdBookingProps, AdBookingHandle>;
+
+/* ---------------- BoostPicker ---------------- */
+export interface BoostPlan {
+  id: string | number;
+  days: number;
+  price: number;
+  note?: string;
+  /** A small tag on top ('Popular'). */
+  tag?: string;
+  /** How many times the views (for the preview bars). */
+  reach?: number;
+}
+export interface BoostPickerHandle {
+  readonly value: string | null;
+  readonly plan: BoostPlan | null;
+  /** The preview's listing card handle. */
+  readonly card: unknown;
+  set(id: string | number | null, x?: { silent?: boolean }): BoostPickerHandle;
+  setStart(date: DateLike | number): BoostPickerHandle;
+  update(options: Partial<BoostPickerProps>): BoostPickerHandle;
+  destroy(): void;
+}
+export interface BoostPickerProps {
+  plans: BoostPlan[];
+  /** The chosen plan id (controlled; the rim moves to it). */
+  value?: string | number | null;
+  defaultValue?: string | number | null;
+  /** ListingCard options for the live preview (none = no preview). */
+  listing?: ListingCardOptions | null;
+  /** When it starts (default today). */
+  start?: DateLike | number;
+  /** Money. */
+  format?: (n: number) => string;
+  locale?: string;
+  formatDate?: (d: Date) => string;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  /** People picking a plan. */
+  onChange?: (id: string, plan: BoostPlan, bp: BoostPickerHandle) => void;
+  /** The pay button; may return a promise (busy until it settles); false / reject = failed. */
+  onBuy?: (plan: BoostPlan, bp: BoostPickerHandle) => unknown;
+}
+/** <BoostPicker plans={plans} value={plan} onChange={setPlan} onBuy={pay} /> — buy a promotion for a listing. */
+export const BoostPicker: MountedComponent<BoostPickerProps, BoostPickerHandle>;
 
 export {};

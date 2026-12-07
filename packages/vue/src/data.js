@@ -1,15 +1,18 @@
 /* Data display from @gecko-ui-kit/components as Vue components: Accordion, Carousel, BeforeAfter, Tree,
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
-   Pagination, Breadcrumbs, Skeleton, Alert.
+   Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, and the marketplace pieces Checklist,
+   Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot.
+   ListingCard and SellerBadge are markup pieces: Vue draws the builder's HTML (so it renders on the server) and the
+   vanilla code wires it after mount.
    Most are mounted pieces: the vanilla code builds and animates them inside one element. Where the content is
    the app's own (accordion panels, slides, pictures, kanban cards, list rows, the alert message, what a
    skeleton covers) it comes from your slots and is drawn by Vue with <Teleport> into the elements the vanilla
    piece made (only in the browser, after mount, so the server HTML and hydration always match).
    Data changes (rows, events, cards, items…) are applied in place with the piece's own methods, so its
    motion plays (a new card grows in, a removed one folds away) instead of the whole thing being drawn again. */
-import { defineComponent, ref, shallowRef, watch, onMounted, onBeforeUnmount, Teleport, Fragment, Comment, Text, isVNode } from 'vue';
+import { defineComponent, ref, shallowRef, watch, onMounted, onUpdated, onBeforeUnmount, Teleport, Fragment, Comment, Text, isVNode } from 'vue';
 import * as C from '@gecko-ui-kit/components';
-import { h, B, ANY, anyProps, iconNode, mounted, changedOnly, same, modelProps } from './core.js';
+import { h, B, ANY, anyProps, iconNode, mounted, changedOnly, same, snap, modelProps, withDefault } from './core.js';
 
 /* ---------------- shared helpers ---------------- */
 
@@ -780,4 +783,229 @@ export const CompareTable = mounted('CompareTable', (el, o) => C.compareTable(el
     if (next.value != null && String(next.value) !== String(t.value)) t.select(next.value);
     return true;
   },
+});
+
+/* ---------------- marketplace pieces ---------------- */
+
+/* Changed options applied in place: the v-model value (option `key`) with put(handle, value) when it differs from
+   what the piece holds, every other changed option with handle.update({ …changed }). A prop that was taken away
+   (or one not in `only`, when given) mounts the piece again. */
+const valueOr = (key, put, only) => (hd, next, prev) => {
+  const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
+  if (ks.some((k) => next[k] === undefined || (only && k !== key && !only.includes(k)))) return false;
+  const patch = Object.fromEntries(ks.filter((k) => k !== key).map((k) => [k, next[k]]));
+  if (Object.keys(patch).length) hd.update(patch);
+  if (key && ks.includes(key)) put(hd, next[key]);
+  return true;
+};
+
+/**
+ * <Checklist v-model="task.subtasks" title="Before handover" celebrate="confetti" />
+ * Same as checklist(el, options): ticks draw a strike-through, the progress bar and count roll, drag or Alt + arrows
+ * to reorder, add / edit / delete in place. v-model = the items [{ id, text, done }]; a new value with the same ids
+ * in the same order updates ticks and words in place (with motion), otherwise it redraws. Other props: update().
+ * @change(items, cl). Template ref → { items, add(text), set, toggle(id, done?), remove(id), update, el }.
+ */
+export const Checklist = mounted('Checklist', withDefault(C.checklist, 'items'), {
+  props: { ...anyProps('title', 'celebrate', 'words'), hideDone: B, add: B, edit: B, remove: B, sort: B, readOnly: B, onChange: Function },
+  model: { key: 'items', event: 'onChange' },
+  update: valueOr('items', (cl, v) => { if (!same(v ?? [], cl.items)) cl.set(v ?? []); }),
+});
+
+/**
+ * <Gantt v-model="tasks" :today="'2026-12-08'" on-conflict="push" @open="(task) => openTask(task.id)" />
+ * Same as gantt(el, options): bars against days with progress, milestones, groups, a today line and finish → start
+ * arrows; drag or stretch a bar (it snaps to days). v-model = the tasks [{ id, name, start, end, progress, deps,
+ * group, who, color, milestone }] ('YYYY-MM-DD', end inclusive); a new value glides the bars that are still there.
+ * Other props: update() (keeps the scroll). @change(tasks, changed, gt), @open(task, bar, gt), sub(task, days) → text.
+ * Template ref → { tasks, from, to, set, update, scrollTo(date, smooth), el }.
+ */
+export const Gantt = mounted('Gantt', withDefault(C.gantt, 'tasks'), {
+  props: { ...anyProps('from', 'to', 'dayWidth', 'labelWidth', 'onConflict', 'today', 'locale', 'sub', 'words'), readOnly: B, groups: B, links: B, scrollToToday: B, onChange: Function, onOpen: Function },
+  model: { key: 'tasks', event: 'onChange' },
+  update: valueOr('tasks', (gt, v) => { if (!same(v ?? [], gt.tasks)) gt.set(v ?? []); }),
+});
+
+/**
+ * <PriceSummary :rate="bike.price" :units="days" :extras="extras" toggle-extras :deposit="3000" :format="baht" />
+ * Same as priceSummary(el, options): rate × units, extras, discount, fee, deposit and total. A changed prop goes
+ * through update(), so the amounts roll and lines grow in or fold away. @change({ total, lines, extras, discount }, ps)
+ * when the person ticks an extra or applies a coupon (coupon(code) → discount | null | Promise shows the field).
+ * Template ref → { total, lines, extras, update, toggle(id, on?), el }.
+ */
+export const PriceSummary = mounted('PriceSummary', (el, o) => C.priceSummary(el, o), {
+  props: { ...anyProps('rate', 'units', 'extras', 'discount', 'fee', 'deposit', 'depositMode', 'coupon', 'format', 'round', 'title', 'words'), toggleExtras: B, saving: B, onChange: Function },
+  update: valueOr(null, null),
+});
+
+/**
+ * <ReviewSummary v-model="stars" :counts="{ 5: 120, 4: 31, 3: 6, 2: 1, 1: 2 }" :aspects="[{ label: 'Cleanliness', score: 4.9 }]" />
+ * Same as reviewSummary(el, options): the big average with stars filled to the fraction, five bars that grow in
+ * when seen and filter by stars when tapped, sub-score meters. v-model = the star filter (1–5, null = all), from
+ * @filter(stars, rs); a new value is applied with setFilter(). New numbers glide with update().
+ * Template ref → { filter, average, total, setFilter, update, el }.
+ */
+export const ReviewSummary = mounted('ReviewSummary', withDefault(C.reviewSummary, 'filter'), {
+  props: { ...anyProps('counts', 'reviews', 'average', 'aspects', 'aspectMax', 'barText', 'locale', 'words'), filterable: B, onFilter: Function },
+  model: { key: 'filter', event: 'onFilter' },
+  update: valueOr('filter', (rs, v) => { const n = v == null ? null : +v; if (n !== rs.filter) rs.setFilter(n); }),
+});
+
+/* --- markup pieces drawn from a vanilla builder --- */
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"' };
+const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : ENT[k]));
+/** A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself (its attributes as props) and the rest
+    as innerHTML, so the server HTML is exactly the builder's. */
+const outer = (html) => {
+  const m = /^<([a-z][\w-]*)([^>]*)>/i.exec(html);
+  const attrs = {};
+  for (const [, k, v] of m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) attrs[k] = v == null ? '' : unesc(v);
+  return { tag: m[1], attrs, inner: html.slice(m[0].length, html.lastIndexOf(`</${m[1]}>`)) };
+};
+const isThenable = (r) => !!r && typeof r.then === 'function';
+/* After a promise from a callback fails, the vanilla piece switches back: tell v-model about it too. */
+const onFail = (r, fn) => { if (isThenable(r)) Promise.resolve(r).catch(() => Promise.resolve().then(fn)); };
+
+/**
+ * A markup piece: build(options) → HTML, bind(el, props, handleRef) → handle.
+ * states: { prop: { read(handle), write(handle, on) } } — values the vanilla code changes itself later (saved,
+ * following, promoted). They are drawn from the first value and then only go through write(), so Vue never redraws
+ * them. Any other prop draws the HTML again (a new element, keyed by that HTML) and binds it again.
+ * restore(handle, el, states): after Vue patched the same element (e.g. a new class), put back what it may have reset.
+ */
+function markupPiece(name, { build, bind, props: decl, states, restore }) {
+  const own = Object.keys(decl).filter((k) => !/^on[A-Z]/.test(k) && !(k in states));
+  return defineComponent({
+    name,
+    props: decl,
+    setup(props, { expose }) {
+      const el = ref(null), cur = { value: null };
+      expose(forward(cur));
+      const applied = {};
+      let s = null;
+      const view = () => {
+        const o = {};
+        for (const k of own) { const v = snap(props[k]); if (v !== undefined) o[k] = v; }
+        const shape = build({ ...o, ...Object.fromEntries(Object.keys(states).map((k) => [k, false])) });   // the HTML without the states
+        if (s && s.shape === shape) return s;
+        const x = cur.value;
+        const st = Object.fromEntries(Object.keys(states).map((k) => [k, x ? states[k].read(x) : !!props[k]]));
+        return (s = { shape, st, ...outer(build({ ...o, ...st })) });
+      };
+      const apply = () => {
+        const x = cur.value; if (!x) return;
+        for (const k in states) {
+          if (props[k] !== undefined && states[k].read(x) !== !!props[k]) states[k].write(x, !!props[k]);
+          applied[k] = states[k].read(x);
+        }
+      };
+      const wire = () => { cur.value = bind(el.value, props, cur); apply(); };
+      const unwire = () => { const x = cur.value; cur.value = null; x?.destroy(); };
+      onMounted(() => {
+        wire();
+        watch(() => Object.keys(states).map((k) => props[k]), apply, { flush: 'post' });
+      });
+      onUpdated(() => {
+        const x = cur.value; if (!x) return;
+        if (x.el !== el.value) { unwire(); wire(); }     // drawn again (other props changed): bind the new element
+        else restore?.(x, el.value, applied);
+      });
+      onBeforeUnmount(unwire);
+      return () => {
+        const v = view();
+        return h(v.tag, { ...v.attrs, key: v.shape, ref: el, innerHTML: v.inner });
+      };
+    },
+  });
+}
+
+/**
+ * <ListingCard v-bind="bike" v-model:saved="bike.saved" :href="`/bikes/${bike.id}`" :format="baht" @save="(on, id) => api.save(id, on)" />
+ * Same as listingCard() + bindListing(): swipeable photos, price per unit, stars, place, a save heart, Promoted /
+ * Instant book tags; the whole card is one link. Drawn on the server; wired after mount.
+ * v-model:saved = the heart (@save(saved, id, card) may return a promise: if it fails the heart and v-model go back).
+ * promoted: true / false adds or takes away the Promoted tag with a shine. Any other prop draws the card again.
+ * @open(id, event, card) (call event.preventDefault() to route yourself), @photo(index, card).
+ * Template ref → { id, saved, setSaved, promoted, setPromoted, index, go, next, prev, el }.
+ */
+export const ListingCard = markupPiece('ListingCard', {
+  build: C.listingCard,
+  props: {
+    ...anyProps('id', 'href', 'title', 'photos', 'price', 'unit', 'rating', 'reviews', 'location', 'distance', 'badges', 'layout', 'heading', 'ratio', 'format', 'words'),
+    saved: B, promoted: B, onSave: Function, onOpen: Function, onPhoto: Function, 'onUpdate:saved': Function,
+  },
+  states: {
+    saved: { read: (x) => x.saved, write: (x, on) => x.setSaved(on, { silent: true }) },
+    promoted: { read: (x) => x.promoted, write: (x, on) => x.setPromoted(on) },
+  },
+  restore: (x, el, st) => el.classList.toggle('gk-lst--promoted', !!st.promoted),
+  bind: (el, props, cur) => C.bindListing(el, {
+    words: snap(props.words),
+    onSave: (on, id, x) => {
+      props['onUpdate:saved']?.(on);
+      const r = props.onSave?.(on, id, x);
+      onFail(r, () => { if (cur.value === x && x.saved !== on) props['onUpdate:saved']?.(x.saved); });
+      return r;
+    },
+    onOpen: (id, e, x) => props.onOpen?.(id, e, x),
+    onPhoto: (i, x) => props.onPhoto?.(i, x),
+  }),
+});
+
+/**
+ * <ListingGrid :items="results" :load="(page) => api.search(query, page)" :card="{ format: baht }" :load-ad="(n) => ads.next(n)" />
+ * Same as listingGrid(el, options): listing cards with an infeed ad every few cards, more pages loaded near the end
+ * behind skeleton cards, new cards rising in. A new `items` starts again from it (reset(), for a new search);
+ * layout, min, card and words change in place; other props mount it again. @save(saved, id, item),
+ * @open(id, event, item), @load(items, page), @ad-impression(info), @ad-click(info). render(item, i) → HTML string
+ * is for your own card markup. Template ref → { items, page, loading, done, cards, ads, more(), append(items), reset(items?), el }.
+ */
+export const ListingGrid = mounted('ListingGrid', (el, o) => C.listingGrid(el, o), {
+  props: {
+    ...anyProps('items', 'load', 'margin', 'skeletons', 'layout', 'min', 'card', 'render', 'loadAd', 'adFirst', 'adEvery', 'ad', 'words'),
+    auto: B, onSave: Function, onOpen: Function, onLoad: Function, onAdImpression: Function, onAdClick: Function,
+  },
+  update: valueOr('items', (lg, v) => lg.reset(v ?? []), ['layout', 'min', 'card', 'words']),
+});
+
+/**
+ * <SellerBadge :name="owner.name" :photo="owner.photo" verified level="top" :rating="4.9" :reviews="128" :rentals="312"
+ *              :reply="45" :since="2021" layout="card" v-model:following="follows" @contact="openChat" />
+ * Same as sellerBadge() + bindSeller(): photo or initials, name, a Verified seal, a "Top lender" tag, rating, rentals,
+ * reply time; 'row' or 'card' (Contact + Follow). Drawn on the server; when it first comes into view the seal draws
+ * itself and the numbers count up. v-model:following = the Follow heart (@follow(on, badge) may return a promise: if
+ * it fails both go back). @contact(badge), @action(id, badge). Any other prop draws it again.
+ * Template ref → { following, setFollowing(on), el }.
+ */
+export const SellerBadge = markupPiece('SellerBadge', {
+  build: C.sellerBadge,
+  props: {
+    ...anyProps('name', 'photo', 'initials', 'tone', 'href', 'level', 'location', 'rating', 'reviews', 'rentals', 'reply', 'since', 'layout', 'actions', 'words'),
+    verified: B, following: B, onContact: Function, onFollow: Function, onAction: Function, 'onUpdate:following': Function,
+  },
+  states: { following: { read: (x) => x.following, write: (x, on) => x.setFollowing(on) } },
+  bind: (el, props, cur) => C.bindSeller(el, {
+    onContact: (x) => props.onContact?.(x),
+    onAction: (id, x) => props.onAction?.(id, x),
+    onFollow: (on, x) => {
+      props['onUpdate:following']?.(on);
+      const r = props.onFollow?.(on, x);
+      onFail(r, () => { if (cur.value === x && x.following !== on) props['onUpdate:following']?.(x.following); });
+      return r;
+    },
+  }),
+});
+
+/**
+ * <AdSlot size="leaderboard" :load="(info) => ads.fetch('home-top', info)" :fallback="{ href: '/advertise', text: 'Advertise here' }"
+ *         @impression="(info) => ads.seen(info)" />
+ * Same as adSlot(el, options): keeps its size from the start, loads when scrolled near (behind a shimmer), shows the
+ * creative ({ html } or { image, href, title, text, brand, cta }), a house ad or folds away, and reports viewable
+ * impressions (≥ 50 % for 1 s) and clicks. A new size, label or words redraws and asks again (update()); a new
+ * load / fallback is kept for the next reload(). @impression(info), @click(info), @load(info), @error(err).
+ * Template ref → { loaded, state, creative, reload(), update, el }.
+ */
+export const AdSlot = mounted('AdSlot', (el, o) => C.adSlot(el, o), {
+  props: { ...anyProps('size', 'load', 'fallback', 'margin', 'label', 'target', 'index', 'words'), lazy: B, onImpression: Function, onClick: Function, onLoad: Function, onError: Function },
+  update: valueOr(null, null, ['size', 'label', 'words', 'fallback', 'target', 'index']),
 });

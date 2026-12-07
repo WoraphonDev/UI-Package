@@ -1,5 +1,6 @@
 import type { VNodeChild } from 'vue';
 import type { GeckoComponent, ModelProps, DateLike } from './core.js';
+import type { ListingCardOptions, ListingCardHandle } from './data.js';
 
 /** Attributes that go on the <input> of PasswordToggle / PasswordMeter (any other attribute works too). */
 export interface PasswordInputAttrs {
@@ -875,5 +876,203 @@ export interface PhoneInputProps extends ModelProps<string> {
 }
 /** <PhoneInput v-model="phone" prefix="+66" /> — template ref → PhoneInputHandle */
 export const PhoneInput: GeckoComponent<PhoneInputProps>;
+
+/* ---------------- InspectPins ---------------- */
+type InspectWords = Partial<Record<'label' | 'hint' | 'mark' | 'marks' | 'empty' | 'emptyRead' | 'kind' | 'note' | 'notePlaceholder' | 'photo' | 'photoChange' | 'photoRemove' | 'photoFailed' | 'remove' | 'done' | 'close' | 'earlier' | 'added' | 'removed' | 'moved' | 'full', string | ((...a: any[]) => string)>> & { stages?: Record<string, string> };
+export interface InspectPin {
+  id?: string;
+  /** % of the picture's width (0–100). */
+  x: number;
+  /** % of the picture's height (0–100). */
+  y: number;
+  /** A kind id ('scratch', 'dent'…). */
+  kind?: string;
+  note?: string;
+  /** A photo URL. */
+  photo?: string | null;
+  /** 'pickup' | 'return' | your own. */
+  stage?: string;
+}
+export interface InspectKind { id: string; label: string; color?: string }
+export interface InspectPinsHandle {
+  readonly el: HTMLElement;
+  /** The box the pins sit on. */
+  readonly picture: HTMLElement;
+  readonly value: Required<InspectPin>[];
+  /** New pins: the ones still there stay put, new ones drop in. */
+  set(pins: InspectPin[]): InspectPinsHandle;
+  /** Drop a pin (null when max is reached). */
+  add(pin?: Partial<InspectPin>): Required<InspectPin> | null;
+  remove(id: string): unknown;
+  select(id: string | null): InspectPinsHandle;
+  update(options: Partial<InspectPinsProps>): InspectPinsHandle;
+  destroy(): void;
+}
+export interface InspectPinsProps extends ModelProps<InspectPin[]> {
+  /** The picture (or backdrop). */
+  image?: string;
+  alt?: string;
+  /** An HTML string or an element to mark instead of an image (e.g. an SVG outline). */
+  backdrop?: string | Element;
+  /** Box shape for a backdrop ('16 / 10'). */
+  ratio?: string;
+  /** default scratch, dent, crack, missing. */
+  kinds?: InspectKind[];
+  /** The check being done now: new pins get it ('pickup'). */
+  stage?: string;
+  /** Pins of another stage show faded and locked (true). */
+  compare?: boolean;
+  readOnly?: boolean;
+  /** Each pin may carry a photo (true). */
+  photos?: boolean;
+  /** Upload a pin's photo, return its URL (default: a local object URL). */
+  onPhoto?: (file: File, pin: InspectPin) => string | Promise<string>;
+  max?: number;
+  /** The list of marks beside the picture (true). */
+  list?: boolean;
+  words?: InspectWords;
+  onChange?: (pins: Required<InspectPin>[], ins: InspectPinsHandle) => void;
+  onSelect?: (pin: Required<InspectPin> | null, ins: InspectPinsHandle) => void;
+}
+/** <InspectPins v-model="pins" image="/bike-side.jpg" /> — template ref → InspectPinsHandle */
+export const InspectPins: GeckoComponent<InspectPinsProps>;
+
+/* ---------------- PhotoOrder ---------------- */
+export interface OrderedPhoto { id?: string | number; url: string; name?: string; [key: string]: unknown }
+export interface PhotoOrderHandle {
+  readonly el: HTMLElement;
+  /** The value: uploaded photos in order, [0] is the cover. */
+  readonly photos: OrderedPhoto[];
+  /** Every tile with its upload state. */
+  readonly items: (OrderedPhoto & { status: 'uploading' | 'done' | 'failed'; progress: number })[];
+  readonly busy: boolean;
+  set(photos: OrderedPhoto[]): PhotoOrderHandle;
+  /** Add files; returns the ones let in. */
+  add(files: FileList | File[]): OrderedPhoto[];
+  remove(id: string | number): PhotoOrderHandle;
+  /** Bring back the photo removed last. */
+  undo(): PhotoOrderHandle;
+  move(id: string | number, index: number): PhotoOrderHandle;
+  makeCover(id: string | number): PhotoOrderHandle;
+  retry(id: string | number): PhotoOrderHandle;
+  /** The file picker. */
+  open(): PhotoOrderHandle;
+  destroy(): void;
+}
+export interface PhotoOrderProps extends ModelProps<OrderedPhoto[]> {
+  /** Most photos (10; 0 = no limit). */
+  max?: number;
+  accept?: string;
+  /** MB per photo (10; 0 = no limit). */
+  maxSize?: number;
+  /** Upload one file: call onProgress(0…1); resolve to its URL or { url, id }. None = keep the local URL. */
+  upload?: (file: File, onProgress: (fraction: number) => void, opts: { signal: AbortSignal }) => Promise<string | { url: string; id?: string | number }>;
+  /** ms the Undo chip waits after a remove (5000; 0 = no undo). */
+  undo?: number;
+  /** The first photo is the cover (true). */
+  cover?: boolean;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  onChange?: (photos: OrderedPhoto[], po: PhotoOrderHandle) => void;
+  onReject?: (file: File, reason: 'type' | 'size' | 'count', po: PhotoOrderHandle) => void;
+  onError?: (photo: OrderedPhoto, error: unknown, po: PhotoOrderHandle) => void;
+}
+/** <PhotoOrder v-model="photos" :upload="send" /> — template ref → PhotoOrderHandle */
+export const PhotoOrder: GeckoComponent<PhotoOrderProps>;
+
+/* ---------------- AdBooking ---------------- */
+export interface AdPlacement {
+  id: string | number;
+  label: string;
+  /** Price per day. */
+  price: number;
+  /** e.g. '728 × 90'. */
+  size?: string;
+  /** Where it sits on the page map. */
+  area: 'top' | 'side' | 'feed' | 'bottom';
+  /** How many can book the same day (default: the capacity prop). */
+  capacity?: number;
+}
+export interface AdBookingValue { placement: string | number | null; from: string | null; to: string | null }
+/** Sold days: 'YYYY-MM-DD' strings (a repeat = one more sold) or { date: count | true }. */
+export type AdBookedDays = string[] | Record<string, number | true>;
+export interface AdBookingHandle {
+  readonly el: HTMLElement;
+  readonly value: AdBookingValue;
+  readonly total: number;
+  readonly days: number;
+  /** From code (no @change); null clears. */
+  set(value: Partial<AdBookingValue> | null, opts?: { animate?: boolean }): AdBookingHandle;
+  update(options: Partial<AdBookingProps>): AdBookingHandle;
+  /** Ask booked() again (after a sale). */
+  refresh(): AdBookingHandle;
+  /** A month (Date / 'YYYY-MM') or ±1. */
+  go(where: DateLike | number): AdBookingHandle;
+  destroy(): void;
+}
+export interface AdBookingProps extends ModelProps<Partial<AdBookingValue> | null> {
+  placements?: AdPlacement[];
+  /** Sold days: per placement (a function, maybe async, or a map by id) or the same for all. */
+  booked?: ((id: string) => AdBookedDays | Promise<AdBookedDays>) | Record<string, AdBookedDays> | AdBookedDays;
+  /** Bookings per day per placement (1). */
+  capacity?: number;
+  minDays?: number;
+  /** 0 = no limit. */
+  maxDays?: number;
+  /** First day that can be booked (today). */
+  min?: DateLike;
+  max?: DateLike | null;
+  locale?: string;
+  /** 0 = Sunday, 1 = Monday (1). */
+  weekStart?: number;
+  /** Money. */
+  format?: (n: number) => string;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  onChange?: (value: AdBookingValue, info: { days: number; total: number; placement: AdPlacement | null }) => void;
+  /** The Book button: may return a promise (false / reject = failed). */
+  onBook?: (booking: { placement: string | number; from: string; to: string; days: number; total: number }) => unknown;
+}
+/** <AdBooking v-model="booking" :placements="spots" /> — template ref → AdBookingHandle */
+export const AdBooking: GeckoComponent<AdBookingProps>;
+
+/* ---------------- BoostPicker ---------------- */
+export interface BoostPlan {
+  id: string | number;
+  days: number;
+  price: number;
+  note?: string;
+  /** 'Popular', 'Best value'… */
+  tag?: string;
+  /** Expected views, × normal (the preview bars). */
+  reach?: number;
+}
+export interface BoostPickerHandle {
+  readonly el: HTMLElement;
+  readonly value: string | null;
+  readonly plan: BoostPlan | null;
+  /** The preview card's handle. */
+  readonly card: ListingCardHandle | null;
+  /** Choose a plan (silent by default: no @change). */
+  set(id: string | number | null, opts?: { silent?: boolean; animate?: boolean }): BoostPickerHandle;
+  setStart(date: DateLike | number): BoostPickerHandle;
+  update(options: Partial<BoostPickerProps>): BoostPickerHandle;
+  destroy(): void;
+}
+export interface BoostPickerProps extends ModelProps<string | number | null> {
+  plans?: BoostPlan[];
+  /** listingCard() options for the live preview (none = no preview). */
+  listing?: ListingCardOptions | null;
+  /** When it starts (today). */
+  start?: DateLike | number;
+  /** Money. */
+  format?: (n: number) => string;
+  locale?: string;
+  formatDate?: (date: Date) => string;
+  words?: Partial<Record<'plans' | 'days' | 'perDay' | 'starts' | 'ends' | 'endsOn' | 'total' | 'buy' | 'pick' | 'busy' | 'done' | 'failed' | 'preview' | 'reach' | 'now' | 'boosted', string | ((...a: any[]) => string)>>;
+  onChange?: (id: string | number | null, plan: BoostPlan | null, boost: BoostPickerHandle) => void;
+  /** The pay button: may return a promise (reject / false = failed). */
+  onBuy?: (plan: BoostPlan, boost: BoostPickerHandle) => unknown;
+}
+/** <BoostPicker v-model="plan" :plans="plans" /> — template ref → BoostPickerHandle */
+export const BoostPicker: GeckoComponent<BoostPickerProps>;
 
 export {};

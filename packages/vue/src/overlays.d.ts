@@ -1,5 +1,5 @@
 import type { VNodeChild, Ref, MaybeRefOrGetter } from 'vue';
-import type { GeckoComponent, DefaultSlot, EnhancerProps } from './core.js';
+import type { GeckoComponent, DefaultSlot, EnhancerProps, DateLike } from './core.js';
 
 /** An element, a template ref to one, or a component (its element is used). */
 export type AnchorLike = Element | Ref<Element | null | undefined> | { $el: Element } | null | undefined;
@@ -507,5 +507,144 @@ export interface HoverCardProps {
 export const HoverCard: GeckoComponent<HoverCardProps, { default?: () => VNodeChild; card?: () => VNodeChild }>;
 /** The ready-made card layout: avatar, name, a line, text and label / value rows. */
 export const HoverCardBody: GeckoComponent<HoverCardBodyProps, DefaultSlot>;
+
+/* ---------------- ShareButton ---------------- */
+export type ShareTarget = 'line' | 'facebook' | 'x' | 'email' | 'copy' | { id: string; label: string; href: string | ((d: { url: string; title: string; text: string }) => string); icon?: string };
+export interface ShareButtonHandle {
+  readonly el: HTMLButtonElement;
+  readonly isOpen: boolean;
+  /** native: use the device's share sheet (true / false; default: the native prop). */
+  open(opts?: { native?: boolean | 'mobile' }): ShareButtonHandle;
+  close(): ShareButtonHandle;
+}
+export interface ShareButtonProps {
+  /** What is shared (default: this page). */
+  url?: string | (() => string);
+  title?: string | (() => string);
+  text?: string | (() => string);
+  /** The button text ('Share'). */
+  label?: string;
+  /** A round icon button (the label becomes its aria-label). */
+  iconOnly?: boolean;
+  variant?: '' | 'primary' | 'ghost';
+  size?: '' | 'sm' | 'lg';
+  /** Which targets and in what order (line, facebook, x, email, copy), or your own. */
+  targets?: ShareTarget[];
+  /** The device's share sheet: 'mobile' (touch screens, default) | true | false (always the panel). */
+  native?: boolean | 'mobile';
+  align?: 'start' | 'center' | 'end';
+  /** ms before "Copied" rolls back (1600). */
+  reset?: number;
+  words?: Partial<Record<'share' | 'title' | 'line' | 'facebook' | 'x' | 'email' | 'copy' | 'copied' | 'failed' | 'announce', string>>;
+  onShare?: (target: string, sh: ShareButtonHandle) => void;
+  onOpen?: (panel: HTMLElement) => void;
+  onClose?: () => void;
+}
+/** <ShareButton :url="link" :title="bike.name" /> — template ref → ShareButtonHandle */
+export const ShareButton: GeckoComponent<ShareButtonProps>;
+
+/* ---------------- FilterBar ---------------- */
+export type FilterOption = string | number | [string | number, string?] | { value: string | number; label?: string; count?: number; sub?: string };
+interface FilterBase { id: string; label: string; /** Extra options for the rangeSlider / dateRange inside. */ picker?: Record<string, unknown> }
+export type FilterDef =
+  | (FilterBase & { type: 'options'; options: FilterOption[]; /** true (default): many may be ticked. */ multi?: boolean })
+  | (FilterBase & { type: 'range'; min: number; max: number; step?: number; format?: (n: number) => string; histogram?: number[]; marks?: unknown[]; inputs?: boolean; minGap?: number })
+  | (FilterBase & { type: 'search'; options: FilterOption[]; placeholder?: string })
+  | (FilterBase & { type: 'dates'; min?: DateLike; max?: DateLike; minDays?: number; maxDays?: number; disabled?: unknown; locale?: string; weekStart?: number; count?: boolean })
+  | (FilterBase & { type: 'toggle'; hint?: string });
+/** { id: value } — options → an array (one value with multi: false), range → [lo, hi], search → the value, dates → { start, end }, toggle → true. Filters that are off are left out. */
+export type FilterValue = Record<string, unknown>;
+export interface FilterBarHandle {
+  readonly el: HTMLElement;
+  readonly value: FilterValue;
+  /** The last result count (null until count() answers). */
+  readonly count: number | null;
+  /** From code (no @change); filters left out are cleared. */
+  set(value: FilterValue): FilterBarHandle;
+  /** Clear every filter (calls @change). */
+  clear(): FilterBarHandle;
+  open(id?: string): FilterBarHandle;
+  close(): FilterBarHandle;
+  /** Ask count() again now. */
+  refresh(): FilterBarHandle;
+  update(options: Partial<FilterBarProps>): FilterBarHandle;
+  destroy(): void;
+}
+export interface FilterBarProps {
+  modelValue?: FilterValue;
+  defaultValue?: FilterValue;
+  'onUpdate:modelValue'?: (value: FilterValue) => void;
+  filters: FilterDef[];
+  /** Filters shown as buttons on wide screens (4); the rest go under "More". */
+  inline?: number;
+  /** Results for these filters (asked again `delay` ms after a change); null = no count. */
+  count?: (value: FilterValue) => number | null | Promise<number | null>;
+  delay?: number;
+  /** Removable chips under the bar (true). */
+  chips?: boolean;
+  locale?: string;
+  words?: Partial<Record<'label' | 'filters' | 'more' | 'moreTitle' | 'clear' | 'clearAll' | 'apply' | 'show' | 'results' | 'remove' | 'search' | 'noMatch' | 'on', string | ((...a: any[]) => string)>>;
+  onChange?: (value: FilterValue, fb: FilterBarHandle) => void;
+  /** The "Show … results" button. */
+  onApply?: (value: FilterValue, fb: FilterBarHandle) => void;
+}
+/** <FilterBar v-model="filters" :filters="defs" /> — template ref → FilterBarHandle */
+export const FilterBar: GeckoComponent<FilterBarProps>;
+
+/* ---------------- ReportButton · ReportDialog ---------------- */
+export interface ReportResult { reason: string; details: string; files?: File[]; email?: string }
+export interface ReportOptions {
+  /** default: scam, photos, price, prohibited, spam, other. */
+  reasons?: (string | { id: string; label?: string; hint?: string })[];
+  /** What is being reported, shown on top. */
+  subject?: string;
+  /** Start with these filled in. */
+  reason?: string | null;
+  details?: string;
+  /** Reasons that need a description (['other']; true = all, false = none). */
+  requireDetails?: string[] | boolean;
+  minLength?: number;
+  maxLength?: number;
+  /** Screenshots (false). */
+  allowFiles?: boolean;
+  maxFiles?: number;
+  accept?: string;
+  /** MB per file (5). */
+  maxSize?: number;
+  /** An optional email field (false). */
+  askEmail?: boolean;
+  email?: string;
+  /** Send it: may return a promise; reject with a string to show your own words. */
+  onSubmit?: (result: ReportResult) => unknown;
+  /** ms before the thank-you closes by itself (2600; 0 = stays). */
+  autoClose?: number;
+  words?: { reasons?: Record<string, { label?: string; hint?: string }>; [key: string]: string | ((...a: any[]) => string) | Record<string, { label?: string; hint?: string }> | undefined };
+}
+export interface ReportButtonHandle {
+  readonly el: HTMLButtonElement;
+  readonly reported: boolean;
+  /** Open the dialog: its promise. */
+  open(): Promise<ReportResult | null> | null;
+}
+export interface ReportButtonProps extends ReportOptions {
+  /** 'link' (quiet text with a flag, default) | 'button'. */
+  look?: 'link' | 'button';
+  /** After a sent report it turns into a disabled "Reported". */
+  once?: boolean;
+  onResult?: (result: ReportResult | null) => void;
+}
+/** <ReportButton subject="Honda Click" :on-submit="send" /> — template ref → ReportButtonHandle */
+export const ReportButton: GeckoComponent<ReportButtonProps>;
+export interface ReportDialogProps extends ReportOptions {
+  /** v-model:open. */
+  open?: boolean;
+  'onUpdate:open'?: (open: boolean) => void;
+  /** The dialog grows out of it (desktop). */
+  anchor?: AnchorLike;
+  /** Sent (the result) or closed from inside (null). */
+  onResult?: (result: ReportResult | null) => void;
+}
+/** <ReportDialog v-model:open="reporting" :on-submit="send" /> */
+export const ReportDialog: GeckoComponent<ReportDialogProps>;
 
 export {};

@@ -3,6 +3,7 @@ import { confirm, useConfirm, toast, useLoadingBar } from '@gecko-ui-kit/vue';
 import type { Fixture } from './fixture';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector<E>(s);
+const $$ = (s: string) => [...document.querySelectorAll<HTMLElement>(s)];
 const esc = (key = 'Escape') => window.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
 const IMG = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="${fill}"/></svg>`)}`;
 const BIKES = [{ name: 'Honda Click', plate: 'กข 1234' }, { name: 'Yamaha NMAX', plate: 'กข 5678' }, { name: 'Vespa <Primavera>', plate: 'คง 9' }];
@@ -488,6 +489,120 @@ export default [
       await t.click('.close'); await t.sleep(500);
       const c2 = document.querySelector<HTMLElement>('.gk-hcard');
       if (c2 && c2.offsetParent && getComputedStyle(c2).visibility !== 'hidden') return 'did not close';
+    },
+  },
+
+  /* ---------- marketplace ---------- */
+  {
+    name: 'ShareButton · panel, live url, server markup',
+    template: `<ShareButton :url="url" title="Honda Click 125" variant="primary" :native="false" :targets="['line', 'email', 'copy']" class="mine"
+        @open="log('open')" @close="log('close')" />`,
+    setup: () => ({ url: ref('https://rent.example/bikes/7') }),
+    async check(root, t) {
+      const btn = t.$<HTMLButtonElement>('button.gk-btn.gk-btn--primary.gk-share-btn.mine[data-share]');
+      if (!btn || btn.getAttribute('data-share-url') !== 'https://rent.example/bikes/7' || btn.textContent !== 'Share') return 'markup differs from shareBtn()';
+      await t.click(btn); await t.sleep(400);
+      if (!$('.gk-share') || t.logged[0]?.[0] !== 'open') return 'panel did not open';
+      if ($$('.gk-share__t').length !== 2 || !$('.gk-share__copy')) return 'targets wrong: ' + $$('.gk-share__t').length;
+      if (!$('.gk-share__t--email')!.getAttribute('href')!.includes(encodeURIComponent('https://rent.example/bikes/7'))) return 'email link has no url';
+      await t.click(btn); await t.sleep(500);
+      if ($('.gk-share') || t.logged[1]?.[0] !== 'close') return 'second click did not close: ' + JSON.stringify(t.logged);
+      t.state.url.value = 'https://rent.example/bikes/8'; await t.tick();
+      if (btn.getAttribute('data-share-url') !== 'https://rent.example/bikes/8') return 'new url not on the button';
+      await t.click(btn); await t.sleep(400);
+      if (!$('.gk-share__t--email')?.getAttribute('href')!.includes(encodeURIComponent('https://rent.example/bikes/8'))) return 'panel did not use the new url';
+      $<HTMLElement>('.gk-share__t--line')!.focus(); await t.key($('.gk-share__t--line'), 'Escape'); await t.sleep(500);
+      if ($('.gk-share')) return 'Esc did not close';
+    },
+  },
+  {
+    name: 'FilterBar · v-model, chips',
+    template: `<FilterBar ref="fb" v-model="filters" :filters="defs" :count="(v) => 40 - Object.keys(v).length * 10" :delay="20"
+        @change="(v) => log('change', Object.keys(v).join())" @apply="log('apply')" /><output>{{ JSON.stringify(filters) }}</output>`,
+    setup: () => ({
+      fb: ref<any>(null),
+      filters: ref<any>({ type: ['bike', 'car'] }),
+      defs: [
+        { id: 'type', type: 'options', label: 'Category', options: [{ value: 'bike', label: 'Motorbikes', count: 84 }, { value: 'car', label: 'Cars', count: 21 }, { value: 'van', label: 'Vans', count: 4 }] },
+        { id: 'price', type: 'range', label: 'Price', min: 0, max: 2000, step: 50 },
+        { id: 'deliver', type: 'toggle', label: 'Free delivery', hint: 'They bring it to you' },
+      ],
+    }),
+    async check(root, t) {
+      await t.sleep(200);
+      const box = t.$('.gk-fbar');
+      if (!box || t.$$('.gk-fbar__chip').length !== 2) return 'chips not drawn: ' + t.$$('.gk-fbar__chip').length;
+      await t.click('.gk-fbar__chip[data-key="type:car"]'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== '{"type":["bike"]}') return 'removing a chip did not reach v-model: ' + t.$('output')!.textContent;
+      const n = t.logged.length;
+      t.state.filters.value = { type: ['van'], deliver: true }; await t.tick(); await t.sleep(300);
+      if (!t.$('.gk-fbar__chip[data-key="type:van"]') || t.$$('.gk-fbar__chip:not(.gk-is-gone)').length !== 2) return 'a new v-model did not show its chips';
+      if (t.logged.length !== n) return 'change fired for a v-model change';
+      if (t.$('.gk-fbar') !== box) return 'mounted again for a v-model change';
+      await t.sleep(200);
+      if (t.state.fb.value?.count !== 20) return 'count not asked again: ' + t.state.fb.value?.count;
+      if (t.$('.gk-fbar__all')) {   // phone: one sheet with every filter
+        await t.click('.gk-fbar__all'); await t.sleep(500);
+        const sw = $('.gk-fbar-tg .gk-switch');
+        if (!sw) return 'sheet did not open';
+        await t.click(sw); await t.sleep(200);
+        await t.click('[data-fb-apply]'); await t.sleep(500);
+        if (!t.logged.some((x) => x[0] === 'apply')) return 'apply not emitted';
+      } else {
+        await t.click('.gk-fbar__btn[data-id="deliver"]'); await t.sleep(200);
+      }
+      await t.tick();
+      if (t.$('output')!.textContent !== '{"type":["van"]}') return 'turning the toggle off did not reach v-model: ' + t.$('output')!.textContent;
+    },
+  },
+  {
+    name: 'ReportButton · report once',
+    template: `<ReportButton subject="Honda Click 125 · Chiang Mai" once :require-details="false" :auto-close="300" :on-submit="send" @result="(r) => log('result', r && r.reason)" />`,
+    setup: ({ log }) => ({ send: (r: { reason: string }) => { log('sent', r.reason); return Promise.resolve(); } }),
+    async check(root, t) {
+      const btn = t.$<HTMLButtonElement>('button.gk-rptbtn.gk-rptbtn--link');
+      if (!btn || btn.textContent !== 'Report listing' || !btn.querySelector('svg')) return 'button markup wrong';
+      await t.click(btn); await t.sleep(500);
+      if (!$('.gk-rpt-modal') || !$('.gk-rpt__subject')?.textContent?.includes('Honda Click')) return 'dialog did not open';
+      await t.click($('.gk-rpt__reason[data-id="photos"]')); await t.click($('.gk-rpt__next')); await t.sleep(500);
+      if ($('.gk-rpt')?.getAttribute('data-step') !== '2') return 'did not go to step 2';
+      await t.click($('.gk-rpt__next')); await t.sleep(300);
+      if (JSON.stringify(t.logged.slice(0, 2)) !== '[["sent","photos"],["result","photos"]]') return 'not sent: ' + JSON.stringify(t.logged);
+      await t.sleep(900);
+      if ($('.gk-rpt-modal')) return 'thank-you did not close by itself';
+      if (!btn.disabled || !btn.classList.contains('gk-is-reported') || btn.querySelector('span')?.textContent !== 'Reported') return 'once did not mark it reported';
+    },
+  },
+  {
+    name: 'ReportDialog · v-model:open, refused then sent',
+    template: `<button type="button" class="open" @click="open = true">Report review</button>
+      <ReportDialog v-model:open="open" subject="Review by Pim" :reasons="['spam', 'other']" :min-length="10" :auto-close="0" :on-submit="send" @result="(r) => log('result', r && r.reason, r && r.details)" />
+      <output>{{ open }}</output>`,
+    setup: () => {
+      let tries = 0;
+      return { open: ref(false), send: () => (++tries === 1 ? Promise.reject('Server busy, try again') : Promise.resolve()) };
+    },
+    async check(root, t) {
+      if ($('.gk-rpt-modal')) return 'open before asked';
+      await t.click('.open'); await t.sleep(500);
+      if (!$('.gk-rpt-modal') || $$('.gk-rpt__reason').length !== 2) return 'did not open with two reasons';
+      await t.click($('.gk-rpt__reason[data-id="other"]')); await t.click($('.gk-rpt__next')); await t.sleep(500);
+      await t.type($('.gk-rpt-modal textarea'), 'Spam'); await t.click($('.gk-rpt__next')); await t.sleep(300);
+      if (!$('.gk-rpt__fdet.gk-is-bad')) return 'too short details not refused';
+      await t.type($('.gk-rpt-modal textarea'), ' link to another site'); await t.click($('.gk-rpt__next')); await t.sleep(400);
+      if (!$('.gk-rpt__panel[data-p="2"] > .gk-rpt__err')?.textContent?.includes('Server busy')) return 'refusal text not shown';
+      if (t.logged.length) return 'result before it was sent';
+      await t.click($('.gk-rpt__next')); await t.sleep(500); await t.tick();
+      if (JSON.stringify(t.logged[0]) !== '["result","other","Spam link to another site"]') return 'result wrong: ' + JSON.stringify(t.logged);
+      if (t.$('output')!.textContent !== 'false') return 'v-model:open not false after sending';
+      if (!$('.gk-rpt-modal')) return 'thank-you should stay (auto-close 0)';
+      await t.click($('.gk-rpt__next')); await t.sleep(600);
+      if ($('.gk-rpt-modal')) return 'Close did not close';
+      t.state.open.value = true; await t.tick(); await t.sleep(500);
+      if (!$('.gk-rpt-modal')) return 'open = true did not open it again';
+      t.state.open.value = false; await t.tick(); await t.sleep(600);
+      if ($('.gk-rpt-modal')) return 'open = false did not close it';
+      if (t.logged.length !== 1) return 'result fired when the app closed it: ' + JSON.stringify(t.logged);
     },
   },
 ] satisfies Fixture[];

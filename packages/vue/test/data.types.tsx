@@ -3,6 +3,8 @@ import { ref } from 'vue';
 import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
   Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
+  Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
+  type ChecklistItem, type ChecklistHandle, type GanttTask, type GanttHandle, type PriceSummaryHandle, type ReviewSummaryHandle, type ListingCardHandle, type ListingGridHandle, type ListingItem, type SellerBadgeHandle, type AdSlotHandle,
   type ChatHandle, type CountdownHandle, type CompareTableHandle, type ChatMessage,
   type AccordionHandle, type CarouselHandle, type KanbanHandle, type PaginationHandle, type VirtualListHandle, type SwipeHandle,
 } from '@gecko-ui-kit/vue';
@@ -19,6 +21,17 @@ const thread = ref<ChatMessage[]>([{ id: 1, from: 'pim', text: 'Hi' }]), tier = 
 const ch = ref<ChatHandle>(); ch.value?.add({ from: 'me', text: 'Yo', status: 'sending' }).typing(['pim']).scrollToEnd();
 const cdn = ref<CountdownHandle>(); cdn.value?.set(Date.now() + 1000).stop().start();
 const ct = ref<CompareTableHandle>(); ct.value?.select('pro');
+const subtasks = ref<ChecklistItem[]>([{ text: 'Check tyres' }]), plan2 = ref<GanttTask[]>([{ id: 'a', name: 'Service', start: '2026-12-08', end: '2026-12-10' }]);
+const stars = ref<number | null>(null), saved = ref(false), follows = ref(false), results = ref<ListingItem[]>([{ id: 1, title: 'Honda Click', price: 350, owner: 'pim' }]);
+const cl = ref<ChecklistHandle>(); cl.value?.toggle('a').remove('b').add('Wash');
+const gtt = ref<GanttHandle>(); gtt.value?.scrollTo('2026-12-08', true);
+const psm = ref<PriceSummaryHandle>(); psm.value?.toggle('helmet', true).update({ units: 4 });
+const rsm = ref<ReviewSummaryHandle>(); rsm.value?.setFilter(5).update({ counts: { 5: 10 } });
+const lcd = ref<ListingCardHandle>(); lcd.value?.setSaved(true, { silent: true }).setPromoted(false).next();
+const lgr = ref<ListingGridHandle>(); lgr.value?.reset([]).append(results.value);
+const slb = ref<SellerBadgeHandle>(); slb.value?.setFollowing(true);
+const ads = ref<AdSlotHandle>(); ads.value?.reload().update({ size: 'infeed' });
+
 export const uses = [
   <Accordion modelValue={open.value} onUpdate:modelValue={(v: (string | number)[]) => (open.value = v)} items={[{ id: 'pay', title: 'Payment', sub: 'Cash or card' }]} multiple look="cards"
     onChange={(ids, a) => a.isOpen(ids[0])} onToggle={(id, isOpen) => id.length + Number(isOpen)} v-slots={{ content: ({ item }: { item: { id?: string | number } }) => String(item.id) }} />,
@@ -59,4 +72,16 @@ export const uses = [
   <CompareTable modelValue={tier.value} onUpdate:modelValue={(v: string | number | null) => (tier.value = v)} plans={[{ id: 'basic', name: 'Basic', price: 250 }]} features={[{ group: 'Ride' }, { label: 'Helmet', values: [true] }]} highlight="basic" narrow={500} onSelect={(p) => p.name} />,
   // @ts-expect-error look is cards or plain
   <Countdown to={0} look="tiles" />,
+  <Checklist modelValue={subtasks.value} onUpdate:modelValue={(v: ChecklistItem[]) => (subtasks.value = v)} title="Before handover" hideDone add edit={false} remove sort readOnly={false} celebrate="confetti" words={{ progress: (d: number, t: number) => `${d}/${t}` }} onChange={(items, h) => h.items.length + items.length} />,
+  <Gantt modelValue={plan2.value} onUpdate:modelValue={(v: GanttTask[]) => (plan2.value = v)} from="2026-12-01" to="2027-01-15" dayWidth={30} labelWidth={160} onConflict="push" groups links today={false} scrollToToday={false} locale="th-TH" sub={(t, d) => `${t.who ?? ''} ${d}`} onOpen={(t, bar) => bar.focus()} />,
+  <PriceSummary rate={350} units={3} extras={[{ id: 'helmet', label: 'Helmet', price: 40, per: 'unit', on: false }]} toggleExtras discount={{ type: 'percent', value: 10, label: 'Weekly' }} fee={{ value: 5, type: 'percent' }} deposit={3000} depositMode="separate" coupon={(code) => (code === 'GECKO' ? { type: 'amount', value: 100 } : null)} format={(n) => `฿${n}`} title="Your trip" saving onChange={(s) => s.total} />,
+  <ReviewSummary modelValue={stars.value} onUpdate:modelValue={(v: number | null) => (stars.value = v)} counts={{ 5: 120, 4: 31, 3: 6 }} aspects={[{ label: 'Cleanliness', score: 4.9 }]} aspectMax={5} filterable barText="percent" locale="en-GB" onFilter={(s, rs) => rs.average + (s ?? 0)} />,
+  <ListingCard id={1} title="Honda Click 125" href="/bikes/1" photos={['/a.jpg', { src: '/b.jpg', alt: 'Back' }]} price={350} unit="day" rating={4.86} reviews={128} location="Nimman" distance={2.4} badges={['instant', { text: 'Helmet', icon: 'shield', tone: 'good' }]} promoted saved={saved.value} onUpdate:saved={(v: boolean) => (saved.value = v)} layout="row" heading={2} ratio="1/1" format={(n) => `฿${n}`} onSave={(on, id) => fetch(`/save/${id}?${on}`)} onOpen={(id, e) => e.preventDefault()} onPhoto={(i, c) => c.index + i} />,
+  <ListingGrid items={results.value} load={(page) => Promise.resolve(page > 3 ? [] : results.value)} auto={false} margin="600px" skeletons={4} layout="grid" min={220} card={{ format: (n) => `฿${n}` }} loadAd={(n) => ({ image: '/ad.jpg', href: '/go', title: `Ad ${n}` })} adFirst={2} adEvery={0} ad={{ label: 'Sponsored' }} onSave={(on, id, item) => item.owner} onLoad={(items, page) => items.length + page} onAdImpression={(info) => info.index} />,
+  <SellerBadge name="Somchai P." photo="/s.jpg" tone="teal" href="/u/somchai" verified level="top" location="Chiang Mai" rating={4.9} reviews={128} rentals={312} reply={45} since={2021} layout="card" actions={['contact', 'follow', { id: 'call', label: 'Call', icon: 'phone' }]} following={follows.value} onUpdate:following={(v: boolean) => (follows.value = v)} onContact={(b) => b.following} onFollow={(on) => Promise.resolve(on)} onAction={(id) => id} />,
+  <AdSlot size={{ w: 300, h: 250 }} load={(info) => (info.index ? { html: '<b>Hi</b>' } : null)} fallback={{ href: '/advertise', text: 'Advertise here' }} lazy={false} margin="100px" label="Sponsored" target="_blank" index={2} onImpression={(info) => info.fit} onClick={(info) => info.event?.preventDefault()} onError={(e) => e} />,
+  // @ts-expect-error layout is grid or row
+  <ListingCard title="X" layout="tile" />,
+  // @ts-expect-error a seller needs a name
+  <SellerBadge verified />,
 ];

@@ -1,5 +1,7 @@
 /* Overlays from @gecko-ui-kit/overlays as Vue components. The vanilla code still opens, places, animates,
    stacks and closes them; your slot content is drawn into them with <Teleport>.
+   ShareButton and ReportButton draw their button on the server (same HTML as the vanilla builder) and are wired
+   after mount; FilterBar is a mounted piece; ReportDialog renders nothing itself (it opens reportDialog()).
 
    How slot content gets in: each overlay keeps a few empty "holder" elements (display: contents) that Vue
    teleports your content into while they are still off the page. When the overlay opens, the holders are moved
@@ -16,7 +18,8 @@ import { defineComponent, ref, shallowRef, watch, toValue, toRaw, isRef, onMount
 import * as O from '@gecko-ui-kit/overlays';
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
-import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer } from './core.js';
+import { icon } from '@gecko-ui-kit/icons';
+import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault } from './core.js';
 
 const { g, RM, D } = M;
 
@@ -772,5 +775,146 @@ export const HoverCardBody = defineComponent({
         slots.default?.(),
       ];
     };
+  },
+});
+
+/* ---------------- marketplace: share, filter bar, report ---------------- */
+
+const ENT = { amp: '&', lt: '<', gt: '>', quot: '"' };
+const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : ENT[k]));
+/** A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself and the rest as innerHTML. */
+const outer = (html) => {
+  const m = /^<([a-z][\w-]*)([^>]*)>/i.exec(html);
+  const attrs = {};
+  for (const [, k, v] of m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) attrs[k] = v == null ? '' : unesc(v);
+  return { tag: m[1], attrs, inner: html.slice(m[0].length, html.lastIndexOf(`</${m[1]}>`)) };
+};
+/** A template ref value: the live vanilla handle's methods and values, and `el` = the element Vue drew. */
+const handleRef = (get, el) => new Proxy({}, {
+  get(t, k) { if (k in t) return t[k]; if (k === 'el') return el.value; const x = get(); if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
+  has(t, k) { if (k in t) return true; const x = get(); return k === 'el' || (!!x && k in x); },
+});
+/** A prop that is true / false or a word ('mobile'); `<ShareButton native>` still gives true. */
+const BS = { type: [Boolean, String], default: undefined };
+
+const SH_KEYS = ['targets', 'native', 'align', 'reset', 'words'];
+/**
+ * <ShareButton :url="`https://rent.example/bikes/${bike.id}`" :title="bike.name" variant="primary" @share="(t) => track('share', t)" />
+ * Same markup as shareBtn() (drawn on the server), wired by shareButton(): on a phone the device's own share sheet,
+ * elsewhere a panel with LINE, Facebook, X, email and "Copy link" (its icon turns into a drawn tick).
+ * url / title / text: strings or () => string (default: the page). label, icon-only, variant ('' | 'primary' | 'ghost'),
+ * size, targets (ids or { id, label, href, icon }), native ('mobile' | true | false), align, reset, words.
+ * @share(target, sh), @open(panel), @close(). Template ref → { open(), close(), isOpen, el }.
+ */
+export const ShareButton = defineComponent({
+  name: 'ShareButton',
+  props: { ...anyProps('url', 'title', 'text', 'label', 'variant', 'size', 'targets', 'align', 'reset', 'words'), native: BS, iconOnly: B, onShare: Function, onOpen: Function, onClose: Function },
+  setup(props, { expose }) {
+    const btn = ref(null);
+    let cur = null;
+    expose(handleRef(() => cur, btn));
+    const val = (k) => () => { const v = props[k]; return typeof v === 'function' ? v() : v; };
+    onMounted(() => {
+      cur = O.shareButton(btn.value, {
+        ...pick(props, SH_KEYS), url: val('url'), title: val('title'), text: val('text'),
+        onShare: (t, x) => props.onShare?.(t, x), onOpen: (p) => props.onOpen?.(p), onClose: () => props.onClose?.(),
+      });
+      watch(() => pick(props, SH_KEYS), (o, was) => { if (!same(o, was)) cur?.update(o); }, { deep: true });
+    });
+    onBeforeUnmount(() => { const x = cur; cur = null; x?.destroy(); });
+    return () => {
+      const str = (k) => (typeof props[k] === 'string' ? props[k] : undefined);
+      const v = outer(O.shareBtn({ url: str('url'), title: str('title'), text: str('text'), label: props.label, iconOnly: props.iconOnly, variant: props.variant, size: props.size, words: snap(props.words) }));
+      return h(v.tag, { ...v.attrs, ref: btn, innerHTML: v.inner });
+    };
+  },
+});
+
+/**
+ * <FilterBar v-model="filters" :filters="[{ id: 'type', type: 'options', label: 'Category', options: types }, { id: 'price', type: 'range', label: 'Price', min: 0, max: 2000 }]"
+ *            :count="(f) => api.count(f)" @apply="search" />
+ * Same as filterBar(el, options): filter buttons with popovers (ticks, price range, place search, dates, toggles),
+ * removable chips and a result count that rolls; one bottom sheet on phones. v-model = { id: value } (filters left
+ * out are off), applied with set(); other props redraw with update() and keep the values.
+ * @change(value, fb), @apply(value, fb). Template ref → { value, count, set, clear(), open(id?), close(), refresh(), el }.
+ */
+export const FilterBar = mounted('FilterBar', withDefault(O.filterBar), {
+  props: { ...anyProps('filters', 'inline', 'count', 'delay', 'locale', 'words'), chips: B, onChange: Function, onApply: Function },
+  model: { event: 'onChange' },
+  update(fb, next, prev) {
+    const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
+    if (ks.some((k) => next[k] === undefined)) return false;   // a prop taken away: its default comes back
+    const patch = Object.fromEntries(ks.filter((k) => k !== 'value').map((k) => [k, next[k]]));
+    if (Object.keys(patch).length) fb.update(patch);
+    if (ks.includes('value') && !same(next.value ?? {}, fb.value)) fb.set(next.value ?? {});
+    return true;
+  },
+});
+
+const RPT_KEYS = ['reasons', 'subject', 'reason', 'details', 'requireDetails', 'minLength', 'maxLength', 'allowFiles', 'maxFiles', 'accept', 'maxSize', 'askEmail', 'email', 'autoClose', 'words'];
+const RPT_PROPS = { ...anyProps('reasons', 'subject', 'reason', 'details', 'requireDetails', 'minLength', 'maxLength', 'maxFiles', 'accept', 'maxSize', 'email', 'autoClose', 'words'), allowFiles: B, askEmail: B, onSubmit: Function };
+/* The dialog's options from the props; onSubmit (when given) is called through the latest props. */
+const rptOptions = (props) => ({ ...pick(props, RPT_KEYS), ...(props.onSubmit ? { onSubmit: (d) => props.onSubmit?.(d) } : null) });
+
+/**
+ * <ReportButton :subject="`${bike.name} · ${bike.city}`" once :on-submit="(r) => api.report(bike.id, r)" @result="(r) => r && toast('Thanks')" />
+ * A "Report listing" link (look="button": a small button) drawn on the server, wired by reportButton(): it opens the
+ * report dialog (see ReportDialog for its options). once: after a sent report it turns into a disabled "Reported".
+ * @result(result | null). words.button / words.reported for its own text. Template ref → { open(), reported, el }.
+ */
+export const ReportButton = defineComponent({
+  name: 'ReportButton',
+  props: { look: String, once: B, ...RPT_PROPS, onResult: Function },
+  setup(props, { expose }) {
+    const btn = ref(null);
+    let cur = null;
+    expose(handleRef(() => cur, btn));
+    const start = () => { cur = O.reportButton(btn.value, { ...rptOptions(props), ...pick(props, ['look', 'once']), onResult: (r) => props.onResult?.(r) }); };
+    const stop = () => { const x = cur; cur = null; x?.destroy(); };
+    onMounted(() => {
+      O.bindEscape();
+      start();
+      // the button copies its options when wired: wire it again when they change
+      watch(() => [pick(props, ['look', 'once', ...RPT_KEYS]), !!props.onSubmit], (o, was) => { if (!same(o, was)) { stop(); start(); } }, { deep: true });
+    });
+    onBeforeUnmount(stop);
+    return () => h('button', {
+      ref: btn, type: 'button', 'aria-haspopup': 'dialog',
+      class: ['gk-rptbtn', props.look === 'button' ? 'gk-rptbtn--button gk-btn gk-btn--sm' : 'gk-rptbtn--link'],
+      innerHTML: `${icon('flag')}<span>${esc(props.words?.button ?? 'Report listing')}</span>`,
+    });
+  },
+});
+
+/**
+ * <ReportDialog v-model:open="reporting" :subject="bike.name" ask-email :on-submit="(r) => api.report(bike.id, r)" @result="(r) => …" />
+ * Same as reportDialog(options): a two-step modal (reason cards → details, screenshots, email) whose height glides
+ * between steps; busy while on-submit runs (reject with a string to show your own words), then a drawn thank-you.
+ * Opens when `open` turns true; open: false closes it. When it is sent or closed from inside, v-model:open turns
+ * false and @result(result | null) runs (result = { reason, details, files?, email? }); the thank-you stays until it
+ * closes itself (auto-close, ms). reasons, reason, details, require-details, min-length, max-length, allow-files,
+ * max-files, accept, max-size, ask-email, email, anchor (an element or template ref to grow out of), words.
+ */
+export const ReportDialog = defineComponent({
+  name: 'ReportDialog',
+  props: { open: B, anchor: ANY, ...RPT_PROPS, onResult: Function, 'onUpdate:open': Function },
+  setup(props) {
+    const client = useClient();
+    let cur = null, waiting = false;
+    const start = () => {
+      O.bindEscape();
+      const me = O.reportDialog({ ...rptOptions(props), anchor: deref(props.anchor) });
+      cur = me; waiting = true;
+      me.then((res) => {
+        if (cur !== me || !waiting) return;   // closed by the app (open: false) or unmounted
+        waiting = false;
+        props['onUpdate:open']?.(false);
+        props.onResult?.(res);
+      });
+    };
+    const close = () => { if (waiting) { waiting = false; cur?.close(); } };
+    watch(() => client.value && !!props.open, (v) => (v ? start() : close()));
+    onBeforeUnmount(() => { waiting = false; cur?.close(); cur = null; });
+    return () => null;
   },
 });

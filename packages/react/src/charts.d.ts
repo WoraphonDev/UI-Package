@@ -204,4 +204,48 @@ export interface HeatmapProps extends HostProps {
 /** <Heatmap data={[{ date: '2026-12-03', value: 14 }]} /> */
 export const Heatmap: React.ForwardRefExoticComponent<HeatmapProps & React.RefAttributes<Mounted<HeatmapHandle>>>;
 
+/* ---------- AdStats ---------- */
+export interface AdStatsDay { date: string | Date; impressions: number; clicks: number; spend?: number }
+export interface AdStatsTotals { impressions: number; clicks: number; /** Click rate in %. */ ctr: number; spend?: number; cpc?: number }
+export interface AdStatsHandle {
+  readonly totals: AdStatsTotals;
+  readonly status: 'running' | 'paused' | 'ended' | 'scheduled';
+  /** Change options: numbers count from where they were and the chart morphs. */
+  update(options: Partial<AdStatsProps>): AdStatsHandle;
+  destroy(): void;
+}
+export interface AdStatsProps extends Omit<HostProps, 'title'> {
+  /** The card heading (default words.title). */
+  title?: string | null;
+  sub?: string;
+  daily: AdStatsDay[];
+  /** Totals of the period before (for ▲ / ▼). */
+  previous?: { impressions?: number; clicks?: number; spend?: number } | null;
+  /** Or the period before as daily rows. */
+  compare?: AdStatsDay[] | null;
+  /** Total spent (default: the sum of daily spend); null = no money tiles. */
+  spend?: number | null;
+  /** Campaign days (a Date, 'YYYY-MM-DD' or ms); today defaults to now. */
+  start?: Date | string | number | null;
+  end?: Date | string | number | null;
+  today?: Date | string | number | null;
+  /** null = from the dates. */
+  status?: 'running' | 'paused' | 'ended' | 'scheduled' | null;
+  /** 'pause' (Pause / Resume by status), 'extend', or your own. */
+  actions?: ('pause' | 'extend' | { id: string; label?: string; icon?: string; primary?: boolean })[];
+  clicksAs?: 'bars' | 'line';
+  /** The daily chart (default true). */
+  chart?: boolean;
+  /** Money (spend, cost per click). */
+  format?: (n: number) => string;
+  /** Counts (impressions, clicks). */
+  number?: (n: number) => string;
+  date?: (d: Date) => string;
+  words?: Record<string, unknown>;
+  /** May return a promise (the button is busy); 'pause' / 'resume' then flip the status; false = don't. */
+  onAction?: (id: string, ad: AdStatsHandle) => unknown;
+}
+/** <AdStats daily={days} previous={lastWeek} spend={420} /> — how an ad is doing: numbers that count up and a daily chart. */
+export const AdStats: React.ForwardRefExoticComponent<AdStatsProps & React.RefAttributes<Mounted<AdStatsHandle>>>;
+
 export {};

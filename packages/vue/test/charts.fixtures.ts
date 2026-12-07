@@ -110,4 +110,33 @@ export default [
       if (t.$(`.gk-hmap__cell[data-n="${n('2026-12-02')}"]`)?.getAttribute('aria-selected') !== 'true') return 'default-value not picked';
     },
   },
+  {
+    name: 'AdStats · numbers, update and actions',
+    template: `<AdStats ref="r" title="Honda Click · boost" sub="Top of search" :daily="days" :previous="{ impressions: 3200, clicks: 120, spend: 240 }"
+      start="2027-01-04" end="2027-01-10" today="2027-01-07" :actions="['pause', 'extend']" :format="(n) => '฿' + n" @action="(id) => log('action', id)" />
+      <button type="button" class="more" @click="days = [...days, { date: '2027-01-08', impressions: 1200, clicks: 60, spend: 60 }]">more</button>`,
+    setup: () => ({
+      days: ref<any[]>([
+        { date: '2027-01-04', impressions: 820, clicks: 31, spend: 60 }, { date: '2027-01-05', impressions: 940, clicks: 38, spend: 60 },
+        { date: '2027-01-06', impressions: 1100, clicks: 52, spend: 60 }, { date: '2027-01-07', impressions: 1010, clicks: 44, spend: 60 },
+      ]),
+      r: ref<any>(null),
+    }),
+    async check(root, t) {
+      const box = t.$('[data-gecko="AdStats"] > *');
+      if (!box || t.$$('.gk-ads__m').length !== 5) return 'metrics: ' + t.$$('.gk-ads__m').length;
+      if (t.$('.gk-ads__title')!.textContent !== 'Honda Click · boost') return 'title not used';
+      if (root.querySelector('[data-gecko="AdStats"] [title]')) return 'title landed on the element as a tooltip';
+      await t.sleep(1500);
+      if (t.$('.gk-ads__m[data-k="impressions"] .gk-ads__v')!.textContent !== '3,870') return 'impressions: ' + t.$('.gk-ads__m[data-k="impressions"] .gk-ads__v')!.textContent;
+      if (!t.$('.gk-ads__delta.gk-is-good')) return 'no ▲ against the previous period';
+      await t.click('.more'); await t.tick(); await t.sleep(200);
+      const tot = (t.state.r as any).value.totals;
+      if (tot.impressions !== 5070 || tot.clicks !== 225) return 'new daily not applied: ' + JSON.stringify(tot);
+      if (t.$('[data-gecko="AdStats"] > *') !== box) return 'remounted on new data';
+      await t.click('.gk-ads__actions [data-act="pause"]'); await t.sleep(300);
+      if (!t.logged.some((x) => x[0] === 'action' && x[1] === 'pause')) return '@action: ' + JSON.stringify(t.logged);
+      if (!t.$('.gk-ads__actions [data-act="resume"]')) return 'Pause did not turn into Resume';
+    },
+  },
 ] satisfies Fixture[];

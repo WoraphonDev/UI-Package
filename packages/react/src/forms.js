@@ -1,6 +1,7 @@
 'use client';
 /* Form pieces from @gecko-ui-kit/components (multi-select, combobox, tags, sliders, rating, radio cards,
-   subscribe, password, sign-in, signature, uploads, pricing, date and time pickers, wizard).
+   subscribe, password, sign-in, signature, uploads, pricing, date and time pickers, wizard, inline edit, mentions,
+   money and phone, and the marketplace pieces: inspection pins, photo order, ad booking, boost picker).
    Most are mounted pieces: the vanilla code builds them inside one element; these components pass props in
    as options, keep `value` in step through the piece's own set(), and clean up on unmount.
    PasswordToggle is drawn by React; Wizard draws your React step content into its panels through portals;
@@ -455,4 +456,105 @@ export const PhoneInput = mounted('PhoneInput', withDefault(C.phoneInput), {
     defaultValue: null,
     value: (ph, v) => { if (v !== undefined && String(v ?? '').replace(/\D/g, '') !== ph.value) ph.set(v ?? ''); },
   }),
+});
+
+/* ---------- marketplace: inspection pins, photo order, ad booking, boost picker ---------- */
+
+/** The props that changed since the last mount or update, for pieces with their own update(partial).
+    null when a prop was taken away (the piece keeps old options in update(), so it mounts again). */
+const changes = (next, prev) => {
+  const out = {};
+  for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
+    if (same(next[k], prev[k])) continue;
+    if (!(k in next)) return null;
+    out[k] = next[k];
+  }
+  return out;
+};
+/** Does the piece already hold this list? Every key the app gave must match (the piece may fill in defaults,
+    and ids may come back as strings), so passing back what onChange gave never redraws anything. */
+const covers = (want, have) => Array.isArray(want) && Array.isArray(have) && want.length === have.length
+  && want.every((w, i) => {
+    const x = have[i];
+    if (!w || typeof w !== 'object' || !x) return same(w, x);
+    return Object.keys(w).every((k) => w[k] === undefined || (w[k] !== null && typeof w[k] === 'object' ? same(w[k], x[k]) || (Array.isArray(w[k]) && same(w[k].map(String), (x[k] || []).map(String))) : String(w[k]) === String(x[k])));
+  });
+/** A Date made on every render (min={new Date()}) is the same day, so it is not new data: pass the day instead. */
+const dayProps = (o, keys) => {
+  const r = { ...o };
+  keys.forEach((k) => { if (r[k] instanceof Date) r[k] = ymd(r[k]); });
+  return r;
+};
+/** Take the value (and defaultValue) out of the changes: { rest, has, value }. */
+const takeValue = (ch) => {
+  const { value, defaultValue, ...rest } = ch;
+  return { rest, has: 'value' in ch && value !== undefined, value };
+};
+
+/**
+ * <InspectPins image="/img/scooter-side.jpg" alt="Scooter, left side" value={pins} onChange={setPins} stage="return" />
+ * Same as inspectPins(el, options): tap the picture to drop a numbered damage pin (kind, note, photo), drag it, list beside.
+ * value: [{ id, x, y, kind, note, photo, stage }] (x, y in % of the picture). A new `value` is applied in place
+ * (pins that stay keep their place, new ones drop in); other props redraw it and keep the pins.
+ * onChange(pins, ins), onSelect(pin | null, ins), onPhoto(file, pin) → URL. ref → { value, set, add, remove, select, picture, el }.
+ */
+export const InspectPins = mounted('InspectPins', withDefault(C.inspectPins), {
+  update(ins, next, prev) {
+    const ch = changes(next, prev); if (!ch) return false;
+    const { rest, has, value } = takeValue(ch);
+    if (Object.keys(rest).length) ins.update(rest);
+    if (has && !covers(value || [], ins.value)) ins.set(value || []);
+    return true;
+  },
+});
+
+/**
+ * <PhotoOrder value={photos} onChange={setPhotos} upload={(file, progress) => api.upload(file, progress)} max={10} />
+ * Same as photoOrder(el, options): drag (or Alt + arrows) to reorder, the first photo is the cover, remove with Undo,
+ * add from the + tile or by dropping files, with an upload bar and Retry per photo.
+ * value: [{ id, url, name }] in order; a new `value` is applied in place (the same list does nothing).
+ * onChange(photos, po), onReject(file, reason, po), onError(photo, error, po).
+ * ref → { photos, items, busy, set, add, remove, move, makeCover, retry, undo, open, el }.
+ */
+export const PhotoOrder = mounted('PhotoOrder', withDefault(C.photoOrder), {
+  update: inPlace({
+    defaultValue: null,
+    value: (po, v) => { if (v !== undefined) po.set(v || []); },
+  }),
+});
+
+const abValue = (v) => ({ placement: v?.placement ?? null, from: ymd(v?.from), to: ymd(v?.to) });
+/**
+ * <AdBooking placements={spots} booked={(id) => api.soldDays(id)} value={booking} onChange={setBooking} onBook={(b) => api.book(b)} />
+ * Same as adBooking(el, options): pick a spot on a small page map, then the days on a calendar (sold-out days are
+ * struck through), and the total rolls. value: { placement, from, to } ('YYYY-MM-DD'); a new `value` is applied in
+ * place; other props redraw it and keep the value. onChange(value, { days, total, placement }), onBook(booking).
+ * ref → { value, total, days, set, refresh, go, el }.
+ */
+export const AdBooking = mounted('AdBooking', withDefault(C.adBooking), {
+  options: (o) => dayProps(o, ['min', 'max']),
+  update(ab, next, prev) {
+    const ch = changes(next, prev); if (!ch) return false;
+    const { rest, has, value } = takeValue(ch);
+    if (Object.keys(rest).length) ab.update(rest);
+    if (has && !same(abValue(value), abValue(ab.value))) ab.set(value);
+    return true;
+  },
+});
+
+/**
+ * <BoostPicker plans={plans} listing={listing} value={plan} onChange={(id) => setPlan(id)} onBuy={(plan) => api.boost(plan)} />
+ * Same as boostPicker(el, options): package cards with a stretchy rim on the chosen one, start / end dates, a pay button
+ * and a live listing preview that gains its Promoted tag. value: the chosen plan id; a new `value` moves the rim.
+ * onChange(id, plan, bp) (people only), onBuy(plan, bp) may return a promise. ref → { value, plan, card, set, setStart, el }.
+ */
+export const BoostPicker = mounted('BoostPicker', withDefault(C.boostPicker), {
+  options: (o) => dayProps(o, ['start']),
+  update(bp, next, prev) {
+    const ch = changes(next, prev); if (!ch) return false;
+    delete ch.defaultValue;
+    if ('value' in ch && (ch.value === undefined || str(ch.value) === str(bp.value))) delete ch.value;
+    if (Object.keys(ch).length) bp.update(ch);
+    return true;
+  },
 });

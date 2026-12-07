@@ -2,6 +2,7 @@
 import { ref } from 'vue';
 import {
   Modal, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
+  ShareButton, FilterBar, ReportButton, ReportDialog, type ShareButtonHandle, type FilterBarHandle, type FilterValue, type ReportButtonHandle, type ReportResult,
   confirm, useConfirm, toast, useLoadingBar,
   type PopoverHandle, type MenuHandle, type ContextMenuHandle, type CookieBannerHandle, type LoadingBarHandle, type TourHandle, type TourStep,
 } from '@gecko-ui-kit/vue';
@@ -19,6 +20,11 @@ export const closeToast: () => void = toast('Saved', { tone: 'good', undo: () =>
 const steps: TourStep[] = [{ title: 'Welcome' }, { target: btn, title: 'Search', slot: 'find' }, { target: '#calendar', text: 'Bookings' }];
 
 const hcard = ref<HoverCardHandle>(); hcard.value?.open(); hcard.value?.isOpen;
+const filters = ref<FilterValue>({ type: ['bike'] }), reporting = ref(false);
+const shr = ref<ShareButtonHandle>(); shr.value?.open({ native: false }).close();
+const fbr = ref<FilterBarHandle>(); fbr.value?.set({}).open('price').refresh();
+const rpb = ref<ReportButtonHandle>(); rpb.value?.open()?.then((r: ReportResult | null) => r?.reason);
+
 export const uses = [
   <Modal open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Edit" size="lg" anchor={btn} onClose={() => {}}>Body</Modal>,
   <Drawer open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Somchai" sub="Rider" head="SK" side="left" onClose={() => {}}>Body</Drawer>,
@@ -42,4 +48,12 @@ export const uses = [
   <HoverCardBody title="Pim" sub="Design" tone="rose" image="/p.jpg" body="Hi" meta={[['Rides', 12]]} cover="/c.jpg" />,
   // @ts-expect-error align is start, center or end
   <HoverCard align="left" />,
+  <ShareButton url={() => location.href} title="Honda Click" text="For rent" label="Share" iconOnly={false} variant="primary" size="sm" targets={['line', 'copy', { id: 'wa', label: 'WhatsApp', href: (d) => `https://wa.me/?text=${d.url}` }]} native="mobile" align="end" reset={1200} words={{ copy: 'คัดลอก' }} onShare={(t, sh) => sh.isOpen && t} onOpen={(p) => p.focus()} onClose={() => {}} />,
+  <FilterBar modelValue={filters.value} onUpdate:modelValue={(v: FilterValue) => (filters.value = v)} filters={[{ id: 'type', type: 'options', label: 'Category', options: [{ value: 'bike', label: 'Bikes', count: 84 }] }, { id: 'price', type: 'range', label: 'Price', min: 0, max: 2000, step: 50, format: (n) => `฿${n}` }, { id: 'city', type: 'search', label: 'Place', options: ['Chiang Mai'] }, { id: 'when', type: 'dates', label: 'Dates', min: '2026-12-08' }, { id: 'deliver', type: 'toggle', label: 'Delivery' }]} inline={3} count={(v) => Promise.resolve(Object.keys(v).length)} delay={200} chips locale="en-GB" onApply={(v, fb) => fb.close()} />,
+  <ReportButton look="button" once subject="Honda Click" reasons={['scam', { id: 'noshow', label: 'Owner did not show up' }]} requireDetails={false} minLength={10} allowFiles maxFiles={2} askEmail onSubmit={(r) => fetch('/report?' + r.reason)} autoClose={0} words={{ button: 'Report', reasons: { scam: { label: 'Fraud' } } }} onResult={(r) => r?.details} />,
+  <ReportDialog open={reporting.value} onUpdate:open={(v: boolean) => (reporting.value = v)} anchor={btn} subject="Review by Pim" reason="spam" details="Same text again" askEmail email="me@example.com" onSubmit={() => Promise.reject('Try later')} onResult={(r) => r?.email} />,
+  // @ts-expect-error a filter needs a known type
+  <FilterBar filters={[{ id: 'x', type: 'slider', label: 'X' }]} />,
+  // @ts-expect-error look is link or button
+  <ReportButton look="chip" />,
 ];

@@ -2,7 +2,9 @@ import { useState, useRef } from 'react';
 import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
   Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
+  Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
 } from '@gecko-ui-kit/react';
+import type { ChecklistItem, GanttTask, PriceSummaryHandle, ListingCardOptions, ListingCardHandle } from '@gecko-ui-kit/react';
 import type { ChatMessage, ChatHandle } from '@gecko-ui-kit/react';
 import type { ActivityItem, AccordionHandle, CarouselHandle, Mounted, KanbanCard, PaginationHandle, VirtualListHandle } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
@@ -197,6 +199,114 @@ function ControlledCompare({ log }: { log: (...a: unknown[]) => void }) {
     <CompareTable plans={PLANS} features={FEATS} highlight="plus" value={plan} onSelect={(p) => { setPlan(p.id); log(p.id); }} />
     <button type="button" className="server" onClick={() => setPlan('basic')}>server</button>
     <output>{String(plan)}</output>
+  </>;
+}
+
+/* ---------- marketplace and planning ---------- */
+const PIC = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="${fill}"/></svg>`)}`;
+const baht = (n: number) => '฿' + Math.round(n).toLocaleString('en-US');
+
+function ChecklistControlled({ log }: { log: Log }) {
+  const [steps, setSteps] = useState<ChecklistItem[]>([
+    { id: 'photos', text: 'Take photos of both sides', done: true },
+    { id: 'fuel', text: 'Check the fuel level', done: false },
+    { id: 'helmet', text: 'Hand over two helmets', done: false },
+  ]);
+  return <>
+    <Checklist title="Before handover" value={steps} onChange={(v) => { setSteps(v); log(v.filter((x) => x.done).length, v.length); }} />
+    <button type="button" className="server" onClick={() => setSteps((s) => s.map((x) => ({ ...x, done: x.id === 'helmet' ? true : x.done })))}>server</button>
+    <output>{steps.map((x) => (x.done ? 'x' : 'o')).join('')}</output>
+  </>;
+}
+
+const PLAN: GanttTask[] = [
+  { id: 'brief', name: 'Write the brief', start: '2027-03-01', end: '2027-03-03', progress: 100, group: 'Plan', who: 'Ploy' },
+  { id: 'design', name: 'Design the page', start: '2027-03-04', end: '2027-03-08', progress: 40, deps: ['brief'], group: 'Build', who: 'Mali' },
+  { id: 'launch', name: 'Launch', start: '2027-03-10', milestone: true, deps: ['design'], group: 'Build' },
+];
+function GanttControlled({ log }: { log: Log }) {
+  const [tasks, setTasks] = useState<GanttTask[]>(PLAN);
+  return <>
+    <Gantt value={tasks} from="2027-02-26" to="2027-03-20" today="2027-03-05" onChange={(v, changed) => { setTasks(v); log(changed.id, changed.start, changed.end); }} />
+    <button type="button" className="server" onClick={() => setTasks((ts) => ts.map((x) => (x.id === 'brief' ? { ...x, start: '2027-02-27', end: '2027-03-01' } : x)))}>server</button>
+    <output>{tasks.map((x) => `${x.id}:${x.start}`).join(' ')}</output>
+  </>;
+}
+
+function PriceDemo({ log }: { log: Log }) {
+  const [days, setDays] = useState(2);
+  const ref = useRef<Mounted<PriceSummaryHandle>>(null);
+  return <>
+    <PriceSummary ref={ref} title="Your trip" rate={320} units={days} format={baht} toggleExtras deposit={2000}
+      extras={[{ id: 'helmet', label: 'Extra helmet', price: 40 }, { id: 'ins', label: 'Insurance', price: 150, per: 'once', on: false }]}
+      onChange={(s) => log('change', s.total)} />
+    <button type="button" className="more-days" onClick={() => setDays((d) => d + 1)}>more days</button>
+    <button type="button" className="read-total" onClick={() => log('total', ref.current!.total)}>read</button>
+  </>;
+}
+
+function ReviewsControlled({ log }: { log: Log }) {
+  const [stars, setStars] = useState<number | null>(null);
+  return <>
+    <ReviewSummary counts={{ 5: 96, 4: 22, 3: 6, 2: 2, 1: 0 }} aspects={[{ label: 'Cleanliness', score: 4.8 }, { label: 'Value', score: 4.6 }]}
+      value={stars} onFilter={(s) => { setStars(s); log(s); }} />
+    <button type="button" className="server" onClick={() => setStars(5)}>server</button>
+    <output>{String(stars)}</output>
+  </>;
+}
+
+const CLICK: ListingCardOptions = {
+  id: 'click-125', title: 'Honda Click 125', photos: [PIC('#5b4cf0'), PIC('#0f9f9a'), PIC('#e39a14')], price: 320, unit: 'day',
+  rating: 4.86, reviews: 128, location: 'Nimman, Chiang Mai', distance: 2.4, badges: ['instant'], format: baht,
+};
+function ListingDemo({ log }: { log: Log }) {
+  const [saved, setSaved] = useState(false);
+  const [promoted, setPromoted] = useState(false);
+  const ref = useRef<ListingCardHandle>(null);
+  return <>
+    <div style={{ maxWidth: 300 }}>
+      <ListingCard ref={ref} {...CLICK} saved={saved} promoted={promoted} className="mine"
+        onSave={(on, id) => { setSaved(on); log('save', on, id); }} onOpen={(id, e) => { e.preventDefault(); log('open', id); }} onPhoto={(i) => log('photo', i)} />
+    </div>
+    <button type="button" className="promote" onClick={() => setPromoted(true)}>promote</button>
+    <button type="button" className="unsave" onClick={() => setSaved(false)}>unsave</button>
+    <button type="button" className="next" onClick={() => ref.current!.next()}>next</button>
+    <output>{String(saved)}</output>
+  </>;
+}
+
+const FEED: ListingCardOptions[] = [
+  { id: 'a', title: 'Honda Click 125', price: 320, photos: [PIC('#5b4cf0')], rating: 4.9, reviews: 40 },
+  { id: 'b', title: 'Yamaha NMAX', price: 450, photos: [PIC('#0f9f9a')], rating: 4.7, reviews: 12 },
+  { id: 'c', title: 'Honda PCX 160', price: 480, photos: [PIC('#e39a14')] },
+];
+function GridDemo({ log }: { log: Log }) {
+  const [items, setItems] = useState(FEED);
+  return <>
+    <ListingGrid items={items} auto={false} min={200} card={{ format: baht }}
+      load={(page) => Promise.resolve(page === 2 ? [{ id: 'd', title: 'Vespa Primavera', price: 690, photos: [PIC('#c03')] }] : [])}
+      onLoad={(list, page) => log('load', page, list.length)} onOpen={(id, e) => { e.preventDefault(); log('open', id); }} />
+    <button type="button" className="search" onClick={() => setItems([FEED[1]])}>search</button>
+  </>;
+}
+
+function SellerDemo({ log }: { log: Log }) {
+  const [following, setFollowing] = useState(false);
+  return <>
+    <SellerBadge name="Somchai P." initials="SP" tone="teal" verified level="top" location="Chiang Mai" rating={4.9} reviews={128} rentals={312}
+      reply={45} since={2021} layout="card" following={following} className="mine"
+      onFollow={(on) => { setFollowing(on); log('follow', on); }} onContact={() => log('contact')} />
+    <button type="button" className="server" onClick={() => setFollowing(false)}>server</button>
+    <output>{String(following)}</output>
+  </>;
+}
+
+function AdSlotDemo({ log }: { log: Log }) {
+  const [size, setSize] = useState<'rectangle' | 'mobile-banner'>('rectangle');
+  return <>
+    <AdSlot size={size} lazy={false} load={() => ({ title: 'Helmets 20% off', text: 'At Nimman Moto, this week', href: '#helmets' })}
+      onLoad={(info) => log('load', info.size)} onImpression={() => log('seen')} onClick={(info) => log('click', info.href)} />
+    <button type="button" className="smaller" onClick={() => setSize('mobile-banner')}>smaller</button>
   </>;
 }
 
@@ -529,6 +639,157 @@ export default [
       await t.click('.server'); await t.sleep(300);
       if (t.$('.gk-cmp__cta[data-plan="basic"]')!.getAttribute('aria-pressed') !== 'true') return 'value prop did not choose';
       if (t.logged.length !== 1) return 'onSelect fired for a prop change';
+    },
+  },
+  {
+    name: 'Checklist · controlled',
+    render: ({ log }) => <ChecklistControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="Checklist"] > *');
+      if (!box || t.$$('.gk-cl__item').length !== 3) return 'markup differs from checklist()';
+      if (t.$('.gk-cl__title')?.textContent !== 'Before handover') return 'title not used: ' + t.$('.gk-cl__title')?.textContent;
+      if (root.querySelector('[data-gecko="Checklist"] [title="Before handover"]')) return 'title landed on the element as a tooltip';
+      await t.click('.gk-cl__item[data-id="fuel"] .gk-cl__check'); await t.sleep(400);
+      if (t.$('output')!.textContent !== 'xxo' || t.logged[0]?.[0] !== 2) return 'tick did not reach state: ' + JSON.stringify(t.logged);
+      const n = t.logged.length;
+      await t.click('.server'); await t.sleep(500);
+      if (t.$('.gk-cl__item[data-id="helmet"] .gk-cl__check')!.getAttribute('aria-checked') !== 'true') return 'a new value was not applied';
+      if (t.$('[data-gecko="Checklist"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onChange';
+      const inp = t.$<HTMLInputElement>('.gk-cl__input')!;
+      setField(inp, 'Show the fuel gauge'); inp.form!.requestSubmit(); await t.sleep(500);
+      if (t.$$('.gk-cl__item').length !== 4 || t.logged.at(-1)?.[1] !== 4) return 'adding an item did not reach state: ' + JSON.stringify(t.logged.at(-1));
+    },
+  },
+  {
+    name: 'Gantt · controlled',
+    render: ({ log }) => <GanttControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="Gantt"] > *');
+      if (!box || t.$$('.gk-gt__bar').length !== 3 || !t.$('.gk-gt__bar--ms')) return 'markup differs from gantt()';
+      const bar = t.$<HTMLElement>('.gk-gt__bar[data-id="design"]')!;
+      bar.focus(); await t.key(bar, 'ArrowRight'); await t.sleep(500);
+      if (t.logged[0]?.[0] !== 'design' || t.logged[0]?.[1] !== '2027-03-05') return 'arrow key did not move the bar: ' + JSON.stringify(t.logged);
+      if (!/design:2027-03-05/.test(t.$('output')!.textContent || '')) return 'move did not reach state';
+      const n = t.logged.length, left = t.$<HTMLElement>('.gk-gt__bar[data-id="brief"]')!.offsetLeft;
+      await t.click('.server'); await t.sleep(700);
+      if (t.$<HTMLElement>('.gk-gt__bar[data-id="brief"]')!.offsetLeft >= left) return 'a new value did not move the bar';
+      if (t.$('[data-gecko="Gantt"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onChange';
+    },
+  },
+  {
+    name: 'PriceSummary · units and extras',
+    render: ({ log }) => <PriceDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="PriceSummary"] > *');
+      if (!box || !t.$('.gk-ps .gk-ps__total')) return 'markup differs from priceSummary()';
+      if (t.$('.gk-ps__head b')?.textContent !== 'Your trip') return 'title not used';
+      await t.click('.read-total'); await t.sleep(30);
+      if (t.logged[0]?.[1] !== 720) return 'total for 2 days + helmet: ' + JSON.stringify(t.logged[0]);
+      await t.click('.more-days'); await t.sleep(300);
+      await t.click('.read-total'); await t.sleep(30);
+      if (t.logged.at(-1)?.[1] !== 1080) return 'units change not applied: ' + JSON.stringify(t.logged.at(-1));
+      if (t.$('[data-gecko="PriceSummary"] > *') !== box) return 'remounted on a units change';
+      await t.click('.gk-ps__tick[data-extra="ins"]'); await t.sleep(300);
+      const ch = t.logged.find((x) => x[0] === 'change');
+      if (!ch || ch[1] !== 1230) return 'ticking an extra: ' + JSON.stringify(t.logged);
+      await t.sleep(900);
+      if (!/1,230/.test(t.$('.gk-ps__tamt')!.textContent || '')) return 'total text: ' + t.$('.gk-ps__tamt')!.textContent;
+    },
+  },
+  {
+    name: 'ReviewSummary · filter',
+    render: ({ log }) => <ReviewsControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="ReviewSummary"] > *');
+      if (!box || t.$$('.gk-rvs__bar').length !== 5) return 'markup differs from reviewSummary()';
+      if (!t.$<HTMLButtonElement>('.gk-rvs__bar[data-s="1"]')!.disabled) return 'an empty bar should be disabled';
+      await t.click('.gk-rvs__bar[data-s="4"]'); await t.sleep(300);
+      if (t.logged[0]?.[0] !== 4 || t.$('output')!.textContent !== '4') return 'tapping a bar did not reach state: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-rvs__bar[data-s="4"]')!.getAttribute('aria-pressed') !== 'true') return 'bar not lit';
+      const n = t.logged.length;
+      await t.click('.server'); await t.sleep(300);
+      if (t.$('.gk-rvs__bar[data-s="5"]')!.getAttribute('aria-pressed') !== 'true') return 'a new value was not applied';
+      if (t.$('[data-gecko="ReviewSummary"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onFilter';
+    },
+  },
+  {
+    name: 'ListingCard · save, promote, photos',
+    render: ({ log }) => <ListingDemo log={log} />,
+    check: async (root, t) => {
+      const card = t.$('article.gk-lst.gk-lst--grid.mine[data-id="click-125"]');
+      if (!card || !t.$('.gk-lst__save') || t.$$('.gk-lst__slide').length !== 3) return 'markup differs from listingCard()';
+      if (!/฿320/.test(t.$('.gk-lst__price')!.textContent || '')) return 'price not formatted';
+      await t.click('.gk-lst__save'); await t.sleep(300);
+      if (t.logged[0]?.[0] !== 'save' || t.logged[0]?.[1] !== true || t.logged[0]?.[2] !== 'click-125') return 'onSave: ' + JSON.stringify(t.logged);
+      if (t.$('output')!.textContent !== 'true' || t.$('.gk-lst__save')!.getAttribute('aria-pressed') !== 'true') return 'saved did not reach state';
+      await t.click('.unsave'); await t.sleep(300);
+      if (t.$('.gk-lst__save')!.getAttribute('aria-pressed') !== 'false') return 'saved={false} did not empty the heart';
+      await t.click('.promote'); await t.sleep(300);
+      if (!t.$('.gk-lst__promo') || !card.classList.contains('gk-lst--promoted')) return 'promoted did not add the tag';
+      await t.click('.next'); await t.sleep(600);
+      if (!t.logged.some((x) => x[0] === 'photo' && x[1] === 1)) return 'next() did not report the photo: ' + JSON.stringify(t.logged);
+      await t.click('.gk-lst__link'); await t.sleep(50);
+      if (!t.logged.some((x) => x[0] === 'open' && x[1] === 'click-125')) return 'onOpen: ' + JSON.stringify(t.logged);
+      if (t.$('article.gk-lst') !== card) return 'the card was drawn again';
+      if (t.logged.filter((x) => x[0] === 'save').length !== 1) return 'a prop change called onSave';
+    },
+  },
+  {
+    name: 'ListingGrid · load more and new items',
+    render: ({ log }) => <GridDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="ListingGrid"] > *');
+      if (!box || t.$$('.gk-lgrid .gk-lst').length !== 3) return 'cards: ' + t.$$('.gk-lst').length;
+      const more = t.$<HTMLButtonElement>('.gk-lgrid__more')!;
+      if (!more || more.hidden) return 'no Load more button with auto={false}';
+      await t.click(more); await t.sleep(700);
+      if (t.$$('.gk-lgrid .gk-lst').length !== 4 || !t.logged.some((x) => x[0] === 'load' && x[1] === 2)) return 'Load more: ' + JSON.stringify(t.logged);
+      await t.click('.gk-lst[data-id="b"] .gk-lst__link'); await t.sleep(50);
+      if (!t.logged.some((x) => x[0] === 'open' && x[1] === 'b')) return 'onOpen: ' + JSON.stringify(t.logged);
+      await t.click('.search'); await t.sleep(700);
+      if (t.$$('.gk-lgrid .gk-lst').length !== 1 || !t.$('.gk-lst[data-id="b"]')) return 'new items did not start it again: ' + t.$$('.gk-lst').length;
+      if (t.$('[data-gecko="ListingGrid"] > *') !== box) return 'remounted on new items';
+    },
+  },
+  {
+    name: 'SellerBadge · card, follow and contact',
+    render: ({ log }) => <SellerDemo log={log} />,
+    check: async (root, t) => {
+      const b = t.$('.gk-slr.gk-slr--card.mine');
+      if (!b || !t.$('.gk-slr__ok') || !t.$('.gk-slr__lvl--top') || !t.$('.gk-slr__follow')) return 'markup differs from sellerBadge()';
+      await t.sleep(1400);
+      if (t.$$('.gk-slr__n')[0]?.textContent !== '4.9') return 'numbers did not settle: ' + t.$$('.gk-slr__n')[0]?.textContent;
+      await t.click('.gk-slr__follow'); await t.sleep(300);
+      if (t.logged[0]?.[0] !== 'follow' || t.logged[0]?.[1] !== true || t.$('output')!.textContent !== 'true') return 'onFollow: ' + JSON.stringify(t.logged);
+      await t.click('.server'); await t.sleep(300);
+      if (t.$('.gk-slr__follow')!.getAttribute('aria-pressed') !== 'false') return 'following={false} did not empty the heart';
+      await t.click('.gk-slr__act[data-act="contact"]'); await t.sleep(50);
+      if (t.logged.at(-1)?.[0] !== 'contact') return 'onContact: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-slr') !== b) return 'the badge was drawn again';
+      if (t.logged.filter((x) => x[0] === 'follow').length !== 1) return 'a prop change called onFollow';
+    },
+  },
+  {
+    name: 'AdSlot · load, impression and click',
+    render: ({ log }) => <AdSlotDemo log={log} />,
+    check: async (root, t) => {
+      await t.sleep(400);
+      const ad = t.$('.gk-ad.gk-ad--rectangle');
+      if (!ad || !ad.classList.contains('gk-is-shown') || !t.$('.gk-ad__link b')) return 'ad not shown';
+      if (t.logged[0]?.[0] !== 'load' || t.logged[0]?.[1] !== 'rectangle') return 'onLoad: ' + JSON.stringify(t.logged);
+      await t.sleep(1300);
+      if (!t.logged.some((x) => x[0] === 'seen')) return 'no impression after a second in view';
+      const stop = (e: Event) => e.preventDefault();
+      document.addEventListener('click', stop, true);
+      try { await t.click('.gk-ad__link'); } finally { document.removeEventListener('click', stop, true); }
+      if (!t.logged.some((x) => x[0] === 'click' && x[1] === '#helmets')) return 'onClick: ' + JSON.stringify(t.logged);
+      const box = t.$('[data-gecko="AdSlot"] > *');
+      await t.click('.smaller'); await t.sleep(600);
+      if (!t.$('.gk-ad.gk-ad--mobile-banner')) return 'a new size did not redraw the slot';
+      if (t.$('[data-gecko="AdSlot"] > *') !== box) return 'remounted on a size change';
     },
   },
 ] satisfies Fixture[];

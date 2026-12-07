@@ -777,3 +777,100 @@
 /* ---------- countdown & compare plans ---------- */
 .cp-cd { display: flex; justify-content: center; }
 .cp-plans { max-width: 760px; margin: 0 auto; }
+
+/* ======================= Marketplace & ads, checklist, Gantt demos ======================= */
+/* ---------- inspection pins page ---------- */
+.cp-ip { width: 100%; }
+/* ---------- price summary page ---------- */
+.cp-ps { width: min(100%, 400px); padding: 18px; border-radius: var(--gk-r-card); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-1); }
+/* ---------- checklist page ---------- */
+.cp-cl { width: min(100%, 460px); }
+.cp-cl--card { display: flex; flex-direction: column; gap: 12px; width: min(100%, 340px); }
+.cp-cl__task { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.cp-cl__task b { font-size: 14px; line-height: 1.4; }
+/* ---------- gantt page ---------- */
+.cp-gt { width: 100%; }
+
+/* ---------- listing card page ---------- */
+.cp-lst-one { width: min(300px, 100%); }
+.cp-lst-one--row { width: min(560px, 100%); }
+.cp-lst-rows { display: grid; gap: 12px; width: min(600px, 100%); }
+
+/* ---------- ad slot page ---------- */
+.cp-ad-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; min-width: 0; }
+.cp-ad-wrap .cp-ad-slot { width: 100%; }
+.cp-ad-log { width: min(360px, 100%); min-height: 120px; margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font-size: var(--gk-fs-sm); color: var(--gk-ink-2); }
+.cp-ad-log li { display: flex; gap: 10px; padding: 5px 10px; border-radius: var(--gk-r-sm); background: var(--gk-card-2); border: 1px solid var(--gk-line); }
+.cp-ad-log li span { flex: none; min-width: 42px; color: var(--gk-muted); font-variant-numeric: tabular-nums; }
+.cp-ad-log--good { color: var(--gk-good); } .cp-ad-log--accent { color: var(--gk-accent); }
+.cp-ad-col { display: flex; flex-direction: column; gap: 12px; width: min(760px, 100%); }
+.cp-ad-text { margin: 0; font-size: var(--gk-fs-sm); color: var(--gk-muted); text-align: center; }
+.cp-ad-feed { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 16px; width: 100%; }
+.cp-ad-feed > div { display: flex; flex-direction: column; min-width: 0; }
+.cp-ad-feed > div > .gk-lst, .cp-ad-feed > div > .gk-ad { flex: 1; }
+.cp-ad-promo { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 18px 16px 16px; color: var(--gk-ink); text-decoration: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--gk-hue-amber) 18%, var(--gk-card)), var(--gk-card) 60%); }
+.cp-ad-promo__art { display: grid; place-items: center; width: 56px; height: 56px; margin: 22px 0 auto; border-radius: 16px; background: var(--gk-hue-amber); color: #fff; }
+.cp-ad-promo__art svg { width: 30px; height: 30px; }
+.cp-ad-promo small { margin-top: 14px; font-size: var(--gk-fs-xs); font-weight: var(--gk-w-strong); color: var(--gk-muted); }
+.cp-ad-promo b { font-size: var(--gk-fs-lg); line-height: 1.25; }
+.cp-ad-promo span { font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.cp-ad-promo em { margin-top: 8px; font-style: normal; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-strong); color: var(--gk-hue-amber); }
+
+/* ---------- feed page ---------- */
+.cp-feed { width: 100%; }
+
+/* ---------- boost page ---------- */
+.cp-bo { width: 100%; max-width: 900px; margin: 0 auto; }
+
+/* ---------------- Marketplace & ads demos (adbook, reviews, share, filters) ---------------- */
+.cp-adb { width: 100%; }
+.cp-adb-out { margin: 12px 0 0; font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--gk-muted); overflow-wrap: anywhere; }
+.cp-rvs { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+.cp-rvs-sum { width: 100%; }
+.cp-rvs-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.cp-rvs-item { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border: 1px solid var(--gk-line); border-radius: var(--gk-r); background: var(--gk-card); }
+.cp-rvs-item b { color: var(--gk-hue-amber); font-size: 13px; letter-spacing: 1px; }
+.cp-rvs-item b span { color: var(--gk-line-2); }
+.cp-rvs-item p { margin: 0; font-size: 13px; color: var(--gk-ink-2); }
+.cp-rvs-item small { font-size: 12px; color: var(--gk-muted); font-weight: var(--gk-w-semibold); }
+.cp-rvs-none { margin: 0; font-size: 13px; color: var(--gk-muted); }
+.cp-shr-card { display: flex; align-items: center; gap: 14px; width: min(420px, 100%); padding: 12px 14px; border: 1px solid var(--gk-line); border-radius: var(--gk-r-lg); background: var(--gk-card); box-shadow: var(--gk-shadow-1); }
+.cp-shr-img { display: grid; place-items: center; width: 52px; height: 52px; flex: none; border-radius: var(--gk-r); background: var(--gk-accent-soft); color: var(--gk-accent); }
+.cp-shr-img svg { width: 26px; height: 26px; }
+.cp-shr-txt { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.cp-shr-txt b { font-size: 14.5px; }
+.cp-shr-txt small { font-size: 12.5px; color: var(--gk-muted); }
+.cp-fbr { display: flex; flex-direction: column; gap: 16px; width: 100%; }
+.cp-fbr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+.cp-fbr-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--gk-line); border-radius: var(--gk-r); background: var(--gk-card); min-width: 0; }
+.cp-fbr-item > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.cp-fbr-item b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cp-fbr-item small { font-size: 12px; color: var(--gk-muted); }
+.cp-fbr-ico { display: grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 10px; background: var(--gk-bg-2); color: var(--gk-ink-2); }
+.cp-fbr-ico svg { width: 18px; height: 18px; }
+.cp-fbr-none, .cp-fbr-out { margin: 0; font-size: 13px; color: var(--gk-muted); }
+.cp-fbr-out { font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+
+/* Marketplace & ads demos (group d) */
+.cp-pho { width: 100%; display: grid; gap: 14px; }
+.cp-pho-grid { width: 100%; }
+.cp-pho-val { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--gk-r); background: var(--gk-card-2); border: 1px dashed var(--gk-line-2); font-size: 12px; }
+.cp-pho-val small { color: var(--gk-muted); font-weight: var(--gk-w-semibold); }
+.cp-pho-val ol { margin: 0; padding: 0 0 0 18px; display: flex; flex-wrap: wrap; gap: 2px 18px; color: var(--gk-ink-2); font-variant-numeric: tabular-nums; }
+.cp-pho-val li { min-width: 0; overflow-wrap: anywhere; }
+.cp-pho-cover { font-weight: var(--gk-w-bold); color: var(--gk-ink); }
+.cp-ads { width: min(460px, 100%); }
+.cp-ads--sm { width: min(400px, 100%); }
+.cp-slr-listing { display: grid; gap: 8px; width: min(420px, 100%); padding: 16px; border-radius: var(--gk-r-lg); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-1); }
+.cp-slr-listing > small { color: var(--gk-muted); font-size: 12px; font-weight: var(--gk-w-semibold); }
+.cp-slr-card { width: min(340px, 100%); }
+.cp-rpt-card { display: flex; gap: 14px; align-items: center; width: min(400px, 100%); padding: 12px; border-radius: var(--gk-r-lg); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-1); }
+.cp-rpt-card img { width: 112px; height: 84px; flex: none; border-radius: var(--gk-r); object-fit: cover; }
+.cp-rpt-card > div { display: grid; gap: 3px; justify-items: start; min-width: 0; }
+.cp-rpt-card b { font-size: 15px; }
+.cp-rpt-card small { color: var(--gk-muted); font-size: 12.5px; }
+.cp-rpt-slot { margin-top: 6px; }
+.cp-rpt-own { display: grid; gap: 12px; justify-items: center; width: min(460px, 100%); }
+.cp-rpt-out { margin: 0; width: 100%; padding: 10px 12px; border-radius: var(--gk-r); background: var(--gk-card-2); border: 1px dashed var(--gk-line-2); font-size: 12px; color: var(--gk-ink-2); white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 420px) { .cp-rpt-card img { width: 84px; height: 64px; } }

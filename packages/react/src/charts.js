@@ -1,9 +1,10 @@
 'use client';
-/* Charts: LineChart, Donut, Gauge, Heatmap, Leaderboard. The vanilla code draws and animates each one inside
+/* Charts: LineChart, Donut, Gauge, Heatmap, Leaderboard, AdStats. The vanilla code draws and animates each one inside
    its own element; new data never draws them again from zero: it goes through the handle (update / set),
    so lines morph, slices change size, the needle swings and rows glide to their new places. */
+import { forwardRef } from 'react';
 import * as C from '@gecko-ui-kit/components';
-import { mounted, changedOnly, same } from './core.js';
+import { h, mounted, changedOnly, same } from './core.js';
 
 /**
  * <LineChart labels={months} series={[{ name: 'Walk-in', data: [...] }, { name: 'Online', data: [...] }]} format={baht} />
@@ -77,3 +78,33 @@ export const Heatmap = mounted('Heatmap', (el, o) => {
     return true;
   },
 });
+
+/* `title` is a host prop in core (it would land on the element as a tooltip): AdStats takes its own title through
+   another name and gives it back before the vanilla code sees it. */
+const TITLE = '__geckoTitle';
+const takeTitle = (o) => { const { [TITLE]: t, ...r } = o; if (t !== undefined) r.title = t; return r; };
+const adDays = (o) => { const r = takeTitle(o); ['start', 'end', 'today'].forEach((k) => { if (r[k] instanceof Date) r[k] = ymd(r[k]); }); return r; };
+
+const AdStatsInner = mounted('AdStats', (el, o) => C.adStats(el, o), {
+  options: adDays,   // a Date made on every render (today={new Date()}) is the same day, not new data
+  update(ad, next, prev) {
+    const ch = {};
+    for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
+      if (same(next[k], prev[k])) continue;
+      if (!(k in next)) return false;
+      ch[k] = next[k];
+    }
+    ad.update(ch);
+    return true;
+  },
+});
+/**
+ * <AdStats title="Honda Click · boost" daily={days} previous={lastWeek} spend={420} start="2026-12-01" end="2026-12-14"
+ *   actions={['pause', 'extend']} format={baht} onAction={(id) => api.campaign(id)} />
+ * Same as adStats(el, options): impressions, clicks, click rate, spend and cost per click count up with ▲ / ▼ against
+ * the previous period, a daily chart draws in, and the campaign's days and status sit at the bottom. New props go
+ * through update(): numbers count from where they were and the chart morphs. onAction(id, ad) may return a promise.
+ * ref → { totals, status, el }.
+ */
+export const AdStats = forwardRef(function AdStats({ title, ...rest }, ref) { return h(AdStatsInner, { ...rest, [TITLE]: title, ref }); });
+AdStats.displayName = 'AdStats';

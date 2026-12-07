@@ -525,4 +525,97 @@ export default [
       if (!t.logged.some((x) => x[0] === 'done')) return 'complete not emitted';
     },
   },
+  /* ---------- marketplace ---------- */
+  {
+    name: 'InspectPins · v-model, add from the keyboard',
+    template: `<InspectPins v-model="pins" :backdrop="side" ratio="16 / 10" stage="return" class="check" @change="(p) => log(p.length)" /><output>{{ pins.length }}</output>`,
+    setup: () => ({
+      side: '<svg viewBox="0 0 160 100"><rect width="160" height="100" rx="12" fill="#e7e9f0"/><circle cx="40" cy="80" r="16" fill="#9aa0b0"/><circle cx="122" cy="80" r="16" fill="#9aa0b0"/></svg>',
+      pins: ref<any[]>([{ id: 'p1', x: 30, y: 40, kind: 'scratch', note: 'Left mirror', stage: 'pickup' }]),
+    }),
+    async check(root, t) {
+      const box = t.$('.check > .gk-ip');
+      if (!box || t.$$('.gk-ip__pin').length !== 1) return 'first pin not drawn';
+      const pic = t.$<HTMLElement>('.gk-ip__pic')!;
+      pic.focus(); await t.key(pic, 'Enter'); await t.sleep(300); await t.tick();
+      if (t.$$('.gk-ip__pin').length !== 2 || t.$('output')!.textContent !== '2') return 'Enter did not add a pin to v-model: ' + t.$('output')!.textContent;
+      const added = t.state.pins.value[1];
+      if (added.stage !== 'return' || Math.round(added.x) !== 50) return 'new pin wrong: ' + JSON.stringify(added);
+      const dent = t.$<HTMLElement>('.gk-ip__kind[data-kind="dent"]');
+      if (!dent) return 'no kind picker for the new pin';
+      await t.click(dent); await t.tick();
+      if (t.state.pins.value[1].kind !== 'dent') return 'kind did not reach v-model: ' + t.state.pins.value[1].kind;
+      const n = t.logged.length;
+      t.state.pins.value = [t.state.pins.value[0]]; await t.tick(); await t.sleep(300);
+      if (t.$$('.gk-ip__pin').length !== 1) return 'a new v-model did not remove the pin';
+      if (t.$('.check > .gk-ip') !== box) return 'mounted again for a v-model change';
+      if (t.logged.length !== n) return 'change fired for a v-model change: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'PhotoOrder · v-model, make cover',
+    template: `<PhotoOrder v-model="photos" :max="6" :undo="0" @change="(p) => log(p.map((x) => x.id).join())" /><output>{{ photos.map((x) => x.id).join() }}</output>`,
+    setup: () => ({ photos: ref<any[]>([{ id: 'front', url: DOT, name: 'Front' }, { id: 'side', url: DOT, name: 'Side' }, { id: 'seat', url: DOT, name: 'Seat' }]) }),
+    async check(root, t) {
+      const grid = t.$('.gk-pord__grid');
+      if (!grid || t.$$('.gk-pord__tile').length !== 3) return 'tiles not drawn: ' + t.$$('.gk-pord__tile').length;
+      const seat = t.$$('.gk-pord__tile')[2];
+      await t.click(seat.querySelector<HTMLElement>('.gk-pord__cv')); await t.sleep(600); await t.tick();
+      if (t.$('output')!.textContent !== 'seat,front,side') return 'make cover did not reach v-model: ' + t.$('output')!.textContent;
+      t.state.photos.value = [t.state.photos.value[1], t.state.photos.value[2]]; await t.tick(); await t.sleep(600);
+      if (t.$$('.gk-pord__tile').length !== 2) return 'a new v-model did not take a tile away: ' + t.$$('.gk-pord__tile').length;
+      if (t.$('.gk-pord__grid') !== grid) return 'mounted again for a v-model change';
+      if (t.logged.length !== 1) return 'change fired for a v-model change: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'AdBooking · v-model, pick days',
+    template: `<AdBooking v-model="booking" :placements="spots" :booked="{ top: ['2030-03-12'] }" min="2030-03-01" :format="(n) => '฿' + n" @change="(v, info) => log(info.days, info.total)" />
+      <output>{{ booking && booking.placement }} {{ booking && booking.from }} {{ booking && booking.to }}</output>`,
+    setup: () => ({
+      spots: [{ id: 'top', label: 'Top banner', price: 300, area: 'top', size: '728 × 90' }, { id: 'side', label: 'Sidebar', price: 120, area: 'side' }],
+      booking: ref<any>({ placement: 'side', from: '2030-03-04', to: '2030-03-05' }),
+    }),
+    async check(root, t) {
+      await t.sleep(300);
+      const cal = t.$('.gk-adb__cal');
+      if (!cal || !t.$('.gk-adb__zone[data-id="side"][aria-pressed="true"]')) return 'first value not shown';
+      if (!t.$(`.gk-adb__d[data-n="${dayN('2030-03-04')}"].gk-is-s`)) return 'start day not marked';
+      await t.click('.gk-adb__zone[data-id="top"]'); await t.sleep(200);
+      await t.click(`.gk-adb__d[data-n="${dayN('2030-03-14')}"]`); await t.sleep(100);
+      await t.click(`.gk-adb__d[data-n="${dayN('2030-03-16')}"]`); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent!.trim() !== 'top 2030-03-14 2030-03-16') return 'picks did not reach v-model: ' + t.$('output')!.textContent;
+      const lastLog = t.logged[t.logged.length - 1];
+      if (lastLog?.[0] !== 3 || lastLog?.[1] !== 900) return 'days / total wrong: ' + JSON.stringify(lastLog);
+      const n = t.logged.length;
+      if (!t.$(`.gk-adb__d[data-n="${dayN('2030-03-12')}"].gk-is-sold`)) return 'sold day not marked';
+      t.state.booking.value = { placement: 'side', from: '2030-03-20', to: '2030-03-21' }; await t.tick(); await t.sleep(300);
+      if (!t.$('.gk-adb__zone[data-id="side"][aria-pressed="true"]') || !t.$(`.gk-adb__d[data-n="${dayN('2030-03-21')}"].gk-is-e`)) return 'a new v-model did not show';
+      if (t.$('.gk-adb__cal') !== cal) return 'mounted again for a v-model change';
+      if (t.logged.length !== n) return 'change fired for a v-model change';
+    },
+  },
+  {
+    name: 'BoostPicker · v-model, buy',
+    template: `<BoostPicker v-model="plan" :plans="plans" :listing="{ title: 'Honda Click 125', price: 350, photos: [dot], rating: 4.8, reviews: 12 }" start="2030-03-01"
+        :format="(n) => '฿' + n" :on-buy="buy" /><output>{{ plan }}</output>`,
+    setup: ({ log }) => ({
+      dot: DOT, plan: ref<any>(null),
+      buy: (p: { id: string }) => { log('buy', p.id); return new Promise((ok) => setTimeout(ok, 100)); },
+      plans: [{ id: '3d', days: 3, price: 49 }, { id: '7d', days: 7, price: 99, tag: 'Popular', reach: 3 }, { id: '30d', days: 30, price: 299, reach: 5 }],
+    }),
+    async check(root, t) {
+      await t.sleep(200);
+      if (t.$$('.gk-bo__plan').length !== 3 || t.$('.gk-bo__plan[aria-checked="true"]')) return 'plans wrong';
+      if (!t.$('.gk-bo .gk-lst')) return 'no preview card';
+      await t.click('.gk-bo__plan[data-id="7d"]'); await t.sleep(400); await t.tick();
+      if (t.$('output')!.textContent !== '7d') return 'pick did not reach v-model: ' + t.$('output')!.textContent;
+      if (!t.$('.gk-bo .gk-lst.gk-lst--promoted')) return 'preview not promoted';
+      await t.click('.gk-bo__buy'); await t.sleep(400);
+      if (!t.logged.some((x) => x[0] === 'buy' && x[1] === '7d')) return 'on-buy not called: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-bo__say')!.textContent !== 'Boosted' || t.$('.gk-bo__say')!.classList.contains('gk-is-error')) return 'buy did not finish: ' + t.$('.gk-bo__say')!.textContent;
+      t.state.plan.value = '30d'; await t.tick(); await t.sleep(300);
+      if (t.$('.gk-bo__plan[data-id="30d"]')!.getAttribute('aria-checked') !== 'true') return 'a new v-model did not choose';
+    },
+  },
 ] satisfies Fixture[];

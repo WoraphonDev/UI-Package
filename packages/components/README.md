@@ -1017,3 +1017,296 @@ compareTable(document.querySelector('#plans'), {
 ```
 Options: plan `note`, `badge`, `cta`; feature `hint`; `value`, `narrow` (620), `words: { yes, no, choose, chosen,
 recommended, plans }`. Handle: `value`, `select(id)`, `destroy()`. CSS: `--gk-cmp-c`.
+
+## Inspection pins
+Mark damage on a picture at pickup and return. Tap the picture and a numbered pin drops onto that spot with a bounce
+and a ring; a panel under the picture picks the kind, takes a note and a photo. Pins can be dragged, deleted (the other
+numbers roll) and are listed beside the picture (below it on narrow boxes). Positions are kept in % of the picture.
+Pins carry a `stage`; with `compare` the pins of the other stage show faded and locked, so new damage stands out.
+```js
+import { inspectPins } from '@gecko-ui-kit/components'
+
+const check = inspectPins(document.querySelector('#check'), {
+  image: '/photos/scooter-left.jpg', alt: 'Scooter, left side',
+  value: booking.marks,                      // [{ id, x, y, kind, note, photo, stage }] — x, y in %
+  stage: 'return',                           // new pins get this stage; 'pickup' pins show faded
+  kinds: [{ id: 'scratch', label: 'Scratch', color: '#e39a14' }, { id: 'dent', label: 'Dent', color: '#e25577' }],
+  onPhoto: async (file) => (await api.upload(file)).url,
+  onChange: (pins) => saveMarks(booking.id, pins),
+})
+// check.value · check.set(pins) · check.add({ x, y, kind }) · check.remove(id) · check.select(id) · check.update(opts) · check.destroy()
+```
+Options: `backdrop` (HTML or an element, instead of `image`) with `ratio` (`'16 / 10'`), `compare` (true), `readOnly`,
+`photos` (true), `max`, `list` (true), `onSelect(pin)`, `words: { label, hint, mark(n), marks, empty, emptyRead, kind,
+note, notePlaceholder, photo, photoChange, photoRemove, photoFailed, remove, done, close, earlier, stages: { pickup,
+return }, added(n, kind), removed(n), moved(n), full }`. Keyboard: Enter on the picture drops a pin in the middle,
+arrows move the selected pin (Shift = 5 %), Delete removes it, Escape closes the panel. CSS: `--gk-ip-pin`, `--gk-ip-side`.
+
+## Price summary
+The breakdown under a booking: rate × units, extras (per unit or once), a discount (amount or %), a fee, a deposit and
+the total. Change anything with `update()` and every amount rolls digit by digit; lines that appear grow in and lines
+that go away fold up; a “You save” tag shows while there is a discount.
+```js
+import { priceSummary } from '@gecko-ui-kit/components'
+
+const sum = priceSummary(document.querySelector('#price'), {
+  rate: 320, units: 3,
+  extras: [{ id: 'helmet', label: 'Second helmet', price: 40, per: 'unit', on: true }, { id: 'ins', label: 'Insurance', price: 150, per: 'once', on: false }],
+  toggleExtras: true,                        // tick boxes inside the summary
+  discount: { type: 'percent', value: 10, label: 'Early bird' },
+  fee: 30, deposit: 2000,                    // depositMode: 'separate' (refundable, not in the total) | 'included'
+  format: (n) => '฿' + n.toLocaleString(),
+  onChange: ({ total, lines, extras }) => form.setTotal(total),
+})
+dates.onChange((days) => sum.update({ units: days }))
+// sum.total · sum.lines · sum.extras · sum.update(opts) · sum.toggle(id, on) · sum.destroy()
+```
+Options: `fee` (a number or `{ value, type: 'amount' | 'percent', label }`), `coupon: async (code) => discount | null`
+(shows a coupon field), `round` (to 2 decimals), `title` (true, a string or false), `saving` (true), `words: { title,
+unit, units, base(rate, n, unit), perUnit(price, unit), once, extras, discount, fee, deposit, refundable, depositNote,
+total, save(amount), coupon, apply, couponBad, couponOk(code), removeCoupon }`. Needs `@gecko-ui-kit/motion/motion.css`
+(the odometer styles).
+
+## Checklist
+The small steps inside a task. Ticking draws a line through the words from left to right, the bar fills and the
+“3 / 5” count rolls. Drag the dotted handle (or Alt + ↑ / ↓) to reorder, type at the bottom and press Enter to add,
+double-click (or Enter) to edit, the cross deletes. When all are done the bar turns green and glows once.
+```js
+import { checklist } from '@gecko-ui-kit/components'
+
+const steps = checklist(document.querySelector('#steps'), {
+  items: task.subtasks,                      // [{ id, text, done }]
+  hideDone: true,                            // ticked items fold into “Done (n)”
+  onChange: (items) => api.patch('/tasks/' + task.id, { subtasks: items }),
+})
+// steps.items · steps.add(text) · steps.set(items) · steps.toggle(id, done) · steps.remove(id) · steps.update(opts) · steps.destroy()
+```
+Options: `title` (true, a string or false), `add`, `edit`, `remove`, `sort` (all true), `readOnly`, `celebrate`
+(`'glow'`, `'confetti'` or false), `words: { title, add, addButton, remove, edit, move, done(n), allDone,
+progress(done, total), hint, added(t), removed(t), moved(t, pos, total), empty }`.
+
+## Gantt chart
+A project plan: one row per task against days, progress filled in, milestones as diamonds, optional group rows with a
+bracket, weekend shading and a today line. Finish → start arrows bend around the bars and follow them live. Drag a bar
+to move it or an end to change its length (whole days, with the new dates on a tag); tasks that wait for it are pushed
+along (`onConflict: 'push'`) or the arrow turns red (`'warn'`). Long plans scroll sideways inside the chart with the
+names fixed on the left. On phones a sideways drag on a bar moves it, a vertical swipe scrolls the page.
+```js
+import { gantt } from '@gecko-ui-kit/components'
+
+const plan = gantt(document.querySelector('#plan'), {
+  tasks: [
+    { id: 'design', name: 'Page designs', start: '2026-12-09', end: '2026-12-14', progress: 40, group: 'Design', who: 'Mint' },
+    { id: 'build', name: 'Front end', start: '2026-12-15', end: '2026-12-22', deps: ['design'], group: 'Build', color: '#0f9f9a' },
+    { id: 'live', name: 'Go live', start: '2026-12-29', milestone: true, deps: ['build'] },
+  ],
+  onChange: (tasks, moved) => api.patch('/plans/launch', { tasks }),
+  onOpen: (task) => openTask(task.id),
+})
+// plan.tasks · plan.set(tasks) · plan.update(opts) · plan.scrollTo(date) · plan.from · plan.to · plan.destroy()
+```
+Dates are `YYYY-MM-DD` and both days count (`end` is the last day of work). Options: `from`, `to` (default: from the
+tasks, whole weeks), `dayWidth` (zoom, px), `readOnly`, `onConflict` (`'push'`), `groups` (true), `links` (true),
+`today` (a date or false), `scrollToToday` (true), `locale` (`'en-GB'`), `labelWidth`, `sub(task, days)`, `words: {
+chart, task, today, milestone, day, days, done, tasks(n), pushed(n), late(name), hint, week(start, end) }`. Keyboard:
+← / → move a focused bar a day, Shift + ← / → change its end, Enter opens it. CSS: `--gk-gt-day`, `--gk-gt-label`,
+`--gk-gt-row`, `--gk-gt-max-h` (then the header sticks while the rows scroll).
+
+## Ad slot
+A place on a page where an ad shows. The box keeps its size from the start, so the page never jumps. It asks for the
+ad only when you scroll near it (a calm shimmer waits there), then the ad fades and rises in. No ad: a house ad
+("Advertise here") or the slot folds away. A small "Ad" / "Sponsored" tag says what it is, and links get
+`rel="sponsored noopener"`.
+```js
+import { adSlot } from '@gecko-ui-kit/components'
+
+const slot = adSlot(document.querySelector('#ad-top'), {
+  size: 'leaderboard',                    // a 320×100 banner when the space is narrow
+  load: ({ fit }) => fetch('/api/ads?size=' + fit).then((r) => (r.ok ? r.json() : null)),
+  fallback: { href: '/advertise', text: 'Advertise here' },
+  onImpression: (info) => track('ad_view', info.creative.id),   // ½ on screen for 1 s, once
+  onClick: (info) => track('ad_click', info.creative.id),
+})
+// slot.loaded · slot.state · slot.creative · slot.reload() · slot.update(opts) · slot.destroy()
+```
+Sizes: `leaderboard` (728×90), `mobile-banner` (320×100), `rectangle` (300×250, default), `skyscraper` (300×600),
+`billboard` (970×250, fluid when narrow), `infeed` (a card the size of the listing cards beside it) or `{ w, h }`.
+`load(info)` returns (or resolves to) `{ html }`, `{ image, href, title, alt, text, brand, cta }` or `null`.
+Options: `fallback` (`null` = fold away, a creative, or `{ href, text, sub }`), `lazy` (true), `margin` (`'200px'`),
+`label` (true, a text, or false), `target`, `index`, `words: { ad, sponsored, loading, advertise, advertiseSub }`,
+`onLoad(info)`, `onError(err)`. Every callback gets `info = { size, fit, index, creative, house, slot, href, event }`.
+
+## Listing card
+One thing for rent in a marketplace: photos you swipe (or drag with a mouse, or flip with the arrows) inside the card,
+title, price per day, stars, place and distance, a heart to save it, and "Promoted" / "Instant book" tags. The whole
+card is one link, while the heart and arrows stay their own buttons. It lifts a little under a mouse.
+```js
+import { listingCard, bindAll, bindListing } from '@gecko-ui-kit/components'
+
+list.innerHTML = items.map((it) => listingCard({ ...it, format: (n) => '฿' + n.toLocaleString() })).join('')
+bindAll(list)                                   // or, with callbacks:
+bindListing(list.firstElementChild, {
+  onSave: (saved, id) => api.save(id, saved),   // a failed promise puts the heart back
+  onOpen: (id, e) => { e.preventDefault(); router.push('/rent/' + id) },
+})
+// card.saved · card.setSaved(on) · card.promoted · card.setPromoted(on) · card.go(i) · card.next() · card.prev() · card.destroy()
+```
+Options: `id`, `href`, `title`, `photos` (URLs or `{ src, alt }`), `price`, `unit` (`'day'`), `rating`, `reviews`,
+`location`, `distance` (km or a text), `badges` (`'instant'`, `'new'`, a text or `{ text, icon, tone }`), `promoted`,
+`saved`, `layout` (`'grid'` or `'row'`), `heading` (3), `ratio` (`'4/3'`), `format(n)`,
+`words: { save, prev, next, photos, photo, promoted, instant, new, per, units, rated, reviews, distance }`.
+`bindListing` also takes `onPhoto(index)`.
+
+## Listings with ads
+A grid of listing cards that fits any screen, with an infeed ad after the first few cards and then every few. More
+cards load near the end (or with a "Load more" button) behind skeleton cards, and rise in one after another.
+```js
+import { listingGrid } from '@gecko-ui-kit/components'
+
+const feed = listingGrid(document.querySelector('#feed'), {
+  load: (page) => fetch(`/api/listings?page=${page}`).then((r) => r.json()),   // [] = the end
+  card: { format: (n) => '฿' + n.toLocaleString() },
+  loadAd: (n) => getAd('infeed', n),
+  adFirst: 3, adEvery: 6,
+  onOpen: (id, e) => { e.preventDefault(); router.push('/rent/' + id) },
+})
+// feed.items · feed.page · feed.loading · feed.done · feed.more() · feed.append(items) · feed.reset(items?) · feed.update(opts) · feed.destroy()
+```
+Options: `items` (page 1 on hand), `auto` (true; false = a button), `margin` (`'400px'`), `skeletons` (3), `layout`
+(`'grid'` or `'row'`), `min` (240, the smallest card width), `render(item, i)` (your own card), `ad` (more adSlot
+options), `words: { more, loading, end, error, retry, loaded, empty }`, `onSave`, `onLoad(items, page)`,
+`onAdImpression(info)`, `onAdClick(info)`.
+
+## Boost picker
+The seller buys a promotion for a listing. Package cards (days, price, price per day, a tag such as "Popular") with a
+coloured rim that stretches across to the one you pick, the start and end dates, a pay button that shows busy and
+then done, and a live preview of the listing card that gains its "Promoted" tag and the extra views to expect.
+```js
+import { boostPicker } from '@gecko-ui-kit/components'
+
+const boost = boostPicker(document.querySelector('#boost'), {
+  plans: [
+    { id: '3d', days: 3, price: 49, reach: 2 },
+    { id: '7d', days: 7, price: 99, tag: 'Popular', reach: 3 },
+    { id: '30d', days: 30, price: 299, tag: 'Best value', reach: 4 },
+  ],
+  value: '7d',
+  listing: myListing,                       // listingCard() options for the preview
+  format: (n) => '฿' + n.toLocaleString(),
+  onBuy: (plan) => api.boost(myListing.id, plan.id),   // a promise: busy until it settles
+})
+// boost.value · boost.plan · boost.set(id) · boost.setStart(date) · boost.update(opts) · boost.card · boost.destroy()
+```
+Options: `start` (a Date or `'2026-12-08'`; today), `locale`, `formatDate(d)`, `onChange(id, plan)`,
+`words: { plans, days, perDay, starts, ends, total, buy, pick, busy, done, failed, preview, reach, now, boosted }`.
+Plans may have a `note`. The packages are a radio group (the arrow keys move the choice).
+
+## Ad booking
+An advertiser books a spot on your site on one card: tap a spot on a small wireframe of the page (header banner,
+side box, in-feed, footer) — a soft highlight glides to it and it glows — then pick a first and a last day on a
+calendar where sold-out days are struck through and nearly full days say “1 left”. The days between fill in like
+ink, a range may not run over a sold-out day, and the total (days × price) rolls digit by digit. “Book” hands it all
+to `onBook`, which may return a promise (the button waits, then shows a tick, or shakes and says it failed). On a
+narrow box the map sits above the calendar.
+```js
+import { adBooking } from '@gecko-ui-kit/components'
+
+const ab = adBooking(document.querySelector('#ad-space'), {
+  placements: [
+    { id: 'top', label: 'Header banner', price: 1200, size: '728 × 90', area: 'top' },
+    { id: 'feed', label: 'Between listings', price: 900, size: 'Card', area: 'feed', capacity: 3 },
+  ],
+  booked: (spot) => fetch(`/api/ads/${spot}/sold`).then((r) => r.json()),   // ['2026-12-12', …] or { '2026-12-12': 2 }
+  minDays: 3,
+  format: (n) => '฿' + n.toLocaleString(),
+  onChange: (value, { days, total }) => …,                 // value = { placement, from, to }
+  onBook: (order) => fetch('/api/ads/book', { method: 'POST', body: JSON.stringify(order) }).then((r) => r.ok),
+})
+ab.value; ab.total; ab.days; ab.set({ placement: 'top', from: '2026-12-22', to: '2026-12-26' }); ab.refresh(); ab.destroy()
+```
+Options: `area` is `top`, `side`, `feed` or `bottom`; `booked` may also be a map `{ [spotId]: dates }` or one array for
+every spot (a date listed twice = 2 sold); `capacity` (1, or per spot): ads per spot per day, partly sold days say
+“2 left”; `minDays` (1), `maxDays` (0 = no limit), `min` (today), `max`, `locale` ('en-GB'), `weekStart` (1),
+`words` for every text. Handle: `value`, `total`, `days`, `set(value)` (no onChange; `null` clears), `update(opts)`,
+`refresh()`, `go(month | ±1)`, `destroy()`. CSS: `--gk-adb-c`, `--gk-adb-sold`.
+
+## Review summary
+The big average with five stars filled to the exact fraction, the number of reviews and five bars (5★ → 1★) that
+grow to their share when they scroll into view. Each bar is a button: tap it to show only those reviews, tap again
+to show all (the bar lights up, the others dim). Optional sub-scores show as small meters.
+```js
+import { reviewSummary } from '@gecko-ui-kit/components'
+
+const rs = reviewSummary(document.querySelector('#reviews'), {
+  counts: { 5: 96, 4: 22, 3: 6, 2: 2, 1: 2 },              // or reviews: [{ stars: 5 }, …]
+  aspects: [{ label: 'Cleanliness', score: 4.8 }, { label: 'Value', score: 4.4 }],
+  onFilter: (stars) => showReviews(stars),                 // null = all
+})
+rs.update({ counts }); rs.setFilter(4); rs.filter; rs.average; rs.total; rs.destroy()
+```
+Options: `average` (your own; default from the counts), `aspectMax` (5), `filter` (start value), `filterable` (true),
+`barText` (`'count'` or `'percent'`), `locale`, `words: { label, reviews, outOf, filterBy, bar, showing, all, aspects,
+aspect }`. CSS: `--gk-rvs-star`, `--gk-rvs-bar`, `--gk-rvs-on`.
+
+## Photo order
+A listing's photos in a grid you arrange. Drag a photo (long-press on a phone) and the others glide out of its way; the
+first photo is the cover and “Make cover” flies any photo there. Removing one shrinks it away and an Undo chip waits a
+few seconds. New photos (the + tile, or files dropped from the desktop) show a progress bar on their tile while your
+upload runs, and Retry if it fails. Keyboard: arrows move between photos, Alt + arrows (or Enter, arrows, Enter) move
+the photo, Delete removes it.
+```js
+import { photoOrder } from '@gecko-ui-kit/components'
+
+const photos = photoOrder(document.querySelector('#photos'), {
+  value: listing.photos,                                            // [{ id, url, name }], [0] is the cover
+  max: 8, maxSize: 10, accept: 'image/*',                           // MB per photo
+  upload: (file, onProgress) => api.uploadPhoto(file, onProgress),  // → Promise<url> (or { url, id })
+  onChange: (list) => save({ photos: list }),
+})
+// photos.photos · photos.items · photos.busy · set(list) · add(files) · remove(id) · move(id, i) · makeCover(id)
+// retry(id) · undo() · open() · destroy()
+```
+Options: `undo` (5000 ms; 0 = none), `cover` (true), `words: { add, empty, hint, cover, makeCover, remove, removed,
+undo, retry, failed, uploading, tooBig, wrongType, tooMany, … }`, `onReject(file, 'type'|'size'|'count')`,
+`onError(photo, error)`. Without `upload` new photos keep a local URL. Photos still uploading are not in the value yet.
+`set()` with the same list does nothing. CSS: `--gk-pord-size` (120px), `--gk-pord-ratio` (4 / 3), `--gk-pord-gap`.
+
+## Ad stats
+How an ad or a promoted listing is doing, on one card. Impressions, clicks, click rate and (when you pass spend) the
+spend and cost per click count up when the card is seen, each with ▲ / ▼ against the previous period (green when
+better; for cost per click, lower is better). A small chart: daily impressions as an area whose line draws itself in,
+clicks as bars or a second line; point at it, drag a finger, or use the arrow keys for each day. Below: a status pill
+and “Day 4 of 7 · 3 days left” over a bar that fills, and optional Pause / Resume and Extend buttons.
+```js
+import { adStats } from '@gecko-ui-kit/components'
+
+const ad = adStats(document.querySelector('#boost'), {
+  title: 'Boost: Honda Click 125', sub: 'Phuket',
+  daily: [{ date: '2026-12-01', impressions: 820, clicks: 31, spend: 74 }, …],
+  previous: { impressions: 9480, clicks: 294, spend: 948 },   // or compare: [...rows of the period before]
+  start: '2026-11-30', end: '2026-12-13',
+  format: (n) => '฿' + n.toLocaleString(),
+  actions: ['pause', 'extend'],
+  onAction: (id) => api.campaign(boost.id, id),               // a promise: the button waits; pause ↔ resume then flips
+})
+ad.update({ daily: fresh })   // numbers count from where they were, the chart morphs
+```
+Options: `spend` (a total), `today`, `status` (`running`, `paused`, `ended`, `scheduled`; null = from the dates),
+`clicksAs` (`'bars'` | `'line'`), `chart` (true), `number(n)`, `date(d)`, `words`. Handle: `totals`, `status`,
+`update(opts)`, `destroy()`. CSS: `--gk-ads-c`, `--gk-ads-c2`, `--gk-ads-h` (120px).
+
+## Seller badge
+Who you would rent from: photo or initials, name, a Verified seal that says what was checked (on hover and on focus), a
+level tag (“Top lender”), rating, rentals and reply time. `'row'` for a listing page, `'card'` for a profile with a
+Contact button and a Follow heart. When it first comes into view the tick draws itself and the numbers count up.
+```js
+import { sellerBadge, bindAll } from '@gecko-ui-kit/components'
+
+box.innerHTML = sellerBadge({ name: 'Somchai P.', photo: owner.photo, verified: true, level: 'top',
+  rating: 4.9, reviews: 128, rentals: 312, reply: 45 /* minutes */, since: 2021, layout: 'card' })
+bindAll(box)   // or bindSeller(el, { …, onContact, onFollow })
+```
+Options: `initials`, `tone`, `href`, `location`, `actions` (card: `['contact', 'follow']`, or `{ id, label, icon,
+primary }`), `following`, `words: { verified, verifiedHint, levels: { top }, reviews, rentals, since, reply, contact,
+follow, following }`. `bindSeller(el, { onContact, onFollow(on) /* a failed promise puts the heart back */, onAction })`
+returns `{ following, setFollowing(on), update(opts), destroy() }`; buttons also send a bubbling `seller:action` event.

@@ -1,7 +1,10 @@
 'use client';
 /* Data display from @gecko-ui-kit/components as React components: Accordion, Carousel, BeforeAfter, Tree,
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
-   Pagination, Breadcrumbs, Skeleton, Alert.
+   Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, Checklist, Gantt, PriceSummary,
+   ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot.
+   ListingCard and SellerBadge are markup pieces: they draw the vanilla builder's HTML (so they render on the
+   server) and the vanilla code wires it on mount.
    Most are mounted pieces: the vanilla code builds and animates them inside one element. Where the content is
    the app's own (accordion panels, slides, pictures, kanban cards, list rows, the alert message, what a
    skeleton covers) it is drawn by React through portals into the elements the vanilla piece made.
@@ -666,4 +669,233 @@ export const CompareTable = mounted('CompareTable', (el, o) => C.compareTable(el
     if (next.value != null && String(next.value) !== String(t.value)) t.select(next.value);
     return true;
   },
+});
+
+/* ---------------- marketplace and planning: Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard,
+   ListingGrid, SellerBadge, AdSlot ---------------- */
+
+/** The props that changed, for pieces with their own update(partial); null when a prop was taken away. */
+const changes = (next, prev) => {
+  const out = {};
+  for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
+    if (same(next[k], prev[k])) continue;
+    if (!(k in next)) return null;
+    out[k] = next[k];
+  }
+  return out;
+};
+/** Does the piece already hold this list? Every key the app gave must match (ids may come back as strings). */
+const covers = (want, have) => Array.isArray(want) && Array.isArray(have) && want.length === have.length
+  && want.every((w, i) => {
+    const x = have[i];
+    if (!w || typeof w !== 'object' || !x) return same(w, x);
+    return Object.keys(w).every((k) => w[k] === undefined || (w[k] !== null && typeof w[k] === 'object' ? same(w[k], x[k]) || (Array.isArray(w[k]) && same(w[k].map(String), (x[k] || []).map(String))) : String(w[k]) === String(x[k])));
+  });
+const ymdOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/** A Date made on every render (today={new Date()}) is the same day, so it is not new data: pass the day instead. */
+const dayProps = (o, keys) => { const r = { ...o }; keys.forEach((k) => { if (r[k] instanceof Date) r[k] = ymdOf(r[k]); }); return r; };
+/** Mount with `value` (or else `defaultValue`) as the vanilla option `key`. */
+const valueAs = (mount, key) => (el, o) => {
+  const { value, defaultValue, ...r } = o;
+  const v = value !== undefined ? value : defaultValue;
+  return mount(el, v !== undefined ? { ...r, [key]: v } : r);
+};
+/** An update that sends changed props to the piece's update() and the value to `apply(handle, value)`. */
+const viaUpdate = (apply) => (hd, next, prev) => {
+  const ch = changes(next, prev); if (!ch) return false;
+  const has = 'value' in ch && ch.value !== undefined, v = ch.value;
+  delete ch.value; delete ch.defaultValue;
+  if (Object.keys(ch).length) hd.update(ch);
+  if (has && apply) apply(hd, v);
+  return true;
+};
+/* titled() for a piece whose own option is `title`, with the update working on the real names */
+const titledUpdate = (fn) => (hd, next, prev, el) => fn(hd, takeTitle(next), takeTitle(prev), el);
+
+/* ---------------- Checklist ---------------- */
+
+/**
+ * <Checklist title="Before handover" value={steps} onChange={setSteps} hideDone celebrate="confetti" />
+ * Same as checklist(el, options): tick an item and a line strikes through it, the bar fills and the count rolls;
+ * drag (or Alt + arrows) to reorder, add from the box at the bottom, double-click to change the words.
+ * value: [{ id, text, done }]. A new `value` with the same ids updates ticks and words in place (with motion);
+ * other props redraw it. onChange(items, list). ref → { items, add(text), set, toggle(id, done), remove(id), el }.
+ */
+export const Checklist = titled('Checklist', mounted('Checklist', (el, o) => valueAs(C.checklist, 'items')(el, takeTitle(o)), {
+  update: titledUpdate(viaUpdate((cl, v) => { if (!covers(v || [], cl.items)) cl.set(v || []); })),
+}));
+
+/* ---------------- Gantt ---------------- */
+
+/**
+ * <Gantt value={tasks} onChange={(tasks, changed) => save(changed)} today={new Date()} onConflict="push" />
+ * Same as gantt(el, options): bars from start to end day with progress, milestones, groups, a today line and
+ * finish → start arrows; drag or stretch a bar (it snaps to days). value: [{ id, name, start, end, progress, deps,
+ * group, who, color, milestone }] ('YYYY-MM-DD', end inclusive). A new `value` glides the bars in place; other props
+ * redraw it (keeping the scroll). onChange(tasks, changedTask, plan), onOpen(task, bar, plan).
+ * ref → { tasks, from, to, set, scrollTo(date), el }.
+ */
+export const Gantt = mounted('Gantt', valueAs(C.gantt, 'tasks'), {
+  options: (o) => dayProps(o, ['from', 'to', 'today']),
+  update: viaUpdate((gt, v) => { if (!covers(v || [], gt.tasks)) gt.set(v || []); }),
+});
+
+/* ---------------- PriceSummary ---------------- */
+
+/**
+ * <PriceSummary rate={320} units={days} extras={extras} discount={promo} fee={50} deposit={2000} format={baht} />
+ * Same as priceSummary(el, options): the booking breakdown; when a prop changes the amounts roll digit by digit,
+ * new lines grow in and old ones fold away (update in place). toggleExtras puts a tick box on each extra; coupon(code)
+ * shows a coupon field. onChange({ total, lines, extras, discount }) when people tick an extra or use a coupon.
+ * ref → { total, lines, extras, toggle(id, on), el }.
+ */
+export const PriceSummary = titled('PriceSummary', mounted('PriceSummary', (el, o) => C.priceSummary(el, takeTitle(o)), {
+  update: titledUpdate(viaUpdate()),
+}));
+
+/* ---------------- ReviewSummary ---------------- */
+
+/**
+ * <ReviewSummary counts={{ 5: 96, 4: 22, 3: 6, 2: 2, 1: 2 }} aspects={scores} value={stars} onFilter={setStars} />
+ * Same as reviewSummary(el, options): the average with stars filled to the fraction and five bars that grow in when
+ * it comes into view. Tapping a bar filters by those stars: value is that star number (1–5) or null for all
+ * (defaultValue to start with). A new `value` lights its bar in place; new counts glide the bars.
+ * onFilter(stars | null, rs). ref → { filter, average, total, setFilter(n), el }.
+ */
+export const ReviewSummary = mounted('ReviewSummary', valueAs(C.reviewSummary, 'filter'), {
+  update: viaUpdate((rs, v) => { if ((v ?? null) !== rs.filter) rs.setFilter(v ?? null); }),
+});
+
+/* ---------------- ListingCard (markup) ---------------- */
+
+/* A ref value that stays the same object and forwards to the live handle (its methods and `el`). */
+function useLiveRef(ref, cur) {
+  const proxy = useRef(null);
+  if (!proxy.current) {
+    proxy.current = new Proxy({}, {
+      get(_, k) { const x = cur.current; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
+      has(_, k) { const x = cur.current; return !!x && k in x; },
+    });
+  }
+  useImperativeHandle(ref, () => proxy.current, []);
+  return proxy.current;
+}
+/** Attributes for the markup builders' `attrs` (id, aria-*, data-*), escaped. */
+const attrText = (rest) => Object.entries(rest).filter(([k, v]) => isAttr(k) && v != null && v !== false)
+  .map(([k, v]) => (v === true ? k : `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`)).join(' ');
+const isAttr = (k) => k === 'role' || k.startsWith('aria-') || k.startsWith('data-');
+
+/**
+ * <ListingCard id={bike.id} href={`/bikes/${bike.id}`} title={bike.name} photos={bike.photos} price={320} unit="day"
+ *   rating={4.8} reviews={56} location="Nimman" badges={['instant']} saved={saved} onSave={(on) => toggleSave(bike.id, on)} />
+ * The same HTML as listingCard() (renders on the server), wired by bindListing(): swipe or drag the photos, the heart
+ * pops, the card lifts. saved (controlled) or defaultSaved; onSave(saved, id, card) may return a promise (it goes back
+ * if it fails). promoted: a new value pops the tag in with a shine. onOpen(id, event, card) (call event.preventDefault()
+ * for your router), onPhoto(index, card). Other props draw the card again.
+ * ref → { id, saved, setSaved, promoted, setPromoted, index, go(i), next(), prev(), el }.
+ */
+export const ListingCard = forwardRef(function ListingCard({ saved, defaultSaved = false, promoted = false, onSave, onOpen, onPhoto, className, cls, attrs, ...opts }, ref) {
+  const box = useRef(null), cur = useRef(null);
+  const controlled = saved !== undefined;
+  const latest = useLatest({ onSave, onOpen, onPhoto, controlled });
+  const [, force] = useState(0);
+  const proxy = useLiveRef(ref, cur);
+  const card = { ...without(opts, Object.keys(opts).filter(isAttr)), cls: cx(cls, className) || undefined, attrs: [attrs, attrText(opts)].filter(Boolean).join(' ') || undefined };
+  /* the parts bindListing() changes later (heart, Promoted tag) are drawn from the first value and kept until the card changes */
+  const shape = C.listingCard({ ...card, saved: false, promoted: false });
+  const snap = useRef(null);
+  if (!snap.current || snap.current.shape !== shape) {
+    const x = cur.current;
+    const on = controlled ? !!saved : x ? x.saved : !!defaultSaved;
+    snap.current = { shape, html: C.listingCard({ ...card, saved: on, promoted: !!promoted }) };
+  }
+  useIsoLayoutEffect(() => {
+    const x = C.bindListing(box.current.firstElementChild, {
+      words: opts.words,
+      onSave: (on, id) => { const r = latest.current.onSave?.(on, id, proxy); if (latest.current.controlled) force((n) => n + 1); return r; },
+      onOpen: (id, e) => latest.current.onOpen?.(id, e, proxy),
+      onPhoto: (i) => latest.current.onPhoto?.(i, proxy),
+    });
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x?.destroy(); };
+  }, [shape]);
+  useIsoLayoutEffect(() => {   // keep the vanilla state in step with the props
+    const x = cur.current; if (!x) return;
+    if (controlled && x.saved !== !!saved) x.setSaved(!!saved, { silent: true });
+    if (x.promoted !== !!promoted) x.setPromoted(!!promoted);
+  });
+  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'ListingCard', dangerouslySetInnerHTML: { __html: snap.current.html } });
+});
+
+/* ---------------- ListingGrid ---------------- */
+
+/**
+ * <ListingGrid items={firstPage} load={(page) => api.search(query, page)} loadAd={(n) => api.ad('feed', n)} card={{ format: baht }}
+ *   onOpen={(id, e) => { e.preventDefault(); router.push(`/bikes/${id}`); }} />
+ * Same as listingGrid(el, options): listing cards in a grid that fits the screen, an in-feed ad every few cards, more
+ * pages loaded near the end behind skeleton cards. New `items` start it again with them (a new search); other props
+ * are used from then on (layout and min at once). onSave(saved, id, item), onOpen(id, event, item), onLoad(items, page),
+ * onAdImpression(info), onAdClick(info). ref → { items, page, loading, done, cards, ads, more(), append(items), reset(items), el }.
+ */
+export const ListingGrid = mounted('ListingGrid', (el, o) => C.listingGrid(el, o), {
+  update(lg, next, prev) {
+    const ch = changes(next, prev); if (!ch) return false;
+    const fresh = 'items' in ch; delete ch.items;
+    if (Object.keys(ch).length) lg.update(ch);
+    if (fresh) lg.reset(next.items || undefined);
+    return true;
+  },
+});
+
+/* ---------------- SellerBadge (markup) ---------------- */
+
+/**
+ * <SellerBadge name="Somchai P." photo={url} verified level="top" rating={4.9} reviews={128} rentals={312} reply={45}
+ *   since={2021} layout="card" following={following} onFollow={(on) => api.follow(seller.id, on)} onContact={openChat} />
+ * The same HTML as sellerBadge() (renders on the server), wired by bindSeller(): the verified tick draws itself, the level
+ * tag pops and the numbers count up when it comes into view. following (controlled) or defaultFollowing; onFollow(on, s)
+ * may return a promise (the heart goes back if it fails). onContact(s), onAction(id, s). Other props draw it again.
+ * ref → { following, setFollowing(on), el }.
+ */
+export const SellerBadge = forwardRef(function SellerBadge({ following, defaultFollowing = false, onFollow, onContact, onAction, className, cls, ...opts }, ref) {
+  const box = useRef(null), cur = useRef(null);
+  const controlled = following !== undefined;
+  const latest = useLatest({ onFollow, onContact, onAction, controlled });
+  const [, force] = useState(0);
+  const proxy = useLiveRef(ref, cur);
+  const badge = { ...opts, cls: cx(cls, className) || undefined };
+  const shape = C.sellerBadge({ ...badge, following: false });
+  const snap = useRef(null);
+  if (!snap.current || snap.current.shape !== shape) {
+    const x = cur.current;
+    const on = controlled ? !!following : x ? x.following : !!defaultFollowing;
+    snap.current = { shape, html: C.sellerBadge({ ...badge, following: on }) };
+  }
+  useIsoLayoutEffect(() => {
+    const x = C.bindSeller(box.current.firstElementChild, {
+      onFollow: (on) => { const r = latest.current.onFollow?.(on, proxy); if (latest.current.controlled) force((n) => n + 1); return r; },
+      onContact: () => latest.current.onContact?.(proxy),
+      onAction: (id) => latest.current.onAction?.(id, proxy),
+    });
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x?.destroy(); };
+  }, [shape]);
+  useIsoLayoutEffect(() => {
+    const x = cur.current; if (!x) return;
+    if (controlled && x.following !== !!following) x.setFollowing(!!following);
+  });
+  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'SellerBadge', dangerouslySetInnerHTML: { __html: snap.current.html } });
+});
+
+/* ---------------- AdSlot ---------------- */
+
+/**
+ * <AdSlot size="rectangle" load={(info) => api.ad('sidebar', info)} fallback={{ href: '/advertise' }} onImpression={track} />
+ * Same as adSlot(el, options): keeps its size from the start, asks load() when it scrolls near (behind a shimmer),
+ * fades the ad in, or shows the house ad / folds away. A new size, label or words redraws it and asks again; a new
+ * load / fallback is used from the next reload(). onImpression(info) (≥ 50% for 1 s), onClick(info), onLoad, onError.
+ * ref → { loaded, state, creative, reload(), el }.
+ */
+export const AdSlot = mounted('AdSlot', (el, o) => C.adSlot(el, o), {
+  update: viaUpdate(),
 });

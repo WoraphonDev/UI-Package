@@ -49,10 +49,10 @@ export function highlight(code, lang = 'js') {
     keep(/[\w-]+(?=\s*:)/g, 'kw');
     keep(/\b\d+(\.\d+)?(px|ms|s|%|em|rem|deg)?\b/g, 'num');
   } else {
-    keep(/\/\*[\s\S]*?\*\/|\/\/[^\n]*/g, 'com');
-    keep(/(&#39;|&quot;|`)(?:(?!\1).)*?\1/g, 'str');
+    // comments and strings in one pass, so whichever starts first wins ('https://…' stays a string, // it's stays a comment)
+    s = s.replace(/(\/\*[\s\S]*?\*\/|\/\/[^\n]*)|(&#39;|&quot;|`)(?:(?!\2).)*?\2/g, (m, com) => { out.push(`<span class="gk-hl-${com ? 'com' : 'str'}">${m}</span>`); return String.fromCharCode(0xe000 + out.length - 1); });
     keep(KW, 'kw');
-    keep(/\b\d+(\.\d+)?\b/g, 'num');
+    keep(/(?<![#\w])\d+(\.\d+)?\b/g, 'num');
     keep(/\b[a-zA-Z_]\w*(?=\()/g, 'fn');
   }
   return s.replace(/[-]/g, (c) => out[c.charCodeAt(0) - 0xe000]);

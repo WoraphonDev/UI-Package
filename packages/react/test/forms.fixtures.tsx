@@ -2,8 +2,9 @@ import { useRef, useState } from 'react';
 import {
   Rating, MultiSelect, Combobox, TagsInput, RangeSlider, Stepper, RadioCards, PricingToggle, DateRange, TimePicker,
   SubscribeForm, AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, cx,
-  InlineEdit, MentionInput, MoneyInput, PhoneInput,
+  InlineEdit, MentionInput, MoneyInput, PhoneInput, InspectPins, PhotoOrder, AdBooking, BoostPicker,
 } from '@gecko-ui-kit/react';
+import type { InspectPin, OrderedPhoto, AdPlacement, AdBookingValue, BoostPlan } from '@gecko-ui-kit/react';
 import type { InlineEditHandle, MoneyInputHandle, MentionPerson } from '@gecko-ui-kit/react';
 import type {
   RatingHandle, MultiSelectHandle, SignaturePadHandle, PhotoUploadHandle, FileDropHandle, WizardHandle, PasswordMeterHandle, Mounted, DateRangeValue,
@@ -240,6 +241,65 @@ function ControlledMoney({ log }: { log: (...a: unknown[]) => void }) {
     <MoneyInput ref={r} value={n} max={100000} onChange={(v) => { setN(v); log(v); }} />
     <button type="button" className="server" onClick={() => setN(1500)}>server</button>
     <output>{String(n)}</output>
+  </>;
+}
+
+/* ---------- marketplace: inspection pins, photo order, ad booking, boost picker ---------- */
+const SCOOTER = '<svg viewBox="0 0 160 100" xmlns="http://www.w3.org/2000/svg"><rect width="160" height="100" fill="#eef0f6"/><circle cx="40" cy="72" r="16" fill="none" stroke="#889" stroke-width="5"/><circle cx="122" cy="72" r="16" fill="none" stroke="#889" stroke-width="5"/><path d="M40 72h40l20-34h22" fill="none" stroke="#556" stroke-width="6" stroke-linecap="round"/></svg>';
+function PinsControlled({ log }: { log: Log }) {
+  const [pins, setPins] = useState<InspectPin[]>([
+    { id: 'p1', x: 30, y: 40, kind: 'scratch', note: 'Left mirror', stage: 'pickup' },
+    { id: 'p2', x: 70, y: 62, kind: 'dent', note: '', stage: 'pickup' },
+  ]);
+  return <>
+    <InspectPins backdrop={SCOOTER} ratio="16 / 10" stage="pickup" photos={false} value={pins} onChange={(p) => { setPins(p); log(p.length); }} />
+    <button type="button" className="server" onClick={() => setPins([{ id: 'p9', x: 50, y: 20, kind: 'crack', note: 'Screen', stage: 'pickup' }])}>server</button>
+    <output>{pins.map((p) => p.id).join(',')}</output>
+  </>;
+}
+const PHOTO = (fill: string) => `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="40" height="30"><rect width="40" height="30" fill="${fill}"/></svg>`)}`;
+const BIKE_PHOTOS: OrderedPhoto[] = [
+  { id: 'front', url: PHOTO('#5b4cf0'), name: 'Front' },
+  { id: 'side', url: PHOTO('#0f9f9a'), name: 'Side' },
+  { id: 'seat', url: PHOTO('#e39a14'), name: 'Seat' },
+];
+function PhotosControlled({ log }: { log: Log }) {
+  const [photos, setPhotos] = useState<OrderedPhoto[]>(BIKE_PHOTOS);
+  return <>
+    <PhotoOrder value={photos} undo={0} onChange={(p) => { setPhotos(p); log(p.map((x) => x.id).join()); }} />
+    <button type="button" className="server" onClick={() => setPhotos([BIKE_PHOTOS[2], BIKE_PHOTOS[0]])}>server</button>
+    <output>{photos.map((p) => p.id).join(',')}</output>
+  </>;
+}
+/** 'YYYY-MM-DD' n days from today, so the fixture never runs into the past. */
+const dayAhead = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const SPOTS: AdPlacement[] = [
+  { id: 'top', label: 'Header banner', price: 1200, size: '728 × 90', area: 'top' },
+  { id: 'side', label: 'Side box', price: 600, size: '300 × 250', area: 'side', capacity: 2 },
+  { id: 'feed', label: 'In the feed', price: 450, area: 'feed' },
+];
+function BookingControlled({ log }: { log: Log }) {
+  const [v, setV] = useState<Partial<AdBookingValue> | null>({ placement: 'top', from: dayAhead(3), to: dayAhead(5) });
+  return <>
+    <AdBooking placements={SPOTS} booked={{ top: [dayAhead(12)] }} min={new Date()} format={(n) => '฿' + n.toLocaleString('en-US')} value={v}
+      onChange={(x) => { setV(x); log(x.placement, x.from, x.to); }} onBook={(b) => { log('book', b.days); }} />
+    <button type="button" className="server" onClick={() => setV({ placement: 'feed', from: dayAhead(7), to: dayAhead(8) })}>server</button>
+    <output>{v ? `${v.placement}:${v.from}:${v.to}` : ''}</output>
+  </>;
+}
+const BOOST_PLANS: BoostPlan[] = [
+  { id: '3d', days: 3, price: 49, note: 'Top of search' },
+  { id: '7d', days: 7, price: 99, note: 'Top of search + home page', tag: 'Popular', reach: 3 },
+  { id: '30d', days: 30, price: 299, note: 'Everything, all month', tag: 'Best value', reach: 5 },
+];
+function BoostControlled({ log }: { log: Log }) {
+  const [plan, setPlan] = useState<string | number | null>('3d');
+  return <>
+    <BoostPicker plans={BOOST_PLANS} value={plan} start={new Date()} format={(n) => '฿' + n}
+      listing={{ title: 'Honda Click 125', price: 320, photos: [PHOTO('#5b4cf0')], rating: 4.8, reviews: 56, format: (n) => '฿' + n }}
+      onChange={(id) => { setPlan(id); log(id); }} onBuy={(p) => { log('buy', p.id); }} />
+    <button type="button" className="server" onClick={() => setPlan('30d')}>server</button>
+    <output>{String(plan)}</output>
   </>;
 }
 
@@ -637,6 +697,82 @@ export default [
       if (inp.value !== '081-234-5678') return 'not shaped: ' + inp.value;
       if (!t.$('.gk-phone')!.classList.contains('gk-is-full')) return 'not marked complete';
       if (!t.logged.some((x) => x[0] === 'done' && x[1] === '0812345678')) return 'onComplete: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'InspectPins · controlled',
+    render: ({ log }) => <PinsControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="InspectPins"] > *');
+      if (!box || !t.$('.gk-ip .gk-ip__pic')) return 'markup differs from inspectPins()';
+      if (t.$$('.gk-ip__pin').length !== 2) return 'pins: ' + t.$$('.gk-ip__pin').length;
+      if (t.$$('.gk-ip__list > li').length !== 2) return 'the list does not show the pins';
+      await t.key('.gk-ip__pic', 'Enter'); await t.sleep(400);
+      if (t.$$('.gk-ip__pin').length !== 3 || t.logged[0]?.[0] !== 3) return 'Enter did not drop a pin: ' + JSON.stringify(t.logged);
+      if (!/^p1,p2,/.test(t.$('output')!.textContent || '')) return 'new pin not in state: ' + t.$('output')!.textContent;
+      await t.key('.gk-ip__pic', 'Escape'); await t.sleep(300);
+      const n = t.logged.length;
+      await t.click('.server'); await t.sleep(500);
+      if (t.$$('.gk-ip__pin').length !== 1 || !t.$('.gk-ip__pin[data-id="p9"]')) return 'a new value was not applied: ' + t.$$('.gk-ip__pin').length;
+      if (t.$('[data-gecko="InspectPins"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onChange';
+    },
+  },
+  {
+    name: 'PhotoOrder · controlled',
+    render: ({ log }) => <PhotosControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="PhotoOrder"] > *');
+      const ids = () => t.$$('.gk-pord__tile').map((x) => x.dataset.id).join();
+      if (!box || !t.$('.gk-pord .gk-pord__add')) return 'markup differs from photoOrder()';
+      if (ids() !== 'front,side,seat') return 'tiles: ' + ids();
+      const cv = t.$$('.gk-pord__tile')[2].querySelector<HTMLElement>('.gk-pord__cv');
+      if (!cv) return 'no Make cover button';
+      await t.click(cv); await t.sleep(700);
+      if (t.logged[0]?.[0] !== 'seat,front,side' || t.$('output')!.textContent !== 'seat,front,side') return 'Make cover did not reach state: ' + JSON.stringify(t.logged);
+      if (ids() !== 'seat,front,side') return 'tiles not moved: ' + ids();
+      const n = t.logged.length;
+      await t.click('.server'); await t.sleep(700);
+      if (ids() !== 'seat,front') return 'a new value was not applied: ' + ids();
+      if (t.$('[data-gecko="PhotoOrder"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onChange';
+    },
+  },
+  {
+    name: 'AdBooking · controlled',
+    render: ({ log }) => <BookingControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="AdBooking"] > *');
+      if (!box || t.$$('.gk-adb__zone').length !== 3) return 'markup differs from adBooking()';
+      const on = () => t.$('.gk-adb__zone[aria-pressed="true"]')?.dataset.id;
+      if (on() !== 'top') return 'value spot not chosen: ' + on();
+      await t.click('.gk-adb__zone[data-id="side"]'); await t.sleep(300);
+      if (t.logged[0]?.[0] !== 'side' || !/^side:/.test(t.$('output')!.textContent || '')) return 'picking a spot did not reach state: ' + JSON.stringify(t.logged);
+      const n = t.logged.length;
+      await t.click('.server'); await t.sleep(400);
+      if (on() !== 'feed') return 'a new value was not applied: ' + on();
+      if (t.$('[data-gecko="AdBooking"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onChange: ' + JSON.stringify(t.logged.slice(n));
+    },
+  },
+  {
+    name: 'BoostPicker · controlled',
+    render: ({ log }) => <BoostControlled log={log} />,
+    check: async (root, t) => {
+      const box = t.$('[data-gecko="BoostPicker"] > *');
+      if (!box || t.$$('.gk-bo__plan').length !== 3) return 'markup differs from boostPicker()';
+      const on = () => t.$('.gk-bo__plan[aria-checked="true"]')?.dataset.id;
+      if (on() !== '3d') return 'value plan not chosen: ' + on();
+      if (!t.$('.gk-bo .gk-lst')) return 'no listing preview';
+      await t.click('.gk-bo__plan[data-id="7d"]'); await t.sleep(300);
+      if (t.logged[0]?.[0] !== '7d' || t.$('output')!.textContent !== '7d') return 'picking a plan did not reach state: ' + JSON.stringify(t.logged);
+      const n = t.logged.length;
+      await t.click('.server'); await t.sleep(400);
+      if (on() !== '30d') return 'a new value was not applied: ' + on();
+      if (t.$('[data-gecko="BoostPicker"] > *') !== box) return 'remounted on a value change';
+      if (t.logged.length !== n) return 'a value from props called onChange';
+      await t.click('.gk-bo__buy'); await t.sleep(300);
+      if (t.logged.at(-1)?.[0] !== 'buy' || t.logged.at(-1)?.[1] !== '30d') return 'onBuy: ' + JSON.stringify(t.logged.at(-1));
     },
   },
 ] satisfies Fixture[];

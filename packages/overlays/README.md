@@ -135,3 +135,73 @@ hoverCard('#bikes', { items: '[data-bike]', content: (row) => bikeCard(row.datas
 Options: `delay` (450 ms), `hideDelay` (220 ms), `align` (`'start'`, `'center'`, `'end'`), `width` (300), `touch`
 (false: phones keep the link), `className`, `onOpen(trigger, card)`, `onClose(trigger)`. Handle: `open(trigger)`,
 `close()`, `isOpen`, `trigger`, `destroy()`. `hoverCardHTML({ title, sub, image, initials, tone, body, meta, cover })`.
+
+## Share button
+On a phone it opens the phone’s own share sheet; elsewhere a small panel pops out of the button with round buttons
+for LINE, Facebook, X and email (they pop in one after another) and the link with “Copy link”, whose icon turns into
+a tick while the word rolls to “Copied”. The marks are simple original glyphs, not brand logos.
+```js
+import { shareBtn, shareButton } from '@gecko-ui-kit/overlays'
+
+box.innerHTML = shareBtn({ variant: 'primary' })           // or iconOnly: true; bindAll(box) wires it too
+const sh = shareButton(box.querySelector('[data-share]'), {
+  url: listing.url, title: listing.name, text: 'Found this one',
+  targets: ['line', 'facebook', 'x', 'email', 'copy'],      // pick and order; or add { id, label, href: (d) => …, icon }
+  onShare: (target) => track('share', target),              // … | 'copy' | 'native'
+})
+sh.open(); sh.close(); sh.update({ url }); sh.destroy()
+```
+Options: `native` (`'mobile'`: the system sheet on touch screens that have it; `true`: wherever the browser has it;
+`false`: always the panel), `align` (`start`, `center`, `end`), `reset` (1600 ms before “Copied” rolls back),
+`words: { share, title, line, facebook, x, email, copy, copied, failed, announce }`, `onOpen(panel)`, `onClose()`.
+`SHARE_TARGETS` (the link builders) and `SHARE_GLYPHS` are exported to reuse.
+
+## Filter bar
+Filters for search results. Each button opens a small panel under it (a tick list, a two-thumb price range, a place
+search, a calendar) and then says its value (“Price · ฿200–800”) in the accent colour. Chosen values show as chips
+that shrink away when removed, and the result count rolls digit by digit a moment after the filters stop changing.
+On a phone (`config.mobile`, 760px) it becomes one “Filters (3)” button that opens one bottom sheet with everything
+stacked and the “Show 128 results” button at the bottom.
+```js
+import { filterBar } from '@gecko-ui-kit/overlays'
+
+const fb = filterBar(document.querySelector('#filters'), {
+  filters: [
+    { id: 'type', type: 'options', label: 'Category', options: [{ value: 'bike', label: 'Motorbikes', count: 84 }] },
+    { id: 'price', type: 'range', label: 'Price', min: 0, max: 2000, step: 50, format: (n) => '฿' + n },
+    { id: 'city', type: 'search', label: 'Location', options: ['Chiang Mai', 'Phuket'] },
+    { id: 'when', type: 'dates', label: 'Dates', min: today },
+    { id: 'deliver', type: 'toggle', label: 'Free delivery' },
+  ],
+  count: (filters) => fetch('/api/count?' + toQuery(filters)).then((r) => r.json()),
+  onChange: (filters) => loadResults(filters),             // { type: ['bike'], price: [200, 800], … }
+  onApply: (filters) => scrollToResults(),                 // the “Show … results” button
+})
+fb.set({ city: 'Chiang Mai' }); fb.clear(); fb.open('price'); fb.value; fb.count; fb.destroy()
+```
+Filter types: `options` (`options`, `multi`: false = pick one), `range` (`min`, `max`, `step`, `format`,
+`histogram`, `inputs`), `search` (`options` with `sub`, `placeholder`), `dates` (`min`, `max`, `minDays`, `maxDays`,
+`locale`), `toggle` (`hint`); `picker: { … }` passes extra options to the range slider or the calendar. Options:
+`inline` (4 buttons, the rest under “More”), `delay` (300 ms before `count`), `chips` (true), `locale`, `words`.
+`set` does not call `onChange`; `clear` does. CSS: `--gk-fbar-on`.
+
+## Report dialog
+A calm two-step modal to report a listing. Step 1: reason cards (the picked one lights up, its tick draws). Step 2: a
+description with a counter (needed for “Something else”, with a minimum length), optional screenshots and email. The
+panels slide and the height glides between steps; errors are written by the field and shake; Send waits for your
+`onSubmit`, then a thank-you draws its tick and the dialog closes. A bottom sheet on phones.
+```js
+import { reportDialog, reportButton } from '@gecko-ui-kit/overlays'
+
+reportButton(document.querySelector('#report'), {                 // a “Report listing” link that opens it
+  subject: listing.title, allowFiles: true, once: true,
+  onSubmit: (data) => api.report(listing.id, data),               // { reason, details, files?, email? }
+})
+const result = await reportDialog({ reasons: [{ id: 'noshow', label: 'Didn’t show up' }, { id: 'other', label: 'Other' }] })
+// → the data, or null when closed without sending
+```
+Options: `reasons` (default scam, photos, price, prohibited, spam, other), `reason`, `details`, `requireDetails`
+(`['other']`; `true` = all), `minLength` (20), `maxLength` (500), `allowFiles`, `maxFiles` (3), `accept`, `maxSize`
+(5 MB), `askEmail`, `email`, `autoClose` (2600 ms; 0 = stays), `anchor`, `words`. Reject `onSubmit` with a string to
+show your own message. `reportButton` adds `look` (`'link'` | `'button'`), `once`, `onResult(result)`; handle:
+`open()`, `reported`, `destroy()`.
