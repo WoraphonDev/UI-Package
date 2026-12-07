@@ -162,13 +162,13 @@ export default {
       },
       {
         title: 'The font',
-        desc: 'Everything uses <code>--gk-font</code>. The default is Plus Jakarta Sans, with the system font as a fallback.',
+        desc: 'Everything uses <code>--gk-font</code>. The default is Plus Jakarta Sans for English and Anuphan for Thai, with the system font as a fallback.',
         stage: { height: 220 },
         html: () => `<div class="fd-font" data-var="--gk-font">
           <div class="fd-font__big">Aa</div>
           <div class="fd-font__info">
             <small data-val></small>
-            <p class="fd-font__abc">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>0123456789 &amp; ? ! %</p>
+            <p class="fd-font__abc">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>กขฃคฆงจฉชซญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรลวศษสหฬอฮ<br>0123456789 &amp; ? ! % ฿</p>
             <div class="fd-font__weights">${[400, 500, 600, 700, 800].map((w) => `<span style="font-weight:${w}">${w}</span>`).join('')}</div>
           </div></div>`,
         mount: (stage) => {
@@ -177,9 +177,9 @@ export default {
         },
         code: [
           { label: 'CSS', lang: 'css', code: `/* load the font, then point --gk-font at it */
-@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap");
 
-:root { --gk-font: "Plus Jakarta Sans", system-ui, sans-serif; }` },
+:root { --gk-font: "Plus Jakarta Sans", "Anuphan", system-ui, sans-serif; }` },
         ],
       },
       {

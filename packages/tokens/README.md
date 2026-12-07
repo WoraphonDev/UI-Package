@@ -14,6 +14,13 @@ Every class Gecko draws starts with `gk-` and every variable with `--gk-`, so th
 `.btn`, `.card` or `--accent` without changing them. `style.css` resets only Gecko's own elements; `page.css` is
 for pages where Gecko owns the whole look (like the playground).
 
+Font: `--gk-font` is Plus Jakarta Sans for English and Anuphan for Thai (Jakarta has no Thai letters, so the browser
+takes them from Anuphan), then the system font. The package does not ship font files: load both in your page, or
+set `--gk-font` to your own font.
+```html
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
+```
+
 Dark mode: set `data-theme="dark"` on `<html>` (`@gecko-ui-kit/motion` → `theme('dark', button)` does it with a circle reveal).
 
 Rebrand: override variables after the import.

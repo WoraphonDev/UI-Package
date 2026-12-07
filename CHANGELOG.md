@@ -30,6 +30,11 @@
   `AdSlot`, `ListingCard`, `ListingGrid`, `BoostPicker`, `AdBooking`, `ReviewSummary`, `PhotoOrder`, `AdStats`,
   `SellerBadge`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`.
 - `@gecko-ui-kit/shell` 0.4.4: asks for components 0.25 and overlays 0.10.
+- `@gecko-ui-kit/tokens` 0.3.1: Thai text now uses Anuphan. `--gk-font` is `"Plus Jakarta Sans", "Anuphan", …`, so
+  English stays Plus Jakarta Sans and Thai looks the same on every phone and computer instead of falling back to each
+  device's own Thai font. Load Anuphan next to Jakarta (the README has the link).
+- Playground: the Layout demo app had lost the kit font (it showed Times) and has it again. Foundations → Typography
+  shows the Thai letters; the install sample loads both fonts.
 - Playground: a new menu section, Components → Marketplace & ads (14 pages); Data display → Checklist, Gantt chart.
   API tables no longer run off the card when a signature is long (they wrap), and code samples with a link inside
   quotes are coloured right.

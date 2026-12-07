@@ -2,7 +2,9 @@
    Rebrand by overriding these in your own :root (e.g. --gk-accent, --gk-font). */
 :root {
   /* type */
-  --gk-font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Latin from Plus Jakarta Sans, Thai from Anuphan (Jakarta has no Thai letters, so the browser takes them from the
+     next font). Load both: see the README. */
+  --gk-font: "Plus Jakarta Sans", "Anuphan", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gk-fs-xs: 11.5px; --gk-fs-sm: 12.5px; --gk-fs: 14px; --gk-fs-md: 16px; --gk-fs-lg: 19px; --gk-fs-xl: 26px; --gk-fs-2xl: 40px;
   /* surfaces + ink */
   --gk-bg: #f3f4f6; --gk-bg-2: #eceef2; --gk-card: #ffffff; --gk-card-2: #f7f8fa; --gk-line: #e4e7ec; --gk-line-2: #d5d9e0;

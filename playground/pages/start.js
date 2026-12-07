@@ -33,7 +33,7 @@ const inkFor = (hex) => {
   return 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2] > 0.45 ? '#14161c' : '#ffffff';
 };
 const FONTS = {
-  jakarta: ['Plus Jakarta Sans', '"Plus Jakarta Sans", system-ui, sans-serif'],
+  jakarta: ['Plus Jakarta Sans + Anuphan', '"Plus Jakarta Sans", "Anuphan", system-ui, sans-serif'],
   system: ['System UI', 'system-ui, -apple-system, "Segoe UI", sans-serif'],
   serif: ['Serif', 'Georgia, "Times New Roman", serif'],
   mono: ['Monospace', 'ui-monospace, "SF Mono", Menlo, monospace'],
@@ -287,6 +287,8 @@ npm run dev` },
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <!-- The kit's font: Plus Jakarta Sans for English, Anuphan for Thai -->
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.25/style.css">
