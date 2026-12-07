@@ -2,7 +2,8 @@
 import { ref } from 'vue';
 import {
   MultiSelect, Combobox, TagsInput, RangeSlider, Stepper, RadioCards, PricingToggle, DateRange, TimePicker, SubscribeForm,
-  AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation,
+  AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, InlineEdit, MentionInput, MoneyInput, PhoneInput,
+  type InlineEditHandle, type MentionInputHandle, type MoneyInputHandle, type PhoneInputHandle,
   type MultiSelectHandle, type SignaturePadHandle, type WizardHandle, type PasswordMeterHandle, type DateRangeValue, type AuthMode,
 } from '@gecko-ui-kit/vue';
 
@@ -16,6 +17,11 @@ const meter = ref<PasswordMeterHandle>(); meter.value?.check().valid;
 const v = useValidation({ email: (x: string) => (x ? '' : 'Enter your email.'), name: (x: string) => (x ? '' : 'Name?') });
 v.validate(['email']); v.setError('name', 'Taken'); const err: string | undefined = v.errors.email; v.field('email').name;
 
+const bikeName = ref('Honda'), note = ref(''), cost = ref<number | null>(250), tel = ref('');
+const ie = ref<InlineEditHandle>(); ie.value?.edit().cancel(); ie.value?.save().then((ok: boolean) => ok);
+const mi = ref<MentionInputHandle>(); mi.value?.insert({ id: 1, name: 'Pim' }).focus(); mi.value?.mentions.map((p) => p.name);
+const mo = ref<MoneyInputHandle>(); mo.value?.set(10).focus();
+const ph = ref<PhoneInputHandle>(); ph.value?.set('081').complete;
 export const uses = [
   <MultiSelect modelValue={ids.value} onUpdate:modelValue={(x: string[]) => (ids.value = x)} options={[{ value: 'ploy', label: 'Ploy', person: true }, 'Tom']} max={3} creatable onChange={(vals, opts, h) => h.close()} />,
   <Combobox modelValue={country.value} onUpdate:modelValue={(x: string | null) => (country.value = x)} options={['Thailand']} label="Country" onInput={(text, cb) => cb.open()} />,
@@ -41,5 +47,11 @@ export const uses = [
   <TimePicker look="grid" />,
   // @ts-expect-error steps is required
   <Wizard />,
+  <InlineEdit modelValue={bikeName.value} onUpdate:modelValue={(v: string) => (bikeName.value = v)} label="Bike name" multiline blur="cancel" maxLength={40} validate={(v) => (v ? '' : 'Needs a name')} onSave={(v) => fetch('/api/' + v)} />,
+  <MentionInput modelValue={note.value} onUpdate:modelValue={(v: string) => (note.value = v)} people={(q) => Promise.resolve([{ name: q }])} rows={2} trigger="@" onSubmit={(text, m) => m.length} />,
+  <MoneyInput modelValue={cost.value} onUpdate:modelValue={(v: number | null) => (cost.value = v)} currency="$" after decimals={0} min={0} max={9999} />,
+  <PhoneInput modelValue={tel.value} onUpdate:modelValue={(v: string) => (tel.value = v)} pattern={(d) => (d.startsWith('02') ? '##-###-####' : '###-###-####')} prefix="+66" onComplete={(d) => d} />,
+  // @ts-expect-error decimals is a number
+  <MoneyInput decimals="2" />,
 ];
 export { err };

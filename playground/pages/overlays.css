@@ -173,3 +173,15 @@
 .cp-ck-scripts li small { font-size: var(--gk-fs-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cp-ck-scripts li em { flex: none; font-style: normal; font-size: var(--gk-fs-xs); font-weight: 700; }
 .cp-ck-scripts li.gk-is-on { background: var(--gk-good-soft); color: var(--gk-good); }
+
+/* ---------- hover card ---------- */
+.ov-hc-text { max-width: 560px; margin: 0; font-size: 15px; line-height: 1.8; }
+.ov-hc-who { color: var(--gk-accent); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--gk-accent) 35%, transparent); text-underline-offset: 3px; }
+.ov-hc-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-width: 360px; }
+.ov-hc-bike { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 1px solid var(--gk-line); border-radius: var(--gk-r); background: var(--gk-card); color: var(--gk-ink); font: inherit; text-align: left; cursor: default; }
+.ov-hc-bike svg { width: 18px; height: 18px; color: var(--gk-muted); }
+.ov-hc-bike small { margin-left: auto; color: var(--gk-muted); }
+.ov-hc-bike:hover, .ov-hc-bike:focus-visible { border-color: var(--gk-accent); }
+.ov-hc-card { display: grid; gap: 4px; justify-items: start; padding: 14px 16px; }
+.ov-hc-card small { color: var(--gk-muted); }
+.ov-hc-price { font-weight: 700; font-size: 17px; }

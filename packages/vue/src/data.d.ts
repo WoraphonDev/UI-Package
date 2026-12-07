@@ -751,4 +751,111 @@ export interface AlertProps {
 /** <Alert tone="good" title="Saved" v-model:open="show">Your booking is confirmed.</Alert> — template ref → AlertHandle */
 export const Alert: GeckoComponent<AlertProps, { default?: () => VNodeChild }>;
 
+/* ---------------- Chat ---------------- */
+export interface ChatMessage {
+  id?: string | number;
+  /** Who wrote it: your `me` id, or a person's id. */
+  from: string | number;
+  text: string;
+  time?: Date | string | number;
+  /** Yours only: 'sending' | 'sent' | 'read' | 'failed'. */
+  status?: 'sending' | 'sent' | 'read' | 'failed';
+}
+export interface ChatPerson { id?: string | number; name: string; ini?: string; tone?: string }
+export interface ChatHandle {
+  readonly messages: ChatMessage[];
+  add(message: ChatMessage): ChatHandle;
+  set(messages: ChatMessage[]): ChatHandle;
+  status(id: string | number, status: 'sending' | 'sent' | 'read' | 'failed'): ChatHandle;
+  /** Send as you (calls onSend). */
+  send(text: string): Promise<boolean>;
+  /** Show who is typing (ids or names), or false to hide. */
+  typing(who: string | string[] | false): ChatHandle;
+  scrollToEnd(): ChatHandle;
+  focus(): ChatHandle;
+  destroy(): void;
+}
+export interface ChatProps {
+  /** Your id (default 'me'). */
+  me?: string | number;
+  /** { id: person } or a list with ids. */
+  people?: Record<string, ChatPerson> | ChatPerson[];
+  /** The conversation (applied in place when it grows). */
+  messages?: ChatMessage[];
+  /** Runs when you send; return a promise (it may resolve to { id, status }). Throw = "Not sent · Retry". */
+  onSend?: (text: string, message: ChatMessage) => unknown;
+  /** The box to write in (default true). */
+  composer?: boolean;
+  /** Their avatars (default true). */
+  avatars?: boolean;
+  /** Who is typing now (ids or names), or false. */
+  typing?: string | string[] | false;
+  /** How times are written. */
+  time?: (date: Date) => string;
+  words?: { log?: string; placeholder?: string; send?: string; newer?: string; sending?: string; sent?: string; read?: string; failed?: string; retry?: string; you?: string };
+}
+/** <Chat :messages="messages" :on-send="send" /> — template ref → ChatHandle */
+export const Chat: GeckoComponent<ChatProps>;
+
+/* ---------------- Countdown ---------------- */
+export interface CountdownHandle {
+  /** ms left. */
+  readonly left: number;
+  readonly ended: boolean;
+  /** Count to another moment. */
+  set(to: Date | string | number): CountdownHandle;
+  stop(): CountdownHandle;
+  start(): CountdownHandle;
+  destroy(): void;
+}
+export interface CountdownProps {
+  /** The moment: a Date, a date string or a timestamp in ms. */
+  to: Date | string | number;
+  /** Which units to show (['d', 'h', 'm', 's']). */
+  units?: ('d' | 'h' | 'm' | 's')[];
+  /** Hide leading units that are 0 (default true). */
+  hideZero?: boolean;
+  /** 'long' (days) | 'short' (d) | 'none'. */
+  labels?: 'long' | 'short' | 'none';
+  /** 'cards' (tiles, default) | 'plain' (big digits with colons). */
+  look?: 'cards' | 'plain';
+  size?: '' | 'sm' | 'lg';
+  /** Seconds left when it turns warm (60; 0 = never). */
+  urgent?: number;
+  words?: { d?: string; h?: string; m?: string; s?: string; label?: string; ended?: string };
+  onEnd?: () => void;
+  onTick?: (msLeft: number) => void;
+}
+/** <Countdown :to="returnAt" @end="late = true" /> — template ref → CountdownHandle */
+export const Countdown: GeckoComponent<CountdownProps>;
+
+/* ---------------- CompareTable ---------------- */
+export interface ComparePlan { id: string | number; name: string; price?: string | number; period?: string; note?: string; badge?: string; cta?: string }
+export interface CompareFeature {
+  /** A section title row (with no label). */
+  group?: string;
+  label?: string;
+  hint?: string;
+  /** true ✓ · false – · a short text or number; by plan id, or in plan order. */
+  values?: Record<string, boolean | string | number | null> | (boolean | string | number | null)[];
+}
+export interface CompareTableHandle {
+  readonly value: string | number | null;
+  /** Choose a plan (no onSelect). */
+  select(id: string | number): CompareTableHandle;
+  destroy(): void;
+}
+export interface CompareTableProps extends ModelProps<string | number | null> {
+  plans: ComparePlan[];
+  features: CompareFeature[];
+  /** The recommended plan's id (the band rests there; it gets the "Popular" badge). */
+  highlight?: string | number;
+  /** px: under this width it shows one plan at a time (620). */
+  narrow?: number;
+  words?: { yes?: string; no?: string; choose?: string; chosen?: string; recommended?: string; plans?: string };
+  onSelect?: (plan: ComparePlan) => void;
+}
+/** <CompareTable v-model="plan" :plans="plans" :features="features" /> — template ref → CompareTableHandle */
+export const CompareTable: GeckoComponent<CompareTableProps>;
+
 export {};

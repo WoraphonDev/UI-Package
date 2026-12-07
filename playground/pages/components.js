@@ -1355,6 +1355,67 @@ const lkPair = (c) => [
 const bellOpts = (c) => ({ label: c.label, on: c.on, iconOnly: c.icon, tone: c.tone === 'accent' ? '' : c.tone });
 const sdActs = (c) => SD_ACTS[c.lang].slice(0, c.n).map(([id, label, ic]) => ({ id, label, icon: ic }));
 
+/* ---------------- copy, inline edit, mentions, money & phone, chat, countdown, compare plans ---------------- */
+const CP_TH = { copy: 'คัดลอก', copied: 'คัดลอกแล้ว', failed: 'คัดลอกไม่ได้', announce: 'คัดลอกไปที่คลิปบอร์ดแล้ว', label: 'คัดลอก' };
+const CP_TH_LIT = "{ copy: 'คัดลอก', copied: 'คัดลอกแล้ว', failed: 'คัดลอกไม่ได้', announce: 'คัดลอกไปที่คลิปบอร์ดแล้ว' }";
+const cpOpts = (c) => ({
+  label: c.icon ? (c.lang === 'th' ? 'คัดลอกรหัสจอง' : 'Copy booking code') : undefined,
+  iconOnly: c.icon, size: c.size, variant: c.variant,
+});
+const cpOptsCode = (c) => {
+  const parts = Object.entries(cpOpts(c)).filter(([, v]) => v).map(([k, v]) => `${k}: ${lit(v)}`);
+  if (c.lang === 'th') parts.push(`words: ${CP_TH_LIT}`);
+  return parts.length ? `, { ${parts.join(', ')} }` : '';
+};
+
+const IE_SAY = { taken: 'That name is taken', empty: 'Give it a name' };
+const ieWait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const MN_TEAM = [
+  { id: 'pim', name: 'Pim Wong', sub: 'Front desk', tone: 'indigo' }, { id: 'arthit', name: 'Arthit Boon', sub: 'Mechanic', tone: 'teal' },
+  { id: 'mali', name: 'Mali Chan', sub: 'Bookings', tone: 'rose' }, { id: 'niran', name: 'Niran Sae', sub: 'Delivery', tone: 'amber' },
+  { id: 'kanya', name: 'Kanya Ploy', sub: 'Marketing', tone: 'violet' }, { id: 'tawan', name: 'Tawan Lee', sub: 'Owner', tone: 'green' },
+];
+
+const PH_PATTERNS = { mobile: '###-###-####', land: '##-###-####', us: '(###) ###-####' };
+
+const CH_PEOPLE = { pim: { name: 'Pim Wong', tone: 'rose' } };
+const CH_T = {
+  en: {
+    start: [['pim', 'Hi! Is the Click 125 free tomorrow?'], ['pim', 'From 9 in the morning to 6.'], ['me', 'Yes, it is. Shall I book it for you?']],
+    replies: ['Yes please! Can I pick it up at 8:45?', 'Do you have a second helmet?', 'Great, thank you 🙏', 'See you tomorrow!'],
+  },
+  th: {
+    start: [['pim', 'สวัสดีค่ะ พรุ่งนี้ Click 125 ว่างไหมคะ'], ['pim', 'ตั้งแต่ 9 โมงถึง 6 โมงเย็นค่ะ'], ['me', 'ว่างครับ ให้จองไว้เลยไหมครับ']],
+    replies: ['จองเลยค่ะ มารับ 8:45 ได้ไหมคะ', 'มีหมวกกันน็อกใบที่สองไหมคะ', 'ขอบคุณมากค่ะ 🙏', 'เจอกันพรุ่งนี้ค่ะ'],
+  },
+};
+const CH_WORDS_TH = { log: 'แชท', placeholder: 'พิมพ์ข้อความ…', send: 'ส่ง', newer: 'ข้อความใหม่', sending: 'กำลังส่ง', sent: 'ส่งแล้ว', read: 'อ่านแล้ว', failed: 'ส่งไม่สำเร็จ', retry: 'ส่งอีกครั้ง', you: 'คุณ' };
+const CH_WORDS_TH_LIT = "{ placeholder: 'พิมพ์ข้อความ…', send: 'ส่ง', sent: 'ส่งแล้ว', read: 'อ่านแล้ว', failed: 'ส่งไม่สำเร็จ', retry: 'ส่งอีกครั้ง' /* … */ }";
+
+const CD_TH = { d: 'วัน', h: 'ชั่วโมง', m: 'นาที', s: 'วินาที', label: 'เหลือเวลา', ended: 'หมดเวลาแล้ว' };
+const CD_TH_LIT = "{ d: 'วัน', h: 'ชั่วโมง', m: 'นาที', s: 'วินาที', label: 'เหลือเวลา', ended: 'หมดเวลาแล้ว' }";
+const CD_UNITS = { dhms: ['d', 'h', 'm', 's'], hms: ['h', 'm', 's'], dhm: ['d', 'h', 'm'] };
+const cdAhead = () => Date.now() + ((2 * 24 + 3) * 3600 + 4 * 60 + 30) * 1000;
+
+const PL_PLANS = [
+  { id: 'city', name: 'City', price: '฿250', period: '/ day', note: 'Scooter 125' },
+  { id: 'plus', name: 'Plus', price: '฿320', period: '/ day', note: 'Scooter 160' },
+  { id: 'tour', name: 'Tour', price: '฿450', period: '/ day', note: 'Adventure 160' },
+];
+const PL_FEATURES = [
+  { group: 'Ride' },
+  { label: 'Helmet', values: { city: true, plus: true, tour: true } },
+  { label: 'Second helmet', values: { city: false, plus: true, tour: true } },
+  { label: 'Phone holder', values: { city: false, plus: true, tour: true } },
+  { label: 'Free km a day', values: { city: '100', plus: '200', tour: 'No limit' } },
+  { group: 'Care' },
+  { label: 'Insurance', hint: 'Theft and damage', values: { city: false, plus: 'Basic', tour: 'Full' } },
+  { label: 'Roadside help', values: { city: false, plus: false, tour: true } },
+  { label: 'Delivery to your hotel', values: { city: false, plus: true, tour: true } },
+];
+const plFeatures = (groups) => (groups ? PL_FEATURES : PL_FEATURES.filter((f) => !f.group));
+
 export default {
   /* ======================================================================= buttons › button */
   button: {
@@ -8216,6 +8277,421 @@ beforeAfter(document.querySelector('#themes'), {
     notes: '<p>The handle is an ARIA <code>slider</code> (0–100) with a name and a spoken value: ← → ↑ ↓ move it, Shift for bigger steps, Page Up / Page Down 20, Home and End to the ends. Give your pictures real <code>alt</code> text that says which is which. Dragging works with mouse, pen and touch; a vertical swipe on a phone still scrolls the page. Pictures inside cannot be dragged out by accident. With reduced motion the divider jumps instead of gliding and there is no sweep.</p>',
   },
   /* ======================================================================= buttons › like */
+  copy: {
+    title: 'Copy button',
+    lead: 'Press it and the text goes to the clipboard. The copy icon <b>tips away while a tick draws itself in</b>, the button gives a small pop and its word <b>rolls up</b> from “Copy” to “Copied”, then everything rolls back. If the clipboard says no, it shakes and says so.',
+    examples: [
+      {
+        title: 'Button',
+        desc: 'A booking code with its copy button. Try each style; the icon-only one keeps a name for screen readers.',
+        stage: { height: 170, center: true },
+        controls: [
+          { type: 'text', key: 'text', label: 'Text to copy', value: 'GK-2041' },
+          { type: 'seg', key: 'variant', label: 'Style', options: [['', 'Soft'], ['ghost', 'Ghost'], ['primary', 'Primary']], value: '' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium']], value: '' },
+          { type: 'switch', key: 'icon', label: 'Icon only', value: false },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: (c) => `<div class="cp-copy-row"><span class="cp-copy-code">${esc(c.text)}</span>${C.copyBtn(c.text, { ...cpOpts(c), words: c.lang === 'th' ? CP_TH : undefined })}</div>`,
+        code: (c) => tabsOf(`import { copyBtn, bindAll } from '@gecko-ui-kit/components'
+
+box.innerHTML = copyBtn(${q(c.text)}${cpOptsCode(c)})
+bindAll(box)   // wires every .gk-copy inside (or copyButton(el) for one)`,
+        C.copyBtn(c.text, { ...cpOpts(c), words: c.lang === 'th' ? CP_TH : undefined })),
+      },
+      {
+        title: 'Copy field',
+        desc: 'The text in a quiet box with an icon button at its end: bank accounts, booking codes, promo codes, API keys.',
+        stage: { height: 170, center: true },
+        controls: [
+          { type: 'text', key: 'text', label: 'Text', value: '123-4-56789-0' },
+          { type: 'switch', key: 'mono', label: 'Monospaced digits', value: true },
+          { type: 'text', key: 'label', label: 'Button name (screen readers)', value: 'Copy account number' },
+        ],
+        html: (c) => `<div class="cp-copy-field"><small>Kasikorn Bank · Gecko Rentals Co.</small>${C.copyField(c.text, { mono: c.mono, label: c.label })}</div>`,
+        code: (c) => tabsOf(`import { copyField, bindAll } from '@gecko-ui-kit/components'
+
+box.innerHTML = copyField(${q(c.text)}${[c.mono ? '' : 'mono: false', c.label ? `label: ${q(c.label)}` : ''].filter(Boolean).join(', ').replace(/^(.+)$/, ', { $1 }')})
+bindAll(box)`, C.copyField(c.text, { mono: c.mono, label: c.label })),
+      },
+      {
+        title: 'Your own button',
+        desc: '<code>copyButton(el)</code> gives any plain button the icon and the roll. Here the text is worked out when pressed (a share link with today’s date).',
+        stage: { height: 170, center: true },
+        controls: [
+          { type: 'range', key: 'reset', label: 'Rolls back after', min: 0, max: 4000, step: 200, value: 1600, unit: ' ms' },
+          { type: 'switch', key: 'toast', label: 'Toast too', value: false },
+        ],
+        html: () => '<button type="button" class="gk-btn gk-btn--primary cp-share">Copy share link</button>',
+        mount: (stage, c) => {
+          const b = C.copyButton(stage.querySelector('.cp-share'), {
+            reset: c.reset,
+            text: () => `https://gecko.example/b/2041?d=${new Date().toISOString().slice(0, 10)}`,
+            onCopy: () => { if (c.toast) O.toast('Link copied', { tone: 'good' }); },
+          });
+          return () => b.destroy();
+        },
+        code: (c) => tabsOf(`import { copyButton } from '@gecko-ui-kit/components'${c.toast ? "\nimport { toast } from '@gecko-ui-kit/overlays'" : ''}
+
+copyButton(document.querySelector('#share'), {
+  text: () => shareLink(booking),   // worked out when pressed${c.reset !== 1600 ? `\n  reset: ${c.reset},${c.reset === 0 ? '                        // stays “Copied”' : ''}` : ''}${c.toast ? "\n  onCopy: () => toast('Link copied', { tone: 'good' })," : ''}
+})`, '<button type="button" id="share" class="gk-btn gk-btn--primary">Copy share link</button>'),
+      },
+    ],
+    api: [
+      ['copyBtn(text, { label, iconOnly, size, variant, words }) → HTML', 'A copy button. <code>variant</code>: <code>\'\'</code> (soft), <code>ghost</code> or <code>primary</code>. <code>size</code>: <code>sm</code>. With <code>iconOnly</code> the label becomes its <code>aria-label</code>.'],
+      ['copyField(text, { label, mono, words }) → HTML', 'The text in a box with a copy icon button at its end.'],
+      ['copyButton(el, { text, reset, words, onCopy, onError })', 'Wire one button. <code>text</code>: a string or a function called when pressed (else <code>data-copy</code>, or the text of <code>data-copy-target</code>). <code>reset</code> (1600 ms; 0 = stays). Returns <code>{ copy(), state, set(text), destroy() }</code>.'],
+      ['bindAll(root) · bindCopies(root)', 'Wire every <code>.gk-copy</code> inside <code>root</code>.'],
+      ['writeClipboard(text) → Promise&lt;boolean&gt;', 'The clipboard write on its own, with a fallback for older browsers.'],
+      ['words: { copy, copied, failed, announce, label }', 'Every text, for other languages.'],
+    ],
+    notes: '<p>The button’s own name never changes under a screen reader; a polite <code>role="status"</code> says “Copied to clipboard” (or that it failed) once. Browsers only let a page write to the clipboard from a real press, so call <code>copy()</code> from a click. With reduced motion the icon and the word just swap.</p>',
+  },
+  inline: {
+    title: 'Inline edit',
+    lead: 'Text that you <b>click to change right where it is</b>: a bike’s name, a project title, a note. The text turns into a field of the same size, a line <b>draws itself under it</b>, Enter saves with a tick, Esc puts it back. A refused name shakes and says why.',
+    examples: [
+      {
+        title: 'Rename',
+        desc: 'Click the name (or Tab to it and press Enter). Try an empty name, or “taken” with the server on.',
+        stage: { height: 210, pad: true },
+        controls: [
+          { type: 'seg', key: 'blur', label: 'Clicking away', options: [['save', 'Saves'], ['cancel', 'Cancels']], value: 'save' },
+          { type: 'switch', key: 'check', label: 'Must not be empty', value: true },
+          { type: 'switch', key: 'server', label: 'Save to a server (slow)', value: true },
+        ],
+        html: () => '<div class="cp-ie-card"><small>Bike · 1กข 2041</small><h3 class="cp-ie-h"></h3><p class="cp-ie-saved">Saved name: <b>Honda Click 125</b></p></div>',
+        mount: (stage, c) => {
+          const out = stage.querySelector('.cp-ie-saved b');
+          const ed = C.inlineEdit(stage.querySelector('.cp-ie-h'), {
+            value: 'Honda Click 125', label: 'Bike name', blur: c.blur,
+            validate: c.check ? (v) => (v.trim() ? '' : IE_SAY.empty) : undefined,
+            onSave: c.server ? async (v) => { await ieWait(700); if (v.trim().toLowerCase() === 'taken') return IE_SAY.taken; } : undefined,
+            onChange: (v) => { out.textContent = v; },
+          });
+          return () => ed.destroy();
+        },
+        code: (c) => tabsOf(`import { inlineEdit } from '@gecko-ui-kit/components'
+
+inlineEdit(document.querySelector('#bike-name'), {
+  value: bike.name,
+  label: 'Bike name',${c.blur === 'cancel' ? "\n  blur: 'cancel',              // clicking away puts it back" : ''}${c.check ? "\n  validate: (v) => (v.trim() ? '' : 'Give it a name')," : ''}${c.server ? `
+  onSave: async (name) => {
+    const res = await fetch('/api/bikes/' + bike.id, { method: 'PATCH', body: JSON.stringify({ name }) })
+    if (res.status === 409) return 'That name is taken'   // a message = refused, it stays open
+    if (!res.ok) throw new Error()                         // “Couldn't save”
+  },` : ''}
+  onChange: (name) => (bike.name = name),
+})`, '<h3 id="bike-name"></h3>'),
+      },
+      {
+        title: 'Notes',
+        desc: 'A longer text that grows as you write. <kbd>⌘</kbd>/<kbd>Ctrl</kbd> + <kbd>Enter</kbd> saves, Enter makes a new line.',
+        stage: { height: 230, pad: true },
+        controls: [
+          { type: 'range', key: 'max', label: 'Most letters', min: 60, max: 300, step: 20, value: 200 },
+          { type: 'text', key: 'ph', label: 'Placeholder', value: 'Add a note for the customer' },
+        ],
+        html: () => '<div class="cp-ie-card"><small>Note</small><div class="cp-ie-note"></div></div>',
+        mount: (stage, c) => {
+          const ed = C.inlineEdit(stage.querySelector('.cp-ie-note'), { value: 'Pick up at the shop.\nBring an ID card or passport.', multiline: true, label: 'Note', maxLength: c.max, placeholder: c.ph });
+          return () => ed.destroy();
+        },
+        code: (c) => tabsOf(`import { inlineEdit } from '@gecko-ui-kit/components'
+
+inlineEdit(document.querySelector('#note'), {
+  value: booking.note,
+  label: 'Note',
+  multiline: true,
+  maxLength: ${c.max},
+  placeholder: ${q(c.ph)},
+  onSave: (note) => api.saveNote(booking.id, note),
+})`, '<div id="note"></div>'),
+      },
+    ],
+    api: [
+      ['inlineEdit(el, { value, label, placeholder, multiline, blur, maxLength, validate, onSave, onChange, onCancel, words })', '<code>blur</code>: <code>save</code> (default) or <code>cancel</code>. <code>validate(v)</code> returns a message to refuse. <code>onSave(v)</code> may return a promise; throw, or return <code>false</code> or a message, to refuse.'],
+      ['ed.value · ed.editing · ed.edit() · ed.save() · ed.cancel() · ed.set(v) · ed.destroy()', '<code>set</code> shows another text without calling <code>onChange</code>.'],
+      ['words: { edit, save, cancel, saved, empty, failed }', 'Every text, for other languages.'],
+      ['--gk-inline-c', 'The colour of the line and the save button (the brand colour).'],
+    ],
+    notes: '<p>The text is a real button whose name says the label, the text and “Edit” (“Bike name: Honda Click 125. Edit”), so it can be reached with Tab and opened with Enter or Space. The field has the same name; the save and cancel buttons are named too, and a polite status says “Saved” or why it was refused. Focus goes back to the text after saving. With reduced motion the line and the tick appear without moving.</p>',
+  },
+  mention: {
+    title: 'Mentions',
+    lead: 'A comment box where typing <b>@</b> opens a list of people <b>right at the caret</b>. Arrow keys pick, Enter or Tab puts the name in, and each name becomes a <b>soft pill</b> inside the text. You get the text and who was mentioned.',
+    examples: [
+      {
+        title: 'Comment',
+        desc: 'Type <code>@</code> and a few letters. The list follows the caret, even on the third line.',
+        stage: { height: 430, pad: true },
+        controls: [
+          { type: 'range', key: 'rows', label: 'Starting lines', min: 2, max: 6, value: 3 },
+          { type: 'range', key: 'max', label: 'Names in the list', min: 3, max: 8, value: 5 },
+          { type: 'switch', key: 'server', label: 'Ask a server for names', value: false },
+        ],
+        html: () => '<div class="cp-mention"><div class="cp-mention__box"></div><p class="cp-mention__who">Mentioned: <span>nobody yet</span></p></div>',
+        mount: (stage, c) => {
+          const who = stage.querySelector('.cp-mention__who span');
+          const find = (query) => new Promise((r) => setTimeout(() => r(MN_TEAM.filter((p) => p.name.toLowerCase().includes(query.toLowerCase()))), 300));
+          const m = C.mentionInput(stage.querySelector('.cp-mention__box'), {
+            people: c.server ? find : MN_TEAM, rows: c.rows, max: c.max,
+            placeholder: 'Write a comment… type @ to mention someone',
+            onChange: (text, list) => { who.textContent = list.length ? list.map((p) => p.name).join(', ') : 'nobody yet'; },
+            onSubmit: () => { O.toast('Comment posted', { tone: 'good' }); m.set(''); },
+          });
+          return () => m.destroy();
+        },
+        code: (c) => tabsOf(`import { mentionInput } from '@gecko-ui-kit/components'
+
+const box = mentionInput(document.querySelector('#comment'), {
+  people: ${c.server ? "(query) => fetch('/api/people?q=' + encodeURIComponent(query)).then((r) => r.json())," : 'team,                         // [{ id, name, sub, tone }]'}${c.rows !== 3 ? `\n  rows: ${c.rows},` : ''}${c.max !== 6 ? `\n  max: ${c.max},` : ''}
+  placeholder: 'Write a comment… type @ to mention someone',
+  onChange: (text, mentions) => draft.set(text, mentions.map((p) => p.id)),
+  onSubmit: (text, mentions) => postComment({ text, notify: mentions.map((p) => p.id) }),   // ⌘ / Ctrl + Enter
+})`, '<div id="comment"></div>'),
+      },
+    ],
+    api: [
+      ['mentionInput(el, { people, value, placeholder, label, rows, maxRows, trigger, max, onChange, onMention, onSubmit, words })', '<code>people</code>: a list of <code>{ id, name, sub, tone, ini }</code>, or <code>(query) =&gt; list | Promise</code>. <code>trigger</code> (<code>@</code>). <code>max</code> (6) names in the list. <code>rows</code> (3) grows to <code>maxRows</code> (8).'],
+      ['onChange(text, mentions) · onMention(person) · onSubmit(text, mentions)', '<code>mentions</code>: the people whose names are still in the text.'],
+      ['m.value · m.mentions · m.set(text) · m.insert(person) · m.setPeople(list) · m.focus() · m.close() · m.destroy()', ''],
+      ['words: { none, label }', '“No one found” and the list’s name.'],
+    ],
+    notes: '<p>The box is a <code>textarea</code> with <code>role="combobox"</code>; the list is a <code>listbox</code> and the picked name is <code>aria-activedescendant</code>, so screen readers follow the arrows without focus leaving the text. Esc closes the list. The pills are drawn in a layer behind the text, so the text itself stays plain and copy-paste works as usual.</p>',
+  },
+  money: {
+    title: 'Money & phone',
+    lead: 'Fields that <b>shape the number while you type</b>: a price gets its group commas and currency sign, a phone number gets its dashes. The caret stays where you are, and backspace over a dash just works.',
+    examples: [
+      {
+        title: 'Money',
+        desc: 'Type a price. Groups appear as you go; the decimals are filled in when you leave the field.',
+        stage: { height: 200, center: true },
+        controls: [
+          { type: 'select', key: 'cur', label: 'Currency', options: [['฿', '฿ Baht'], ['$', '$ Dollar'], ['€', '€ Euro'], ['', 'None']], value: '฿' },
+          { type: 'switch', key: 'after', label: 'Sign after', value: false },
+          { type: 'seg', key: 'dec', label: 'Decimals', options: [['0', 'None'], ['2', 'Two']], value: '2' },
+          { type: 'select', key: 'locale', label: 'Written as', options: [['en-US', '1,234.50'], ['de-DE', '1.234,50'], ['fr-FR', '1 234,50']], value: 'en-US' },
+          { type: 'switch', key: 'max', label: 'At most 100,000', value: false },
+        ],
+        html: () => '<div class="cp-money"><div class="cp-money__in"></div><p class="cp-money__out">value: <code>1250</code></p></div>',
+        mount: (stage, c) => {
+          const out = stage.querySelector('.cp-money__out code');
+          const m = C.moneyInput(stage.querySelector('.cp-money__in'), {
+            value: 1250, currency: c.cur, after: c.after, decimals: +c.dec, locale: c.locale, max: c.max ? 100000 : null, label: 'Price per day',
+            onChange: (n) => { out.textContent = String(n); },
+          });
+          return () => m.destroy();
+        },
+        code: (c) => tabsOf(`import { moneyInput } from '@gecko-ui-kit/components'
+
+const price = moneyInput(document.querySelector('#price'), {
+  value: 1250,${c.cur !== '฿' ? `\n  currency: ${q(c.cur)},` : ''}${c.after ? '\n  after: true,' : ''}${c.dec !== '2' ? `\n  decimals: ${c.dec},` : ''}${c.locale !== 'en-US' ? `\n  locale: ${q(c.locale)},` : ''}${c.max ? '\n  min: 0, max: 100000,           // kept inside on blur (with a shake)' : ''}
+  label: 'Price per day',
+  onChange: (n) => (form.price = n),   // a number (or null), never the text
+})`, '<div id="price"></div>'),
+      },
+      {
+        title: 'Phone',
+        desc: 'Type the digits only. A tick pops in when the number is complete.',
+        stage: { height: 200, center: true },
+        controls: [
+          { type: 'select', key: 'pattern', label: 'Pattern', options: [['mobile', '081-234-5678'], ['land', '02-123-4567'], ['us', '(212) 555-0123'], ['auto', 'Mobile or Bangkok line']], value: 'mobile' },
+          { type: 'text', key: 'prefix', label: 'Prefix', value: '+66' },
+        ],
+        html: () => '<div class="cp-money"><div class="cp-money__in"></div><p class="cp-money__out">digits: <code>—</code></p></div>',
+        mount: (stage, c) => {
+          const out = stage.querySelector('.cp-money__out code');
+          const pattern = c.pattern === 'auto' ? (d) => (d.startsWith('02') ? PH_PATTERNS.land : PH_PATTERNS.mobile) : PH_PATTERNS[c.pattern];
+          const p = C.phoneInput(stage.querySelector('.cp-money__in'), {
+            pattern, prefix: c.prefix, label: 'Phone',
+            onChange: (d) => { out.textContent = d || '—'; },
+            onComplete: () => queueMicrotask(() => { out.textContent += ' ✓ complete'; }),
+          });
+          return () => p.destroy();
+        },
+        code: (c) => tabsOf(`import { phoneInput } from '@gecko-ui-kit/components'
+
+const phone = phoneInput(document.querySelector('#phone'), {
+  pattern: ${c.pattern === 'auto' ? "(d) => (d.startsWith('02') ? '##-###-####' : '###-###-####'),   // # = one digit" : `${q(PH_PATTERNS[c.pattern])},`}${c.prefix ? `\n  prefix: ${q(c.prefix)},` : ''}
+  label: 'Phone',
+  onChange: (digits) => (form.phone = digits),
+  onComplete: (digits) => checkNumber(digits),
+})`, '<div id="phone"></div>'),
+      },
+    ],
+    api: [
+      ['moneyInput(el, { value, currency, after, decimals, locale, min, max, placeholder, label, size, onChange })', '<code>currency</code> (฿; <code>\'\'</code> for none), <code>after</code>: the sign after the number. <code>decimals</code> (2). <code>locale</code>: how groups and the point are written. <code>onChange(number | null, text)</code>.'],
+      ['price.value · price.text · price.set(n) · price.focus() · price.destroy()', ''],
+      ['phoneInput(el, { value, pattern, prefix, placeholder, label, size, onChange, onComplete })', '<code>pattern</code>: <code>#</code> is one digit (<code>###-###-####</code>), or <code>(digits) =&gt; pattern</code>. <code>onChange(digits, text)</code>; <code>onComplete(digits)</code> when the pattern is full.'],
+      ['phone.value (digits) · phone.text · phone.complete · phone.set(digits) · phone.destroy()', ''],
+    ],
+    notes: '<p>Both are plain text inputs with <code>inputmode="decimal"</code> / <code>"tel"</code>, so phones show the number keyboard. The sign and prefix sit outside the text (hidden from screen readers, which hear the field’s label), so the value you read back is always just the number or the digits.</p>',
+  },
+  chat: {
+    title: 'Chat',
+    lead: 'A conversation: <b>bubbles that pop in</b> from their corner, your messages with <b>ticks for sent and read</b>, “Not sent · Retry” when it fails, the typing dots while they write, and a box that grows as you type. Scroll up and a “New messages” pill waits for you.',
+    examples: [
+      {
+        title: 'Conversation',
+        desc: 'Write something and send it (Enter). Turn on “Sending fails” to see the retry, or let Pim reply.',
+        stage: { height: 470, pad: true },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'switch', key: 'avatars', label: 'Avatars', value: true },
+          { type: 'switch', key: 'fail', label: 'Sending fails', value: false },
+          { type: 'button', key: 'reply', label: 'Pim replies', icon: 'chat', primary: true, run: (stage) => stage.__chReply?.() },
+          { type: 'button', key: 'read', label: 'Mark as read', icon: 'check', run: (stage) => stage.__chRead?.() },
+        ],
+        html: () => '<div class="cp-chatbox"></div>',
+        mount: (stage, c) => {
+          const T = CH_T[c.lang], timers = [];
+          let n = 0, turn = 0;
+          const ch = C.chat(stage.querySelector('.cp-chatbox'), {
+            me: 'me', people: CH_PEOPLE, avatars: c.avatars, words: c.lang === 'th' ? CH_WORDS_TH : undefined,
+            messages: T.start.map(([from, text], i) => ({ id: 'm' + i, from, text, time: new Date(Date.now() - (5 - i) * 60000), status: from === 'me' ? 'read' : undefined })),
+            onSend: () => new Promise((ok, no) => timers.push(setTimeout(() => (c.fail ? no(new Error('offline')) : ok({ id: 'x' + n++ })), 800))),
+          });
+          stage.__chReply = () => {
+            ch.typing(['pim']);
+            timers.push(setTimeout(() => { ch.typing(false); ch.add({ id: 'r' + turn, from: 'pim', text: T.replies[turn++ % T.replies.length], time: new Date() }); }, 1600));
+          };
+          stage.__chRead = () => ch.messages.filter((m) => m.from === 'me' && m.status === 'sent').forEach((m) => ch.status(m.id, 'read'));
+          return () => { timers.forEach(clearTimeout); ch.destroy(); delete stage.__chReply; delete stage.__chRead; };
+        },
+        code: (c) => tabsOf(`import { chat } from '@gecko-ui-kit/components'
+
+const room = chat(document.querySelector('#chat'), {
+  me: user.id,
+  people: { pim: { name: 'Pim Wong', tone: 'rose' } },
+  messages: history,                          // [{ id, from, text, time, status }]${c.avatars ? '' : '\n  avatars: false,'}${c.lang === 'th' ? `\n  words: ${CH_WORDS_TH_LIT},` : ''}
+  onSend: async (text) => {
+    const res = await fetch('/api/chat', { method: 'POST', body: JSON.stringify({ text }) })
+    if (!res.ok) throw new Error()            // ${c.fail ? '“Not sent · Retry” (as in the demo)' : '“Not sent · Retry”'}
+    return res.json()                         // { id, time } → ✓ sent
+  },
+})
+
+socket.on('message', (m) => room.add(m))
+socket.on('typing', (who) => room.typing(who))     // ['pim'] or false
+socket.on('read', (id) => room.status(id, 'read'))`, '<div id="chat" style="height: 480px"></div>'),
+      },
+    ],
+    api: [
+      ['chat(el, { me, people, messages, onSend, composer, avatars, time, words })', '<code>people</code>: <code>{ id: { name, tone, ini } }</code> or a list with ids. <code>messages</code>: <code>{ id, from, text, time, status }</code>. <code>onSend(text)</code> returns a promise (it may resolve to <code>{ id, time }</code>); throw and the message shows “Not sent · Retry”. <code>composer</code> (on): the box to write in.'],
+      ['room.add(m) · room.set(list) · room.status(id, s) · room.typing(names | false) · room.send(text)', '<code>status</code>: <code>sending</code>, <code>sent</code>, <code>read</code> or <code>failed</code>.'],
+      ['room.messages · room.scrollToEnd() · room.focus() · room.destroy()', ''],
+      ['words: { log, placeholder, send, newer, sending, sent, read, failed, retry, you }', 'Every text, for other languages.'],
+    ],
+    notes: '<p>The list is a <code>role="log"</code>, so screen readers read new messages from the other side as they arrive (not your own). Each tick has words (“Sent”, “Read”) for screen readers, and the typing dots speak once from a polite status. It only scrolls to a new message when you are already at the bottom; otherwise the “New messages” pill appears. With reduced motion bubbles appear without popping.</p>',
+  },
+  countdown: {
+    title: 'Countdown',
+    lead: 'Time left until a moment: a return time, a sale, a launch. Each digit <b>drops in like a station board</b> as it changes, the tiles <b>warm up</b> in the last minute, and it says when it is over.',
+    examples: [
+      {
+        title: 'Until the bike is due back',
+        desc: 'Two days ahead. The biggest unit you leave out is carried by the next one (no days: 51 hours).',
+        stage: { height: 200, center: true },
+        controls: [
+          { type: 'seg', key: 'look', label: 'Look', options: [['cards', 'Tiles'], ['plain', 'Plain']], value: 'cards' },
+          { type: 'seg', key: 'labels', label: 'Labels', options: [['long', 'days'], ['short', 'd'], ['none', 'None']], value: 'long' },
+          { type: 'select', key: 'units', label: 'Units', options: [['dhms', 'Days to seconds'], ['hms', 'Hours to seconds'], ['dhm', 'Days to minutes']], value: 'dhms' },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium'], ['lg', 'Large']], value: '' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: () => '<div class="cp-cd"></div>',
+        mount: (stage, c) => {
+          const cd = C.countdown(stage.querySelector('.cp-cd'), { to: cdAhead(), look: c.look, labels: c.labels, units: CD_UNITS[c.units], size: c.size, words: c.lang === 'th' ? CD_TH : undefined });
+          return () => cd.destroy();
+        },
+        code: (c) => tabsOf(`import { countdown } from '@gecko-ui-kit/components'
+
+countdown(document.querySelector('#due'), {
+  to: booking.returnAt,                    // a Date, '2026-12-31T18:00' or a timestamp${c.units !== 'dhms' ? `\n  units: ${lit(CD_UNITS[c.units])},` : ''}${c.look !== 'cards' ? `\n  look: '${c.look}',` : ''}${c.labels !== 'long' ? `\n  labels: '${c.labels}',` : ''}${c.size ? `\n  size: '${c.size}',` : ''}${c.lang === 'th' ? `\n  words: ${CD_TH_LIT},` : ''}
+})`, '<div id="due"></div>'),
+      },
+      {
+        title: 'Last minute',
+        desc: 'Seventy-five seconds left: watch the tiles warm up when it gets close, then the end.',
+        stage: { height: 200, center: true },
+        controls: [
+          { type: 'range', key: 'urgent', label: 'Warm up at', min: 0, max: 120, step: 15, value: 60, unit: ' s' },
+          { type: 'switch', key: 'toast', label: 'Toast at the end', value: true },
+          { type: 'button', key: 'again', label: 'Start again', icon: 'refresh', primary: true, run: (stage) => stage.__cd?.set(Date.now() + 75000) },
+        ],
+        html: () => '<div class="cp-cd"></div>',
+        mount: (stage, c) => {
+          const cd = C.countdown(stage.querySelector('.cp-cd'), { to: Date.now() + 75000, units: ['m', 's'], hideZero: false, urgent: c.urgent, onEnd: () => { if (c.toast) O.toast('Time is up', { tone: 'warn' }); } });
+          stage.__cd = cd;
+          return () => { cd.destroy(); delete stage.__cd; };
+        },
+        code: (c) => tabsOf(`import { countdown } from '@gecko-ui-kit/components'${c.toast ? "\nimport { toast } from '@gecko-ui-kit/overlays'" : ''}
+
+const cd = countdown(document.querySelector('#hold'), {
+  to: Date.now() + 75 * 1000,
+  units: ['m', 's'],
+  hideZero: false,${c.urgent !== 60 ? `\n  urgent: ${c.urgent},${c.urgent === 0 ? '                  // never warms up' : ''}` : ''}${c.toast ? "\n  onEnd: () => toast('Time is up', { tone: 'warn' })," : ''}
+})
+
+cd.set(Date.now() + 75 * 1000)   // start again`, '<div id="hold"></div>'),
+      },
+    ],
+    api: [
+      ['countdown(el, { to, units, hideZero, labels, look, size, urgent, words, onEnd, onTick })', '<code>to</code>: a Date, a date string or ms. <code>units</code> ([d, h, m, s]). <code>hideZero</code> (on): hide leading units at 0. <code>labels</code>: <code>long</code>, <code>short</code> or <code>none</code>. <code>look</code>: <code>cards</code> or <code>plain</code>. <code>urgent</code> (60 s; 0 = never).'],
+      ['cd.left · cd.ended · cd.set(to) · cd.stop() · cd.start() · cd.destroy()', '<code>left</code>: ms to go.'],
+      ['words: { d, h, m, s, label, ended }', 'Every text, for other languages.'],
+    ],
+    notes: '<p>It is a <code>role="timer"</code> whose name says the time left in words, updated once a minute (not every second, so screen readers are not flooded), and “Time is up” at the end. It counts from the real clock, so it stays right when the tab sleeps. With reduced motion the digits change without dropping.</p>',
+  },
+  plans: {
+    title: 'Compare plans',
+    lead: 'Plans side by side, features down the rows. A soft band <b>glides behind the column</b> under your pointer so your eye stays in one column, the <b>ticks draw themselves in</b> row by row, and the chosen plan’s button turns into “Chosen ✓”. On a phone it shows one plan at a time.',
+    examples: [
+      {
+        title: 'Rental packages',
+        desc: 'Move the pointer across the columns, then choose one. Make the window narrow (or pick “One at a time”) for the phone layout.',
+        stage: { height: 560, pad: true },
+        controls: [
+          { type: 'seg', key: 'hi', label: 'Recommended', options: [['', 'None'], ['city', 'City'], ['plus', 'Plus'], ['tour', 'Tour']], value: 'plus' },
+          { type: 'switch', key: 'groups', label: 'Section rows', value: true },
+          { type: 'seg', key: 'layout', label: 'Layout', options: [['auto', 'By width'], ['one', 'One at a time']], value: 'auto' },
+        ],
+        html: () => '<div class="cp-plans"></div>',
+        mount: (stage, c) => {
+          const t = C.compareTable(stage.querySelector('.cp-plans'), {
+            plans: PL_PLANS, features: plFeatures(c.groups), highlight: c.hi || null, narrow: c.layout === 'one' ? 99999 : 620,
+            onSelect: (p) => O.toast(`${p.name} chosen`, { tone: 'good' }),
+          });
+          return () => t.destroy();
+        },
+        code: (c) => tabsOf(`import { compareTable } from '@gecko-ui-kit/components'
+
+compareTable(document.querySelector('#plans'), {
+  plans: [
+    { id: 'city', name: 'City', price: '฿250', period: '/ day', note: 'Scooter 125' },
+    { id: 'plus', name: 'Plus', price: '฿320', period: '/ day', note: 'Scooter 160' },
+    { id: 'tour', name: 'Tour', price: '฿450', period: '/ day', note: 'Adventure 160' },
+  ],
+  features: [${c.groups ? "\n    { group: 'Ride' }," : ''}
+    { label: 'Helmet', values: { city: true, plus: true, tour: true } },     // true ✓ · false – · text
+    { label: 'Free km a day', values: { city: '100', plus: '200', tour: 'No limit' } },${c.groups ? "\n    { group: 'Care' }," : ''}
+    { label: 'Insurance', hint: 'Theft and damage', values: [false, 'Basic', 'Full'] },   // or in plan order
+    // …
+  ],${c.hi ? `\n  highlight: '${c.hi}',                 // the band rests here; badge “Popular”` : ''}${c.layout === 'one' ? '\n  narrow: Infinity,                   // always one plan at a time' : ''}
+  onSelect: (plan) => startBooking(plan.id),
+})`, '<div id="plans"></div>'),
+      },
+    ],
+    api: [
+      ['compareTable(el, { plans, features, highlight, value, narrow, onSelect, words })', '<code>plans</code>: <code>{ id, name, price, period, note, badge, cta }</code>. <code>features</code>: <code>{ label, hint, values }</code> rows (values by plan id or in plan order: <code>true</code>, <code>false</code>, a text) and <code>{ group }</code> section rows. <code>highlight</code>: the recommended plan. <code>narrow</code> (620 px): below it, one plan at a time.'],
+      ['t.value · t.select(id) · t.destroy()', '<code>select</code> chooses a plan without calling <code>onSelect</code>.'],
+      ['words: { yes, no, choose, chosen, recommended, plans }', 'Every text, for other languages.'],
+    ],
+    notes: '<p>It is a real <code>&lt;table&gt;</code> with column and row headers, so a screen reader reads “Plus, Helmet: Included”. The ticks and dashes have words for screen readers. The choose buttons are toggle buttons (<code>aria-pressed</code>). With reduced motion the band jumps, the ticks are just there and the phone layout switches without sliding.</p>',
+  },
   like: {
     title: 'Like & bookmark',
     lead: 'On / off icon buttons that celebrate when they turn on. The heart <b>pops</b> with a ring and a <b>burst of dots</b>, the star does the same, and the bookmark <b>fills from the top</b>, dips a little and throws a few sparks. An optional count <b>rolls</b> up — or down when the like is taken back.',

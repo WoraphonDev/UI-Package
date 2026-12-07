@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import {
   Modal, Drawer, Button, Popover, Menu, ContextMenu, Tooltip, toast, confirm, useConfirm, CookieBanner, LoadingBar, useLoadingBar,
-  CommandPalette, Tour, Lightbox, LightboxGallery,
+  CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   type CookieBannerHandle, type TourHandle, type PopoverHandle, type MenuHandle, type ContextMenuHandle, type LoadingBarHandle,
 } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
@@ -188,6 +188,17 @@ function LightboxDemo({ log }: { log: Log }) {
     <Lightbox items={items} open={i >= 0} index={Math.max(0, i)} onChange={(n) => { setI(n); log('change', n); }} onClose={(n) => { setI(-1); log('close', n); }} />
     <button type="button" className="second" onClick={() => setI(1)}>2</button>
   </>;
+}
+
+function Profile({ log }: { log: (...a: unknown[]) => void }) {
+  const r = useRef<HoverCardHandle>(null);
+  return <p>
+    Booked by <HoverCard ref={r} content={<HoverCardBody title="Pim Wong" sub="Design lead" tone="rose" meta={[['Rides', '12']]} />} onOpen={() => log('open')} onClose={() => log('close')}>
+      <a href="#pim" className="who">Pim Wong</a>
+    </HoverCard>
+    <button type="button" className="open" onClick={() => r.current?.open()}>open</button>
+    <button type="button" className="close" onClick={() => r.current?.close()}>close</button>
+  </p>;
 }
 
 export default [
@@ -481,6 +492,21 @@ export default [
       if ($('.gk-lb')?.querySelectorAll('.gk-lb__slide').length !== 2) return 'did not open the group';
       ($('.gk-lb .gk-lb__close') as HTMLElement).click(); await t.sleep(900);
       if ($('.gk-lb')) return 'did not close';
+    },
+  },
+  {
+    name: 'HoverCard · open by ref',
+    render: ({ log }) => <Profile log={log} />,
+    check: async (root, t) => {
+      const trig = t.$('[data-gecko="HoverCard"]')!;
+      if (!trig || !trig.querySelector('a.who')) return 'trigger missing';
+      await t.click('.open'); await t.sleep(500);
+      const card = document.querySelector('.gk-hcard');
+      if (!card || !/Pim Wong/.test(card.textContent || '') || !/Rides/.test(card.textContent || '')) return 'card did not open with its content';
+      if (t.logged[0]?.[0] !== 'open') return 'onOpen: ' + JSON.stringify(t.logged);
+      await t.click('.close'); await t.sleep(500);
+      const c2 = document.querySelector<HTMLElement>('.gk-hcard');
+      if (c2 && c2.offsetParent && getComputedStyle(c2).visibility !== 'hidden') return 'did not close';
     },
   },
 ] satisfies Fixture[];

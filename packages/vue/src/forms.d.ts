@@ -754,4 +754,126 @@ export interface Validation<K extends string> {
 /** const v = useValidation({ email: (v) => (v ? '' : 'Enter your email.') }) — call it in setup(). */
 export function useValidation<K extends string>(rules: Record<K, ValidationRule>, options?: { live?: boolean; shake?: boolean }): Validation<K>;
 
+/* ---------------- InlineEdit ---------------- */
+export interface InlineEditHandle {
+  readonly value: string;
+  readonly editing: boolean;
+  edit(): InlineEditHandle;
+  save(): Promise<boolean>;
+  cancel(): InlineEditHandle;
+  /** Show another text (no onChange). */
+  set(value: string): InlineEditHandle;
+  destroy(): void;
+}
+export interface InlineEditProps extends ModelProps<string> {
+  /** The field's name for screen readers, e.g. 'Bike name'. */
+  label?: string;
+  /** Shown when empty (default 'Click to add'). */
+  placeholder?: string;
+  /** A textarea (⌘ / Ctrl + Enter saves). */
+  multiline?: boolean;
+  /** Clicking away: 'save' (default) | 'cancel'. */
+  blur?: 'save' | 'cancel';
+  maxLength?: number;
+  /** Return a message to refuse the text. */
+  validate?: (value: string) => string | false | null | undefined | void;
+  /** Runs on save; may return a promise. Throw, or return false / a message, to refuse. */
+  onSave?: (value: string) => unknown;
+  onCancel?: () => void;
+  words?: { edit?: string; save?: string; cancel?: string; saved?: string; empty?: string; failed?: string };
+  /** After a save (v-model follows it). */
+  onChange?: (value: string) => void;
+}
+/** <InlineEdit v-model="name" :on-save="rename" /> — template ref → InlineEditHandle */
+export const InlineEdit: GeckoComponent<InlineEditProps>;
+
+/* ---------------- MentionInput ---------------- */
+export interface MentionPerson { id?: string | number; name: string; sub?: string; ini?: string; tone?: string }
+export interface MentionInputHandle {
+  readonly value: string;
+  /** Who is mentioned in the text now. */
+  readonly mentions: MentionPerson[];
+  set(text: string): MentionInputHandle;
+  setPeople(people: MentionPerson[] | ((query: string) => MentionPerson[] | Promise<MentionPerson[]>)): MentionInputHandle;
+  /** Put a mention at the caret. */
+  insert(person: MentionPerson): MentionInputHandle;
+  close(): void;
+  focus(): MentionInputHandle;
+  destroy(): void;
+}
+export interface MentionInputProps extends ModelProps<string> {
+  /** The people: a list, or (query) => list | Promise<list> to ask a server. */
+  people?: MentionPerson[] | ((query: string) => MentionPerson[] | Promise<MentionPerson[]>);
+  placeholder?: string;
+  /** The box's name for screen readers. */
+  label?: string;
+  /** Starting height in lines (3); it grows to maxRows (8). */
+  rows?: number;
+  maxRows?: number;
+  /** The character that opens the list ('@'). */
+  trigger?: string;
+  /** Most names in the list (6). */
+  max?: number;
+  onMention?: (person: MentionPerson) => void;
+  /** ⌘ / Ctrl + Enter. */
+  onSubmit?: (text: string, mentions: MentionPerson[]) => void;
+  words?: { none?: string; label?: string };
+  onChange?: (text: string, mentions: MentionPerson[]) => void;
+}
+/** <MentionInput v-model="text" :people="team" /> — template ref → MentionInputHandle */
+export const MentionInput: GeckoComponent<MentionInputProps>;
+
+/* ---------------- MoneyInput ---------------- */
+export interface MoneyInputHandle {
+  readonly value: number | null;
+  readonly text: string;
+  set(value: number | null): MoneyInputHandle;
+  focus(): MoneyInputHandle;
+  destroy(): void;
+}
+export interface MoneyInputProps extends ModelProps<number | null> {
+  /** The sign (default '฿'; '' for none). */
+  currency?: string;
+  /** The sign after the number. */
+  after?: boolean;
+  /** Digits after the point (2; 0 = whole numbers). */
+  decimals?: number;
+  /** How groups and the point are written ('en-US'). */
+  locale?: string;
+  /** Kept inside on blur. */
+  min?: number | null;
+  max?: number | null;
+  placeholder?: string;
+  label?: string;
+  size?: '' | 'sm';
+  onChange?: (value: number | null, text: string) => void;
+}
+/** <MoneyInput v-model="price" /> — template ref → MoneyInputHandle */
+export const MoneyInput: GeckoComponent<MoneyInputProps>;
+
+/* ---------------- PhoneInput ---------------- */
+export interface PhoneInputHandle {
+  /** The digits. */
+  readonly value: string;
+  readonly text: string;
+  readonly complete: boolean;
+  set(digits: string): PhoneInputHandle;
+  focus(): PhoneInputHandle;
+  destroy(): void;
+}
+export interface PhoneInputProps extends ModelProps<string> {
+  /** # is one digit ('###-###-####'), or (digits) => pattern. */
+  pattern?: string | ((digits: string) => string);
+  /** Shown before the field, e.g. '+66'. */
+  prefix?: string;
+  placeholder?: string;
+  label?: string;
+  size?: '' | 'sm';
+  /** When the last digit of the pattern is typed. */
+  onComplete?: (digits: string) => void;
+  onChange?: (digits: string, text: string) => void;
+}
+/** <PhoneInput v-model="phone" prefix="+66" /> — template ref → PhoneInputHandle */
+export const PhoneInput: GeckoComponent<PhoneInputProps>;
+
 export {};

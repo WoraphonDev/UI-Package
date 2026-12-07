@@ -473,4 +473,21 @@ export default [
       if (JSON.stringify(t.logged) !== '[["close",1]]') return 'close wrong: ' + JSON.stringify(t.logged);
     },
   },
+  {
+    name: 'HoverCard · open by ref, card slot',
+    template: `<p>Booked by <HoverCard ref="hc" @open="log('open')" @close="log('close')"><a href="#pim" class="who">Pim Wong</a>
+        <template #card><HoverCardBody title="Pim Wong" sub="Design lead" tone="rose" :meta="[['Rides', '12']]" /></template></HoverCard>
+      <button type="button" class="open" @click="hc.open()">open</button><button type="button" class="close" @click="hc.close()">close</button></p>`,
+    setup: () => ({ hc: ref<any>(null) }),
+    async check(root, t) {
+      if (!t.$('[data-gecko="HoverCard"] a.who')) return 'trigger missing';
+      await t.click('.open'); await t.sleep(500);
+      const card = document.querySelector('.gk-hcard');
+      if (!card || !/Pim Wong/.test(card.textContent || '') || !/Rides/.test(card.textContent || '')) return 'card did not open with its content';
+      if (t.logged[0]?.[0] !== 'open') return 'open: ' + JSON.stringify(t.logged);
+      await t.click('.close'); await t.sleep(500);
+      const c2 = document.querySelector<HTMLElement>('.gk-hcard');
+      if (c2 && c2.offsetParent && getComputedStyle(c2).visibility !== 'hidden') return 'did not close';
+    },
+  },
 ] satisfies Fixture[];

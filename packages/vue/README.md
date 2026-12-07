@@ -124,14 +124,14 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 
 - [Basics](#basics): `Spinner`, `Button`, `IconButton`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `CardHead`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
-- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`
-- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
+- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -648,6 +648,51 @@ const v = useValidation({
 - `v.errors` (reactive), `v.check(name)`, `v.setError(name, message)` (e.g. a server answer), `v.reset()`, `v.values()`
 - Options: `{ live: true }` re-checks a red field on every key, `{ shake: true }`
 
+### InlineEdit
+
+Text you click to change where it is; Enter saves, Esc cancels.
+
+```vue
+<template>
+  <InlineEdit v-model="bike.name" label="Bike name" :on-save="(name) => api.rename(bike.id, name)" />
+</template>
+```
+
+- `v-model` follows each save (`@change` too).
+- `on-save(value)`: may return a promise; throw, or return `false` or a message, to refuse. `validate(value)` returns a message.
+- `placeholder`, `multiline`, `blur` (`'save'` / `'cancel'`), `max-length`, `@cancel`, `words`.
+- Template ref → `{ value, editing, edit(), save(), cancel(), set(v), el }`.
+
+### MentionInput
+
+A comment box where @ opens a list of people at the caret; names become pills.
+
+```vue
+<template>
+  <MentionInput v-model="text" :people="team" @submit="(t, mentions) => post(t, mentions)" />
+</template>
+```
+
+- `people`: `[{ id, name, sub, tone }]` or `(query) => list | Promise`.
+- `@change(text, mentions)`, `@mention(person)`, `@submit(text, mentions)` (⌘ / Ctrl + Enter).
+- `placeholder`, `label`, `rows`, `max-rows`, `trigger`, `max`, `words: { none, label }`.
+- Template ref → `{ value, mentions, set(text), insert(person), focus(), close(), el }`.
+
+### MoneyInput and PhoneInput
+
+Fields that shape the number while you type.
+
+```vue
+<template>
+  <MoneyInput v-model="price" currency="฿" :max="100000" />
+  <PhoneInput v-model="phone" prefix="+66" @complete="check" />
+</template>
+```
+
+- MoneyInput: `v-model` is a number (or `null`); `currency`, `after`, `decimals`, `locale`, `min`, `max`, `placeholder`, `label`, `size`.
+- PhoneInput: `v-model` is the digits; `pattern` (`'###-###-####'` or `(digits) => pattern`), `prefix`, `placeholder`, `label`, `size`, `@complete(digits)`.
+- Template ref → `{ value, text, set(), focus(), el }` (PhoneInput also `complete`).
+
 ## Data display
 
 ### Accordion
@@ -873,6 +918,49 @@ A message box in the page: info, success, warning or error, with actions and a c
 - `v-model:open`: false folds it away, true grows it back. Closing from inside (✕ or Esc) sets it to false and calls `@close`.
 - `look: 'soft' | 'outline' | 'solid' | 'banner'`, `dismissible`, `icon` (false for none).
 
+### Chat
+
+Bubbles, sent / read ticks, retry, typing dots and a box to write in.
+
+```vue
+<template>
+  <Chat :me="user.id" :people="people" :messages="messages" :typing="typingIds" :on-send="(text) => api.send(text)" />
+</template>
+```
+
+- `messages`: `{ id, from, text, time, status }`; new ones are added in place (with ids), a changed `status` updates its ticks.
+- `on-send(text)`: return a promise (it may resolve to `{ id, time }`); throw and it shows “Not sent · Retry”.
+- `typing`: ids or names, or `false`. `composer`, `avatars`, `time(date)`, `words`.
+- Template ref → `{ messages, add(m), set(list), status(id, s), typing(who), send(text), scrollToEnd(), focus(), el }`.
+
+### Countdown
+
+Time left until a moment, each digit dropping in as it changes.
+
+```vue
+<template>
+  <Countdown :to="booking.returnAt" @end="late = true" />
+</template>
+```
+
+- `to`: a Date, a date string or ms; a new `to` counts to it in place.
+- `units`, `hide-zero`, `labels` (`'long'` `'short'` `'none'`), `look` (`'cards'` `'plain'`), `size`, `urgent`, `words`, `@tick(ms)`.
+- Template ref → `{ left, ended, set(to), stop(), start(), el }`.
+
+### CompareTable
+
+Plans side by side; a band glides behind the column under the pointer.
+
+```vue
+<template>
+  <CompareTable v-model="plan" :plans="plans" :features="features" highlight="plus" />
+</template>
+```
+
+- `v-model`: the chosen plan's id (`@select(plan)` too). `plans`: `{ id, name, price, period, note, badge, cta }`. `features`: `{ label, hint, values }` and `{ group }` rows.
+- `highlight`, `narrow` (620), `words`.
+- Template ref → `{ value, select(id), el }`.
+
 ## Action buttons
 
 ### LikeButton
@@ -987,6 +1075,22 @@ Three bouncing dots in a chat bubble, with "Pim is typing…".
 - `names`: `'Pim'` or `['Pim', 'Mali']`; changes in place.
 - `text`, `bubble`, `size` (`'sm'` `''` `'lg'`), `tone` (`'muted'` `'accent'` `'ink'`), `collapse`, `words: { anon, one, two, many }`.
 - Template ref → `{ visible, text, show(), hide(), set(names), el }`.
+
+### CopyButton and CopyField
+
+The icon turns into a tick and “Copy” rolls to “Copied”.
+
+```vue
+<template>
+  <CopyButton :text="booking.code" />
+  <CopyButton :text="() => shareLink()" icon-only label="Copy link" size="sm" @copy="toast('Link copied')" />
+  <CopyField :text="account.number" label="Copy account number" />
+</template>
+```
+
+- `text`: a string, or a function called when pressed. `label`, `icon-only`, `size` (`'sm'`), `variant` (`'ghost'` `'primary'`), `reset` (ms), `words`.
+- `@copy(text)`, `@error(text)`. Other attributes go to the `<button>`.
+- Template ref → `{ copy(), state, el }`.
 
 ## Charts
 
@@ -1985,6 +2089,24 @@ The no-state version: wrap links to big images and clicking one opens its whole 
 
 - Elements with the same `data-lightbox` value form one gallery; image from `href`, `data-src` or the inner `<img>`.
 - `selector`, `zoom`, `max-zoom`, `words`, `@change(index)`, `@close(index)`, `as` (the wrapper element, default `div`).
+
+### HoverCard
+
+A card that rises when the pointer rests on the default slot (or it gets focus).
+
+```vue
+<template>
+  <HoverCard>
+    <a href="/people/pim">Pim Wong</a>
+    <template #card><HoverCardBody title="Pim Wong" sub="Design lead" :meta="[['Bookings', '128']]" /></template>
+  </HoverCard>
+</template>
+```
+
+- `#card` slot: what the card shows. `as` (`'span'`): the element around the default slot.
+- `delay`, `hide-delay`, `align` (`'start'` `'center'` `'end'`), `width`, `touch`, `card-class`, `@open`, `@close`.
+- `HoverCardBody`: `title`, `sub`, `image`, `initials`, `tone`, `body`, `meta`, `cover`, plus a default slot.
+- Template ref → `{ open(), close(), isOpen, el }`.
 
 ## App shell
 

@@ -2,6 +2,30 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.34.0 — 2026-12-08
+**Eight new components: copy button, inline edit, mentions, money & phone fields, chat, countdown, compare plans and
+hover card.** Not on npm yet.
+- Copy button: the copy icon tips away while a tick draws in and “Copy” rolls up to “Copied”; a copy field puts the
+  text (an account number, a booking code) in a box with the button at its end.
+- Inline edit: click a text to change it where it is; Enter saves with a tick, Esc puts it back, a refused text shakes
+  and says why.
+- Mentions: a comment box where @ opens a list of people at the caret; names become pills and you get who was mentioned.
+- Money & phone: fields that shape the number as you type (1,250.00 with its currency sign; 081-234-5678 with a tick
+  when complete), keeping the caret where it is.
+- Chat: bubbles that pop in, sent / read ticks, “Not sent · Retry”, typing dots, a growing box and a “New messages” pill.
+- Countdown: time left to a moment, each digit dropping in like a station board, warming up near the end.
+- Compare plans: plans side by side; a band glides behind the column under the pointer, ticks draw in, one plan at a
+  time on phones.
+- Hover card: rest on a name and a card rises with more about it; it glides to the next name, opens on focus too.
+- `@gecko-ui-kit/components` 0.24.0: new `copyBtn`, `copyField`, `copyButton`, `bindCopies`, `writeClipboard`,
+  `inlineEdit`, `mentionInput`, `moneyInput`, `phoneInput`, `chat`, `countdown`, `compareTable` and their CSS.
+- `@gecko-ui-kit/overlays` 0.9.0: new `hoverCard(targets, options)` and `hoverCardHTML(…)`.
+- `@gecko-ui-kit/react` 0.6.0 and `@gecko-ui-kit/vue` 0.6.0: new `CopyButton`, `CopyField`, `InlineEdit`,
+  `MentionInput`, `MoneyInput`, `PhoneInput`, `Chat`, `Countdown`, `CompareTable`, `HoverCard`, `HoverCardBody`.
+- `@gecko-ui-kit/shell` 0.4.3: asks for components 0.24 and overlays 0.9.
+- Playground: new pages Buttons → Copy button; Forms → Inline edit, Mentions, Money & phone; Data display → Chat,
+  Countdown, Compare plans; Overlays → Hover card. The Introduction page and the README show a 17-second demo video.
+
 ## 0.33.0 — 2026-12-07
 **Three new motions: Ripple, Stack cards and Pull to refresh.** Not on npm yet.
 - Ripple: press a button, a row or a card and a soft ring of colour spreads from the exact spot you touched, then

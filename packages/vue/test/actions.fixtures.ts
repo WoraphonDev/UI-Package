@@ -211,4 +211,34 @@ export default [
       if (!ty.hidden) return 'did not hide';
     },
   },
+  {
+    name: 'CopyButton · text and ref',
+    template: `<CopyButton ref="cp" :text="code" variant="ghost" :reset="300" class="mine" @copy="(t) => log('ok', t)" @error="(t) => log('fail', t)" />
+      <button type="button" class="next" @click="code = 'BK-2077'">next</button><button type="button" class="now" @click="cp.copy()">now</button>`,
+    setup: () => ({ code: ref('BK-1042'), cp: ref<any>(null) }),
+    async check(root, t) {
+      const b = t.$('button.gk-copy.gk-copy--ghost.mine')!;
+      if (!b) return 'no copy button with variant and class';
+      if (!t.$('.gk-copy__icon') || t.$('.gk-copy__label')!.textContent !== 'Copy') return 'markup differs from copyBtn()';
+      await t.click(b); await t.sleep(150);
+      if (!b.classList.contains('gk-is-done') && !b.classList.contains('gk-is-failed')) return 'pressing it did nothing';
+      if (t.logged[0]?.[1] !== 'BK-1042') return 'copied ' + JSON.stringify(t.logged);
+      await t.sleep(600);
+      if (b.classList.contains('gk-is-done') || b.classList.contains('gk-is-failed')) return 'did not roll back after reset';
+      await t.click('.next'); await t.tick();
+      await t.click('.now'); await t.sleep(150);
+      if (t.logged[1]?.[1] !== 'BK-2077') return 'the new text was not copied: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'CopyField · icon button',
+    template: `<CopyField text="123-4-56789-0" label="Copy account number" @copy="(t) => log(t)" />`,
+    async check(root, t) {
+      if (!t.$('.gk-copyfield.gk-copyfield--mono') || t.$('.gk-copyfield__text')!.textContent !== '123-4-56789-0') return 'field markup wrong';
+      const b = t.$('button.gk-copy.gk-copy--icon')!;
+      if (!b || b.getAttribute('aria-label') !== 'Copy account number') return 'icon button / label wrong';
+      await t.click(b); await t.sleep(150);
+      if (!b.classList.contains('gk-is-done') && !b.classList.contains('gk-is-failed')) return 'pressing it did nothing';
+    },
+  },
 ] satisfies Fixture[];

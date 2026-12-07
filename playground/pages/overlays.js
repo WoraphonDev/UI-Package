@@ -1590,4 +1590,102 @@ function load(choices) {
     + '<p>Privacy: optional types are off until the person turns them on, “Reject all” is as easy as “Accept all”, and the banner does not load anything itself — load your scripts in <code>onChange</code> / <code>allowed()</code>. Check what the law where you work asks of you.</p>',
 };
 
-export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef, cookie: cookieDef };
+/* ======================================================================= */
+/* Hover card                                                              */
+/* ======================================================================= */
+const HC_ABOUT = ['Usually replies within an hour.', 'Fixes anything with two wheels.', 'Knows every booking by heart.', 'Brings the bike to your hotel.'];
+const HC_STATS = [['Bookings', '128'], ['Since', '2023']];
+const hcPerson = (i) => ({ title: people[i].name, sub: people[i].role, tone: people[i].tone, initials: people[i].ini, body: HC_ABOUT[i], meta: HC_STATS });
+const HC_BIKES = [
+  { id: 'b1', name: 'Honda Click 125', plate: '1กข 2041', price: '฿250 / day', km: '12,400 km', state: 'Free today' },
+  { id: 'b2', name: 'Yamaha NMAX 160', plate: '3กค 5520', price: '฿320 / day', km: '8,150 km', state: 'Out until Fri' },
+  { id: 'b3', name: 'Honda ADV 160', plate: '5กค 4408', price: '฿450 / day', km: '3,900 km', state: 'Free today' },
+];
+const hovercardDef = {
+  title: 'Hover card',
+  lead: 'Rest the pointer on a name and, after a short pause, a <b>card rises</b> with more about it: a person’s role and stats, a bike’s plate and price. Move to the next name and the card <b>glides across</b> instead of closing and opening again. Keyboard focus opens it too.',
+  examples: [
+    {
+      title: 'People',
+      desc: 'Point at a name (or Tab to it). Turn on “Load from a server” to see the shimmer while it waits.',
+      stage: { height: 300, pad: true, replay: false },
+      controls: [
+        { type: 'range', key: 'delay', label: 'Wait before opening', min: 100, max: 900, step: 50, value: 450, unit: ' ms' },
+        { type: 'seg', key: 'align', label: 'Align', options: [['start', 'Start'], ['center', 'Center'], ['end', 'End']], value: 'start' },
+        { type: 'range', key: 'width', label: 'Width', min: 240, max: 360, step: 20, value: 300, unit: ' px' },
+        { type: 'switch', key: 'slow', label: 'Load from a server', value: false },
+        { type: 'switch', key: 'touch', label: 'Tap opens it on phones', value: false },
+      ],
+      html: () => `<p class="ov-hc-text">Booking <b>#2041</b> was made by <a href="#pim" class="ov-hc-who" data-i="0">${esc(people[0].name)}</a>, the bike was checked by <a href="#arthit" class="ov-hc-who" data-i="1">${esc(people[1].name)}</a> and <a href="#mali" class="ov-hc-who" data-i="2">${esc(people[2].name)}</a> will call the customer the day before.</p>`,
+      mount: (stage, c) => {
+        stage.querySelectorAll('a').forEach((a) => a.addEventListener('click', (e) => e.preventDefault()));
+        const hc = O.hoverCard(stage.querySelectorAll('.ov-hc-who'), {
+          delay: c.delay, align: c.align, width: c.width, touch: c.touch,
+          content: (a) => {
+            const html = O.hoverCardHTML(hcPerson(+a.dataset.i));
+            return c.slow ? new Promise((r) => setTimeout(() => r(html), 700)) : html;
+          },
+        });
+        return () => hc.destroy();
+      },
+      code: (c) => {
+        const opts = [c.delay !== 450 ? `delay: ${c.delay},` : '', c.align !== 'start' ? `align: '${c.align}',` : '', c.width !== 300 ? `width: ${c.width},` : '', c.touch ? 'touch: true,                 // a tap opens it instead of following the link' : ''].filter(Boolean);
+        return [
+          { label: 'JS', lang: 'js', code: `import { hoverCard, hoverCardHTML } from '@gecko-ui-kit/overlays'
+
+hoverCard('.person-link', {${opts.length ? '\n  ' + opts.join('\n  ') : ''}
+  content: ${c.slow ? `async (link) => {          // a shimmer shows while it waits
+    const p = await fetch('/api/people/' + link.dataset.id).then((r) => r.json())
+    return hoverCardHTML({ title: p.name, sub: p.role, image: p.photo, body: p.about, meta: [['Bookings', p.bookings]] })
+  },` : `(link) => {
+    const p = team[link.dataset.id]
+    return hoverCardHTML({ title: p.name, sub: p.role, tone: p.tone, body: p.about, meta: [['Bookings', p.bookings], ['Since', p.since]] })
+  },`}
+})` },
+          { label: 'HTML', lang: 'html', code: '<p>Booking made by <a href="/people/pim" class="person-link" data-id="pim">Pim Wong</a>.</p>' },
+        ];
+      },
+    },
+    {
+      title: 'Rows in a list',
+      desc: 'One call for a whole list: <code>items</code> picks the triggers inside it, including rows added later. Here the card is your own HTML.',
+      stage: { height: 300, pad: true, replay: false },
+      controls: [
+        { type: 'seg', key: 'align', label: 'Align', options: [['start', 'Start'], ['end', 'End']], value: 'start' },
+        { type: 'switch', key: 'status', label: 'Show the status', value: true },
+      ],
+      html: () => `<ul class="ov-hc-list">${HC_BIKES.map((b) => `<li><button type="button" class="ov-hc-bike" data-bike="${b.id}">${icon('bike')}<b>${esc(b.name)}</b><small>${esc(b.plate)}</small></button></li>`).join('')}</ul>`,
+      mount: (stage, c) => {
+        const hc = O.hoverCard(stage.querySelector('.ov-hc-list'), {
+          items: '[data-bike]', align: c.align, delay: 300,
+          content: (row) => {
+            const b = HC_BIKES.find((x) => x.id === row.dataset.bike);
+            return `<div class="ov-hc-card"><b>${esc(b.name)}</b><small>${esc(b.plate)} · ${esc(b.km)}</small><span class="ov-hc-price">${esc(b.price)}</span>${c.status ? `<span class="gk-tag ${b.state.startsWith('Free') ? 'gk-tag--good' : 'gk-tag--warn'}">${esc(b.state)}</span>` : ''}</div>`;
+          },
+        });
+        return () => hc.destroy();
+      },
+      code: (c) => [
+        { label: 'JS', lang: 'js', code: `import { hoverCard } from '@gecko-ui-kit/overlays'
+
+hoverCard('#bikes', {
+  items: '[data-bike]',          // rows inside #bikes, now and later
+  delay: 300,${c.align !== 'start' ? `\n  align: '${c.align}',` : ''}
+  content: (row) => {
+    const b = bikes.get(row.dataset.bike)
+    return \`<b>\${b.name}</b><small>\${b.plate} · \${b.km}</small><span>\${b.price}</span>${c.status ? '<span class="gk-tag">${b.state}</span>' : ''}\`
+  },
+})` },
+        { label: 'HTML', lang: 'html', code: '<ul id="bikes">\n  <li><button data-bike="b1">Honda Click 125</button></li>\n  …\n</ul>' },
+      ],
+    },
+  ],
+  api: [
+    ['hoverCard(targets, { content, items, delay, hideDelay, align, width, touch, className, onOpen, onClose })', '<code>content(trigger)</code>: HTML, an element, or a promise of either (a shimmer shows while it waits). <code>items</code>: a selector, so <code>targets</code> are containers. <code>delay</code> (450 ms), <code>hideDelay</code> (220 ms). <code>align</code>: <code>start</code>, <code>center</code> or <code>end</code>. <code>width</code> (300). <code>touch</code> (off): a tap opens it on phones.'],
+    ['hoverCardHTML({ title, sub, image, initials, tone, body, meta, cover }) → HTML', 'The ready-made card: an avatar (picture or initials), a name and a line under it, text, <code>[label, value]</code> rows and an optional cover picture.'],
+    ['hc.open(trigger) · hc.close() · hc.isOpen · hc.trigger · hc.destroy()', ''],
+  ],
+  notes: '<p>The card opens on hover and on keyboard focus, and closes on Esc, when the pointer leaves both the name and the card (you can move into the card to click a link in it), or on a click elsewhere. The trigger gets <code>aria-describedby</code> pointing at the card, so screen readers read it after the name. On touch screens it stays out of the way unless <code>touch</code> is on, so links keep working. With reduced motion the card appears and moves without sliding.</p>',
+};
+
+export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef, cookie: cookieDef, hovercard: hovercardDef };

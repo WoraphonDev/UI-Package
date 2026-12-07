@@ -340,3 +340,5 @@ export { loadingBar } from './src/loadingbar.js';
 
 /** Cookie banner: slides up with Accept / Reject / Settings, per-type switches, remembers the choice. See src/cookie.js. */
 export { cookieBanner } from './src/cookie.js';
+/** Hover card: rest the pointer (or keyboard focus) on a name and a small card with details grows out of it; it glides between names. See src/hovercard.js. */
+export { hoverCard, hoverCardHTML } from './src/hovercard.js';

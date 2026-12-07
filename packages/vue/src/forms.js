@@ -479,3 +479,66 @@ export function useValidation(rules, { live: liveCheck = true, shake = true } = 
   if (getCurrentInstance()) onBeforeUnmount(() => { shakes.forEach((tw) => tw?.kill?.()); shakes.clear(); });
   return { errors, field, validate, check, setError, reset, values };
 }
+
+/* ---------- inline edit, mentions, money and phone ---------- */
+
+/**
+ * <InlineEdit v-model="bike.name" :on-save="(v) => api.rename(bike.id, v)" label="Bike name" />
+ * Same as inlineEdit(el, options): click the text to change it where it is; Enter saves, Esc cancels. on-save may
+ * return a promise (throw, or return false / a message, to refuse). v-model follows @change (after a save).
+ * Template ref → { value, editing, edit(), save(), cancel(), set(v), el }.
+ */
+export const InlineEdit = mounted('InlineEdit', withDefault(C.inlineEdit), {
+  tag: 'span',
+  props: { ...anyProps('label', 'placeholder', 'blur', 'maxLength', 'validate', 'onSave', 'words'), multiline: B, onChange: Function, onCancel: Function },
+  model: { event: 'onChange' },
+  update: inPlace({
+    defaultValue: null,
+    value: (ie, v) => { if (v !== undefined && String(v ?? '') !== ie.value) ie.set(v ?? ''); },
+  }),
+});
+
+/**
+ * <MentionInput v-model="text" :people="team" placeholder="Type @ to mention" @mention="(p) => notify(p.id)" />
+ * Same as mentionInput(el, options): typing @ opens a list of people under the caret; picked names become tinted
+ * pills. people: a list or (query) => list | Promise<list>. @change(text, mentions), @submit(text, mentions) on ⌘/Ctrl+Enter.
+ * Template ref → { value, mentions, set(text), insert(person), focus(), el }.
+ */
+export const MentionInput = mounted('MentionInput', withDefault(C.mentionInput), {
+  props: { ...anyProps('people', 'placeholder', 'label', 'rows', 'maxRows', 'trigger', 'max', 'words'), onChange: Function, onMention: Function, onSubmit: Function },
+  model: { event: 'onChange' },
+  update: inPlace({
+    defaultValue: null,
+    people: (mi, v) => { mi.setPeople(v ?? []); },
+    value: (mi, v) => { if (v !== undefined && String(v ?? '') !== mi.value) mi.set(v ?? ''); },
+  }),
+});
+
+/**
+ * <MoneyInput v-model="price" currency="฿" label="Price per day" />
+ * Same as moneyInput(el, options): commas appear as you type and the caret stays put; leaving fills in the cents.
+ * v-model is the number (or null). @change(number | null, text). Template ref → { value, text, set(n), focus(), el }.
+ */
+export const MoneyInput = mounted('MoneyInput', withDefault(C.moneyInput), {
+  props: { ...anyProps('currency', 'decimals', 'locale', 'min', 'max', 'placeholder', 'label', 'size'), after: B, onChange: Function },
+  model: { event: 'onChange' },
+  update: inPlace({
+    defaultValue: null,
+    value: (mo, v) => { if (v !== undefined && (v == null ? null : +v) !== mo.value) mo.set(v); },
+  }),
+});
+
+/**
+ * <PhoneInput v-model="phone" prefix="+66" />
+ * Same as phoneInput(el, options): digits fall into their groups (081-234-5678) and a tick pops in when complete.
+ * v-model is the digits. pattern: '###-###-####' or (digits) => pattern. @change(digits, text), @complete(digits).
+ * Template ref → { value, text, complete, set(digits), focus(), el }.
+ */
+export const PhoneInput = mounted('PhoneInput', withDefault(C.phoneInput), {
+  props: { ...anyProps('pattern', 'prefix', 'placeholder', 'label', 'size'), onChange: Function, onComplete: Function },
+  model: { event: 'onChange' },
+  update: inPlace({
+    defaultValue: null,
+    value: (ph, v) => { if (v !== undefined && String(v ?? '').replace(/\D/g, '') !== ph.value) ph.set(v ?? ''); },
+  }),
+});

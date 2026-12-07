@@ -2,7 +2,9 @@ import { useRef, useState } from 'react';
 import {
   Rating, MultiSelect, Combobox, TagsInput, RangeSlider, Stepper, RadioCards, PricingToggle, DateRange, TimePicker,
   SubscribeForm, AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, cx,
+  InlineEdit, MentionInput, MoneyInput, PhoneInput,
 } from '@gecko-ui-kit/react';
+import type { InlineEditHandle, MoneyInputHandle, MentionPerson } from '@gecko-ui-kit/react';
 import type {
   RatingHandle, MultiSelectHandle, SignaturePadHandle, PhotoUploadHandle, FileDropHandle, WizardHandle, PasswordMeterHandle, Mounted, DateRangeValue,
 } from '@gecko-ui-kit/react';
@@ -218,6 +220,27 @@ function ValidationDemo({ log }: { log: Log }) {
     <label className={cx('gk-field', v.errors.email && 'gk-is-bad')}><span>Email</span><input className="gk-input fx-email" type="email" {...v.field('email')} /><small className="gk-field__hint">{v.errors.email || 'One email when we launch.'}</small></label>
     <button type="button" className="gk-btn gk-btn--primary fx-join" onClick={() => log(v.validate(), v.values())}>Join</button>
   </div>;
+}
+
+const MENTION_TEAM: MentionPerson[] = [{ id: 'u1', name: 'Pim Wong', sub: 'Design' }, { id: 'u2', name: 'Mali Chan', sub: 'Front desk' }, { id: 'u3', name: 'Ton Sri', sub: 'Mechanic' }];
+const setField = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => { el.value = v; el.setSelectionRange(v.length, v.length); el.dispatchEvent(new Event('input', { bubbles: true })); };
+function ControlledInline({ log }: { log: (...a: unknown[]) => void }) {
+  const [name, setName] = useState('Honda Click 160');
+  const r = useRef<Mounted<InlineEditHandle>>(null);
+  return <>
+    <InlineEdit ref={r} value={name} label="Bike name" validate={(v) => (v.trim() ? '' : 'Needs a name')} onChange={(v) => { setName(v); log(v); }} className="mine" />
+    <button type="button" className="server" onClick={() => setName('Yamaha NMAX')}>server</button>
+    <output>{name}</output>
+  </>;
+}
+function ControlledMoney({ log }: { log: (...a: unknown[]) => void }) {
+  const [n, setN] = useState<number | null>(250);
+  const r = useRef<Mounted<MoneyInputHandle>>(null);
+  return <>
+    <MoneyInput ref={r} value={n} max={100000} onChange={(v) => { setN(v); log(v); }} />
+    <button type="button" className="server" onClick={() => setN(1500)}>server</button>
+    <output>{String(n)}</output>
+  </>;
 }
 
 export default [
@@ -548,6 +571,72 @@ export default [
       await t.type('.fx-email', 'ploy@example.com');
       await t.click('.fx-join'); await t.sleep(30);
       if (last(t)?.[0] !== true || (last(t)?.[1] as any)?.email !== 'ploy@example.com') return 'valid form not accepted';
+    },
+  },
+  {
+    name: 'InlineEdit · controlled',
+    render: ({ log }) => <ControlledInline log={log} />,
+    check: async (root, t) => {
+      const v = t.$('button.gk-inline__view')!;
+      if (!t.$('.mine > .gk-inline') || !v || t.$('.gk-inline__text')!.textContent !== 'Honda Click 160') return 'view markup wrong';
+      await t.click(v); await t.sleep(400);
+      const inp = t.$<HTMLInputElement>('.gk-inline__input')!;
+      if (!t.$('.gk-inline')!.classList.contains('gk-is-editing') || document.activeElement !== inp) return 'click did not start editing';
+      setField(inp, '   '); await t.key(inp, 'Enter'); await t.sleep(400);
+      if (!/Needs a name/.test(t.$('.gk-inline__msg')!.textContent || '')) return 'validate message not shown';
+      if (t.logged.length) return 'refused text was saved';
+      setField(inp, 'Honda PCX'); await t.key(inp, 'Enter'); await t.sleep(500);
+      if (t.$('output')!.textContent !== 'Honda PCX' || t.$('.gk-inline__text')!.textContent !== 'Honda PCX') return 'save did not reach state: ' + t.$('output')!.textContent;
+      await t.click('.server'); await t.sleep(100);
+      if (t.$('.gk-inline__text')!.textContent !== 'Yamaha NMAX') return 'a new value did not show';
+      if (t.logged.length !== 1) return 'onChange fired for a prop change';
+      await t.click(t.$('button.gk-inline__view')!); await t.sleep(300);
+      setField(t.$<HTMLInputElement>('.gk-inline__input')!, 'nope'); await t.key('.gk-inline__input', 'Escape'); await t.sleep(400);
+      if (t.$('.gk-inline__text')!.textContent !== 'Yamaha NMAX') return 'Escape did not cancel';
+    },
+  },
+  {
+    name: 'MentionInput · @ list and mentions',
+    render: ({ log }) => <MentionInput people={MENTION_TEAM} defaultValue="" placeholder="Write a note" onChange={(text, m) => log(text, m.map((x) => x.id).join())} />,
+    check: async (root, t) => {
+      const ta = t.$<HTMLTextAreaElement>('textarea.gk-mention__input')!;
+      if (!ta || ta.getAttribute('role') !== 'combobox' || !t.$('.gk-mention__back')) return 'markup wrong';
+      ta.focus(); setField(ta, 'Ask @ma'); await t.sleep(250);
+      const items = t.$$('.gk-mention__item');
+      if (!items.length || !/Mali/.test(items[0].textContent || '')) return 'the list did not filter to Mali: ' + items.length;
+      if (ta.getAttribute('aria-expanded') !== 'true') return 'aria-expanded not true';
+      await t.key(ta, 'Enter'); await t.sleep(300);
+      if (!/^Ask @Mali Chan\s$/.test(ta.value)) return 'Enter did not insert the name: ' + JSON.stringify(ta.value);
+      if (!t.$('mark.gk-mention__tag')) return 'no pill drawn';
+      const last = t.logged[t.logged.length - 1];
+      if (last?.[1] !== 'u2') return 'mentions not reported: ' + JSON.stringify(last);
+    },
+  },
+  {
+    name: 'MoneyInput · controlled',
+    render: ({ log }) => <ControlledMoney log={log} />,
+    check: async (root, t) => {
+      const inp = t.$<HTMLInputElement>('input.gk-money__input')!;
+      const val = () => inp.value;
+      if (!inp || !t.$('.gk-money__sign') || val() !== '250.00') return 'markup / first value wrong: ' + val();
+      inp.focus(); setField(inp, '1234567.8'); await t.sleep(50);
+      if (val() !== '1,234,567.8') return 'not grouped while typing: ' + val();
+      inp.blur(); await t.sleep(400);
+      if (val() !== '100,000.00' || t.$('output')!.textContent !== '100000') return 'max not kept on blur: ' + val() + ' / ' + t.$('output')!.textContent;
+      await t.click('.server'); await t.sleep(100);
+      if (val() !== '1,500.00') return 'a new value did not show: ' + val();
+    },
+  },
+  {
+    name: 'PhoneInput · pattern and complete',
+    render: ({ log }) => <PhoneInput prefix="+66" onChange={(d) => log('change', d)} onComplete={(d) => log('done', d)} />,
+    check: async (root, t) => {
+      const inp = t.$<HTMLInputElement>('input.gk-phone__input')!;
+      if (!inp || t.$('.gk-phone__prefix')!.textContent !== '+66') return 'markup wrong';
+      inp.focus(); setField(inp, '0812345678'); await t.sleep(400);
+      if (inp.value !== '081-234-5678') return 'not shaped: ' + inp.value;
+      if (!t.$('.gk-phone')!.classList.contains('gk-is-full')) return 'not marked complete';
+      if (!t.logged.some((x) => x[0] === 'done' && x[1] === '0812345678')) return 'onComplete: ' + JSON.stringify(t.logged);
     },
   },
 ] satisfies Fixture[];

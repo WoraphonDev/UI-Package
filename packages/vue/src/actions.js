@@ -1,4 +1,4 @@
-/* Action buttons and status as Vue components: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing.
+/* Action buttons and status as Vue components: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing, CopyButton, CopyField.
 
    LikeButton, BellSwitch and PayButton draw the same HTML as the vanilla builders (likeBtn(), bellBtn(),
    payBtn()) with Vue, so they render on the server (Nuxt), then the vanilla code wires that very button for the
@@ -325,5 +325,65 @@ export const Typing = mounted('Typing', C.typing, {
     if (!same(next.names, prev.names)) t.set(next.names ?? []);
     if (!!next.visible !== t.visible) (next.visible ? t.show() : t.hide());
     return true;
+  },
+});
+
+/* ------------------------------------------------------------------ CopyButton */
+const CP_WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
+const cpFace = () => h('span', { class: 'gk-copy__icon', 'aria-hidden': 'true' }, [
+  h('span', { class: 'gk-copy__a' }, [h(Icon, { name: 'copy' })]),
+  h('span', { class: 'gk-copy__b' }, [h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, [h('path', { d: 'm5 12.5 4.5 4.5L19 7.5', pathLength: 1 })])]),
+]);
+
+/**
+ * <CopyButton :text="booking.code" />      <CopyButton :text="link" icon-only label="Copy link" size="sm" />
+ * Same as copyBtn() + copyButton(): the copy icon turns into a drawn tick and "Copy" rolls to "Copied", then back.
+ * text: a string or () => string. @copy(text), @error(text). Template ref → { copy(), state, el }.
+ */
+export const CopyButton = defineComponent({
+  name: 'CopyButton',
+  props: { text: { type: [String, Function], default: '' }, label: String, iconOnly: B, size: String, variant: String, reset: { type: Number, default: 1600 }, words: Object, onCopy: Function, onError: Function },
+  setup(props, { expose }) {
+    const btn = ref(null);
+    let cur = null;
+    expose(new Proxy({}, {
+      get(_, k) { if (k === 'el') return btn.value; const x = cur; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
+      has(_, k) { return k === 'el' || (!!cur && k in cur); },
+    }));
+    const start = () => {
+      cur = C.copyButton(btn.value, {
+        reset: props.reset, words: snap(props.words),
+        text: () => (typeof props.text === 'function' ? props.text() : props.text),
+        onCopy: (t) => props.onCopy?.(t), onError: (t) => props.onError?.(t),
+      });
+    };
+    const stop = () => { const x = cur; cur = null; x?.destroy(); };
+    onMounted(() => { start(); watch(() => [props.reset, wordsKey(props.words)], () => { stop(); start(); }); });
+    onBeforeUnmount(stop);
+    return () => {
+      const W = { ...CP_WORDS, ...snap(props.words) };
+      const L = props.label ?? (props.iconOnly ? W.label : W.copy);
+      return h('button', {
+        ref: btn, type: 'button',
+        class: ['gk-copy', props.iconOnly && 'gk-copy--icon', props.size && 'gk-copy--' + props.size, props.variant && 'gk-copy--' + props.variant],
+        'data-copy': typeof props.text === 'string' ? props.text : undefined,
+        ...(props.iconOnly ? { 'aria-label': L } : {}),
+      }, [cpFace(), props.iconOnly ? null : h('span', { class: 'gk-copy__label' }, [h('span', null, L)])]);
+    };
+  },
+});
+
+/**
+ * <CopyField text="123-4-56789-0" />
+ * The text in a quiet box with a copy icon button at its end (copyField()). mono (true): monospaced digits.
+ */
+export const CopyField = defineComponent({
+  name: 'CopyField',
+  props: { text: { type: String, default: '' }, label: String, mono: { type: Boolean, default: true }, words: Object, onCopy: Function },
+  setup(props) {
+    return () => h('div', { class: ['gk-copyfield', props.mono && 'gk-copyfield--mono'] }, [
+      h('span', { class: 'gk-copyfield__text' }, props.text),
+      h(CopyButton, { text: props.text, iconOnly: true, size: 'sm', label: props.label ?? { ...CP_WORDS, ...snap(props.words) }.label, words: props.words, onCopy: props.onCopy }),
+    ]);
   },
 });

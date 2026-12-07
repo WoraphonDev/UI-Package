@@ -903,3 +903,117 @@ const dial = speedDial(document.querySelector('#create'), {
 dial.open({ focus: true }); dial.close(); dial.setActions(list); dial.destroy()
 ```
 Options: `labels` (false = icons only), `icon` (`'plus'`), `words: { label, actions }`, `onToggle(open, dial)`. CSS: `--gk-sd-c`.
+
+## Copy button
+Press it and a text goes to the clipboard: the copy icon tips away while a tick draws itself in, the button pops and
+its word rolls up from “Copy” to “Copied”, then back. If the clipboard says no, it shakes and says so. A polite status
+says “Copied to clipboard” once; the button's own name never changes.
+```js
+import { copyBtn, copyField, copyButton, bindAll } from '@gecko-ui-kit/components'
+
+box.innerHTML = copyBtn('GK-2041') + copyField('123-4-56789-0', { label: 'Copy account number' })
+bindAll(box)                                         // wires every .gk-copy inside
+copyButton(shareButton, { text: () => shareLink(), reset: 1600, onCopy: () => toast('Link copied') })
+```
+Options: `copyBtn(text, { label, iconOnly, size, variant, words })` (`variant`: `''` soft, `ghost`, `primary`),
+`copyField(text, { label, mono, words })`, `copyButton(el, { text, reset, words, onCopy, onError })` →
+`{ copy(), state, set(text), destroy() }` (put on a plain button, it gets the icon; a `.gk-btn` keeps its look).
+`writeClipboard(text)` on its own. `words: { copy, copied, failed, announce, label }`. CSS: `--gk-copy-c`.
+
+## Inline edit
+Text you click to change right where it is. It turns into a field of the same size, a line draws itself under it,
+Enter saves with a tick, Esc puts it back; a refused text shakes and says why. The text is a real button, so Tab and
+Enter reach it too.
+```js
+import { inlineEdit } from '@gecko-ui-kit/components'
+
+const ed = inlineEdit(document.querySelector('#bike-name'), {
+  value: bike.name, label: 'Bike name',
+  validate: (v) => (v.trim() ? '' : 'Give it a name'),
+  onSave: async (name) => { const r = await api.rename(bike.id, name); if (r.status === 409) return 'That name is taken' },
+  onChange: (name) => (bike.name = name),
+})
+// ed.value · ed.editing · ed.edit() · ed.save() · ed.cancel() · ed.set(v) · ed.destroy()
+```
+Options: `placeholder`, `multiline` (⌘ / Ctrl + Enter saves), `blur` (`'save'` or `'cancel'`), `maxLength`,
+`onCancel`, `words: { edit, save, cancel, saved, empty, failed }`. CSS: `--gk-inline-c`.
+
+## Mentions
+A comment box where typing @ opens a list of people right at the caret; arrows pick, Enter or Tab puts the name in,
+and each name becomes a soft pill inside the text. A `textarea` with `role="combobox"` and a `listbox`.
+```js
+import { mentionInput } from '@gecko-ui-kit/components'
+
+const box = mentionInput(document.querySelector('#comment'), {
+  people: team,                                       // [{ id, name, sub, tone }] or (query) => list | Promise
+  placeholder: 'Write a comment… type @ to mention someone',
+  onChange: (text, mentions) => saveDraft(text),
+  onSubmit: (text, mentions) => post({ text, notify: mentions.map((p) => p.id) }),   // ⌘ / Ctrl + Enter
+})
+// box.value · box.mentions · box.set(text) · box.insert(person) · box.setPeople(list) · box.focus() · box.destroy()
+```
+Options: `value`, `label`, `rows` (3), `maxRows` (8), `trigger` (`'@'`), `max` (6 names), `onMention(person)`,
+`words: { none, label }`.
+
+## Money & phone
+Fields that shape the number while you type: a price gets group commas and its currency sign, a phone number gets
+its dashes, and the caret stays where you are.
+```js
+import { moneyInput, phoneInput } from '@gecko-ui-kit/components'
+
+const price = moneyInput(document.querySelector('#price'), { value: 1250, currency: '฿', decimals: 2, max: 100000, onChange: (n) => (form.price = n) })
+const phone = phoneInput(document.querySelector('#phone'), { pattern: '###-###-####', prefix: '+66', onComplete: (digits) => check(digits) })
+// price.value (a number or null) · price.text · price.set(n)   ·   phone.value (digits) · phone.complete · phone.set(d)
+```
+Money options: `after` (sign after the number), `locale` (`'en-US'`, `'de-DE'`…), `min`, `max`, `placeholder`,
+`label`, `size`. Phone options: `pattern` (`#` = a digit, or `(digits) => pattern`), `prefix`, `placeholder`,
+`label`, `size`, `onChange(digits, text)`.
+
+## Chat
+A conversation: bubbles that pop in from their corner, your messages with ticks for sent and read, “Not sent · Retry”
+when sending fails, the typing dots and a box that grows as you type. Scroll up and a “New messages” pill waits.
+The list is a `role="log"`.
+```js
+import { chat } from '@gecko-ui-kit/components'
+
+const room = chat(document.querySelector('#chat'), {
+  me: user.id,
+  people: { pim: { name: 'Pim Wong', tone: 'rose' } },
+  messages: history,                                  // [{ id, from, text, time, status }]
+  onSend: async (text) => { const r = await api.send(text); if (!r.ok) throw new Error(); return r.json() },
+})
+socket.on('message', (m) => room.add(m)); socket.on('typing', (who) => room.typing(who)); socket.on('read', (id) => room.status(id, 'read'))
+```
+Options: `composer` (true), `avatars` (true), `time(date)`, `words: { log, placeholder, send, newer, sending, sent,
+read, failed, retry, you }`. Handle: `add`, `set`, `status(id, s)`, `typing(names | false)`, `send(text)`,
+`messages`, `scrollToEnd()`, `focus()`, `destroy()`.
+
+## Countdown
+Time left until a moment. Each digit drops in like a station board as it changes, the tiles warm up near the end and
+it says when it is over. A `role="timer"` whose name is updated once a minute.
+```js
+import { countdown } from '@gecko-ui-kit/components'
+
+const cd = countdown(document.querySelector('#due'), { to: booking.returnAt, onEnd: () => markLate(booking) })
+// cd.left (ms) · cd.ended · cd.set(to) · cd.stop() · cd.start() · cd.destroy()
+```
+Options: `units` (`['d', 'h', 'm', 's']`), `hideZero` (true), `labels` (`'long'`, `'short'`, `'none'`), `look`
+(`'cards'` or `'plain'`), `size` (`'sm'`, `''`, `'lg'`), `urgent` (60 seconds), `words: { d, h, m, s, label, ended }`,
+`onTick(msLeft)`.
+
+## Compare plans
+Plans side by side, features down the rows. A soft band glides behind the column under the pointer, the ticks draw in
+row by row, and the chosen plan's button becomes “Chosen ✓”. Under `narrow` px it shows one plan at a time with a
+switcher. A real `<table>` with column and row headers.
+```js
+import { compareTable } from '@gecko-ui-kit/components'
+
+compareTable(document.querySelector('#plans'), {
+  plans: [{ id: 'city', name: 'City', price: '฿250', period: '/ day' }, { id: 'plus', name: 'Plus', price: '฿320', period: '/ day' }],
+  features: [{ group: 'Ride' }, { label: 'Helmet', values: { city: true, plus: true } }, { label: 'Insurance', values: [false, 'Basic'] }],
+  highlight: 'plus',
+  onSelect: (plan) => startBooking(plan.id),
+})
+```
+Options: plan `note`, `badge`, `cta`; feature `hint`; `value`, `narrow` (620), `words: { yes, no, choose, chosen,
+recommended, plans }`. Handle: `value`, `select(id)`, `destroy()`. CSS: `--gk-cmp-c`.

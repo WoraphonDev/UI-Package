@@ -464,4 +464,48 @@ export interface LightboxGalleryOptions {
 /** <LightboxGallery>…<a href="big.jpg" data-lightbox="bikes"><img …/></a>…</LightboxGallery> */
 export const LightboxGallery: GeckoComponent<EnhancerProps<LightboxGalleryOptions>, DefaultSlot>;
 
+/* ---------------- HoverCard ---------------- */
+export interface HoverCardHandle {
+  open(): void;
+  close(): void;
+  readonly isOpen: boolean;
+  /** The trigger element. */
+  readonly el: HTMLElement | null;
+}
+export interface HoverCardBodyProps {
+  title?: string;
+  sub?: string;
+  /** A picture; else initials on a coloured circle. */
+  image?: string;
+  initials?: string;
+  tone?: 'indigo' | 'teal' | 'rose' | 'amber' | 'violet' | 'green' | 'slate' | 'sky' | (string & {});
+  body?: string;
+  /** [label, value] rows. */
+  meta?: [string, string | number][];
+  /** A picture across the top. */
+  cover?: string;
+}
+export interface HoverCardProps {
+  /** The trigger's element ('span'). */
+  as?: string;
+  /** ms the pointer rests before it opens (450). */
+  delay?: number;
+  /** ms after leaving before it closes (220). */
+  hideDelay?: number;
+  /** Along the trigger: 'start' (default) | 'center' | 'end'. */
+  align?: 'start' | 'center' | 'end';
+  /** px (300). */
+  width?: number;
+  /** A tap opens it on touch screens (default false: the link works as usual). */
+  touch?: boolean;
+  /** Extra class on the card. */
+  cardClass?: string;
+  onOpen?: () => void;
+  onClose?: () => void;
+}
+/** <HoverCard><a href="/pim">Pim</a><template #card><HoverCardBody title="Pim" /></template></HoverCard> */
+export const HoverCard: GeckoComponent<HoverCardProps, { default?: () => VNodeChild; card?: () => VNodeChild }>;
+/** The ready-made card layout: avatar, name, a line, text and label / value rows. */
+export const HoverCardBody: GeckoComponent<HoverCardBodyProps, DefaultSlot>;
+
 export {};

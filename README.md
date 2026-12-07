@@ -3,13 +3,15 @@
 Motion, components, sidebar and navbar for any website — written in plain JavaScript (no framework),
 split into small packages so each project takes only what it needs.
 
+[![Gecko UI Kit demo video (17 s)](playground/assets/gecko-ui-kit-demo.jpg)](playground/assets/gecko-ui-kit-demo.mp4)
+
 | Package | What's inside |
 |---|---|
 | `@gecko-ui-kit/tokens` | Colours, type, radius, shadows as CSS variables · light + dark |
 | `@gecko-ui-kit/icons` | 90+ stroke icons (folders and files too) as SVG strings |
 | `@gecko-ui-kit/motion` | Stretchy indicator, page transition, text reveal, typewriter, word rotator, shine text, highlighter, scroll reveal, logo marquee, tilt card, spotlight cards, card expand, stack cards, ripple, pull to refresh, count-up, odometer, confetti, burger menu, drag & drop, theme reveal, send button, delete button, download button, expanding search, liquid tab bar, hold to confirm… |
-| `@gecko-ui-kit/components` | Button, like & bookmark, notification bell, pay button, speed dial, inputs, radio cards, email subscribe, pricing toggle, password strength, sign in / sign up, number stepper, rating, multi-select, combobox, tags input, range slider, file drop zone, switch, segmented, tabs, tags, avatar, card, accordion, carousel, tree view, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, month calendar, heatmap, leaderboard, kanban board, notification feed, activity timeline, before / after, line chart, donut chart, gauge, virtual list, pagination, breadcrumbs, wizard, skeleton, spinner, typing indicator, alerts, code field, signature pad, photo upload, meter, ring, steps |
-| `@gecko-ui-kit/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox, context menu, product tour, loading bar, cookie banner |
+| `@gecko-ui-kit/components` | Button, like & bookmark, notification bell, pay button, speed dial, copy button, inline edit, mentions, money & phone fields, chat, countdown, compare plans, inputs, radio cards, email subscribe, pricing toggle, password strength, sign in / sign up, number stepper, rating, multi-select, combobox, tags input, range slider, file drop zone, switch, segmented, tabs, tags, avatar, card, accordion, carousel, tree view, table, data grid (edit + filter), booking timeline, swipe actions, date range picker, time picker, month calendar, heatmap, leaderboard, kanban board, notification feed, activity timeline, before / after, line chart, donut chart, gauge, virtual list, pagination, breadcrumbs, wizard, skeleton, spinner, typing indicator, alerts, code field, signature pad, photo upload, meter, ring, steps |
+| `@gecko-ui-kit/overlays` | Tooltip, popover, menu, modal, drawer, toast, command palette, lightbox, context menu, product tour, loading bar, cookie banner, hover card |
 | `@gecko-ui-kit/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 | `@gecko-ui-kit/react` | Every piece above as a React component (Next.js ready, TypeScript types) |
 | `@gecko-ui-kit/vue` | Every piece above as a Vue 3 component (Nuxt ready, TypeScript types) |

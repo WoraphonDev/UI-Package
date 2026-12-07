@@ -23,6 +23,8 @@ const PLANS = [
 ];
 const SIG = { v: 1, ratio: 0.33, strokes: [[[100, 150, 3, 0], [300, 120, 3, 40], [500, 180, 3, 80], [700, 140, 3, 120]]] as [number, number, number, number][][] };
 
+const setField = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => { el.value = v; el.setSelectionRange(v.length, v.length); el.dispatchEvent(new Event('input', { bubbles: true })); };
+
 export default [
   /* ---------------- Rating ---------------- */
   {
@@ -458,6 +460,69 @@ export default [
       await t.click('.fx-join'); await t.tick();
       if (last(t)?.[0] !== true || (last(t)?.[1] as any)?.email !== 'ploy@example.com') return 'valid form not accepted';
       if (t.$$('.gk-field.gk-is-bad').length || t.$('.fx-email')!.hasAttribute('aria-invalid')) return 'marks not cleared';
+    },
+  },
+  {
+    name: 'InlineEdit · v-model',
+    template: `<InlineEdit v-model="name" label="Bike name" :validate="(v) => (v.trim() ? '' : 'Needs a name')" class="mine" @change="(v) => log(v)" /><output>{{ name }}</output>`,
+    setup: () => ({ name: ref('Honda Click 160') }),
+    async check(root, t) {
+      const v = t.$('button.gk-inline__view')!;
+      if (!t.$('.mine > .gk-inline') || !v || t.$('.gk-inline__text')!.textContent !== 'Honda Click 160') return 'view markup wrong';
+      await t.click(v); await t.sleep(400);
+      const inp = t.$<HTMLInputElement>('.gk-inline__input')!;
+      if (!t.$('.gk-inline')!.classList.contains('gk-is-editing')) return 'click did not start editing';
+      setField(inp, '   '); await t.key(inp, 'Enter'); await t.sleep(400);
+      if (!/Needs a name/.test(t.$('.gk-inline__msg')!.textContent || '')) return 'validate message not shown';
+      setField(inp, 'Honda PCX'); await t.key(inp, 'Enter'); await t.sleep(500); await t.tick();
+      if (t.$('output')!.textContent !== 'Honda PCX') return 'save did not reach v-model: ' + t.$('output')!.textContent;
+      t.state.name.value = 'Yamaha NMAX'; await t.tick(); await t.sleep(50);
+      if (t.$('.gk-inline__text')!.textContent !== 'Yamaha NMAX') return 'a new v-model did not show';
+      if (t.logged.length !== 1) return 'change fired for a v-model change: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'MentionInput · v-model',
+    template: `<MentionInput v-model="text" :people="team" @change="(x, m) => log(x, m.map((p) => p.id).join())" /><output>{{ text }}</output>`,
+    setup: () => ({ text: ref(''), team: [{ id: 'u1', name: 'Pim Wong' }, { id: 'u2', name: 'Mali Chan' }] }),
+    async check(root, t) {
+      const ta = t.$<HTMLTextAreaElement>('textarea.gk-mention__input')!;
+      if (!ta || ta.getAttribute('role') !== 'combobox') return 'markup wrong';
+      ta.focus(); setField(ta, 'Ask @ma'); await t.sleep(250);
+      if (!/Mali/.test(t.$('.gk-mention__item')?.textContent || '')) return 'the list did not filter to Mali';
+      await t.key(ta, 'Enter'); await t.sleep(300); await t.tick();
+      if (!/^Ask @Mali Chan\s$/.test(t.$('output')!.textContent || '')) return 'v-model: ' + JSON.stringify(t.$('output')!.textContent);
+      if (t.logged[t.logged.length - 1]?.[1] !== 'u2') return 'mentions not reported';
+      t.state.text.value = 'Hello'; await t.tick();
+      if (ta.value !== 'Hello') return 'a new v-model did not show';
+    },
+  },
+  {
+    name: 'MoneyInput · v-model',
+    template: `<MoneyInput v-model="price" :max="100000" @change="(n) => log(n)" /><output>{{ price }}</output>`,
+    setup: () => ({ price: ref<number | null>(250) }),
+    async check(root, t) {
+      const inp = t.$<HTMLInputElement>('input.gk-money__input')!;
+      const val = () => inp.value;
+      if (!inp || val() !== '250.00') return 'first value wrong: ' + val();
+      inp.focus(); setField(inp, '1234567.8'); await t.sleep(50);
+      if (val() !== '1,234,567.8') return 'not grouped while typing: ' + val();
+      inp.blur(); await t.sleep(400); await t.tick();
+      if (val() !== '100,000.00' || t.$('output')!.textContent !== '100000') return 'max not kept on blur: ' + val() + ' / ' + t.$('output')!.textContent;
+      t.state.price.value = 1500; await t.tick();
+      if (val() !== '1,500.00') return 'a new v-model did not show: ' + val();
+    },
+  },
+  {
+    name: 'PhoneInput · v-model',
+    template: `<PhoneInput v-model="phone" prefix="+66" @complete="(d) => log('done', d)" /><output>{{ phone }}</output>`,
+    setup: () => ({ phone: ref('') }),
+    async check(root, t) {
+      const inp = t.$<HTMLInputElement>('input.gk-phone__input')!;
+      if (!inp || t.$('.gk-phone__prefix')!.textContent !== '+66') return 'markup wrong';
+      inp.focus(); setField(inp, '0812345678'); await t.sleep(400); await t.tick();
+      if (inp.value !== '081-234-5678' || t.$('output')!.textContent !== '0812345678') return 'not shaped / v-model: ' + inp.value + ' ' + t.$('output')!.textContent;
+      if (!t.logged.some((x) => x[0] === 'done')) return 'complete not emitted';
     },
   },
 ] satisfies Fixture[];

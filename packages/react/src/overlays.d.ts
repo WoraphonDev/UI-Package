@@ -451,4 +451,51 @@ export interface LightboxGalleryProps extends Omit<React.HTMLAttributes<HTMLElem
 /** <LightboxGallery>…<a href="big.jpg" data-lightbox="bikes"><img …/></a>…</LightboxGallery> */
 export const LightboxGallery: React.ForwardRefExoticComponent<LightboxGalleryProps & React.RefAttributes<HTMLElement>>;
 
+/* ---------------- HoverCard ---------------- */
+export interface HoverCardHandle {
+  open(): void;
+  close(): void;
+  readonly isOpen: boolean;
+  /** The trigger element. */
+  readonly el: HTMLElement | null;
+}
+export interface HoverCardBodyProps {
+  title?: string;
+  sub?: string;
+  /** A picture; else initials on a coloured circle. */
+  image?: string;
+  initials?: string;
+  tone?: 'indigo' | 'teal' | 'rose' | 'amber' | 'violet' | 'green' | 'slate' | 'sky' | (string & {});
+  body?: string;
+  /** [label, value] rows. */
+  meta?: [string, string | number][];
+  /** A picture across the top. */
+  cover?: string;
+}
+export interface HoverCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 'content'> {
+  /** What the card shows (e.g. <HoverCardBody … />). */
+  content: React.ReactNode;
+  /** The trigger's element ('span'). */
+  as?: React.ElementType;
+  /** ms the pointer rests before it opens (450). */
+  delay?: number;
+  /** ms after leaving before it closes (220). */
+  hideDelay?: number;
+  /** Along the trigger: 'start' (default) | 'center' | 'end'. */
+  align?: 'start' | 'center' | 'end';
+  /** px (300). */
+  width?: number;
+  /** A tap opens it on touch screens (default false: the link works as usual). */
+  touch?: boolean;
+  /** Extra class on the card. */
+  className?: string;
+  onOpen?: () => void;
+  onClose?: () => void;
+  children?: React.ReactNode;
+}
+/** <HoverCard content={<HoverCardBody title="Pim" />}><a href="/pim">Pim</a></HoverCard> */
+export const HoverCard: React.ForwardRefExoticComponent<HoverCardProps & React.RefAttributes<HoverCardHandle>>;
+/** The ready-made card layout: avatar, name, a line, text and label / value rows. */
+export function HoverCardBody(props: HoverCardBodyProps & { children?: React.ReactNode }): React.ReactElement;
+
 export {};

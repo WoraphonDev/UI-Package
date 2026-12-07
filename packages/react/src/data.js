@@ -606,3 +606,64 @@ export const Alert = forwardRef(function Alert({ children, title, ...rest }, ref
     h(AlertInner, { ...rest, [TITLE]: title, hasBody, slots: report, ref: inner }),
     portals(slots, () => (hasBody ? children : null)));
 });
+
+/* ---------------- Chat ---------------- */
+
+/**
+ * <Chat me="me" people={people} messages={messages} onSend={(text) => api.send(text)} typing={othersTyping ? ['pim'] : false} />
+ * Same as chat(el, options). Messages you send appear at once ("Sending…", then a tick when onSend's promise
+ * settles; resolve to { id } so a later `messages` with that id does not show it twice). A new `messages` is
+ * applied in place: new ids pop in, a changed status redraws its ticks; if earlier ids are gone (another
+ * conversation) the list is drawn again. ref → { add, set, status, send, typing, messages, scrollToEnd, focus, el }.
+ */
+export const Chat = mounted('Chat', (el, o) => {
+  const c = C.chat(el, without(o, ['typing']));
+  if (o.typing) c.typing(o.typing);
+  return c;
+}, {
+  update(c, next, prev) {
+    if (!changedOnly(next, prev, ['messages', 'typing'])) return false;
+    if (!same(next.typing, prev.typing)) c.typing(next.typing || false);
+    if (same(next.messages, prev.messages)) return true;
+    const want = next.messages || [], had = prev.messages || [];
+    const wantIds = new Set(want.map((m) => String(m.id)));
+    if (had.some((m) => m.id != null && !wantIds.has(String(m.id)))) { c.set(want); return true; }
+    const now = new Map(c.messages.map((m) => [String(m.id), m]));
+    want.forEach((m) => {
+      const cur = m.id != null && now.get(String(m.id));
+      if (!cur) c.add(m);
+      else if (m.status && m.status !== cur.status) c.status(m.id, m.status);
+    });
+    return true;
+  },
+});
+
+/* ---------------- Countdown ---------------- */
+
+/**
+ * <Countdown to={booking.returnAt} onEnd={() => setLate(true)} />
+ * Same as countdown(el, options): each digit drops in like a station board; warm in the last `urgent` seconds.
+ * A new `to` restarts it in place. ref → { left, ended, set(to), stop(), start(), el }.
+ */
+export const Countdown = mounted('Countdown', (el, o) => C.countdown(el, o), {
+  update(cd, next, prev) {
+    if (!changedOnly(next, prev, ['to'])) return false;
+    cd.set(next.to);
+    return true;
+  },
+});
+
+/* ---------------- CompareTable ---------------- */
+
+/**
+ * <CompareTable plans={plans} features={features} highlight="plus" value={plan} onSelect={(p) => setPlan(p.id)} />
+ * Same as compareTable(el, options): a band glides to the column you point at, ticks draw in, one plan at a time
+ * on narrow screens. A new `value` is chosen in place. ref → { value, select(id), el }.
+ */
+export const CompareTable = mounted('CompareTable', (el, o) => C.compareTable(el, without({ ...o, value: o.value ?? o.defaultValue ?? null }, ['defaultValue'])), {
+  update(t, next, prev) {
+    if (!changedOnly(next, prev, ['value', 'defaultValue'])) return false;
+    if (next.value != null && String(next.value) !== String(t.value)) t.select(next.value);
+    return true;
+  },
+});

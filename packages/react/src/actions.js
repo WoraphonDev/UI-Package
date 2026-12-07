@@ -1,5 +1,5 @@
 'use client';
-/* Action buttons and status: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing.
+/* Action buttons and status: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing, CopyButton, CopyField.
 
    LikeButton, BellSwitch and PayButton draw the same HTML as the vanilla builders (likeBtn(), bellBtn(),
    payBtn()) in React, so they render on the server, then the vanilla code wires that very button for the
@@ -235,4 +235,49 @@ export const Typing = mounted('Typing', C.typing, {
     if (!!next.visible !== t.visible) (next.visible ? t.show() : t.hide());
     return true;
   },
+});
+
+/* ------------------------------------------------------------------ CopyButton */
+const CP_WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
+const cpFace = () => h('span', { className: 'gk-copy__icon', 'aria-hidden': true },
+  h('span', { className: 'gk-copy__a' }, h(Icon, { name: 'copy' })),
+  h('span', { className: 'gk-copy__b' }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' }, h('path', { d: 'm5 12.5 4.5 4.5L19 7.5', pathLength: 1 }))));
+
+/**
+ * <CopyButton text={booking.code} />      <CopyButton text={link} iconOnly label="Copy link" size="sm" />
+ * Same as copyBtn() + copyButton(): the copy icon turns into a drawn tick and "Copy" rolls to "Copied", then back.
+ * text: a string or () => string. onCopy(text), onError(text). ref → { copy(), state, el }.
+ */
+export const CopyButton = forwardRef(function CopyButton({ text = '', label, iconOnly = false, size = '', variant = '', reset = 1600, words, onCopy, onError, className, ...rest }, ref) {
+  const W = { ...CP_WORDS, ...words };
+  const L = label ?? (iconOnly ? W.label : W.copy);
+  const btn = useRef(null), cur = useRef(null);
+  const latest = useLatest({ text, onCopy, onError });
+  useHandleRef(ref, cur);
+  useIsoLayoutEffect(() => {
+    const x = C.copyButton(btn.current, {
+      reset, words,
+      text: () => { const t = latest.current.text; return typeof t === 'function' ? t() : t; },
+      onCopy: (t) => latest.current.onCopy?.(t),
+      onError: (t) => latest.current.onError?.(t),
+    });
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x.destroy(); };
+  }, [reset, wordsKey(words)]);
+  return h('button', {
+    ref: btn, type: 'button', ...rest,
+    className: cx('gk-copy', iconOnly && 'gk-copy--icon', size && 'gk-copy--' + size, variant && 'gk-copy--' + variant, className),
+    'data-copy': typeof text === 'string' ? text : undefined,
+    ...(iconOnly ? { 'aria-label': L } : {}),
+  }, cpFace(), iconOnly ? null : h('span', { className: 'gk-copy__label' }, h('span', null, L)));
+});
+
+/**
+ * <CopyField text="123-4-56789-0" />
+ * The text in a quiet box with a copy icon button at its end (copyField()). mono (true): monospaced digits.
+ */
+export const CopyField = forwardRef(function CopyField({ text = '', label, mono = true, words, onCopy, className, ...rest }, ref) {
+  return h('div', { ...rest, className: cx('gk-copyfield', mono && 'gk-copyfield--mono', className) },
+    h('span', { className: 'gk-copyfield__text' }, text),
+    h(CopyButton, { ref, text, iconOnly: true, size: 'sm', label: label ?? { ...CP_WORDS, ...words }.label, words, onCopy }));
 });

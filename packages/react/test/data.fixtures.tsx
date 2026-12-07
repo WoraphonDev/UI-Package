@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
-  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert,
+  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
 } from '@gecko-ui-kit/react';
+import type { ChatMessage, ChatHandle } from '@gecko-ui-kit/react';
 import type { ActivityItem, AccordionHandle, CarouselHandle, Mounted, KanbanCard, PaginationHandle, VirtualListHandle } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
@@ -168,6 +169,36 @@ function SwipeDemo({ log }: { log: Log }) {
 }
 
 const exp = (el: Element | null) => el?.getAttribute('aria-expanded');
+
+const setField = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => { el.value = v; el.setSelectionRange(v.length, v.length); el.dispatchEvent(new Event('input', { bubbles: true })); };
+const PEOPLE = { pim: { name: 'Pim Wong', tone: 'rose' } };
+const PLANS = [{ id: 'basic', name: 'Basic', price: '฿250', period: '/ day' }, { id: 'plus', name: 'Plus', price: '฿390', period: '/ day' }, { id: 'pro', name: 'Pro', price: '฿520', period: '/ day' }];
+const FEATS = [{ group: 'Ride' }, { label: 'Helmet', values: { basic: true, plus: true, pro: true } }, { label: 'Insurance', values: [false, 'Basic', 'Full'] }];
+function LiveChat({ log }: { log: (...a: unknown[]) => void }) {
+  const [msgs, setMsgs] = useState<ChatMessage[]>([
+    { id: 1, from: 'pim', text: 'Hi! Is the bike ready?', time: '2026-01-05T09:00:00' },
+    { id: 2, from: 'me', text: 'Yes, all set.', time: '2026-01-05T09:01:00', status: 'read' },
+  ]);
+  const [typing, setTyping] = useState<string[] | false>(false);
+  const r = useRef<Mounted<ChatHandle>>(null);
+  return <>
+    <Chat ref={r} messages={msgs} people={PEOPLE} typing={typing} onSend={(text) => { log(text); return Promise.resolve(); }} />
+    <button type="button" className="reply" onClick={() => setMsgs((m) => [...m, { id: 3, from: 'pim', text: 'Great, see you soon' }])}>reply</button>
+    <button type="button" className="typing" onClick={() => setTyping((x) => (x ? false : ['pim']))}>typing</button>
+  </>;
+}
+function SoonCountdown({ log }: { log: (...a: unknown[]) => void }) {
+  const [to] = useState(() => Date.now() + 1500);
+  return <Countdown to={to} labels="short" onEnd={() => log('end')} className="mine" />;
+}
+function ControlledCompare({ log }: { log: (...a: unknown[]) => void }) {
+  const [plan, setPlan] = useState<string | number | null>(null);
+  return <>
+    <CompareTable plans={PLANS} features={FEATS} highlight="plus" value={plan} onSelect={(p) => { setPlan(p.id); log(p.id); }} />
+    <button type="button" className="server" onClick={() => setPlan('basic')}>server</button>
+    <output>{String(plan)}</output>
+  </>;
+}
 
 export default [
   {
@@ -455,6 +486,49 @@ export default [
       if (t.$('.gk-al') || t.logged.at(-1)?.[0] !== 'closed') return 'did not close';
       await t.click('.reopen'); await t.sleep(700);
       if (!t.$('.gk-al .gk-al__body .msg')) return 'open=true did not bring it back with its message';
+    },
+  },
+  {
+    name: 'Chat · messages, send and typing',
+    render: ({ log }) => <LiveChat log={log} />,
+    check: async (root, t) => {
+      if (t.$$('.gk-chat__row').length !== 2) return 'rows: ' + t.$$('.gk-chat__row').length;
+      if (!t.$('.gk-chat__row.gk-is-me') || !t.$('.gk-chat__log')) return 'markup wrong';
+      const inp = t.$<HTMLTextAreaElement>('.gk-chat__input')!;
+      inp.focus(); setField(inp, 'On my way'); await t.click('.gk-chat__send'); await t.sleep(500);
+      if (t.logged[0]?.[0] !== 'On my way') return 'onSend: ' + JSON.stringify(t.logged);
+      if (t.$$('.gk-chat__row').length !== 3 || inp.value !== '') return 'sent message not added / box not cleared';
+      await t.click('.reply'); await t.sleep(400);
+      if (!/Great, see you soon/.test(t.$('.gk-chat__log')!.textContent || '')) return 'new prop message not shown';
+      await t.click('.typing'); await t.sleep(500);
+      const ty = t.$('.gk-chat__typing > div');
+      if (!ty || ty.hidden) return 'typing did not show';
+    },
+  },
+  {
+    name: 'Countdown · ends',
+    render: ({ log }) => <SoonCountdown log={log} />,
+    check: async (root, t) => {
+      const cd = t.$('.mine > .gk-cd')!;
+      if (!cd || cd.getAttribute('role') !== 'timer') return 'no timer';
+      if (!t.$('.gk-cd__unit')) return 'no units';
+      await t.sleep(2600);
+      if (!cd.classList.contains('gk-is-ended')) return 'not ended';
+      if (t.logged.filter((x) => x[0] === 'end').length !== 1) return 'onEnd: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'CompareTable · controlled',
+    render: ({ log }) => <ControlledCompare log={log} />,
+    check: async (root, t) => {
+      if (!t.$('table.gk-cmp__table') || t.$$('th.gk-cmp__plan').length !== 3) return 'table markup wrong';
+      if (!t.$('th.gk-cmp__plan.gk-is-featured[data-plan="plus"]')) return 'highlight missing';
+      if (t.$$('.gk-cmp__tick').length !== 3) return 'ticks: ' + t.$$('.gk-cmp__tick').length;
+      await t.click('.gk-cmp__cta[data-plan="pro"]'); await t.sleep(400);
+      if (t.$('.gk-cmp__cta[data-plan="pro"]')!.getAttribute('aria-pressed') !== 'true' || t.$('output')!.textContent !== 'pro') return 'choosing did not reach state';
+      await t.click('.server'); await t.sleep(300);
+      if (t.$('.gk-cmp__cta[data-plan="basic"]')!.getAttribute('aria-pressed') !== 'true') return 'value prop did not choose';
+      if (t.logged.length !== 1) return 'onSelect fired for a prop change';
     },
   },
 ] satisfies Fixture[];

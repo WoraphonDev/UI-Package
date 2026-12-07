@@ -65,6 +65,11 @@ export default {
     lead: 'Gecko UI Kit is a small kit for building web apps that feel alive: motion, styles, components and a ready-made app frame. Use it with plain JavaScript, React & Next.js, or Vue & Nuxt.',
     examples: [
       {
+        title: 'See it in 17 seconds',
+        body: `<video class="st-video" src="assets/gecko-ui-kit-demo.mp4" poster="assets/gecko-ui-kit-demo.jpg" muted loop playsinline controls preload="metadata"
+            ${matchMedia('(prefers-reduced-motion: reduce)').matches ? '' : 'autoplay'} aria-label="Gecko UI Kit demo video: motion and components in action"></video>`,
+      },
+      {
         title: 'Works with',
         body: `<p>The same pieces, the same look and the same motion, whichever way you build your app:</p>
           <div class="st-stacks">${STACKS.map(([name, ic, pkg, txt, href]) => `<a class="st-stack" href="${href}">
@@ -284,8 +289,8 @@ npm run dev` },
   <meta charset="utf-8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.23/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.8/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.24/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.9/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/page.css">
@@ -298,8 +303,8 @@ npm run dev` },
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
       "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.23/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.8/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.24/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.9/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/index.js"
     }
   }
@@ -421,14 +426,14 @@ export default function Layout({ children }) {
     api: [
       ['Basics', 'Button · IconButton · Spinner · Tag · Badge · Avatar · AvatarGroup · Cell · Card · Kpi · Empty · Table · Meter · Ring · Steps · Bars · Field · Input · Textarea'],
       ['Controls', 'Switch · Segmented · Checkbox · Tabs · Chips · Range · Swatch · SearchBox · Select · Otp'],
-      ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation'],
-      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert'],
-      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing'],
+      ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation · InlineEdit · MentionInput · MoneyInput · PhoneInput'],
+      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable'],
+      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
       ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · Ripple · StackCards · PullRefresh · useMotion'],
       ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
-      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery'],
+      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery · HoverCard · HoverCardBody'],
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar']
     ],
     notes: '<p>Full list with props and examples: <code>packages/react/README.md</code>, also on the package page on npm.</p>',
@@ -523,14 +528,14 @@ const nav = [{ label: 'Rentals', items: [
     api: [
       ['Basics', 'Button · IconButton · Spinner · Tag · Badge · Avatar · AvatarGroup · Cell · Card · Kpi · Empty · Table · Meter · Ring · Steps · Bars · Field · Input · Textarea'],
       ['Controls', 'Switch · Segmented · Checkbox · Tabs · Chips · Range · Swatch · SearchBox · Select · Otp'],
-      ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation'],
-      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert'],
-      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing'],
+      ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation · InlineEdit · MentionInput · MoneyInput · PhoneInput'],
+      ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable'],
+      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
       ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · Ripple · StackCards · PullRefresh · useMotion'],
       ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
-      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery'],
+      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery · HoverCard · HoverCardBody'],
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar'],
       ['Plugin', 'GeckoUI (app.use) · components'],
     ],

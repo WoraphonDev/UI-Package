@@ -246,3 +246,25 @@
   .gk-cookie__acts .gk-cookie__more { width: 100%; }
   .gk-cookie__save .gk-btn { width: 100%; }
 }
+
+/* ---------- hover card (hoverCard) ----------
+   --gk-hcard-x (set for you): where the little pointer sits along the edge facing the name. */
+.gk-hcard { position: fixed; z-index: 95; left: 0; top: 0; overflow: hidden; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-pop); box-shadow: var(--gk-shadow-3, var(--gk-shadow-2)); color: var(--gk-ink); }
+.gk-hcard__in { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.gk-hcard__cover { height: 64px; margin: -14px -14px -26px; background: var(--gk-accent-soft) center / cover no-repeat; }
+.gk-hcard__head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.gk-hcard__img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; box-shadow: 0 0 0 3px var(--gk-card); }
+.gk-hcard__head .gk-av { box-shadow: 0 0 0 3px var(--gk-card); }
+.gk-hcard__who { display: flex; flex-direction: column; min-width: 0; }
+.gk-hcard__who b { font-size: 15px; font-weight: var(--gk-w-strong); }
+.gk-hcard__who small { font-size: 12.5px; color: var(--gk-muted); }
+.gk-hcard__body { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--gk-ink-2); }
+.gk-hcard__meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; margin: 0; padding-top: 10px; border-top: 1px solid var(--gk-line); }
+.gk-hcard__meta div { display: flex; flex-direction: column; gap: 1px; }
+.gk-hcard__meta dt { font-size: 11px; color: var(--gk-muted); font-weight: var(--gk-w-semibold); }
+.gk-hcard__meta dd { margin: 0; font-size: 13.5px; font-weight: var(--gk-w-strong); }
+.gk-hcard__shimmer { display: block; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--gk-card-2) 25%, var(--gk-line) 50%, var(--gk-card-2) 75%) 0 0 / 200% 100%; animation: gk-hcard-shine 1.2s linear infinite; }
+.gk-hcard__shimmer:first-child { height: 40px; width: 40px; border-radius: 50%; }
+.gk-hcard__shimmer.gk-is-short { width: 60%; }
+@keyframes gk-hcard-shine { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .gk-hcard__shimmer { animation: none; } }

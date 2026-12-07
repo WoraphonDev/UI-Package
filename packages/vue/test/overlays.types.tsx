@@ -1,7 +1,7 @@
 /* Types: never run, only type-checked (npm run check:vue). One line per overlay with its main props. */
 import { ref } from 'vue';
 import {
-  Modal, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery,
+  Modal, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   confirm, useConfirm, toast, useLoadingBar,
   type PopoverHandle, type MenuHandle, type ContextMenuHandle, type CookieBannerHandle, type LoadingBarHandle, type TourHandle, type TourStep,
 } from '@gecko-ui-kit/vue';
@@ -18,6 +18,7 @@ export const answers: Promise<boolean>[] = [confirm({ title: 'Delete bike?', dan
 export const closeToast: () => void = toast('Saved', { tone: 'good', undo: () => {} });
 const steps: TourStep[] = [{ title: 'Welcome' }, { target: btn, title: 'Search', slot: 'find' }, { target: '#calendar', text: 'Bookings' }];
 
+const hcard = ref<HoverCardHandle>(); hcard.value?.open(); hcard.value?.isOpen;
 export const uses = [
   <Modal open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Edit" size="lg" anchor={btn} onClose={() => {}}>Body</Modal>,
   <Drawer open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Somchai" sub="Rider" head="SK" side="left" onClose={() => {}}>Body</Drawer>,
@@ -37,4 +38,8 @@ export const uses = [
   <Menu items="edit" />,
   // @ts-expect-error search must be a function
   <CommandPalette search="bikes" />,
+  <HoverCard as="a" delay={300} hideDelay={150} align="center" width={280} touch cardClass="x" onOpen={() => {}} onClose={() => {}} />,
+  <HoverCardBody title="Pim" sub="Design" tone="rose" image="/p.jpg" body="Hi" meta={[['Rides', 12]]} cover="/c.jpg" />,
+  // @ts-expect-error align is start, center or end
+  <HoverCard align="left" />,
 ];

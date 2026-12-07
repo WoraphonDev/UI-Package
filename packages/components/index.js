@@ -219,7 +219,23 @@ export { bellBtn, bellSwitch, bindBells } from './src/bell.js';
 export { payBtn, payButton } from './src/pay.js';
 /** Speed dial: a floating + button that fans out labelled actions (aria-expanded, Escape / outside click, arrow keys). See src/speeddial.js. */
 export { speedDial } from './src/speeddial.js';
+/** Copy button: copies a text, the icon turns into a drawn tick and "Copy" rolls to "Copied"; copyField() shows the text in a box with the button; bindAll wires .gk-copy buttons. See src/copy.js. */
+export { copyBtn, copyField, copyButton, bindCopies, writeClipboard } from './src/copy.js';
+/** Inline edit: click a text to change it right there (Enter saves, Esc cancels); async save with a spinner, refusals shake. See src/inlineedit.js. */
+export { inlineEdit } from './src/inlineedit.js';
+/** Mention input: type @ in a text box and pick a person from a list under the caret; names become tinted pills. See src/mention.js. */
+export { mentionInput } from './src/mention.js';
+/** Money and phone fields that format while you type (1,250.00 · 081-234-5678) and keep the caret in place. See src/formatinput.js. */
+export { moneyInput, phoneInput } from './src/formatinput.js';
+/** Countdown: days / hours / minutes / seconds to a moment; each digit drops in like a station board, warm in the last minute. See src/countdown.js. */
+export { countdown } from './src/countdown.js';
+/** Chat: bubbles grouped by person, sending / sent / read ticks, retry, typing dots, a growing box to write in. See src/chat.js. */
+export { chat } from './src/chat.js';
+/** Compare table: plans in columns, a band that glides to the column you point at, ticks that draw in, one plan at a time on phones. See src/compare.js. */
+export { compareTable } from './src/compare.js';
 import { bindLikes as _bindLikes } from './src/like.js';
 import { bindBells as _bindBells } from './src/bell.js';
+import { bindCopies as _bindCopies } from './src/copy.js';
+enhance(_bindCopies);
 enhance(_bindLikes);
 enhance(_bindBells);

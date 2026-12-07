@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
-import { LikeButton, BellSwitch, BellButton, PayButton, SpeedDial, Typing } from '@gecko-ui-kit/react';
+import { LikeButton, BellSwitch, BellButton, PayButton, SpeedDial, Typing, CopyButton, CopyField } from '@gecko-ui-kit/react';
+import type { CopyButtonHandle } from '@gecko-ui-kit/react';
 import type { Mounted, LikeHandle, BellHandle, PayHandle, SpeedDialHandle } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
@@ -60,6 +61,16 @@ function Chat() {
     <Typing visible={on} names={who} />
     <button type="button" className="show" onClick={() => setOn((x) => !x)}>show</button>
     <button type="button" className="two" onClick={() => setWho(['Pim', 'Mali'])}>two</button>
+  </>;
+}
+
+function CopyWithRef({ log }: { log: Log }) {
+  const r = useRef<CopyButtonHandle>(null);
+  const [code, setCode] = useState('BK-1042');
+  return <>
+    <CopyButton ref={r} text={code} variant="ghost" reset={300} className="mine" onCopy={(t) => log('ok', t)} onError={(t) => log('fail', t)} />
+    <button type="button" className="next" onClick={() => setCode('BK-2077')}>next</button>
+    <button type="button" className="now" onClick={() => { r.current?.copy(); }}>now</button>
   </>;
 }
 
@@ -219,6 +230,36 @@ export default [
       if (t.$('.gk-typing__text')!.textContent !== 'Pim and Mali are typing…') return 'names did not change in place';
       await t.click('.show'); await t.sleep(700);
       if (!ty.hidden) return 'did not hide';
+    },
+  },
+  {
+    name: 'CopyButton · text, ref and reset',
+    render: ({ log }) => <CopyWithRef log={log} />,
+    check: async (root, t) => {
+      const b = t.$('button.gk-copy.gk-copy--ghost.mine')!;
+      if (!b) return 'no copy button with variant and className';
+      if (!t.$('.gk-copy__icon') || t.$('.gk-copy__label')!.textContent !== 'Copy') return 'markup differs from copyBtn()';
+      await t.click(b); await t.sleep(150);
+      if (!b.classList.contains('gk-is-done') && !b.classList.contains('gk-is-failed')) return 'pressing it did nothing';
+      if (t.logged[0]?.[1] !== 'BK-1042') return 'copied ' + JSON.stringify(t.logged);
+      await t.sleep(600);
+      if (b.classList.contains('gk-is-done') || b.classList.contains('gk-is-failed')) return 'did not roll back after reset';
+      await t.click('.next'); await t.sleep(50);
+      await t.click('.now'); await t.sleep(150);
+      if (t.logged[1]?.[1] !== 'BK-2077') return 'the new text was not copied: ' + JSON.stringify(t.logged);
+      if (t.$('button.gk-copy') !== b) return 'remounted';
+    },
+  },
+  {
+    name: 'CopyField · icon button',
+    render: ({ log }) => <CopyField text="123-4-56789-0" label="Copy account number" onCopy={(t) => log(t)} />,
+    check: async (root, t) => {
+      const f = t.$('.gk-copyfield.gk-copyfield--mono')!;
+      if (!f || t.$('.gk-copyfield__text')!.textContent !== '123-4-56789-0') return 'field markup wrong';
+      const b = t.$('button.gk-copy.gk-copy--icon')!;
+      if (!b || b.getAttribute('aria-label') !== 'Copy account number') return 'icon button / label wrong';
+      await t.click(b); await t.sleep(150);
+      if (!b.classList.contains('gk-is-done') && !b.classList.contains('gk-is-failed')) return 'pressing it did nothing';
     },
   },
 ] satisfies Fixture[];

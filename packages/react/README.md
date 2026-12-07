@@ -114,14 +114,14 @@ your native shell already pads for the notch. React Native does not draw with HT
 
 - [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
-- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`
-- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
+- [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`
 - [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -583,6 +583,45 @@ const v = useValidation({
 - `v.errors`, `v.check(name)`, `v.setError(name, message)` (e.g. a server answer), `v.reset()`, `v.values()`
 - Options: `{ live: true }` re-checks a red field on every key, `{ shake: true }`
 
+### InlineEdit
+
+Text you click to change where it is; Enter saves, Esc cancels.
+
+```tsx
+<InlineEdit value={bike.name} label="Bike name" onSave={(name) => api.rename(bike.id, name)} onChange={setName} />
+```
+
+- `value` / `defaultValue`; a new `value` shows in place. `onChange(value)` after a save.
+- `onSave(value)`: may return a promise; throw, or return `false` or a message, to refuse. `validate(value)` returns a message.
+- `placeholder`, `multiline`, `blur` (`'save'` / `'cancel'`), `maxLength`, `onCancel`, `words`.
+- `ref` → `{ value, editing, edit(), save(), cancel(), set(v), el }`.
+
+### MentionInput
+
+A comment box where @ opens a list of people at the caret; names become pills.
+
+```tsx
+<MentionInput people={team} value={text} onChange={(t, mentions) => setText(t)} onSubmit={post} />
+```
+
+- `people`: `[{ id, name, sub, tone }]` or `(query) => list | Promise`; a new list is used in place.
+- `value` / `defaultValue`, `onChange(text, mentions)`, `onMention(person)`, `onSubmit(text, mentions)` (⌘ / Ctrl + Enter).
+- `placeholder`, `label`, `rows`, `maxRows`, `trigger`, `max`, `words: { none, label }`.
+- `ref` → `{ value, mentions, set(text), insert(person), focus(), close(), el }`.
+
+### MoneyInput and PhoneInput
+
+Fields that shape the number while you type.
+
+```tsx
+<MoneyInput value={price} onChange={(n) => setPrice(n)} currency="฿" max={100000} />
+<PhoneInput value={phone} onChange={(digits) => setPhone(digits)} prefix="+66" onComplete={check} />
+```
+
+- MoneyInput: `value` (a number or `null`), `currency`, `after`, `decimals`, `locale`, `min`, `max`, `placeholder`, `label`, `size`; `onChange(number, text)`.
+- PhoneInput: `value` (digits), `pattern` (`'###-###-####'` or `(digits) => pattern`), `prefix`, `placeholder`, `label`, `size`; `onChange(digits, text)`, `onComplete(digits)`.
+- `ref` → `{ value, text, set(), focus(), el }` (PhoneInput also `complete`).
+
 ## Data display
 
 These components wrap the vanilla data pieces. The vanilla code builds and animates each piece inside one
@@ -816,6 +855,43 @@ A message in the page: saved, couldn't save, a warning. Tone and text changes cr
 - `open: false` folds it away, and `true` grows it back. `onClose()` runs after ✕ or Esc closes it.
 - `look: 'soft' | 'outline' | 'solid' | 'banner'`, `dismissible`, `words`.
 
+### Chat
+
+Bubbles, sent / read ticks, retry, typing dots and a box to write in.
+
+```tsx
+<Chat me={user.id} people={people} messages={messages} typing={typingIds} onSend={(text) => api.send(text)} />
+```
+
+- `messages`: `{ id, from, text, time, status }`; new ones are added in place (with ids), a changed `status` updates its ticks.
+- `onSend(text)`: return a promise (it may resolve to `{ id, time }`); throw and it shows “Not sent · Retry”.
+- `typing`: ids or names, or `false`. `composer`, `avatars`, `time(date)`, `words`.
+- `ref` → `{ messages, add(m), set(list), status(id, s), typing(who), send(text), scrollToEnd(), focus(), el }`.
+
+### Countdown
+
+Time left until a moment, each digit dropping in as it changes.
+
+```tsx
+<Countdown to={booking.returnAt} onEnd={() => setLate(true)} />
+```
+
+- `to`: a Date, a date string or ms; a new `to` counts to it in place.
+- `units`, `hideZero`, `labels` (`'long'` `'short'` `'none'`), `look` (`'cards'` `'plain'`), `size`, `urgent`, `words`, `onTick(ms)`.
+- `ref` → `{ left, ended, set(to), stop(), start(), el }`.
+
+### CompareTable
+
+Plans side by side; a band glides behind the column under the pointer.
+
+```tsx
+<CompareTable plans={plans} features={features} highlight="plus" value={plan} onSelect={(p) => setPlan(p.id)} />
+```
+
+- `plans`: `{ id, name, price, period, note, badge, cta }`. `features`: `{ label, hint, values }` and `{ group }` rows.
+- `value` / `defaultValue`: the chosen plan's id. `highlight`, `narrow` (620), `words`.
+- `ref` → `{ value, select(id), el }`.
+
 ## Action buttons
 
 ### LikeButton
@@ -922,6 +998,20 @@ Three bouncing dots in a chat bubble, with "Pim is typing…".
 - `names`: `'Pim'` or `['Pim', 'Mali']`; changes in place.
 - `text`, `bubble`, `size` (`'sm'` `''` `'lg'`), `tone` (`'muted'` `'accent'` `'ink'`), `collapse`, `words: { anon, one, two, many }`.
 - `ref` → `{ visible, text, show(), hide(), set(names), el }`.
+
+### CopyButton and CopyField
+
+The icon turns into a tick and “Copy” rolls to “Copied”.
+
+```tsx
+<CopyButton text={booking.code} />
+<CopyButton text={() => shareLink()} iconOnly label="Copy link" size="sm" onCopy={() => toast('Link copied')} />
+<CopyField text={account.number} label="Copy account number" />
+```
+
+- `text`: a string, or a function called when pressed. `label`, `iconOnly`, `size` (`'sm'`), `variant` (`'ghost'` `'primary'`), `reset` (ms), `words`.
+- `onCopy(text)`, `onError(text)`. Other props go to the `<button>`.
+- `ref` → `{ copy(), state, el }`.
 
 ## Charts
 
@@ -1813,6 +1903,21 @@ The no-state version: wrap links to big images and clicking one opens its whole 
 
 - Elements with the same `data-lightbox` value form one gallery; image from `href`, `data-src` or the inner `<img>`.
 - `selector`, `zoom`, `maxZoom`, `words`, `onChange`, `onClose`, `as`.
+
+### HoverCard
+
+A card that rises when the pointer rests on its child (or it gets focus).
+
+```tsx
+<HoverCard content={<HoverCardBody title="Pim Wong" sub="Design lead" meta={[['Bookings', '128']]} />}>
+  <a href="/people/pim">Pim Wong</a>
+</HoverCard>
+```
+
+- `content`: any React node (rendered into the card). `as` (`'span'`): the element around the children.
+- `delay`, `hideDelay`, `align` (`'start'` `'center'` `'end'`), `width`, `touch`, `className` (on the card), `onOpen`, `onClose`.
+- `HoverCardBody`: `title`, `sub`, `image`, `initials`, `tone`, `body`, `meta`, `cover`, plus children.
+- `ref` → `{ open(), close(), isOpen, el }`.
 
 ## App shell
 

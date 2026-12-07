@@ -581,3 +581,57 @@ export function Lightbox({ items = [], open = false, index = 0, onClose, onChang
 export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightboxAll(el, o), {
   options: ['selector', 'zoom', 'maxZoom', 'words', 'onChange', 'onClose'],
 });
+
+/* ---------------- hover card ---------------- */
+
+/**
+ * <HoverCard content={<ProfileCard person={p} />}><a href={`/people/${p.id}`}>{p.name}</a></HoverCard>
+ * Same as hoverCard(): rest the pointer (or keyboard focus) on the children and a small card grows out of them
+ * with `content`; between two HoverCards the open card glides across. delay (450 ms), hideDelay (220 ms),
+ * align ('start' | 'center' | 'end'), width (300), touch (false), className, onOpen(), onClose().
+ * Use HoverCardBody for the ready-made avatar / name / rows layout. ref → { open(), close(), isOpen, el }.
+ */
+export const HoverCard = forwardRef(function HoverCard({ content, as = 'span', delay, hideDelay, align, width, touch, className: cardClass, onOpen, onClose, children, ...rest }, ref) {
+  const client = useClient();
+  const wrap = useRef(null), box = useRef(null), cur = useRef(null);
+  if (client && !box.current) box.current = holder();
+  const latest = useLatest({ onOpen, onClose });
+  useImperativeHandle(ref, () => ({
+    open: () => cur.current?.open(wrap.current), close: () => cur.current?.close(),
+    get isOpen() { return !!cur.current?.isOpen && cur.current.trigger === wrap.current; }, get el() { return wrap.current; },
+  }), []);
+  useIsoLayoutEffect(() => {
+    if (!client) return;
+    O.bindEscape();
+    const o = { content: () => box.current, onOpen: () => latest.current.onOpen?.(), onClose: () => latest.current.onClose?.() };
+    if (delay != null) o.delay = delay;
+    if (hideDelay != null) o.hideDelay = hideDelay;
+    if (align) o.align = align;
+    if (width) o.width = width;
+    if (touch != null) o.touch = touch;
+    if (cardClass) o.className = cardClass;
+    const x = O.hoverCard(wrap.current, o);
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x.destroy(); };
+  }, [client, delay, hideDelay, align, width, touch, cardClass]);
+  return h(Fragment, null,
+    h(as, { ref: wrap, ...rest, 'data-gecko': 'HoverCard' }, children),
+    portal(content, box.current));
+});
+
+/**
+ * <HoverCardBody title="Pim Wong" sub="Design lead" tone="rose" body="Usually replies within an hour." meta={[['Bookings', '128']]} />
+ * The ready-made card layout of hoverCardHTML(): an avatar (image or initials), a name and a line under it, text
+ * and label / value rows.
+ */
+export function HoverCardBody({ title = '', sub = '', image = '', initials = '', tone = 'indigo', body = '', meta = [], cover = '', children }) {
+  const ini = initials || String(title).split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
+  return h(Fragment, null,
+    cover ? h('div', { className: 'gk-hcard__cover', style: { backgroundImage: `url('${cover}')` } }) : null,
+    h('div', { className: 'gk-hcard__head' },
+      image ? h('img', { className: 'gk-hcard__img', src: image, alt: '' }) : h('span', { className: `gk-av gk-av--lg gk-av--${tone}` }, ini),
+      h('span', { className: 'gk-hcard__who' }, h('b', null, title), sub ? h('small', null, sub) : null)),
+    body ? h('p', { className: 'gk-hcard__body' }, body) : null,
+    meta.length ? h('dl', { className: 'gk-hcard__meta' }, meta.map(([k, v], i) => h('div', { key: i }, h('dt', null, k), h('dd', null, v)))) : null,
+    children);
+}

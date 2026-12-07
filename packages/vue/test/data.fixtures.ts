@@ -16,6 +16,8 @@ const TASKS = [
 ];
 const RIDERS = Array.from({ length: 2000 }, (_, i) => ({ id: i + 1, name: `Rider ${i + 1}` }));
 
+const setField = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => { el.value = v; el.setSelectionRange(v.length, v.length); el.dispatchEvent(new Event('input', { bubbles: true })); };
+
 export default [
   /* ---------- Accordion ---------- */
   {
@@ -515,6 +517,56 @@ export default [
     async check(root, t) {
       if (!t.$('.gk-al.gk-al--banner.gk-al--warn')) return 'markup differs from alert()';
       if (t.$('.gk-al__title')?.textContent !== 'Insurance ends in 3 days') return 'title';
+    },
+  },
+  {
+    name: 'Chat · messages, send and typing',
+    template: `<Chat :messages="msgs" :people="people" :typing="who" :on-send="(t) => { log(t); return Promise.resolve(); }" />
+      <button type="button" class="reply" @click="msgs = [...msgs, { id: 3, from: 'pim', text: 'Great, see you soon' }]">reply</button>
+      <button type="button" class="typing" @click="who = who ? false : ['pim']">typing</button>`,
+    setup: () => ({
+      msgs: ref<any[]>([{ id: 1, from: 'pim', text: 'Hi! Is the bike ready?' }, { id: 2, from: 'me', text: 'Yes, all set.', status: 'read' }]),
+      who: ref<any>(false), people: { pim: { name: 'Pim Wong', tone: 'rose' } },
+    }),
+    async check(root, t) {
+      if (t.$$('.gk-chat__row').length !== 2 || !t.$('.gk-chat__row.gk-is-me')) return 'rows wrong';
+      const inp = t.$<HTMLTextAreaElement>('.gk-chat__input')!;
+      inp.focus(); setField(inp, 'On my way'); await t.click('.gk-chat__send'); await t.sleep(500);
+      if (t.logged[0]?.[0] !== 'On my way' || t.$$('.gk-chat__row').length !== 3) return 'send did not work: ' + JSON.stringify(t.logged);
+      await t.click('.reply'); await t.tick(); await t.sleep(400);
+      if (!/Great, see you soon/.test(t.$('.gk-chat__log')!.textContent || '')) return 'new prop message not shown';
+      await t.click('.typing'); await t.tick(); await t.sleep(500);
+      const ty = t.$('.gk-chat__typing > div');
+      if (!ty || ty.hidden) return 'typing did not show';
+    },
+  },
+  {
+    name: 'Countdown · ends',
+    template: `<Countdown :to="to" labels="short" class="mine" @end="log('end')" />`,
+    setup: () => ({ to: Date.now() + 1500 }),
+    async check(root, t) {
+      const cd = t.$('.mine > .gk-cd')!;
+      if (!cd || cd.getAttribute('role') !== 'timer' || !t.$('.gk-cd__unit')) return 'no timer';
+      await t.sleep(2600);
+      if (!cd.classList.contains('gk-is-ended')) return 'not ended';
+      if (t.logged.filter((x) => x[0] === 'end').length !== 1) return 'end: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'CompareTable · v-model',
+    template: `<CompareTable v-model="plan" :plans="plans" :features="feats" highlight="plus" @select="(p) => log(p.id)" /><output>{{ plan }}</output>`,
+    setup: () => ({
+      plan: ref<any>(null),
+      plans: [{ id: 'basic', name: 'Basic', price: '฿250' }, { id: 'plus', name: 'Plus', price: '฿390' }, { id: 'pro', name: 'Pro', price: '฿520' }],
+      feats: [{ group: 'Ride' }, { label: 'Helmet', values: { basic: true, plus: true, pro: true } }, { label: 'Insurance', values: [false, 'Basic', 'Full'] }],
+    }),
+    async check(root, t) {
+      if (!t.$('table.gk-cmp__table') || t.$$('th.gk-cmp__plan').length !== 3 || !t.$('th.gk-is-featured[data-plan="plus"]')) return 'table markup wrong';
+      await t.click('.gk-cmp__cta[data-plan="pro"]'); await t.sleep(300); await t.tick();
+      if (t.$('output')!.textContent !== 'pro') return 'choosing did not reach v-model: ' + t.$('output')!.textContent;
+      t.state.plan.value = 'basic'; await t.tick(); await t.sleep(200);
+      if (t.$('.gk-cmp__cta[data-plan="basic"]')!.getAttribute('aria-pressed') !== 'true') return 'v-model did not choose';
+      if (t.logged.length !== 1) return 'select fired for a v-model change';
     },
   },
 ] satisfies Fixture[];

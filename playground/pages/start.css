@@ -75,3 +75,6 @@
 .st-stack__go { display: inline-flex; align-items: center; gap: 4px; margin-top: 8px; font-size: 12.5px; font-weight: 600; color: var(--gk-accent); }
 .st-stack__go svg { width: 14px; height: 14px; }
 @media (prefers-reduced-motion: reduce) { .st-stack, .st-stack:hover { transition: none; transform: none; } }
+
+/* intro video */
+.st-video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: var(--gk-r); background: #0d0f12; border: 1px solid var(--gk-line); object-fit: cover; }

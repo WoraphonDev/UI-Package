@@ -183,4 +183,41 @@ export interface TypingProps {
 /** <Typing :visible="typing" :names="['Pim']" /> — template ref → TypingHandle */
 export const Typing: GeckoComponent<TypingProps>;
 
+/* ---------- CopyButton ---------- */
+export interface CopyButtonHandle {
+  /** Copy now (as if pressed); true when it worked. */
+  copy(): Promise<boolean>;
+  readonly state: 'idle' | 'done' | 'failed';
+  readonly el: HTMLButtonElement;
+}
+export interface CopyButtonProps {
+  /** What goes to the clipboard: a string, or a function that returns it when pressed. */
+  text?: string | (() => string);
+  /** The word on it (default 'Copy'); with iconOnly, its accessible name. */
+  label?: string;
+  /** A round icon button. */
+  iconOnly?: boolean;
+  size?: '' | 'sm';
+  /** '' (soft, default) | 'ghost' | 'primary'. */
+  variant?: '' | 'ghost' | 'primary';
+  /** ms before it rolls back to "Copy" (1600; 0 = stays "Copied"). */
+  reset?: number;
+  words?: { copy?: string; copied?: string; failed?: string; announce?: string; label?: string };
+  onCopy?: (text: string) => void;
+  onError?: (text: string) => void;
+}
+/** <CopyButton :text="code" /> — template ref → CopyButtonHandle */
+export const CopyButton: GeckoComponent<CopyButtonProps>;
+export interface CopyFieldProps {
+  text?: string;
+  /** The button's name (default 'Copy'). */
+  label?: string;
+  /** Monospaced digits (default true). */
+  mono?: boolean;
+  words?: CopyButtonProps['words'];
+  onCopy?: (text: string) => void;
+}
+/** <CopyField text="123-4-56789-0" /> */
+export const CopyField: GeckoComponent<CopyFieldProps>;
+
 export {};

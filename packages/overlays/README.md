@@ -116,3 +116,22 @@ footerLink.onclick = () => cookies.open({ settings: true })
 Options: `categories: [{ id, label, text, required }]` (default necessary / analytics / marketing), `show`
 (`'auto'` or `false`), `mount`, `words: { label, title, text, accept, reject, settings, save, always, policy }`.
 CSS: `--gk-cookie-w`, `--gk-cookie-gap`.
+
+## Hover card
+Rest the pointer on a name and, after a short pause, a card rises with more about it. Moving to the next name glides
+the card across. Keyboard focus opens it too, Esc closes it, and you can move into the card to click a link in it.
+The trigger gets `aria-describedby`.
+```js
+import { hoverCard, hoverCardHTML } from '@gecko-ui-kit/overlays'
+
+hoverCard('.person-link', {
+  content: async (link) => {                          // HTML, an element, or a promise (a shimmer shows meanwhile)
+    const p = await fetch('/api/people/' + link.dataset.id).then((r) => r.json())
+    return hoverCardHTML({ title: p.name, sub: p.role, image: p.photo, body: p.about, meta: [['Bookings', p.bookings]] })
+  },
+})
+hoverCard('#bikes', { items: '[data-bike]', content: (row) => bikeCard(row.dataset.bike) })   // rows, now and later
+```
+Options: `delay` (450 ms), `hideDelay` (220 ms), `align` (`'start'`, `'center'`, `'end'`), `width` (300), `touch`
+(false: phones keep the link), `className`, `onOpen(trigger, card)`, `onClose(trigger)`. Handle: `open(trigger)`,
+`close()`, `isOpen`, `trigger`, `destroy()`. `hoverCardHTML({ title, sub, image, initials, tone, body, meta, cover })`.

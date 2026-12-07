@@ -708,3 +708,69 @@ export const Lightbox = defineComponent({
 export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightboxAll(el, o), {
   props: { ...anyProps('selector', 'zoom', 'maxZoom', 'words'), onChange: Function, onClose: Function },
 });
+
+/* ---------------- hover card ---------------- */
+
+/**
+ * <HoverCard><a :href="`/people/${p.id}`">{{ p.name }}</a><template #card><ProfileCard :person="p" /></template></HoverCard>
+ * Same as hoverCard(): rest the pointer (or keyboard focus) on the default slot and a small card grows out of it
+ * with the #card slot; between two HoverCards the open card glides across. delay (450 ms), hide-delay (220 ms),
+ * align ('start' | 'center' | 'end'), width (300), touch (false), card-class, @open, @close.
+ * Use HoverCardBody for the ready-made avatar / name / rows layout. Template ref → { open(), close(), isOpen, el }.
+ */
+export const HoverCard = defineComponent({
+  name: 'HoverCard',
+  props: { as: { type: String, default: 'span' }, ...anyProps('delay', 'hideDelay', 'align', 'width', 'cardClass'), touch: B, onOpen: Function, onClose: Function },
+  setup(props, { slots, expose }) {
+    const client = useClient();
+    const wrap = ref(null);
+    let box = null, cur = null;
+    expose({
+      open: () => cur?.open(wrap.value), close: () => cur?.close(),
+      get isOpen() { return !!cur?.isOpen && cur.trigger === wrap.value; }, get el() { return wrap.value; },
+    });
+    const start = () => {
+      O.bindEscape();
+      const o = { content: () => box, onOpen: () => props.onOpen?.(), onClose: () => props.onClose?.() };
+      for (const [k, v] of [['delay', props.delay], ['hideDelay', props.hideDelay], ['align', props.align], ['width', props.width], ['touch', props.touch], ['className', props.cardClass]]) if (v != null && v !== '') o[k] = v;
+      cur = O.hoverCard(wrap.value, o);
+    };
+    const stop = () => { const x = cur; cur = null; x?.destroy(); };
+    onMounted(() => {
+      box = holder();
+      start();
+      watch(() => [props.delay, props.hideDelay, props.align, props.width, props.touch, props.cardClass], () => { stop(); start(); });
+    });
+    onBeforeUnmount(stop);
+    return () => h(props.as, { ref: wrap, 'data-gecko': 'HoverCard' }, [
+      ...(slots.default?.() ?? []),
+      client.value && box ? into(box, slots.card?.()) : null,
+    ]);
+  },
+});
+
+/**
+ * <HoverCardBody title="Pim Wong" sub="Design lead" tone="rose" body="Usually replies within an hour." :meta="[['Bookings', '128']]" />
+ * The ready-made card layout of hoverCardHTML(): an avatar (image or initials), a name and a line under it, text
+ * and label / value rows. A default slot goes at the end.
+ */
+export const HoverCardBody = defineComponent({
+  name: 'HoverCardBody',
+  inheritAttrs: false,
+  props: { title: { type: String, default: '' }, sub: String, image: String, initials: String, tone: { type: String, default: 'indigo' }, body: String, meta: { type: Array, default: () => [] }, cover: String },
+  setup(props, { slots }) {
+    return () => {
+      const ini = props.initials || props.title.split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
+      return [
+        props.cover ? h('div', { class: 'gk-hcard__cover', style: { backgroundImage: `url('${props.cover}')` } }) : null,
+        h('div', { class: 'gk-hcard__head' }, [
+          props.image ? h('img', { class: 'gk-hcard__img', src: props.image, alt: '' }) : h('span', { class: `gk-av gk-av--lg gk-av--${props.tone}` }, ini),
+          h('span', { class: 'gk-hcard__who' }, [h('b', null, props.title), props.sub ? h('small', null, props.sub) : null]),
+        ]),
+        props.body ? h('p', { class: 'gk-hcard__body' }, props.body) : null,
+        props.meta.length ? h('dl', { class: 'gk-hcard__meta' }, props.meta.map(([k, v], i) => h('div', { key: i }, [h('dt', null, k), h('dd', null, v)]))) : null,
+        slots.default?.(),
+      ];
+    };
+  },
+});

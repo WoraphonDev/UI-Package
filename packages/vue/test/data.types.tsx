@@ -2,7 +2,8 @@
 import { ref } from 'vue';
 import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
-  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert,
+  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
+  type ChatHandle, type CountdownHandle, type CompareTableHandle, type ChatMessage,
   type AccordionHandle, type CarouselHandle, type KanbanHandle, type PaginationHandle, type VirtualListHandle, type SwipeHandle,
 } from '@gecko-ui-kit/vue';
 
@@ -14,6 +15,10 @@ const pg = ref<PaginationHandle>(); pg.value?.setTotal(30);
 const vl = ref<VirtualListHandle>(); vl.value?.scrollTo(100, { align: 'center' });
 const sw = ref<SwipeHandle>(); sw.value?.open('b1', 'end');
 
+const thread = ref<ChatMessage[]>([{ id: 1, from: 'pim', text: 'Hi' }]), tier = ref<string | number | null>('plus');
+const ch = ref<ChatHandle>(); ch.value?.add({ from: 'me', text: 'Yo', status: 'sending' }).typing(['pim']).scrollToEnd();
+const cdn = ref<CountdownHandle>(); cdn.value?.set(Date.now() + 1000).stop().start();
+const ct = ref<CompareTableHandle>(); ct.value?.select('pro');
 export const uses = [
   <Accordion modelValue={open.value} onUpdate:modelValue={(v: (string | number)[]) => (open.value = v)} items={[{ id: 'pay', title: 'Payment', sub: 'Cash or card' }]} multiple look="cards"
     onChange={(ids, a) => a.isOpen(ids[0])} onToggle={(id, isOpen) => id.length + Number(isOpen)} v-slots={{ content: ({ item }: { item: { id?: string | number } }) => String(item.id) }} />,
@@ -49,4 +54,9 @@ export const uses = [
   <Kanban columns={[]} />,
   // @ts-expect-error tone must be one of the alert tones
   <Alert tone="pink" />,
+  <Chat me="me" people={{ pim: { name: 'Pim' } }} messages={thread.value} onSend={(text) => fetch('/api/chat?' + text)} composer avatars={false} typing={['pim']} time={(d) => d.toISOString()} words={{ send: 'ส่ง' }} />,
+  <Countdown to="2026-12-31T00:00:00" units={['h', 'm', 's']} hideZero={false} labels="short" look="plain" size="lg" urgent={0} onEnd={() => {}} onTick={(ms) => ms} />,
+  <CompareTable modelValue={tier.value} onUpdate:modelValue={(v: string | number | null) => (tier.value = v)} plans={[{ id: 'basic', name: 'Basic', price: 250 }]} features={[{ group: 'Ride' }, { label: 'Helmet', values: [true] }]} highlight="basic" narrow={500} onSelect={(p) => p.name} />,
+  // @ts-expect-error look is cards or plain
+  <Countdown to={0} look="tiles" />,
 ];

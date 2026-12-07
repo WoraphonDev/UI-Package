@@ -401,3 +401,58 @@ export function useValidation(rules, { live = true, shake = true } = {}) {
   const reset = useCallback(() => setErrors({}), []);
   return { errors, field, validate, check, setError, reset, values };
 }
+
+/* ---------- inline edit, mentions, money and phone ---------- */
+
+/**
+ * <InlineEdit value={bike.name} onSave={(v) => api.rename(bike.id, v)} onChange={setName} label="Bike name" />
+ * Same as inlineEdit(el, options): click the text to change it where it is; Enter saves, Esc cancels. onSave may
+ * return a promise (throw, or return false / a message, to refuse). onChange(value) after a save.
+ * A new `value` is shown in place. ref → { value, editing, edit(), save(), cancel(), set(v), el }.
+ */
+export const InlineEdit = mounted('InlineEdit', withDefault(C.inlineEdit), {
+  tag: 'span',
+  update: inPlace({
+    defaultValue: null,
+    value: (ie, v) => { if (v !== undefined && String(v ?? '') !== ie.value) ie.set(v ?? ''); },
+  }),
+});
+
+/**
+ * <MentionInput people={team} value={text} onChange={(text, mentions) => setText(text)} placeholder="Type @ to mention" />
+ * Same as mentionInput(el, options): typing @ opens a list of people under the caret; picked names become tinted
+ * pills. people: a list or (query) => list | Promise<list>. onMention(person), onSubmit(text, mentions) on ⌘/Ctrl+Enter.
+ * ref → { value, mentions, set(text), insert(person), focus(), el }.
+ */
+export const MentionInput = mounted('MentionInput', withDefault(C.mentionInput), {
+  update: inPlace({
+    defaultValue: null,
+    people: (mi, v) => { mi.setPeople(v ?? []); },
+    value: (mi, v) => { if (v !== undefined && String(v ?? '') !== mi.value) mi.set(v ?? ''); },
+  }),
+});
+
+/**
+ * <MoneyInput value={price} onChange={(n) => setPrice(n)} currency="฿" label="Price per day" />
+ * Same as moneyInput(el, options): commas appear as you type and the caret stays put; leaving fills in the cents.
+ * onChange(number | null, text). ref → { value, text, set(n), focus(), el }.
+ */
+export const MoneyInput = mounted('MoneyInput', withDefault(C.moneyInput), {
+  update: inPlace({
+    defaultValue: null,
+    value: (mo, v) => { if (v !== undefined && (v == null ? null : +v) !== mo.value) mo.set(v); },
+  }),
+});
+
+/**
+ * <PhoneInput value={phone} onChange={(digits) => setPhone(digits)} prefix="+66" />
+ * Same as phoneInput(el, options): digits fall into their groups (081-234-5678) and a tick pops in when complete.
+ * pattern: '###-###-####' or (digits) => pattern. onChange(digits, text), onComplete(digits).
+ * ref → { value, text, complete, set(digits), focus(), el }.
+ */
+export const PhoneInput = mounted('PhoneInput', withDefault(C.phoneInput), {
+  update: inPlace({
+    defaultValue: null,
+    value: (ph, v) => { if (v !== undefined && String(v ?? '').replace(/\D/g, '') !== ph.value) ph.set(v ?? ''); },
+  }),
+});
