@@ -7,7 +7,7 @@
 panel while the page dims, parts marked with the same `data-expand="…"` (photo, name, price) fly from the card to their
 place in the panel, and the rest rises in. Closing shrinks it back into the card. The panel is a dialog (focus moves
 in, Tab stays inside, Esc / the dimmed page / `[data-close]` close it, focus returns to the card); a centred sheet on
-desktop, full screen on phones, or wherever you place it. Not on npm yet.
+desktop, full screen on phones, or wherever you place it. On npm.
 - `@gecko-ui-kit/motion` 0.11.0: new `expand(cards, panel, options)` and its CSS (`.gk-expand`, `--gk-expand-w`,
   `--gk-expand-h`).
 - `@gecko-ui-kit/react` 0.4.0 and `@gecko-ui-kit/vue` 0.4.0: new `CardExpand` (`value` / `v-model` = the open card's
