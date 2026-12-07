@@ -248,3 +248,20 @@ html.gk-is-theming::view-transition-old(root), html.gk-is-theming::view-transiti
 .gk-spotlight.gk-is-lit .gk-spotlight__card::before, .gk-spotlight.gk-is-lit .gk-spotlight__card::after { opacity: 1; }
 .gk-spotlight--no-ring .gk-spotlight__card::before, .gk-spotlight--no-fill .gk-spotlight__card::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .gk-spotlight__card::before, .gk-spotlight__card::after { transition: none; } }
+/* ---------- card expand (expand) ----------
+   The panel is a centred sheet (full screen on phones). Size it with --gk-expand-w / --gk-expand-h, or give
+   .gk-expand your own position and size: the card grows to wherever the panel sits. */
+.gk-expand { position: fixed; z-index: 85; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(var(--gk-expand-w, 640px), calc(100vw - 32px)); height: auto;
+  max-height: min(var(--gk-expand-h, 760px), calc(100dvh - 48px - var(--gk-safe-t, 0px) - var(--gk-safe-b, 0px)));
+  overflow: auto; overscroll-behavior: contain; background: var(--gk-card); color: var(--gk-ink);
+  border-radius: var(--gk-r-xl, 22px); box-shadow: var(--gk-shadow-3); outline: none; }
+.gk-expand[hidden] { display: none; }
+.gk-expand-backdrop { position: fixed; inset: 0; z-index: 84; background: rgba(10, 12, 18, .42); }
+.gk-expand-fly { position: fixed; inset: 0; z-index: 86; pointer-events: none; overflow: hidden; }
+.gk-expand-fly > * { will-change: transform, left, top, width, height; }
+.gk-expand-src { visibility: hidden; }
+@media (max-width: 640px) {
+  .gk-expand { left: 0; top: 0; transform: none; width: 100%; height: 100%; max-height: none; border-radius: 0;
+    padding-top: var(--gk-safe-t, 0px); padding-bottom: var(--gk-safe-b, 0px); }
+}

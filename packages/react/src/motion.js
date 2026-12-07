@@ -1,10 +1,11 @@
 'use client';
 /* Motions from @gecko-ui-kit/motion that wrap elements you already have: Rise (rise / slide / deal / reveal
-   entrances), Magnetic, Lift, Tilt, Spotlight and Marquee. Any other helper (flash, pop, shake, swap…) runs on
+   entrances), Magnetic, Lift, Tilt, Spotlight, Marquee and CardExpand. Any other helper (flash, pop, shake, swap…) runs on
    your own element with useMotion(fn, options) from the core. */
-import { Children, forwardRef, useEffect, useImperativeHandle, useRef } from 'react';
+import { Children, Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
-import { h, cx, same, changedOnly, useLatest, useIsoLayoutEffect, enhancer } from './core.js';
+import { h, cx, same, changedOnly, useLatest, useControllable, useIsoLayoutEffect, enhancer } from './core.js';
 
 /* ---------------- Rise ---------------- */
 
@@ -174,3 +175,78 @@ export const Marquee = forwardRef(function Marquee({ as, listAs = 'ul', classNam
   return h(as || 'div', { ref: el, ...dom, className: cx(own, kept), style: gap ? { ...gap, ...style } : style },
     h(listAs, { className: 'gk-marquee__list' }, Children.map(children, (c) => (c == null || typeof c === 'boolean' ? null : h(item, null, c)))));
 });
+
+/* ---------------- CardExpand ---------------- */
+
+const XP_KEYS = ['duration', 'ease', 'shared', 'content', 'backdrop', 'lock'];
+/**
+ * <CardExpand value={openId} onChange={setOpenId} panel={(id) => <BikeDetail bike={byId[id]} />} panelLabel="Bike details"
+ *             className="gk-grid">
+ *   {bikes.map((b) => <button key={b.id} data-value={b.id} className="gk-card">…<b data-expand="name">{b.name}</b></button>)}
+ * </CardExpand>
+ * Same as expand(cards, panel, options): a click on a card (an element with data-value, or `items`) grows it into a
+ * detail panel; parts with the same data-expand="…" in the card and the panel fly across. The panel is drawn by
+ * panel(value) into an element at the end of <body> (a dialog). value: the open card's data-value (a string), or
+ * null when closed; defaultValue for uncontrolled use. Esc, the backdrop or any [data-close] closes it.
+ * ref → { open(value), close(), isOpen, el, panel }.
+ */
+export const CardExpand = forwardRef(function CardExpand({ as, value, defaultValue = null, onChange, panel, panelClassName, panelLabel,
+  items, onOpen, onClose, onOpened, onClosed, children, ...props }, ref) {
+  const o = {}, dom = {};
+  for (const k in props) { if (XP_KEYS.includes(k)) { if (props[k] !== undefined) o[k] = props[k]; } else dom[k] = props[k]; }
+  const [cur, set] = useControllable(value === undefined ? undefined : value == null ? null : String(value), defaultValue == null ? null : String(defaultValue), onChange);
+  const [shown, setShown] = useState(cur);                   // what the panel draws (kept while it closes)
+  const [box, setBox] = useState(null);                      // the panel element, made in the browser
+  const el = useRef(null), ex = useRef(null), drawn = useRef(null), lastCls = useRef('');
+  const cb = useLatest({ set, cur, onOpen, onClose, onOpened, onClosed, items });
+  const display = cur ?? shown;
+  drawn.current = display;
+  const cardOf = (v) => (v == null ? null : cards().find((c) => c.dataset.value === String(v)) ?? null);
+  const cards = () => { const root = el.current; if (!root) return []; const sel = cb.current.items; return sel ? [...root.querySelectorAll(sel)] : [...root.querySelectorAll(':scope > [data-value]')]; };
+
+  useImperativeHandle(ref, () => ({
+    open: (v) => { const c = cardOf(v); if (c) ex.current?.open(c); },
+    close: () => ex.current?.close(),
+    get isOpen() { return !!ex.current?.isOpen; },
+    get el() { return el.current; },
+    get panel() { return box; },
+  }), [box]);
+
+  useIsoLayoutEffect(() => {
+    const p = document.createElement('div');
+    document.body.append(p);
+    setBox(p);
+    const v = (card) => card.dataset.value ?? null;
+    ex.current = M.expand(cards, p, {
+      ...o,
+      fill: (_, card) => { const x = v(card); if (drawn.current !== x) flushSync(() => setShown(x)); },
+      onOpen: (card) => { const x = v(card); setShown(x); if (cb.current.cur !== x) cb.current.set(x); cb.current.onOpen?.(x); },
+      onClose: (card) => { if (cb.current.cur != null) cb.current.set(null); cb.current.onClose?.(v(card)); },
+      onOpened: (card) => cb.current.onOpened?.(v(card)),
+      onClosed: (card) => { setShown(null); cb.current.onClosed?.(v(card)); },
+    });
+    return () => { ex.current?.destroy(); ex.current = null; p.remove(); setBox(null); lastCls.current = ''; };
+  }, []);
+
+  // options, new cards and the panel's class / label, after every render
+  useIsoLayoutEffect(() => {
+    const x = ex.current; if (!x || !box) return;
+    x.set(o);
+    const was = (lastCls.current || '').split(/\s+/).filter(Boolean), now = (panelClassName || '').split(/\s+/).filter(Boolean);
+    box.classList.remove(...was.filter((c) => !now.includes(c))); if (now.length) box.classList.add(...now);
+    lastCls.current = panelClassName;
+    if (panelLabel) box.setAttribute('aria-label', panelLabel); else box.removeAttribute('aria-label');
+  });
+  // value from outside: open that card, or close
+  useIsoLayoutEffect(() => {
+    const x = ex.current; if (!x || !box) return;
+    if (cur == null) { if (x.isOpen) x.close(); return; }
+    if (x.isOpen && x.card?.dataset.value === cur) return;
+    const c = cardOf(cur); if (c) x.open(c);
+  }, [cur, box]);
+
+  return h(Fragment, null,
+    h(as || 'div', { ref: el, ...dom }, children),
+    box && display != null && panel ? createPortal(typeof panel === 'function' ? panel(display) : panel, box) : null);
+});
+CardExpand.displayName = 'CardExpand';

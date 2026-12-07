@@ -136,4 +136,41 @@ export default [
       if (!el.classList.contains('gk-marquee')) return 'class lost';
     },
   },
+  {
+    name: 'CardExpand · v-model, #panel slot, data-close, template ref',
+    template: `<CardExpand ref="x" v-model="open" class="bikes" :duration="0.3" panel-class="bike-panel" panel-label="Bike details" @change="(v) => log('change', v)" @closed="(v) => log('closed', v)">
+      <button v-for="b in bikes" :key="b.id" type="button" :data-value="b.id" class="gk-card"><b data-expand="name">{{ b.name }}</b></button>
+      <template #panel="{ value }">
+        <h3 data-expand="name">{{ bikes.find((b) => b.id === value).name }}</h3><p class="price">฿{{ bikes.find((b) => b.id === value).price }}</p>
+        <button type="button" data-close @click="log('x')">Close</button>
+      </template>
+    </CardExpand>
+    <button type="button" class="open-b2" @click="open = 'b2'">b2</button>
+    <button type="button" class="ref-close" @click="x.close()">close</button>`,
+    setup: () => ({ open: ref<string | null>(null), x: ref(), bikes: [{ id: 'b1', name: 'Click 125', price: 350 }, { id: 'b2', name: 'PCX 160', price: 550 }] }),
+    async check(root, t) {
+      const panel = () => document.querySelector<HTMLElement>('.bike-panel');
+      if (!panel() || panel()!.hidden !== true || panel()!.getAttribute('role') !== 'dialog' || panel()!.getAttribute('aria-label') !== 'Bike details') return 'no hidden dialog panel at the end of <body>';
+      const cards = t.$$('.bikes > [data-value]');
+      if (cards.length !== 2 || cards[0].getAttribute('aria-expanded') !== 'false') return 'cards not wired';
+      await t.click(cards[1]);
+      if (!(await until(() => panel()!.hidden === false && panel()!.querySelector('h3')?.textContent === 'PCX 160'))) return 'click did not open the right card';
+      if (t.state.open.value !== 'b2' || JSON.stringify(t.logged[0]) !== '["change","b2"]') return 'v-model / @change not set: ' + JSON.stringify(t.logged);
+      if (!(await until(() => panel()!.contains(document.activeElement)))) return 'focus did not move into the panel';
+      panel()!.querySelector<HTMLElement>('[data-close]')!.click();
+      if (!t.logged.some((l) => l[0] === 'x')) return 'Vue @click inside the panel lost';
+      if (!(await until(() => panel()!.hidden === true))) return '[data-close] did not close it';
+      if (t.state.open.value !== null || !t.logged.some((l) => l[0] === 'closed' && l[1] === 'b2')) return 'close not reported: ' + JSON.stringify(t.logged);
+      if (document.activeElement !== cards[1]) return 'focus did not go back to the card';
+      await t.click('.open-b2'); await t.tick();
+      if (!(await until(() => panel()!.hidden === false && panel()!.querySelector('.price')?.textContent === '฿550'))) return 'v-model from outside did not open it';
+      await t.click('.ref-close');
+      if (!(await until(() => panel()!.hidden === true))) return 'ref.close() did not close it';
+      await t.click(cards[0]);
+      await until(() => panel()!.hidden === false);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (!(await until(() => panel()!.hidden === true))) return 'Esc did not close it';
+      if (document.querySelector('.gk-expand-backdrop, .gk-expand-fly') || document.documentElement.style.overflow) return 'backdrop or scroll lock left behind';
+    },
+  },
 ] satisfies Fixture[];

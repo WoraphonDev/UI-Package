@@ -1,11 +1,14 @@
 /* Types: never run, only type-checked (npm run check:vue). One line per component with its main props. */
 import { ref } from 'vue';
-import { Rise, Magnetic, Lift, Tilt, Spotlight, Marquee, type MarqueeHandle } from '@gecko-ui-kit/vue';
+import { Rise, Magnetic, Lift, Tilt, Spotlight, Marquee, CardExpand, type MarqueeHandle, type CardExpandHandle } from '@gecko-ui-kit/vue';
 
 const btn = ref<HTMLButtonElement | null>(null);
 const m = ref<MarqueeHandle>();
 m.value?.toggle(); m.value?.el.focus();
 const paused: boolean | undefined = m.value?.paused;
+const xp = ref<CardExpandHandle>();
+xp.value?.open('b1'); xp.value?.close();
+export const xpOpen: boolean | undefined = xp.value?.isOpen;
 
 export const uses = [
   <Rise kind="slide" x={-24} y={12} stagger={0.04} delay={0.1} duration={0.5} animateNew={false} as="ul" class="gk-grid"><li>Honda Click</li></Rise>,
@@ -15,6 +18,9 @@ export const uses = [
   <Tilt max={12} glare scale={1.05} as="article">Lamp</Tilt>,
   <Spotlight size={300} follow={0.2} border={false} fill items=".gk-card" class="plans"><div class="gk-card">Day</div></Spotlight>,
   <Marquee aria-label="Partners" speed={50} direction="right" gap="2rem" fade={false} pauseOnHover button={btn} words={{ pause: 'Stop' }} paused={paused} listAs="ol">Lantern</Marquee>,
+  <CardExpand modelValue="b1" onUpdate:modelValue={(v: string | null) => v} duration={0.5} ease="power3.inOut" shared={false} backdrop lock={false} panelClass="bike-panel" panelLabel="Bike" items=".bike" onClosed={(v) => v}><button data-value="b1">Click</button></CardExpand>,
+  // @ts-expect-error duration must be a number
+  <CardExpand duration="slow" />,
   // @ts-expect-error kind is one of rise / slide / deal / reveal
   <Rise kind="bounce" />,
   // @ts-expect-error speed must be a number

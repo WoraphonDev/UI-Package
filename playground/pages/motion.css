@@ -385,6 +385,45 @@
 .mo-tile3:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 3px; }
 @media (max-width: 520px) { .mo-tiles { grid-template-columns: 1fr; } .mo-tile3 { min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; } }
 
+/* ---------- card expand ---------- */
+.mo-xp { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 560px; }
+.mo-xp__card { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; align-items: center; gap: 4px 12px; padding: 10px; text-align: left; font: inherit; color: inherit; cursor: pointer; border: 1px solid var(--gk-line); transition: box-shadow .2s, border-color .2s; }
+.mo-xp__card:hover { border-color: var(--gk-line-2); box-shadow: var(--gk-shadow-2); }
+.mo-xp__card:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.mo-xp__photo, .mo-xp__hero { display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--gk-c) 80%, #fff), var(--gk-c)); }
+.mo-xp__photo { grid-row: span 2; width: 64px; height: 64px; border-radius: var(--gk-r-sm); }
+.mo-xp__photo .mo-xp__ic svg { width: 30px; height: 30px; }
+.mo-xp__meta { display: grid; gap: 2px; min-width: 0; }
+.mo-xp__meta > b { font-size: 15px; font-weight: var(--gk-w-heavy); letter-spacing: -.01em; justify-self: start; }
+.mo-xp__meta small, .mo-xp__price small { color: var(--gk-muted); font-size: 12px; font-weight: var(--gk-w-medium); }
+.mo-xp__price { font-size: 14px; font-weight: var(--gk-w-bold); font-variant-numeric: tabular-nums; }
+.mo-xp__card .gk-tag { justify-self: start; }
+.mo-xp__panel { --gk-expand-w: 520px; }
+.mo-xp__hero { width: 100%; aspect-ratio: 16 / 8; border-radius: 0; }
+.mo-xp__hero .mo-xp__ic svg { width: 88px; height: 88px; }
+.mo-xp__x { position: absolute; top: calc(12px + var(--gk-safe-t, 0px)); right: 12px; background: rgba(255, 255, 255, .9); color: #111; }
+.mo-xp__in { display: grid; gap: 10px; padding: 20px 22px 22px; }
+.mo-xp__headrow { display: flex; align-items: center; gap: 10px; }
+.mo-xp__headrow h3 { margin: 0; flex: 1; font-size: 24px; font-weight: var(--gk-w-black); letter-spacing: -.02em; }
+.mo-xp__headrow .mo-xp__price { font-size: 20px; }
+.mo-xp__desc { margin: 0; color: var(--gk-muted); line-height: 1.5; }
+.mo-xp__in h4 { margin: 6px 0 0; font-size: 12px; font-weight: var(--gk-w-bold); letter-spacing: .06em; text-transform: uppercase; color: var(--gk-muted); }
+.mo-xp__specs { display: grid; gap: 6px; margin: 0 0 8px; padding: 0; list-style: none; }
+.mo-xp__specs li { display: flex; align-items: center; gap: 8px; }
+.mo-xp__specs svg { width: 16px; height: 16px; color: var(--gk-good); }
+.mo-xp--tasks { grid-template-columns: 1fr; max-width: 420px; gap: 10px; }
+.mo-xp__task { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 10px; padding: 14px 16px; cursor: pointer; border: 1px solid var(--gk-line); }
+.mo-xp__task:hover { box-shadow: var(--gk-shadow-2); }
+.mo-xp__task:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.mo-xp__task > b { font-size: 14px; font-weight: var(--gk-w-bold); justify-self: start; }
+.mo-xp__task small, .mo-xp__due { display: inline-flex; align-items: center; gap: 4px; color: var(--gk-muted); font-size: 12px; }
+.mo-xp__task small svg, .mo-xp__due svg { width: 13px; height: 13px; }
+.mo-xp__st { grid-column: 2; font-size: 12px; color: var(--gk-c); font-weight: var(--gk-w-semibold); }
+.mo-xp__task small { grid-row: 1; grid-column: 3; }
+.mo-xp__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--gk-c); }
+.mo-xp__panel--task .mo-xp__headrow h3 { font-size: 20px; }
+.mo-xp__due { margin: 0 0 8px; font-size: 13px; }
+@media (max-width: 520px) { .mo-xp { grid-template-columns: 1fr; } }
 /* ---------- spotlight ---------- */
 .mo-spot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 520px; }
 .mo-spot__card { display: grid; align-content: start; gap: 4px; padding: 16px; }

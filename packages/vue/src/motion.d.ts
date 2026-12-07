@@ -1,4 +1,4 @@
-import type { Ref } from 'vue';
+import type { Ref, VNodeChild } from 'vue';
 import type { GeckoComponent, EnhancerProps, DefaultSlot } from './core.js';
 
 /* ---------------- Rise ---------------- */
@@ -123,5 +123,54 @@ export interface MarqueeHandle {
 }
 /** <Marquee aria-label="Partners">…items…</Marquee> — an endless sideways strip; each child is one item. Template ref → MarqueeHandle. */
 export const Marquee: GeckoComponent<MarqueeProps, DefaultSlot>;
+
+/* ---------------- CardExpand ---------------- */
+
+export interface CardExpandProps {
+  /** Element to render around the cards ('div'). */
+  as?: string;
+  /** The open card's data-value, or null when closed; use v-model. */
+  modelValue?: string | number | null;
+  /** The card open at first (without v-model). */
+  defaultValue?: string | number | null;
+  'onUpdate:modelValue'?: (value: string | null) => void;
+  /** Called with the card's data-value when one opens, and null when it closes. */
+  onChange?: (value: string | null) => void;
+  /** Extra class on the panel (it always has gk-expand). Size: --gk-expand-w / --gk-expand-h. */
+  panelClass?: string | Record<string, boolean> | (string | Record<string, boolean>)[];
+  /** The dialog's name for screen readers. */
+  panelLabel?: string;
+  /** The cards: a selector inside (default: the children that have data-value). */
+  items?: string;
+  /** Seconds to open; closing takes 0.8 of it (0.6). */
+  duration?: number;
+  /** How the surface grows ('expo.out'). */
+  ease?: string;
+  /** Parts with the same data-expand="…" in the card and the panel fly between them (true). */
+  shared?: boolean;
+  /** What rises in once it opens: a selector inside the panel (default: the panel's children). */
+  content?: string;
+  /** Dim the page behind; a click on it closes (true). */
+  backdrop?: boolean;
+  /** The page behind does not scroll while it is open (true). */
+  lock?: boolean;
+  /** When a card starts to open / close, and when the animation has finished. */
+  onOpen?: (value: string | null) => void;
+  onClose?: (value: string | null) => void;
+  onOpened?: (value: string | null) => void;
+  onClosed?: (value: string | null) => void;
+}
+export interface CardExpandHandle {
+  /** Open the card with this data-value. */
+  open(value: string | number): void;
+  close(): void;
+  readonly isOpen: boolean;
+  /** The element around the cards. */
+  readonly el: HTMLElement | null;
+  /** The panel element (at the end of <body>). */
+  readonly panel: HTMLElement | null;
+}
+/** <CardExpand v-model="openId">…cards with data-value…<template #panel="{ value }">…</template></CardExpand> — a card grows into its detail panel. Template ref → CardExpandHandle. */
+export const CardExpand: GeckoComponent<CardExpandProps, { default?: () => VNodeChild; panel?: (scope: { value: string }) => VNodeChild }>;
 
 export {};

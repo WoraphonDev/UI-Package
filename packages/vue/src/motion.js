@@ -1,9 +1,9 @@
 /* Motions from @gecko-ui-kit/motion that wrap elements you already have: Rise (rise / slide / deal / reveal
-   entrances), Magnetic, Lift, Tilt, Spotlight and Marquee. Any other helper (flash, pop, shake, swap…) runs on
+   entrances), Magnetic, Lift, Tilt, Spotlight, Marquee and CardExpand. Any other helper (flash, pop, shake, swap…) runs on
    your own element with useMotion(fn, options) from the core. */
-import { defineComponent, ref, unref, isVNode, onMounted, onBeforeUpdate, onUpdated, onBeforeUnmount, normalizeClass, Fragment, Comment, Text } from 'vue';
+import { defineComponent, ref, shallowRef, unref, isVNode, watch, nextTick, onMounted, onBeforeUpdate, onUpdated, onBeforeUnmount, normalizeClass, Fragment, Comment, Text, Teleport } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
-import { h, B, ANY, anyProps, enhancer, same, changedOnly, vnodeKey } from './core.js';
+import { h, B, ANY, anyProps, enhancer, same, changedOnly, vnodeKey, useModel, modelProps } from './core.js';
 
 /* ---------------- Rise ---------------- */
 
@@ -211,6 +211,96 @@ export const Marquee = defineComponent({
       const item = props.listAs === 'ul' || props.listAs === 'ol' ? 'li' : 'div';
       return h(props.as || 'div', { ref: el, class: own, style: gap },
         [h(props.listAs || 'ul', { class: 'gk-marquee__list' }, list.map((c, i) => h(item, { key: isVNode(c) && c.key != null ? c.key : '_' + i }, [c])))]);
+    };
+  },
+});
+
+/* ---------------- CardExpand ---------------- */
+
+const XP_KEYS = ['duration', 'ease', 'shared', 'content', 'backdrop', 'lock'];
+const str = (v) => (v == null ? null : String(v));
+/**
+ * <CardExpand v-model="openId" panel-label="Bike details" class="gk-grid">
+ *   <button v-for="b in bikes" :key="b.id" :data-value="b.id" class="gk-card">…<b data-expand="name">{{ b.name }}</b></button>
+ *   <template #panel="{ value }"><BikeDetail :bike="byId[value]" /></template>
+ * </CardExpand>
+ * Same as expand(cards, panel, options): a click on a card (an element with data-value, or `items`) grows it into a
+ * detail panel; parts with the same data-expand="…" in the card and the panel fly across. The #panel slot is drawn
+ * into an element at the end of <body> (a dialog). v-model: the open card's data-value (a string), or null when
+ * closed. Esc, the backdrop or any [data-close] closes it. Template ref → { open(value), close(), isOpen, el, panel }.
+ */
+export const CardExpand = defineComponent({
+  name: 'CardExpand',
+  inheritAttrs: false,
+  props: {
+    ...modelProps(), as: String, items: String, panelClass: ANY, panelLabel: String,
+    ...anyProps('duration', 'ease', 'content'), shared: B, backdrop: B, lock: B,
+    onChange: Function, onOpen: Function, onClose: Function, onOpened: Function, onClosed: Function,
+  },
+  setup(props, { slots, attrs, expose }) {
+    const [model, set] = useModel(props, { initial: null });
+    const value = () => str(model.value);
+    const shown = ref(null), box = shallowRef(null), el = ref(null);
+    let ex = null, lastCls = [];
+    const display = () => value() ?? shown.value;
+    const cards = () => { const root = el.value; if (!root) return []; return props.items ? [...root.querySelectorAll(props.items)] : [...root.querySelectorAll(':scope > [data-value]')]; };
+    const cardOf = (v) => (v == null ? null : cards().find((c) => c.dataset.value === String(v)) ?? null);
+    const opts = () => { const o = {}; for (const k of XP_KEYS) if (props[k] !== undefined) o[k] = props[k]; return o; };
+    const v = (card) => card.dataset.value ?? null;
+    const sync = () => {
+      if (!ex || !box.value) return;
+      ex.set(opts());
+      const now = normalizeClass(props.panelClass).split(/\s+/).filter(Boolean);
+      box.value.classList.remove(...lastCls.filter((c) => !now.includes(c))); if (now.length) box.value.classList.add(...now);
+      lastCls = now;
+      if (props.panelLabel) box.value.setAttribute('aria-label', props.panelLabel); else box.value.removeAttribute('aria-label');
+    };
+    const follow = (x) => {
+      if (!ex) return;
+      if (x == null) { if (ex.isOpen) ex.close(); return; }
+      if (ex.isOpen && ex.card?.dataset.value === x) return;
+      const c = cardOf(x); if (c) ex.open(c);
+    };
+
+    expose(new Proxy({}, {
+      get(t, k) {
+        if (k in t) return t[k];
+        if (k === 'open') return (x) => { const c = cardOf(x); if (c) ex?.open(c); };
+        if (k === 'close') return () => ex?.close();
+        if (k === 'isOpen') return !!ex?.isOpen;
+        if (k === 'el') return el.value;
+        if (k === 'panel') return box.value;
+        return undefined;
+      },
+      has(t, k) { return k in t || ['open', 'close', 'isOpen', 'el', 'panel'].includes(k); },
+    }));
+
+    onMounted(() => {
+      const p = document.createElement('div');
+      document.body.append(p);
+      box.value = p;
+      ex = M.expand(cards, p, {
+        ...opts(),
+        // the #panel slot is drawn on Vue's next update: open once it is there
+        fill: (_, card) => { const x = v(card); if (display() !== x) { shown.value = x; return nextTick(); } },
+        onOpen: (card) => { const x = v(card); shown.value = x; if (value() !== x) set(x); props.onOpen?.(x); },
+        onClose: (card) => { if (value() != null) set(null); props.onClose?.(v(card)); },
+        onOpened: (card) => props.onOpened?.(v(card)),
+        onClosed: (card) => { shown.value = null; props.onClosed?.(v(card)); },
+      });
+      sync();
+      if (value() != null) nextTick(() => follow(value()));
+    });
+    watch(value, follow, { flush: 'post' });
+    onUpdated(() => { sync(); ex?.refresh(); });
+    onBeforeUnmount(() => { ex?.destroy(); ex = null; box.value?.remove(); box.value = null; });
+
+    return () => {
+      const x = display();
+      return [
+        h(props.as || 'div', { ...attrs, ref: el }, slots.default?.()),
+        box.value && x != null && slots.panel ? h(Teleport, { to: box.value }, slots.panel({ value: x })) : null,
+      ];
     };
   },
 });

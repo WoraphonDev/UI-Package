@@ -2,6 +2,19 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.32.0 — 2026-12-07
+**New motion: Card expand.** Tap a card and it grows into its detail panel: the surface swells from the card to the
+panel while the page dims, parts marked with the same `data-expand="…"` (photo, name, price) fly from the card to their
+place in the panel, and the rest rises in. Closing shrinks it back into the card. The panel is a dialog (focus moves
+in, Tab stays inside, Esc / the dimmed page / `[data-close]` close it, focus returns to the card); a centred sheet on
+desktop, full screen on phones, or wherever you place it. Not on npm yet.
+- `@gecko-ui-kit/motion` 0.11.0: new `expand(cards, panel, options)` and its CSS (`.gk-expand`, `--gk-expand-w`,
+  `--gk-expand-h`).
+- `@gecko-ui-kit/react` 0.4.0 and `@gecko-ui-kit/vue` 0.4.0: new `CardExpand` (`value` / `v-model` = the open card's
+  `data-value`; the panel's content from `panel={(id) => …}` / the `#panel` slot).
+- `@gecko-ui-kit/components` 0.23.1, `@gecko-ui-kit/overlays` 0.8.1, `@gecko-ui-kit/shell` 0.4.1: ask for motion 0.11.
+- Playground: new page Motion → Card expand.
+
 ## 0.31.0 — 2026-12-06
 **Phone apps: Gecko keeps clear of the notch, rounded corners and home bar.** The kit already runs in a phone app made
 from a web page (a PWA, or a Next.js / Nuxt site wrapped by Capacitor); now nothing hides under the phone's edges when

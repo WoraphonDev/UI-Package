@@ -208,6 +208,32 @@ const mqRow = (list) => `<ul>${list.map(([n, s, h]) => `<li class="mo-mq__logo">
 const SPOT_FEATURES = [['bike', 'Serviced weekly', 'Brakes, tyres and chain checked every Monday.'], ['lock', 'Lock included', 'A strong lock and a spare key with every bike.'], ['pin', 'Three shops', 'Pick up at one, drop off at another.'], ['clock', 'Open 7 to 7', 'Every day, holidays too.']];
 const SPOT_PLANS = [['Hour', '฿80', 'Short trips around town'], ['Day', '฿350', 'The whole river loop'], ['Week', '฿1,900', 'Your bike for the trip']];
 
+/* Card expand demo: bikes (en / th) and tasks */
+const XP_BIKES = {
+  en: [['Click 125', '฿350', 'amber', 'Free', 'Light, easy scooter for the old town. Fits two helmets under the seat.', ['125 cc', 'Automatic', '2 helmets']],
+    ['PCX 160', '฿550', 'teal', 'Free', 'Roomy and smooth on longer rides. USB charger and a big seat box.', ['160 cc', 'Automatic', 'USB charger']],
+    ['Wave 110', '฿250', 'rose', 'Rented', 'The thrifty classic: goes all day on one tank of fuel.', ['110 cc', 'Semi-auto', 'Front basket']],
+    ['Fino Retro', '฿300', 'violet', 'Free', 'A pretty retro scooter for café hopping and photos.', ['115 cc', 'Automatic', 'Retro mirrors']]],
+  th: [['Click 125', '฿350', 'amber', 'ว่าง', 'สกูตเตอร์เบา ขี่ง่ายในเมืองเก่า ใต้เบาะใส่หมวกได้สองใบ', ['125 ซีซี', 'ออโต้', 'หมวก 2 ใบ']],
+    ['PCX 160', '฿550', 'teal', 'ว่าง', 'นั่งสบาย นุ่มนวล เหมาะกับทางไกล มีช่องชาร์จ USB และเบาะใหญ่', ['160 ซีซี', 'ออโต้', 'ชาร์จ USB']],
+    ['Wave 110', '฿250', 'rose', 'ถูกเช่า', 'รุ่นคลาสสิกประหยัดน้ำมัน เติมถังเดียวขี่ได้ทั้งวัน', ['110 ซีซี', 'กึ่งออโต้', 'ตะกร้าหน้า']],
+    ['Fino Retro', '฿300', 'violet', 'ว่าง', 'สกูตเตอร์เรโทรน่ารัก เหมาะตระเวนคาเฟ่และถ่ายรูป', ['115 ซีซี', 'ออโต้', 'กระจกเรโทร']]],
+};
+const XP_W = { en: { day: '/ day', book: 'Book this bike', close: 'Close', label: 'Bike details', specs: 'What you get' }, th: { day: '/ วัน', book: 'จองคันนี้', close: 'ปิด', label: 'รายละเอียดรถ', specs: 'สิ่งที่ได้' } };
+const XP_TASKS = [['Fix the booking calendar', 'Doing', 'sky', 'Bookings that end after midnight show on the wrong day.', 'Today'], ['Write the return checklist', 'To do', 'amber', 'Fuel, scratches, helmets and keys: one list for every return.', 'Fri'], ['New price list', 'Review', 'violet', 'Weekend prices go up by ฿50 from next month.', 'Mon']];
+const XP_SPOTS = { centre: '', side: `left: auto; right: 16px; top: 16px; bottom: 16px; transform: none; width: min(420px, calc(100vw - 32px)); max-height: none;`, full: `left: 0; top: 0; transform: none; width: 100%; height: 100%; max-height: none; border-radius: 0;` };
+const XP_EASES = [['expo.out', 'Snappy'], ['power3.inOut', 'Smooth'], ['back.out(1.2)', 'Bouncy']];
+const xpPanelBike = (w) => `<div class="mo-xp__panel" hidden aria-label="${w.label}">
+  <div class="mo-xp__hero" data-expand="photo"><span class="mo-xp__ic">${icon('moto')}</span></div>
+  <button type="button" class="gk-iconbtn mo-xp__x" data-close aria-label="${w.close}">${icon('close')}</button>
+  <div class="mo-xp__in">
+    <div class="mo-xp__headrow"><h3 data-expand="name"></h3><b class="mo-xp__price" data-expand="price"></b></div>
+    <p class="mo-xp__desc"></p>
+    <h4>${w.specs}</h4><ul class="mo-xp__specs"></ul>
+    ${C.btn(w.book, { variant: 'primary', block: true, icon: 'calendar' })}
+  </div>
+</div>`;
+
 export default {
   indicator: {
     title: 'Stretchy indicator',
@@ -2745,6 +2771,133 @@ spotlight('.plans', { size: 300${c.focus ? '' : ', focus: false'} })${c.focus ? 
       ['--gk-spot-c · --gk-spot-ring', 'Colour of the light (default <code>--gk-accent</code>) and thickness of the lit edge (1.5px).'],
     ],
     notes: '<p>The light is drawn with the cards’ <code>::before</code> (the edge) and <code>::after</code> (the glow), so those two are taken; the cards get <code>position: relative</code>. It is decoration only: nothing is announced and nothing in the cards changes. Touch is ignored, since there is no hover there. With reduced motion the light sits right on the pointer with no glide and no fade.</p>',
+  },
+  expand: {
+    title: 'Card expand',
+    lead: 'Tap a card and it <b>grows into its detail view</b>. The photo, name and price fly from the card to their place in the panel, the rest of the details rise in, and closing shrinks it back into the card. Made for lists on phones: bikes, tasks, orders, people.',
+    examples: [
+      {
+        title: 'Bike list',
+        desc: 'Tap a bike. Close with ✕, Esc or a tap on the dimmed page.',
+        stage: { height: 400 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'range', key: 'dur', label: 'Duration', min: 0.3, max: 1.4, step: 0.05, value: 0.6, unit: ' s' },
+          { type: 'seg', key: 'ease', label: 'Feel', options: XP_EASES, value: 'expo.out' },
+          { type: 'switch', key: 'shared', label: 'Fly the shared parts', value: true },
+          { type: 'switch', key: 'backdrop', label: 'Dim the page', value: true },
+        ],
+        html: (c) => {
+          const w = XP_W[c.lang];
+          return `<div class="mo-xp">${XP_BIKES[c.lang].map(([n, p, h, st], i) => `<button type="button" class="gk-card mo-xp__card" data-i="${i}" style="--gk-c:var(--gk-hue-${h})">
+            <span class="mo-xp__photo" data-expand="photo"><span class="mo-xp__ic">${icon('moto')}</span></span>
+            <span class="mo-xp__meta"><b data-expand="name">${n}</b><span><b class="mo-xp__price" data-expand="price">${p}</b> <small>${w.day}</small></span></span>
+            ${C.tag(st, i === 2 ? 'warn' : 'good')}
+          </button>`).join('')}</div>${xpPanelBike(w)}`;
+        },
+        mount: (stage, c) => {
+          const panel = stage.querySelector('.mo-xp__panel'), w = XP_W[c.lang];
+          document.body.append(panel);
+          const ex = M.expand(stage.querySelectorAll('.mo-xp__card'), panel, {
+            duration: c.dur, ease: c.ease, shared: c.shared, backdrop: c.backdrop,
+            fill: (p, card) => {
+              const [n, pr, h, , d, specs] = XP_BIKES[c.lang][+card.dataset.i];
+              p.style.setProperty('--gk-c', `var(--gk-hue-${h})`);
+              p.querySelector('h3').textContent = n;
+              p.querySelector('.mo-xp__price').innerHTML = `${pr} <small>${w.day}</small>`;
+              p.querySelector('.mo-xp__desc').textContent = d;
+              p.querySelector('.mo-xp__specs').innerHTML = specs.map((x) => `<li>${icon('check')}${esc(x)}</li>`).join('');
+            },
+          });
+          return () => { ex.destroy(); panel.remove(); };
+        },
+        code: (c) => {
+          const w = XP_W[c.lang];
+          const opts = [+c.dur !== 0.6 ? `duration: ${c.dur}` : '', c.ease !== 'expo.out' ? `ease: '${c.ease}'` : '', !c.shared ? 'shared: false' : '', !c.backdrop ? 'backdrop: false' : ''];
+          return [
+            JS(`import { expand } from '@gecko-ui-kit/motion'
+
+expand('.bike', '.bike-panel', {${opts.filter(Boolean).map((x) => `\n  ${x},`).join('')}
+  // one panel for every card: put this card's details in before it opens
+  fill: (panel, card) => {
+    const bike = bikes[card.dataset.i]
+    panel.querySelector('h3').textContent = bike.name
+    panel.querySelector('.price').textContent = bike.price
+    panel.querySelector('img').src = bike.photo
+  },
+})`),
+            HTML(`<button class="bike" data-i="0">${c.shared ? `
+  <img data-expand="photo" src="click-125.jpg" alt="">   <!-- same data-expand = flies across -->
+  <b data-expand="name">Click 125</b>
+  <b class="price" data-expand="price">฿350</b>` : `
+  <img src="click-125.jpg" alt="">
+  <b>Click 125</b>
+  <b class="price">฿350</b>`}
+</button>
+…
+
+<!-- the detail panel: put it at the end of <body> -->
+<div class="bike-panel" hidden aria-label="${w.label}">
+  <img${c.shared ? ' data-expand="photo"' : ''} alt="">
+  <button data-close aria-label="${w.close}">✕</button>
+  <h3${c.shared ? ' data-expand="name"' : ''}></h3>
+  <b class="price"${c.shared ? ' data-expand="price"' : ''}></b>
+  <p>…</p>
+  <button class="gk-btn gk-btn--primary">${w.book}</button>
+</div>`),
+            CSS(`/* photos need a size before they load, so the panel can be measured */
+.bike-panel img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }${c.backdrop ? '' : `
+/* backdrop: false — nothing dims, the page stays visible around the panel */`}`),
+          ];
+        },
+      },
+      {
+        title: 'Where the panel sits',
+        desc: 'The card grows to wherever the panel is placed: a centred sheet, a side panel or the full screen. On phones it is full screen by default.',
+        stage: { height: 320 },
+        controls: [{ type: 'seg', key: 'spot', label: 'Panel', options: [['centre', 'Centre'], ['side', 'Side'], ['full', 'Full screen']], value: 'side' }],
+        html: (c) => `<div class="mo-xp mo-xp--tasks">${XP_TASKS.map(([t, st, h, , due]) => `<article class="gk-card mo-xp__task" style="--gk-c:var(--gk-hue-${h})">
+            <span class="mo-xp__dot" data-expand="dot"></span><b data-expand="title">${t}</b><small>${icon('clock')} ${due}</small><span class="mo-xp__st">${st}</span></article>`).join('')}</div>
+          <div class="mo-xp__panel mo-xp__panel--task" hidden aria-label="Task" style="${XP_SPOTS[c.spot]}">
+            <div class="mo-xp__in"><div class="mo-xp__headrow"><span class="mo-xp__dot" data-expand="dot"></span><h3 data-expand="title"></h3><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="Close">${icon('close')}</button></div>
+            <p class="mo-xp__desc"></p><p class="mo-xp__due"></p>${C.btn('Mark as done', { icon: 'check', block: true })}</div>
+          </div>`,
+        mount: (stage) => {
+          const panel = stage.querySelector('.mo-xp__panel');
+          document.body.append(panel);
+          const ex = M.expand(stage.querySelectorAll('.mo-xp__task'), panel, {
+            fill: (p, card) => {
+              const [t, st, h, d, due] = XP_TASKS[[...card.parentNode.children].indexOf(card)];
+              p.style.setProperty('--gk-c', `var(--gk-hue-${h})`);
+              p.querySelector('h3').textContent = t;
+              p.querySelector('.mo-xp__desc').textContent = d;
+              p.querySelector('.mo-xp__due').innerHTML = `${icon('clock')} ${due} · ${st}`;
+            },
+          });
+          return () => { ex.destroy(); panel.remove(); };
+        },
+        code: (c) => [
+          JS(`import { expand } from '@gecko-ui-kit/motion'
+
+expand('.task', '.task-panel', { fill: (panel, card) => { … } })   // cards that are not buttons get role="button"`),
+          CSS(c.spot === 'centre' ? `/* the default: a centred sheet (full screen on phones) */
+.task-panel { --gk-expand-w: 640px; }` : c.spot === 'side' ? `/* a side panel instead of the centred sheet */
+.task-panel { left: auto; right: 16px; top: 16px; bottom: 16px; transform: none;
+  width: min(420px, calc(100vw - 32px)); max-height: none; }` : `/* full screen on every screen size */
+.task-panel { left: 0; top: 0; transform: none; width: 100%; height: 100%;
+  max-height: none; border-radius: 0; }`),
+        ],
+      },
+    ],
+    api: [
+      ['expand(cards, panel, options)', 'A click (or Enter / Space) on one of <code>cards</code> grows it into <code>panel</code>. Returns <code>{ open(card), close(), toggle(card), isOpen, card, refresh(), destroy() }</code>.'],
+      ['fill(panel, card)', 'Called just before it opens: put that card’s details into the panel, so one panel serves every card.'],
+      ['data-expand="name"', 'Parts with the same name in the card and the panel fly between the two. Photos and boxes stretch; text grows to its new size.'],
+      ['duration · ease', 'Seconds to open (0.6; closing takes 0.8 of it) and how the surface grows (<code>\'expo.out\'</code>).'],
+      ['shared · backdrop · lock · trigger · content', 'Fly the shared parts (true), dim the page (true), stop the page scrolling (true), open on click (true; false = call <code>open(card)</code> yourself), what rises in (default the panel’s children).'],
+      ['onOpen · onClose · onOpened · onClosed', 'Called with the card when it starts to open or close, and when the animation has finished.'],
+    ],
+    notes: '<p>The panel is a dialog: it gets <code>role="dialog"</code> and <code>aria-modal</code>, focus moves into it, Tab stays inside, and Esc, a click on the dimmed page or any <code>[data-close]</code> closes it; focus then returns to the card. Cards that are not buttons or links become keyboard buttons. Put the panel at the end of <code>&lt;body&gt;</code> (not inside anything with a transform), and give photos a size before they load. With reduced motion the panel just appears and goes.</p>',
   },
   typewriter: {
     title: 'Typewriter',

@@ -119,7 +119,7 @@ your native shell already pads for the notch. React Native does not draw with HT
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
-- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `useMotion`
+- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
 - [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
 - [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
@@ -1259,6 +1259,42 @@ const pause = useRef<HTMLButtonElement>(null);
 - `speed` (50 px/s), `direction`, `gap`, `fade` change in place; `pauseOnHover` (true), `paused`.
 - `button` — a pause / play button (element, ref or selector); `words` — its labels.
 - ref → `{ play(), pause(), toggle(), paused, refresh(), el }`.
+
+### CardExpand
+
+Tap a card and it grows into its detail panel; parts marked with the same `data-expand="…"` in the card and the
+panel (photo, name, price) fly across, and closing shrinks it back into the card. The panel is a dialog at the end of
+`<body>`: focus moves in, Esc / the dimmed page / any `[data-close]` closes it, and focus returns to the card.
+
+```tsx
+const [openId, setOpenId] = useState<string | null>(null);
+
+<CardExpand className="gk-grid" value={openId} onChange={setOpenId} panelLabel="Bike details"
+  panel={(id) => {
+    const bike = byId[id];
+    return <>
+      <img data-expand="photo" src={bike.photo} alt="" style={{ width: '100%', aspectRatio: '16 / 9', objectFit: 'cover' }} />
+      <h3 data-expand="name">{bike.name}</h3>
+      <p>{bike.about}</p>
+      <button data-close aria-label="Close">✕</button>
+    </>;
+  }}>
+  {bikes.map((b) => (
+    <button key={b.id} data-value={b.id} className="gk-card">
+      <img data-expand="photo" src={b.photo} alt="" />
+      <b data-expand="name">{b.name}</b>
+    </button>
+  ))}
+</CardExpand>
+```
+
+- Cards are the children with `data-value` (or `items`, a selector inside). `value` is the open card's `data-value`
+  as a string, or `null`; `defaultValue` without state. Setting `value` from outside opens or closes it.
+- `panel` — the panel's content, a function of the value. `panelClassName`, `panelLabel` (the dialog's name).
+  The panel is a centred sheet (full screen on phones); size it with `--gk-expand-w` / `--gk-expand-h`.
+- `duration` (0.6 s), `ease` (`'expo.out'`), `shared` (true), `backdrop` (true), `lock` (true), `content`.
+- `onOpen`, `onClose`, `onOpened`, `onClosed` get the card's value. ref → `{ open(value), close(), isOpen, el, panel }`.
+- Give photos a size before they load, so the panel can be measured.
 
 ### useMotion — any other helper
 

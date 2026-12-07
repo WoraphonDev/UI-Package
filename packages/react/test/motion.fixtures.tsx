@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Tilt, Rise, Magnetic, Lift, Spotlight, Marquee, Button } from '@gecko-ui-kit/react';
-import type { MarqueeHandle } from '@gecko-ui-kit/react';
+import { Tilt, Rise, Magnetic, Lift, Spotlight, Marquee, CardExpand, Button } from '@gecko-ui-kit/react';
+import type { MarqueeHandle, CardExpandHandle } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
 type Log = (...a: unknown[]) => void;
@@ -31,6 +31,23 @@ function Strip({ log }: { log: Log }) {
     <button type="button" className="add" onClick={() => setLogos([...logos, 'Riverside'])}>add</button>
     <button type="button" className="stop" onClick={() => setPaused(true)}>stop</button>
     <button type="button" className="toggle" onClick={() => m.current?.toggle()}>toggle</button>
+  </>;
+}
+
+const XP = [{ id: 'b1', name: 'Click 125', price: 350 }, { id: 'b2', name: 'PCX 160', price: 550 }];
+function Bikes({ log }: { log: Log }) {
+  const [open, setOpen] = useState<string | null>(null);
+  const x = useRef<CardExpandHandle>(null);
+  return <>
+    <CardExpand ref={x} className="bikes" value={open} onChange={(v) => { log('change', v); setOpen(v); }} onClosed={(v) => log('closed', v)}
+      duration={0.3} panelClassName="bike-panel" panelLabel="Bike details"
+      panel={(id) => { const b = XP.find((y) => y.id === id)!; return <>
+        <h3 data-expand="name">{b.name}</h3><p className="price">฿{b.price}</p>
+        <button type="button" data-close onClick={() => log('x')}>Close</button></>; }}>
+      {XP.map((b) => <button type="button" key={b.id} data-value={b.id} className="gk-card"><b data-expand="name">{b.name}</b></button>)}
+    </CardExpand>
+    <button type="button" className="open-b2" onClick={() => setOpen('b2')}>b2</button>
+    <button type="button" className="ref-close" onClick={() => x.current?.close()}>close</button>
   </>;
 }
 
@@ -131,6 +148,33 @@ export default [
       if (!reduced() && t.$('.pause-btn')!.getAttribute('aria-pressed') !== 'true') return 'paused prop did not pause';
       await t.click('.toggle'); await t.sleep(50);
       if (!reduced() && t.$('.pause-btn')!.getAttribute('aria-pressed') !== 'false') return 'ref.toggle() did not play';
+    },
+  },
+  {
+    name: 'CardExpand · controlled, panel content, data-close, ref',
+    render: ({ log }) => <Bikes log={log} />,
+    check: async (root, t) => {
+      const panel = () => document.querySelector<HTMLElement>('.bike-panel');
+      if (!panel() || !panel()!.hidden || panel()!.getAttribute('role') !== 'dialog' || panel()!.getAttribute('aria-label') !== 'Bike details') return 'no hidden dialog panel at the end of <body>';
+      const cards = t.$$('.bikes > [data-value]');
+      if (cards.length !== 2 || cards[0].getAttribute('aria-expanded') !== 'false') return 'cards not wired';
+      await t.click(cards[1]);
+      if (panel()!.hidden || panel()!.querySelector('h3')?.textContent !== 'PCX 160') return 'click did not open the right card';
+      if (JSON.stringify(t.logged[0]) !== '["change","b2"]') return 'onChange not called with the value: ' + JSON.stringify(t.logged);
+      if (!(await until(() => panel()!.contains(document.activeElement)))) return 'focus did not move into the panel';
+      panel()!.querySelector<HTMLElement>('[data-close]')!.click();
+      if (!t.logged.some((l) => l[0] === 'x')) return 'React onClick inside the panel lost';
+      if (!(await until(() => panel()!.hidden === true))) return '[data-close] did not close it';
+      if (!t.logged.some((l) => l[0] === 'change' && l[1] === null) || !t.logged.some((l) => l[0] === 'closed' && l[1] === 'b2')) return 'close not reported: ' + JSON.stringify(t.logged);
+      if (document.activeElement !== cards[1]) return 'focus did not go back to the card';
+      await t.click('.open-b2');
+      if (!(await until(() => !panel()!.hidden && panel()!.querySelector('.price')?.textContent === '฿550'))) return 'value from outside did not open it';
+      await t.click('.ref-close');
+      if (!(await until(() => panel()!.hidden === true))) return 'ref.close() did not close it';
+      await t.click(cards[0]);
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      if (!(await until(() => panel()!.hidden === true))) return 'Esc did not close it';
+      if (document.querySelector('.gk-expand-backdrop, .gk-expand-fly') || document.documentElement.style.overflow) return 'backdrop or scroll lock left behind';
     },
   },
 ] satisfies Fixture[];

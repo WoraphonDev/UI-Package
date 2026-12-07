@@ -128,3 +128,54 @@ export interface MarqueeHandle {
 export const Marquee: React.ForwardRefExoticComponent<MarqueeProps & React.RefAttributes<MarqueeHandle>>;
 
 export {};
+
+/* ---------------- CardExpand ---------------- */
+
+export interface CardExpandProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange' | 'defaultValue'> {
+  /** Element to render around the cards ('div'). */
+  as?: React.ElementType;
+  /** The open card's data-value, or null when closed (controlled). */
+  value?: string | number | null;
+  /** The card open at first (uncontrolled). */
+  defaultValue?: string | number | null;
+  /** Called with the card's data-value when one opens, and null when it closes. */
+  onChange?: (value: string | null) => void;
+  /** The detail panel's content: a function of the open card's value, or a node. */
+  panel?: ((value: string) => React.ReactNode) | React.ReactNode;
+  /** Extra class on the panel (it always has gk-expand). Size: --gk-expand-w / --gk-expand-h. */
+  panelClassName?: string;
+  /** The dialog's name for screen readers. */
+  panelLabel?: string;
+  /** The cards: a selector inside (default: the children that have data-value). */
+  items?: string;
+  /** Seconds to open; closing takes 0.8 of it (0.6). */
+  duration?: number;
+  /** How the surface grows ('expo.out'). */
+  ease?: string;
+  /** Parts with the same data-expand="…" in the card and the panel fly between them (true). */
+  shared?: boolean;
+  /** What rises in once it opens: a selector inside the panel (default: the panel's children). */
+  content?: string;
+  /** Dim the page behind; a click on it closes (true). */
+  backdrop?: boolean;
+  /** The page behind does not scroll while it is open (true). */
+  lock?: boolean;
+  /** When a card starts to open / close, and when the animation has finished. */
+  onOpen?: (value: string | null) => void;
+  onClose?: (value: string | null) => void;
+  onOpened?: (value: string | null) => void;
+  onClosed?: (value: string | null) => void;
+  children?: React.ReactNode;
+}
+export interface CardExpandHandle {
+  /** Open the card with this data-value. */
+  open(value: string | number): void;
+  close(): void;
+  readonly isOpen: boolean;
+  /** The element around the cards. */
+  readonly el: HTMLElement | null;
+  /** The panel element (at the end of <body>). */
+  readonly panel: HTMLElement | null;
+}
+/** <CardExpand panel={(id) => <Detail id={id} />}>{cards with data-value}</CardExpand> — a card grows into its detail panel. */
+export const CardExpand: React.ForwardRefExoticComponent<CardExpandProps & React.RefAttributes<CardExpandHandle>>;

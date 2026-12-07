@@ -129,7 +129,7 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
-- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `useMotion`
+- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
 - [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
@@ -1337,6 +1337,44 @@ const strip = ref(null);      // strip.value.pause(), .play(), .toggle(), .pause
 - `speed` (50 px/s), `direction`, `gap`, `fade` change in place; `pause-on-hover` (true), `paused`.
 - `button` — a pause / play button (element, template ref or selector); `words` — its labels.
 - Template ref → `{ play(), pause(), toggle(), paused, refresh(), el }`.
+
+
+### CardExpand
+
+Tap a card and it grows into its detail panel; parts marked with the same `data-expand="…"` in the card and the
+panel (photo, name, price) fly across, and closing shrinks it back into the card. The panel is a dialog at the end of
+`<body>`: focus moves in, Esc / the dimmed page / any `[data-close]` closes it, and focus returns to the card.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const openId = ref(null);     // the open card's data-value, or null
+</script>
+
+<template>
+  <CardExpand v-model="openId" class="gk-grid" panel-label="Bike details">
+    <button v-for="b in bikes" :key="b.id" :data-value="b.id" class="gk-card">
+      <img data-expand="photo" :src="b.photo" alt="" />
+      <b data-expand="name">{{ b.name }}</b>
+    </button>
+
+    <template #panel="{ value }">
+      <img data-expand="photo" :src="byId[value].photo" alt="" style="width: 100%; aspect-ratio: 16 / 9; object-fit: cover" />
+      <h3 data-expand="name">{{ byId[value].name }}</h3>
+      <p>{{ byId[value].about }}</p>
+      <button data-close aria-label="Close">✕</button>
+    </template>
+  </CardExpand>
+</template>
+```
+
+- Cards are the children with `data-value` (or `items`, a selector inside). `v-model` is the open card's
+  `data-value` as a string, or `null`; setting it from outside opens or closes it. `@change` too.
+- `#panel="{ value }"` — the panel's content. `panel-class`, `panel-label` (the dialog's name). The panel is a
+  centred sheet (full screen on phones); size it with `--gk-expand-w` / `--gk-expand-h`.
+- `duration` (0.6 s), `ease` (`'expo.out'`), `shared` (true), `backdrop` (true), `lock` (true), `content`.
+- `@open`, `@close`, `@opened`, `@closed` get the card's value. Template ref → `{ open(value), close(), isOpen, el, panel }`.
+- Give photos a size before they load, so the panel can be measured.
 
 ## Interactive effects
 

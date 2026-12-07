@@ -39,3 +39,5 @@ export { marquee } from './src/marquee.js';
 export { tilt } from './src/tilt.js';
 /** Spotlight cards: a soft light follows the pointer across a group of cards and lights up their edges. See src/spotlight.js. */
 export { spotlight } from './src/spotlight.js';
+/** Card expand: a card grows into its detail panel (shared parts marked data-expand fly across, the rest rises in) and shrinks back; the panel is a dialog with focus, Esc and backdrop. See src/expand.js. */
+export { expand } from './src/expand.js';

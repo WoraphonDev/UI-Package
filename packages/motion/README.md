@@ -36,6 +36,7 @@ import { indicator, rise, title, count, swap, drag, theme } from '@gecko-ui-kit/
 | `marquee(el, opts)` | Endless sideways strip of logos or items; eases to a stop on hover; pause button |
 | `tilt(targets, opts)` | Card leans toward the pointer in 3D with glare and `data-depth` layers |
 | `spotlight(group, opts)` | A soft light follows the pointer across a group of cards and lights their edges |
+| `expand(cards, panel, opts)` | Card expand: a card grows into its detail panel (shared parts fly across) and shrinks back |
 | `binEat(button, opts)` / `binEat.reset` | Delete button: the bin opens its lid and eats the word letter by letter, then “Deleted” rises in |
 | `sendOff(button, opts)` / `sendOff.reset` | Send button: the plane flies off (climb, straight or loop) with a dotted trail, then “Sent” and a drawn tick roll in |
 | `speed(x)`, `reduceMotion(bool)` | Global speed / force reduced motion |
@@ -202,3 +203,31 @@ spotlight(grid, { items: '.plan', size: 300, follow: 0 })
 ```
 Options: `items`, `size` (240 px), `follow` (0.2 s), `border` (true), `fill` (true), `focus` (true). Colour `--gk-spot-c`
 (default `--gk-accent`), edge `--gk-spot-ring`. Uses the cards' `::before` / `::after`.
+
+## Card expand
+Tap a card and it grows into its detail panel: the surface swells from the card to the panel while the page dims,
+parts with the same `data-expand="…"` in both (photo, name, price) fly from card to panel, and the rest of the panel
+rises in. Closing plays it the other way. The panel is a dialog: focus moves in, Tab stays inside, Esc / the dimmed
+page / any `[data-close]` closes it and focus returns to the card. One panel can serve every card through `fill`.
+```js
+import { expand } from '@gecko-ui-kit/motion'
+
+expand('.bike', '.bike-panel', {
+  fill: (panel, card) => {                       // put this card's details in before it opens
+    panel.querySelector('h3').textContent = card.dataset.name
+  },
+})
+```
+```html
+<button class="bike" data-name="Click 125"><img data-expand="photo" src="click.jpg" alt=""><b data-expand="name">Click 125</b></button>
+<div class="bike-panel" hidden aria-label="Bike details">   <!-- at the end of <body> -->
+  <img data-expand="photo" src="click.jpg" alt=""><h3 data-expand="name"></h3>
+  <button data-close aria-label="Close">✕</button>
+</div>
+```
+Options: `fill(panel, card)` (may return a promise), `trigger` (true), `duration` (0.6 s), `ease` (`'expo.out'`),
+`shared` (true), `content` (what rises in; default the panel's children), `backdrop` (true), `lock` (true),
+`onOpen` / `onClose` / `onOpened` / `onClosed`. Returns `{ open(card), close(), toggle(card), isOpen, card, panel,
+set(options), refresh(), destroy() }`. The panel gets `.gk-expand`: a centred sheet, full screen on phones; size it
+with `--gk-expand-w` / `--gk-expand-h` or give it your own position. Give photos a size before they load. With reduced
+motion it just appears and goes.

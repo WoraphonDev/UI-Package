@@ -9,7 +9,7 @@ export const SECTIONS = [
   ] },
   { group: 'Animate', id: 'motion', label: 'Motion', icon: 'sparkle', blurb: 'Every animation helper: text effects, scroll reveal, hover, feedback…', subs: [
     ['indicator', 'Stretchy indicator'], ['swap', 'Page transition'], ['text', 'Text reveal'], ['typewriter', 'Typewriter'], ['rotator', 'Word rotator'], ['shine', 'Shine text'], ['highlight', 'Highlighter'], ['reveal', 'Scroll reveal'],
-    ['rise', 'Stagger & rise'], ['count', 'Count up'], ['odometer', 'Odometer'], ['charts', 'Bars, meter & ring'], ['magnetic', 'Magnetic'], ['lift', 'Hover lift'], ['tilt', 'Tilt card'], ['spotlight', 'Spotlight cards'], ['marquee', 'Logo marquee'],
+    ['rise', 'Stagger & rise'], ['count', 'Count up'], ['odometer', 'Odometer'], ['charts', 'Bars, meter & ring'], ['magnetic', 'Magnetic'], ['lift', 'Hover lift'], ['tilt', 'Tilt card'], ['spotlight', 'Spotlight cards'], ['expand', 'Card expand'], ['marquee', 'Logo marquee'],
     ['feedback', 'Pop, shake & flash'], ['confetti', 'Confetti'], ['drag', 'Drag & drop'], ['theme', 'Theme reveal'], ['send', 'Send button'], ['bin', 'Delete button'], ['download', 'Download button'], ['search', 'Expanding search'], ['liquid', 'Liquid tab bar'], ['burger', 'Burger menu'], ['hold', 'Hold to confirm'],
   ] },
   /* The five Components sections all read their pages from pages/components.js (src). */
