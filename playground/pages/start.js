@@ -283,7 +283,7 @@ npm run dev` },
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.11/motion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.23/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.8/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/style.css">
@@ -297,7 +297,7 @@ npm run dev` },
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
-      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.11/index.js",
+      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/index.js",
       "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.23/index.js",
       "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.8/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/index.js"
@@ -426,7 +426,7 @@ export default function Layout({ children }) {
       ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
-      ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · useMotion'],
+      ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · Ripple · StackCards · PullRefresh · useMotion'],
       ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
       ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery'],
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar']
@@ -528,7 +528,7 @@ const nav = [{ label: 'Rentals', items: [
       ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
-      ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · useMotion'],
+      ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · Ripple · StackCards · PullRefresh · useMotion'],
       ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
       ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery'],
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar'],

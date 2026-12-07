@@ -129,7 +129,7 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
-- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `useMotion`
+- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
 - [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
@@ -1375,6 +1375,58 @@ const openId = ref(null);     // the open card's data-value, or null
 - `duration` (0.6 s), `ease` (`'expo.out'`), `shared` (true), `backdrop` (true), `lock` (true), `content`.
 - `@open`, `@close`, `@opened`, `@closed` get the card's value. Template ref → `{ open(value), close(), isOpen, el, panel }`.
 - Give photos a size before they load, so the panel can be measured.
+
+### Ripple
+
+A soft ring of colour spreads from where you pressed and fades as you let go. On the element itself, or on every
+`items` match inside it (rows added later too).
+
+```vue
+<Ripple as="button" class="gk-btn gk-btn--primary" @click="book">Book now</Ripple>
+
+<Ripple as="ul" class="gk-list" items="li" color="var(--gk-accent)">
+  <li v-for="r in rows" :key="r.id">{{ r.name }}</li>
+</Ripple>
+```
+
+- `items`, `color` (the text colour), `opacity` (0.22), `duration` (0.55 s), `center` (false), `keys` (true: Enter /
+  Space ripple from the middle). Disabled elements do not ripple.
+
+### StackCards
+
+As you scroll, each card settles on top of the one before it; the covered cards shrink back and dim.
+
+```vue
+<StackCards class="steps" :top="72">
+  <article v-for="s in steps" :key="s.id" class="gk-card">{{ s.title }}</article>
+</StackCards>
+```
+
+- `top` (24 px: where the first card stops; add your header's height), `peek` (12 px), `shrink` (0.04), `dim` (0.25),
+  `items`. Cards added or removed are picked up. No ancestor may have `overflow: hidden` (the cards are sticky).
+
+### PullRefresh
+
+At the top of its scrolling box, drag the list down and let go past the line: a badge spins until the promise your
+`@refresh` handler returns settles, then ticks and slides away.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const pull = ref();
+const reload = () => fetch('/api/bookings').then((r) => r.json()).then((b) => (bookings.value = b));
+</script>
+
+<template>
+  <PullRefresh ref="pull" as="ul" class="bookings" @refresh="reload">
+    <li v-for="b in bookings" :key="b.id">{{ b.name }}</li>
+  </PullRefresh>
+  <button @click="pull.refresh()">Refresh</button>
+</template>
+```
+
+- `distance` (80 px), `max` (130 px), `rest` (64 px), `mouse` (false: touch only), `words` (`{ pull, release, busy, done }`).
+- Template ref → `{ refresh(), busy, el }`. Colour `--gk-pull-c`.
 
 ## Interactive effects
 

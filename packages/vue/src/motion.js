@@ -1,5 +1,5 @@
 /* Motions from @gecko-ui-kit/motion that wrap elements you already have: Rise (rise / slide / deal / reveal
-   entrances), Magnetic, Lift, Tilt, Spotlight, Marquee and CardExpand. Any other helper (flash, pop, shake, swap…) runs on
+   entrances), Magnetic, Lift, Tilt, Spotlight, Marquee, CardExpand, Ripple, StackCards and PullRefresh. Any other helper (flash, pop, shake, swap…) runs on
    your own element with useMotion(fn, options) from the core. */
 import { defineComponent, ref, shallowRef, unref, isVNode, watch, nextTick, onMounted, onBeforeUpdate, onUpdated, onBeforeUnmount, normalizeClass, Fragment, Comment, Text, Teleport } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
@@ -302,5 +302,65 @@ export const CardExpand = defineComponent({
         box.value && x != null && slots.panel ? h(Teleport, { to: box.value }, slots.panel({ value: x })) : null,
       ];
     };
+  },
+});
+
+/* ---------------- Ripple ---------------- */
+
+/**
+ * <Ripple as="button" class="gk-btn gk-btn--primary" @click="book">Book</Ripple>
+ * <Ripple as="ul" items=".row" color="var(--gk-accent)"><li v-for="r in rows" class="row">…</li></Ripple>
+ * Same as ripple(el, options): pressing the element (or an `items` match inside it, rows added later too) spreads
+ * a ring of colour from the pointer that fades as you let go.
+ */
+export const Ripple = enhancer('Ripple', (el, o) => M.ripple(el, o), {
+  props: { ...anyProps('items', 'color', 'opacity', 'duration'), center: B, keys: B },
+});
+
+/* ---------------- StackCards ---------------- */
+
+/**
+ * <StackCards class="steps" :top="72"><article v-for="s in steps" :key="s.id" class="gk-card">…</article></StackCards>
+ * Same as stackCards(list, options): as you scroll, each card settles on top of the one before it; the covered
+ * cards shrink back and dim. Cards added or removed are picked up.
+ */
+export const StackCards = enhancer('StackCards', (el, o) => M.stackCards(el, o), {
+  props: anyProps('items', 'top', 'peek', 'shrink', 'dim'), rerunOnChildren: true,
+});
+
+/* ---------------- PullRefresh ---------------- */
+
+const PULL_SET = ['distance', 'max', 'rest', 'mouse', 'words'];
+/**
+ * <PullRefresh as="ul" class="bookings" @refresh="reload"><li v-for="b in bookings" :key="b.id">…</li></PullRefresh>
+ * Same as pullRefresh(list, options): at the top of its scrolling box, drag the list down and let go past the
+ * line; a badge spins until the promise your @refresh handler returns settles.
+ * Template ref → { refresh(), busy, el }: refresh() runs it from a button.
+ */
+export const PullRefresh = defineComponent({
+  name: 'PullRefresh',
+  props: { as: String, ...anyProps('distance', 'max', 'rest', 'words'), mouse: B, onRefresh: Function },
+  setup(props, { slots, expose }) {
+    const el = ref(null);
+    let cur = null;
+    const read = () => { const o = {}; for (const k of PULL_SET) if (props[k] !== undefined) o[k] = props[k]; return o; };
+    const start = () => { cur = M.pullRefresh(el.value, { ...read(), onRefresh: () => props.onRefresh?.() }); };
+    const halt = () => { const c = cur; cur = null; c?.destroy(); };
+    expose(new Proxy({}, {
+      get(t, k) {
+        if (k in t) return t[k];
+        if (k === 'refresh') return () => cur?.refresh();
+        if (k === 'busy') return !!cur?.busy;
+        if (k === 'el') return el.value;
+        return undefined;
+      },
+      has(t, k) { return k in t || ['refresh', 'busy', 'el'].includes(k); },
+    }));
+    onMounted(() => {
+      start();
+      watch(() => JSON.stringify(read()), () => { halt(); start(); }, { flush: 'post' });
+    });
+    onBeforeUnmount(halt);
+    return () => h(props.as || 'div', { ref: el }, slots.default?.());
   },
 });

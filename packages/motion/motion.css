@@ -265,3 +265,34 @@ html.gk-is-theming::view-transition-old(root), html.gk-is-theming::view-transiti
   .gk-expand { left: 0; top: 0; transform: none; width: 100%; height: 100%; max-height: none; border-radius: 0;
     padding-top: var(--gk-safe-t, 0px); padding-bottom: var(--gk-safe-b, 0px); }
 }
+/* ---------- ripple (ripple) ----------
+   Colour: --gk-ripple-c (default: the element's text colour). The layer is clipped to the element's corners. */
+.gk-ripple { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; z-index: 0; }
+.gk-ripple__dot { position: absolute; border-radius: 50%; background: var(--gk-ripple-c, currentColor); pointer-events: none; will-change: transform, opacity; }
+/* ---------- stack cards (stackCards) ---------- */
+.gk-stack__card { position: sticky; transform-origin: 50% 0; filter: brightness(calc(1 - var(--gk-stack-dim, 0))); }
+/* ---------- pull to refresh (pullRefresh) ----------
+   Colour: --gk-pull-c (default --gk-accent). The list's children move down by --gk-pull-y (set by the script). */
+.gk-pull-host { position: relative; overscroll-behavior-y: contain; }
+.gk-pull-host--mouse { -webkit-user-select: none; user-select: none; }
+.gk-pull-host > :not(.gk-pull) { transform: translateY(var(--gk-pull-y, 0px)); }
+.gk-pull { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none;
+  opacity: min(1, calc(var(--gk-pull-p, 0) * 2.5)); transform: translateY(calc(var(--gk-pull-y, 0px) - 62px)); }
+.gk-pull-host:not([style*="--gk-pull-y"]) > .gk-pull { visibility: hidden; }
+.gk-pull__ball { position: relative; display: grid; place-items: center; width: 38px; height: 38px; flex: none; border-radius: 50%;
+  background: var(--gk-card, #fff); color: var(--gk-pull-c, var(--gk-accent, #5b4cf0)); box-shadow: var(--gk-shadow-2); }
+.gk-pull__ball > svg:not(.gk-pull__ring) { width: 18px; height: 18px; transform: rotate(calc(var(--gk-pull-p, 0) * 180deg)); transition: transform .2s; }
+.gk-pull.gk-is-pulling .gk-pull__ball > svg:not(.gk-pull__ring) { transition: none; }
+.gk-pull__ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round;
+  stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--gk-pull-p, 0) * 100); opacity: .35; }
+.gk-pull.gk-is-armed .gk-pull__ring, .gk-pull.gk-is-busy .gk-pull__ring { opacity: 1; }
+.gk-pull.gk-is-armed .gk-pull__ball, .gk-pull.gk-is-done .gk-pull__ball { background: var(--gk-pull-c, var(--gk-accent, #5b4cf0)); color: #fff; }
+.gk-pull.gk-is-busy .gk-pull__ring { stroke-dasharray: 70 30; stroke-dashoffset: 0; }
+.gk-pull.gk-is-busy .gk-pull__ball > svg:not(.gk-pull__ring) { transform: none; transition: none; }
+.gk-pull.gk-is-busy .gk-pull__arrow, .gk-pull:not(.gk-is-done) .gk-pull__tick, .gk-pull.gk-is-done .gk-pull__arrow { display: none; }
+.gk-pull.gk-is-busy .gk-pull__ball > svg:not(.gk-pull__ring) { display: none; }
+.gk-pull.gk-is-busy .gk-pull__ring { animation: gk-pull-spin .8s linear infinite; }
+@keyframes gk-pull-spin { to { transform: rotate(270deg); } }
+.gk-pull__label { margin-top: 6px; font-size: 12px; font-weight: var(--gk-w-semibold, 600); color: var(--gk-muted, #6b7280); white-space: nowrap; }
+.gk-pull__live { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .gk-pull.gk-is-busy .gk-pull__ring { animation: none; } .gk-pull__ball > svg { transition: none; } }

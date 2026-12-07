@@ -173,4 +173,67 @@ export interface CardExpandHandle {
 /** <CardExpand v-model="openId">…cards with data-value…<template #panel="{ value }">…</template></CardExpand> — a card grows into its detail panel. Template ref → CardExpandHandle. */
 export const CardExpand: GeckoComponent<CardExpandProps, { default?: () => VNodeChild; panel?: (scope: { value: string }) => VNodeChild }>;
 
+/* ---------------- Ripple ---------------- */
+
+export interface RippleOptions {
+  /** A selector inside: pressing a match ripples it (also matches added later). */
+  items?: string;
+  /** The ripple's colour (default: the text colour, or --gk-ripple-c). */
+  color?: string;
+  /** How strong it is at the start (0.22). */
+  opacity?: number;
+  /** Seconds to fill the element (0.55). */
+  duration?: number;
+  /** Always start from the middle (false). */
+  center?: boolean;
+  /** Enter / Space start a ripple from the middle (true). */
+  keys?: boolean;
+}
+/** <Ripple as="button" class="gk-btn">Book</Ripple> — a ring of colour spreads from where you pressed. */
+export const Ripple: GeckoComponent<EnhancerProps<RippleOptions>, DefaultSlot>;
+
+/* ---------------- StackCards ---------------- */
+
+export interface StackCardsOptions {
+  /** The cards: a selector inside (default: the children). */
+  items?: string;
+  /** px from the top of the scrolling area where the first card stops (24). */
+  top?: number;
+  /** px of each earlier card that stays visible (12). */
+  peek?: number;
+  /** How much smaller a card gets for each card on top of it (0.04). */
+  shrink?: number;
+  /** How much darker a covered card gets (0.25). */
+  dim?: number;
+}
+/** <StackCards>…cards…</StackCards> — on scroll each card settles on top of the one before it. */
+export const StackCards: GeckoComponent<EnhancerProps<StackCardsOptions>, DefaultSlot>;
+
+/* ---------------- PullRefresh ---------------- */
+
+export interface PullRefreshProps {
+  /** Element to render ('div'). */
+  as?: string;
+  /** @refresh: runs when you let go past the line (or on refresh()); return a promise and the badge spins until it settles. */
+  onRefresh?: () => unknown;
+  /** px to pull before letting go refreshes (80). */
+  distance?: number;
+  /** The furthest the list moves down (130). */
+  max?: number;
+  /** Where the list waits while it refreshes (64). */
+  rest?: number;
+  /** Also pull with a mouse drag (false; touch always works). */
+  mouse?: boolean;
+  /** Labels. */
+  words?: { pull?: string; release?: string; busy?: string; done?: string };
+}
+export interface PullRefreshHandle {
+  /** Run the refresh with the badge, e.g. from a Refresh button. */
+  refresh(): Promise<void>;
+  readonly busy: boolean;
+  readonly el: HTMLElement | null;
+}
+/** <PullRefresh @refresh="reload">…rows…</PullRefresh> — drag the list down at the top to refresh it. Template ref → PullRefreshHandle. */
+export const PullRefresh: GeckoComponent<PullRefreshProps, DefaultSlot>;
+
 export {};

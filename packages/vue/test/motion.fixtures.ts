@@ -173,4 +173,73 @@ export default [
       if (document.querySelector('.gk-expand-backdrop, .gk-expand-fly') || document.documentElement.style.overflow) return 'backdrop or scroll lock left behind';
     },
   },
+  {
+    name: 'Ripple · items, rows added later',
+    template: `<Ripple as="ul" class="rows" items=".row" color="rgb(255, 0, 0)" :opacity="0.3">
+        <li v-for="i in n" :key="i" class="row" @click="log('row', i)">Row {{ i }}</li>
+      </Ripple>
+      <button type="button" class="add" @click="n++">add</button>`,
+    setup: () => ({ n: ref(2) }),
+    async check(root, t) {
+      const rows = () => t.$$<HTMLElement>('.rows > .row');
+      if (rows().length !== 2) return 'rows missing';
+      pointer(rows()[0], 'pointerdown');
+      const dot = rows()[0].querySelector<HTMLElement>('.gk-ripple > .gk-ripple__dot');
+      if (reduced()) { if (dot) return 'rippled with reduced motion'; }
+      else if (!dot || dot.style.background !== 'rgb(255, 0, 0)') return 'no ripple from the press';
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
+      rows()[0].click();
+      if (t.logged[0]?.[0] !== 'row') return '@click lost';
+      if (!reduced() && !(await until(() => !rows()[0].querySelector('.gk-ripple')))) return 'ripple did not fade and clean up';
+      await t.click('.add'); await t.tick(); await t.sleep(50);
+      if (rows().length !== 3) return 'row not added';
+      pointer(rows()[2], 'pointerdown');
+      if (!reduced() && !rows()[2].querySelector('.gk-ripple__dot')) return 'a row added later does not ripple';
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
+    },
+  },
+  {
+    name: 'StackCards · top, peek, cards added',
+    template: `<StackCards class="steps" :top="40" :peek="10"><article v-for="i in n" :key="i" class="gk-card">Step {{ i }}</article></StackCards>
+      <button type="button" class="add" @click="n++">add</button>`,
+    setup: () => ({ n: ref(3) }),
+    async check(root, t) {
+      const list = t.$('.steps')!;
+      const cards = () => t.$$<HTMLElement>('.steps > article');
+      if (!list.classList.contains('gk-stack') || cards().some((c) => !c.classList.contains('gk-stack__card'))) return 'not wired like stackCards()';
+      if (cards().map((c) => c.style.top).join() !== '40px,50px,60px') return 'top / peek not applied: ' + cards().map((c) => c.style.top).join();
+      if (getComputedStyle(cards()[0]).position !== 'sticky') return 'cards are not sticky';
+      await t.click('.add'); await t.tick(); await t.sleep(100);
+      const c4 = cards()[3];
+      if (!c4 || !c4.classList.contains('gk-stack__card') || c4.style.top !== '70px' || c4.style.zIndex !== '4') return 'added card not picked up';
+    },
+  },
+  {
+    name: 'PullRefresh · @refresh, words, template ref',
+    template: `<PullRefresh ref="p" as="ul" class="bookings" @refresh="reload" :words="{ busy: 'Loading…' }" mouse>
+        <li v-for="r in rows" :key="r" class="b-row">{{ r }}</li>
+      </PullRefresh>
+      <button type="button" class="go" @click="p.refresh()">refresh</button>`,
+    setup: ({ log }) => {
+      const rows = ref(['Click 125']);
+      const reload = () => new Promise<void>((r) => setTimeout(() => { rows.value = ['PCX 160', ...rows.value]; log('refreshed'); r(); }, 150));
+      return { rows, reload, p: ref<any>(null) };
+    },
+    async check(root, t) {
+      const list = t.$('ul.bookings')!;
+      const badge = list.querySelector('.gk-pull');
+      if (!list.classList.contains('gk-pull-host') || !list.classList.contains('gk-pull-host--mouse') || list.firstElementChild !== badge) return 'not wired like pullRefresh()';
+      if (!badge!.querySelector('[role="status"]')) return 'no live region';
+      if (!(t.state.p.value?.el instanceof HTMLElement) || t.state.p.value?.busy !== false) return 'template ref handle';
+      await t.click('.go');
+      if (!badge!.classList.contains('gk-is-busy') || list.getAttribute('aria-busy') !== 'true' || t.state.p.value.busy !== true) return 'refresh() did not start';
+      if (badge!.querySelector('.gk-pull__label')!.textContent !== 'Loading…') return 'words not used';
+      if (!(await until(() => t.logged.some((l) => l[0] === 'refreshed')))) return '@refresh not called';
+      if (!(await until(() => !list.hasAttribute('aria-busy')))) return 'did not finish';
+      await t.tick();
+      const rows = t.$$('ul.bookings > li.b-row').map((r) => r.textContent!.trim()).join();
+      if (rows !== 'PCX 160,Click 125') return 'rows wrong after refresh: ' + rows;
+      if (list.firstElementChild !== badge) return 'badge moved';
+    },
+  },
 ] satisfies Fixture[];

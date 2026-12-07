@@ -119,7 +119,7 @@ your native shell already pads for the notch. React Native does not draw with HT
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
-- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `useMotion`
+- [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
 - [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`
 - [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
@@ -1295,6 +1295,52 @@ const [openId, setOpenId] = useState<string | null>(null);
 - `duration` (0.6 s), `ease` (`'expo.out'`), `shared` (true), `backdrop` (true), `lock` (true), `content`.
 - `onOpen`, `onClose`, `onOpened`, `onClosed` get the card's value. ref → `{ open(value), close(), isOpen, el, panel }`.
 - Give photos a size before they load, so the panel can be measured.
+
+### Ripple
+
+A soft ring of colour spreads from where you pressed and fades as you let go. On the element itself, or on every
+`items` match inside it (rows added later too).
+
+```tsx
+<Ripple as="button" className="gk-btn gk-btn--primary" onClick={book}>Book now</Ripple>
+
+<Ripple as="ul" className="gk-list" items="li" color="var(--gk-accent)">
+  {rows.map((r) => <li key={r.id}>{r.name}</li>)}
+</Ripple>
+```
+
+- `items`, `color` (the text colour), `opacity` (0.22), `duration` (0.55 s), `center` (false), `keys` (true: Enter /
+  Space ripple from the middle). Disabled elements do not ripple. ref → the element.
+
+### StackCards
+
+As you scroll, each card settles on top of the one before it; the covered cards shrink back and dim.
+
+```tsx
+<StackCards className="steps" top={72}>
+  {steps.map((s) => <article key={s.id} className="gk-card">{s.title}</article>)}
+</StackCards>
+```
+
+- `top` (24 px: where the first card stops; add your header's height), `peek` (12 px), `shrink` (0.04), `dim` (0.25),
+  `items`. Cards added or removed are picked up. No ancestor may have `overflow: hidden` (the cards are sticky).
+
+### PullRefresh
+
+At the top of its scrolling box, drag the list down and let go past the line: a badge spins until the promise
+`onRefresh` returns settles, then ticks and slides away.
+
+```tsx
+const pull = useRef<PullRefreshHandle>(null);
+
+<PullRefresh ref={pull} as="ul" className="bookings" onRefresh={() => reload()}>
+  {bookings.map((b) => <li key={b.id}>{b.name}</li>)}
+</PullRefresh>
+<button onClick={() => pull.current?.refresh()}>Refresh</button>
+```
+
+- `distance` (80 px), `max` (130 px), `rest` (64 px), `mouse` (false: touch only), `words` (`{ pull, release, busy, done }`).
+- ref → `{ refresh(), busy, el }`. Colour `--gk-pull-c`.
 
 ### useMotion — any other helper
 

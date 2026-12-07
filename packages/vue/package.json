@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/vue",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Every Gecko UI Kit piece as a Vue 3 component (Nuxt ready): buttons, forms, pickers, data display, charts, motion, overlays and the app shell.",
   "keywords": [
     "vue",
@@ -35,7 +35,7 @@
   "dependencies": {
     "@gecko-ui-kit/tokens": "^0.3.0",
     "@gecko-ui-kit/icons": "^0.4.0",
-    "@gecko-ui-kit/motion": "^0.11.0",
+    "@gecko-ui-kit/motion": "^0.12.0",
     "@gecko-ui-kit/components": "^0.23.0",
     "@gecko-ui-kit/overlays": "^0.8.0",
     "@gecko-ui-kit/shell": "^0.4.0"

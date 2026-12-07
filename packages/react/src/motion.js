@@ -1,6 +1,6 @@
 'use client';
 /* Motions from @gecko-ui-kit/motion that wrap elements you already have: Rise (rise / slide / deal / reveal
-   entrances), Magnetic, Lift, Tilt, Spotlight, Marquee and CardExpand. Any other helper (flash, pop, shake, swap…) runs on
+   entrances), Magnetic, Lift, Tilt, Spotlight, Marquee, CardExpand, Ripple, StackCards and PullRefresh. Any other helper (flash, pop, shake, swap…) runs on
    your own element with useMotion(fn, options) from the core. */
 import { Children, Fragment, forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
@@ -250,3 +250,54 @@ export const CardExpand = forwardRef(function CardExpand({ as, value, defaultVal
     box && display != null && panel ? createPortal(typeof panel === 'function' ? panel(display) : panel, box) : null);
 });
 CardExpand.displayName = 'CardExpand';
+
+/* ---------------- Ripple ---------------- */
+
+/**
+ * <Ripple as="button" className="gk-btn gk-btn--primary" onClick={book}>Book</Ripple>
+ * <Ripple as="ul" items=".row" color="var(--gk-accent)">{rows}</Ripple>
+ * Same as ripple(el, options): pressing the element (or an `items` match inside it, rows added later too) spreads
+ * a ring of colour from the pointer that fades as you let go. color, opacity, duration, center, keys.
+ */
+export const Ripple = enhancer('Ripple', (el, o) => M.ripple(el, o), { options: ['items', 'color', 'opacity', 'duration', 'center', 'keys'] });
+
+/* ---------------- StackCards ---------------- */
+
+/**
+ * <StackCards className="steps" top={72}>{steps.map((s) => <article key={s.id} className="gk-card">…</article>)}</StackCards>
+ * Same as stackCards(list, options): as you scroll, each card settles on top of the one before it; the covered
+ * cards shrink back and dim. items, top, peek, shrink, dim. Cards added or removed are picked up.
+ */
+export const StackCards = enhancer('StackCards', (el, o) => M.stackCards(el, o), {
+  options: ['items', 'top', 'peek', 'shrink', 'dim'], rerunOnChildren: true,
+});
+
+/* ---------------- PullRefresh ---------------- */
+
+const PULL_KEYS = ['onRefresh', 'distance', 'max', 'rest', 'mouse', 'words'];
+/**
+ * <PullRefresh as="ul" className="bookings" onRefresh={() => reload()}>{rows}</PullRefresh>
+ * Same as pullRefresh(list, options): at the top of its scrolling box, drag the list down and let go past the
+ * line; a badge spins until the promise onRefresh() returns settles. distance, max, rest, mouse, words.
+ * ref → { refresh(), busy, el }: refresh() runs it from a button.
+ */
+export const PullRefresh = forwardRef(function PullRefresh({ as, children, ...props }, ref) {
+  const o = {}, dom = {};
+  for (const k in props) { if (PULL_KEYS.includes(k)) { if (props[k] !== undefined) o[k] = props[k]; } else dom[k] = props[k]; }
+  const latest = useLatest(o);
+  const el = useRef(null), cur = useRef(null);
+  useImperativeHandle(ref, () => ({
+    refresh: () => cur.current?.refresh(),
+    get busy() { return !!cur.current?.busy; },
+    get el() { return el.current; },
+  }), []);
+  const { onRefresh, ...rest } = o;
+  const key = JSON.stringify(rest);
+  useIsoLayoutEffect(() => {
+    const p = M.pullRefresh(el.current, { ...latest.current, onRefresh: () => latest.current.onRefresh?.() });
+    cur.current = p;
+    return () => { cur.current = null; p.destroy(); };
+  }, [key]);
+  return h(as || 'div', { ref: el, ...dom }, children);
+});
+PullRefresh.displayName = 'PullRefresh';

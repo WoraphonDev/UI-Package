@@ -41,3 +41,9 @@ export { tilt } from './src/tilt.js';
 export { spotlight } from './src/spotlight.js';
 /** Card expand: a card grows into its detail panel (shared parts marked data-expand fly across, the rest rises in) and shrinks back; the panel is a dialog with focus, Esc and backdrop. See src/expand.js. */
 export { expand } from './src/expand.js';
+/** Ripple: a ring of colour spreads from where you pressed a button, row or card and fades as you let go (Enter / Space from the middle). See src/ripple.js. */
+export { ripple } from './src/ripple.js';
+/** Stack cards: on scroll each card slides up onto the one before it; covered cards shrink back and dim. See src/stack.js. */
+export { stackCards } from './src/stack.js';
+/** Pull to refresh: drag a list down at the top, a badge fills and spins while onRefresh() runs, then it slides back. See src/pull.js. */
+export { pullRefresh } from './src/pull.js';

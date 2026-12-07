@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
-import { Tilt, Rise, Magnetic, Lift, Spotlight, Marquee, CardExpand, Button } from '@gecko-ui-kit/react';
-import type { MarqueeHandle, CardExpandHandle } from '@gecko-ui-kit/react';
+import { Tilt, Rise, Magnetic, Lift, Spotlight, Marquee, CardExpand, Ripple, StackCards, PullRefresh, Button } from '@gecko-ui-kit/react';
+import type { MarqueeHandle, CardExpandHandle, PullRefreshHandle } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
 type Log = (...a: unknown[]) => void;
@@ -48,6 +48,36 @@ function Bikes({ log }: { log: Log }) {
     </CardExpand>
     <button type="button" className="open-b2" onClick={() => setOpen('b2')}>b2</button>
     <button type="button" className="ref-close" onClick={() => x.current?.close()}>close</button>
+  </>;
+}
+
+function Rows({ log }: { log: Log }) {
+  const [n, setN] = useState(2);
+  return <>
+    <Ripple as="ul" className="rows" items=".row" color="rgb(255, 0, 0)" opacity={0.3}>
+      {Array.from({ length: n }, (_, i) => <li key={i} className="row" onClick={() => log('row', i)}>Row {i + 1}</li>)}
+    </Ripple>
+    <button type="button" className="add" onClick={() => setN(n + 1)}>add</button>
+  </>;
+}
+
+function Steps() {
+  const [n, setN] = useState(3);
+  return <>
+    <StackCards className="steps" top={40} peek={10}>{Array.from({ length: n }, (_, i) => <article key={i} className="gk-card">Step {i + 1}</article>)}</StackCards>
+    <button type="button" className="add" onClick={() => setN(n + 1)}>add</button>
+  </>;
+}
+
+function Bookings({ log }: { log: Log }) {
+  const [rows, setRows] = useState(['Click 125']);
+  const p = useRef<PullRefreshHandle>(null);
+  const reload = () => new Promise<void>((r) => setTimeout(() => { setRows((x) => ['PCX 160', ...x]); log('refreshed'); r(); }, 150));
+  return <>
+    <PullRefresh ref={p} as="ul" className="bookings" onRefresh={reload} words={{ busy: 'Loading…' }} mouse>
+      {rows.map((r) => <li key={r} className="b-row">{r}</li>)}
+    </PullRefresh>
+    <button type="button" className="go" onClick={() => p.current?.refresh()}>refresh</button>
   </>;
 }
 
@@ -175,6 +205,62 @@ export default [
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
       if (!(await until(() => panel()!.hidden === true))) return 'Esc did not close it';
       if (document.querySelector('.gk-expand-backdrop, .gk-expand-fly') || document.documentElement.style.overflow) return 'backdrop or scroll lock left behind';
+    },
+  },
+  {
+    name: 'Ripple · items, rows added later',
+    render: ({ log }) => <Rows log={log} />,
+    check: async (root, t) => {
+      const rows = () => t.$$<HTMLElement>('.rows > .row');
+      if (rows().length !== 2) return 'rows missing';
+      pointer(rows()[0], 'pointerdown');
+      const dot = rows()[0].querySelector<HTMLElement>('.gk-ripple > .gk-ripple__dot');
+      if (reduced()) { if (dot) return 'rippled with reduced motion'; }
+      else {
+        if (!dot || dot.style.background !== 'rgb(255, 0, 0)') return 'no ripple from the press';
+        if (rows()[0].firstElementChild?.getAttribute('aria-hidden') !== 'true') return 'ripple layer not hidden from screen readers';
+      }
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
+      rows()[0].click();
+      if (t.logged[0]?.[0] !== 'row') return 'React onClick lost';
+      if (!reduced() && !(await until(() => !rows()[0].querySelector('.gk-ripple')))) return 'ripple did not fade and clean up';
+      await t.click('.add'); await t.sleep(50);
+      if (rows().length !== 3) return 'row not added';
+      pointer(rows()[2], 'pointerdown');
+      if (!reduced() && !rows()[2].querySelector('.gk-ripple__dot')) return 'a row added later does not ripple';
+      window.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
+    },
+  },
+  {
+    name: 'StackCards · top, peek, cards added',
+    render: () => <Steps />,
+    check: async (root, t) => {
+      const list = t.$('.steps')!;
+      const cards = () => t.$$<HTMLElement>('.steps > article');
+      if (!list.classList.contains('gk-stack') || cards().some((c) => !c.classList.contains('gk-stack__card'))) return 'not wired like stackCards()';
+      if (cards().map((c) => c.style.top).join() !== '40px,50px,60px') return 'top / peek not applied: ' + cards().map((c) => c.style.top).join();
+      if (getComputedStyle(cards()[0]).position !== 'sticky') return 'cards are not sticky';
+      await t.click('.add'); await t.sleep(100);
+      const c4 = cards()[3];
+      if (!c4 || !c4.classList.contains('gk-stack__card') || c4.style.top !== '70px' || c4.style.zIndex !== '4') return 'added card not picked up';
+    },
+  },
+  {
+    name: 'PullRefresh · onRefresh, words, ref',
+    render: ({ log }) => <Bookings log={log} />,
+    check: async (root, t) => {
+      const list = t.$('ul.bookings')!;
+      const badge = list.querySelector('.gk-pull');
+      if (!list.classList.contains('gk-pull-host') || !list.classList.contains('gk-pull-host--mouse') || list.firstElementChild !== badge) return 'not wired like pullRefresh()';
+      if (!badge!.querySelector('[role="status"]')) return 'no live region';
+      await t.click('.go');
+      if (!badge!.classList.contains('gk-is-busy') || list.getAttribute('aria-busy') !== 'true') return 'ref.refresh() did not start';
+      if (badge!.querySelector('.gk-pull__label')!.textContent !== 'Loading…') return 'words not used';
+      if (!(await until(() => t.logged.some((l) => l[0] === 'refreshed')))) return 'onRefresh not called';
+      if (!(await until(() => !list.hasAttribute('aria-busy')))) return 'did not finish';
+      const rows = t.$$('ul.bookings > li.b-row').map((r) => r.textContent).join();
+      if (rows !== 'PCX 160,Click 125') return 'React rows wrong after refresh: ' + rows;
+      if (list.firstElementChild !== badge) return 'badge moved';
     },
   },
 ] satisfies Fixture[];

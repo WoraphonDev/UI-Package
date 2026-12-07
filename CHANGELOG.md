@@ -2,6 +2,21 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.33.0 — 2026-12-07
+**Three new motions: Ripple, Stack cards and Pull to refresh.** Not on npm yet.
+- Ripple: press a button, a row or a card and a soft ring of colour spreads from the exact spot you touched, then
+  fades as you let go (hold and it stays filled). Enter / Space start it from the middle.
+- Stack cards: as you scroll, each card slides up and settles on top of the one before it; the covered cards shrink
+  back and dim, and a thin edge of each still shows.
+- Pull to refresh: at the top of a list, drag down; a badge slides in, its ring fills, it spins while your refresh
+  runs and ticks when it is done. Touch by default, mouse too if you ask; screen readers hear the progress.
+- `@gecko-ui-kit/motion` 0.12.0: new `ripple(targets, options)`, `stackCards(list, options)`,
+  `pullRefresh(list, options)` and their CSS (`--gk-ripple-c`, `--gk-pull-c`).
+- `@gecko-ui-kit/react` 0.5.0 and `@gecko-ui-kit/vue` 0.5.0: new `Ripple`, `StackCards` and `PullRefresh`
+  (`onRefresh` / `@refresh`; ref → `{ refresh(), busy, el }`).
+- `@gecko-ui-kit/components` 0.23.2, `@gecko-ui-kit/overlays` 0.8.2, `@gecko-ui-kit/shell` 0.4.2: ask for motion 0.12.
+- Playground: new pages Motion → Ripple, Stack cards and Pull to refresh.
+
 ## 0.32.0 — 2026-12-07
 **New motion: Card expand.** Tap a card and it grows into its detail panel: the surface swells from the card to the
 panel while the page dims, parts marked with the same `data-expand="…"` (photo, name, price) fly from the card to their

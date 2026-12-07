@@ -234,6 +234,18 @@ const xpPanelBike = (w) => `<div class="mo-xp__panel" hidden aria-label="${w.lab
   </div>
 </div>`;
 
+/* Ripple, stack cards and pull to refresh demos */
+const RP_ROWS = [['Click 125', 'Today 10:00 → Fri 10:00', 'amber'], ['PCX 160', 'Tomorrow 09:00 → Sun 18:00', 'teal'], ['Wave 110', 'Sat 08:00 → Sat 20:00', 'rose']];
+const ST_STEPS = {
+  en: [['Choose a bike', 'Scooters, city bikes and e-bikes, all serviced weekly.', 'moto', 'indigo'], ['Pick your dates', 'By the hour, the day or the week. Change them any time.', 'calendar', 'teal'], ['Leave a deposit', 'Cash or card. You get it all back when you return.', 'lock', 'amber'], ['Ride', 'Helmets and a map are in the basket. Enjoy the river path!', 'pin', 'rose']],
+  th: [['เลือกรถ', 'สกูตเตอร์ จักรยาน และจักรยานไฟฟ้า ตรวจเช็กทุกสัปดาห์', 'moto', 'indigo'], ['เลือกวัน', 'เช่ารายชั่วโมง รายวัน หรือรายสัปดาห์ เปลี่ยนได้ตลอด', 'calendar', 'teal'], ['วางมัดจำ', 'เงินสดหรือบัตร ได้คืนครบตอนคืนรถ', 'lock', 'amber'], ['ออกเดินทาง', 'หมวกและแผนที่อยู่ในตะกร้า เที่ยวให้สนุก!', 'pin', 'rose']],
+};
+const PL_W = {
+  en: { pull: 'Pull to refresh', release: 'Release to refresh', busy: 'Refreshing…', done: 'Updated', title: 'Bookings', news: ['Fino Retro · new booking', 'Scoopy · new booking', 'PCX 160 · extended 1 day'] },
+  th: { pull: 'ดึงลงเพื่อรีเฟรช', release: 'ปล่อยเพื่อรีเฟรช', busy: 'กำลังโหลด…', done: 'อัปเดตแล้ว', title: 'การจอง', news: ['Fino Retro · จองใหม่', 'Scoopy · จองใหม่', 'PCX 160 · ต่อเวลา 1 วัน'] },
+};
+const plRow = (t, sub, h) => `<li class="mo-pl__row"><i style="--gk-c:var(--gk-hue-${h})">${icon('moto')}</i><span><b>${esc(t)}</b><small>${esc(sub)}</small></span></li>`;
+
 export default {
   indicator: {
     title: 'Stretchy indicator',
@@ -2898,6 +2910,164 @@ expand('.task', '.task-panel', { fill: (panel, card) => { … } })   // cards th
       ['onOpen · onClose · onOpened · onClosed', 'Called with the card when it starts to open or close, and when the animation has finished.'],
     ],
     notes: '<p>The panel is a dialog: it gets <code>role="dialog"</code> and <code>aria-modal</code>, focus moves into it, Tab stays inside, and Esc, a click on the dimmed page or any <code>[data-close]</code> closes it; focus then returns to the card. Cards that are not buttons or links become keyboard buttons. Put the panel at the end of <code>&lt;body&gt;</code> (not inside anything with a transform), and give photos a size before they load. With reduced motion the panel just appears and goes.</p>',
+  },
+  ripple: {
+    title: 'Ripple',
+    lead: 'Press a button, a row or a card and <b>a ring of colour spreads out from the spot you touched</b>, filling it, then fades as you let go. Keep holding and it stays filled until you release. It makes every tap feel answered, which matters most on phones.',
+    examples: [
+      {
+        title: 'Buttons',
+        desc: 'Press and hold, or tap quickly. Tab to a button and press Enter or Space: the ripple starts from the middle.',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Colour', options: [['text', 'Text colour'], ['accent', 'Accent'], ['custom', 'Custom']], value: 'text' },
+          { type: 'color', key: 'color', label: 'Custom colour', value: '#e25577' },
+          { type: 'range', key: 'opacity', label: 'Strength', min: 0.08, max: 0.5, step: 0.02, value: 0.22 },
+          { type: 'range', key: 'dur', label: 'Spread', min: 0.25, max: 1.2, step: 0.05, value: 0.55, unit: ' s' },
+          { type: 'switch', key: 'center', label: 'Always from the middle', value: false },
+        ],
+        html: () => `<div class="mo-rp">${C.btn('Book a bike', { variant: 'primary', icon: 'moto' })}${C.btn('Add to list', { icon: 'plus' })}${C.btn('Share', { variant: 'ghost', icon: 'external' })}<button type="button" class="gk-iconbtn" aria-label="Favourite">${icon('heart')}</button></div>`,
+        mount: (stage, c) => {
+          const color = c.tone === 'accent' ? 'var(--gk-accent)' : c.tone === 'custom' ? c.color : null;
+          const r = M.ripple(stage.querySelectorAll('.mo-rp > *'), { color, opacity: +c.opacity, duration: +c.dur, center: c.center });
+          return () => r.destroy();
+        },
+        code: (c) => {
+          const color = c.tone === 'accent' ? "'var(--gk-accent)'" : c.tone === 'custom' ? `'${c.color}'` : '';
+          const opts = [color ? `color: ${color}` : '', +c.opacity !== 0.22 ? `opacity: ${c.opacity}` : '', +c.dur !== 0.55 ? `duration: ${c.dur}` : '', c.center ? 'center: true' : ''].filter(Boolean);
+          return [
+            JS(`import { ripple } from '@gecko-ui-kit/motion'
+
+ripple('.gk-btn, .gk-iconbtn'${opts.length ? `, { ${opts.join(', ')} }` : ''})`),
+            CSS(`/* or set the colour once for the whole app */
+.gk-btn { --gk-ripple-c: ${c.tone === 'accent' ? 'var(--gk-accent)' : c.tone === 'custom' ? c.color : 'currentColor'}; }${c.tone !== 'custom' ? `   /* or your own: ${c.color} */` : ''}`),
+          ];
+        },
+      },
+      {
+        title: 'List rows',
+        desc: 'One call covers every row in the list, also rows added later. Add a row, then press it.',
+        stage: { height: 330 },
+        controls: [
+          { type: 'seg', key: 'tone', label: 'Colour', options: [['text', 'Text colour'], ['accent', 'Accent']], value: 'accent' },
+          { type: 'button', key: 'add', label: 'Add a row', icon: 'plus', run: (stage) => {
+            const ul = stage.querySelector('.mo-rp-list'), n = ul.children.length;
+            ul.insertAdjacentHTML('beforeend', `<li><button type="button" class="mo-rp-row"><i style="--gk-c:var(--gk-hue-violet)">${icon('moto')}</i><span><b>Fino Retro ${n - 2}</b><small>New booking</small></span>${icon('chevR')}</button></li>`);
+            M.rise(ul.lastElementChild);
+          } },
+        ],
+        html: () => `<ul class="mo-rp-list">${RP_ROWS.map(([t, d, h]) => `<li><button type="button" class="mo-rp-row"><i style="--gk-c:var(--gk-hue-${h})">${icon('moto')}</i><span><b>${t}</b><small>${d}</small></span>${icon('chevR')}</button></li>`).join('')}</ul>`,
+        mount: (stage, c) => { const r = M.ripple(stage.querySelector('.mo-rp-list'), { items: '.mo-rp-row', color: c.tone === 'accent' ? 'var(--gk-accent)' : null, opacity: 0.14 }); return () => r.destroy(); },
+        code: (c) => [JS(`import { ripple } from '@gecko-ui-kit/motion'
+
+// rows inside the list ripple, including rows you add later
+ripple('.bookings', { items: '.row', ${c.tone === 'accent' ? "color: 'var(--gk-accent)', " : ''}opacity: 0.14 })`)],
+      },
+    ],
+    api: [
+      ['ripple(targets, options)', 'Pressing a target (or an <code>items</code> match inside it) spreads a ripple from the pointer. Returns <code>{ els, play(el, x, y), destroy() }</code>; <code>play()</code> starts one yourself and returns a function that lets it fade.'],
+      ['items', 'A selector inside each target: matches ripple, including ones added later.'],
+      ['color · opacity · duration', 'Colour (default the text colour, or <code>--gk-ripple-c</code>), strength (0.22) and seconds to fill (0.55).'],
+      ['center · keys', 'Always start from the middle (false). Enter / Space start a ripple from the middle (true).'],
+    ],
+    notes: '<p>The ripple is drawn in its own layer (<code>.gk-ripple</code>) that copies the element’s rounded corners, so the element keeps its own overflow, shadows and badges. An element with <code>position: static</code> gets <code>position: relative</code>. Disabled elements do not ripple. It is decoration only: screen readers hear nothing. With reduced motion nothing spreads.</p>',
+  },
+  stack: {
+    title: 'Stack cards',
+    lead: 'As you scroll, <b>each card slides up and settles on top of the one before it</b>, like a deck being dealt onto a pile. A thin edge of every earlier card stays visible, and the cards underneath shrink back and dim the more cards cover them. It follows your scroll exactly.',
+    examples: [
+      {
+        title: 'How it works',
+        desc: 'Scroll inside the box.',
+        stage: { height: 440, pad: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'range', key: 'top', label: 'Stops at', min: 0, max: 80, step: 4, value: 24, unit: ' px' },
+          { type: 'range', key: 'peek', label: 'Edge that shows', min: 0, max: 30, step: 2, value: 12, unit: ' px' },
+          { type: 'range', key: 'shrink', label: 'Shrink', min: 0, max: 0.1, step: 0.01, value: 0.04 },
+          { type: 'range', key: 'dim', label: 'Dim', min: 0, max: 0.6, step: 0.05, value: 0.25 },
+        ],
+        html: (c) => `<div class="mo-st"><p class="mo-st__hint">${c.lang === 'th' ? 'เลื่อนลง ↓' : 'Scroll down ↓'}</p><div class="mo-st__list">${ST_STEPS[c.lang].map(([t, d, ic, h], i) => `<article class="gk-card mo-st__card" style="--gk-c:var(--gk-hue-${h})"><span class="mo-st__n">${i + 1}</span><span class="mo-st__ic">${icon(ic)}</span><h4>${t}</h4><p>${d}</p></article>`).join('')}</div><p class="mo-st__end">${c.lang === 'th' ? 'พร้อมแล้ว ไปกันเลย' : 'That’s all. See you on the road!'}</p></div>`,
+        mount: (stage, c) => { const s = M.stackCards(stage.querySelector('.mo-st__list'), { top: +c.top, peek: +c.peek, shrink: +c.shrink, dim: +c.dim }); return () => s.destroy(); },
+        code: (c) => {
+          const opts = [+c.top !== 24 ? `top: ${c.top}` : '', +c.peek !== 12 ? `peek: ${c.peek}` : '', +c.shrink !== 0.04 ? `shrink: ${c.shrink}` : '', +c.dim !== 0.25 ? `dim: ${c.dim}` : ''].filter(Boolean);
+          return [
+            JS(`import { stackCards } from '@gecko-ui-kit/motion'
+
+stackCards('.steps'${opts.length ? `, { ${opts.join(', ')} }` : ''})`),
+            HTML(`<div class="steps">
+${ST_STEPS[c.lang].map(([t]) => `  <article class="gk-card">${t}…</article>`).join('\n')}
+</div>`),
+            CSS(`/* cards stack inside whatever scrolls: the page or a box */
+.steps { display: grid; gap: 24px; padding-bottom: 40vh; }   /* room to scroll the last card up */`),
+          ];
+        },
+      },
+    ],
+    api: [
+      ['stackCards(list, options)', 'Cards in <code>list</code> stick one above the other as you scroll. Returns <code>{ els, refresh(), destroy() }</code>; <code>refresh()</code> after you add or remove cards.'],
+      ['items', 'The cards: a selector inside the list, or elements. Default: the list’s children.'],
+      ['top · peek', 'Where the first card stops, in px from the top of the scrolling area (24; add your header’s height), and how much of each earlier card stays visible (12).'],
+      ['shrink · dim', 'How much smaller (0.04) and darker (0.25) a card gets for each card lying on it.'],
+    ],
+    notes: '<p>It uses <code>position: sticky</code>, so it works in the page or in any box that scrolls, and nothing runs between scrolls. Do not put <code>overflow: hidden</code> on anything between the cards and the scrolling box, or sticky stops working. Give the list room below the last card. With reduced motion the cards still stack but do not shrink or dim.</p>',
+  },
+  pull: {
+    title: 'Pull to refresh',
+    lead: 'At the top of a list, <b>drag down</b>: the list follows with a growing resistance while a round badge fills. Past the line it pops and says “Release”; let go and it spins while your data loads, shows a tick, and slides back. Made for phone lists like bookings and tasks.',
+    examples: [
+      {
+        title: 'Bookings',
+        desc: 'Drag the list down with the mouse (on a phone, with your finger) and let go past the line. Or press <b>Refresh</b>.',
+        stage: { height: 460 },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'range', key: 'distance', label: 'Pull needed', min: 50, max: 140, step: 5, value: 80, unit: ' px' },
+          { type: 'range', key: 'wait', label: 'Pretend loading', min: 0.3, max: 3, step: 0.1, value: 1.2, unit: ' s' },
+          { type: 'color', key: 'color', label: 'Colour', value: '#5b4cf0' },
+          { type: 'button', key: 'refresh', label: 'Refresh', icon: 'refresh', run: (stage) => stage.__pull?.refresh() },
+        ],
+        html: (c) => `<div class="mo-pl"${c.color !== '#5b4cf0' ? ` style="--gk-pull-c:${c.color}"` : ''}><div class="mo-pl__bar"><b>${PL_W[c.lang].title}</b></div><div class="mo-pl__scroll"><ul class="mo-pl__list">${RP_ROWS.map(([t, d, h]) => plRow(t, d, h)).join('')}${RP_ROWS.map(([t, d, h]) => plRow(t, d, h)).join('')}</ul></div></div>`,
+        mount: (stage, c) => {
+          const w = PL_W[c.lang], list = stage.querySelector('.mo-pl__list');
+          let n = 0;
+          const p = M.pullRefresh(list, {
+            mouse: true, distance: +c.distance, words: { pull: w.pull, release: w.release, busy: w.busy, done: w.done },
+            onRefresh: () => new Promise((r) => setTimeout(() => {
+              list.querySelector('.gk-pull').insertAdjacentHTML('afterend', plRow(w.news[n++ % w.news.length], c.lang === 'th' ? 'เมื่อสักครู่' : 'Just now', 'violet'));
+              M.rise(list.children[1]);
+              r();
+            }, +c.wait * 1000)),
+          });
+          stage.__pull = p;
+          return () => { p.destroy(); delete stage.__pull; };
+        },
+        code: (c) => {
+          const w = PL_W[c.lang];
+          const opts = [+c.distance !== 80 ? `distance: ${c.distance}` : '', c.lang === 'th' ? `words: { pull: '${w.pull}', release: '${w.release}', busy: '${w.busy}', done: '${w.done}' }` : ''].filter(Boolean);
+          return [
+            JS(`import { pullRefresh } from '@gecko-ui-kit/motion'
+
+const pull = pullRefresh('.bookings', {${opts.map((x) => `\n  ${x},`).join('')}
+  // return a promise: the badge spins until it settles (in this demo the "loading" takes ${c.wait} s)
+  onRefresh: () => fetch('/api/bookings').then((r) => r.json()).then(render),
+})
+
+refreshButton.onclick = () => pull.refresh()   // the same thing without dragging`),
+            CSS(`.bookings-box { height: 100%; overflow-y: auto; }   /* the box that scrolls */${c.color !== '#5b4cf0' ? `
+.bookings { --gk-pull-c: ${c.color}; }` : ''}`),
+          ];
+        },
+      },
+    ],
+    api: [
+      ['pullRefresh(list, options)', 'Dragging <code>list</code> down while its scrolling box is at the top refreshes it. Returns <code>{ refresh(), busy, destroy() }</code>.'],
+      ['onRefresh()', 'Runs when you let go past the line, or on <code>refresh()</code>. Return a promise: the badge spins until it settles (an error ends it too).'],
+      ['distance · max · rest', 'Pull needed to refresh (80 px), the furthest the list moves (130) and where it waits while loading (64).'],
+      ['mouse · words', 'Also pull with a mouse drag (false; touch always works). Labels: <code>{ pull, release, busy, done }</code>.'],
+      ['--gk-pull-c', 'The badge colour (default <code>--gk-accent</code>).'],
+    ],
+    notes: '<p>The list’s children move down and the badge (<code>.gk-pull</code>) is added inside the list, which gets <code>position: relative</code> and <code>overscroll-behavior: contain</code> so the browser’s own pull-to-refresh does not fire as well. Screen readers hear “Refreshing…” and “Updated”, and <code>aria-busy</code> is set while it loads; give keyboard and screen reader users a Refresh button that calls <code>refresh()</code>. With reduced motion nothing slides or spins.</p>',
   },
   typewriter: {
     title: 'Typewriter',

@@ -179,3 +179,67 @@ export interface CardExpandHandle {
 }
 /** <CardExpand panel={(id) => <Detail id={id} />}>{cards with data-value}</CardExpand> — a card grows into its detail panel. */
 export const CardExpand: React.ForwardRefExoticComponent<CardExpandProps & React.RefAttributes<CardExpandHandle>>;
+
+/* ---------------- Ripple ---------------- */
+
+export interface RippleOptions {
+  /** A selector inside: pressing a match ripples it (also matches added later). */
+  items?: string;
+  /** The ripple's colour (default: the text colour, or --gk-ripple-c). */
+  color?: string;
+  /** How strong it is at the start (0.22). */
+  opacity?: number;
+  /** Seconds to fill the element (0.55). */
+  duration?: number;
+  /** Always start from the middle (false). */
+  center?: boolean;
+  /** Enter / Space start a ripple from the middle (true). */
+  keys?: boolean;
+}
+/** <Ripple as="button" className="gk-btn">Book</Ripple> — a ring of colour spreads from where you pressed. ref → the element. */
+export const Ripple: React.ForwardRefExoticComponent<EnhancerProps<RippleOptions> & React.RefAttributes<HTMLElement>>;
+
+/* ---------------- StackCards ---------------- */
+
+export interface StackCardsOptions {
+  /** The cards: a selector inside (default: the children). */
+  items?: string;
+  /** px from the top of the scrolling area where the first card stops (24). */
+  top?: number;
+  /** px of each earlier card that stays visible (12). */
+  peek?: number;
+  /** How much smaller a card gets for each card on top of it (0.04). */
+  shrink?: number;
+  /** How much darker a covered card gets (0.25). */
+  dim?: number;
+}
+/** <StackCards>{cards}</StackCards> — on scroll each card settles on top of the one before it. ref → the element. */
+export const StackCards: React.ForwardRefExoticComponent<EnhancerProps<StackCardsOptions> & React.RefAttributes<HTMLElement>>;
+
+/* ---------------- PullRefresh ---------------- */
+
+export interface PullRefreshProps extends React.HTMLAttributes<HTMLElement> {
+  /** Element to render ('div'). */
+  as?: React.ElementType;
+  /** Runs when you let go past the line (or on ref.refresh()); return a promise and the badge spins until it settles. */
+  onRefresh?: () => unknown;
+  /** px to pull before letting go refreshes (80). */
+  distance?: number;
+  /** The furthest the list moves down (130). */
+  max?: number;
+  /** Where the list waits while it refreshes (64). */
+  rest?: number;
+  /** Also pull with a mouse drag (false; touch always works). */
+  mouse?: boolean;
+  /** Labels. */
+  words?: { pull?: string; release?: string; busy?: string; done?: string };
+  children?: React.ReactNode;
+}
+export interface PullRefreshHandle {
+  /** Run onRefresh() with the badge, e.g. from a Refresh button. */
+  refresh(): Promise<void>;
+  readonly busy: boolean;
+  readonly el: HTMLElement | null;
+}
+/** <PullRefresh onRefresh={reload}>{rows}</PullRefresh> — drag the list down at the top to refresh it. */
+export const PullRefresh: React.ForwardRefExoticComponent<PullRefreshProps & React.RefAttributes<PullRefreshHandle>>;

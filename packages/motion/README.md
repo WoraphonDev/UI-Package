@@ -37,6 +37,9 @@ import { indicator, rise, title, count, swap, drag, theme } from '@gecko-ui-kit/
 | `tilt(targets, opts)` | Card leans toward the pointer in 3D with glare and `data-depth` layers |
 | `spotlight(group, opts)` | A soft light follows the pointer across a group of cards and lights their edges |
 | `expand(cards, panel, opts)` | Card expand: a card grows into its detail panel (shared parts fly across) and shrinks back |
+| `ripple(targets, opts)` | Ripple: a soft ring of colour spreads from where you pressed a button, row or card and fades as you let go |
+| `stackCards(list, opts)` | Stack cards: on scroll each card slides up and settles on top of the one before it; covered cards shrink and dim |
+| `pullRefresh(list, opts)` | Pull to refresh: drag a list down at the top, a badge fills, spins while `onRefresh()` runs, then ticks |
 | `binEat(button, opts)` / `binEat.reset` | Delete button: the bin opens its lid and eats the word letter by letter, then “Deleted” rises in |
 | `sendOff(button, opts)` / `sendOff.reset` | Send button: the plane flies off (climb, straight or loop) with a dotted trail, then “Sent” and a drawn tick roll in |
 | `speed(x)`, `reduceMotion(bool)` | Global speed / force reduced motion |
@@ -231,3 +234,49 @@ Options: `fill(panel, card)` (may return a promise), `trigger` (true), `duration
 set(options), refresh(), destroy() }`. The panel gets `.gk-expand`: a centred sheet, full screen on phones; size it
 with `--gk-expand-w` / `--gk-expand-h` or give it your own position. Give photos a size before they load. With reduced
 motion it just appears and goes.
+
+## Ripple
+Press a button, a row or a card and a soft ring of colour spreads out from the exact spot you touched, filling the
+element; it fades when you let go (hold and it stays filled). Enter / Space start it from the middle. It is drawn in
+its own clipped layer, so the element keeps its overflow, shadows and badges.
+```js
+import { ripple } from '@gecko-ui-kit/motion'
+
+ripple('.gk-btn')                                     // every button there is now
+ripple(list, { items: '.row' })                       // rows inside the list, also rows added later
+ripple(card, { color: 'var(--gk-accent)', opacity: 0.18, center: true })
+```
+Options: `items`, `color` (the text colour; or `--gk-ripple-c`), `opacity` (0.22), `duration` (0.55 s), `center`
+(false), `keys` (true). Returns `{ els, play(el, x, y), destroy() }`. Disabled elements do not ripple. With reduced
+motion nothing spreads.
+
+## Stack cards
+As you scroll, each card slides up and settles on top of the one before it, like a deck being dealt onto a pile. A thin
+edge of every earlier card still shows, and the covered cards shrink back and dim the more cards lie on them. It
+follows the scroll exactly, in the page or in any scrolling box.
+```js
+import { stackCards } from '@gecko-ui-kit/motion'
+
+stackCards('.steps')                                  // every child is a card
+stackCards(list, { top: 72, peek: 14, shrink: 0.05, dim: 0.3 })
+```
+Options: `items`, `top` (24 px: where the first card stops; add your header's height), `peek` (12 px), `shrink`
+(0.04 per card), `dim` (0.25). Returns `{ els, refresh(), destroy() }`; `refresh()` picks up added cards. Cards get
+`position: sticky`, so no ancestor between them and the scrolling box may have `overflow: hidden`. With reduced
+motion they still stack but do not shrink or dim.
+
+## Pull to refresh
+At the top of a list, drag down and the list follows your finger with growing resistance while a round badge slides in,
+its arrow turns and its ring fills. Past the line it pops and says "Release to refresh"; let go and it spins while your
+`onRefresh()` runs, shows a tick when its promise settles, then everything slides back. Screen readers hear
+"Refreshing…" and "Updated".
+```js
+import { pullRefresh } from '@gecko-ui-kit/motion'
+
+const pull = pullRefresh('.bookings', { onRefresh: () => fetch('/api/bookings').then(render) })
+refreshButton.onclick = () => pull.refresh()          // the same thing from a button
+```
+Options: `onRefresh()`, `distance` (80 px to pull), `max` (130 px), `rest` (64 px while it spins), `mouse` (false:
+touch only), `words` (`{ pull, release, busy, done }`). Returns `{ refresh(), busy, destroy() }`. Colour
+`--gk-pull-c` (default `--gk-accent`). Works in the page or in a scrolling box; it only starts when that box is at its
+top. With reduced motion nothing slides or spins.
