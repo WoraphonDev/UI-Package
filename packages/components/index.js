@@ -259,6 +259,20 @@ export { photoOrder } from './src/photoorder.js';
 export { adStats } from './src/adstats.js';
 /** Seller badge: photo or initials, name, a Verified seal, a "Top lender" tag, rating, rentals, reply time; row or card (Contact + Follow); bindAll wires .gk-slr. See src/seller.js. */
 export { sellerBadge, bindSeller, bindSellers } from './src/seller.js';
+/** Quantity button: "Add" stretches open into − 1 + (the number rolls); at the lowest amount the − is a bin that folds it back; bindAll wires .gk-qty. See src/qtybutton.js. */
+export { qtyBtn, qtyButton, bindQtys } from './src/qtybutton.js';
+/** Swipe to confirm: drag a handle along a track to the end (fill follows, words fade); early release springs back; busy, then a drawn tick and "Confirmed"; keyboard: hold Space or press →. See src/swipeconfirm.js. */
+export { swipeConfirm } from './src/swipeconfirm.js';
+/** Toggle group: joined buttons that stay pressed — one at a time (a highlight slides between them) or many (pressed neighbours join); arrow keys, aria-pressed; bindAll wires .gk-tg. See src/togglegroup.js. */
+export { toggleGroup, toggleGroupHtml, bindToggleGroups } from './src/togglegroup.js';
+/** Follow button: "Follow" → "Following" with a drawn tick and a gliding width, "Unfollow" on hover / focus, a rolling count, async undo with a shake; bindAll wires .gk-fol. See src/follow.js. */
+export { followBtn, followButton, bindFollows } from './src/follow.js';
+/** Resend countdown: "Resend code" that rests after a press ("Resend in 0:30", the digits roll, a line drains), then pops back; async send with a spinner; bindAll wires .gk-resend. See src/resend.js. */
+export { resendBtn, resendButton, bindResends } from './src/resend.js';
+/** Back to top: a round floating button with a ring that fills as you scroll; glides the window (or a scrolling box) back up and lands the focus there. See src/backtotop.js. */
+export { backToTop } from './src/backtotop.js';
+/** Glow button: .gk-btn--glow (a streak of light laps the edge, a halo on hover / focus) and .gk-btn--glow-soft on any .gk-btn; glowBtn() writes one; glow(el) turns the streak towards the pointer. See src/glow.js. */
+export { glowBtn, glow } from './src/glow.js';
 import { bindLikes as _bindLikes } from './src/like.js';
 import { bindBells as _bindBells } from './src/bell.js';
 import { bindCopies as _bindCopies } from './src/copy.js';
@@ -269,3 +283,11 @@ import { bindListings as _bindListings } from './src/listing.js';
 import { bindSellers as _bindSellers } from './src/seller.js';
 enhance(_bindListings);
 enhance(_bindSellers);
+import { bindQtys as _bindQtys } from './src/qtybutton.js';
+import { bindToggleGroups as _bindToggleGroups } from './src/togglegroup.js';
+import { bindFollows as _bindFollows } from './src/follow.js';
+import { bindResends as _bindResends } from './src/resend.js';
+enhance(_bindQtys);
+enhance(_bindToggleGroups);
+enhance(_bindFollows);
+enhance(_bindResends);

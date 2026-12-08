@@ -15,7 +15,7 @@ html.gk-is-locked { overflow: hidden; }
 svg.gk-ico { width: 18px; height: 18px; flex: none; display: block; }
 :is([class^="gk-"], [class*=" gk-"]) :where(kbd) { font: var(--gk-w-semibold) 11px/1 var(--gk-font); padding: 3px 6px; border-radius: 6px; background: var(--gk-card-2); border: 1px solid var(--gk-line); color: var(--gk-muted); }
 .gk-muted { color: var(--gk-muted); }
-:where([class^="gk-"], [class*=" gk-"], [class^="gk-"] *, [class*=" gk-"] *):focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+:where([class^="gk-"], [class*=" gk-"], [class^="gk-"] *, [class*=" gk-"] *):focus-visible { outline: var(--gk-focus-w, 2px) solid var(--gk-focus, var(--gk-accent)); outline-offset: var(--gk-focus-offset, 2px); }
 @media (prefers-reduced-motion: reduce) {
   :is([class^="gk-"], [class*=" gk-"]), :is([class^="gk-"], [class*=" gk-"]) *, :is([class^="gk-"], [class*=" gk-"])::before,
   :is([class^="gk-"], [class*=" gk-"])::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }

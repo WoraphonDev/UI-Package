@@ -2,6 +2,32 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.36.0 — 2026-12-08
+**Eight new buttons and four new Foundations pages: motion, states, breakpoints and colour contrast.** Not on npm yet.
+- Add → quantity: an "Add" button that stretches open into − 1 +; the number rolls, and at the lowest amount the −
+  becomes a bin that folds it back.
+- Swipe to confirm: drag a handle to the end of its track to confirm (it springs back if let go early), then a drawn
+  tick. The keyboard works too (hold Space or press →).
+- Toggle group: joined buttons that stay pressed, one at a time (a highlight slides between them) or several.
+- Follow button: "Follow" → "Following" with a drawn tick, "Unfollow" on hover, a count that rolls.
+- Split button: a main action joined to a ▾ with a menu of related actions; it can remember the last one picked.
+- Resend countdown: "Resend code" rests after a press ("Resend in 0:30", the digits roll, a line drains).
+- Back to top: a round floating button whose ring fills as you scroll; it glides back up and moves the focus there.
+- Glow button: a streak of light runs round the edge of a button, and can turn towards the mouse.
+- Foundations → Motion & easing (four speeds, three curves), States & focus (every state of buttons, inputs, chips,
+  checkboxes, switches and tabs side by side), Breakpoints & grid (the widths where layouts change), Contrast
+  checker (any two colours, plus every text colour pair the kit uses, in light and dark).
+- `@gecko-ui-kit/tokens` 0.4.0: new `--gk-dur-1` … `--gk-dur-4` (.15s, .25s, .4s, .6s), `--gk-ease-spring`,
+  `--gk-focus-w` and `--gk-focus-offset` (the focus ring reads them; it looks the same as before), and an optional
+  `--gk-focus` to give every focus ring one colour.
+- `@gecko-ui-kit/components` 0.26.0: new `qtyBtn`, `qtyButton`, `bindQtys`, `swipeConfirm`, `toggleGroup`,
+  `toggleGroupHtml`, `bindToggleGroups`, `followBtn`, `followButton`, `bindFollows`, `resendBtn`, `resendButton`,
+  `bindResends`, `backToTop`, `glowBtn`, `glow` and `.gk-btn--glow` / `.gk-btn--glow-soft`.
+- `@gecko-ui-kit/overlays` 0.11.0: new `splitBtn`, `splitButton`.
+- `@gecko-ui-kit/react` 0.8.0 and `@gecko-ui-kit/vue` 0.8.0: new `QtyButton`, `SwipeConfirm`, `ToggleGroup`,
+  `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`, `SplitButton`.
+- `@gecko-ui-kit/shell` 0.4.5: asks for components 0.26 and overlays 0.11.
+
 ## 0.35.0 — 2026-12-08
 **Sixteen new components for a rental marketplace that sells ads, plus a checklist and a Gantt chart.** Not on npm yet.
 - Listing card: photos you swipe inside the card, price per day, stars, place, a save heart, Promoted and Instant book

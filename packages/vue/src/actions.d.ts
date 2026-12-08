@@ -220,4 +220,233 @@ export interface CopyFieldProps {
 /** <CopyField text="123-4-56789-0" /> */
 export const CopyField: GeckoComponent<CopyFieldProps>;
 
+/* ---------- QtyButton ---------- */
+export interface QtyHandle {
+  readonly el: HTMLElement;
+  readonly value: number;
+  /** True when it is open (above min). */
+  readonly open: boolean;
+  /** Set the amount (min folds it back to "Add"). silent (default true) skips onChange. */
+  set(n: number, options?: { silent?: boolean; animate?: boolean }): QtyHandle;
+  /** One step up (+1) or down (−1), as if pressed (calls onChange). */
+  stepBy(d?: number): QtyHandle;
+}
+export interface QtyButtonProps extends ModelProps<number> {
+  /** Lowest amount (0); at it the button shows "Add". */
+  min?: number;
+  /** Most allowed (Infinity); + gives a small nudge there. */
+  max?: number;
+  step?: number;
+  /** What "Add" puts in (min + step). */
+  start?: number;
+  /** The word on it (default words.add, "Add"). */
+  label?: string;
+  /** Icon before the word ('plus'; '' = none). */
+  icon?: string;
+  /** Names it for screen readers: "Add Helmet". */
+  item?: string;
+  size?: '' | 'sm' | 'lg';
+  variant?: 'primary' | 'dark' | 'soft';
+  block?: boolean;
+  /** At the lowest amount the − is a bin (default true). */
+  bin?: boolean;
+  disabled?: boolean;
+  /** The number's text (default toLocaleString). */
+  format?: (n: number) => string;
+  words?: { add?: string; less?: string; more?: string; remove?: string; label?: string; addItem?: (item: string) => string; itemLabel?: (item: string) => string; count?: (n: string) => string; removed?: string; max?: (n: string) => string };
+  onChange?: (n: number, handle: QtyHandle) => void;
+}
+/** <QtyButton v-model="qty" :max="5" item="Helmet" /> — template ref → QtyHandle */
+export const QtyButton: GeckoComponent<QtyButtonProps>;
+
+/* ---------- SwipeConfirm ---------- */
+export interface SwipeConfirmHandle {
+  readonly el: HTMLElement;
+  readonly state: 'idle' | 'busy' | 'done';
+  /** 0 – 1. */
+  readonly progress: number;
+  /** Finish now, as if dragged to the end (runs onConfirm). */
+  confirm(): unknown;
+  /** Back to the start. */
+  reset(): SwipeConfirmHandle;
+}
+export interface SwipeConfirmProps {
+  /** The words in the track and the handle's name (default words.label, "Slide to confirm"). */
+  label?: string;
+  /** Runs at the end: a promise shows a spinner; throw, reject or return false = failed (shake, springs back). */
+  onConfirm?: (handle: SwipeConfirmHandle) => unknown;
+  /** Let go too early. */
+  onCancel?: (progress: number, handle: SwipeConfirmHandle) => void;
+  /** ms after "Confirmed" before it goes back by itself (0 = stays). */
+  resetAfter?: number;
+  /** Let go past this share of the way and it finishes (0.9). */
+  threshold?: number;
+  tone?: 'accent' | 'good' | 'bad' | 'warn';
+  disabled?: boolean;
+  /** Small buzzes on phones (default true). */
+  haptic?: boolean;
+  words?: { label?: string; busy?: string; done?: string; failed?: string; hint?: string; value?: (pct: number) => string };
+}
+/** <SwipeConfirm label="Slide to return" :on-confirm="returnBike" /> — template ref → SwipeConfirmHandle */
+export const SwipeConfirm: GeckoComponent<SwipeConfirmProps>;
+
+/* ---------- ToggleGroup ---------- */
+export type ToggleItem = string | [id: string, label?: string, icon?: string, disabled?: boolean] | { id: string; label?: string; icon?: string; disabled?: boolean };
+export interface ToggleGroupHandle {
+  readonly el: HTMLElement;
+  readonly value: string | string[] | null;
+  /** Press exactly these. silent (default true) skips onChange. */
+  set(value: string | string[] | null, options?: { silent?: boolean; animate?: boolean }): ToggleGroupHandle;
+  /** Press or let go of one, as a click would (calls onChange). */
+  toggle(id: string): ToggleGroupHandle;
+}
+export interface ToggleGroupProps extends ModelProps<string | string[] | null> {
+  items: ToggleItem[];
+  /** Each button turns on and off by itself; v-model is then an array of ids. */
+  multiple?: boolean;
+  /** May the last pressed one be let go? (default: yes when multiple). */
+  allowEmpty?: boolean;
+  /** Only the icons; the labels become aria-label + title. */
+  iconOnly?: boolean;
+  size?: '' | 'sm' | 'lg';
+  block?: boolean;
+  /** The group's name for screen readers (words.label, "Options"). */
+  label?: string;
+  disabled?: boolean;
+  words?: { label?: string };
+  onChange?: (value: string | string[] | null, handle: ToggleGroupHandle, id: string | null) => void;
+}
+/** <ToggleGroup v-model="days" multiple :items="days" /> — template ref → ToggleGroupHandle */
+export const ToggleGroup: GeckoComponent<ToggleGroupProps>;
+
+/* ---------- FollowButton ---------- */
+export interface FollowHandle {
+  readonly el: HTMLButtonElement;
+  readonly following: boolean;
+  readonly count: number | null;
+  /** Turn it on or off (counts ±1 like a click). silent (default true) skips onChange. */
+  set(on: boolean, options?: { silent?: boolean; animate?: boolean }): FollowHandle;
+  /** As if clicked: calls onChange. */
+  toggle(): FollowHandle;
+  /** Roll the count to n. */
+  setCount(n: number, animate?: boolean): FollowHandle;
+}
+export interface FollowButtonProps extends ModelProps<boolean> {
+  /** A number shows a rolling count (leave it out for none). v-model:count keeps yours in step. */
+  count?: number | null;
+  'onUpdate:count'?: (count: number) => void;
+  /** Who is followed, for screen readers ("Follow Chiang Mai Rentals"). */
+  name?: string;
+  size?: '' | 'sm' | 'lg';
+  /** The look while off. */
+  variant?: 'primary' | 'dark' | 'soft';
+  block?: boolean;
+  format?: (n: number) => string;
+  words?: { follow?: string; following?: string; unfollow?: string; name?: (who: string) => string; count?: (n: string) => string };
+  /** It was pressed. Return a promise: if it fails, the button (and v-model) goes back and shakes. */
+  onChange?: (following: boolean, count: number | null, handle: FollowHandle) => unknown;
+}
+/** <FollowButton v-model="following" :count="1280" name="Chiang Mai Rentals" /> — template ref → FollowHandle */
+export const FollowButton: GeckoComponent<FollowButtonProps>;
+
+/* ---------- ResendButton ---------- */
+export interface ResendHandle {
+  readonly el: HTMLButtonElement;
+  readonly state: 'ready' | 'busy' | 'counting';
+  /** Whole seconds left while it waits (0 otherwise). */
+  readonly remaining: number;
+  /** Start resting now (default `seconds`). */
+  start(seconds?: number): unknown;
+  /** Stop waiting, ready at once. */
+  reset(): ResendHandle;
+  /** As if pressed (only when ready). Resolves true when a code was sent. */
+  resend(): Promise<boolean>;
+}
+export interface ResendButtonProps {
+  /** Seconds it rests after each send (30). */
+  seconds?: number;
+  /** It starts resting when first drawn (the first code was just sent). */
+  startCounting?: boolean;
+  /** The ready text (words.label, "Resend code"). */
+  label?: string;
+  /** 'link' (default, plain accent text) | '' | 'ghost' | 'primary' | 'dark'. */
+  variant?: 'link' | '' | 'ghost' | 'primary' | 'dark';
+  size?: '' | 'sm' | 'lg';
+  /** Icon before the label ('refresh'; '' = none). */
+  icon?: string;
+  block?: boolean;
+  words?: { label?: string; wait?: string; busy?: string; time?: (s: number) => string; sayWait?: (s: number) => string; sayReady?: string; saySent?: string; sayFail?: string };
+  /** Send a new code: resolve = sent (it rests); throw, reject or return false = failed (shake, ready again). */
+  onResend?: (handle: ResendHandle) => unknown;
+  /** The wait is over. */
+  onReady?: (handle: ResendHandle) => void;
+  /** Every whole second while it waits. */
+  onTick?: (remaining: number, handle: ResendHandle) => void;
+}
+/** <ResendButton :seconds="30" start-counting :on-resend="send" /> — template ref → ResendHandle */
+export const ResendButton: GeckoComponent<ResendButtonProps>;
+
+/* ---------- BackToTop ---------- */
+export interface BackToTopHandle {
+  readonly el: HTMLButtonElement;
+  readonly visible: boolean;
+  /** How far down, 0 – 1. */
+  readonly progress: number;
+  show(): unknown;
+  hide(): unknown;
+  /** Glide back to the top. */
+  toTop(): unknown;
+}
+type ElementLike = HTMLElement | string | { $el: Element } | null;
+export interface BackToTopProps {
+  /** A scrolling box (element, template ref or selector); left out = the window. null waits for it. */
+  target?: ElementLike;
+  /** Where the button element goes. */
+  container?: ElementLike;
+  /** px scrolled before it shows (400). */
+  offset?: number;
+  side?: 'right' | 'left';
+  /** px from the bottom / the side (24). */
+  bottom?: number;
+  inset?: number;
+  size?: '' | 'sm' | 'lg';
+  variant?: 'card' | 'dark' | 'primary';
+  /** The ring that fills as you scroll (default true). */
+  ring?: boolean;
+  /** Its name (words.label, "Back to top"). */
+  label?: string;
+  words?: { label?: string };
+  /** What gets the focus after the trip up (default the box, or main / h1). */
+  focusTo?: ElementLike;
+  /** The trip up has finished. */
+  onTop?: (handle: BackToTopHandle) => void;
+}
+/** <BackToTop :target="list" /> — template ref → BackToTopHandle */
+export const BackToTop: GeckoComponent<BackToTopProps>;
+
+/* ---------- GlowButton ---------- */
+export interface GlowButtonProps {
+  /** The text (or the default slot). */
+  label?: string;
+  /** A calm turning band of colours instead of the streak. */
+  soft?: boolean;
+  /** Lit but not moving. */
+  still?: boolean;
+  variant?: '' | 'primary' | 'dark' | 'ghost' | 'danger';
+  size?: '' | 'sm' | 'lg';
+  icon?: IconLike;
+  iconRight?: IconLike;
+  block?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  disabled?: boolean;
+  /** The streak turns to face a nearby pointer (mouse / trackpad). */
+  follow?: boolean;
+  /** px around the button where the pointer counts as near (120). */
+  reach?: number;
+  /** The halo flashes on each press. */
+  pulse?: boolean;
+}
+/** <GlowButton variant="primary" follow>Book now</GlowButton> */
+export const GlowButton: GeckoComponent<GlowButtonProps, DefaultSlot>;
+
 export {};

@@ -751,3 +751,78 @@ export function ReportDialog({ open = false, onOpenChange, onResult, anchor, ...
   }, [open]);
   return null;
 }
+
+/* ---------------- split button ---------------- */
+const splitAttr = (k) => k === 'id' || k === 'title' || k.startsWith('aria-') || k.startsWith('data-');
+const splitAttrs = (a) => Object.entries(a).filter(([, v]) => v != null && v !== false)
+  .map(([k, v]) => (v === true ? k : `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`)).join(' ') || undefined;
+/** What the main half does for this value: the remembered item, or the main action. */
+const splitDoing = (o, v) => {
+  const it = o.remember && v != null ? (o.items || []).find((x) => x && typeof x === 'object' && !x.section && x.id === v) : null;
+  return it ? { label: it.label, icon: it.icon || '' } : { label: o.label ?? '', icon: o.icon || '' };
+};
+
+/**
+ * <SplitButton label="Save" variant="primary" items={[{ id: 'draft', label: 'Save as draft', icon: 'edit' }, '-', { id: 'send', label: 'Save and send' }]}
+ *   onClick={(action) => save(action.id)} onSelect={(item) => save(item.id)} />
+ * Same markup as splitBtn(options), wired by splitButton(): the main action joined to a ▾ that opens the kit's menu
+ * (items: { id, label, icon, danger, kbd } | '-' | { label, section: true }). onClick(action, handle): the main half;
+ * onSelect(item, handle): an action from the menu. remember: the main half takes the last action picked; its id is
+ * the value: value (controlled) or defaultValue, onChange(id | null, item, handle). actionId names the main action
+ * (default 'main'). label, icon, items, variant, size, words change in place. onOpen(menuEl, handle), onClose(handle).
+ * ref → { value, isOpen, set(id), open(), close(), main, toggle, el }.
+ */
+export const SplitButton = forwardRef(function SplitButton({ value, defaultValue, onChange, onClick, onSelect, onOpen, onClose, actionId, block, className, cls, ...props }, ref) {
+  const opts = {}, attr = {};
+  for (const k in props) { const v = props[k]; if (splitAttr(k)) attr[k] = v; else if (v !== undefined) opts[k] = v; }
+  if (actionId !== undefined) opts.id = actionId;
+  const attrs = splitAttrs(attr), klass = cx(cls, className) || undefined;
+  const controlled = value !== undefined;
+  const latest = useLatest({ onChange, onClick, onSelect, onOpen, onClose, controlled });
+  const force = useForce();
+  const box = useRef(null), cur = useRef(null), applied = useRef(null), carry = useRef(undefined);
+  const proxy = useRef(null);
+  if (!proxy.current) {
+    proxy.current = new Proxy({}, {
+      get(_, k) { const x = cur.current; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
+      has(_, k) { const x = cur.current; return !!x && k in x; },
+    });
+  }
+  useImperativeHandle(ref, () => proxy.current, []);
+  const shape = JSON.stringify([klass, attrs, !!block]);
+  const snap = useRef(null);
+  if (!snap.current || snap.current.shape !== shape) {
+    const v = controlled ? value : cur.current ? cur.current.value : defaultValue;
+    const d = splitDoing(opts, v);
+    snap.current = { shape, html: O.splitBtn({ ...opts, label: d.label, icon: d.icon, block, cls: klass, attrs }) };
+  }
+  useIsoLayoutEffect(() => {
+    O.bindEscape();
+    const left = carry.current; carry.current = undefined;   // drawn again: keep the remembered action
+    const v = controlled ? value : left !== undefined ? left : defaultValue;
+    const p = proxy.current;
+    const x = O.splitButton(box.current.firstElementChild, {
+      ...opts, value: v ?? null,
+      onClick: (a) => latest.current.onClick?.(a, p),
+      onSelect: (it) => latest.current.onSelect?.(it, p),
+      onChange: (id, it) => { latest.current.onChange?.(id, it, p); if (latest.current.controlled) force(); },
+      onOpen: (m) => latest.current.onOpen?.(m, p),
+      onClose: () => latest.current.onClose?.(p),
+    });
+    applied.current = opts; cur.current = x;
+    return () => { carry.current = x.value; if (cur.current === x) cur.current = null; x.destroy(); };
+  }, [shape]);
+  useIsoLayoutEffect(() => {
+    const x = cur.current; if (!x) return;
+    const prev = applied.current; applied.current = opts;
+    const ch = {};
+    let any = false;
+    for (const k of new Set([...Object.keys(opts), ...Object.keys(prev)])) {
+      if (same(opts[k], prev[k])) continue;
+      ch[k] = opts[k] ?? (k === 'variant' || k === 'size' ? '' : k === 'id' ? 'main' : k === 'label' ? '' : opts[k]); any = true;
+    }
+    if (any) x.update(ch);
+    if (controlled && (value ?? null) !== x.value) x.set(value ?? null);
+  });
+  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'SplitButton', dangerouslySetInnerHTML: { __html: snap.current.html } });
+});

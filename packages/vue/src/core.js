@@ -24,7 +24,7 @@
 import { PATHS } from '@gecko-ui-kit/icons';
 import {
   defineComponent, h, ref, shallowRef, computed, watch, toRaw, isRef, unref, isVNode,
-  onMounted, onBeforeUnmount, onBeforeUpdate, onUpdated, normalizeClass, normalizeStyle, Comment, Fragment, Text,
+  onMounted, onBeforeUnmount, onBeforeUpdate, onUpdated, nextTick, normalizeClass, normalizeStyle, Comment, Fragment, Text,
 } from 'vue';
 
 export { h };
@@ -259,6 +259,154 @@ export function mounted(name, mount, spec = {}) {
       });
       onBeforeUnmount(destroy);
       return () => h('div', { ref: slot, style: { display: 'contents' }, 'data-gecko': name });
+    },
+  });
+}
+
+/* A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself and the rest as innerHTML. */
+const HTML_ENT = { amp: '&', lt: '<', gt: '>', quot: '"' };
+const unescHtml = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : HTML_ENT[k]));
+function outerOf(html) {
+  const m = /^<([a-z][\w-]*)([^>]*)>/i.exec(html);
+  const attrs = {};
+  for (const [, k, v] of m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) attrs[k] = v == null ? '' : unescHtml(v);
+  return { tag: m[1], attrs, inner: html.slice(m[0].length, html.lastIndexOf(`</${m[1]}>`)) };
+}
+
+/**
+ * A markup piece drawn from its vanilla builder and wired by its vanilla behaviour after mount
+ * (QtyButton, FollowButton, SplitButton…). The server HTML is the builder's own. Vue draws it once, then leaves
+ * it to the vanilla code: prop changes go through the handle (spec.update); when they cannot, it is drawn again
+ * from the current props and value (a new element) and wired again.
+ *
+ *   export const QtyButton = wired('QtyButton', {
+ *     props: { ...anyProps('min', 'max'), disabled: B, onChange: Function },
+ *     build: C.qtyBtn, bind: C.qtyButton,
+ *     model: { key: 'value', read: (q) => q.value, write: (q, v) => q.set(v) },
+ *     update: (q, patch) => { q.update(patch); return true; },
+ *   });
+ *
+ * spec:
+ *   props   the Vue props: B / ANY / anyProps() for options, Function for callbacks (onChange…). Function values
+ *           in options (format, words.count…) are always called through the latest props.
+ *   build   (options) → HTML string. options = the option props that are set, plus the v-model value as `key`.
+ *   bind    (el, options) → handle. el = the builder's root element; options also carry the callbacks.
+ *   model   { key, read(handle), write(handle, value), event = 'onChange', arg = 0, sync(props, handle) }:
+ *           v-model (modelValue / defaultValue). When the piece calls `event`, argument `arg` goes to
+ *           onUpdate:modelValue first; if the callback returns a promise that fails, v-model gets read(handle)
+ *           again. sync() runs after each of those (e.g. to emit a second v-model).
+ *   update  (handle, patch, next, prev) → true when applied in place; patch = only the changed options.
+ *   wrap    a tag: the piece is drawn inside an element of its own (display: contents), for a vanilla piece
+ *           that adds siblings next to its element.
+ * Attributes (class, style, id, aria-…, listeners) go on the builder's root element.
+ * A template ref is the live vanilla handle (its methods and values, and `el`).
+ */
+export function wired(name, spec) {
+  const { props: decl = {}, build, bind, model, update, wrap } = spec;
+  const fnKeys = Object.keys(decl).filter((k) => decl[k] === Function);
+  const optKeys = Object.keys(decl).filter((k) => decl[k] !== Function);
+  const mevent = model ? (model.event || 'onChange') : null;
+  const allProps = { ...decl, ...(model ? modelProps() : null), ...(mevent && !(mevent in decl) ? { [mevent]: Function } : null) };
+  return defineComponent({
+    name,
+    inheritAttrs: false,
+    props: allProps,
+    setup(props, { attrs, expose }) {
+      const el = ref(null), gen = ref(0), cur = { current: null };
+      expose(new Proxy({}, {
+        get(t, k) {
+          if (k in t) return t[k];
+          const x = cur.current; if (k === 'el') return x?.el ?? el.value; if (!x) return undefined;
+          const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
+        },
+        has(t, k) { if (k in t) return true; return k === 'el' || (!!cur.current && k in cur.current); },
+      }));
+      const controlled = () => !!model && props.modelValue !== undefined;
+      const opts = () => { const o = {}; for (const k of optKeys) { const v = snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
+      const latest = { current: opts() };
+      /* the value to draw / wire with: v-model, else what the piece holds now, else defaultValue */
+      const valueNow = () => (controlled() ? snap(props.modelValue) : cur.current ? model.read(cur.current) : snap(props.defaultValue));
+      const withValue = (o) => { if (model) { const v = valueNow(); if (v !== undefined) o[model.key] = v; } return o; };
+      const emitModel = (v) => { props['onUpdate:modelValue']?.(v); model.sync?.(props, cur.current); };
+
+      const callbacks = () => {
+        const out = {};
+        for (const k of fnKeys) if (k !== mevent && !k.startsWith('onUpdate:')) out[k] = (...a) => props[k]?.(...a);
+        if (model) {
+          out[mevent] = (...a) => {
+            const x = cur.current, v = typeof model.arg === 'function' ? model.arg(...a) : a[model.arg ?? 0];
+            emitModel(v);
+            const r = props[mevent]?.(...a);
+            if (r && typeof r.then === 'function') {
+              Promise.resolve(r).catch(() => Promise.resolve().then(() => { if (cur.current === x && x && !same(model.read(x), v)) emitModel(model.read(x)); }));
+            }
+            // v-model that did not take the new value (the parent keeps its own): show the parent's value again
+            if (controlled()) nextTick(() => { if (cur.current === x && x && controlled() && same(model.read(x), v) && !same(snap(props.modelValue), v)) model.write(x, snap(props.modelValue)); });
+            return r;
+          };
+        }
+        return out;
+      };
+      /* function values inside the options (format, words) are called through the latest props */
+      const live = (o) => {
+        const out = {};
+        for (const k in o) out[k] = typeof o[k] === 'function' ? (...a) => { const f = latest.current[k]; return typeof f === 'function' ? f(...a) : undefined; } : o[k];
+        return out;
+      };
+      const wire = () => { if (el.value && !cur.current) cur.current = bind(el.value, { ...withValue(live(latest.current)), ...callbacks() }) ?? null; };
+      const unwire = () => { const x = cur.current; cur.current = null; x?.destroy?.(); };
+
+      onMounted(() => {
+        wire();
+        watch(() => { const o = {}; for (const k of optKeys) o[k] = props[k]; return o; }, () => {
+          const prev = latest.current, next = opts();
+          if (same(next, prev)) return;
+          latest.current = next;
+          const x = cur.current; if (!x) return;
+          const patch = {};
+          for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) if (!same(next[k], prev[k])) patch[k] = next[k];
+          if (update && update(x, patch, next, prev) === true) {
+            if (model && !same(model.read(x), valueNow()) && controlled()) emitModel(model.read(x));   // the piece moved the value (a new max, items…)
+            return;
+          }
+          frozenValue = model ? valueNow() : undefined;
+          unwire(); gen.value++;   // draw it again; onUpdated wires the new element
+        }, { deep: true, flush: 'post' });
+        if (model) watch(() => props.modelValue, () => {
+          const x = cur.current;
+          if (x && controlled() && !same(model.read(x), snap(props.modelValue))) model.write(x, snap(props.modelValue));
+        }, { deep: true, flush: 'post' });
+      });
+      /* Vue rewrites the class attribute when your class changes: keep the classes the vanilla code added */
+      let lastClass = normalizeClass(attrs.class), kept = null, frozen = null, frozenValue;
+      onBeforeUpdate(() => {
+        const nc = normalizeClass(attrs.class);
+        if (nc !== lastClass && el.value && frozen) {
+          const was = new Set([...String(lastClass || '').split(/\s+/), ...String(frozen.attrs.class || '').split(/\s+/)]);
+          kept = [...el.value.classList].filter((c) => !was.has(c));
+        }
+        lastClass = nc;
+      });
+      onUpdated(() => {
+        if (kept) { el.value?.classList.add(...kept); kept = null; }
+        wire();
+      });
+      onBeforeUnmount(unwire);
+
+      return () => {
+        if (!frozen || frozen.gen !== gen.value) {
+          const o = { ...latest.current };
+          if (model) { const v = frozen ? frozenValue : valueNow(); if (v !== undefined) o[model.key] = v; }
+          frozen = { gen: gen.value, ...outerOf(build(o)) };
+        }
+        const { class: c0, style: s0, ...a0 } = frozen.attrs;
+        const { class: c1, style: s1, ...a1 } = attrs;
+        const node = h(frozen.tag, {
+          ...a0, ...a1, key: frozen.gen, ref: el, innerHTML: frozen.inner,
+          ...(c0 || c1 ? { class: [c0, c1] } : null), ...(s0 || s1 ? { style: [s0, s1] } : null),
+        });
+        return wrap ? h(wrap, { style: { display: 'contents' }, 'data-gecko': name }, [node]) : node;
+      };
     },
   });
 }

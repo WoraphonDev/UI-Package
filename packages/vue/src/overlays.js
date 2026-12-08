@@ -1,6 +1,6 @@
 /* Overlays from @gecko-ui-kit/overlays as Vue components. The vanilla code still opens, places, animates,
    stacks and closes them; your slot content is drawn into them with <Teleport>.
-   ShareButton and ReportButton draw their button on the server (same HTML as the vanilla builder) and are wired
+   ShareButton, ReportButton and SplitButton draw their button on the server (same HTML as the vanilla builder) and are wired
    after mount; FilterBar is a mounted piece; ReportDialog renders nothing itself (it opens reportDialog()).
 
    How slot content gets in: each overlay keeps a few empty "holder" elements (display: contents) that Vue
@@ -19,7 +19,7 @@ import * as O from '@gecko-ui-kit/overlays';
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { icon } from '@gecko-ui-kit/icons';
-import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault } from './core.js';
+import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault, wired } from './core.js';
 
 const { g, RM, D } = M;
 
@@ -916,5 +916,34 @@ export const ReportDialog = defineComponent({
     watch(() => client.value && !!props.open, (v) => (v ? start() : close()));
     onBeforeUnmount(() => { waiting = false; cur?.close(); cur = null; });
     return () => null;
+  },
+});
+
+/* ---------------- split button ---------------- */
+/**
+ * <SplitButton label="Save" variant="primary" :items="[{ id: 'draft', label: 'Save as draft', icon: 'edit' }, '-', { id: 'delete', label: 'Delete', icon: 'trash', danger: true }]"
+ *              @click="(a) => run(a.id)" @select="(item) => run(item.id)" />
+ * Same markup as splitBtn(options) (drawn on the server), wired by splitButton(): one main action joined to a ▾
+ * that opens the kit's menu (in #gk-layers) of related actions. items: { id, label, icon?, danger?, kbd? } | '-' (a
+ * line) | { label, section: true }. main-id: the id the main action reports (vanilla `id`, default 'main'); icon.
+ * remember: the main half takes the label of the last action picked; then v-model = that action's id (null = the
+ * main one; or default-value). align ('end' | 'start'), variant ('' | 'primary' | 'dark' | 'ghost'), size, words
+ * { more, group }. A new block draws it again; the rest changes in place.
+ * @click(action, handle) (the main half; action = { id, label, icon } it does now), @select(item, handle),
+ * @change(id, item, handle), @open(menuEl, handle), @close(handle).
+ * Template ref → { value, isOpen, set(id), open(), close(), main, toggle, el }.
+ */
+export const SplitButton = wired('SplitButton', {
+  props: { ...anyProps('label', 'mainId', 'icon', 'items', 'variant', 'size', 'align', 'words'), block: B, remember: B, onClick: Function, onSelect: Function, onOpen: Function, onClose: Function },
+  build: O.splitBtn,
+  bind: (el, { mainId, ...o }) => O.splitButton(el, { ...o, ...(mainId != null ? { id: mainId } : null) }),
+  model: { key: 'value', read: (s) => s.value, write: (s, v) => s.set(v ?? null) },
+  update(s, patch) {
+    if ('block' in patch) return false;
+    if ('mainId' in patch) { patch.id = patch.mainId ?? 'main'; delete patch.mainId; }
+    const defaults = { label: '', icon: '', items: [], align: 'end', remember: false, variant: '', size: '' };
+    for (const k in patch) if (patch[k] === undefined && k in defaults) patch[k] = defaults[k];
+    s.update(patch);
+    return true;
   },
 });

@@ -4,8 +4,8 @@ export const SECTIONS = [
   { group: 'Learn', id: 'start', label: 'Getting started', icon: 'zap', blurb: 'What it is, install, React & Next.js, Vue & Nuxt, theming', subs: [
     ['intro', 'Introduction'], ['install', 'Install'], ['react', 'React & Next.js'], ['vue', 'Vue & Nuxt'], ['theming', 'Theme & brand'],
   ] },
-  { group: 'Design', id: 'foundations', label: 'Foundations', icon: 'droplet', blurb: 'Colours, type, space, icons', subs: [
-    ['colors', 'Colours'], ['type', 'Typography'], ['spacing', 'Spacing & radius'], ['shadows', 'Shadows'], ['icons', 'Icons'],
+  { group: 'Design', id: 'foundations', label: 'Foundations', icon: 'droplet', blurb: 'Colours, type, space, shadows, icons, motion & easing, states & focus, breakpoints, contrast', subs: [
+    ['colors', 'Colours'], ['type', 'Typography'], ['spacing', 'Spacing & radius'], ['shadows', 'Shadows'], ['icons', 'Icons'], ['motion', 'Motion & easing'], ['states', 'States & focus'], ['layout', 'Breakpoints & grid'], ['contrast', 'Contrast checker'],
   ] },
   { group: 'Animate', id: 'motion', label: 'Motion', icon: 'sparkle', blurb: 'Every animation helper: text effects, scroll reveal, hover, feedback…', subs: [
     ['indicator', 'Stretchy indicator'], ['swap', 'Page transition'], ['text', 'Text reveal'], ['typewriter', 'Typewriter'], ['rotator', 'Word rotator'], ['shine', 'Shine text'], ['highlight', 'Highlighter'], ['reveal', 'Scroll reveal'],
@@ -13,8 +13,9 @@ export const SECTIONS = [
     ['feedback', 'Pop, shake & flash'], ['ripple', 'Ripple'], ['confetti', 'Confetti'], ['drag', 'Drag & drop'], ['theme', 'Theme reveal'], ['send', 'Send button'], ['bin', 'Delete button'], ['download', 'Download button'], ['search', 'Expanding search'], ['liquid', 'Liquid tab bar'], ['burger', 'Burger menu'], ['hold', 'Hold to confirm'], ['pull', 'Pull to refresh'],
   ] },
   /* The five Components sections all read their pages from pages/components.js (src). */
-  { group: 'Components', id: 'buttons', src: 'components', label: 'Buttons', icon: 'cursor', blurb: 'Button, icon button, busy state, like, bell, pay, speed dial, copy', subs: [
+  { group: 'Components', id: 'buttons', src: 'components', label: 'Buttons', icon: 'cursor', blurb: 'Button, icon button, busy state, like, bell, pay, speed dial, copy, add → quantity, swipe to confirm, toggle group, follow, split, resend, glow, back to top', subs: [
     ['button', 'Button'], ['iconbtn', 'Icon button'], ['busy', 'Busy state'], ['like', 'Like & bookmark'], ['bell', 'Notification bell'], ['pay', 'Pay button'], ['speeddial', 'Speed dial'], ['copy', 'Copy button'],
+    ['qty', 'Add → quantity'], ['swipeconfirm', 'Swipe to confirm'], ['togglegroup', 'Toggle group'], ['follow', 'Follow button'], ['split', 'Split button'], ['resend', 'Resend countdown'], ['glow', 'Glow button'], ['backtotop', 'Back to top'],
   ] },
   { group: 'Components', id: 'forms', src: 'components', label: 'Forms', icon: 'type', blurb: 'Inputs, dropdown, combobox, multi-select, tags, sliders, rating, radio cards, email subscribe, code field, signature, files, inline edit, mentions, money & phone…', subs: [
     ['input', 'Text input'], ['textarea', 'Text area'], ['search', 'Search box'], ['dropdown', 'Dropdown'], ['multi', 'Multi-select'], ['combobox', 'Combobox'], ['tags', 'Tags input'], ['slider', 'Slider'], ['rangeslider', 'Range slider'], ['stepper', 'Number stepper'], ['rating', 'Rating'],

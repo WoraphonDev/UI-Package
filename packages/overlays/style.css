@@ -465,3 +465,33 @@
 .gk-rptbtn--link { padding: 4px 2px; border: 0; background: none; color: var(--gk-muted); font: inherit; font-size: 13px; font-weight: var(--gk-w-semibold); text-decoration: underline; text-decoration-color: var(--gk-line-2); text-underline-offset: 3px; cursor: pointer; border-radius: var(--gk-r-xs, 6px); transition: color .15s, text-decoration-color .15s; }
 .gk-rptbtn--link:hover { color: var(--gk-bad); text-decoration-color: currentColor; }
 .gk-rptbtn.gk-is-reported { color: var(--gk-good); text-decoration: none; cursor: default; opacity: 1; }
+
+/* ======================= Split button (0.36.0) ======================= */
+/* ---------------- Split button (src/split.js) ----------------
+   Two .gk-btn halves in one group: the main action and the ▾ that opens a menu. They share the variant and
+   size; filled looks get a thin divider, the plain look shares one border. The ▾ turns over while open. */
+.gk-splitbtn { display: inline-flex; align-items: stretch; vertical-align: middle; max-width: 100%; }
+.gk-splitbtn--block { display: flex; width: 100%; }
+.gk-splitbtn > .gk-btn { position: relative; }
+.gk-splitbtn__main { min-width: 0; border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.gk-splitbtn--block .gk-splitbtn__main { flex: 1; }
+.gk-splitbtn__more { flex: none; width: 36px; padding: 0; margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.gk-splitbtn__more.gk-btn--sm { width: 30px; }
+.gk-splitbtn__more.gk-btn--lg { width: 44px; }
+.gk-splitbtn > .gk-btn:focus-visible, .gk-splitbtn > .gk-btn:hover { z-index: 1; }
+.gk-splitbtn:is(.gk-splitbtn--primary, .gk-splitbtn--dark, .gk-splitbtn--danger, .gk-splitbtn--ghost) .gk-splitbtn__more { margin-left: 0; }
+.gk-splitbtn:is(.gk-splitbtn--primary, .gk-splitbtn--dark, .gk-splitbtn--danger, .gk-splitbtn--ghost) .gk-splitbtn__more::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: currentColor; opacity: .28; }
+.gk-splitbtn--primary .gk-splitbtn__main { box-shadow: none; }
+.gk-splitbtn--primary .gk-splitbtn__more { box-shadow: none; }
+.gk-splitbtn--primary { border-radius: var(--gk-r-btn); box-shadow: 0 6px 16px -8px var(--gk-accent); }
+.gk-splitbtn__more svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; transition: transform .32s cubic-bezier(.3, 1.45, .5, 1); }
+.gk-splitbtn__more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.gk-splitbtn__more[aria-expanded="true"]:not(.gk-btn--primary, .gk-btn--dark, .gk-btn--danger) { background: var(--gk-card-2); }
+.gk-splitbtn__icon { display: inline-grid; }
+.gk-splitbtn__label { display: inline-grid; overflow: hidden; min-width: 0; }
+.gk-splitbtn__label > span { grid-area: 1 / 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gk-splitbtn__old { justify-self: start; }
+.gk-pop--split .gk-menu__item.gk-is-current { color: var(--gk-ink); }
+.gk-pop--split .gk-menu__item .gk-splitbtn__tick { flex: none; display: inline-grid; }
+.gk-pop--split .gk-menu__item .gk-splitbtn__tick svg { width: 16px; color: var(--gk-accent); }
+@media (prefers-reduced-motion: reduce) { .gk-splitbtn__more svg { transition: none; } }

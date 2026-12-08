@@ -605,4 +605,46 @@ export default [
       if (t.logged.length !== 1) return 'result fired when the app closed it: ' + JSON.stringify(t.logged);
     },
   },
+  {
+    name: 'SplitButton · remember + v-model',
+    template: `<SplitButton ref="s" v-model="last" label="Save" main-id="save" icon="check" remember variant="primary" :items="items" class="mine"
+        @click="(a) => log('click', a.id)" @select="(it) => log('select', it.id)" @change="(id) => log('change', id)" /><output>{{ last }}</output>`,
+    setup: () => ({ s: ref<any>(null), last: ref<string | null>(null), items: [{ id: 'draft', label: 'Save as draft', icon: 'edit' }, '-', { id: 'send', label: 'Save and send', icon: 'send' }] }),
+    async check(root, t) {
+      const g = t.$('div.gk-splitbtn.gk-splitbtn--primary.mine[role="group"]')!;
+      const main = t.$<HTMLButtonElement>('.gk-splitbtn__main.gk-btn--primary')!, more = t.$<HTMLButtonElement>('.gk-splitbtn__more')!;
+      if (!g || !main || !more || g.getAttribute('aria-label') !== 'Save' || more.getAttribute('aria-haspopup') !== 'menu') return 'markup differs from splitBtn()';
+      if (t.$('.gk-splitbtn__label')!.textContent !== 'Save' || !t.$('.gk-splitbtn__icon svg')) return 'label / icon wrong';
+      await t.click(main);
+      if (String(t.logged[0]) !== 'click,save') return 'main click: ' + JSON.stringify(t.logged);
+      await t.click(more); await t.sleep(350);
+      const items = [...document.querySelectorAll<HTMLElement>('.gk-pop--split .gk-menu__item')];
+      if (items.length !== 2 || more.getAttribute('aria-expanded') !== 'true' || t.state.s.value?.isOpen !== true) return 'menu did not open: ' + items.length;
+      items[1].click(); await t.sleep(400);
+      if (!t.logged.some((l) => l[0] === 'select' && l[1] === 'send') || !t.logged.some((l) => l[0] === 'change' && l[1] === 'send')) return 'pick not reported: ' + JSON.stringify(t.logged);
+      if (t.$('output')!.textContent !== 'send' || t.$('.gk-splitbtn__label')!.textContent !== 'Save and send') return 'v-model / label after the pick: ' + t.$('output')!.textContent;
+      await t.click(main);
+      if (String(t.logged[t.logged.length - 1]) !== 'click,send') return 'main half does not repeat the pick';
+      t.state.last.value = null; await t.tick(); await t.sleep(500);
+      if (t.$('div.gk-splitbtn') !== g) return 'remounted';
+      if (t.$('.gk-splitbtn__label')!.textContent !== 'Save' || t.state.s.value.value !== null) return 'v-model null did not bring back the main action';
+    },
+  },
+  {
+    name: 'SplitButton · plain menu, props in place',
+    template: `<SplitButton label="Book" :size="size" :items="[{ id: 'hold', label: 'Hold for 24 h' }, { id: 'quote', label: 'Send a quote' }]" @select="(it) => log(it.id)" />
+      <button type="button" class="sm" @click="size = 'sm'">sm</button>`,
+    setup: () => ({ size: ref('') }),
+    async check(root, t) {
+      const g = t.$('div.gk-splitbtn')!;
+      await t.click('.gk-splitbtn__more'); await t.sleep(350);
+      const items = [...document.querySelectorAll<HTMLElement>('.gk-pop--split .gk-menu__item')];
+      if (items.length !== 2) return 'menu items: ' + items.length;
+      items[0].click(); await t.sleep(400);
+      if (t.logged[0]?.[0] !== 'hold') return 'select: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-splitbtn__label')!.textContent !== 'Book') return 'without remember the label changed';
+      await t.click('.sm'); await t.tick();
+      if (t.$('div.gk-splitbtn') !== g || !t.$('.gk-splitbtn__main.gk-btn--sm')) return 'size not changed in place';
+    },
+  },
 ] satisfies Fixture[];

@@ -126,12 +126,12 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
 - [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`
-- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -1275,6 +1275,136 @@ The icon turns into a tick and “Copy” rolls to “Copied”.
 - `@copy(text)`, `@error(text)`. Other attributes go to the `<button>`.
 - Template ref → `{ copy(), state, el }`.
 
+### QtyButton
+
+An "Add" button that stretches open into − 1 + when pressed; the number rolls, at the lowest amount the − is a bin that folds it back.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const helmets = ref(0);
+</script>
+
+<template>
+  <QtyButton v-model="helmets" :max="4" item="Helmet" @change="(n) => cart.set('helmet', n)" />
+</template>
+```
+
+- `v-model`: the amount (`min` = not added, shows "Add"; or `default-value`).
+- `min` (0), `max`, `step` (1), `start` (what "Add" puts in), `label`, `icon` (`'plus'`, `''` none), `item` (names it for screen readers).
+- `size` (`'sm'` `''` `'lg'`), `variant` (`'primary'` `'dark'` `'soft'`), `block`, `bin` (default true), `disabled`, `format(n)`, `words`. All change in place.
+- `@change(n, handle)`. Template ref → `{ value, open, set(n), stepBy(±1), el }`.
+
+### SwipeConfirm
+
+Drag the handle to the end of the track to confirm (or hold Space / press → on it); let go early and it springs back.
+
+```vue
+<template>
+  <SwipeConfirm label="Slide to return the bike" tone="good" :on-confirm="() => api.returnBike(bike.id)" />
+</template>
+```
+
+- `on-confirm(handle)`: a promise shows a spinner, then "Confirmed" with a tick; throw, reject or return `false` = it shakes and springs back.
+- `@cancel(progress, handle)`: let go too early.
+- `label`, `tone` (`'accent'` `'good'` `'bad'` `'warn'`), `reset-after` (ms, `0` stays confirmed), `threshold` (0.9), `disabled`, `haptic`, `words`. All change in place.
+- Template ref → `{ state, progress, confirm(), reset(), el }`.
+
+### ToggleGroup
+
+Joined buttons that stay pressed: one at a time (a highlight slides between them) or many (`multiple`; pressed neighbours join into one band).
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const days = ref(['mon', 'tue']);
+</script>
+
+<template>
+  <ToggleGroup v-model="days" multiple label="Repeat on"
+    :items="[['mon', 'Mon'], ['tue', 'Tue'], ['wed', 'Wed'], ['thu', 'Thu'], ['fri', 'Fri']]" />
+</template>
+```
+
+- `v-model`: an id (or `null`), or an array of ids with `multiple` (or `default-value`).
+- `items`: `{ id, label, icon, disabled }`, `[id, label, icon]` or plain ids; new items are drawn in place.
+- `multiple`, `allow-empty` (default: yes when multiple), `icon-only`, `size` (`'sm'` `''` `'lg'`), `block`, `label` (its name for screen readers), `disabled`, `words`.
+- `@change(value, handle, id)`. Template ref → `{ value, set(value), toggle(id), el }`.
+
+### FollowButton
+
+"Follow" → "Following": the + spins into a drawn tick and the word rolls; pointing at it again offers "Unfollow".
+
+```vue
+<template>
+  <FollowButton v-model="shop.following" v-model:count="shop.followers" :name="shop.name"
+    @change="(on) => api.follow(shop.id, on)" />
+</template>
+```
+
+- `v-model`: following (or `default-value`), as on LikeButton. `v-model:count` keeps your number in step.
+- `count`: a number shows a rolling count; a new value rolls to it.
+- `name` (screen readers hear "Follow …"), `size`, `variant` (`'primary'` `'dark'` `'soft'`), `block`, `format(n)`, `words`.
+- `@change(following, count, handle)`: return a promise; if it fails, the button goes back with a shake (v-model too).
+- Template ref → `{ following, count, set(on), toggle(), setCount(n), el }`.
+
+### ResendButton
+
+"Resend code" under a one-time-code field: after a send it rests ("Resend in 0:30", the digits roll down), then it can be pressed again.
+
+```vue
+<template>
+  <Otp v-model="code" />
+  <ResendButton :seconds="30" start-counting :on-resend="() => api.sendCode(phone)" />
+</template>
+```
+
+- `on-resend(handle)`: a promise shows "Sending…"; resolve = it rests; throw, reject or return `false` = it shakes and is ready again.
+- `seconds` (30), `start-counting` (rest as soon as it is drawn), `label`, `words: { label, wait: 'Resend in {time}', busy, time(s), … }`.
+- `variant` (`'link'` default, `''`, `'ghost'`, `'primary'`, `'dark'`), `size`, `icon` (`'refresh'`), `block`: a new value draws it again.
+- `@ready(handle)`, `@tick(remaining, handle)`. It sits in a `<span style="display: contents">` of its own (its status for screen readers goes next to the button); attributes go to the `<button>`.
+- Template ref → `{ state, remaining, start(seconds?), reset(), resend(), el }`.
+
+### BackToTop
+
+A round button with an up arrow that springs up once you scroll down (a ring fills as you read) and glides back to the top.
+
+```vue
+<script setup>
+import { ref } from 'vue';
+const list = ref(null);
+</script>
+
+<template>
+  <BackToTop />                                   <!-- the window: fixed in the corner -->
+  <div style="position: relative">
+    <div ref="list" class="results" style="height: 70vh; overflow: auto">…</div>
+    <BackToTop :target="list" side="left" />       <!-- a scrolling box: sits over its corner -->
+  </div>
+</template>
+```
+
+- `target`: a scrolling box (element, template ref or selector); left out = the window. `null` (a ref not filled yet) waits.
+- `offset` (400 px before it shows), `side`, `bottom`, `inset`, `size`, `variant` (`'card'` `'dark'` `'primary'`), `ring`, `label`, `words`, `focus-to`: change in place. `container`.
+- The component draws nothing itself: the vanilla code puts its button on the page and takes it away on unmount.
+- `@top(handle)`. Template ref → `{ visible, progress, show(), hide(), toTop(), el }`.
+
+### GlowButton
+
+The one button you want people to see: a streak of light runs round its edge, a halo shows on hover.
+
+```vue
+<template>
+  <GlowButton variant="primary" size="lg" icon="sparkle" follow pulse @click="book">Book now</GlowButton>
+  <GlowButton soft>Upgrade</GlowButton>
+</template>
+```
+
+- The label: the default slot or `label`. `variant`, `size`, `icon`, `icon-right`, `block`, `type`, `disabled` as on Button.
+- `soft`: a calm turning band of colours · `still`: lit but not moving.
+- `follow`: the streak turns to face a nearby pointer (`reach`, px) · `pulse`: the halo flashes on each press.
+- Any other attribute and listener goes on the `<button>`.
+
 ## Charts
 
 ### LineChart
@@ -2367,6 +2497,24 @@ A two-step report dialog: reason cards, then details (with a counter), screensho
 - `on-submit(result)` may return a promise; reject with a string to show your own words.
 - `reasons`, `subject`, `reason`, `details`, `require-details`, `min-length`, `max-length`, `allow-files`, `max-files`, `accept`, `max-size`, `ask-email`, `email`, `anchor`, `words`.
 
+### SplitButton
+
+One main action joined to a ▾ that opens a menu of related actions.
+
+```vue
+<template>
+  <SplitButton label="Save" main-id="save" variant="primary"
+    :items="[{ id: 'draft', label: 'Save as draft', icon: 'edit' }, '-', { id: 'delete', label: 'Delete', icon: 'trash', danger: true }]"
+    @click="(a) => run(a.id)" @select="(item) => run(item.id)" />
+</template>
+```
+
+- `items`: `{ id, label, icon?, danger?, kbd? }`, `'-'` (a line) or `{ label, section: true }` (a small heading).
+- `label`, `main-id` (the id the main action reports, default `'main'`), `icon`, `variant` (`''` `'primary'` `'dark'` `'ghost'`), `size`, `align` (`'end'` `'start'`), `words: { more, group }`; `block` draws it again.
+- `remember`: the main half takes the label of the last action picked; `v-model` is then its id (`null` = the main one).
+- `@click(action, handle)` (the main half), `@select(item, handle)`, `@change(id, item, handle)`, `@open(menu, handle)`, `@close(handle)`.
+- Template ref → `{ value, isOpen, set(id), open(), close(), main, toggle, el }`.
+
 ## App shell
 
 ### AppShell
@@ -2512,8 +2660,9 @@ current one and “More” lists the rest. Hidden on wider screens.
 - `useMotion(fn, options)`: run any `@gecko-ui-kit/motion` helper on an element you render; returns a template ref.
   `options` may be a value, a ref or a getter (it runs again when they change). Stopped on unmount.
 - `useModel(props)` + `modelProps()`: the v-model / default-value pattern the components use.
-- `mounted(name, mountFn, spec)` and `enhancer(name, motionFn, spec)`: turn your own vanilla-style piece into a
-  component the same way this package does (see `src/core.js`).
+- `mounted(name, mountFn, spec)`, `enhancer(name, motionFn, spec)` and `wired(name, spec)` (a builder's HTML on the
+  server, wired by its behaviour after mount): turn your own vanilla-style piece into a component the same way this
+  package does (see `src/core.js`).
 - `<Icon name="bike" />`: any icon from `@gecko-ui-kit/icons`.
 - `GeckoUI` (plugin) and `components` (every component by name).
 

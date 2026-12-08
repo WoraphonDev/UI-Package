@@ -1,14 +1,15 @@
-/* Action buttons and status as Vue components: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing, CopyButton, CopyField.
+/* Action buttons and status as Vue components: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing, CopyButton, CopyField,
+   QtyButton, SwipeConfirm, ToggleGroup, FollowButton, ResendButton, BackToTop, GlowButton.
 
    LikeButton, BellSwitch and PayButton draw the same HTML as the vanilla builders (likeBtn(), bellBtn(),
    payBtn()) with Vue, so they render on the server (Nuxt), then the vanilla code wires that very button for the
    clicks and the little shows. The parts the vanilla code changes later (aria-pressed, the count, the
    "On / Off" line…) are drawn once from the first value and never redrawn by Vue, so the two never fight;
    value changes go through the handle (set(), setCount()). SpeedDial and Typing are mounted pieces. */
-import { defineComponent, ref, computed, watch, onMounted, onUpdated, onBeforeUnmount, nextTick, useId, normalizeClass } from 'vue';
+import { defineComponent, ref, computed, watch, onMounted, onUpdated, onBeforeUnmount, nextTick, useId, normalizeClass, unref } from 'vue';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
-import { h, B, ANY, anyProps, iconNode, Icon, mounted, changedOnly, same, snap, modelProps } from './core.js';
+import { h, B, ANY, anyProps, iconNode, Icon, mounted, wired, useMotion, changedOnly, same, snap, modelProps } from './core.js';
 
 /* A value for expose() that stays the same object and forwards to the live vanilla handle (its methods and `el`). */
 function handleOf(cur) {
@@ -385,5 +386,192 @@ export const CopyField = defineComponent({
       h('span', { class: 'gk-copyfield__text' }, props.text),
       h(CopyButton, { text: props.text, iconOnly: true, size: 'sm', label: props.label ?? { ...CP_WORDS, ...snap(props.words) }.label, words: props.words, onCopy: props.onCopy }),
     ]);
+  },
+});
+
+/* ------------------------------------------------------------------ QtyButton */
+/* What a prop that is taken away goes back to (the vanilla defaults). */
+const back = (patch, defaults) => { for (const k in patch) if (patch[k] === undefined && k in defaults) patch[k] = defaults[k]; return patch; };
+
+/**
+ * <QtyButton v-model="qty" :max="5" item="Helmet" :format="(n) => `${n}`" @change="(n) => cart.set('helmet', n)" />
+ * Same markup as qtyBtn(options) (drawn on the server), wired by qtyButton(): "Add" stretches open into − 1 +, the
+ * number rolls, at the lowest amount − is a bin that folds it back to "Add", at max + gives a small nudge.
+ * v-model = the amount (min = not added; or default-value). Every other prop changes in place.
+ * @change(n, handle). Template ref → { value, open, set(n), stepBy(±1), el }.
+ */
+export const QtyButton = wired('QtyButton', {
+  props: { ...anyProps('min', 'max', 'step', 'start', 'label', 'icon', 'item', 'size', 'variant', 'format', 'words'), block: B, bin: B, disabled: B, onChange: Function },
+  build: C.qtyBtn,
+  bind: C.qtyButton,
+  model: { key: 'value', read: (q) => q.value, write: (q, v) => q.set(v == null ? q.opts.min : +v) },
+  update: (q, patch) => { q.update(back(patch, { bin: true, disabled: false, block: false, min: 0, max: Infinity, step: 1, start: null })); return true; },
+});
+
+/* ------------------------------------------------------------------ SwipeConfirm */
+const SWC_DEFAULTS = { label: '', resetAfter: 0, threshold: 0.9, tone: 'accent', disabled: false, haptic: true, words: null };
+/**
+ * <SwipeConfirm label="Slide to return the bike" tone="good" :on-confirm="() => api.returnBike(id)" @cancel="(p) => …" />
+ * Same as swipeConfirm(el, options): drag the handle to the end (or hold Space / press → on it); a promise from
+ * on-confirm shows a spinner, then "Confirmed" with a tick; if it fails the track shakes and the handle springs back.
+ * reset-after (ms, 0 = stays confirmed), threshold (0.9), tone ('accent' | 'good' | 'bad' | 'warn'), disabled,
+ * haptic, words. Every prop changes in place. Template ref → { state, progress, confirm(), reset(), el }.
+ */
+export const SwipeConfirm = mounted('SwipeConfirm', C.swipeConfirm, {
+  props: { ...anyProps('label', 'resetAfter', 'threshold', 'tone', 'words'), disabled: B, haptic: B, onConfirm: Function, onCancel: Function },
+  update(s, next, prev) {
+    const patch = {};
+    for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) if (typeof next[k] !== 'function' && !same(next[k], prev[k])) patch[k] = next[k];
+    s.update(back(patch, SWC_DEFAULTS));
+    return true;
+  },
+});
+
+/* ------------------------------------------------------------------ ToggleGroup */
+/**
+ * <ToggleGroup v-model="days" multiple :items="[['mon', 'Mon'], ['tue', 'Tue'], …]" label="Repeat on" />
+ * Same markup as toggleGroupHtml(options), wired by toggleGroup(): joined buttons that stay pressed. One at a time:
+ * a highlight slides to the pressed one; multiple: each turns on and off and pressed neighbours join into a band.
+ * v-model = an id (or null), or an array of ids when multiple. items: { id, label, icon, disabled } | [id, label, icon]
+ * | ids. allow-empty, icon-only, size, block, label, disabled, words. A new `multiple` draws it again; the rest
+ * changes in place. @change(value, handle, id). Template ref → { value, set(value), toggle(id), el }.
+ */
+export const ToggleGroup = wired('ToggleGroup', {
+  props: { ...anyProps('items', 'size', 'label', 'words'), multiple: B, allowEmpty: B, iconOnly: B, block: B, disabled: B, onChange: Function },
+  build: C.toggleGroupHtml,
+  bind: C.toggleGroup,
+  model: { key: 'value', read: (t) => t.value, write: (t, v) => t.set(v ?? null) },
+  update(t, patch) {
+    if ('multiple' in patch) return false;
+    t.update(back(patch, { items: [], iconOnly: false, block: false, disabled: false, size: '', label: '' }));
+    return true;
+  },
+});
+
+/* ------------------------------------------------------------------ FollowButton */
+/**
+ * <FollowButton v-model="following" v-model:count="followers" name="Chiang Mai Rentals" @change="(on) => api.follow(shop.id, on)" />
+ * Same markup as followBtn(options), wired by followButton(): + spins into a drawn tick and "Follow" rolls to
+ * "Following"; pointing at it again offers "Unfollow". v-model = following (or default-value), as on LikeButton.
+ * count: a number shows a rolling count (a new value rolls to it; v-model:count keeps yours in step).
+ * @change(following, count, handle): return a promise and the button (and v-model) goes back with a shake if it
+ * fails. name, size, variant ('primary' | 'dark' | 'soft'), block, format, words change in place.
+ * Template ref → { following, count, set, toggle, setCount, el }.
+ */
+export const FollowButton = wired('FollowButton', {
+  props: { ...anyProps('count', 'name', 'size', 'variant', 'format', 'words'), block: B, onChange: Function, 'onUpdate:count': Function },
+  build: C.followBtn,
+  bind: C.followButton,
+  model: {
+    key: 'following', read: (f) => f.following, write: (f, v) => f.set(!!v),
+    sync: (props, f) => { if (f && f.count != null) props['onUpdate:count']?.(f.count); },
+  },
+  update(f, patch, next, prev) {
+    if ('count' in patch) {
+      if ((next.count == null) !== (prev.count == null)) return false;   // a count shown or taken away: draw it again
+      const n = Math.max(0, Math.round(+next.count || 0));
+      if (f.count !== n) f.setCount(n);
+      delete patch.count;
+    }
+    if (Object.keys(patch).length) f.update(back(patch, { variant: 'primary', size: '', block: false }));
+    return true;
+  },
+});
+
+/* ------------------------------------------------------------------ ResendButton */
+/**
+ * <ResendButton :seconds="30" start-counting :on-resend="() => api.sendCode(phone)" @ready="…" />
+ * Same markup as resendBtn(options), wired by resendButton(): after a send it rests ("Resend in 0:30", the digits
+ * roll down, a line drains), then it can be pressed again. A promise from on-resend shows "Sending…"; if it fails
+ * the button shakes and is ready at once. variant ('link' | '' | 'ghost' | 'primary' | 'dark'), size, icon, block,
+ * label, words. seconds / label / words apply from the next wait; a new variant / size / icon / block draws it again;
+ * start-counting only counts when it is first drawn. @ready(handle), @tick(remaining, handle).
+ * It sits in a <span style="display: contents"> of its own (its screen-reader status goes next to the button).
+ * Template ref → { state, remaining, start(seconds?), reset(), resend(), el }.
+ */
+export const ResendButton = wired('ResendButton', {
+  wrap: 'span',
+  props: { ...anyProps('label', 'seconds', 'variant', 'size', 'icon', 'words'), startCounting: B, block: B, onResend: Function, onReady: Function, onTick: Function },
+  build: C.resendBtn,
+  bind: C.resendButton,
+  update(r, patch) {
+    if (['variant', 'size', 'icon', 'block'].some((k) => k in patch)) return false;
+    delete patch.startCounting;
+    if (Object.keys(patch).length) r.update(patch);
+    return true;
+  },
+});
+
+/* ------------------------------------------------------------------ BackToTop */
+const BTT_DEFAULTS = { offset: 400, side: 'right', bottom: 24, inset: 24, size: '', ring: true, variant: 'card', label: '', words: null, focusTo: null };
+/** An element, a template ref or a component → its element (selectors and anything else as they are). */
+const derefEl = (x) => { x = unref(x); return x && typeof x === 'object' && '$el' in x ? x.$el : x; };
+
+/**
+ * <div ref="list" class="scroller">…</div>  <BackToTop :target="list" side="left" @top="…" />
+ * Same as backToTop(options): a round button with an up arrow that springs up once you have scrolled past `offset`
+ * (a ring around it fills as you read) and glides back to the top when pressed. Without `target` it is fixed in a
+ * corner of the window; with a scrolling box (an element, a template ref or a selector) it sits over that box's
+ * corner (the box's parent should be position: relative). target null (a template ref not filled yet) waits.
+ * The component draws nothing itself: the vanilla code puts its own button on the page and takes it away on unmount.
+ * offset, side, bottom, inset, size, variant ('card' | 'dark' | 'primary'), ring, label, words, focus-to change in
+ * place; a new target / container makes a new button. @top(handle). Template ref → { visible, progress, show(), hide(), toTop(), el }.
+ */
+export const BackToTop = defineComponent({
+  name: 'BackToTop',
+  props: { target: ANY, container: ANY, ...anyProps('offset', 'side', 'bottom', 'inset', 'size', 'variant', 'label', 'words', 'focusTo'), ring: B, onTop: Function },
+  setup(props, { expose }) {
+    const cur = { current: null };
+    expose(handleOf(cur));
+    const KEYS = Object.keys(BTT_DEFAULTS);
+    const options = () => { const o = {}; for (const k of KEYS) { const v = k === 'focusTo' ? derefEl(props[k]) : snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
+    let last = {}, place = [];
+    const start = () => {
+      const target = derefEl(props.target), container = derefEl(props.container);
+      place = [target, container];
+      if (target === null) return;   // a template ref not filled yet: wait for it
+      last = options();
+      cur.current = C.backToTop({ ...last, ...(target !== undefined ? { target } : null), ...(container != null ? { container } : null), onTop: (x) => props.onTop?.(x) });
+    };
+    const end = () => { const x = cur.current; cur.current = null; x?.destroy(); };
+    onMounted(() => {
+      start();
+      watch(() => [derefEl(props.target), derefEl(props.container)], ([t, c]) => { if (t !== place[0] || c !== place[1]) { end(); start(); } }, { flush: 'post' });
+      watch(() => options(), (o) => {
+        const x = cur.current; if (!x || same(o, last)) return;
+        const patch = {};
+        for (const k of new Set([...Object.keys(o), ...Object.keys(last)])) if (!same(o[k], last[k])) patch[k] = o[k] === undefined ? BTT_DEFAULTS[k] : o[k];
+        last = o;
+        x.update(patch);
+      }, { deep: true, flush: 'post' });
+    });
+    onBeforeUnmount(end);
+    return () => null;
+  },
+});
+
+/* ------------------------------------------------------------------ GlowButton */
+/**
+ * <GlowButton variant="primary" size="lg" icon="sparkle" follow @click="book">Book now</GlowButton>
+ * Same markup as glowBtn(label, options): a .gk-btn with a streak of light running round its edge (CSS only) and a
+ * halo on hover. soft: a calm turning band instead · still: lit but not moving. follow: the streak turns to face a
+ * nearby pointer (reach, px, default 120) · pulse: the halo flashes on each press; either one runs glow() on it.
+ * The label: the default slot or `label`. variant, size, icon, icon-right, block, type, disabled as on Button.
+ * Any other attribute and listener goes on the <button>.
+ */
+export const GlowButton = defineComponent({
+  name: 'GlowButton',
+  props: { label: String, soft: B, still: B, variant: String, size: String, icon: ANY, iconRight: ANY, block: B, type: { type: String, default: 'button' }, disabled: B, follow: B, reach: Number, pulse: B },
+  setup(props, { slots }) {
+    const el = useMotion((n, o) => (o.follow || o.pulse ? C.glow(n, o) : undefined),
+      () => ({ follow: !!props.follow, pulse: !!props.pulse, ...(props.reach != null ? { reach: props.reach } : null) }));
+    return () => {
+      const label = slots.default ? slots.default() : props.label;
+      return h('button', {
+        ref: el, type: props.type, disabled: props.disabled || undefined,
+        class: ['gk-btn', props.variant && 'gk-btn--' + props.variant, props.size && 'gk-btn--' + props.size, props.block && 'gk-btn--block',
+          props.soft ? 'gk-btn--glow-soft' : 'gk-btn--glow', props.still && 'gk-is-still'],
+      }, [iconNode(props.icon), label != null && label !== '' ? h('span', null, label) : null, iconNode(props.iconRight)]);
+    };
   },
 });

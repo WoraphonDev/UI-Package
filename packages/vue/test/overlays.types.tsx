@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import {
   Modal, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
-  ShareButton, FilterBar, ReportButton, ReportDialog, type ShareButtonHandle, type FilterBarHandle, type FilterValue, type ReportButtonHandle, type ReportResult,
+  ShareButton, FilterBar, ReportButton, ReportDialog, SplitButton, type SplitButtonHandle, type ShareButtonHandle, type FilterBarHandle, type FilterValue, type ReportButtonHandle, type ReportResult,
   confirm, useConfirm, toast, useLoadingBar,
   type PopoverHandle, type MenuHandle, type ContextMenuHandle, type CookieBannerHandle, type LoadingBarHandle, type TourHandle, type TourStep,
 } from '@gecko-ui-kit/vue';
@@ -25,6 +25,8 @@ const shr = ref<ShareButtonHandle>(); shr.value?.open({ native: false }).close()
 const fbr = ref<FilterBarHandle>(); fbr.value?.set({}).open('price').refresh();
 const rpb = ref<ReportButtonHandle>(); rpb.value?.open()?.then((r: ReportResult | null) => r?.reason);
 
+const split = ref<SplitButtonHandle>(), picked = ref<string | null>(null);
+split.value?.set('draft').open(); split.value?.close();
 export const uses = [
   <Modal open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Edit" size="lg" anchor={btn} onClose={() => {}}>Body</Modal>,
   <Drawer open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Somchai" sub="Rider" head="SK" side="left" onClose={() => {}}>Body</Drawer>,
@@ -56,4 +58,9 @@ export const uses = [
   <FilterBar filters={[{ id: 'x', type: 'slider', label: 'X' }]} />,
   // @ts-expect-error look is link or button
   <ReportButton look="chip" />,
+  <SplitButton label="Save" mainId="save" icon="check" variant="primary" size="sm" block remember align="start" modelValue={picked.value} onUpdate:modelValue={(v) => (picked.value = v)}
+    items={[{ id: 'draft', label: 'Save as draft', icon: 'edit' }, '-', { label: 'More', section: true }, { id: 'delete', label: 'Delete', icon: 'trash', danger: true, kbd: '⌫' }]}
+    words={{ more: 'More save options' }} onClick={(a, s) => s.value ?? a.id} onSelect={(it) => it.label} onChange={(id, it) => id ?? it.id} onOpen={(m) => m.focus()} onClose={(s) => s.isOpen} />,
+  // @ts-expect-error variant is '', primary, dark or ghost
+  <SplitButton label="Save" variant="loud" />,
 ];

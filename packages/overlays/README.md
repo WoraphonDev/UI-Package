@@ -205,3 +205,25 @@ Options: `reasons` (default scam, photos, price, prohibited, spam, other), `reas
 (5 MB), `askEmail`, `email`, `autoClose` (2600 ms; 0 = stays), `anchor`, `words`. Reject `onSubmit` with a string to
 show your own message. `reportButton` adds `look` (`'link'` | `'button'`), `once`, `onResult(result)`; handle:
 `open()`, `reported`, `destroy()`.
+
+## Split button
+A main action joined to a small ▾ that opens a menu of related actions (“Save” ▾ → “Save as draft”, “Save and send”).
+The two halves are real buttons in one group; the ▾ turns over while the menu is open. With `remember` the main half
+takes the label of the last action picked (its words roll over), the original action moves to the top of the menu and
+the current one gets a tick. ↓ / Enter / Space open the menu (↑ on its last item), ↑ ↓ Home End move, Esc or Tab close
+it and the focus returns to the ▾.
+```js
+import { splitBtn, splitButton } from '@gecko-ui-kit/overlays'
+
+box.innerHTML = splitBtn({ label: 'Save', variant: 'primary' })
+const s = splitButton(box.querySelector('.gk-splitbtn'), {
+  items: [{ id: 'draft', label: 'Save as draft', icon: 'edit' }, { id: 'send', label: 'Save and send', icon: 'send' }, '-', { id: 'delete', label: 'Delete', icon: 'trash', danger: true }],
+  onClick: (action) => save(),           // the main half; action = { id, label, icon } it does now
+  onSelect: (item) => run(item.id),      // a menu action
+})
+// s.value · s.set(id) · s.open() · s.close() · s.isOpen · s.update(opts) · s.destroy()
+```
+Options: `label`, `id` ('main'), `icon`, `items` (`{ id, label, icon, danger, kbd }`, `'-'` a line, `{ label, section: true }`
+a heading), `variant` (`''`, `'primary'`, `'dark'`, `'ghost'`), `size`, `block`, `remember` (false), `value` (the
+remembered action's id), `align` (`'end'` | `'start'`), `words: { more, group }`, `onChange(id, item)` (with remember),
+`onOpen(menuEl)`, `onClose()`. `splitButton()` on an empty element builds the button.

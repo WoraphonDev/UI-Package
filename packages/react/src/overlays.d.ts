@@ -643,4 +643,61 @@ export interface ReportDialogProps extends ReportDialogOptions {
 /** <ReportDialog open={open} onOpenChange={setOpen} onSubmit={send} /> — the two-step report dialog, opened by state. */
 export function ReportDialog(props: ReportDialogProps): null;
 
+/* ---------- SplitButton ---------- */
+export type SplitItem = '-' | { label: string; section: true } | { id: string; label: string; icon?: string; danger?: boolean; kbd?: string };
+export interface SplitAction { id: string; label: string; icon?: string; [key: string]: unknown }
+export interface SplitHandle {
+  readonly el: HTMLElement;
+  /** The main half's button. */
+  readonly main: HTMLButtonElement;
+  /** The ▾ button. */
+  readonly toggle: HTMLButtonElement;
+  /** With remember: the id of the action the main half does now (null = the main one). */
+  readonly value: string | null;
+  readonly isOpen: boolean;
+  /** Make the main half do this action (with remember; null = the main one). No onChange. */
+  set(id: string | null, options?: { animate?: boolean }): SplitHandle;
+  open(): SplitHandle;
+  close(): SplitHandle;
+}
+export interface SplitButtonProps {
+  /** The main action ('Save'). */
+  label: string;
+  /** The main action's id, given back to onClick (default 'main'). */
+  actionId?: string;
+  /** An icon before the label. */
+  icon?: string;
+  /** The menu: actions, '-' lines and { label, section: true } headings. */
+  items: SplitItem[];
+  /** The main half takes the label (and icon) of the last action picked from the menu. */
+  remember?: boolean;
+  /** Controlled (with remember): the id of the action the main half does (null = the main one). */
+  value?: string | null;
+  /** Uncontrolled: the remembered action at the start. */
+  defaultValue?: string | null;
+  /** The menu lines up with the right ('end', default) or left ('start') edge. */
+  align?: 'end' | 'start';
+  variant?: '' | 'primary' | 'dark' | 'ghost';
+  size?: '' | 'sm' | 'lg';
+  block?: boolean;
+  /** more: the ▾'s name ("More actions"); group: the group's name (default the label). */
+  words?: { more?: string; group?: string };
+  /** The main half was pressed: the action it does now. */
+  onClick?: (action: SplitAction, handle: Mounted<SplitHandle>) => void;
+  /** An action was picked from the menu. */
+  onSelect?: (item: SplitAction, handle: Mounted<SplitHandle>) => void;
+  /** With remember: the main half now does another action (null = the main one). */
+  onChange?: (id: string | null, item: SplitAction, handle: Mounted<SplitHandle>) => void;
+  onOpen?: (menu: HTMLElement, handle: Mounted<SplitHandle>) => void;
+  onClose?: (handle: Mounted<SplitHandle>) => void;
+  className?: string;
+  cls?: string;
+  id?: string;
+  title?: string;
+  [attr: `aria-${string}`]: string | number | boolean | undefined;
+  [attr: `data-${string}`]: string | number | boolean | undefined;
+}
+/** <SplitButton label="Save" items={[{ id: 'draft', label: 'Save as draft' }]} onClick={save} onSelect={(it) => save(it.id)} /> */
+export const SplitButton: React.ForwardRefExoticComponent<SplitButtonProps & React.RefAttributes<Mounted<SplitHandle>>>;
+
 export {};

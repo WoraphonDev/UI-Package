@@ -226,4 +226,277 @@ export interface CopyFieldProps extends Omit<React.HTMLAttributes<HTMLDivElement
 /** <CopyField text="123-4-56789-0" /> — the text in a box with a copy button at its end. */
 export const CopyField: React.ForwardRefExoticComponent<CopyFieldProps & React.RefAttributes<CopyButtonHandle>>;
 
+/* ---------- markup pieces: shared ---------- */
+/** Attributes that go on the piece's root element (drawn into the builder's HTML). */
+export interface MarkupAttrs {
+  className?: string;
+  /** Extra class names (the same as className). */
+  cls?: string;
+  id?: string;
+  title?: string;
+  role?: string;
+  [attr: `aria-${string}`]: string | number | boolean | undefined;
+  [attr: `data-${string}`]: string | number | boolean | undefined;
+}
+
+/* ---------- QtyButton ---------- */
+export interface QtyHandle {
+  readonly el: HTMLElement;
+  /** The amount now. */
+  readonly value: number;
+  /** Open (more than min) or folded into "Add". */
+  readonly open: boolean;
+  /** Set the amount (min folds it back). silent (default true) skips onChange. */
+  set(n: number, options?: { silent?: boolean; animate?: boolean }): QtyHandle;
+  /** One step up (+1) or down (−1), as if pressed (calls onChange). */
+  stepBy(direction?: number): QtyHandle;
+}
+export interface QtyButtonProps extends MarkupAttrs {
+  /** Controlled amount (min = not added, shows "Add"). Keep it in step from onChange. */
+  value?: number;
+  /** Uncontrolled: the amount at the start (default min). */
+  defaultValue?: number;
+  /** Lowest amount (default 0). */
+  min?: number;
+  /** Highest amount (default no limit); the + nudges at it. */
+  max?: number;
+  /** Step (default 1). */
+  step?: number;
+  /** What "Add" puts in (default min + step). */
+  start?: number;
+  /** The word on the button (default words.add, "Add"). */
+  label?: string;
+  /** Icon before the word (default 'plus'; '' = none). */
+  icon?: string;
+  /** Names it for screen readers: "Add Helmet", "Helmet, quantity". */
+  item?: string;
+  size?: '' | 'sm' | 'lg';
+  /** 'primary' (default) | 'dark' | 'soft'. */
+  variant?: 'primary' | 'dark' | 'soft';
+  /** Fill the row. */
+  block?: boolean;
+  /** At the lowest amount the − is a bin (default true). */
+  bin?: boolean;
+  disabled?: boolean;
+  /** The number's text (default toLocaleString). */
+  format?: (n: number) => string;
+  words?: { add?: string; less?: string; more?: string; remove?: string; label?: string; addItem?: (item: string) => string; itemLabel?: (item: string) => string; count?: (n: string) => string; removed?: string; max?: (n: string) => string };
+  /** The amount changed by a press or a key. */
+  onChange?: (value: number, handle: Mounted<QtyHandle>) => void;
+}
+/** <QtyButton item="Helmet" max={3} value={qty} onChange={setQty} /> — "Add" stretches open into − 1 +. */
+export const QtyButton: React.ForwardRefExoticComponent<QtyButtonProps & React.RefAttributes<Mounted<QtyHandle>>>;
+
+/* ---------- SwipeConfirm ---------- */
+export interface SwipeConfirmHandle {
+  readonly state: 'idle' | 'busy' | 'done';
+  /** How far the handle is (0–1). */
+  readonly progress: number;
+  /** Finish now, as if dragged to the end (runs onConfirm). */
+  confirm(): SwipeConfirmHandle;
+  /** Back to the start. */
+  reset(): SwipeConfirmHandle;
+  destroy(): void;
+}
+export interface SwipeConfirmProps extends HostProps {
+  /** The words in the track and the handle's name (default words.label, "Slide to confirm"). */
+  label?: string;
+  /** Runs at the end: return a promise for the spinner; throw, reject or return false = failed (it shakes and springs back). */
+  onConfirm?: (handle: SwipeConfirmHandle) => unknown;
+  /** Let go too early. */
+  onCancel?: (progress: number, handle: SwipeConfirmHandle) => void;
+  /** ms after "Confirmed" before it goes back by itself (default 0 = stays). */
+  resetAfter?: number;
+  /** Let go past this share of the way and it finishes the trip (default 0.9). */
+  threshold?: number;
+  tone?: 'accent' | 'good' | 'bad' | 'warn';
+  disabled?: boolean;
+  /** Small buzzes on phones that support it (default true). */
+  haptic?: boolean;
+  words?: { label?: string; busy?: string; done?: string; failed?: string; hint?: string; value?: (pct: number) => string };
+}
+/** <SwipeConfirm label="Slide to return the bike" onConfirm={() => api.returnBike(id)} /> */
+export const SwipeConfirm: React.ForwardRefExoticComponent<SwipeConfirmProps & React.RefAttributes<Mounted<SwipeConfirmHandle>>>;
+
+/* ---------- ToggleGroup ---------- */
+export type ToggleGroupItem = string | [id: string, label?: string, icon?: string, disabled?: boolean] | { id: string; label?: string; icon?: string; disabled?: boolean };
+export interface ToggleGroupHandle {
+  readonly el: HTMLElement;
+  /** The pressed id (or null), or the array of pressed ids with multiple (in item order). */
+  readonly value: string | null | string[];
+  /** Press exactly these. silent (default true) skips onChange. */
+  set(value: string | null | string[], options?: { silent?: boolean; animate?: boolean }): ToggleGroupHandle;
+  /** Press or let go of one button, as a click would (calls onChange). */
+  toggle(id: string): ToggleGroupHandle;
+}
+export interface ToggleGroupProps extends MarkupAttrs {
+  items: ToggleGroupItem[];
+  /** Controlled: an id or null; an array of ids with multiple. */
+  value?: string | null | string[];
+  /** Uncontrolled: pressed at the start. */
+  defaultValue?: string | null | string[];
+  /** Each button turns on and off by itself (default false: one at a time). */
+  multiple?: boolean;
+  /** May the last pressed one be let go? (default: yes with multiple, no without). */
+  allowEmpty?: boolean;
+  /** Only the icons; the labels become aria-label and title. */
+  iconOnly?: boolean;
+  size?: '' | 'sm' | 'lg';
+  /** Fill the row; the buttons share the width. */
+  block?: boolean;
+  /** The group's name for screen readers (default words.label, "Options"). */
+  label?: string;
+  disabled?: boolean;
+  words?: { label?: string };
+  /** A press changed it: the new value, the handle, and the id of the button pressed. */
+  onChange?: (value: any, handle: Mounted<ToggleGroupHandle>, id: string | null) => void;
+}
+/** <ToggleGroup items={days} multiple value={picked} onChange={setPicked} /> */
+export const ToggleGroup: React.ForwardRefExoticComponent<ToggleGroupProps & React.RefAttributes<Mounted<ToggleGroupHandle>>>;
+
+/* ---------- FollowButton ---------- */
+export interface FollowHandle {
+  readonly el: HTMLButtonElement;
+  readonly following: boolean;
+  /** The number shown (null when there is no count). */
+  readonly count: number | null;
+  /** Turn it on or off (the count moves ±1 like a click). silent (default true) skips onChange. */
+  set(following: boolean, options?: { silent?: boolean; animate?: boolean }): FollowHandle;
+  /** As if clicked: calls onChange. */
+  toggle(): FollowHandle;
+  /** Roll the number to n (for example from the server). */
+  setCount(n: number, animate?: boolean): FollowHandle;
+}
+export interface FollowButtonProps extends MarkupAttrs {
+  /** Controlled: following or not. Keep it in step from onChange. */
+  following?: boolean;
+  /** Uncontrolled: following at the start. */
+  defaultFollowing?: boolean;
+  /** A number shows a rolling count after the word (leave it out for none). A new value rolls to it. */
+  count?: number | null;
+  /** Who is followed, for screen readers ("Follow Chiang Mai Rentals"). */
+  name?: string;
+  size?: '' | 'sm' | 'lg';
+  /** The look while off: 'primary' (default) | 'dark' | 'soft'. */
+  variant?: 'primary' | 'dark' | 'soft';
+  block?: boolean;
+  /** Writes the count (default toLocaleString). */
+  format?: (n: number) => string;
+  words?: { follow?: string; following?: string; unfollow?: string; name?: (who: string) => string; count?: (n: string) => string };
+  /** It was clicked. Return a promise: if it fails, the button goes back and shakes (controlled: set your state back too). */
+  onChange?: (following: boolean, count: number | null, handle: Mounted<FollowHandle>) => unknown;
+}
+/** <FollowButton name={shop.name} count={shop.followers} onChange={(on) => api.follow(shop.id, on)} /> */
+export const FollowButton: React.ForwardRefExoticComponent<FollowButtonProps & React.RefAttributes<Mounted<FollowHandle>>>;
+
+/* ---------- ResendButton ---------- */
+export interface ResendHandle {
+  readonly el: HTMLButtonElement;
+  readonly state: 'ready' | 'busy' | 'counting';
+  /** Whole seconds left while it waits (0 otherwise). */
+  readonly remaining: number;
+  /** Start resting for seconds (default the seconds prop), e.g. right after the first code was sent. */
+  start(seconds?: number): ResendHandle;
+  /** Stop the wait (or a send that is still running) and make it ready at once. */
+  reset(): ResendHandle;
+  /** Do what a press does (only when ready). Resolves to true when a code was sent. */
+  resend(): Promise<boolean>;
+}
+export interface ResendButtonProps extends MarkupAttrs {
+  /** How long it rests after each send (default 30). Changes apply from the next wait. */
+  seconds?: number;
+  /** It starts resting on mount (the first code was just sent). */
+  startCounting?: boolean;
+  /** The ready text (default words.label, "Resend code"). */
+  label?: string;
+  /** 'link' (default: plain accent text) | '' | 'ghost' | 'primary' | 'dark'. */
+  variant?: 'link' | '' | 'ghost' | 'primary' | 'dark';
+  size?: '' | 'sm' | 'lg';
+  /** Icon before the label (default 'refresh'; '' = none). */
+  icon?: string;
+  block?: boolean;
+  /** wait: 'Resend in {time}' ({time} is where the rolling digits go); time(s) writes the time ('0:30'). */
+  words?: { label?: string; wait?: string; busy?: string; time?: (s: number) => string; sayWait?: (s: number) => string; sayReady?: string; saySent?: string; sayFail?: string };
+  /** Send a new code: resolve = sent (the wait starts); throw, reject or return false = failed (it shakes). */
+  onResend?: (handle: Mounted<ResendHandle>) => unknown;
+  /** The wait is over. */
+  onReady?: (handle: Mounted<ResendHandle>) => void;
+  /** Every whole second while it waits. */
+  onTick?: (remaining: number, handle: Mounted<ResendHandle>) => void;
+}
+/** <ResendButton seconds={30} startCounting onResend={() => api.sendOtp(phone)} /> */
+export const ResendButton: React.ForwardRefExoticComponent<ResendButtonProps & React.RefAttributes<Mounted<ResendHandle>>>;
+
+/* ---------- BackToTop ---------- */
+export interface BackToTopHandle {
+  /** The floating button. */
+  readonly el: HTMLButtonElement;
+  readonly visible: boolean;
+  /** How far down (0 → 1). */
+  readonly progress: number;
+  show(): BackToTopHandle;
+  hide(): BackToTopHandle;
+  /** The trip back up (a jump with reduced motion). */
+  toTop(): BackToTopHandle;
+}
+type ElementLike = Element | string | React.RefObject<Element | null>;
+export interface BackToTopProps {
+  /** The scrolling box (an element, a ref or a selector); the window when left out. Its parent should be position: relative. */
+  target?: ElementLike | Window | null;
+  /** Where the button element goes (default: <body>, or right after the box). */
+  container?: ElementLike | null;
+  /** px scrolled before it shows (default 400). */
+  offset?: number;
+  side?: 'right' | 'left';
+  /** px from the bottom (default 24). */
+  bottom?: number;
+  /** px from the side (default 24). */
+  inset?: number;
+  /** '' (48px, default) | 'sm' (40px) | 'lg' (56px). */
+  size?: '' | 'sm' | 'lg';
+  /** 'card' (default) | 'dark' | 'primary'. */
+  variant?: 'card' | 'dark' | 'primary';
+  /** The ring that fills as you scroll (default true). */
+  ring?: boolean;
+  /** Its name (default words.label, "Back to top"). */
+  label?: string;
+  words?: { label?: string };
+  /** What gets the focus after the trip up, if the button had it (default the box, or main / h1). */
+  focusTo?: ElementLike | null;
+  /** The trip up has finished. */
+  onTop?: (handle: BackToTopHandle) => void;
+}
+/** <BackToTop /> for the page, <BackToTop target={boxRef} /> for a scrolling box. Renders nothing itself. */
+export const BackToTop: React.ForwardRefExoticComponent<BackToTopProps & React.RefAttributes<BackToTopHandle>>;
+
+/* ---------- GlowButton ---------- */
+export interface GlowHandle {
+  readonly el: HTMLButtonElement | null;
+  /** Flash the halo once (needs follow or pulse). */
+  pulse(): void;
+}
+export interface GlowButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'type'> {
+  /** '' | 'primary' | 'dark' | 'ghost' (any .gk-btn variant). */
+  variant?: '' | 'primary' | 'dark' | 'ghost' | 'danger' | (string & {});
+  size?: '' | 'sm' | 'lg';
+  /** Before the label: an icon name or a node. */
+  icon?: IconLike;
+  /** After the label. */
+  iconRight?: IconLike;
+  block?: boolean;
+  /** The calm look: a slow band of colours all round with a faint halo. */
+  soft?: boolean;
+  /** Lit but not moving. */
+  still?: boolean;
+  /** The streak turns to face a nearby pointer (mouse / trackpad only). */
+  follow?: boolean;
+  /** px around the button where the pointer counts as near (default 120). */
+  reach?: number;
+  /** The halo flashes once on each press. */
+  pulse?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+}
+/** <GlowButton variant="primary" icon="sparkle">Book now</GlowButton> */
+export const GlowButton: React.ForwardRefExoticComponent<GlowButtonProps & React.RefAttributes<GlowHandle>>;
+
 export {};

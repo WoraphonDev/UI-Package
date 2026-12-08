@@ -116,12 +116,12 @@ your native shell already pads for the notch. React Native does not draw with HT
 - [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
 - [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`
-- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`
 - [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -1182,6 +1182,118 @@ The icon turns into a tick and “Copy” rolls to “Copied”.
 - `onCopy(text)`, `onError(text)`. Other props go to the `<button>`.
 - `ref` → `{ copy(), state, el }`.
 
+### QtyButton
+
+"Add" that stretches open into − 1 + (the number rolls); at the lowest amount the − is a bin that folds it back.
+
+```tsx
+const [qty, setQty] = useState(0);
+
+<QtyButton item="Helmet" max={stock} value={qty} onChange={setQty} />
+```
+
+- Draws the same HTML as `qtyBtn()` (renders on the server). `value` (controlled) or `defaultValue`; `onChange(n, handle)`.
+- `min` (0), `max`, `step` (1), `start` (what "Add" puts in), `label`, `icon` (`'plus'`, `''` for none), `item` (names it for screen readers).
+- `size` (`'sm'` `''` `'lg'`), `variant` (`'primary'` `'dark'` `'soft'`), `block`, `bin`, `disabled`, `format(n)`, `words`. All change in place.
+- Arrow keys and + / − change the number from either button. `ref` → `{ value, open, set(n), stepBy(±1), el }`.
+
+### SwipeConfirm
+
+Drag the handle to the end to confirm (or hold Space); early release springs back, then a spinner, a drawn tick and "Confirmed".
+
+```tsx
+<SwipeConfirm label="Slide to return the bike" tone="good" resetAfter={2000}
+  onConfirm={() => fetch(`/api/rentals/${id}/return`, { method: 'POST' }).then((r) => r.ok)} />
+```
+
+- `onConfirm(handle)`: return a promise for the spinner; throw, reject or return `false` = it shakes and springs back.
+- `onCancel(progress, handle)` when let go early. `label`, `tone` (`'accent'` `'good'` `'bad'` `'warn'`), `threshold` (0.9),
+  `resetAfter` (ms, 0 = stays "Confirmed"), `disabled`, `haptic`, `words`. Every prop changes in place.
+- `ref` → `{ state, progress, confirm(), reset(), el }`.
+
+### ToggleGroup
+
+Joined buttons that stay pressed: one at a time (a highlight slides) or, with `multiple`, each on its own (pressed neighbours join into one band).
+
+```tsx
+const [days, setDays] = useState(['mon', 'tue']);
+
+<ToggleGroup multiple label="Repeat on" value={days} onChange={setDays}
+  items={[{ id: 'mon', label: 'Mon' }, { id: 'tue', label: 'Tue' }, { id: 'wed', label: 'Wed' }]} />
+```
+
+- Draws the same HTML as `toggleGroupHtml()`. `items`: `{ id, label, icon, disabled }`, `[id, label, icon]` or plain ids.
+- `value` (controlled) or `defaultValue`: an id or `null`, or an array of ids with `multiple`. `onChange(value, handle, id)`.
+- `allowEmpty` (default: yes with `multiple`), `iconOnly`, `size`, `block`, `label` (the group's name), `disabled`, `words`.
+  New `items` / `multiple` / `iconOnly` rebuild the buttons in place and keep the value.
+- `ref` → `{ value, set(value), toggle(id), el }`.
+
+### FollowButton
+
+"Follow" → "Following" with a drawn tick and a gliding width, "Unfollow" on hover, an optional rolling count.
+
+```tsx
+<FollowButton name={shop.name} count={shop.followers} defaultFollowing={shop.following}
+  onChange={(on) => fetch(`/api/shops/${shop.id}/follow`, { method: on ? 'PUT' : 'DELETE' })
+    .then((r) => { if (!r.ok) throw new Error(String(r.status)); })} />
+```
+
+- Draws the same HTML as `followBtn()`. `following` (controlled) or `defaultFollowing`; `onChange(following, count, handle)`:
+  return a promise and it goes back with a shake if it fails (controlled: set your state back too).
+- `count`: a number shows a rolling count; a new value rolls to it. `name` (for screen readers), `size`, `variant`
+  (`'primary'` `'dark'` `'soft'`), `block`, `format(n)`, `words`.
+- `ref` → `{ following, count, set(on), toggle(), setCount(n), el }`.
+
+### ResendButton
+
+"Resend code" that rests after a press ("Resend in 0:30", the digits roll, a line drains), then pops back.
+
+```tsx
+<ResendButton seconds={30} startCounting onResend={() => api.sendOtp(phone)} />
+```
+
+- Draws the same HTML as `resendBtn()`, inside a box of its own (the status line for screen readers sits next to the button).
+- `onResend(handle)`: a promise shows a spinner; resolve = the wait starts, reject or `false` = it shakes and is ready again.
+- `onReady(handle)`, `onTick(seconds, handle)`. `startCounting`: it starts resting on mount.
+- `seconds` (30), `label` and `words` change from the next wait; `variant` (`'link'` default, `''`, `'ghost'`, `'primary'`, `'dark'`),
+  `size`, `icon` (`'refresh'`), `block` draw it again. `words.wait`: `'Resend in {time}'`, `words.time(s)`.
+- `ref` → `{ state, remaining, start(seconds?), reset(), resend(), el }`.
+
+### BackToTop
+
+A round button that springs up after you scroll down, with a ring that fills as you read, and glides back up.
+
+```tsx
+<BackToTop />                                   // the page
+
+const list = useRef<HTMLDivElement>(null);       // a scrolling box
+<div style={{ position: 'relative' }}>
+  <div ref={list} style={{ height: 480, overflow: 'auto' }}>…</div>
+  <BackToTop target={list} offset={200} />
+</div>
+```
+
+- Makes its own button (on `<body>`, or right after the box) and renders nothing itself; it goes away on unmount.
+- `target`: an element, a ref or a selector (the window when left out); its parent should be `position: relative`.
+  `container`: where the button goes. A new target or container makes the button again; other props change in place.
+- `offset` (400), `side` (`'right'` `'left'`), `bottom` / `inset` (24), `size` (`''` `'sm'` `'lg'`), `variant` (`'card'` `'dark'` `'primary'`),
+  `ring`, `label`, `words`, `focusTo`, `onTop(handle)`.
+- `ref` → `{ visible, progress, show(), hide(), toTop(), el }`.
+
+### GlowButton
+
+The one button you want people to see: a streak of light laps its edge, a halo shows on hover and focus.
+
+```tsx
+<GlowButton variant="primary" icon="sparkle" onClick={book}>Book now</GlowButton>
+<GlowButton soft follow pulse>Upgrade</GlowButton>
+```
+
+- The same button as `glowBtn()`; children are the label. Plain CSS unless `follow` or `pulse` is on.
+- `soft` (a calm band of colours), `still` (lit, not moving), `variant`, `size`, `icon`, `iconRight`, `block`.
+- `follow`: the streak turns to face a nearby pointer (`reach` px, 120); `pulse`: the halo flashes on each press.
+- Other props go to the `<button>`. `ref` → `{ el, pulse() }`.
+
 ## Charts
 
 New data never draws these charts again from zero: lines morph, slices change size, the needle swings and rows
@@ -2154,6 +2266,25 @@ A calm two-step dialog: reason cards, then details, screenshots and an email; a 
 - `onResult(data | null)` when it is sent (`{ reason, details, files?, email? }`) or closed without sending, then `onOpenChange(false)`.
 - `reasons`, `subject`, `reason`, `details`, `requireDetails`, `minLength`, `maxLength`, `allowFiles`, `maxFiles`, `accept`, `maxSize`, `askEmail`, `email`, `autoClose`, `anchor`, `words`.
 - `onSubmit(data)` may return a promise; reject (with a string for your own words) to show an error.
+
+### SplitButton
+
+One main action joined to a ▾ that opens a menu of related actions; with `remember` the main half takes the last one picked.
+
+```tsx
+<SplitButton label="Save" variant="primary"
+  items={[{ id: 'draft', label: 'Save as draft', icon: 'edit' }, { id: 'send', label: 'Save and send', icon: 'send' }, '-',
+    { id: 'delete', label: 'Delete', icon: 'trash', danger: true }]}
+  onClick={(action) => save(action.id)} onSelect={(item) => save(item.id)} />
+```
+
+- Draws the same HTML as `splitBtn()`; the menu is the kit's `menu()` (arrow keys, Esc, focus back to the ▾).
+- `items`: `{ id, label, icon, danger, kbd }`, `'-'` (a line) or `{ label, section: true }` (a heading).
+- `onClick(action, handle)`: the main half (`action.id` is `actionId`, default `'main'`, or the remembered one); `onSelect(item, handle)`.
+- `remember`: `value` (controlled) or `defaultValue` is the id of the action the main half does (`null` = the main one);
+  `onChange(id, item, handle)`. `icon`, `align` (`'end'` `'start'`), `variant`, `size`, `block`, `words: { more, group }`,
+  `onOpen(menu, handle)`, `onClose(handle)`.
+- `ref` → `{ value, isOpen, set(id), open(), close(), main, toggle, el }`.
 
 ## App shell
 

@@ -350,3 +350,5 @@ export { filterBar } from './src/filterbar.js';
 export { reportDialog, reportButton } from './src/report.js';
 import { bindShares as _bindShares } from './src/share.js';
 enhance((root) => _bindShares(root));
+/** Split button: a main action joined to a ▾ that opens a menu of related actions (menu()); with remember the main half takes the last action picked. See src/split.js. */
+export { splitBtn, splitButton } from './src/split.js';

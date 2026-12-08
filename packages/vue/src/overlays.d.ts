@@ -1,5 +1,5 @@
 import type { VNodeChild, Ref, MaybeRefOrGetter } from 'vue';
-import type { GeckoComponent, DefaultSlot, EnhancerProps, DateLike } from './core.js';
+import type { GeckoComponent, DefaultSlot, EnhancerProps, DateLike, ModelProps } from './core.js';
 
 /** An element, a template ref to one, or a component (its element is used). */
 export type AnchorLike = Element | Ref<Element | null | undefined> | { $el: Element } | null | undefined;
@@ -646,5 +646,47 @@ export interface ReportDialogProps extends ReportOptions {
 }
 /** <ReportDialog v-model:open="reporting" :on-submit="send" /> */
 export const ReportDialog: GeckoComponent<ReportDialogProps>;
+
+/* ---------------- SplitButton ---------------- */
+export type SplitItem = '-' | { label: string; section: true } | { id: string; label: string; icon?: string; danger?: boolean; kbd?: string };
+export interface SplitAction { id: string; label: string; icon?: string; [key: string]: unknown }
+export interface SplitButtonHandle {
+  readonly el: HTMLElement;
+  readonly main: HTMLButtonElement;
+  /** The ▾ button. */
+  readonly toggle: HTMLButtonElement;
+  /** With remember: the id of the action the main half does now (null = the main one). */
+  readonly value: string | null;
+  readonly isOpen: boolean;
+  set(id: string | null, options?: { animate?: boolean }): SplitButtonHandle;
+  open(): SplitButtonHandle;
+  close(): SplitButtonHandle;
+}
+export interface SplitButtonProps extends ModelProps<string | null> {
+  /** The main action ('Save'). */
+  label?: string;
+  /** The id the main action reports (default 'main'). */
+  mainId?: string;
+  icon?: string;
+  items?: SplitItem[];
+  variant?: '' | 'primary' | 'dark' | 'ghost';
+  size?: '' | 'sm' | 'lg';
+  block?: boolean;
+  /** The main half takes the last action picked (v-model = its id). */
+  remember?: boolean;
+  /** The menu lines up with the right ('end', default) or left edge. */
+  align?: 'end' | 'start';
+  words?: { more?: string; group?: string };
+  /** The main half was pressed: the action it does now. */
+  onClick?: (action: SplitAction, handle: SplitButtonHandle) => void;
+  /** An action was picked from the menu. */
+  onSelect?: (item: SplitAction, handle: SplitButtonHandle) => void;
+  /** With remember: the main half now does another action. */
+  onChange?: (id: string | null, item: SplitAction, handle: SplitButtonHandle) => void;
+  onOpen?: (menu: HTMLElement, handle: SplitButtonHandle) => void;
+  onClose?: (handle: SplitButtonHandle) => void;
+}
+/** <SplitButton label="Save" :items="more" @click="save" @select="(it) => run(it.id)" /> — template ref → SplitButtonHandle */
+export const SplitButton: GeckoComponent<SplitButtonProps>;
 
 export {};

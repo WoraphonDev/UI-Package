@@ -120,8 +120,9 @@ export function mount(root, def) {
     const card = root.querySelector(`[data-ex="${i}"]`); if (!card) return;
     const stage = card.querySelector('.pg-stage');
     const ctl = Object.fromEntries((ex.controls || []).filter((c) => c.key).map((c) => [c.key, c.value]));
-    let cleanup = null;
+    let cleanup = null, started = false;
     const run = () => {
+      started = true;
       try { cleanup?.(); } catch {}
       M.gsap.killTweensOf(stage.querySelectorAll('*'));
       stage.innerHTML = ex.html ? ex.html(ctl) : '';
@@ -135,7 +136,8 @@ export function mount(root, def) {
       old.replaceWith(fresh); bindCode(card);
       if (active && active !== '0') fresh.querySelector(`.gk-tabs [data-v="${active}"]`)?.click();
     };
-    const changed = (k) => { if (ex.update) ex.update(stage, ctl, k); else run(); recode(); };
+    // before the card has scrolled into view there is nothing to update: the first run() draws it with the new values
+    const changed = (k) => { if (!started) { recode(); return; } if (ex.update) ex.update(stage, ctl, k); else run(); recode(); };
     const panel = card.querySelector('.pg-controls');
     if (panel) {
       C.bindSeg(panel, (k, v) => { ctl[k] = v; changed(k); });

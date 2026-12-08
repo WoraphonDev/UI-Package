@@ -35,9 +35,15 @@
   /* "chosen" colour, unset by default: each piece keeps its own look until you set it.
      Set both to colour every pressed / current marker at once (segmented thumb, chips, tab line, current page):
      --gk-selected: #ffb700; --gk-selected-ink: #1a1a1a; */
-  /* motion */
+  /* motion: four speeds and three curves for CSS transitions (GSAP names for the same feel: power4.out,
+     power2.inOut, back.out(1.7)). Reduced motion: base.css cuts every gk- transition to ~0 by itself. */
+  --gk-dur-1: .15s; --gk-dur-2: .25s; --gk-dur-3: .4s; --gk-dur-4: .6s;
   --gk-ease: cubic-bezier(.22, 1, .36, 1);
   --gk-ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --gk-ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* keyboard focus ring (base.css, page.css). Its colour --gk-focus is unset by default, so it follows --gk-accent
+     in light and dark; set it to give every ring one colour: --gk-focus: #0f9f9a; */
+  --gk-focus-w: 2px; --gk-focus-offset: 2px;
   /* shell */
   --gk-side-w: 248px; --gk-rail-w: 76px;
   /* safe area: room for a phone's notch, rounded corners and home bar. They read 0 on desktop, and on phones too

@@ -920,6 +920,159 @@ Options: `copyBtn(text, { label, iconOnly, size, variant, words })` (`variant`: 
 `{ copy(), state, set(text), destroy() }` (put on a plain button, it gets the icon; a `.gk-btn` keeps its look).
 `writeClipboard(text)` on its own. `words: { copy, copied, failed, announce, label }`. CSS: `--gk-copy-c`.
 
+## Quantity button (Add → − 1 +)
+The add-to-cart button of a shop or rental list. At first it says “Add”; press it and it stretches open from the
+middle into − 1 +: the word fades, the − slides out, the + spins in and the number rolls up like a meter. − and +
+change the number (it rolls up or down). At the lowest amount the − turns into a bin, and pressing it folds the box
+back into “Add”. At `max` the + refuses with a small nudge. Enter on “Add” opens it and moves the focus to +; the arrow
+keys (and + / −) change the number; a polite status says “2 in cart” or “Removed”.
+```js
+import { qtyBtn, qtyButton, bindAll } from '@gecko-ui-kit/components'
+
+row.innerHTML = qtyBtn({ value: 0, max: 4, item: 'Helmet', size: 'sm' })
+bindAll(row)                                          // wires every .gk-qty inside
+qtyButton(row.querySelector('.gk-qty'), { onChange: (n) => cart.set('helmet', n) })
+
+// or build it in an empty element
+const days = qtyButton('#extra-days', { label: 'Add a day', icon: 'calendar', max: 7, format: (n) => `${n} days` })
+days.set(2)
+```
+Options: `value` (0), `min` (0 = shows “Add”), `max` (Infinity), `step` (1), `start` (what “Add” puts in, `min + step`),
+`label` / `icon` (`'plus'`, `''` = none), `item` (names the buttons for screen readers: “Add Helmet”), `size`
+(`''` `sm` `lg`), `variant` (`primary` default, `dark`, `soft`), `block`, `bin` (true), `disabled`, `format(n)`,
+`words: { add, less, more, remove, label, addItem(item), itemLabel(item), count(n), removed, max(n) }`, `onChange(n, q)`.
+Handle: `q.value · q.open · q.set(n, { silent, animate }) · q.stepBy(±1) · q.update(opts) · q.destroy()`.
+`qtyBtn()` writes the HTML (words travel with it in `data-words`). CSS: `--gk-qty-h`, `.gk-qty--block`.
+Needs the odometer styles from `@gecko-ui-kit/motion/motion.css`.
+
+## Swipe to confirm
+Drag a round handle along a track to the end to confirm a step that should be deliberate (return a bike, close a
+rental). A soft fill follows the handle and the words fade and drift as you go; let go early and it springs back. At
+the end it snaps home; if `onConfirm` returns a promise a spinner turns in the handle, then the track floods with
+colour, a tick draws itself and “Confirmed” rises in. If it fails (throws, rejects or returns `false`) the track shakes,
+says so and the handle springs back. Unlike hold to confirm (time on a button) this counts distance, so a tap or a
+scroll can never set it off. Keyboard: Tab to the handle (`role="slider"`), hold Space or Enter and it glides to the
+end, or press → about five times (← back, Esc lets go).
+```js
+import { swipeConfirm } from '@gecko-ui-kit/components'
+
+const swipe = swipeConfirm('#confirm-return', {
+  label: 'Slide to confirm return',
+  tone: 'good',
+  resetAfter: 3000,                           // back to the start after 3 s (0 = stays “Confirmed”)
+  onConfirm: async () => {
+    const r = await fetch('/api/rentals/2041/return', { method: 'POST' })
+    if (!r.ok) throw new Error(r.status)      // shakes and springs back
+  },
+})
+swipe.update({ disabled: !allChecked })
+```
+Options: `label` (words.label), `onConfirm(s)`, `resetAfter` (ms, 0), `threshold` (0.9: let go past this share and it
+finishes), `tone` (`accent` `good` `bad` `warn`), `disabled`, `haptic` (true), `words: { label, busy, done, failed, hint,
+value(pct) }`, `onCancel(progress, s)`. Handle: `s.state` (`idle` `busy` `done`) · `s.progress` · `s.confirm()` ·
+`s.reset()` · `s.update(opts)` · `s.destroy()`. CSS: `--gk-swc-h` (height), `--gk-swc-c` / `--gk-swc-ink`.
+
+## Toggle group
+Joined buttons that stay pressed, like an editor's B / I / U or the days of a week. One at a time: a tinted highlight
+slides from the old button to the new one. With `multiple`, each turns on and off by itself, its tint grows in from
+the middle and pressed neighbours join into one band. It is a `role="group"` of `<button aria-pressed>`, one Tab stop:
+arrows move the focus, Home / End jump, Space or Enter presses. Use it to set options; use the segmented control
+(`seg`) to switch a view (always exactly one choice).
+```js
+import { toggleGroup, toggleGroupHtml, bindAll } from '@gecko-ui-kit/components'
+
+const period = toggleGroup('#rent-by', {
+  label: 'Rent by',
+  items: [{ id: 'hour', label: 'Hour' }, { id: 'day', label: 'Day' }, { id: 'week', label: 'Week' }],
+  value: 'day',
+  onChange: (id) => showPrice(id),
+})
+box.innerHTML = toggleGroupHtml({ items: days, multiple: true, value: ['mon', 'tue'], block: true })
+bindAll(box)
+```
+Options: `items` (`[{ id, label, icon, disabled }]`, `[id, label, icon]` or plain ids), `value` (an id, or an array with
+`multiple`), `multiple` (false), `allowEmpty` (default: yes with `multiple`, no without), `iconOnly` (labels become
+`aria-label` + `title`), `size` (`''` `sm` `lg`), `block`, `label` (the group's name), `disabled`, `words: { label }`,
+`onChange(value, t, id)` (value = id or `null`, or the array of ids in item order). Handle: `t.value · t.set(value,
+{ silent }) · t.toggle(id) · t.update(opts) · t.destroy()`. CSS: `--gk-tg-c` (pressed colour), `--gk-tg-h`.
+
+## Follow button
+“Follow” → “Following”: the + spins away, a tick draws itself in, the word rolls and the button eases to its new width
+as it turns into a quiet outlined button. Pointing at (or Tabbing to) a followed one offers “Unfollow” in a warning
+colour — but not straight after you pressed it. An optional follower count rolls a digit at a time. If `onChange`
+returns a promise that fails, it goes back and shakes. A real `<button aria-pressed>` whose name stays “Follow …”.
+```js
+import { followBtn, followButton, bindAll } from '@gecko-ui-kit/components'
+
+box.innerHTML = followBtn({ name: 'Chiang Mai Rentals', count: 1280 })
+bindAll(box)                                          // wires every .gk-fol inside
+followButton(box.querySelector('.gk-fol'), {
+  onChange: (on) => fetch('/api/shops/cm/follow', { method: on ? 'PUT' : 'DELETE' })
+    .then((r) => { if (!r.ok) throw new Error(r.status) }),
+})
+```
+Options: `following` (false), `count` (a number shows a rolling count), `name` (who, for screen readers), `size`
+(`''` `sm` `lg`), `variant` (the look while off: `primary` default, `dark`, `soft`), `block`, `format(n)`,
+`words: { follow, following, unfollow, name(who), count(n) }`, `onChange(following, count, f)`. Handle:
+`f.following · f.count · f.set(on, { silent, animate }) · f.toggle() · f.setCount(n) · f.update(opts) · f.destroy()`.
+CSS: `--gk-fol-c` / `--gk-fol-ink` (off colours), `--gk-fol-warn` (the “Unfollow” colour).
+
+## Resend countdown
+The “Resend code” button under a code field. After a press it rests: it says “Resend in 0:30”, the digits roll down
+each second and a thin line drains under the words; when the time is up it pops back and can be pressed again. If
+`onResend()` returns a promise, a small spinner shows “Sending…”; a failed send (throw / reject / `false`) shakes and
+is ready again at once. While it waits it is `aria-disabled` (the focus stays on it) and a polite status says when a new
+code can be asked for, instead of reading out the ticking digits.
+```js
+import { otp, bindOtp, resendBtn, resendButton } from '@gecko-ui-kit/components'
+
+box.innerHTML = otp({ split: true }) + resendBtn({ startCounting: true })   // the first code was just sent
+const resend = resendButton(box.querySelector('.gk-resend'), {
+  seconds: 30,
+  onResend: () => api.post('/sms/code', { phone }),   // resolved → it rests 30 s again
+})
+// resend.state ('ready' | 'busy' | 'counting') · resend.remaining · resend.start(seconds?) · resend.reset() · resend.resend() · resend.destroy()
+```
+Options: `seconds` (30), `startCounting` (false), `onResend(r)`, `onReady(r)`, `onTick(remaining, r)`, and for the
+button `label`, `variant` (`'link'` default, `''`, `'ghost'`, `'primary'`, `'dark'`), `size`, `icon` (`'refresh'`),
+`block`. `words: { label, wait: 'Resend in {time}', busy, time(s), sayWait(s), sayReady, saySent, sayFail }` — pass the
+same `words` to `resendBtn()` and `resendButton()`. `bindAll(root)` wires every `.gk-resend` inside. Reduced motion:
+the faces swap and the line steps once a second.
+
+## Back to top
+A round floating button that springs up once you have scrolled past `offset`, with a ring around it that fills as you
+go down. A press shoots the arrow up and glides the page back to the top (a wheel, touch or arrow key on the way stops
+it), then puts the keyboard focus at the top. It sinks away again near the top. Works for the window or a scrolling box.
+```js
+import { backToTop } from '@gecko-ui-kit/components'
+
+const top = backToTop()                                                  // fixed in the bottom-right corner of the window
+const inBox = backToTop({ target: '#list', offset: 250, side: 'left' })  // over the corner of a scrolling box
+// top.show() · top.hide() · top.toTop() · top.visible · top.progress (0 → 1) · top.update(opts) · top.destroy()
+```
+Options: `target` (window), `offset` (400 px), `side` (`'right'` | `'left'`), `bottom` / `inset` (24 px), `size` (`''`
+48 px, `'sm'`, `'lg'`), `variant` (`'card'`, `'dark'`, `'primary'`), `ring` (true), `label` / `words: { label }` ('Back to
+top'), `container` (where the button element goes; default `body`, or right after the box), `focusTo` (what gets the
+focus afterwards; default the box, or `main` / `h1`), `onTop(top)`. For a box, its parent should be positioned. CSS:
+`--gk-btt-s`, `--gk-btt-c`, `--gk-btt-track`. Reduced motion: it jumps to the top; the ring still follows the scroll.
+
+## Glow button
+For the one button you want people to find. Add `.gk-btn--glow` to any `.gk-btn` and a streak of light keeps
+travelling round its edge, with a soft halo (leaning towards the streak) on hover and focus. `.gk-btn--glow-soft` is
+calmer: the whole edge is a slow band of colours and the halo is always faintly there. Plain CSS, in every variant,
+light or dark; it stands still with `prefers-reduced-motion` (or `.gk-is-still`).
+```js
+import { glowBtn, glow } from '@gecko-ui-kit/components'
+
+box.innerHTML = glowBtn('Book now', { variant: 'primary', icon: 'calendar' })   // = btn() + .gk-btn--glow
+const gl = glow(box.querySelector('.gk-btn'), { follow: true, reach: 120, pulse: true })   // optional extra
+// gl.pulse() · gl.update(opts) · gl.destroy()
+```
+`glowBtn(label, { soft, still, …btn() options })`. `glow(el, { follow, reach, pulse })`: the streak swings round to
+face a pointer within `reach` px (mouse / trackpad), and the halo flashes on each press. CSS: `--gk-glow-c`,
+`--gk-glow-c2` (colours), `--gk-glow-speed` (one lap, 3s / soft 6s), `--gk-glow-w` (edge, 1.5px), `--gk-glow-halo` (0 → 1).
+Needs `@property` for the movement (older browsers show a still edge).
+
 ## Inline edit
 Text you click to change right where it is. It turns into a field of the same size, a line draws itself under it,
 Enter saves with a tick, Esc puts it back; a refused text shakes and says why. The text is a real button, so Tab and

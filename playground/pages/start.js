@@ -289,13 +289,13 @@ npm run dev` },
   <meta charset="utf-8">
   <!-- The kit's font: Plus Jakarta Sans for English, Anuphan for Thai -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.4/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.25/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.10/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.26/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.11/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.3/page.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.4/page.css">
 
   <!-- Tell the browser where "@gecko-ui-kit/…" and "gsap" live -->
   <script type="importmap">
@@ -305,8 +305,8 @@ npm run dev` },
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
       "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.25/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.10/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.26/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.11/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.4/index.js"
     }
   }
@@ -431,12 +431,12 @@ export default function Layout({ children }) {
       ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation · InlineEdit · MentionInput · MoneyInput · PhoneInput'],
       ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable · Checklist · Gantt'],
       ['Marketplace & ads', 'ListingCard · ListingGrid · ReviewSummary · SellerBadge · PriceSummary · InspectPins · PhotoOrder · AdSlot · BoostPicker · AdBooking · AdStats · FilterBar · ShareButton · ReportButton · ReportDialog'],
-      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField'],
+      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField · QtyButton · SwipeConfirm · ToggleGroup · FollowButton · ResendButton · GlowButton · BackToTop'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
       ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · Ripple · StackCards · PullRefresh · useMotion'],
       ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
-      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery · HoverCard · HoverCardBody'],
+      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery · HoverCard · HoverCardBody · SplitButton'],
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar']
     ],
     notes: '<p>Full list with props and examples: <code>packages/react/README.md</code>, also on the package page on npm.</p>',
@@ -534,12 +534,12 @@ const nav = [{ label: 'Rentals', items: [
       ['Forms', 'MultiSelect · Combobox · TagsInput · RangeSlider · Stepper · Rating · RadioCards · SubscribeForm · PasswordMeter · PasswordToggle · AuthForm · SignaturePad · PhotoUpload · FileDrop · PricingToggle · DateRange · TimePicker · Wizard · useValidation · InlineEdit · MentionInput · MoneyInput · PhoneInput'],
       ['Data display', 'Accordion · Carousel · BeforeAfter · Tree · DataGrid · VirtualList · Timeline · Calendar · SwipeItem · SwipeActions · Kanban · Notifications · Activity · Pagination · Breadcrumbs · Skeleton · Alert · Chat · Countdown · CompareTable · Checklist · Gantt'],
       ['Marketplace & ads', 'ListingCard · ListingGrid · ReviewSummary · SellerBadge · PriceSummary · InspectPins · PhotoOrder · AdSlot · BoostPicker · AdBooking · AdStats · FilterBar · ShareButton · ReportButton · ReportDialog'],
-      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField'],
+      ['Action buttons', 'LikeButton · BellSwitch · PayButton · SpeedDial · Typing · CopyButton · CopyField · QtyButton · SwipeConfirm · ToggleGroup · FollowButton · ResendButton · GlowButton · BackToTop'],
       ['Charts', 'LineChart · Donut · Gauge · Leaderboard · Heatmap'],
       ['Text & scroll motion', 'TextReveal · Typewriter · Rotator · Shine · Highlighter · ScrollReveal · BlurIn · ScrollProgress · Odometer · CountUp'],
       ['Motion wrappers', 'Rise · Magnetic · Lift · Tilt · Spotlight · Marquee · CardExpand · Ripple · StackCards · PullRefresh · useMotion'],
       ['Interactive effects', 'Indicator · PageSwap · useFeedback · useFlash · useTick · ConfettiButton · useConfetti · Sortable · ThemeToggle · useTheme · SendButton · DeleteButton · DownloadButton · HoldButton · ExpandSearch · LiquidTabs · Burger'],
-      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery · HoverCard · HoverCardBody'],
+      ['Overlays', 'Modal · Drawer · confirm · useConfirm · Popover · Menu · ContextMenu · Tooltip · toast · CookieBanner · LoadingBar · useLoadingBar · CommandPalette · Tour · Lightbox · LightboxGallery · HoverCard · HoverCardBody · SplitButton'],
       ['App shell', 'AppShell · Sidebar · Topbar · PageHeader · MobileTabbar'],
       ['Plugin', 'GeckoUI (app.use) · components'],
     ],

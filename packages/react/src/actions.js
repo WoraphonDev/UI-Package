@@ -1,12 +1,15 @@
 'use client';
-/* Action buttons and status: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing, CopyButton, CopyField.
+/* Action buttons and status: LikeButton, BellSwitch (BellButton), PayButton, SpeedDial, Typing, CopyButton, CopyField,
+   QtyButton, SwipeConfirm, ToggleGroup, FollowButton, ResendButton, BackToTop, GlowButton.
 
    LikeButton, BellSwitch and PayButton draw the same HTML as the vanilla builders (likeBtn(), bellBtn(),
    payBtn()) in React, so they render on the server, then the vanilla code wires that very button for the
    clicks and the little shows. The parts the vanilla code changes later (aria-pressed, the count, the
    "On / Off" line…) are drawn once from the first value and never redrawn by React, so the two never fight;
-   value changes go through the handle (set(), setCount()). SpeedDial and Typing are mounted pieces. */
-import { forwardRef, useId, useImperativeHandle, useReducer, useRef } from 'react';
+   value changes go through the handle (set(), setCount()). SpeedDial, Typing and SwipeConfirm are mounted pieces.
+   QtyButton, ToggleGroup, FollowButton and ResendButton draw the vanilla builder's own HTML (see useMarkup below);
+   BackToTop makes its own floating button, like a portal; GlowButton is a plain button with the glow classes. */
+import { forwardRef, useEffect, useId, useImperativeHandle, useReducer, useRef } from 'react';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, mounted, changedOnly, same, useLatest, useIsoLayoutEffect } from './core.js';
@@ -280,4 +283,250 @@ export const CopyField = forwardRef(function CopyField({ text = '', label, mono 
   return h('div', { ...rest, className: cx('gk-copyfield', mono && 'gk-copyfield--mono', className) },
     h('span', { className: 'gk-copyfield__text' }, text),
     h(CopyButton, { ref, text, iconOnly: true, size: 'sm', label: label ?? { ...CP_WORDS, ...words }.label, words, onCopy }));
+});
+
+/* ------------------------------------------------------------------ markup pieces drawn from a builder's HTML */
+/* QtyButton, ToggleGroup, FollowButton and ResendButton put the vanilla builder's own HTML (qtyBtn(), toggleGroupHtml()…)
+   inside a display: contents box that React owns, so they render on the server, and the vanilla code wires that very
+   markup on mount. The HTML is drawn from the props of the first render and drawn again only when `shape` changes
+   (the few props the vanilla code cannot change in place); every other change goes through the handle (update(),
+   set()), so React and the vanilla code never write to the same nodes. Anything the vanilla code adds next to its
+   button (ResendButton's status line) stays inside the box. */
+const isAttr = (k) => k === 'id' || k === 'title' || k === 'role' || k.startsWith('aria-') || k.startsWith('data-');
+const attrText = (a) => Object.entries(a).filter(([, v]) => v != null && v !== false)
+  .map(([k, v]) => (v === true ? k : `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`)).join(' ');
+/** props → [options (undefined left out), the builder's attrs text for id / title / role / aria-* / data-*]. */
+const optsAndAttrs = (props) => {
+  const o = {}, a = {};
+  for (const k in props) { const v = props[k]; if (isAttr(k)) a[k] = v; else if (v !== undefined) o[k] = v; }
+  return [o, attrText(a) || undefined];
+};
+/** The options that changed (functions never count; a prop that went away comes back as undefined), or null. */
+const diff = (next, prev) => {
+  let out = null;
+  for (const k of new Set([...Object.keys(next), ...Object.keys(prev || {})])) if (!same(next[k], prev?.[k])) (out ??= {})[k] = next[k];
+  return out;
+};
+
+/**
+ * The shared part of the markup pieces. html(handle | null) → the builder's HTML (handle: the live one when the shape
+ * changes, so the new HTML starts from the current state); bind(el, ref) → handle, run on mount and for every new
+ * shape; sync(handle) after every render. Returns the element to render.
+ */
+function useMarkup(ref, name, shape, html, bind, sync) {
+  const box = useRef(null), cur = useRef(null);
+  const proxy = useHandleRef(ref, cur);
+  const snap = useRef(null);
+  if (!snap.current || snap.current.shape !== shape) snap.current = { shape, html: html(cur.current) };
+  useIsoLayoutEffect(() => {
+    const x = bind(box.current.firstElementChild, proxy);
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x?.destroy(); };
+  }, [shape]);
+  useIsoLayoutEffect(() => { if (cur.current) sync(cur.current); });
+  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': name, dangerouslySetInnerHTML: { __html: snap.current.html } });
+}
+/** format(n) read from the latest props (default n.toLocaleString()). */
+const liveFormat = (latest) => (n) => { const f = latest.current.format; return f ? String(f(n)) : n.toLocaleString(); };
+
+/* ------------------------------------------------------------------ QtyButton */
+/**
+ * <QtyButton item="Helmet" max={stock} value={qty} onChange={setQty} />
+ * Same markup as qtyBtn(options), wired by qtyButton(): "Add" stretches open into − 1 + (the number rolls), at the
+ * lowest amount the − is a bin that folds it back. value (controlled) or defaultValue; onChange(n, handle).
+ * Every other option (min, max, step, start, label, icon, item, size, variant, block, bin, disabled, words, format)
+ * changes in place. ref → { value, open, set(n), stepBy(±1), el }.
+ */
+export const QtyButton = forwardRef(function QtyButton({ value, defaultValue, onChange, format, className, cls, ...props }, ref) {
+  const [opts, attrs] = optsAndAttrs(props);
+  const controlled = value !== undefined;
+  const latest = useLatest({ onChange, format, controlled });
+  const [, force] = useReducer((x) => x + 1, 0);
+  const applied = useRef(null);
+  const fmt = liveFormat(latest), klass = cx(cls, className) || undefined;
+  return useMarkup(ref, 'QtyButton', JSON.stringify([klass, attrs]),
+    (x) => C.qtyBtn({ ...opts, value: controlled ? value : x ? x.value : defaultValue, format: fmt, cls: klass, attrs }),
+    (el, proxy) => {
+      applied.current = opts;
+      return C.qtyButton(el, { ...opts, format: fmt, onChange: (n) => { latest.current.onChange?.(n, proxy); if (latest.current.controlled) force(); } });
+    },
+    (x) => {
+      const ch = diff(opts, applied.current); applied.current = opts;
+      if (ch) x.update(ch);
+      if (controlled && Number.isFinite(+value) && x.value !== +value) x.set(+value, { silent: true });
+    });
+});
+
+/* ------------------------------------------------------------------ SwipeConfirm */
+/**
+ * <SwipeConfirm label="Slide to return the bike" tone="good" onConfirm={() => api.returnBike(id)} resetAfter={2000} />
+ * Same as swipeConfirm(el, options): drag the handle to the end (or hold Space); onConfirm(handle) may return a promise
+ * (a spinner turns; throw / reject / false = it shakes and springs back). onCancel(progress, handle) when let go early.
+ * Every prop changes in place. ref → { state, progress, confirm(), reset(), el }.
+ */
+export const SwipeConfirm = mounted('SwipeConfirm', C.swipeConfirm, {
+  update(s, next, prev) {
+    const ch = diff(next, prev);
+    if (!ch || Object.keys(ch).some((k) => !(k in next))) return false;   // a prop went away: back to the defaults
+    s.update(ch);
+    return true;
+  },
+});
+
+/* ------------------------------------------------------------------ ToggleGroup */
+const tgList = (v, multiple) => {
+  if (multiple) return (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map(String).sort();
+  const one = Array.isArray(v) ? v[0] : v;
+  return one == null || one === '' ? [] : [String(one)];
+};
+/**
+ * <ToggleGroup items={[{ id: 'mon', label: 'Mon' }, …]} multiple value={days} onChange={setDays} />
+ * Same markup as toggleGroupHtml(options), wired by toggleGroup(): joined buttons that stay pressed; one at a time
+ * (a highlight slides) or, with multiple, each on its own (pressed neighbours join into one band).
+ * value: an id or null, or an array of ids with multiple (controlled), or defaultValue. onChange(value, handle, id).
+ * New items / multiple / iconOnly rebuild the buttons in place; the rest changes in place. ref → { value, set, toggle(id), el }.
+ */
+export const ToggleGroup = forwardRef(function ToggleGroup({ value, defaultValue, onChange, className, cls, ...props }, ref) {
+  const [opts, attrs] = optsAndAttrs(props);
+  const controlled = value !== undefined;
+  const latest = useLatest({ onChange, controlled });
+  const [, force] = useReducer((x) => x + 1, 0);
+  const applied = useRef(null);
+  const klass = cx(cls, className) || undefined;
+  return useMarkup(ref, 'ToggleGroup', JSON.stringify([klass, attrs]),
+    (x) => C.toggleGroupHtml({ ...opts, value: controlled ? value : x ? x.value : defaultValue, cls: klass, attrs }),
+    (el, proxy) => {
+      applied.current = opts;
+      return C.toggleGroup(el, { ...opts, cls: klass, onChange: (v, _t, id) => { latest.current.onChange?.(v, proxy, id); if (latest.current.controlled) force(); } });
+    },
+    (x) => {
+      const ch = diff(opts, applied.current); applied.current = opts;
+      if (ch) x.update(ch);
+      if (controlled && !same(tgList(x.value, x.opts.multiple), tgList(value, x.opts.multiple))) x.set(value);
+    });
+});
+
+/* ------------------------------------------------------------------ FollowButton */
+/**
+ * <FollowButton name={shop.name} count={shop.followers} following={on} onChange={(on, n) => { setOn(on); return api.follow(shop.id, on); }} />
+ * Same markup as followBtn(options), wired by followButton(): "Follow" → "Following" with a drawn tick, "Unfollow" on
+ * hover, a rolling count. following (controlled) or defaultFollowing. onChange(following, count, handle): return a
+ * promise and it goes back (with a shake) if it fails. A new `count` rolls to it. ref → { following, count, set, toggle, setCount, el }.
+ */
+export const FollowButton = forwardRef(function FollowButton({ following, defaultFollowing = false, count, onChange, format, className, cls, ...props }, ref) {
+  const [opts, attrs] = optsAndAttrs(props);
+  const controlled = following !== undefined;
+  const hasCount = count != null && count !== '';
+  const latest = useLatest({ onChange, format, controlled });
+  const [, force] = useReducer((x) => x + 1, 0);
+  const applied = useRef(null), prevCount = useRef(count);
+  const fmt = liveFormat(latest), klass = cx(cls, className) || undefined;
+  return useMarkup(ref, 'FollowButton', JSON.stringify([klass, attrs, hasCount]),
+    (x) => C.followBtn({ ...opts, following: controlled ? !!following : x ? x.following : !!defaultFollowing,
+      count: hasCount ? (x?.count ?? lkCount(count)) : undefined, format: fmt, cls: klass, attrs }),
+    (el, proxy) => {
+      applied.current = opts; prevCount.current = count;
+      return C.followButton(el, { ...opts, format: fmt, onChange: (on, n) => { const r = latest.current.onChange?.(on, n, proxy); if (latest.current.controlled) force(); return r; } });
+    },
+    (x) => {
+      const ch = diff(opts, applied.current); applied.current = opts;
+      if (ch) x.update(ch);
+      if (controlled && x.following !== !!following) x.set(!!following, { silent: true });
+      if (hasCount && !same(count, prevCount.current)) { prevCount.current = count; if (x.count !== lkCount(count)) x.setCount(lkCount(count)); }
+    });
+});
+
+/* ------------------------------------------------------------------ ResendButton */
+/**
+ * <ResendButton seconds={30} startCounting onResend={() => api.sendOtp(phone)} />
+ * Same markup as resendBtn(options), wired by resendButton(): after a press it rests ("Resend in 0:30", the digits
+ * roll, a line drains), then pops back. onResend(handle) may return a promise (a spinner; reject / false = it shakes
+ * and is ready again). onReady(handle), onTick(seconds, handle). startCounting: it starts resting on mount.
+ * seconds, label and words change in place (from the next wait); variant, size, icon, block draw it again.
+ * ref → { state, remaining, start(seconds?), reset(), resend(), el }.
+ */
+export const ResendButton = forwardRef(function ResendButton({ startCounting = false, onResend, onReady, onTick, className, cls, ...props }, ref) {
+  const [opts, attrs] = optsAndAttrs(props);
+  const { variant, size, icon, block } = opts;
+  const latest = useLatest({ onResend, onReady, onTick });
+  const applied = useRef(null), carry = useRef(null);
+  const klass = cx(cls, className) || undefined;
+  return useMarkup(ref, 'ResendButton', JSON.stringify([klass, attrs, variant, size, icon, block]),
+    () => C.resendBtn({ ...opts, cls: klass, attrs }),
+    (el, proxy) => {
+      applied.current = opts;
+      const left = carry.current; carry.current = null;   // drawn again while it waited: keep waiting
+      const x = C.resendButton(el, {
+        ...opts, startCounting: left == null && !!startCounting,
+        onResend: () => latest.current.onResend?.(proxy),
+        onReady: () => latest.current.onReady?.(proxy),
+        onTick: (s) => latest.current.onTick?.(s, proxy),
+      });
+      if (left > 0) x.start(left);
+      const destroy = x.destroy;
+      x.destroy = () => { carry.current = x.state === 'counting' ? x.remaining : 0; destroy(); };
+      return x;
+    },
+    (x) => {
+      const ch = diff(opts, applied.current); applied.current = opts;
+      if (ch) { const { variant: _v, size: _s, icon: _i, block: _b, ...rest } = ch; if (Object.keys(rest).length) x.update(rest); }
+    });
+});
+
+/* ------------------------------------------------------------------ BackToTop */
+/** A ref object → its element; anything else (an element, a selector, window) as it is. */
+const deref = (x) => (x && typeof x === 'object' && !(typeof Node !== 'undefined' && x instanceof Node) && x !== globalThis && 'current' in x ? x.current : x);
+/**
+ * <BackToTop />                         the page: fixed in the corner of the window
+ * <BackToTop target={listRef} />        a scrolling box (its parent should be position: relative)
+ * Same as backToTop(options): a round button that springs up after `offset` px of scrolling, a ring that fills as
+ * you read, a smooth trip back up. It makes its own button (on <body>, or right after the box) and renders nothing
+ * here. target / container: an element, a ref or a selector (a new one makes the button again); every other prop
+ * changes in place. onTop(handle). ref → { visible, progress, show(), hide(), toTop(), el }.
+ */
+export const BackToTop = forwardRef(function BackToTop({ target, container, focusTo, onTop, ...opts }, ref) {
+  const cur = useRef(null), hd = useRef(null);
+  const latest = useLatest({ onTop });
+  const proxy = useHandleRef(ref, hd);
+  useEffect(() => {   // after every render, when every ref is set: make it, or apply what changed
+    const t = deref(target) ?? null, c = deref(container) ?? null;
+    const o = { ...opts, focusTo: deref(focusTo) ?? null };
+    const x = cur.current;
+    if (x && x.t === t && x.c === c) {
+      const ch = diff(o, x.o); x.o = o;
+      if (ch) x.h.update(ch);
+      return;
+    }
+    x?.h.destroy();
+    const made = C.backToTop({ ...o, target: t || undefined, container: c || undefined, onTop: () => latest.current.onTop?.(proxy) });
+    cur.current = { h: made, t, c, o }; hd.current = made;
+  });
+  useEffect(() => () => { cur.current?.h.destroy(); cur.current = null; hd.current = null; }, []);
+  return null;
+});
+
+/* ------------------------------------------------------------------ GlowButton */
+/**
+ * <GlowButton variant="primary" icon="sparkle">Book now</GlowButton>     <GlowButton soft follow>Upgrade</GlowButton>
+ * The same button as glowBtn(label, options): a streak of light laps the edge and a halo shows on hover / focus
+ * (plain CSS). soft: the calm band of colours. still: lit but not moving. follow: the streak turns to face a nearby
+ * pointer (reach px, default 120); pulse: the halo flashes on each press (both run glow(el)).
+ * Children are the label. ref → { el, pulse() }.
+ */
+export const GlowButton = forwardRef(function GlowButton({ variant, size, icon, iconRight, block, soft = false, still = false, follow = false, reach, pulse = false,
+  type = 'button', className, children, ...rest }, ref) {
+  const btn = useRef(null), cur = useRef(null);
+  const api = useRef(null);
+  if (!api.current) api.current = { get el() { return btn.current; }, pulse: () => { cur.current?.pulse(); } };
+  useImperativeHandle(ref, () => api.current, []);
+  useIsoLayoutEffect(() => {
+    if (!follow && !pulse) return;
+    const x = C.glow(btn.current, { follow: !!follow, pulse: !!pulse, ...(reach != null ? { reach } : null) });
+    cur.current = x;
+    return () => { if (cur.current === x) cur.current = null; x.destroy(); };
+  }, [!!follow, !!pulse, reach]);
+  return h('button', {
+    ref: btn, type, ...rest,
+    className: cx('gk-btn', variant && 'gk-btn--' + variant, size && 'gk-btn--' + size, block && 'gk-btn--block', soft ? 'gk-btn--glow-soft' : 'gk-btn--glow', still && 'gk-is-still', className),
+  }, iconNode(icon), children != null && children !== false ? h('span', null, children) : null, iconNode(iconRight));
 });

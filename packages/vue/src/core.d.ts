@@ -72,6 +72,16 @@ export interface MountedSpec<O = any> {
 }
 /** Turn a vanilla mount(el, options) → handle into a component (see core.js). */
 export function mounted<O = any>(name: string, mount: (el: HTMLElement, options: O) => unknown, spec?: MountedSpec<O>): GeckoComponent<any, any>;
+export interface WiredSpec {
+  props?: Record<string, unknown>;
+  build: (options: any) => string;
+  bind: (el: HTMLElement, options: any) => unknown;
+  model?: { key: string; read: (handle: any) => unknown; write: (handle: any, value: any) => unknown; event?: string; arg?: number | ((...args: any[]) => unknown); sync?: (props: any, handle: any) => void };
+  update?: (handle: any, patch: Record<string, any>, next: Record<string, any>, prev: Record<string, any>) => boolean;
+  wrap?: string;
+}
+/** A markup piece drawn from its vanilla builder (same HTML on the server) and wired after mount (see core.js). */
+export function wired(name: string, spec: WiredSpec): GeckoComponent<any, any>;
 export interface EnhancerSpec { tag?: string; props?: Record<string, unknown>; update?: (handle: any, next: any, prev: any, el: HTMLElement) => boolean; rerunOnChildren?: boolean; defaults?: Record<string, unknown>; class?: string }
 /** Turn a motion fn(el, options) into a wrapper component around slot content. */
 export function enhancer(name: string, fn: (el: HTMLElement, options: any) => unknown, spec?: EnhancerSpec): GeckoComponent<any, DefaultSlot>;

@@ -4,6 +4,7 @@ import {
   CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   type CookieBannerHandle, type TourHandle, type PopoverHandle, type MenuHandle, type ContextMenuHandle, type LoadingBarHandle,
   ShareButton, FilterBar, ReportButton, ReportDialog, type ShareButtonHandle, type FilterDef, type FilterValue, type FilterBarHandle, type Mounted,
+  SplitButton, type SplitItem, type SplitHandle,
 } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
@@ -248,6 +249,21 @@ function ReportDialogDemo({ log }: { log: Log }) {
     <output>{open ? 'open' : 'closed'}</output>
   </>;
 }
+
+/* ---------- SplitButton ---------- */
+const SAVE_ITEMS: SplitItem[] = [{ label: 'Booking', section: true }, { id: 'draft', label: 'Save as draft', icon: 'edit' }, { id: 'send', label: 'Save and send', icon: 'send' }, '-', { id: 'delete', label: 'Delete', icon: 'trash', danger: true }];
+function SaveSplit({ log }: { log: Log }) {
+  const [v, setV] = useState<string | null>('send');
+  const r = useRef<Mounted<SplitHandle>>(null);
+  return <>
+    <SplitButton ref={r} label="Save" actionId="save" variant="primary" items={SAVE_ITEMS} remember value={v} className="mine"
+      onChange={(id) => { setV(id); log('change', id); }} onClick={(a) => log('click', a.id)} onSelect={(it) => log('select', it.id)} />
+    <button type="button" className="reset" onClick={() => setV(null)}>reset</button>
+    <button type="button" className="opn" onClick={() => r.current?.open()}>open</button>
+    <output>{String(v)}</output>
+  </>;
+}
+const items = () => [...document.querySelectorAll<HTMLElement>('.gk-pop--split .gk-menu__item')];
 
 export default [
   {
@@ -640,6 +656,45 @@ export default [
       await t.click('.shut'); await t.sleep(600);
       if ($('.gk-rpt')) return 'open={false} did not close it';
       if (t.logged.length !== n) return 'closing from props called back: ' + JSON.stringify(t.logged.slice(n));
+    },
+  },
+  {
+    name: 'SplitButton · menu',
+    render: ({ log }) => <SplitButton label="Book" items={SAVE_ITEMS} size="sm" onClick={(a) => log('click', a.id)} onSelect={(it) => log('select', it.id)} onOpen={() => log('open')} onClose={() => log('close')} />,
+    check: async (root, t) => {
+      const g = t.$('[data-gecko="SplitButton"] > .gk-splitbtn[role="group"]')!;
+      const main = t.$('.gk-splitbtn__main.gk-btn--sm'), more = t.$('.gk-splitbtn__more.gk-btn--sm');
+      if (!g || !main || !more || more.getAttribute('aria-haspopup') !== 'menu' || g.getAttribute('aria-label') !== 'Book') return 'markup differs from splitBtn()';
+      await t.click(main);
+      if (String(t.logged[0]) !== 'click,main') return 'main half: ' + JSON.stringify(t.logged);
+      await t.click(more); await t.sleep(350);
+      const pop = $('.gk-pop--split[role="menu"]');
+      if (!pop || items().length !== 3 || !g.classList.contains('gk-is-open') || t.logged[1]?.[0] !== 'open') return 'menu did not open';
+      if (items()[2].getAttribute('role') !== 'menuitem') return 'menu items have no role';
+      await t.click(items()[1]); await t.sleep(600);
+      if (!t.logged.some((e) => String(e) === 'select,send')) return 'onSelect: ' + JSON.stringify(t.logged);
+      if ($('.gk-pop--split') || g.classList.contains('gk-is-open') || !t.logged.some((e) => e[0] === 'close')) return 'menu did not close after picking';
+      if (t.$('.gk-splitbtn__label')!.textContent !== 'Book') return 'main label changed without remember';
+    },
+  },
+  {
+    name: 'SplitButton · remember, controlled',
+    render: ({ log }) => <SaveSplit log={log} />,
+    check: async (root, t) => {
+      const g = t.$('.gk-splitbtn.gk-splitbtn--primary.mine')!;
+      const label = () => t.$('.gk-splitbtn__label')!.lastElementChild!.textContent;
+      if (!g || label() !== 'Save and send' || !t.$('.gk-splitbtn__icon svg')) return 'value="send" not drawn in the server HTML: ' + label();
+      await t.click('.gk-splitbtn__main');
+      if (String(t.logged[0]) !== 'click,send') return 'main half should repeat the remembered action: ' + JSON.stringify(t.logged);
+      await t.click('.opn'); await t.sleep(350);
+      const rows = items();
+      if (rows.length !== 4 || rows[0].textContent !== 'Save' || !rows.some((x) => x.classList.contains('gk-is-current'))) return 'menu should list the main action first and tick the current one: ' + rows.map((x) => x.textContent).join('|');
+      await t.click(rows.find((x) => x.textContent?.startsWith('Save as draft'))!); await t.sleep(700);
+      if (t.$('output')!.textContent !== 'draft' || label() !== 'Save as draft') return 'picking did not reach the state: ' + t.$('output')!.textContent + ' ' + label();
+      if (!t.logged.some((e) => String(e) === 'change,draft') || !t.logged.some((e) => String(e) === 'select,draft')) return 'callbacks: ' + JSON.stringify(t.logged);
+      await t.click('.reset'); await t.sleep(100);
+      if (t.$('.gk-splitbtn') !== g) return 'remounted';
+      if (label() !== 'Save' || t.$('.gk-splitbtn__icon')) return 'value={null} did not bring the main action back: ' + label();
     },
   },
 ] satisfies Fixture[];

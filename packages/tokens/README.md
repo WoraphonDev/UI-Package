@@ -41,3 +41,20 @@ Rebrand: override variables after the import.
   `viewport-fit=cover`. The shell (sidebar, topbar, tab bar), modal / drawer phone sheets, toasts, lightbox, cookie
   banner, loading bar and fixed speed dial keep clear of them. Set them yourself when your app already pads for the
   notch (`--gk-safe-t: 0px`) or a native plugin gives the sizes.
+
+## Motion, focus and breakpoints
+- Speeds: `--gk-dur-1` .15s (hover, colour, press), `--gk-dur-2` .25s (toggles, tabs, tooltips), `--gk-dur-3` .4s
+  (menus, cards, panels), `--gk-dur-4` .6s (page changes, big reveals).
+- Curves: `--gk-ease` `cubic-bezier(.22, 1, .36, 1)` (things arriving; GSAP `power4.out`), `--gk-ease-in-out`
+  `cubic-bezier(.65, 0, .35, 1)` (moving from one spot to another; GSAP `power2.inOut`), `--gk-ease-spring`
+  `cubic-bezier(.34, 1.56, .64, 1)` (small pops that overshoot a little; GSAP `back.out(1.7)`).
+  ```css
+  .panel { transition: transform var(--gk-dur-3) var(--gk-ease), opacity var(--gk-dur-2); }
+  ```
+  With reduced motion, `base.css` cuts every `gk-` transition to almost 0; in JS use `D()` / `RM()` from `@gecko-ui-kit/motion`.
+- Focus ring (keyboard): `--gk-focus-w` 2px, `--gk-focus-offset` 2px, and `--gk-focus`, unset by default so the ring
+  follows `--gk-accent` in light and dark. Set it to give every ring one colour: `:root { --gk-focus: #0f9f9a; }`.
+- Breakpoints are numbers, not variables (CSS variables cannot be used inside `@media`). The phone layout starts at
+  **760px and below** (`@media (max-width: 760px)`, `config.mobile` in `@gecko-ui-kit/overlays`, `createShell({ mobile })`);
+  the shell folds its sidebar to the icon rail below 1280px. The playground page *Foundations → Breakpoints & grid*
+  lists every width the packages use.
