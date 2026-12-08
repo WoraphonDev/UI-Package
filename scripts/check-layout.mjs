@@ -87,12 +87,16 @@ const MEASURE = () => {
     ...kids(body?.parentElement, body).map((el) => ['page header', el]),
     ...kids(body).map((el, i) => [`card ${i + 1} "${el.querySelector('h2')?.textContent.trim() || name(el)}"`, el]),
   ];
+  // text that changes every moment while a demo runs on a timer (upload speed, sizes, time left, percent): its size
+  // depends on how fast the machine is, so it is counted but not measured
+  const LIVE = '.gk-upq__htext, .gk-upq__sub, .gk-upq__meta, .gk-upq__pct';
   return parts.map(([label, el], pi) => {
     el.setAttribute('data-layout-part', pi);
     const o = el.getBoundingClientRect();
     const boxes = [];
     for (const c of el.querySelectorAll('*')) {
       if (c.closest('pre, svg, .pg-code__pre')) continue;          // code text and icon insides: not layout
+      if (c.closest(LIVE)) { boxes.push([0, 0, 0, 0, name(c)]); continue; }
       const b = c.getBoundingClientRect();
       boxes.push(b.width || b.height ? [Math.round(b.x - o.x), Math.round(b.y - o.y), Math.round(b.width), Math.round(b.height), name(c)] : [0, 0, 0, 0, name(c)]);
     }
