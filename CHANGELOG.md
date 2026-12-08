@@ -19,6 +19,8 @@
 - `@gecko-ui-kit/vue` 0.11.0: `v-model:open` on Menu, ContextMenu, HoverCard, ShareButton, SplitButton, SpeedDial and
   SavedSearch too; `el` and `setItems` in the handle types; shell `words` keys match React.
 - `@gecko-ui-kit/overlays` 0.12.4: asks for components 0.30.
+- `npm run release` skips packages whose version is already on npm (it used to stop at the first one), publishes
+  the rest one at a time, and says plainly when you are not signed in to npm.
 
 ## 0.39.2 — 2026-12-08
 **A tidy-up: each small helper is written once, and a few more bugs are fixed.** Nothing to change in your code.
