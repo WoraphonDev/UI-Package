@@ -9,6 +9,19 @@ npm install gsap @gecko-ui-kit/vue
 ```
 It brings the other Gecko packages with it. `vue` 3.5 or newer comes from your app.
 
+### Names that are the same everywhere
+The same words mean the same thing on every piece (and in the vanilla and React packages), so you can guess them:
+- **`v-model`** is the main value (`default-value` without v-model), and **`v-model:open`** is the open state of anything
+  that opens and closes (Modal, Drawer, Popover, Menu, ContextMenu, HoverCard, Burger, ExpandSearch, SpeedDial,
+  ShareButton, SplitButton, SavedSearch, ReportDialog, CommandPalette, Tour, Lightbox, Alert, BgTask…). It turns false
+  when the piece closes by itself (✕, Esc, a click outside, a pick), before `@close`.
+- On a template ref: **`el`** is the piece's element, **`destroy()`** takes it down (Vue does this for you on unmount),
+  **`setItems(list)`** replaces the whole list (DataGrid rows, Kanban cards, Calendar events, Combobox / MultiSelect
+  options, MentionInput people, SpeedDial actions, VirtualList items; the older names `setRows`, `setCards`,
+  `setEvents`, `setOptions`, `setPeople`, `setActions` keep working), and **`update(options)`** changes options in place
+  where a piece offers it.
+- **`words`** changes the texts a piece shows (English by default).
+
 ## Set up (Nuxt)
 
 Load the CSS once, in this order, and register the components with a small plugin:
@@ -103,7 +116,7 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
   vanilla piece inside an element Vue leaves alone, so the CSS, motion and accessibility are identical.
 - **v-model.** A piece with a value takes `v-model` (or `default-value` to let it keep its own). A new value updates the
   piece in place (it animates to it); it does not rebuild it. Changes inside arrays and objects you pass
-  (`rows.value.push(…)`) are noticed too. Overlays use `v-model:open`.
+  (`rows.value.push(…)`) are noticed too. Anything that opens and closes uses `v-model:open`.
 - **Events** are the vanilla callbacks with the same arguments: `@change`, `@select`, `@close`… (declared as `onX`
   props, so a handler may also return a value, e.g. a promise).
 - **Your content is Vue.** Titles, card bodies, modal and drawer bodies, popover and tooltip content, slides, steps,
@@ -417,7 +430,7 @@ const team = [{ value: 'ploy', label: 'Ploy', person: true }, { value: 'tom', la
 ```
 - `v-model` (or `default-value`): the picked values; a new value or new `options` are applied in place
 - `options` (strings or `{ value, label, sub, group, person, color, icon, disabled }`), `max`, `creatable`, `close-on-select`, `name`, `disabled`, `words`
-- `@change(values, options, ms)`, `@create(option, ms)`; ref: `set`, `add`, `remove`, `clear`, `open`, `setOptions`
+- `@change(values, options, ms)`, `@create(option, ms)`; ref: `set`, `add`, `remove`, `clear`, `open`, `setOptions` (or `setItems`), `el`
 
 ### Combobox
 A text field you type into to find one option; it can ask your server instead of a fixed list.
@@ -428,6 +441,7 @@ A text field you type into to find one option; it can ask your server instead of
 - `v-model` (or `default-value`): the picked value (or `{ value, label }` with a source); gets the value or `null`
 - `options` or `source(query, { signal })`, `clearable`, `allow-custom`, `min-chars`, `debounce`, `max-results`, `name`, `label`, `disabled`, `words`
 - `@change(value, option, cb)`, `@input(text, cb)`
+- ref: `value`, `option`, `isOpen`, `set`, `clear`, `open`, `close`, `focus`, `setItems(options)` (= `setOptions`), `el`
 
 ### TagsInput
 Type words and each one becomes a tag; a comma or Enter makes a tag, pasting a list makes many.
@@ -504,7 +518,7 @@ A password field with the strength meter after it: bars, a checklist that ticks 
 ```
 - The meter: `rules` (`{ id, test, label }`), `min`, `min-score`, `score`, `reveal`, `list`, `lock`, `words`, `@change({ score, level, valid, rules }, pw)`
 - The text: `v-model` (or `default-value`) and `@value-change(text, event)`; every other attribute (`id`, `name`, `placeholder`…) goes on the `<input>`
-- ref: `score`, `level`, `valid`, `rules`, `check()`, `reveal(on)`
+- ref: `score`, `level`, `valid`, `rules`, `check()`, `reveal(on)`, `input`, `el` (the meter)
 
 ### PasswordToggle
 A password field with a show / hide eye inside it (drawn by Vue, so it renders fully on the server).
@@ -676,7 +690,7 @@ A comment box where @ opens a list of people at the caret; names become pills.
 - `people`: `[{ id, name, sub, tone }]` or `(query) => list | Promise`.
 - `@change(text, mentions)`, `@mention(person)`, `@submit(text, mentions)` (⌘ / Ctrl + Enter).
 - `placeholder`, `label`, `rows`, `max-rows`, `trigger`, `max`, `words: { none, label }`.
-- Template ref → `{ value, mentions, set(text), insert(person), focus(), close(), el }`.
+- Template ref → `{ value, mentions, set(text), insert(person), setPeople(list) / setItems(list), focus(), close(), el }`.
 
 ### MoneyInput and PhoneInput
 
@@ -837,6 +851,7 @@ A table people can search, filter, sort, page through and edit in place. Rows gl
 />
 ```
 - A new `rows` is applied in place with `setRows()`. Nothing happens when it already matches what is on screen.
+- Template ref: `setItems(rows)` (= `setRows`), `rows()`, `visible()`, `search`, `filter`, `sort`, `page`, `reset`, `add`, `remove`, `selected()`, `el`.
 - `search`, `page-size`, `select`, `add`, `remove`, `density`, `stripes`, `row-key` (the id field, default `'id'`). `@change(row, key, value, old)` · `@add(row)` · `@remove(rows)`.
 - `columns[].render(value, row)` returns trusted HTML. Escape app text yourself, or use `format` for plain text.
 
@@ -850,7 +865,7 @@ Thousands of rows, but only the ones you can see are in the page.
 ```
 - Slot `#item="{ item, index }"` draws each row on screen (or `render(item, index)` → trusted HTML).
 - `items`: an array or a count. A new `items` is applied in place. `row-height`: px or `'auto'` (measured).
-- `v-model` (or `default-value`): the key of the picked row (`selectable`). `item-key(item, index)`. `@select(item, index)` · `@range(range)`. Template ref: `scrollTo(i)`, `select(i)`, `refresh()`.
+- `v-model` (or `default-value`): the key of the picked row (`selectable`). `item-key(item, index)`. `@select(item, index)` · `@range(range)`. Template ref: `scrollTo(i)`, `select(i)`, `refresh()`, `update(items)` / `setItems(items)`, `el`.
 
 ### Timeline
 Bookings as bars on a row per bike, room or person. Drag a bar to move it, pull its end to make it longer.
@@ -879,6 +894,7 @@ A month of days with your events on them. Drag an event to another day.
 - `events`: `{ id, title, start, end, tone, allDay, time }`. A new `events` is applied in place.
 - `v-model` (or `default-value`): the picked day (a click gives a `Date`). `v-model:month`: the month on show.
 - `week-start`, `max-per-day`, `selectable`, `draggable`, `size: 'sm'`. `@day(date, events)` · `@event(event)` · `@month(date)` · `@move(event, start, end)` (return false to put it back).
+- Template ref: `go(date)`, `next()`, `prev()`, `today()`, `select(date)`, `setItems(events)` (= `setEvents`), `addEvent`, `removeEvent`, `el`.
 
 ### SwipeItem and SwipeActions
 Rows you swipe left or right to show actions behind them, like a phone's mail app.
@@ -911,6 +927,7 @@ Columns of cards you drag between columns or up and down. A picked-up card hangs
 - Slot `#card="{ card }"` draws each card. Leave it out to get the built-in card (`tags`, `title`, `text`).
 - A new `cards` is applied in place: new cards grow in, removed ones fold away, moved ones slide.
 - `strict-limit`, `can-drop(card, column)`. `@move(card, { from, to, index })` (return false to put it back) · `@open(card)` · `@add(column)`.
+- Template ref: `cards()`, `add`, `update`, `remove`, `move`, `setItems(cards)` (= `setCards`), `el`.
 
 ### Notifications
 A notification feed, newest first and grouped by day. New ones slide in at the top, and unread dots fade when read.
@@ -1323,6 +1340,7 @@ A tray at the bottom of results: tapped listings fly into its places; full, it s
 
 - `v-model`: `null` (not saved) or `{ frequency, name }`. `@save` / `@remove` may return a promise (`false` = failed).
 - `filters`, `name`, `frequencies`, `frequency`, `new-count` (a new count pops onto the button), `words`, `@open`, `@close`. Template ref → `{ value, open, show(), hide(), el }`.
+- `v-model:open` (optional): the panel is open; it turns false when the panel closes by itself (saved, ✕, Esc), before `@close`.
 
 ### OfferBox
 
@@ -1452,7 +1470,8 @@ A round + button that fans out a few labelled quick actions.
 - `actions`: `{ id, label, icon }` (icon name or `<svg>` string); a new list is swapped in place.
 - `direction` (`'up'` / `'down'`), `side` (`'right'` / `'left'`), `labels`, `fixed`, `icon`, `words: { label, actions }`.
 - `@select(action, handle)`, `@toggle(open, handle)`.
-- Template ref → `{ isOpen, open(), close(), toggle(), setActions(list), el }`.
+- `v-model:open` (optional): `true` fans the actions out, `false` folds them; it follows the + button too (before `@toggle`).
+- Template ref → `{ isOpen, open(), close(), toggle(), setActions(list), setItems(list), el }` (`setItems` = `setActions`).
 
 ### Typing
 
@@ -2433,7 +2452,8 @@ A popover with a ready-made list of actions that slide in; ↑ ↓ move between 
 
 - `items` — `{ label, icon, kbd, danger, run(trigger) }`, `{ section: 'Heading' }`, or `'-'` for a line. Labels are plain text.
 - `@select(item, index)` — after any action (after its `run`). `align`, `class-name`, `label`.
-- Template ref → `{ open(), close(), isOpen }`.
+- `v-model:open` (optional): opens / closes it; turns true / false when it opens or closes (a click, a pick, Esc).
+- Template ref → `{ open(), close(), isOpen, el }` (`el`: the open panel, or `null`).
 
 ### ContextMenu
 
@@ -2465,6 +2485,8 @@ const rowMenu = (event, row) => [
 - `checked` rows flip on a copy (never your data): `run` / `@select` get the new value in `item.checked`.
 - `selector`, `long-press` (ms, 0 = off), `native-on-shift`, `icons`, `shortcuts`, `words: { label }`,
   `@select(item, el)`, `@open(el)`, `@close(el)`.
+- `v-model:open` (optional): turns true / false as the menu opens and closes (before `@open` / `@close`); `false` closes it,
+  `true` opens it at the top of the element.
 - `as` — the wrapper element (default `div`). Template ref → `{ open(x, y, el?), close(), isOpen, menu, el }`.
 
 ### Tooltip
@@ -2644,6 +2666,7 @@ A card that rises when the pointer rests on the default slot (or it gets focus).
 
 - `#card` slot: what the card shows. `as` (`'span'`): the element around the default slot.
 - `delay`, `hide-delay`, `align` (`'start'` `'center'` `'end'`), `width`, `touch`, `card-class`, `@open`, `@close`.
+- `v-model:open` (optional): opens / closes the card; turns true / false as it opens and closes (before `@open` / `@close`).
 - `HoverCardBody`: `title`, `sub`, `image`, `initials`, `tone`, `body`, `meta`, `cover`, plus a default slot.
 - Template ref → `{ open(), close(), isOpen, el }`.
 
@@ -2661,6 +2684,7 @@ LINE, Facebook, X, email and "Copy link".
 - `url`, `title`, `text`: text or `() => text` (default: this page). `label`, `icon-only`, `variant` (`''` `'primary'` `'ghost'`), `size`.
 - `targets` (ids, or your own `{ id, label, href, icon }`), `native` (`'mobile'` `true` `false`), `align`, `reset`, `words`.
 - `@share(target)`, `@open(panel)`, `@close`. Template ref → `{ open(), close(), isOpen, el }`.
+- `v-model:open` (optional): the panel is open (turns true / false before `@open` / `@close`); `true` opens the panel, never the phone's own share sheet.
 
 ### FilterBar
 
@@ -2723,6 +2747,7 @@ One main action joined to a ▾ that opens a menu of related actions.
 - `label`, `main-id` (the id the main action reports, default `'main'`), `icon`, `variant` (`''` `'primary'` `'dark'` `'ghost'`), `size`, `align` (`'end'` `'start'`), `words: { more, group }`; `block` draws it again.
 - `remember`: the main half takes the label of the last action picked; `v-model` is then its id (`null` = the main one).
 - `@click(action, handle)` (the main half), `@select(item, handle)`, `@change(id, item, handle)`, `@open(menu, handle)`, `@close(handle)`.
+- `v-model:open` (optional): the ▾ menu is open; turns true / false as it opens and closes (before `@open` / `@close`).
 - Template ref → `{ value, isOpen, set(id), open(), close(), main, toggle, el }`.
 
 ### BgTask / useBgTask
@@ -2802,6 +2827,15 @@ const me = { name: 'Pim Wong', role: 'Manager', menu: [{ icon: 'user', label: 'P
 - `top` — `{ search: { placeholder, onOpen } | false, theme, bell: { count, onClick }, primary: { label, icon, run } }`. `crumbs-root`.
 - `tabbar` (ids for the phone tab bar), `tabs`, `intro`, `shortcuts`, `keys: [{ key, label, run(shell) }]`, `search(q)`, `storage-key`, `rail-breakpoint`, `mobile`, `words`.
 - Slots: default (the page), `#extra` (buttons in the topbar before the theme switch).
+- `words` — every text the shell shows (English by default); pass only the ones you change. The keys are the same in
+  the vanilla `createShell({ words })` and the React `<AppShell words>`: `sidebar`, `main`, `collapse`, `expand`,
+  `collapseTip`, `expandTip`, `account`, `open`, `menu`, `breadcrumb`, `search`, `searchPlaceholder`, `searchKey`, `theme`,
+  `themeTip`, `bell`, `primary`, `tabs`, `more`, `sections`, `shortcuts`, `replay`, `searchPages`, `goTo`, `toggleRail`,
+  `thisList`, `close` (and `empty`, `emptyHint`, which only the vanilla shell draws). Sidebar, Topbar, PageHeader and
+  MobileTabbar take the same `words`.
+  ```vue
+  <AppShell :nav="nav" :path="route.path" :words="{ search: 'ค้นหา', searchPlaceholder: 'ค้นหารถ…', more: 'เพิ่มเติม', bell: 'การแจ้งเตือน', close: 'ปิด' }" />
+  ```
 
 ### useShell
 

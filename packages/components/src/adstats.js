@@ -11,7 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, spinner } from '../index.js';
-import { speak, uid } from './util.js';
+import { speak, uid, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -88,6 +88,7 @@ const smooth = (pts) => {
 export const adStats = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { title: null, sub: '', daily: [], previous: null, compare: null, spend: null, start: null, end: null, today: null, status: null, actions: [], clicksAs: 'bars', chart: true, format: null, number: null, date: null, words: null, onAction: null, ...opts };
   let W = {}, seen = false, dead = false, hover = -1, shown = [], status = 'running', dims = { w: 0, h: 0 }, morph = null;
   const words = () => { W = { ...WORDS, ...o.words, status: { ...WORDS.status, ...o.words?.status }, actions: { ...WORDS.actions, ...o.words?.actions } }; };
@@ -404,5 +405,5 @@ export const adStats = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

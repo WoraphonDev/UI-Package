@@ -13,7 +13,7 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useReducer, useRef }
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, mounted, changedOnly, same, useLatest, useIsoLayoutEffect } from './core.js';
-import { useHandleRef, useMarkup, splitAttrs, deref } from './internal.js';
+import { useHandleRef, useMarkup, splitAttrs, deref, openChangeMount } from './internal.js';
 
 const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
@@ -204,9 +204,9 @@ export const PayButton = forwardRef(function PayButton({ label, variant = 'dark'
 /**
  * <SpeedDial actions={[{ id: 'booking', label: 'New booking', icon: 'calendar' }, …]} onSelect={(a) => go(a.id)} />
  * Same as speedDial(el, options): the + turns into an × and the actions spring out. New `actions` are swapped in
- * place (setActions). ref → { isOpen, open(), close(), toggle(), setActions(list), el }.
+ * place (setActions). onToggle(open, dial), then onOpenChange(open). ref → { isOpen, open(), close(), toggle(), setActions(list), el }.
  */
-export const SpeedDial = mounted('SpeedDial', C.speedDial, {
+export const SpeedDial = mounted('SpeedDial', openChangeMount((el, o) => C.speedDial(el, o), 'onToggle'), {
   update(d, next, prev) {
     if (changedOnly(next, prev, ['actions'])) { d.setActions(next.actions || []); return true; }
     return false;

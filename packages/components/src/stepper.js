@@ -5,7 +5,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { speak } from './util.js';
+import { speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Amount', less: 'Decrease', more: 'Increase', min: (n) => `The least is ${n}`, max: (n) => `The most is ${n}` };
@@ -29,6 +29,7 @@ const STRIP = Array.from({ length: 20 }, (_, i) => `<i>${i % 10}</i>`).join('');
 export const stepper = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: 0, min: -Infinity, max: Infinity, step: 1, unit: '', prefix: '', format: null, locale: undefined, size: '', name: '', disabled: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const dec = () => (String(o.step).split('.')[1] || '').length;
@@ -208,5 +209,5 @@ export const stepper = (el, opts = {}) => {
     destroy() { ac.abort(); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
   paint(1, false);
-  return api;
+  return own(el, api);
 };

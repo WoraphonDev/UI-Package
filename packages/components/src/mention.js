@@ -7,7 +7,7 @@
    readers, autofill and spell check. With reduced motion the list just appears. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc, av } from '../index.js';
-import { clamp, uid } from './util.js';
+import { clamp, uid, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { none: 'No one found', label: 'Message' };
@@ -25,11 +25,12 @@ const WORDS = { none: 'No one found', label: 'Message' };
  *   onChange(text, mentions), onMention(person), onSubmit(text, mentions) (⌘ / Ctrl + Enter),
  *   words: { none, label },
  * })
- * m.value · m.mentions · m.set(text) · m.insert(person) · m.focus() · m.close() · m.el · m.destroy()
+ * m.value · m.mentions · m.set(text) · m.insert(person) · m.focus() · m.close() · m.setPeople(list) (or m.setItems(list)) · m.el · m.destroy()
  */
 export const mentionInput = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { people: [], value: '', placeholder: '', label: '', rows: 3, maxRows: 8, trigger: '@', max: 6, onChange: null, onMention: null, onSubmit: null, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const id = uid('gk-mention-');
@@ -211,9 +212,10 @@ export const mentionInput = (el, opts = {}) => {
     get mentions() { return mentioned(); },
     set(text) { ta.value = String(text ?? ''); close(); paintBack(); grow(); return api; },
     setPeople(ps) { o.people = ps; if (Array.isArray(ps)) remember(ps); paintBack(); return api; },
+    setItems: (ps) => api.setPeople(ps),
     insert, close,
     focus() { ta.focus(); return api; },
     destroy() { dead = true; g.killTweensOf([list, ...list.children]); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

@@ -289,12 +289,14 @@ export const PayButton = defineComponent({
 /**
  * <SpeedDial :actions="[{ id: 'booking', label: 'New booking', icon: 'calendar' }, …]" @select="(a) => go(a.id)" />
  * Same as speedDial(el, options): the + turns into an × and the actions spring out. New `actions` are swapped in
- * place (setActions). @select(action, handle), @toggle(open, handle).
- * Template ref → { isOpen, open(), close(), toggle(), setActions(list), el }.
+ * place (setActions). @select(action, handle), @toggle(open, handle). v-model:open (optional): opens / closes it, and
+ * turns true / false when it opens or closes by itself (before @toggle).
+ * Template ref → { isOpen, open(), close(), toggle(), setActions(list), setItems(list), el }.
  */
 export const SpeedDial = mounted('SpeedDial', C.speedDial, {
   props: { ...anyProps('actions', 'direction', 'side', 'icon', 'words'), labels: B, fixed: B, onSelect: Function, onToggle: Function },
   update: inPlace({ actions: (d, v) => { d.setActions(v || []); } }),
+  open: { on: { onToggle: (o) => o }, read: (d) => d.isOpen, set: (d, v) => (v ? d.open() : d.close()) },
 });
 
 /* ------------------------------------------------------------------ Typing */

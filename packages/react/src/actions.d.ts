@@ -124,6 +124,8 @@ export interface SpeedDialAction {
   [key: string]: unknown;
 }
 export interface SpeedDialHandle {
+  /** The piece's element (the name every handle shares). */
+  readonly el: HTMLElement;
   readonly isOpen: boolean;
   readonly actions: SpeedDialAction[];
   /** Fan the actions out. focus: move the focus to the nearest action. */
@@ -133,6 +135,8 @@ export interface SpeedDialHandle {
   toggle(): SpeedDialHandle;
   /** New actions (closes first). */
   setActions(actions: SpeedDialAction[]): SpeedDialHandle;
+  /** The same as setActions (the name every list piece shares). */
+  setItems(actions: SpeedDialAction[]): SpeedDialHandle;
   destroy(): void;
 }
 export interface SpeedDialProps extends HostProps {
@@ -153,6 +157,8 @@ export interface SpeedDialProps extends HostProps {
   onSelect?: (action: SpeedDialAction, dial: SpeedDialHandle) => void;
   /** It opened or closed. */
   onToggle?: (open: boolean, dial: SpeedDialHandle) => void;
+  /** The same, after onToggle (one name for every piece that opens). */
+  onOpenChange?: (open: boolean) => void;
 }
 /** <SpeedDial actions={[{ id: 'booking', label: 'New booking', icon: 'calendar' }]} onSelect={(a) => …} /> */
 export const SpeedDial: React.ForwardRefExoticComponent<SpeedDialProps & React.RefAttributes<Mounted<SpeedDialHandle>>>;
@@ -163,6 +169,8 @@ export interface TypingHandle {
   /** The text it says now ("Pim is typing…"). */
   readonly text: string;
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   show(names?: string | string[]): TypingHandle;
   hide(): TypingHandle;
   toggle(on?: boolean): TypingHandle;

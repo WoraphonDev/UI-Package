@@ -39,6 +39,25 @@ moving to another section opens that one.
 On phones the topbar's menu button is the animated burger from `@gecko-ui-kit/motion` (☰ morphs to ✕ while the sidebar is open,
 with `aria-expanded`), and an open product tour closes when the page changes.
 
+## Your own words (Thai, or any language)
+Every text the shell shows (menu labels for screen readers, tooltips, the search box, "More", the shortcuts list,
+the account menu, the empty page) comes from `words`. Pass only the ones you want to change; the rest stay English.
+```js
+createShell({
+  // …
+  words: { search: 'ค้นหา', searchPlaceholder: 'ค้นหา…', searchPages: 'ค้นหาหน้า…', goTo: 'ไปที่', more: 'เพิ่มเติม',
+    collapse: 'ย่อแถบข้าง', expand: 'ขยายแถบข้าง', menu: 'เปิดเมนู', shortcuts: 'ปุ่มลัด', close: 'ปิด', empty: 'ยังไม่มีอะไรที่นี่' },
+})
+```
+Keys (English default): `sidebar` Sidebar · `main` Main · `collapse` Collapse sidebar · `expand` Expand sidebar ·
+`collapseTip` / `expandTip` (tooltips, `Collapse  [`) · `account` account · `open` Open (rail flyout) · `menu` Open menu ·
+`breadcrumb` Breadcrumb · `search` Search · `searchPlaceholder` Search… · `searchKey` ⌘K · `theme` Switch theme ·
+`themeTip` Theme · `bell` Notifications · `primary` New · `tabs` Tabs · `more` More · `sections` Sections ·
+`shortcuts` Keyboard shortcuts · `replay` Replay intro · `searchPages` Search pages… · `goTo` Go to ·
+`toggleRail` Collapse / expand sidebar · `thisList` This list · `close` Close · `empty` Nothing here yet ·
+`emptyHint` Add a page for this route.
+The same keys work in the React `words` prop (`@gecko-ui-kit/react`), so one map serves both.
+
 ## Phone apps (PWA, Capacitor)
 The frame works as a phone app made from the web page: a PWA (added to the home screen) or the same site wrapped by
 Capacitor for the App Store and Play Store. To run edge to edge under the notch and home bar, add `viewport-fit=cover`:

@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { speak } from './util.js';
+import { speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const fmt = (n) => Number(n).toLocaleString('en-US');
@@ -51,11 +51,12 @@ export const pageWindow = (pages, page, siblings = 1, boundaries = 1) => {
  *   words: { label, prev, next, perPage, none, page(n), pageOf(n, pages), info(from, to, total), num(n) },
  *   onChange(page, pageSize, p),
  * })
- * p.page · p.pageSize · p.pages · p.total · p.go(n) · p.next() · p.prev() · p.setTotal(n) · p.destroy()
+ * p.page · p.pageSize · p.pages · p.total · p.go(n) · p.next() · p.prev() · p.setTotal(n) · p.el · p.destroy()
  */
 export const pagination = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { total: 0, pageSize: 10, page: 1, siblings: 1, boundaries: 1, sizes: [10, 20, 50], info: true, look: 'numbers', compact: 'auto', compactAt: 480, words: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
@@ -217,7 +218,7 @@ export const pagination = (el, opts = {}) => {
   document.fonts?.ready.then(() => { if (!ac.signal.aborted) place(false); });
 
   const api = {
-    root,
+    root, el: root,
     get page() { return page; },
     get pageSize() { return size; },
     get pages() { return count(); },
@@ -239,5 +240,5 @@ export const pagination = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

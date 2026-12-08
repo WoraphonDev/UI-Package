@@ -20,7 +20,7 @@ function ModalDemo({ log }: { log: Log }) {
   const [foot, setFoot] = useState(true);
   return <>
     <Button className="open" onClick={() => setOpen(true)}>Open</Button>
-    <Modal open={open} onClose={() => { setOpen(false); log('close'); }} title={title} sub={title === 'Edit bike' ? 'Honda Click' : ''}
+    <Modal open={open} onClose={() => { setOpen(false); log('close'); }} onOpenChange={(o) => log('change', o)} title={title} sub={title === 'Edit bike' ? 'Honda Click' : ''}
       footer={foot ? <Button className="ok" onClick={() => setOpen(false)}>Done</Button> : null}>
       <p className="inside">Hello from React</p>
       <input className="gk-field" aria-label="Plate" />
@@ -79,6 +79,13 @@ function PopoverControlled({ log }: { log: Log }) {
       <Button className="trigger">Filters</Button>
     </Popover>
     <button type="button" className="shut" onClick={() => setOpen(false)}>shut</button>
+  </>;
+}
+function MenuOpenChange({ log }: { log: Log }) {
+  const ref = useRef<MenuHandle>(null);
+  return <>
+    <Menu ref={ref} onOpenChange={(o) => log(o)} items={[{ label: 'Edit' }, { label: 'Copy' }]}><Button className="trigger">More</Button></Menu>
+    <button type="button" className="byref" onClick={() => ref.current?.open()}>open</button>
   </>;
 }
 function MenuDemo({ log }: { log: Log }) {
@@ -319,6 +326,9 @@ export default [
       esc(); await t.sleep(700);
       if ($('.gk-modal')) return 'Esc did not close';
       if (!t.logged.some((l) => l[0] === 'close')) return 'onClose not called on Esc';
+      const ci = t.logged.findIndex((l) => l[0] === 'close');
+      if (JSON.stringify(t.logged[ci + 1]) !== '["change",false]') return 'onOpenChange(false) not called after onClose: ' + JSON.stringify(t.logged);
+      if (t.logged.some((l) => l[0] === 'change' && l[1] === true)) return 'onOpenChange(true) called for an open set by the app';
       await t.click('.open'); await t.sleep(700);
       ($('.gk-modal [data-close]') as HTMLElement).click(); await t.sleep(700);
       if ($('.gk-modal')) return '✕ did not close';
@@ -425,6 +435,23 @@ export default [
       await t.click('.trigger'); await t.sleep(300);
       await t.click('.trigger'); await t.sleep(400);
       if ($('.gk-pop')) return 'second click on the trigger did not close it';
+    },
+  },
+  {
+    name: 'Menu · onOpenChange',
+    render: ({ log }) => <MenuOpenChange log={log} />,
+    check: async (root, t) => {
+      await t.click('.trigger'); await t.sleep(400);
+      if (!$('.gk-pop--menu')) return 'did not open';
+      await t.click('.trigger'); await t.sleep(400);
+      if ($('.gk-pop')) return 'trigger did not close it';
+      await t.click('.byref'); await t.sleep(400);
+      esc(); await t.sleep(500);
+      if ($('.gk-pop')) return 'Esc did not close';
+      await t.click('.trigger'); await t.sleep(400);
+      $<HTMLElement>('.gk-pop--menu .gk-menu__item')?.click(); await t.sleep(500);
+      if ($('.gk-pop')) return 'picking did not close it';
+      if (JSON.stringify(t.logged) !== '[[true],[false],[true],[false],[true],[false]]') return 'onOpenChange wrong: ' + JSON.stringify(t.logged);
     },
   },
   {

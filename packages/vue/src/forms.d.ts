@@ -46,6 +46,8 @@ export interface MultiSelectHandle {
   close(): MultiSelectHandle;
   focus(): MultiSelectHandle;
   setOptions(options: MultiSelectOption[]): MultiSelectHandle;
+  /** The same as setOptions (the name every list piece shares). */
+  setItems(options: MultiSelectOption[]): MultiSelectHandle;
   destroy(): void;
   readonly el: HTMLElement;
 }
@@ -84,6 +86,8 @@ export interface ComboboxHandle {
   close(): ComboboxHandle;
   focus(): ComboboxHandle;
   setOptions(options: ComboboxOption[]): ComboboxHandle;
+  /** The same as setOptions (the name every list piece shares). */
+  setItems(options: ComboboxOption[]): ComboboxHandle;
   destroy(): void;
   readonly el: HTMLElement;
 }
@@ -509,6 +513,8 @@ export const PasswordToggle: GeckoComponent<PasswordToggleProps>;
 
 export interface PasswordState { score: number; level: 'empty' | 'tooWeak' | 'weak' | 'okay' | 'strong'; valid: boolean; rules: Record<string, boolean> }
 export interface PasswordMeterHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   readonly score: number;
   readonly level: PasswordState['level'];
   readonly valid: boolean;
@@ -757,6 +763,8 @@ export function useValidation<K extends string>(rules: Record<K, ValidationRule>
 
 /* ---------------- InlineEdit ---------------- */
 export interface InlineEditHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   readonly value: string;
   readonly editing: boolean;
   edit(): InlineEditHandle;
@@ -791,11 +799,15 @@ export const InlineEdit: GeckoComponent<InlineEditProps>;
 /* ---------------- MentionInput ---------------- */
 export interface MentionPerson { id?: string | number; name: string; sub?: string; ini?: string; tone?: string }
 export interface MentionInputHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   readonly value: string;
   /** Who is mentioned in the text now. */
   readonly mentions: MentionPerson[];
   set(text: string): MentionInputHandle;
   setPeople(people: MentionPerson[] | ((query: string) => MentionPerson[] | Promise<MentionPerson[]>)): MentionInputHandle;
+  /** The same as setPeople (the name every list piece shares). */
+  setItems(people: MentionPerson[] | ((query: string) => MentionPerson[] | Promise<MentionPerson[]>)): MentionInputHandle;
   /** Put a mention at the caret. */
   insert(person: MentionPerson): MentionInputHandle;
   close(): void;
@@ -826,6 +838,8 @@ export const MentionInput: GeckoComponent<MentionInputProps>;
 
 /* ---------------- MoneyInput ---------------- */
 export interface MoneyInputHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   readonly value: number | null;
   readonly text: string;
   set(value: number | null): MoneyInputHandle;
@@ -854,6 +868,8 @@ export const MoneyInput: GeckoComponent<MoneyInputProps>;
 
 /* ---------------- PhoneInput ---------------- */
 export interface PhoneInputHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   /** The digits. */
   readonly value: string;
   readonly text: string;

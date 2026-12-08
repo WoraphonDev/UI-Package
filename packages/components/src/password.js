@@ -50,7 +50,7 @@ const defaultScore = (v, met) => {
 /**
  * const eye = passwordToggle(input, { words: { show, hide }, onToggle(shown) })
  * Wraps the input and puts a show / hide button inside its right edge.
- * eye.shown · eye.show(true | false) · eye.button · eye.destroy()
+ * eye.shown · eye.show(true | false) · eye.button · eye.el (the wrapper) · eye.destroy()
  */
 export const passwordToggle = (input, opts = {}) => {
   input = $$(input)[0];
@@ -82,7 +82,7 @@ export const passwordToggle = (input, opts = {}) => {
   on(button, 'mousedown', (e) => e.preventDefault());          // a mouse click keeps the caret in the field
   on(button, 'click', () => { show(!shown); M.pop(button); opts.onToggle?.(shown); });
   return {
-    button, wrap,
+    button, wrap, el: wrap,
     get shown() { return shown; },
     show: (v) => show(v),
     destroy() {
@@ -108,7 +108,7 @@ export const passwordToggle = (input, opts = {}) => {
  *   onChange({ score, level, valid, rules }, pw),
  * })
  * pw.score (0–4) · pw.level ('empty' | 'tooWeak' | 'weak' | 'okay' | 'strong') · pw.valid · pw.rules ({ id: true | false })
- * pw.check() → state (after setting input.value yourself) · pw.reveal(true | false) · pw.destroy()
+ * pw.check() → state (after setting input.value yourself) · pw.reveal(true | false) · pw.el · pw.destroy()
  */
 export const passwordMeter = (input, opts = {}) => {
   input = $$(input)[0];
@@ -225,7 +225,7 @@ export const passwordMeter = (input, opts = {}) => {
   if (input.form) on(input.form, 'reset', () => setTimeout(() => { if (!ac.signal.aborted) check(); }));
 
   const api = {
-    root, input,
+    root, el: root, input,
     get score() { return state.score; },
     get level() { return state.level; },
     get valid() { return state.valid; },

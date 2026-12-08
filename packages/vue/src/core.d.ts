@@ -75,12 +75,28 @@ export interface ModelProps<T> {
   defaultValue?: T;
   'onUpdate:modelValue'?: (value: T) => void;
 }
+/** v-model:open props of a piece that opens and closes: it turns false (or true) when the piece closes (or opens)
+    by itself, and a new value opens / closes it. */
+export interface OpenProps {
+  /** Open or not (v-model:open). Leave it out to let the piece open and close on its own. */
+  open?: boolean;
+  'onUpdate:open'?: (open: boolean) => void;
+}
 /** Slots that take any content. */
 export type DefaultSlot = { default?: () => VNodeChild };
 /** Props of an enhancer: its options, plus `as` (the element to render, default div). */
 export type EnhancerProps<O> = O & { as?: string };
 
+/** v-model:open for a mounted / wired piece: which callbacks say it opened or closed, and how to read / set it. */
+export interface OpenSpec {
+  /** Callback name → its arguments to the new open state, e.g. { onOpen: () => true, onClose: () => false }. */
+  on: Record<string, (...args: any[]) => unknown>;
+  read?: (handle: any) => boolean;
+  set?: (handle: any, open: boolean) => unknown;
+}
 export interface MountedSpec<O = any> {
+  /** Adds v-model:open (see OpenSpec). */
+  open?: OpenSpec;
   tag?: string;
   props?: Record<string, unknown>;
   model?: { key?: string; event?: string; arg?: number | ((...args: any[]) => unknown) };
@@ -97,6 +113,8 @@ export interface WiredSpec {
   model?: { key: string; read: (handle: any) => unknown; write: (handle: any, value: any) => unknown; event?: string; arg?: number | ((...args: any[]) => unknown); sync?: (props: any, handle: any) => void };
   update?: (handle: any, patch: Record<string, any>, next: Record<string, any>, prev: Record<string, any>) => boolean;
   wrap?: string;
+  /** Adds v-model:open (see OpenSpec). */
+  open?: OpenSpec;
 }
 /** A markup piece drawn from its vanilla builder (same HTML on the server) and wired after mount (see core.js). */
 export function wired(name: string, spec: WiredSpec): GeckoComponent<any, any>;

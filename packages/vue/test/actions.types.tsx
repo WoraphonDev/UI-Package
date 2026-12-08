@@ -9,6 +9,8 @@ like.value?.setCount(10, false).toggle();
 bell.value?.ring();
 pay.value?.pay().then((ok: boolean) => ok);
 dial.value?.setActions([{ label: 'Note' }]).open({ focus: true });
+dial.value?.setItems([{ label: 'Note' }]).el.focus();
+const dialOpen = ref(false);
 typing.value?.show(['Pim']).hide();
 
 const cpy = ref<CopyButtonHandle>(); cpy.value?.copy().then((ok: boolean) => ok);
@@ -24,6 +26,7 @@ export const uses = [
   <BellButton iconOnly label="Alerts" defaultValue words={{ on: 'เปิด', off: 'ปิด' }} />,
   <PayButton label="Pay ฿700" block variant="primary" size="" icon="card" minBusy={0.6} back={0} onPay={(hd) => hd.state === 'busy'} onDone={(r, hd) => hd.reset()} onFail={(e) => console.log(e)} />,
   <SpeedDial actions={[{ id: 'booking', label: 'New booking', icon: 'calendar' }]} direction="up" side="left" fixed onSelect={(a, d) => d.close()} onToggle={(open) => open} />,
+  <SpeedDial actions={[{ label: 'New booking' }]} open={dialOpen.value} onUpdate:open={(v: boolean) => (dialOpen.value = v)} onSelect={(a, d) => d.setItems([a]).el} />,
   <Typing visible names={['Pim', 'Mali']} size="sm" tone="accent" bubble={false} words={{ one: (n) => `${n} is typing` }} />,
   // @ts-expect-error kind is heart, star or bookmark
   <LikeButton kind="thumb" />,

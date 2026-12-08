@@ -163,6 +163,8 @@ export interface CardExpandProps extends Omit<React.HTMLAttributes<HTMLElement>,
   /** When a card starts to open / close, and when the animation has finished. */
   onOpen?: (value: string | null) => void;
   onClose?: (value: string | null) => void;
+  /** true when a card starts to open, false when it starts to close (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
   onOpened?: (value: string | null) => void;
   onClosed?: (value: string | null) => void;
   children?: React.ReactNode;

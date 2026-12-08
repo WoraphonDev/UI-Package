@@ -6,7 +6,7 @@ import { Children, Fragment, forwardRef, useEffect, useImperativeHandle, useRef,
 import { createPortal, flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, same, changedOnly, useLatest, useControllable, useIsoLayoutEffect, enhancer } from './core.js';
-import { liveOptions, useHandleRef, useKeptClasses, deref, itemsKey } from './internal.js';
+import { liveOptions, useHandleRef, useKeptClasses, deref, itemsKey, openTeller } from './internal.js';
 
 /* ---------- Rise ---------- */
 
@@ -171,17 +171,19 @@ const XP_KEYS = ['duration', 'ease', 'shared', 'content', 'backdrop', 'lock'];
  * detail panel; parts with the same data-expand="…" in the card and the panel fly across. The panel is drawn by
  * panel(value) into an element at the end of <body> (a dialog). value: the open card's data-value (a string), or
  * null when closed; defaultValue for uncontrolled use. Esc, the backdrop or any [data-close] closes it.
+ * onOpenChange(open): true when a card starts to open, false when it starts to close (after onOpen / onClose).
  * ref → { open(value), close(), isOpen, el, panel }.
  */
 export const CardExpand = forwardRef(function CardExpand({ as, value, defaultValue = null, onChange, panel, panelClassName, panelLabel,
-  items, onOpen, onClose, onOpened, onClosed, children, ...props }, ref) {
+  items, onOpen, onClose, onOpenChange, onOpened, onClosed, children, ...props }, ref) {
   const o = {}, dom = {};
   for (const k in props) { if (XP_KEYS.includes(k)) { if (props[k] !== undefined) o[k] = props[k]; } else dom[k] = props[k]; }
   const [cur, set] = useControllable(value === undefined ? undefined : value == null ? null : String(value), defaultValue == null ? null : String(defaultValue), onChange);
   const [shown, setShown] = useState(cur);                   // what the panel draws (kept while it closes)
   const [box, setBox] = useState(null);                      // the panel element, made in the browser
   const el = useRef(null), ex = useRef(null), drawn = useRef(null), lastCls = useRef('');
-  const cb = useLatest({ set, cur, onOpen, onClose, onOpened, onClosed, items });
+  const cb = useLatest({ set, cur, onOpen, onClose, onOpenChange, onOpened, onClosed, items });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => cb.current.onOpenChange);
   const display = cur ?? shown;
   drawn.current = display;
   const cardOf = (v) => (v == null ? null : cards().find((c) => c.dataset.value === String(v)) ?? null);
@@ -203,8 +205,8 @@ export const CardExpand = forwardRef(function CardExpand({ as, value, defaultVal
     ex.current = M.expand(cards, p, {
       ...o,
       fill: (_, card) => { const x = v(card); if (drawn.current !== x) flushSync(() => setShown(x)); },
-      onOpen: (card) => { const x = v(card); setShown(x); if (cb.current.cur !== x) cb.current.set(x); cb.current.onOpen?.(x); },
-      onClose: (card) => { if (cb.current.cur != null) cb.current.set(null); cb.current.onClose?.(v(card)); },
+      onOpen: (card) => { const x = v(card); setShown(x); if (cb.current.cur !== x) cb.current.set(x); cb.current.onOpen?.(x); tell.current(true); },
+      onClose: (card) => { if (cb.current.cur != null) cb.current.set(null); cb.current.onClose?.(v(card)); tell.current(false); },
       onOpened: (card) => cb.current.onOpened?.(v(card)),
       onClosed: (card) => { setShown(null); cb.current.onClosed?.(v(card)); },
     });

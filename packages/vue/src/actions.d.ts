@@ -1,5 +1,5 @@
 import type { VNodeChild } from 'vue';
-import type { GeckoComponent, ModelProps, IconLike, DefaultSlot } from './core.js';
+import type { GeckoComponent, ModelProps, IconLike, DefaultSlot, OpenProps } from './core.js';
 
 /** 'accent' | 'good' | 'warn' | 'bad', a palette name ('rose', 'teal', 'amber'…) or any CSS colour. */
 export type ActionTone = 'accent' | 'good' | 'warn' | 'bad' | 'indigo' | 'teal' | 'rose' | 'amber' | 'violet' | 'green' | 'slate' | 'sky' | (string & {});
@@ -126,9 +126,11 @@ export interface SpeedDialHandle {
   toggle(): SpeedDialHandle;
   /** New actions (closes first). */
   setActions(actions: SpeedDialAction[]): SpeedDialHandle;
+  /** The same as setActions (the name every list piece shares). */
+  setItems(actions: SpeedDialAction[]): SpeedDialHandle;
   destroy(): void;
 }
-export interface SpeedDialProps {
+export interface SpeedDialProps extends OpenProps {
   actions: SpeedDialAction[];
   /** Where the actions fan out (default 'up'). */
   direction?: 'up' | 'down';

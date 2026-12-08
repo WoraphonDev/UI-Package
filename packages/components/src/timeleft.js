@@ -11,7 +11,7 @@
    late. With reduced motion the ring jumps instead of sweeping and the overtime pulse is off. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc, ring } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const H = 36e5, MIN = 6e4, S = 1e3, DAY = 864e5;
@@ -82,6 +82,7 @@ const stamp = (t) => (t == null ? NaN : t instanceof Date ? t.getTime() : typeof
 export const timeLeft = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { start: null, end: null, now: null, warnAt: 0.15, overtime: true, size: 'md', label: undefined, locale: undefined, timeFormat: null, words: null,
     onWarn: null, onEnd: null, onOvertime: null, onTick: null, ...opts };
   let W = { ...WORDS, ...o.words };
@@ -259,5 +260,5 @@ export const timeLeft = (el, opts = {}) => {
   };
   // the first paint sets the look without callbacks: onWarn / onEnd fire when the time crosses the line
   startClock();
-  return api;
+  return own(el, api);
 };

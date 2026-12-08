@@ -12,7 +12,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { sig } from './util.js';
+import { sig, takeOver, own } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const WORDS = { ad: 'Ad', sponsored: 'Sponsored', loading: 'Loading ad', advertise: 'Advertise here', advertiseSub: 'Your brand in front of people ready to rent' };
@@ -42,6 +42,7 @@ const SEL_LINK = 'a[href]';
 export const adSlot = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { size: 'rectangle', load: null, fallback: null, lazy: true, margin: '200px', label: true, target: '', index: 0, words: null, onImpression: null, onClick: null, onLoad: null, onError: null, ...opts };
   let W = { ...WORDS, ...o.words };
   const ac = new AbortController();
@@ -236,5 +237,5 @@ export const adSlot = (el, opts = {}) => {
     },
   };
   watchNear();
-  return api;
+  return own(el, api);
 };

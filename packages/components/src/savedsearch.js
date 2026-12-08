@@ -12,7 +12,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, seg, bindSeg } from '../index.js';
 import { runBusy } from './busybtn.js';
-import { liveLine } from './util.js';
+import { liveLine, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -57,6 +57,7 @@ let uid = 0;
 export const savedSearch = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { filters: [], name: '', value: null, frequencies: ['instant', 'daily', 'weekly'], frequency: 'daily', newCount: 0, words: null,
     onSave: null, onRemove: null, onChange: null, onOpen: null, onClose: null, ...opts };
   let W = { ...WORDS, ...o.words, frequencies: { ...WORDS.frequencies, ...o.words?.frequencies } };
@@ -190,5 +191,5 @@ export const savedSearch = (el, opts = {}) => {
     },
   };
   draw(false);
-  return api;
+  return own(el, api);
 };

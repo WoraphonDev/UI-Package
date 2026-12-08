@@ -7,7 +7,7 @@
    full and the number keeps counting. It is a role="meter" with the value read out as text. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp, r2, decimals, money, toColor as colorOf, speak } from './util.js';
+import { clamp, r2, decimals, money, toColor as colorOf, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
@@ -41,11 +41,12 @@ const at = (f, r) => [r2(CX - r * Math.cos(Math.PI * f)), r2(CY - r * Math.sin(M
  *   words: { label, goal, reached, valuetext },
  * })
  * gg.set(value)       // swings from where it is now
- * gg.value · gg.destroy()
+ * gg.value · gg.el · gg.destroy()
  */
 export const gauge = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: 0, min: 0, max: 100, goal: null, zones: null, tone: 'accent', format: null, label: '', size: 240, needle: true, ends: true, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const min = num(o.min, 0), max = num(o.max, 100) > min ? num(o.max, 100) : min + 1;
@@ -142,6 +143,7 @@ export const gauge = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get value() { return value; },
     set(v) {
       value = num(v, value);
@@ -160,5 +162,5 @@ export const gauge = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

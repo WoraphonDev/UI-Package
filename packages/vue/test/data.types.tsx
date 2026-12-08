@@ -12,6 +12,7 @@ import {
   type ChecklistItem, type ChecklistHandle, type GanttTask, type GanttHandle, type PriceSummaryHandle, type ReviewSummaryHandle, type ListingCardHandle, type ListingGridHandle, type ListingItem, type SellerBadgeHandle, type AdSlotHandle,
   type ChatHandle, type CountdownHandle, type CompareTableHandle, type ChatMessage,
   type AccordionHandle, type CarouselHandle, type KanbanHandle, type PaginationHandle, type VirtualListHandle, type SwipeHandle,
+  type DataGridHandle, type CalendarHandle,
 } from '@gecko-ui-kit/vue';
 
 const open = ref<(string | number)[]>(['pay']), slide = ref(0), pos = ref(50), picked = ref<unknown>(3), page = ref(1), day = ref<Date | string>('2026-12-04');
@@ -21,11 +22,17 @@ const kb = ref<KanbanHandle>(); kb.value?.move('t1', 'done', 0);
 const pg = ref<PaginationHandle>(); pg.value?.setTotal(30);
 const vl = ref<VirtualListHandle>(); vl.value?.scrollTo(100, { align: 'center' });
 const sw = ref<SwipeHandle>(); sw.value?.open('b1', 'end');
+// the names every piece shares: el, setItems(list) next to the older setRows / setCards / setEvents
+const dg = ref<DataGridHandle>(); dg.value?.setItems([{ id: 1 }]); dg.value?.setRows([]); dg.value?.el.focus();
+const cal = ref<CalendarHandle>(); cal.value?.setItems([{ id: 'e1', title: 'Pick-up', start: '2026-12-04' }]).setEvents([]).el;
+kb.value?.setItems([{ id: 't1', column: 'todo', title: 'Service' }]).setCards([]).el; vl.value?.setItems(100).update(50).el;
+const svsOpen = ref(false);
 
 const thread = ref<ChatMessage[]>([{ id: 1, from: 'pim', text: 'Hi' }]), tier = ref<string | number | null>('plus');
 const ch = ref<ChatHandle>(); ch.value?.add({ from: 'me', text: 'Yo', status: 'sending' }).typing(['pim']).scrollToEnd();
 const cdn = ref<CountdownHandle>(); cdn.value?.set(Date.now() + 1000).stop().start();
 const ct = ref<CompareTableHandle>(); ct.value?.select('pro');
+ch.value?.el.focus(); cdn.value?.el; ct.value?.el;
 const subtasks = ref<ChecklistItem[]>([{ text: 'Check tyres' }]), plan2 = ref<GanttTask[]>([{ id: 'a', name: 'Service', start: '2026-12-08', end: '2026-12-10' }]);
 const stars = ref<number | null>(null), saved = ref(false), follows = ref(false), results = ref<ListingItem[]>([{ id: 1, title: 'Honda Click', price: 350, owner: 'pim' }]);
 const cl = ref<ChecklistHandle>(); cl.value?.toggle('a').remove('b').add('Wash');
@@ -125,6 +132,7 @@ export const uses = [
   <CompareTray modelValue={picked2.value} onUpdate:modelValue={(v: CompareItem[]) => (picked2.value = v)} max={3} minimum={2} fixed={false} onCompare={(items, t) => items.length + t.items.length} onFull={(item) => item.id} />,
   <SavedSearch modelValue={alert2.value} onUpdate:modelValue={(v: SavedSearchValue | null) => (alert2.value = v)} filters={['Scooter']} frequencies={['daily', 'weekly']} newCount={3}
     onSave={(v) => v.frequency} onRemove={(ss) => ss.value} />,
+  <SavedSearch filters={['Scooter']} open={svsOpen.value} onUpdate:open={(v: boolean) => (svsOpen.value = v)} onClose={(ss) => ss.open} />,
   <OfferBox modelValue={230} asking={250} units={7} min={200} strict={false} chips={[5, 10]} message={false} status="sent" counter={240} onSend={(o) => o.amount + o.total} onAccept={(a) => a} onChange={(a, i) => a + i.total} />,
   <SlotBid modelValue={100} bids={[140, 115]} spots={3} views={(r) => 1000 / r} days={null} dayChoices={[]} onChange={(b, i) => b + i.rank} onSubmit={(x) => x.bid * (x.days ?? 1)} />,
   // @ts-expect-error a book bar needs its price

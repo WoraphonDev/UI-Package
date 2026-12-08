@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'List', empty: 'Nothing to show', count: (n) => `${n.toLocaleString()} items` };
@@ -29,12 +29,13 @@ let uid = 0;
  *   words: { label, empty, count },
  *   onSelect(item, index, list), onRange({ start, end, rendered, count }, list)
  * })
- * list.update(items) · list.scrollTo(index, { align: 'start'|'center'|'end'|'auto', smooth }) → Promise
- * list.select(index) · list.selected · list.refresh() · list.range · list.count · list.destroy()
+ * list.update(items) (or list.setItems(items)) · list.scrollTo(index, { align: 'start'|'center'|'end'|'auto', smooth }) → Promise
+ * list.select(index) · list.selected · list.refresh() · list.range · list.count · list.el · list.destroy()
  */
 export const virtualList = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], count: null, rowHeight: 48, estimate: null, height: null, overscan: 6, render: null, key: null,
     selectable: false, value: undefined, label: '', words: null, onSelect: null, onRange: null, ...opts };
   const W = { ...WORDS, ...o.words };
@@ -317,7 +318,7 @@ export const virtualList = (el, opts = {}) => {
   };
 
   const api = {
-    root,
+    root, el: root,
     get range() { return range(); },
     get count() { return n; },
     get selected() { return selIndex(); },
@@ -342,6 +343,7 @@ export const virtualList = (el, opts = {}) => {
       else if (!n && !RM()) g.fromTo(emptyEl, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', clearProps: 'opacity,transform' });
       return api;
     },
+    setItems: (items) => api.update(items),
     scrollTo,
     select(index, { scroll = true } = {}) {
       if (!sel || !n) return false;
@@ -369,5 +371,5 @@ export const virtualList = (el, opts = {}) => {
   if (sel && active >= 0) { jump(active, 'center'); paint(); }
   if (vp.clientHeight && n) { painted = true; rise(); }
   ro.observe(vp);
-  return api;
+  return own(el, api);
 };

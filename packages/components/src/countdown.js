@@ -6,6 +6,7 @@
    With reduced motion the digits just change. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { d: 'days', h: 'hours', m: 'minutes', s: 'seconds', label: 'Time left', ended: 'Time is up' };
@@ -30,6 +31,7 @@ const ORDER = ['d', 'h', 'm', 's'];
 export const countdown = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { to: Date.now(), units: ORDER, hideZero: true, labels: 'long', look: 'cards', size: '', urgent: 60, words: null, onEnd: null, onTick: null, now: () => Date.now(), ...opts };
   const W = { ...WORDS, ...o.words };
   const units = ORDER.filter((u) => (o.units || ORDER).includes(u));
@@ -132,5 +134,5 @@ export const countdown = (el, opts = {}) => {
     destroy() { dead = true; stop(); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
   start();
-  return api;
+  return own(el, api);
 };

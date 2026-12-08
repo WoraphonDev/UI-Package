@@ -2,6 +2,24 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.40.0 — 2026-12-08
+**The same names everywhere.** Old names keep working, so nothing to change in your code. Not on npm yet.
+- `@gecko-ui-kit/components` 0.30.0:
+  - Every handle has `.el` (pieces that only had `.root` keep it too).
+  - `setItems(list)` replaces the whole list in every piece that shows one; `setRows`, `setCards`, `setOptions`,
+    `setPeople`, `setEvents` and `setActions` still work.
+  - Building a piece again on the same element destroys the old one first (content you already put in it is kept).
+    Accordion, carousel and before/after read the content you put in, so for them call `destroy()` yourself first.
+  - The README opens with the names that are the same everywhere.
+- `@gecko-ui-kit/shell` 0.5.0: `words` for every built-in text (aria labels, search, shortcuts, user menu, More,
+  empty page), with the same keys as React and Vue, so the shell can speak Thai.
+- `@gecko-ui-kit/react` 0.11.0: `onOpenChange(open)` on every piece that opens and closes (Modal, Drawer, Menu,
+  ContextMenu, HoverCard, Burger, ExpandSearch, CommandPalette, Tour, Lightbox, SpeedDial, SplitButton…), next to
+  the callbacks they had; `el` and `setItems` in the handle types.
+- `@gecko-ui-kit/vue` 0.11.0: `v-model:open` on Menu, ContextMenu, HoverCard, ShareButton, SplitButton, SpeedDial and
+  SavedSearch too; `el` and `setItems` in the handle types; shell `words` keys match React.
+- `@gecko-ui-kit/overlays` 0.12.4: asks for components 0.30.
+
 ## 0.39.2 — 2026-12-08
 **A tidy-up: each small helper is written once, and a few more bugs are fixed.** Nothing to change in your code.
 Not on npm yet.

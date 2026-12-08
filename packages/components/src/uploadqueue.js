@@ -13,7 +13,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, formatBytes, speak } from './util.js';
+import { clamp, formatBytes, speak, takeOver, own } from './util.js';
 
 const { g, RM, D, $$ } = M;
 /** ms → "40 s" / "2 min" / "1 h 5 min", in the words given */
@@ -97,6 +97,7 @@ let seq = 0;
 export const uploadQueue = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { upload: null, parallel: 2, fold: true, foldDelay: 1200, collapsed: false, format: formatBytes, words: null,
     onChange: null, onProgress: null, onDone: null, onError: null, ...opts };
   let W = { ...WORDS, ...o.words };
@@ -482,5 +483,5 @@ export const uploadQueue = (el, opts = {}) => {
   if (collapsed) g.set(head.fold.querySelector('svg'), { rotation: -90 });
   paintHead();
   if (o.items || o.value) api.add(o.items || o.value);
-  return api;
+  return own(el, api);
 };

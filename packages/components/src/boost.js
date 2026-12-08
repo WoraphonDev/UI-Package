@@ -11,7 +11,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { listingCard, bindListing } from './listing.js';
-import { DAY, r2, sig, uid } from './util.js';
+import { DAY, r2, sig, uid, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -41,6 +41,7 @@ const TICK = '<svg class="gk-bo__done-tick" viewBox="0 0 24 24" aria-hidden="tru
 export const boostPicker = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { plans: [], value: null, listing: null, start: null, format: null, locale: undefined, formatDate: null, words: null, onChange: null, onBuy: null, ...opts };
   let W = { ...WORDS, ...o.words };
   const ac = new AbortController();
@@ -247,5 +248,5 @@ export const boostPicker = (el, opts = {}) => {
   };
   value = planOf(o.value) ? String(planOf(o.value).id) : null;
   build();
-  return api;
+  return own(el, api);
 };

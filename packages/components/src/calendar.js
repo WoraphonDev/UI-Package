@@ -12,7 +12,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, uid, DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak } from './util.js';
+import { clamp, uid, DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 /** Days since 1970 → a local Date at midnight (what the callbacks hand back). */
@@ -57,11 +57,12 @@ const WORDS = {
  *   onMove(event, newStart, newEnd, cal)   // return false to put it back
  * })
  * cal.month · cal.value · cal.events · cal.go(date) · cal.next() · cal.prev() · cal.today() · cal.select(date)
- * cal.setEvents(events) · cal.addEvent(event) · cal.removeEvent(id) · cal.destroy()
+ * cal.setEvents(events) · cal.setItems(events) · cal.addEvent(event) · cal.removeEvent(id) · cal.destroy()
  */
 export const calendar = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { month: null, events: [], weekStart: 1, locale: 'en', today: new Date(), maxPerDay: 3, selectable: true, draggable: false, size: '', value: null, label: '', words: null, onMonth: null, onDay: null, onEvent: null, onMove: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const max = Math.max(1, Math.round(+o.maxPerDay || 3));
@@ -473,6 +474,7 @@ export const calendar = (el, opts = {}) => {
       return api;
     },
     setEvents(list) { recs = normAll(list); closeMore(false); refresh({ anim: true }); return api; },
+    setItems(list) { return api.setEvents(list); },
     addEvent(e) {
       const r = norm(e); if (!r) return api;
       recs = recs.filter((x) => x.id !== r.id); recs.push(r);
@@ -504,5 +506,5 @@ export const calendar = (el, opts = {}) => {
 
   recs = normAll(o.events);
   render();
-  return api;
+  return own(el, api);
 };

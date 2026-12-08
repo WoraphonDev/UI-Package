@@ -7,7 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { MB, uid, speak, flipMove, clamp } from './util.js';
+import { MB, uid, speak, flipMove, clamp, takeOver, own } from './util.js';
 import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
 const { g, RM, $$ } = M;
@@ -74,6 +74,7 @@ const RING = '<svg viewBox="0 0 44 44" aria-hidden="true"><circle class="gk-pu__
 export const photoUpload = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { accept: 'image/*', max: 8, maxSize: 10, value: [], upload: null, concurrent: 2, resize: null, cover: true, sortable: true, readOnly: false, capture: null, onChange: null, onReject: null, onUploaded: null, onError: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const hint = typeof W.hint === 'function' ? W.hint(o) : W.hint;
@@ -336,5 +337,5 @@ export const photoUpload = (el, opts = {}) => {
   });
 
   if (o.value?.length) api.setValue(o.value); else shape();
-  return api;
+  return own(el, api);
 };

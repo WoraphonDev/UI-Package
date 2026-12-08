@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp } from './util.js';
+import { clamp, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 
@@ -36,6 +36,7 @@ const keepCaret = (inp, kept, isKept) => {
 export const moneyInput = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: null, currency: '฿', after: false, decimals: 2, locale: 'en-US', min: null, max: null, placeholder: '', label: '', size: '', onChange: null, ...opts };
   const dec = clamp(+o.decimals || 0, 0, 6);
   const parts = new Intl.NumberFormat(o.locale).formatToParts(12345.6);
@@ -110,7 +111,7 @@ export const moneyInput = (el, opts = {}) => {
     focus() { inp.focus(); return api; },
     destroy() { inp.removeEventListener('input', tidy); inp.removeEventListener('blur', blur); inp.removeEventListener('focus', focus); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };
 
 /**
@@ -126,6 +127,7 @@ export const moneyInput = (el, opts = {}) => {
 export const phoneInput = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: '', pattern: '###-###-####', prefix: '', placeholder: '', label: '', size: '', onChange: null, onComplete: null, ...opts };
   const pat = (d) => String((typeof o.pattern === 'function' ? o.pattern(d) : o.pattern) || '###');
   const slots = (p) => (p.match(/#/g) || []).length;
@@ -186,5 +188,5 @@ export const phoneInput = (el, opts = {}) => {
     focus() { inp.focus(); return api; },
     destroy() { inp.removeEventListener('input', tidy); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

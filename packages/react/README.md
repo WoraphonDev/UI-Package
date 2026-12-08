@@ -9,6 +9,22 @@ npm install gsap @gecko-ui-kit/react
 ```
 It brings the other Gecko packages with it. `react` and `react-dom` 18 or newer come from your app.
 
+## Names that are the same everywhere
+
+Learn these once; every piece that has the thing uses the same name (the older names still work):
+- `ref.current.el`: the piece's element, on every handle (some also have the older `root`).
+- `destroy()`: take it away (React calls it for you on unmount).
+- `set(value)`: change the value from code, without calling `onChange`.
+- `setItems(list)`: replace the whole list (DataGrid, Kanban, Calendar, VirtualList, MultiSelect, Combobox,
+  MentionInput, SpeedDial; the same as their `setRows` / `setCards` / `setEvents` / `update` / `setOptions` /
+  `setPeople` / `setActions`).
+- `update(options)`: change options in place, where a piece offers it.
+- `onOpenChange(open)`: anything that opens and closes tells you with this (Modal, Drawer, Popover, Menu,
+  ContextMenu, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, ShareButton, ReportButton, ReportDialog,
+  SplitButton, SpeedDial, Burger, ExpandSearch, CardExpand, SavedSearch), next to the callbacks it already had.
+  Pieces opened by an `open` prop (Modal, Drawer, CommandPalette, Tour, Lightbox, ReportDialog) call it with `false`
+  when they close themselves, so `open={open} onOpenChange={setOpen}` is all they need.
+
 ## Set up (Next.js)
 
 Load the CSS once, in the root layout, in this order:
@@ -1238,6 +1254,7 @@ const tray = useRef<Mounted<CompareTrayHandle>>(null);
 - `value` / `defaultValue`: `null` (not saved) or `{ frequency, name }`; `onChange(value)` after a save or "Turn off".
 - `onSave({ frequency, name })` / `onRemove()` may return a promise (`false` = failed).
 - `filters`, `name`, `frequencies`, `frequency`, `newCount` (a new count pops onto the button), `words`. `onOpen()`, `onClose()`. `ref` → `{ value, open, show(), hide(), el }`.
+- `onOpenChange(open)` — `true` when it opens, `false` when it closes (after the callbacks above).
 
 ### OfferBox
 
@@ -1365,8 +1382,8 @@ A round + button that fans out a few labelled quick actions.
 
 - `actions`: `{ id, label, icon }` (icon name or `<svg>` string); a new list is swapped in place.
 - `direction` (`'up'` / `'down'`), `side` (`'right'` / `'left'`), `labels`, `fixed`, `icon`, `words: { label, actions }`.
-- `onSelect(action, handle)`, `onToggle(open, handle)`.
-- `ref` → `{ isOpen, open(), close(), toggle(), setActions(list), el }`.
+- `onSelect(action, handle)`, `onToggle(open, handle)`, then `onOpenChange(open)`.
+- `ref` → `{ isOpen, open(), close(), toggle(), setActions(list) (or setItems(list)), el }`.
 
 ### Typing
 
@@ -1893,6 +1910,7 @@ const [openId, setOpenId] = useState<string | null>(null);
   The panel is a centred sheet (full screen on phones); size it with `--gk-expand-w` / `--gk-expand-h`.
 - `duration` (0.6 s), `ease` (`'expo.out'`), `shared` (true), `backdrop` (true), `lock` (true), `content`.
 - `onOpen`, `onClose`, `onOpened`, `onClosed` get the card's value. ref → `{ open(value), close(), isOpen, el, panel }`.
+- `onOpenChange(open)` — `true` when a card starts to open, `false` when it starts to close.
 - Give photos a size before they load, so the panel can be measured.
 
 ### Ripple
@@ -2167,7 +2185,7 @@ const [q, setQ] = useState('');
 <ExpandSearch placeholder="Search bikes…" width={280} shortcut="/" value={q} onChange={setQ} onSearch={(text) => router.push(`/bikes?q=${encodeURIComponent(text)}`)} />
 ```
 - `value` / `defaultValue` + `onChange(text)`; `onSearch(text)` on Enter or a click on the magnifier.
-- `open` / `defaultOpen` + `onOpen` / `onClose`. `width` (260, or any CSS width), `typing`, `autoClose`, `shortcut` (a key that opens it from anywhere, e.g. `'/'`).
+- `open` / `defaultOpen` + `onOpen` / `onClose`, and `onOpenChange(open)` after each. `width` (260, or any CSS width), `typing`, `autoClose`, `shortcut` (a key that opens it from anywhere, e.g. `'/'`).
 - `look` (`'outline'` | `'quiet'`), `size` (`'md'` | `'sm'`), `label` ('Search'), `closeLabel`, `name` ('q').
 
 ### LiquidTabs
@@ -2197,7 +2215,8 @@ const [open, setOpen] = useState(false);
 <Burger open={open} onToggle={setOpen} controls="main-menu" words={{ open: 'เปิดเมนู', close: 'ปิดเมนู' }} />
 <nav id="main-menu" hidden={!open}>…</nav>
 ```
-- `open` / `defaultOpen` + `onToggle(open, button)` (a click, or Escape when `escape` is on).
+- `open` / `defaultOpen` + `onToggle(open, button)` (a click, or Escape when `escape` is on), then `onOpenChange(open)`
+  (so `open={open} onOpenChange={setOpen}` works too).
 - `words` (`{ open: 'Open menu', close: 'Close menu' }`), `duration` (0.45 s), `controls` (the menu's id), `size`, `iconClassName` (size the lines with `--gk-burger-w`, `--gk-burger-h`, `--gk-burger-t`).
 
 ## Overlays
@@ -2221,6 +2240,7 @@ const editBtn = useRef<HTMLButtonElement>(null);
 ```
 
 - `open` / `onClose()` — closing from inside (✕, scrim, Esc) calls `onClose`; set `open` to false there.
+- `onOpenChange(open)` — called with `false` right after `onClose`, so `open={open} onOpenChange={setOpen}` works too.
 - `title`, `sub` — text or React nodes; they may change while it is open.
 - `size` — `''`, `'sm'` or `'lg'`. `anchor` — element or ref it zooms out of. `footer` — buttons at the bottom.
 - `words` — `{ close }`, the ✕ button's label for screen readers (default `'Close'`), e.g. `words={{ close: 'ปิด' }}`.
@@ -2236,7 +2256,7 @@ A panel that slides in from the side (a bottom sheet on phones); its content dri
 </Drawer>
 ```
 
-- `open` / `onClose()`, `title`, `sub`, `footer`, `words` — as in Modal.
+- `open` / `onClose()`, `onOpenChange(false)`, `title`, `sub`, `footer`, `words` — as in Modal.
 - `head` — something before the title (an avatar). `side` — `'right'` (default) or `'left'`.
 - Opening a drawer closes any other drawer (its `onClose` runs).
 
@@ -2291,6 +2311,7 @@ A popover with a ready-made list of actions that slide in; ↑ ↓ move between 
 
 - `items` — `{ label, icon, kbd, danger, run(trigger) }`, `{ section: 'Heading' }`, or `'-'` for a line.
 - `onSelect(item, index)` — after any action (after its `run`). `align`, `className`, `label`. `ref` → `{ open(), close(), isOpen }`.
+- `onOpenChange(open)` — `true` when it opens, `false` when it closes (a pick, a click outside, Esc, `ref.close()`).
 
 ### ContextMenu
 
@@ -2314,6 +2335,7 @@ The menu you get with a right-click, a long-press on touch screens or Shift+F10.
   Rows: `{ label, icon, kbd, hint, disabled, danger, checked, items, run(el, item) }`, `{ section }`, `'-'`.
 - `checked` rows flip on a copy (never your data): `run` / `onSelect` get the new value in `item.checked`.
 - `selector`, `longPress` (ms, 0 = off), `nativeOnShift`, `icons`, `shortcuts`, `words: { label }`, `onSelect(item, el)`, `onOpen`, `onClose`.
+- `onOpenChange(open)` — `true` when it opens, `false` when it closes (after the callbacks above).
 - `as` — the wrapper element (default `div`). `ref` → `{ open(x, y, el?), close(), isOpen, menu, el }`.
 
 ### Tooltip
@@ -2390,6 +2412,7 @@ The ⌘K search window: type, move with the arrow keys, Enter picks, Esc closes.
 
 - `search(q)` → groups `{ label, items: [{ title, sub, icon, run }] }`; `q` is trimmed and lowercased.
 - `open` / `onClose()`, `onSelect(item)`, `placeholder`, `emptyTitle`, `emptyBody`.
+- `onOpenChange(open)` — called with `false` right after `onClose` (`open={open} onOpenChange={setOpen}` works too).
 - Inside `<AppShell>`, ⌘K already opens a palette with your pages; add groups with its `search` prop.
 
 ### Tour
@@ -2409,6 +2432,7 @@ const searchRef = useRef<HTMLButtonElement>(null);
 - `steps` — `{ target, title, text, content, placement, padding, radius }`. `target`: a ref, element or selector
   (missing → skipped; none → bubble in the middle). `content`: React nodes instead of `text`.
 - `open`, `start`, `onStep(index, step)`, `onEnd(finished)` (setting `open` to false ends it quietly).
+- `onOpenChange(open)` — called with `false` right after `onEnd` (`open={touring} onOpenChange={setTouring}` works too).
 - `placement`, `padding`, `radius`, `backdrop`, `scroll`, `words`. `ref` → `{ start(i), next(), prev(), go(i), stop(), index, active }`.
 
 ### Lightbox
@@ -2426,6 +2450,7 @@ const [shown, setShown] = useState(-1);
 
 - `items` — image addresses or `{ src, alt, caption, w, h, from }` (`from`: the thumbnail element, ref or selector).
 - `open`, `index` (changing it while open moves there), `onChange(index)`, `onClose(index)`, `zoom`, `maxZoom`, `words`.
+- `onOpenChange(open)` — called with `false` right after `onClose`.
 
 ### LightboxGallery
 
@@ -2439,6 +2464,7 @@ The no-state version: wrap links to big images and clicking one opens its whole 
 
 - Elements with the same `data-lightbox` value form one gallery; image from `href`, `data-src` or the inner `<img>`.
 - `selector`, `zoom`, `maxZoom`, `words`, `onChange`, `onClose`, `as`.
+- `onOpenChange(open)` — `true` on the click that opens it, `false` once it has closed.
 
 ### HoverCard
 
@@ -2452,6 +2478,7 @@ A card that rises when the pointer rests on its child (or it gets focus).
 
 - `content`: any React node (rendered into the card). `as` (`'span'`): the element around the children.
 - `delay`, `hideDelay`, `align` (`'start'` `'center'` `'end'`), `width`, `touch`, `className` (on the card), `onOpen`, `onClose`.
+- `onOpenChange(open)` — `true` when it opens, `false` when it closes (after the callbacks above).
 - `HoverCardBody`: `title`, `sub`, `image`, `initials`, `tone`, `body`, `meta`, `cover`, plus children.
 - `ref` → `{ open(), close(), isOpen, el }`.
 
@@ -2468,6 +2495,7 @@ The phone's own share sheet, or a panel with LINE, Facebook, X, email and "Copy 
 - `targets` (order and choice, or your own `{ id, label, href, icon }`), `native` (`'mobile'` `true` `false`), `align`, `reset`, `words`.
 - `label`, `iconOnly`, `variant` (`''` `'primary'` `'ghost'`), `size`, or your own children instead of the label.
 - `onShare(target)`, `onOpen(panel)`, `onClose()`. `ref` → `{ open(), close(), isOpen, el }`.
+- `onOpenChange(open)` — `true` when it opens, `false` when it closes (after the callbacks above).
 
 ### FilterBar
 
@@ -2492,6 +2520,7 @@ A quiet "Report listing" link (or a small button) that opens the report dialog.
 
 - `look` (`'link'` `'button'`), `once` (after a sent report it turns into a disabled "Reported"), `onResult(data | null)`.
 - Every [ReportDialog](#reportdialog) option is a prop. `ref` → `{ reported, open(), el }`.
+- `onOpenChange(open)` — `true` when its dialog opens, `false` once it has closed (after `onResult`).
 
 ### ReportDialog
 
@@ -2524,6 +2553,7 @@ One main action joined to a ▾ that opens a menu of related actions; with `reme
 - `remember`: `value` (controlled) or `defaultValue` is the id of the action the main half does (`null` = the main one);
   `onChange(id, item, handle)`. `icon`, `align` (`'end'` `'start'`), `variant`, `size`, `block`, `words: { more, group }`,
   `onOpen(menu, handle)`, `onClose(handle)`.
+- `onOpenChange(open)` — `true` when it opens, `false` when it closes (after the callbacks above).
 - `ref` → `{ value, isOpen, set(id), open(), close(), main, toggle, el }`.
 
 ### BgTask · useBgTask

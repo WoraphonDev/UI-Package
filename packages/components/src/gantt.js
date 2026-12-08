@@ -11,7 +11,7 @@
    With reduced motion bars and arrows jump to their new place. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp, given, uid, DAY, toN, toS, dayParts, speak } from './util.js';
+import { clamp, given, uid, DAY, toN, toS, dayParts, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 /** 'YYYY-MM-DD' (or a Date) → whole days since 1970 (UTC, so time zones never shift a bar); NaN when it is no date. */
@@ -45,11 +45,12 @@ const WORDS = {
  *   sub: (task, days) => '5 days · Ploy',   // the small line under a name on the left
  *   onChange(tasks, changedTask), onOpen(task, bar)
  * })
- * plan.tasks · plan.set(tasks) · plan.update(opts) · plan.scrollTo(date) · plan.el · plan.destroy()
+ * plan.tasks · plan.set(tasks) · plan.setItems(tasks) · plan.update(opts) · plan.scrollTo(date) · plan.el · plan.destroy()
  */
 export const gantt = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { tasks: [], readOnly: false, onConflict: 'push', groups: true, links: true, today: new Date(), scrollToToday: true, locale: 'en-GB', ...given(opts) };
   let W = { ...WORDS, ...o.words };
   const norm = (t) => {
@@ -429,6 +430,7 @@ export const gantt = (el, opts = {}) => {
       placeAll(true);
       return api;
     },
+    setItems(list) { return api.set(list); },
     /** Change options (dayWidth, readOnly, onConflict, from, to, locale, words, groups, links, today, sub…) and redraw. */
     update(next = {}) {
       const sl = scroller.scrollLeft, w0 = dayW(), mid = (sl + scroller.clientWidth / 2) / w0;
@@ -444,5 +446,5 @@ export const gantt = (el, opts = {}) => {
   render(true);
   lastW = dayW();
   if (o.scrollToToday && o.today) { const td = dn(o.today); if (td >= from && td <= to) scrollTo(td - 3, false); }
-  return api;
+  return own(el, api);
 };

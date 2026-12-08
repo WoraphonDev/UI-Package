@@ -9,6 +9,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { group: 'Options' };   // the group's name for screen readers when there is no label
@@ -31,11 +32,12 @@ let uid = 0;
  *   words: { group: 'Options' },       // read out as the group name when label is empty
  *   onChange: (value, option, plan) => {},
  * })
- * plan.value · plan.set('express') · plan.focus() · plan.destroy()
+ * plan.value · plan.set('express') · plan.focus() · plan.el · plan.destroy()
  */
 export const radioCards = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { label: '', hideLabel: false, options: [], value: '', layout: 'list', min: 160, name: '', required: false, disabled: false, words: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const id = `gk-rcard${++uid}`, name = o.name || id;
@@ -83,7 +85,7 @@ export const radioCards = (el, opts = {}) => {
   }, { signal: ac.signal });
 
   const api = {
-    root,
+    root, el: root,
     get value() { return picked()?.value ?? ''; },
     /** Pick a value from code (no onChange unless { silent: false }); '' clears the pick. */
     set(v, { silent = true } = {}) {
@@ -97,5 +99,5 @@ export const radioCards = (el, opts = {}) => {
     focus() { (picked() || inputs.find((x) => !x.disabled))?.focus(); },
     destroy() { ac.abort(); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

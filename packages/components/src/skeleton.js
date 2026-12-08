@@ -6,7 +6,7 @@
    content at the same height. With reduced motion the sweep stops and everything swaps at once. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp } from './util.js';
+import { clamp, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { loading: 'Loading…', loaded: 'Loaded' };
@@ -86,11 +86,13 @@ export const skeletonHtml = (look = 'list', opts = {}) => {
  * })
  * sk.reveal(html | Node | (box) => …, { stagger: true }) → Promise   placeholders → real content
  * sk.loading(true) → Promise   placeholders over the content again, same height (false = reveal())
- * sk.busy · sk.content (the element that holds the real content) · sk.destroy({ keep })
+ * sk.busy · sk.content (the element that holds the real content) · sk.el · sk.destroy({ keep })
  */
 export const skeleton = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  el.__gkPiece?.destroy?.({ keep: true });   // a skeleton already here: unwrap its content first, so it is wrapped again (not lost)
+  takeOver(el);
   const o = { look: 'list', rows: 3, avatar: true, media: null, lines: 2, cols: 4, shimmer: true, label: '', words: null, ...opts };
   const look = LOOKS.includes(o.look) ? o.look : 'list', custom = look === 'custom';
   const W = { ...WORDS, ...o.words };
@@ -237,7 +239,7 @@ export const skeleton = (el, opts = {}) => {
   mark(true);
 
   const api = {
-    root,
+    root, el: root,
     content: real,
     get busy() { return busy; },
     reveal,
@@ -251,5 +253,5 @@ export const skeleton = (el, opts = {}) => {
       else el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

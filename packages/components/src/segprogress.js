@@ -11,7 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, fill } from './util.js';
+import { clamp, fill, takeOver, own } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const WORDS = { step: 'Step {n} of {total}', label: 'Progress', steps: 'Steps', goTo: 'Go to step {n}', pause: 'Pause', play: 'Play' };
@@ -41,6 +41,7 @@ const WORDS = { step: 'Step {n} of {total}', label: 'Progress', steps: 'Steps', 
 export const segProgress = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { count: 4, steps: null, value: 0, duration: 0, autoplay: true, loop: false, jump: false, label: true, toggle: null, look: '', size: '', words: null, onStep: null, onEnd: null, onChange: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let idx = 0, frac = 0, playing = false, ended = false, play = null, dead = false;
@@ -220,5 +221,5 @@ export const segProgress = (el, opts = {}) => {
   paint(false); aria(); relabel(false); showToggle();
   if (!RM() && !timed()) fills.forEach((f, k) => g.from(f, { scaleX: 0, duration: 0.5, delay: 0.1 + k * 0.05, ease: 'power3.out' }));
   run();
-  return api;
+  return own(el, api);
 };

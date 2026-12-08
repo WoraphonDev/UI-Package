@@ -11,7 +11,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { passwordMeter, passwordToggle } from './password.js';
-import { EMAIL, uid } from './util.js';
+import { EMAIL, uid, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -52,11 +52,12 @@ const describe = (el, id, add) => {
  *   onSubmit: async (values, mode, f) => …,   // reject (or throw) to show an error; Error.field = 'email' marks that field
  *   onModeChange(mode, f), onForgot(email, f),
  * })
- * f.mode · f.setMode('in' | 'up') · f.values · f.busy · f.setError(field, message) · f.reset() · f.destroy()
+ * f.mode · f.setMode('in' | 'up') · f.values · f.busy · f.setError(field, message) · f.reset() · f.el · f.destroy()
  */
 export const authForm = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { mode: 'in', fields: null, meter: true, min: 8, values: null, validate: null, words: null, onSubmit: null, onModeChange: null, onForgot: null, ...opts };
   const F = { name: true, confirm: false, remember: true, forgot: true, ...o.fields };
   const W = { ...WORDS, ...o.words };
@@ -260,6 +261,7 @@ export const authForm = (el, opts = {}) => {
 
   const api = {
     root: form,
+    el: form,
     get mode() { return mode; },
     setMode: (m) => setMode(m),
     get values() { return values(); },
@@ -280,5 +282,5 @@ export const authForm = (el, opts = {}) => {
   };
   setMode(o.mode, { animate: false });
   first = false;
-  return api;
+  return own(el, api);
 };

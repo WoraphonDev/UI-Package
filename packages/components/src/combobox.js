@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { fold, uid, speak } from './util.js';
+import { fold, uid, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -60,12 +60,13 @@ const mark = (text, q) => {
  *   onChange(value, option, cb), onInput(text, cb)
  * })
  * cb.value · cb.option · cb.isOpen · cb.set(value) · cb.clear() · cb.open() · cb.close() · cb.focus()
- * cb.setOptions(list) · cb.destroy()
+ * cb.setOptions(list) · cb.setItems(list) · cb.destroy()
  * List height: --gk-cb-list-h (300px).
  */
 export const combobox = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { options: [], source: null, value: null, placeholder: null, clearable: true, allowCustom: false, minChars: 0, debounce: 150, maxResults: 50, name: '', disabled: false, label: '', words: null, onChange: null, onInput: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
@@ -405,6 +406,7 @@ export const combobox = (el, opts = {}) => {
     focus() { input.focus(); return api; },
     /** Swap the list (e.g. after loading it); the pick stays. */
     setOptions(next) { options = normal(next); if (isOpen) { rows = []; active = -1; render(); } return api; },
+    setItems(next) { return api.setOptions(next); },
     destroy() {
       ac.abort(); req?.abort(); req = null;
       clearTimeout(askT); clearTimeout(sayT);
@@ -415,5 +417,5 @@ export const combobox = (el, opts = {}) => {
 
   chosen = resolve(o.value);
   sync();
-  return api;
+  return own(el, api);
 };

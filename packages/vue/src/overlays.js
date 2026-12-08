@@ -256,26 +256,32 @@ const menuItems = (items, onPick) => (items || []).filter((it) => it != null && 
  * </Menu>
  * A popover with a list of actions that slide in; ↑ ↓ move between them. Picking one closes the menu, then
  * calls item.run(trigger) and @select(item, index). { section } is a heading, '-' a line.
- * ref → { open(), close(), isOpen }.
+ * v-model:open (optional): opens / closes it, and turns true / false when it opens or closes (a click, a pick, Esc).
+ * ref → { open(), close(), isOpen, el }  (el: the open panel, or null).
  */
 export const Menu = defineComponent({
   name: 'Menu',
-  props: { items: { type: Array, default: () => [] }, onSelect: Function, align: { type: String, default: 'start' }, className: { type: String, default: '' }, label: { type: String, default: '' } },
+  props: { items: { type: Array, default: () => [] }, onSelect: Function, align: { type: String, default: 'start' }, className: { type: String, default: '' }, label: { type: String, default: '' }, open: B, 'onUpdate:open': Function },
   setup(props, { slots, expose }) {
     const wrap = ref(null);
     let layer = null;
+    const emit = (v) => { if (props.open !== v) props['onUpdate:open']?.(v); };
     const show = () => {
       const anchor = wrap.value?.firstElementChild; if (!anchor) return;
       O.bindEscape();
       const l = O.menu(anchor, menuItems(props.items, (it, i, a) => { it.run?.(a); props.onSelect?.(it, i); }), {
-        align: props.align, className: props.className, label: props.label, onClose: () => { if (layer === l) layer = null; },
+        align: props.align, className: props.className, label: props.label, onClose: () => { if (layer === l) { layer = null; emit(false); } },
       });
       layer = l;
+      emit(true);
     };
-    const hide = () => { const l = layer; layer = null; l?.close(); };
+    const hide = (quiet) => { const l = layer; layer = null; l?.close(); if (l && quiet !== true) emit(false); };
     const isOpen = () => !!layer && !layer.closing;
-    expose({ open: () => { if (!isOpen()) show(); }, close: hide, get isOpen() { return isOpen(); } });
-    onBeforeUnmount(hide);
+    expose({ open: () => { if (!isOpen()) show(); }, close: () => hide(), get isOpen() { return isOpen(); }, get el() { return layer?.el ?? null; } });
+    onMounted(() => {
+      watch(() => props.open, (v) => { if (v === undefined || v === isOpen()) return; v ? show() : hide(); }, { immediate: true, flush: 'post' });
+    });
+    onBeforeUnmount(() => hide(true));
     return () => trigger(wrap, 'Menu', (e) => { if (e.defaultPrevented) return; isOpen() ? hide() : show(); }, slots.default?.());
   },
 });
@@ -301,17 +307,20 @@ const CTX_OPTS = ['selector', 'longPress', 'nativeOnShift', 'icons', 'shortcuts'
  * submenus ({ items }), ticks ({ checked }), sections ({ section }) and lines ('-'). items may be a list or
  * (event, el) => list (return [] for the browser's own menu). Picking calls item.run(el, item) and
  * @select(item, el); for a checked item, item.checked is already flipped (on a copy).
- * as="tbody" changes the wrapper element. ref → { open(x, y, el?), close(), isOpen, menu, el }.
+ * as="tbody" changes the wrapper element. v-model:open (optional): turns true / false as the menu opens and closes
+ * (before @open / @close); setting it to false closes it, true opens it at the top of the element.
+ * ref → { open(x, y, el?), close(), isOpen, menu, el }.
  */
 export const ContextMenu = defineComponent({
   name: 'ContextMenu',
   props: {
     items: ANY, onSelect: Function, onOpen: Function, onClose: Function, ...anyProps('selector', 'longPress', 'words'),
-    nativeOnShift: B, icons: B, shortcuts: B, as: { type: String, default: 'div' },
+    nativeOnShift: B, icons: B, shortcuts: B, as: { type: String, default: 'div' }, open: B, 'onUpdate:open': Function,
   },
   setup(props, { slots, expose }) {
     const el = ref(null);
-    let cur = null, last = null;
+    let cur = null, last = null, quiet = false;
+    const emit = (v) => { if (!quiet && props.open !== v) props['onUpdate:open']?.(v); };
     expose({
       open: (x, y, target) => cur?.open(x, y, target),
       close: () => cur?.close(),
@@ -323,14 +332,23 @@ export const ContextMenu = defineComponent({
       const pickIt = (orig, copy, target) => { orig.run?.(target, copy); props.onSelect?.(copy, target); };
       const source = (event, target) => { const it = props.items; return ctxCopy(typeof it === 'function' ? it(event, target) : it, pickIt); };
       last = pick(props, CTX_OPTS);
-      cur = O.contextMenu(el.value, source, { ...last, onOpen: (x) => props.onOpen?.(x), onClose: (x) => props.onClose?.(x) });
+      cur = O.contextMenu(el.value, source, { ...last, onOpen: (x) => { emit(true); props.onOpen?.(x); }, onClose: (x) => { emit(false); props.onClose?.(x); } });
     };
     const destroy = () => { const c = cur; cur = null; c?.destroy(); };
+    /* open: true opens it where Shift+F10 would (the top of the element); a list with nothing to pick stays closed */
+    const follow = (v) => {
+      const c = cur; if (!c || v === undefined || v === c.isOpen) return;
+      if (!v) { c.close(); return; }
+      const r = el.value.getBoundingClientRect();
+      c.open(Math.max(8, r.left + Math.min(20, r.width / 2)), Math.max(8, r.top + Math.min(r.height, 40)));
+      if (!c.isOpen) emit(false);
+    };
     onMounted(() => {
       create();
       watch(() => pick(props, CTX_OPTS), (n) => { if (!same(n, last)) { destroy(); create(); } });
+      watch(() => props.open, follow, { immediate: true, flush: 'post' });
     });
-    onBeforeUnmount(destroy);
+    onBeforeUnmount(() => { quiet = true; destroy(); });
     return () => h(props.as, { ref: el }, slots.default?.());
   },
 });
@@ -689,32 +707,37 @@ export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightbox
  * Same as hoverCard(): rest the pointer (or keyboard focus) on the default slot and a small card grows out of it
  * with the #card slot; between two HoverCards the open card glides across. delay (450 ms), hide-delay (220 ms),
  * align ('start' | 'center' | 'end'), width (300), touch (false), card-class, @open, @close.
- * Use HoverCardBody for the ready-made avatar / name / rows layout. Template ref → { open(), close(), isOpen, el }.
+ * Use HoverCardBody for the ready-made avatar / name / rows layout. v-model:open (optional): opens / closes the card,
+ * and turns true / false as it opens and closes (before @open / @close). Template ref → { open(), close(), isOpen, el }.
  */
 export const HoverCard = defineComponent({
   name: 'HoverCard',
-  props: { as: { type: String, default: 'span' }, ...anyProps('delay', 'hideDelay', 'align', 'width', 'cardClass'), touch: B, onOpen: Function, onClose: Function },
+  props: { as: { type: String, default: 'span' }, ...anyProps('delay', 'hideDelay', 'align', 'width', 'cardClass'), touch: B, onOpen: Function, onClose: Function, open: B, 'onUpdate:open': Function },
   setup(props, { slots, expose }) {
     const client = useClient();
     const wrap = ref(null);
-    let box = null, cur = null;
+    let box = null, cur = null, quiet = false;
+    const emit = (v) => { if (!quiet && props.open !== v) props['onUpdate:open']?.(v); };
     expose({
       open: () => cur?.open(wrap.value), close: () => cur?.close(),
       get isOpen() { return !!cur?.isOpen && cur.trigger === wrap.value; }, get el() { return wrap.value; },
     });
     const start = () => {
       O.bindEscape();
-      const o = { content: () => box, onOpen: () => props.onOpen?.(), onClose: () => props.onClose?.() };
+      const o = { content: () => box, onOpen: () => { emit(true); props.onOpen?.(); }, onClose: () => { emit(false); props.onClose?.(); } };
       for (const [k, v] of [['delay', props.delay], ['hideDelay', props.hideDelay], ['align', props.align], ['width', props.width], ['touch', props.touch], ['className', props.cardClass]]) if (v != null && v !== '') o[k] = v;
       cur = O.hoverCard(wrap.value, o);
     };
     const stop = () => { const x = cur; cur = null; x?.destroy(); };
+    const isOpen = () => !!cur?.isOpen && cur.trigger === wrap.value;
     onMounted(() => {
       box = holder();
       start();
       watch(() => [props.delay, props.hideDelay, props.align, props.width, props.touch, props.cardClass], () => { stop(); start(); });
+      // after the render that teleported the #card slot into its holder
+      watch(() => client.value && props.open, (v) => { if (v === undefined || v === isOpen()) return; v ? cur?.open(wrap.value) : cur?.close(); }, { immediate: true, flush: 'post' });
     });
-    onBeforeUnmount(stop);
+    onBeforeUnmount(() => { quiet = true; stop(); });
     return () => h(props.as, { ref: wrap, 'data-gecko': 'HoverCard' }, [
       ...(slots.default?.() ?? []),
       client.value && box ? into(box, slots.card?.()) : null,
@@ -760,24 +783,28 @@ const SH_KEYS = ['targets', 'native', 'align', 'reset', 'words'];
  * elsewhere a panel with LINE, Facebook, X, email and "Copy link" (its icon turns into a drawn tick).
  * url / title / text: strings or () => string (default: the page). label, icon-only, variant ('' | 'primary' | 'ghost'),
  * size, targets (ids or { id, label, href, icon }), native ('mobile' | true | false), align, reset, words.
- * @share(target, sh), @open(panel), @close(). Template ref → { open(), close(), isOpen, el }.
+ * @share(target, sh), @open(panel), @close(). v-model:open (optional): the panel is open; it turns true / false as the
+ * panel opens and closes (before @open / @close); true opens the panel (never the device's own sheet).
+ * Template ref → { open(), close(), isOpen, el }.
  */
 export const ShareButton = defineComponent({
   name: 'ShareButton',
-  props: { ...anyProps('url', 'title', 'text', 'label', 'variant', 'size', 'targets', 'align', 'reset', 'words'), native: BS, iconOnly: B, onShare: Function, onOpen: Function, onClose: Function },
+  props: { ...anyProps('url', 'title', 'text', 'label', 'variant', 'size', 'targets', 'align', 'reset', 'words'), native: BS, iconOnly: B, onShare: Function, onOpen: Function, onClose: Function, open: B, 'onUpdate:open': Function },
   setup(props, { expose }) {
     const btn = ref(null);
-    let cur = null;
+    let cur = null, quiet = false;
+    const emit = (v) => { if (!quiet && props.open !== v) props['onUpdate:open']?.(v); };
     expose(handleProxy(() => cur, { get el() { return btn.value; } }));
     const val = (k) => () => { const v = props[k]; return typeof v === 'function' ? v() : v; };
     onMounted(() => {
       cur = O.shareButton(btn.value, {
         ...pick(props, SH_KEYS), url: val('url'), title: val('title'), text: val('text'),
-        onShare: (t, x) => props.onShare?.(t, x), onOpen: (p) => props.onOpen?.(p), onClose: () => props.onClose?.(),
+        onShare: (t, x) => props.onShare?.(t, x), onOpen: (p) => { emit(true); props.onOpen?.(p); }, onClose: () => { emit(false); props.onClose?.(); },
       });
       watch(() => pick(props, SH_KEYS), (o, was) => { if (!same(o, was)) cur?.update(o); }, { deep: true });
+      watch(() => props.open, (v) => { const x = cur; if (!x || v === undefined || v === x.isOpen) return; v ? x.open({ native: false }) : x.close(); }, { immediate: true, flush: 'post' });
     });
-    onBeforeUnmount(() => { const x = cur; cur = null; x?.destroy(); });
+    onBeforeUnmount(() => { quiet = true; const x = cur; cur = null; x?.destroy(); });
     return () => {
       const str = (k) => (typeof props[k] === 'string' ? props[k] : undefined);
       const v = outerOf(O.shareBtn({ url: str('url'), title: str('title'), text: str('text'), label: props.label, iconOnly: props.iconOnly, variant: props.variant, size: props.size, words: snap(props.words) }));
@@ -879,7 +906,8 @@ export const ReportDialog = defineComponent({
  * main one; or default-value). align ('end' | 'start'), variant ('' | 'primary' | 'dark' | 'ghost'), size, words
  * { more, group }. A new block draws it again; the rest changes in place.
  * @click(action, handle) (the main half; action = { id, label, icon } it does now), @select(item, handle),
- * @change(id, item, handle), @open(menuEl, handle), @close(handle).
+ * @change(id, item, handle), @open(menuEl, handle), @close(handle). v-model:open (optional): the menu is open; it turns
+ * true / false when the menu opens or closes by itself (before @open / @close).
  * Template ref → { value, isOpen, set(id), open(), close(), main, toggle, el }.
  */
 export const SplitButton = wired('SplitButton', {
@@ -895,6 +923,7 @@ export const SplitButton = wired('SplitButton', {
     s.update(patch);
     return true;
   },
+  open: { on: { onOpen: () => true, onClose: () => false }, read: (s) => s.isOpen, set: (s, v) => (v ? s.open() : s.close()) },
 });
 
 /* ---------------- background task ---------------- */

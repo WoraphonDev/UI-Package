@@ -55,6 +55,8 @@ export interface ShellWords {
   menu?: string; breadcrumb?: string; search?: string; searchPlaceholder?: string; searchKey?: string; theme?: string; themeTip?: string;
   bell?: string; primary?: string; tabs?: string; more?: string; sections?: string; shortcuts?: string; replay?: string; searchPages?: string;
   goTo?: string; toggleRail?: string; thisList?: string; close?: string;
+  /** Only the vanilla shell (createShell) draws these: an empty page's title and hint. */
+  empty?: string; emptyHint?: string;
 }
 /** What every part needs to know about the menu and where we are. */
 export interface ShellNavProps {

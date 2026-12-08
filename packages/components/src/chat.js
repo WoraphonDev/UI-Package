@@ -10,7 +10,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
 import { typing as typingDots } from './typing.js';
-import { uid } from './util.js';
+import { uid, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -30,12 +30,13 @@ const TICK = '<svg viewBox="0 0 26 24" aria-hidden="true" focusable="false"><pat
  *   time: (date) => '10:24',                        // how times are written
  *   words: { log, placeholder, send, newer, sending, sent, read, failed, retry, you },
  * })
- * c.add(message) · c.set(messages) · c.status(id, status) · c.typing(names | false) · c.send(text)
+ * c.add(message) · c.set(messages) · c.setItems(messages) · c.status(id, status) · c.typing(names | false) · c.send(text)
  * c.messages · c.scrollToEnd() · c.focus() · c.el · c.destroy()
  */
 export const chat = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { me: 'me', people: {}, messages: [], onSend: null, composer: true, avatars: true, time: null, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const people = Array.isArray(o.people) ? Object.fromEntries(o.people.map((p) => [p.id, p])) : { ...o.people };
@@ -190,11 +191,12 @@ export const chat = (el, opts = {}) => {
     el: root,
     get messages() { return msgs.map((m) => ({ ...m })); },
     add: (m) => add(m), set, status, send,
+    setItems: set,
     typing(names) { if (names === false || names == null || (Array.isArray(names) && !names.length)) dots.hide(); else { dots.show((Array.isArray(names) ? names : [names]).map((n) => people[n]?.name || n)); if (atEnd()) toEnd(); } return api; },
     scrollToEnd() { toEnd(); return api; },
     focus() { ta?.focus(); return api; },
     destroy() { dead = true; dots.destroy(); g.killTweensOf(scroller); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
   set(o.messages);
-  return api;
+  return own(el, api);
 };

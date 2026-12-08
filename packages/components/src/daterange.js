@@ -7,7 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak } from './util.js';
+import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const fmt = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
@@ -58,6 +58,7 @@ export const formatRange = (v, { locale = 'en-GB', count = 'days', words = {}, w
 export const dateRange = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const W = { ...WORDS, ...opts.words };
   const o = { mode: 'range', months: 1, locale: 'en-GB', weekStart: 1, count: 'days', minDays: 1, maxDays: 0, blockSpan: true, presets: [], ...opts };
   const single = o.mode === 'single';
@@ -293,5 +294,5 @@ export const dateRange = (el, opts = {}) => {
     destroy() { ac.abort(); ro.disconnect(); cancelAnimationFrame(raf); el.innerHTML = ''; },
   };
   render();
-  return api;
+  return own(el, api);
 };

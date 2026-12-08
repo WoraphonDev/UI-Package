@@ -7,6 +7,7 @@
    role="status". With reduced motion the dots only fade in turn and show / hide is a soft fade. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -28,11 +29,12 @@ const WORDS = {
  *   words: { anon, one, two, many },
  * })
  * t.show(names?) · t.hide() · t.toggle(on?) · t.set(names) (change who, while shown or not)
- * t.visible · t.text · t.root · t.destroy()
+ * t.visible · t.text · t.root (also t.el) · t.destroy()
  */
 export const typing = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { names: [], text: true, bubble: true, size: '', tone: 'muted', collapse: true, visible: false, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const list = (v) => (v == null || v === '' ? [] : (Array.isArray(v) ? v : [v]).map(String).filter(Boolean));
@@ -81,7 +83,7 @@ export const typing = (el, opts = {}) => {
   if (o.visible) { on = true; root.hidden = false; paint(); }
 
   const api = {
-    root,
+    root, el: root,
     get visible() { return on; },
     get text() { return words(); },
     show, hide,
@@ -89,5 +91,5 @@ export const typing = (el, opts = {}) => {
     set(who) { names = list(who); paint(); return api; },
     destroy() { dead = true; g.killTweensOf([root, bubble, textEl].filter(Boolean)); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

@@ -8,6 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, seg } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { yes: 'Included', no: 'Not included', choose: 'Choose', chosen: 'Chosen', recommended: 'Popular', plans: 'Plans' };
@@ -31,6 +32,7 @@ const TICK = '<svg class="gk-cmp__tick" viewBox="0 0 24 24" aria-hidden="true" f
 export const compareTable = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { plans: [], features: [], highlight: null, value: null, narrow: 620, onSelect: null, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const plans = o.plans || [];
@@ -160,5 +162,5 @@ export const compareTable = (el, opts = {}) => {
     select: (id) => select(id, { silent: true }),
     destroy() { dead = true; ro?.disconnect(); io?.disconnect(); stopTrack(); g.killTweensOf(band); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

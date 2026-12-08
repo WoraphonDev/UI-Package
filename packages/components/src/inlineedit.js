@@ -7,6 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { edit: 'Edit', save: 'Save', cancel: 'Cancel', saved: 'Saved', empty: 'Click to add', failed: "Couldn't save" };
@@ -29,6 +30,7 @@ const WORDS = { edit: 'Edit', save: 'Save', cancel: 'Cancel', saved: 'Saved', em
 export const inlineEdit = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: '', label: '', placeholder: '', multiline: false, blur: 'save', maxLength: null, validate: null, onSave: null, onChange: null, onCancel: null, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   let value = String(o.value ?? ''), editing = false, busy = false, dead = false;
@@ -140,5 +142,5 @@ export const inlineEdit = (el, opts = {}) => {
     set(v) { value = String(v ?? ''); paint(); if (editing) { field.value = value; fit(); } return api; },
     destroy() { dead = true; clearTimeout(msgTimer); g.killTweensOf([text, ok, no, msg]); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

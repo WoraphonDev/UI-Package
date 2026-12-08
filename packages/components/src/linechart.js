@@ -9,7 +9,7 @@
    and each point read out as the crosshair moves. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp, r2, money, uid, autoColor, speak } from './util.js';
+import { clamp, r2, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
@@ -106,11 +106,12 @@ const mk = (tag, attrs, parent) => {
  *   onPoint(index, info, chart)  // the crosshair moved (index -1 when it hides); info = { label, values }
  * })
  * chart.update({ labels, series })   // points morph to the new values; added / removed series fade
- * chart.highlight(index | -1) · chart.toggle(name, on?) → shown · chart.destroy()
+ * chart.highlight(index | -1) · chart.toggle(name, on?) → shown · chart.el · chart.destroy()
  */
 export const lineChart = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { labels: [], series: [], area: true, smooth: true, stacked: false, height: 240, yMin: null, yMax: null, ticks: 4,
     format: null, axisFormat: null, grid: true, dots: 'hover', tooltip: true, legend: true, label: '', words: null, onPoint: null, ...opts };
   const W = { ...WORDS, ...o.words };
@@ -503,6 +504,7 @@ export const lineChart = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get labels() { return labels.slice(); },
     get series() { return S.filter((s) => !s.leaving).map((s) => ({ name: s.name, data: s.b.slice(), shown: s.on })); },
     update(next = {}) {
@@ -540,5 +542,5 @@ export const lineChart = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

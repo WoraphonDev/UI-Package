@@ -13,7 +13,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, formatRange } from '../index.js';
 import { face, runBusy } from './busybtn.js';
-import { liveLine, money } from './util.js';
+import { liveLine, money, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -55,6 +55,7 @@ const WORDS = {
 export const bookBar = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { price: 0, unit: 'day', was: null, dates: null, count: 'days', total: null, note: '', cta: '', watch: null, root: null, below: 768,
     fixed: true, open: undefined, format: null, locale: undefined, words: null, onBook: null, onDates: null, onShow: null, onHide: null, ...opts };
   let W = { ...WORDS, ...o.words, units: { ...WORDS.units, ...o.words?.units } };
@@ -198,5 +199,5 @@ export const bookBar = (el, opts = {}) => {
   mqSetup();
   watchSetup();
   apply(false);
-  return api;
+  return own(el, api);
 };

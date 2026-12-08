@@ -12,7 +12,7 @@
    amount, the target and the state. Reduced motion: no counting, gliding or confetti. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp, fill, speak } from './util.js';
+import { clamp, fill, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -46,6 +46,7 @@ const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pat
 export const goalBar = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: 0, target: 100, mode: 'goal', warnAt: 0.8, milestones: [], expected: null, format: null, title: '', showTarget: true, celebrate: true, words: null, onReach: null, onOver: null, onMilestone: null, onChange: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let value = +o.value || 0, root, bar, amt, fillEl, over, ghost, status, plan, labelsBox, pins = [], labels = [], tPin, ePin, live;
@@ -229,5 +230,5 @@ export const goalBar = (el, opts = {}) => {
     ro.observe(el);
   }
   document.fonts?.ready?.then(() => { if (!dead) { measure(); placeLabels(); } });
-  return api;
+  return own(el, api);
 };

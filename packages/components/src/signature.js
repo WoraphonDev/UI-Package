@@ -6,7 +6,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Signature', hint: 'Sign here', undo: 'Undo last stroke', clear: 'Clear signature', signed: 'Signed', empty: 'Not signed yet', cleared: 'Signature cleared' };
@@ -30,6 +30,7 @@ const WORDS = { label: 'Signature', hint: 'Sign here', undo: 'Undo last stroke',
 export const signaturePad = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const W = { ...WORDS, ...opts.words };
   const o = { color: 'currentColor', width: [1.2, 3.6], pressure: true, guide: true, tools: true, readOnly: false, ...opts };
   const [wMin, wMax] = o.width;
@@ -210,5 +211,5 @@ export const signaturePad = (el, opts = {}) => {
     destroy() { ac.abort(); ro.disconnect(); mo?.disconnect(); replaying?.kill(); el.innerHTML = ''; },
   };
   size();
-  return api;
+  return own(el, api);
 };

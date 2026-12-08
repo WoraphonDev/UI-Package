@@ -222,6 +222,21 @@ export default [
     },
   },
   {
+    name: 'Menu · v-model:open',
+    template: `<Menu v-model:open="open" :items="[{ label: 'Edit' }, { label: 'Delete' }]"><Button class="trigger">More</Button></Menu><output>{{ open }}</output>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      await t.click('.trigger'); await t.sleep(400);
+      if (!$('.gk-pop.gk-pop--menu') || t.state.open.value !== true || t.$('output')!.textContent !== 'true') return 'a click did not set v-model:open to true';
+      $$('.gk-pop--menu .gk-menu__item')[0].click(); await t.sleep(400);
+      if ($('.gk-pop') || t.state.open.value !== false) return 'a pick did not set v-model:open to false';
+      t.state.open.value = true; await t.tick(); await t.sleep(400);
+      if (!$('.gk-pop.gk-pop--menu')) return 'open = true did not open it';
+      t.state.open.value = false; await t.tick(); await t.sleep(400);
+      if ($('.gk-pop')) return 'open = false did not close it';
+    },
+  },
+  {
     name: 'ContextMenu',
     template: `<ContextMenu ref="cm" as="ul" class="rows" selector="[data-row]" :items="items" @select="(it, el) => log('select', it.label, el.dataset.row, it.checked)">
         <li data-row="1">Honda Click</li><li data-row="2">Yamaha NMAX</li>
@@ -475,6 +490,25 @@ export default [
     },
   },
   {
+    name: 'ContextMenu · v-model:open',
+    template: `<ContextMenu v-model:open="open" class="rows" :items="[{ label: 'Rename' }, { label: 'Delete' }]" @close="log('close')"><p>Honda Click</p></ContextMenu><output>{{ open }}</output>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      const box = t.$('.rows')!, r = box.getBoundingClientRect();
+      box.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: r.left + 10, clientY: r.top + 5 }));
+      await t.sleep(400);
+      if (!$('.gk-pop.gk-ctx') || t.state.open.value !== true) return 'right-click did not set v-model:open to true';
+      t.state.open.value = false; await t.tick(); await t.sleep(500);
+      if ($('.gk-pop.gk-ctx')) return 'open = false did not close it';
+      if (JSON.stringify(t.logged) !== '[["close"]]') return 'close: ' + JSON.stringify(t.logged);
+      t.state.open.value = true; await t.tick(); await t.sleep(400);
+      const m = $('.gk-pop.gk-ctx');
+      if (!m) return 'open = true did not open it';
+      m.querySelector<HTMLElement>('.gk-ctx__item')!.click(); await t.sleep(500);
+      if ($('.gk-pop.gk-ctx') || t.state.open.value !== false) return 'a pick did not set v-model:open to false';
+    },
+  },
+  {
     name: 'HoverCard · open by ref, card slot',
     template: `<p>Booked by <HoverCard ref="hc" @open="log('open')" @close="log('close')"><a href="#pim" class="who">Pim Wong</a>
         <template #card><HoverCardBody title="Pim Wong" sub="Design lead" tone="rose" :meta="[['Rides', '12']]" /></template></HoverCard>
@@ -489,6 +523,21 @@ export default [
       await t.click('.close'); await t.sleep(500);
       const c2 = document.querySelector<HTMLElement>('.gk-hcard');
       if (c2 && c2.offsetParent && getComputedStyle(c2).visibility !== 'hidden') return 'did not close';
+    },
+  },
+
+  {
+    name: 'HoverCard · v-model:open',
+    template: `<p>Booked by <HoverCard v-model:open="open" @close="log('close')"><a href="#pim" class="who">Pim Wong</a>
+        <template #card><b class="in-card">Pim Wong</b></template></HoverCard></p><output>{{ open }}</output>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      t.state.open.value = true; await t.tick(); await t.sleep(500);
+      if (!document.querySelector('.gk-hcard .in-card')) return 'open = true did not open the card with its content';
+      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      await t.sleep(500);
+      if (t.state.open.value !== false || t.$('output')!.textContent !== 'false') return 'closing did not set v-model:open to false';
+      if (JSON.stringify(t.logged) !== '[["close"]]') return 'close: ' + JSON.stringify(t.logged);
     },
   },
 
@@ -513,6 +562,22 @@ export default [
       if (!$('.gk-share__t--email')?.getAttribute('href')!.includes(encodeURIComponent('https://rent.example/bikes/8'))) return 'panel did not use the new url';
       $<HTMLElement>('.gk-share__t--line')!.focus(); await t.key($('.gk-share__t--line'), 'Escape'); await t.sleep(500);
       if ($('.gk-share')) return 'Esc did not close';
+    },
+  },
+  {
+    name: 'ShareButton · v-model:open',
+    template: `<ShareButton v-model:open="open" url="https://rent.example/bikes/7" :native="false" :targets="['line', 'copy']" @close="log('close')" /><output>{{ open }}</output>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      await t.click('button[data-share]'); await t.sleep(400);
+      if (!$('.gk-share') || t.state.open.value !== true) return 'a click did not set v-model:open to true';
+      t.state.open.value = false; await t.tick(); await t.sleep(500);
+      if ($('.gk-share')) return 'open = false did not close it';
+      if (JSON.stringify(t.logged) !== '[["close"]]') return 'close: ' + JSON.stringify(t.logged);
+      t.state.open.value = true; await t.tick(); await t.sleep(400);
+      if (!$('.gk-share')) return 'open = true did not open it';
+      $<HTMLElement>('.gk-share__t--line')!.focus(); await t.key($('.gk-share__t--line'), 'Escape'); await t.sleep(500);
+      if ($('.gk-share') || t.state.open.value !== false) return 'Esc did not set v-model:open to false';
     },
   },
   {
@@ -645,6 +710,22 @@ export default [
       if (t.$('.gk-splitbtn__label')!.textContent !== 'Book') return 'without remember the label changed';
       await t.click('.sm'); await t.tick();
       if (t.$('div.gk-splitbtn') !== g || !t.$('.gk-splitbtn__main.gk-btn--sm')) return 'size not changed in place';
+    },
+  },
+  {
+    name: 'SplitButton · v-model:open',
+    template: `<SplitButton v-model:open="open" label="Book" :items="[{ id: 'hold', label: 'Hold for 24 h' }, { id: 'quote', label: 'Send a quote' }]" @close="log('close')" /><output>{{ open }}</output>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      await t.click('.gk-splitbtn__more'); await t.sleep(350);
+      if (!$('.gk-pop--split') || t.state.open.value !== true) return 'the ▾ did not set v-model:open to true';
+      $$('.gk-pop--split .gk-menu__item')[0].click(); await t.sleep(400);
+      if ($('.gk-pop--split') || t.state.open.value !== false) return 'a pick did not set v-model:open to false';
+      if (t.logged.filter((l) => l[0] === 'close').length !== 1) return 'close: ' + JSON.stringify(t.logged);
+      t.state.open.value = true; await t.tick(); await t.sleep(350);
+      if (!$('.gk-pop--split')) return 'open = true did not open it';
+      t.state.open.value = false; await t.tick(); await t.sleep(400);
+      if ($('.gk-pop--split')) return 'open = false did not close it';
     },
   },
   {

@@ -7,7 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
-import { fold, uid, HUES, flipMove, speak } from './util.js';
+import { fold, uid, HUES, flipMove, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -40,11 +40,12 @@ const normal = (list) => (list || []).map((x) => (typeof x === 'object' && x ? {
  *   onChange(values, options, ms), onCreate(option, ms)
  * })
  * ms.value · ms.selected · ms.set(values) · ms.add(value) · ms.remove(value) · ms.clear() · ms.open() · ms.close()
- * ms.setOptions(list) · ms.focus() · ms.destroy()
+ * ms.setOptions(list) (or ms.setItems(list)) · ms.focus() · ms.destroy()
  */
 export const multiSelect = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { options: [], value: [], placeholder: null, max: 0, creatable: false, closeOnSelect: false, name: '', disabled: false, onChange: null, onCreate: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
@@ -300,6 +301,7 @@ export const multiSelect = (el, opts = {}) => {
     close() { close(); return api; },
     focus() { input.focus(); return api; },
     setOptions(list2) { options = normal(list2); sel = sel.filter((v) => find(v)); chips().forEach((c) => { if (!find(c.dataset.v)) c.remove(); }); sync(); if (isOpen) render(); return api; },
+    setItems: (list2) => api.setOptions(list2),
     destroy() { ac.abort(); g.killTweensOf(list); el.innerHTML = ''; },
   };
 
@@ -307,5 +309,5 @@ export const multiSelect = (el, opts = {}) => {
   sel = [...new Set((o.value || []).map(String))].filter((v) => find(v)).slice(0, o.max || Infinity);
   sel.forEach((v) => { const t = document.createElement('template'); t.innerHTML = chipHTML(find(v)); box.insertBefore(t.content.firstElementChild, input); });
   sync();
-  return api;
+  return own(el, api);
 };

@@ -192,6 +192,26 @@ export default [
     },
   },
   {
+    name: 'SpeedDial · v-model:open',
+    template: `<div style="position: relative; height: 260px">
+        <SpeedDial v-model:open="open" :actions="acts" @toggle="(o) => log('toggle', o)" />
+        <button type="button" class="shut" @click="open = false">shut</button><output>{{ open }}</output>
+      </div>`,
+    setup: () => ({ acts: ACTS, open: ref(false) }),
+    async check(root, t) {
+      const fab = t.$('.gk-sdial__fab')!;
+      await t.click(fab); await t.sleep(300);
+      if (t.state.open.value !== true || t.$('output')!.textContent !== 'true') return 'opening did not set v-model:open to true';
+      if (JSON.stringify(t.logged) !== '[["toggle",true]]') return 'toggle: ' + JSON.stringify(t.logged);
+      await t.click('.shut'); await t.tick(); await t.sleep(400);
+      if (fab.getAttribute('aria-expanded') !== 'false') return 'open = false did not close it';
+      t.state.open.value = true; await t.tick(); await t.sleep(300);
+      if (fab.getAttribute('aria-expanded') !== 'true') return 'open = true did not open it';
+      await t.click(fab); await t.sleep(400);
+      if (t.state.open.value !== false || fab.getAttribute('aria-expanded') !== 'false') return 'closing did not set v-model:open to false';
+    },
+  },
+  {
     name: 'Typing',
     template: `<Typing ref="r" :visible="on" :names="who" />
       <button type="button" class="show" @click="on = !on">show</button><button type="button" class="two" @click="who = ['Pim', 'Mali']">two</button>`,

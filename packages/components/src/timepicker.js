@@ -6,7 +6,7 @@
    old time to the new one, stretching a little on the way; taken times are crossed out. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp } from './util.js';
+import { clamp, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Time', hours: 'Hours', minutes: 'Minutes', period: 'AM or PM', am: 'AM', pm: 'PM', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', taken: 'Not available', none: 'No times left' };
@@ -39,6 +39,7 @@ export const formatTime = (t, { hour12 = false, am = 'AM', pm = 'PM' } = {}) => 
 export const timePicker = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const wheel = (opts.look || 'wheel') !== 'slots';
   const o = { look: wheel ? 'wheel' : 'slots', value: null, step: wheel ? 5 : 30, min: '00:00', max: '23:59', disabled: null, hour12: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
@@ -290,5 +291,5 @@ export const timePicker = (el, opts = {}) => {
     format: (t) => formatTime(t ?? api.value, { hour12: o.hour12, am: W.am, pm: W.pm }),
     destroy() { ac.abort(); g.killTweensOf(el.querySelectorAll('*')); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

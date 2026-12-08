@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { liveLine } from './util.js';
+import { liveLine, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -36,12 +36,13 @@ const WORDS = {
  *   onChange(items, tray), onCompare(items, tray), onFull(item, tray)
  * })
  * tray.items · tray.has(id) · tray.add(item, fromEl?) → true | false (full / already in) · tray.remove(id)
- * tray.toggle(item, fromEl?) → true when it is in afterwards · tray.clear() · tray.set(items) · tray.update(opts)
+ * tray.toggle(item, fromEl?) → true when it is in afterwards · tray.clear() · tray.set(items) · tray.setItems(items) · tray.update(opts)
  * tray.el · tray.destroy()
  */
 export const compareTray = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { items: [], max: 3, minimum: 2, fixed: true, words: null, onChange: null, onCompare: null, onFull: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let items = (o.items || []).slice(0, Math.max(1, o.max));
@@ -224,6 +225,7 @@ export const compareTray = (el, opts = {}) => {
       paintSlots(); paintBar(); showTray(items.length > 0);
       return api;
     },
+    setItems(list) { return api.set(list); },
     update(next = {}) {
       o = { ...o, ...next };
       W = { ...WORDS, ...o.words };
@@ -240,5 +242,5 @@ export const compareTray = (el, opts = {}) => {
     },
   };
   paintSlots(); paintBar(); showTray(items.length > 0, false);
-  return api;
+  return own(el, api);
 };

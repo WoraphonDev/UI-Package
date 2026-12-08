@@ -10,7 +10,7 @@
    and a move to a new stage is announced. With reduced motion the stages just change. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { fill, speak } from './util.js';
+import { fill, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -43,6 +43,7 @@ const BANG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pat
 export const tracker = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { stages: [], value: null, finish: true, direction: 'auto', minStage: 120, size: '', words: null, onChange: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let idx = 0, root, list, rail, railFill, mover, live, items = [], vertical = false, tl = null, ro = null, raf = 0, dead = false;
@@ -197,5 +198,5 @@ export const tracker = (el, opts = {}) => {
   }
   // fonts arriving late change the text height (vertical spacing): measure once more when they are in
   document.fonts?.ready?.then(() => { if (!dead) settle(); });
-  return api;
+  return own(el, api);
 };

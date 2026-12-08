@@ -1004,6 +1004,21 @@ export default [
     },
   },
   {
+    name: 'SavedSearch · v-model:open',
+    template: `<SavedSearch v-model:open="open" :filters="['Scooter']" @open="log('open')" @close="log('close')" /><output>{{ open }}</output>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      await t.click('.gk-svs__pill'); await t.sleep(600);
+      if (t.state.open.value !== true || t.$('output')!.textContent !== 'true') return 'opening did not set v-model:open to true';
+      if (JSON.stringify(t.logged) !== '[["open"]]') return 'open: ' + JSON.stringify(t.logged);
+      t.state.open.value = false; await t.tick(); await t.sleep(600);
+      if (JSON.stringify(t.logged) !== '[["open"],["close"]]') return 'open = false did not close it: ' + JSON.stringify(t.logged);
+      t.state.open.value = true; await t.tick(); await t.sleep(600);
+      if (t.logged.length !== 3 || t.logged[2][0] !== 'open') return 'open = true did not open it: ' + JSON.stringify(t.logged);
+      t.state.open.value = false; await t.tick(); await t.sleep(600);
+    },
+  },
+  {
     name: 'OfferBox · v-model, chips, send, status prop',
     template: `<OfferBox v-model="offer" :asking="250" :units="7" :min="200" :status="status" :counter="240" :format="(n) => '฿' + n"
       @send="(o) => { log('send', o.amount, o.total); return true }" />`,

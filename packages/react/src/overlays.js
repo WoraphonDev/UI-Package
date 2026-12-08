@@ -16,7 +16,7 @@ import * as O from '@gecko-ui-kit/overlays';
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { h, cx, same, useLatest, useControllable, useIsoLayoutEffect, enhancer, mounted } from './core.js';
-import { deref, liveOptions, useHandleRef, useMarkup, splitAttrs } from './internal.js';
+import { deref, liveOptions, useHandleRef, useMarkup, splitAttrs, openTeller, openChangeMount } from './internal.js';
 import { withDefault, viaUpdate } from './update.js';
 
 const { g, RM, D } = M;
@@ -39,17 +39,17 @@ const isText = (x) => typeof x === 'string' || typeof x === 'number';
 
 /* ---------- modal and drawer ---------- */
 /* The shared part of Modal and Drawer (kind 'modal' | 'drawer'): the holders React draws into, the layer that opens
-   when `open` turns true and closes (animated) when it turns false, onClose when it closes from inside, the aria name,
+   when `open` turns true and closes (animated) when it turns false, onClose + onOpenChange(false) when it closes from inside, the aria name,
    the ✕ label, and the sub / footer rows that may change while it is open.
      create(options) → the layer (O.modal / O.drawer with the kind's own options)
      onMount(el, holders) after the common parts are in · sync(el) after every render while it is open
    Returns the holders while there is something to draw (open or closing), else null. */
-function useLayer(kind, { open, onClose, title, sub, footer, words }, { head = false, create, onMount, sync }) {
+function useLayer(kind, { open, onClose, onOpenChange, title, sub, footer, words }, { head = false, create, onMount, sync }) {
   const client = useClient();
   const box = useRef(null);
   if (client && !box.current) box.current = { ...(head ? { head: holder('span') } : null), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() };
   const layer = useRef(null), alive = useRef(false), force = useForce();
-  const cb = useLatest({ onClose });
+  const cb = useLatest({ onClose, onOpenChange });
   const titleId = useId();
 
   useIsoLayoutEffect(() => {
@@ -67,7 +67,7 @@ function useLayer(kind, { open, onClose, title, sub, footer, words }, { head = f
         onMount?.(el, b);
       },
       onClose: () => {
-        if (layer.current === l) { layer.current = null; cb.current.onClose?.(); }
+        if (layer.current === l) { layer.current = null; cb.current.onClose?.(); cb.current.onOpenChange?.(false); }
         if (!layer.current) { alive.current = false; force(); }
       },
     });
@@ -95,12 +95,13 @@ function useLayer(kind, { open, onClose, title, sub, footer, words }, { head = f
  *   …any React content…
  * </Modal>
  * Opens when `open` turns true (zooms out of `anchor` if given; bottom sheet on phones) and closes, animated,
- * when it turns false. Closing from inside (✕, scrim, Esc) calls onClose: set open to false there.
+ * when it turns false. Closing from inside (✕, scrim, Esc) calls onClose, then onOpenChange(false): set open to false
+ * in either (open + onOpenChange works like Popover and ReportDialog).
  * title, sub and footer may change while it is open; title and sub may be text or React nodes.
  * words: { close } — the ✕ button's label (default 'Close'), e.g. words={{ close: 'ปิด' }}.
  */
-export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, footer, words, children }) {
-  const b = useLayer('modal', { open, onClose, title, sub, footer, words }, {
+export function Modal({ open, onClose, onOpenChange, title = '', sub = '', size = '', anchor, footer, words, children }) {
+  const b = useLayer('modal', { open, onClose, onOpenChange, title, sub, footer, words }, {
     create: (o) => O.modal({ ...o, size, anchor: deref(anchor) }),
     onMount: (el, x) => { x.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true }); },
     sync: (el) => { el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; },
@@ -113,10 +114,11 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
  * <Drawer open={open} onClose={() => setOpen(false)} title="Somchai K." sub="Customer since 2023"
  *         head={<Avatar …/>} side="right" footer={<Button>Message</Button>}>…</Drawer>
  * Slides in from the side (a bottom sheet on phones); its content drifts up as it lands. Opening a drawer
- * closes any other drawer. Closing from inside (✕, scrim, Esc) calls onClose. words: { close } — the ✕ button's label.
+ * closes any other drawer. Closing from inside (✕, scrim, Esc) calls onClose, then onOpenChange(false).
+ * words: { close } — the ✕ button's label.
  */
-export function Drawer({ open, onClose, title = '', sub = '', head, side = 'right', footer, words, children }) {
-  const b = useLayer('drawer', { open, onClose, title, sub, footer, words }, {
+export function Drawer({ open, onClose, onOpenChange, title = '', sub = '', head, side = 'right', footer, words, children }) {
+  const b = useLayer('drawer', { open, onClose, onOpenChange, title, sub, footer, words }, {
     head: true,
     create: (o) => O.drawer({ ...o, side }),
     onMount: (el, x) => {
@@ -227,24 +229,27 @@ const menuItems = (items, onPick) => (items || []).filter((it) => it != null && 
  * </Menu>
  * A popover with a list of actions that slide in; ↑ ↓ move between them. Picking one closes the menu, then
  * calls item.run(trigger) and onSelect(item, index). { section } is a heading, '-' a line.
- * ref → { open(), close(), isOpen }.
+ * onOpenChange(open) when it opens and when it closes. ref → { open(), close(), isOpen }.
  */
-export const Menu = forwardRef(function Menu({ items = [], onSelect, align = 'start', className = '', label = '', children }, ref) {
+export const Menu = forwardRef(function Menu({ items = [], onSelect, onOpenChange, align = 'start', className = '', label = '', children }, ref) {
   const wrap = useRef(null), layer = useRef(null);
-  const latest = useLatest({ items, onSelect, align, className, label });
+  const latest = useLatest({ items, onSelect, onOpenChange, align, className, label });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => latest.current.onOpenChange);
   const show = () => {
     const anchor = wrap.current?.firstElementChild; if (!anchor) return;
     const p = latest.current;
     O.bindEscape();
     const l = O.menu(anchor, menuItems(p.items, (it, i, a) => { it.run?.(a); latest.current.onSelect?.(it, i); }), {
-      align: p.align, className: p.className, label: p.label, onClose: () => { if (layer.current === l) layer.current = null; },
+      align: p.align, className: p.className, label: p.label, onClose: () => { if (layer.current === l) { layer.current = null; tell.current(false); } },
     });
     layer.current = l;
+    if (l) tell.current(true);
   };
-  const hide = () => { const l = layer.current; layer.current = null; l?.close(); };
+  /** quiet: unmounting, so the app is not told. */
+  const hide = (quiet) => { const l = layer.current; layer.current = null; l?.close(); if (l && quiet !== true) tell.current(false); };
   const isOpen = () => !!layer.current && !layer.current.closing;
-  useImperativeHandle(ref, () => ({ open: () => { if (!isOpen()) show(); }, close: hide, get isOpen() { return isOpen(); } }), []);
-  useEffect(() => hide, []);
+  useImperativeHandle(ref, () => ({ open: () => { if (!isOpen()) show(); }, close: () => hide(), get isOpen() { return isOpen(); } }), []);
+  useEffect(() => () => hide(true), []);
   return h(Trigger, { ref: wrap, 'data-gecko': 'Menu', onClick: (e) => { if (e.defaultPrevented) return; isOpen() ? hide() : show(); } }, children);
 });
 
@@ -268,11 +273,13 @@ const ctxCopy = (list, onPick) => (list || []).map((it) => {
  * submenus ({ items }), ticks ({ checked }), sections ({ section }) and lines ('-'). items may be a list or
  * (event, el) => list (return [] for the browser's own menu). Picking calls item.run(el, item) and
  * onSelect(item, el); for a checked item, item.checked is already flipped.
- * as="tbody" changes the wrapper element. ref → { open(x, y, el?), close(), isOpen, menu, el }.
+ * onOpen(el) / onClose(el), and onOpenChange(open) after each. as="tbody" changes the wrapper element.
+ * ref → { open(x, y, el?), close(), isOpen, menu, el }.
  */
-export const ContextMenu = forwardRef(function ContextMenu({ items, onSelect, onOpen, onClose, selector, longPress, nativeOnShift, icons, shortcuts, words, as = 'div', children, ...rest }, ref) {
+export const ContextMenu = forwardRef(function ContextMenu({ items, onSelect, onOpen, onClose, onOpenChange, selector, longPress, nativeOnShift, icons, shortcuts, words, as = 'div', children, ...rest }, ref) {
   const el = useRef(null), cur = useRef(null);
-  const latest = useLatest({ items, onSelect, onOpen, onClose });
+  const latest = useLatest({ items, onSelect, onOpen, onClose, onOpenChange });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => latest.current.onOpenChange);
   const v = useVersion({ selector, longPress, nativeOnShift, icons, shortcuts, words });
   useImperativeHandle(ref, () => ({
     open: (x, y, target) => cur.current?.open(x, y, target),
@@ -287,7 +294,7 @@ export const ContextMenu = forwardRef(function ContextMenu({ items, onSelect, on
       const it = latest.current.items;
       return ctxCopy(typeof it === 'function' ? it(event, target) : it, pick);
     };
-    const opts = { onOpen: (x) => latest.current.onOpen?.(x), onClose: (x) => latest.current.onClose?.(x) };
+    const opts = { onOpen: (x) => { latest.current.onOpen?.(x); tell.current(true); }, onClose: (x) => { latest.current.onClose?.(x); tell.current(false); } };
     const o = { selector, longPress, nativeOnShift, icons, shortcuts, words };
     for (const k in o) if (o[k] !== undefined) opts[k] = o[k];
     const cm = O.contextMenu(el.current, source, opts);
@@ -436,10 +443,11 @@ export const LoadingBar = forwardRef(function LoadingBar({ active, ...options },
  *   onSelect={(item) => …} />
  * The ⌘K search window: arrow keys move a stretchy highlight, Enter picks, Esc closes. search(q) gets the
  * lowercased text and returns groups; picking an item closes the palette, then calls item.run() and onSelect(item).
+ * Closing by itself calls onClose, then onOpenChange(false).
  */
-export function CommandPalette({ open, onClose, onSelect, search, placeholder = 'Search…', emptyTitle, emptyBody }) {
+export function CommandPalette({ open, onClose, onOpenChange, onSelect, search, placeholder = 'Search…', emptyTitle, emptyBody }) {
   const layer = useRef(null);
-  const latest = useLatest({ onClose, onSelect, search });
+  const latest = useLatest({ onClose, onOpenChange, onSelect, search });
   useIsoLayoutEffect(() => {
     if (!open) return;
     O.bindEscape();
@@ -454,7 +462,7 @@ export function CommandPalette({ open, onClose, onSelect, search, placeholder = 
     if (emptyBody != null) opts.emptyBody = emptyBody;
     const l = O.palette(opts);
     if (!l) return;     // another palette is open
-    l.onClose = () => { if (layer.current === l) { layer.current = null; latest.current.onClose?.(); } };
+    l.onClose = () => { if (layer.current === l) { layer.current = null; latest.current.onClose?.(); latest.current.onOpenChange?.(false); } };
     layer.current = l;
     return () => { if (layer.current === l) { layer.current = null; l.close(); } };
   }, [open]);
@@ -471,15 +479,16 @@ const TOUR_OPTS = ['placement', 'padding', 'radius', 'backdrop', 'scroll', 'word
  * ]} />
  * Dims the page except a spotlight around each stop; a bubble explains it. ← → move, Esc ends.
  * target: a ref, an element or a selector (not on the page → skipped). content: React nodes instead of text.
- * onStep(index, step) · onEnd(finished) (finished = Done on the last step). Setting open to false ends it.
+ * onStep(index, step) · onEnd(finished) (finished = Done on the last step), then onOpenChange(false). Setting open to
+ * false ends it (quietly).
  * ref → { start(i), next(), prev(), go(i), stop(), index, active }.
  */
-export const Tour = forwardRef(function Tour({ steps = [], open = false, start = 0, onStep, onEnd, ...rest }, ref) {
+export const Tour = forwardRef(function Tour({ steps = [], open = false, start = 0, onStep, onEnd, onOpenChange, ...rest }, ref) {
   const client = useClient();
   const holders = useRef([]);
   if (client) steps.forEach((s, i) => { if (s?.content != null && !holders.current[i]) holders.current[i] = holder(); });
   const cur = useRef(null), quiet = useRef(false);
-  const latest = useLatest({ steps, onStep, onEnd });
+  const latest = useLatest({ steps, onStep, onEnd, onOpenChange });
   const o = {}; TOUR_OPTS.forEach((k) => { if (rest[k] !== undefined) o[k] = rest[k]; });
   const v = useVersion({ steps: steps.map((s) => { if (!s) return s; const { content, ...x } = s; return { ...x, content: content != null }; }), o });
   const optsRef = useLatest(o);
@@ -502,7 +511,7 @@ export const Tour = forwardRef(function Tour({ steps = [], open = false, start =
     const t = O.tour(list, {
       ...optsRef.current, start: false,
       onStep: (i) => latest.current.onStep?.(i, latest.current.steps[i]),
-      onEnd: (finished) => { if (!quiet.current) latest.current.onEnd?.(finished); },
+      onEnd: (finished) => { if (!quiet.current) { latest.current.onEnd?.(finished); latest.current.onOpenChange?.(false); } },
     });
     cur.current = t;
     return () => { if (cur.current === t) cur.current = null; t.destroy(); };
@@ -530,15 +539,16 @@ const lbItems = (items) => (items || []).map((it) => {
  *   items={photos.map((p, k) => ({ src: p.big, alt: p.alt, caption: p.caption, from: thumbs.current[k] }))} />
  * Full-screen images that grow out of their thumbnail (`from`: an element, a ref or a selector) and shrink back
  * on close. Swipe or ← → between them; double-tap, pinch or Ctrl + wheel zooms; drag down closes.
- * onChange(index) · onClose(index) (✕, Esc, drag down): set open to false there. Changing index moves it.
+ * onChange(index) · onClose(index) (✕, Esc, drag down), then onOpenChange(false): set open to false there.
+ * Changing index moves it.
  */
-export function Lightbox({ items = [], open = false, index = 0, onClose, onChange, zoom, maxZoom, words }) {
+export function Lightbox({ items = [], open = false, index = 0, onClose, onOpenChange, onChange, zoom, maxZoom, words }) {
   const cur = useRef(null);
-  const latest = useLatest({ items, onClose, onChange, index });
+  const latest = useLatest({ items, onClose, onOpenChange, onChange, index });
   useIsoLayoutEffect(() => {
     if (!open) return;
     O.bindEscape();
-    const o = { start: latest.current.index, onChange: (i) => latest.current.onChange?.(i), onClose: (i) => { if (cur.current === lb) { cur.current = null; latest.current.onClose?.(i); } } };
+    const o = { start: latest.current.index, onChange: (i) => latest.current.onChange?.(i), onClose: (i) => { if (cur.current === lb) { cur.current = null; latest.current.onClose?.(i); latest.current.onOpenChange?.(false); } } };
     if (zoom !== undefined) o.zoom = zoom;
     if (maxZoom !== undefined) o.maxZoom = maxZoom;
     if (words !== undefined) o.words = words;
@@ -557,9 +567,18 @@ export function Lightbox({ items = [], open = false, index = 0, onClose, onChang
  * </LightboxGallery>
  * Same as lightboxAll(el): clicking an element with data-lightbox opens every element with the same value as
  * one gallery (image: href, data-src or the inner <img>; caption: data-caption or title).
+ * onChange(index), onClose(index), onOpenChange(open) (true on the click that opens it, false once it closed).
  */
-export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightboxAll(el, o), {
-  options: ['selector', 'zoom', 'maxZoom', 'words', 'onChange', 'onClose'],
+export const LightboxGallery = enhancer('LightboxGallery', (el, o) => {
+  if (!('onOpenChange' in o)) return O.lightboxAll(el, o);
+  const { onOpenChange, onClose, ...x } = o;
+  const tell = openTeller(() => onOpenChange), sel = x.selector || '[data-lightbox]';
+  const click = (e) => { const t = e.target.closest?.(sel); if (t && el.contains(t)) tell(true); };
+  el.addEventListener('click', click);
+  const off = O.lightboxAll(el, { ...x, onClose: (i) => { onClose?.(i); tell(false); } });
+  return () => { el.removeEventListener('click', click); off(); };
+}, {
+  options: ['selector', 'zoom', 'maxZoom', 'words', 'onChange', 'onClose', 'onOpenChange'],
 });
 
 /* ---------- hover card ---------- */
@@ -568,14 +587,15 @@ export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightbox
  * <HoverCard content={<ProfileCard person={p} />}><a href={`/people/${p.id}`}>{p.name}</a></HoverCard>
  * Same as hoverCard(): rest the pointer (or keyboard focus) on the children and a small card grows out of them
  * with `content`; between two HoverCards the open card glides across. delay (450 ms), hideDelay (220 ms),
- * align ('start' | 'center' | 'end'), width (300), touch (false), className, onOpen(), onClose().
+ * align ('start' | 'center' | 'end'), width (300), touch (false), className, onOpen(), onClose(), onOpenChange(open).
  * Use HoverCardBody for the ready-made avatar / name / rows layout. ref → { open(), close(), isOpen, el }.
  */
-export const HoverCard = forwardRef(function HoverCard({ content, as = 'span', delay, hideDelay, align, width, touch, className: cardClass, onOpen, onClose, children, ...rest }, ref) {
+export const HoverCard = forwardRef(function HoverCard({ content, as = 'span', delay, hideDelay, align, width, touch, className: cardClass, onOpen, onClose, onOpenChange, children, ...rest }, ref) {
   const client = useClient();
   const wrap = useRef(null), box = useRef(null), cur = useRef(null);
   if (client && !box.current) box.current = holder();
-  const latest = useLatest({ onOpen, onClose });
+  const latest = useLatest({ onOpen, onClose, onOpenChange });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => latest.current.onOpenChange);
   useImperativeHandle(ref, () => ({
     open: () => cur.current?.open(wrap.current), close: () => cur.current?.close(),
     get isOpen() { return !!cur.current?.isOpen && cur.current.trigger === wrap.current; }, get el() { return wrap.current; },
@@ -583,7 +603,7 @@ export const HoverCard = forwardRef(function HoverCard({ content, as = 'span', d
   useIsoLayoutEffect(() => {
     if (!client) return;
     O.bindEscape();
-    const o = { content: () => box.current, onOpen: () => latest.current.onOpen?.(), onClose: () => latest.current.onClose?.() };
+    const o = { content: () => box.current, onOpen: () => { latest.current.onOpen?.(); tell.current(true); }, onClose: () => { latest.current.onClose?.(); tell.current(false); } };
     if (delay != null) o.delay = delay;
     if (hideDelay != null) o.hideDelay = hideDelay;
     if (align) o.align = align;
@@ -627,12 +647,13 @@ const shareGlyph = () => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, f
  * pops out with LINE, Facebook, X, email and "Copy link" (its icon turns into a tick). url / title / text: a string or
  * () => string (default: the page). targets, native ('mobile' | true | false), align, reset, words.
  * label, iconOnly, variant ('' | 'primary' | 'ghost'), size, or your own children instead of the label.
- * onShare(target, sh), onOpen(panel), onClose(). ref → { open(), close(), isOpen, el }.
+ * onShare(target, sh), onOpen(panel), onClose(), onOpenChange(open). ref → { open(), close(), isOpen, el }.
  */
-export const ShareButton = forwardRef(function ShareButton({ url, title, text, targets, native, align, reset, words, onShare, onOpen, onClose,
+export const ShareButton = forwardRef(function ShareButton({ url, title, text, targets, native, align, reset, words, onShare, onOpen, onClose, onOpenChange,
   label, iconOnly = false, variant = '', size = '', className, children, ...rest }, ref) {
   const btn = useRef(null), cur = useRef(null);
-  const latest = useLatest({ url, title, text, onShare, onOpen, onClose });
+  const latest = useLatest({ url, title, text, onShare, onOpen, onClose, onOpenChange });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => latest.current.onOpenChange);
   const W = { ...SHARE_WORDS, ...words };
   const L = label || W.share;
   const api = useRef(null);
@@ -644,7 +665,8 @@ export const ShareButton = forwardRef(function ShareButton({ url, title, text, t
     const read = (k) => () => { const x = latest.current[k]; return typeof x === 'function' ? x() : x ?? undefined; };
     const o = {
       url: read('url'), title: read('title'), text: read('text'),
-      onShare: (t) => latest.current.onShare?.(t, api.current), onOpen: (p) => latest.current.onOpen?.(p), onClose: () => latest.current.onClose?.(),
+      onShare: (t) => latest.current.onShare?.(t, api.current), onOpen: (p) => { latest.current.onOpen?.(p); tell.current(true); },
+      onClose: () => { latest.current.onClose?.(); tell.current(false); },
     };
     if (targets !== undefined) o.targets = targets;
     if (native !== undefined) o.native = native;
@@ -682,9 +704,20 @@ export const FilterBar = mounted('FilterBar', withDefault((el, o) => { O.bindEsc
  * Same as reportButton(): a quiet "Report listing" link (look="button" for a small button) that opens the report dialog.
  * once: after a sent report it turns into a disabled "Reported". onResult(result | null). Every reportDialog() option
  * is a prop (reasons, requireDetails, minLength, allowFiles, askEmail, onSubmit, autoClose, words…).
- * ref → { reported, open(), el }.
+ * onOpenChange(open): true when its dialog opens, false once it is closed (after onResult). ref → { reported, open(), el }.
  */
-export const ReportButton = mounted('ReportButton', (el, o) => { O.bindEscape(); return O.reportButton(el, o); }, { tag: 'span' });
+export const ReportButton = mounted('ReportButton', (el, o) => {
+  O.bindEscape();
+  if (!o || !('onOpenChange' in o)) return O.reportButton(el, o);
+  const { onOpenChange, ...x } = o;
+  const rb = O.reportButton(el, x); if (!rb) return rb;
+  const tell = openTeller(() => onOpenChange), open = rb.open, destroy = rb.destroy;
+  let dead = false;
+  // its own click calls rb.open() on this same object, so the wrapper hears every opening
+  rb.open = () => { const p = open.call(rb); if (p && !dead) { tell(true); p.then(() => { if (!dead) tell(false); }); } return p; };
+  rb.destroy = () => { dead = true; destroy.call(rb); };
+  return rb;
+}, { tag: 'span' });
 
 /**
  * <ReportDialog open={open} onOpenChange={setOpen} subject={bike.name} onSubmit={(data) => api.report(bike.id, data)} onResult={log} />
@@ -730,15 +763,17 @@ const splitDoing = (o, v) => {
  * (items: { id, label, icon, danger, kbd } | '-' | { label, section: true }). onClick(action, handle): the main half;
  * onSelect(item, handle): an action from the menu. remember: the main half takes the last action picked; its id is
  * the value: value (controlled) or defaultValue, onChange(id | null, item, handle). actionId names the main action
- * (default 'main'). label, icon, items, variant, size, words change in place. onOpen(menuEl, handle), onClose(handle).
+ * (default 'main'). label, icon, items, variant, size, words change in place. onOpen(menuEl, handle), onClose(handle),
+ * onOpenChange(open).
  * ref → { value, isOpen, set(id), open(), close(), main, toggle, el }.
  */
-export const SplitButton = forwardRef(function SplitButton({ value, defaultValue, onChange, onClick, onSelect, onOpen, onClose, actionId, block, className, cls, ...props }, ref) {
+export const SplitButton = forwardRef(function SplitButton({ value, defaultValue, onChange, onClick, onSelect, onOpen, onClose, onOpenChange, actionId, block, className, cls, ...props }, ref) {
   const [opts, attrs] = splitAttrs(props, SPLIT_ATTRS);
   if (actionId !== undefined) opts.id = actionId;
   const klass = cx(cls, className) || undefined;
   const controlled = value !== undefined;
-  const latest = useLatest({ onChange, onClick, onSelect, onOpen, onClose, controlled });
+  const latest = useLatest({ onChange, onClick, onSelect, onOpen, onClose, onOpenChange, controlled });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => latest.current.onOpenChange);
   const force = useForce();
   const applied = useRef(null), carry = useRef(undefined);
   return useMarkup(ref, 'SplitButton', JSON.stringify([klass, attrs, !!block]),
@@ -755,8 +790,8 @@ export const SplitButton = forwardRef(function SplitButton({ value, defaultValue
         onClick: (a) => latest.current.onClick?.(a, p),
         onSelect: (it) => latest.current.onSelect?.(it, p),
         onChange: (id, it) => { latest.current.onChange?.(id, it, p); if (latest.current.controlled) force(); },
-        onOpen: (m) => latest.current.onOpen?.(m, p),
-        onClose: () => latest.current.onClose?.(p),
+        onOpen: (m) => { latest.current.onOpen?.(m, p); tell.current(true); },
+        onClose: () => { latest.current.onClose?.(p); tell.current(false); },
       });
       applied.current = opts;
       const destroy = x.destroy;

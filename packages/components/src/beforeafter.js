@@ -32,7 +32,7 @@ const WORDS = {
  *   words: { before, after, label, value },
  *   onChange: (value, ba) => {},   // 0–100, while it moves
  * })
- * ba.set(70) · ba.set(70, false) (jump) · ba.value · ba.root · ba.destroy()
+ * ba.set(70) · ba.set(70, false) (jump) · ba.value · ba.root · ba.el · ba.destroy()
  */
 export const beforeAfter = (el, opts = {}) => {
   el = $$(el)[0];
@@ -131,11 +131,12 @@ export const beforeAfter = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get value() { return Math.round(clamp(st.v, 0, 100)); },
     set(v, animate = true) { stopHint(); glide(+v || 0, animate ? 0.45 : 0); return api; },
     destroy() { ac.abort(); io?.disconnect(); stopHint(); g.killTweensOf([st, knob]); el.innerHTML = ''; },
   };
   paint();
   ready = true;
-  return api;
+  return api;   // no takeOver/own: it reads the two pictures the app put in el
 };

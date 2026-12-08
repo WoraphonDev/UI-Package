@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { speak } from './util.js';
+import { speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -53,7 +53,7 @@ export const payBtn = (opts = {}) => {
 export const payButton = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
-  if (el.__pay) { Object.assign(el.__pay.opts, opts); return el.__pay; }
+  takeOver(el);
   let b = el, built = false;
   if (!el.matches('.gk-pay')) { el.innerHTML = payBtn(opts); b = el.firstElementChild; built = true; }
   const o = { onPay: null, card: true, minBusy: 1.4, back: 3, onDone: null, onFail: null, ...opts };
@@ -159,5 +159,5 @@ export const payButton = (el, opts = {}) => {
   b.addEventListener('click', () => { if (state !== 'busy' && state !== 'done') api.pay(); }, { signal: ac.signal });
   b.__pay = api;
   if (built) el.__pay = api;
-  return api;
+  return own(el, api);
 };

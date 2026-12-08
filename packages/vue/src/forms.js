@@ -276,7 +276,7 @@ const METER = ['rules', 'min', 'minScore', 'score', 'reveal', 'list', 'lock', 'w
  * A password field with the strength meter after it (passwordMeter(input, options)). The meter's options are props;
  * @change({ score, level, valid, rules }, pw) is the meter's. The text: v-model (or default-value), and
  * @value-change(text, event). Every other attribute goes on the <input>.
- * ref → { score, level, valid, rules, check(), reveal(on), input, root }.
+ * ref → { score, level, valid, rules, check(), reveal(on), input, root, el } (el: the meter, the same as root).
  */
 export const PasswordMeter = defineComponent({
   name: 'PasswordMeter',
@@ -286,7 +286,7 @@ export const PasswordMeter = defineComponent({
     const [text, setText] = useModel(props, { initial: '', event: 'onValueChange' });
     const input = ref(null), panel = ref(null);
     let pw = null;
-    expose(handleProxy(() => pw));
+    expose(handleProxy(() => pw, { get el() { return pw?.el ?? pw?.root ?? null; } }));
     /* what needs a new meter when it changes (functions are always called through the latest props) */
     const opts = () => { const o = {}; for (const k of METER) if (props[k] !== undefined) o[k] = snap(props[k]); if (o.score) o.score = true; return o; };
     const create = () => {

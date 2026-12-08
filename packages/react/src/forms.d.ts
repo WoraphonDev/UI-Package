@@ -19,6 +19,8 @@ export type MultiSelectOption = string | {
 };
 export interface MultiSelectOptionObject { value: string; label: string; sub?: string; group?: string; person?: true | { name: string; ini?: string; tone?: string }; color?: string; icon?: string; disabled?: boolean; created?: boolean }
 export interface MultiSelectHandle {
+  /** The piece's element (the name every handle shares). */
+  readonly el: HTMLElement;
   readonly value: string[];
   readonly selected: MultiSelectOptionObject[];
   readonly isOpen: boolean;
@@ -31,6 +33,8 @@ export interface MultiSelectHandle {
   close(): MultiSelectHandle;
   focus(): MultiSelectHandle;
   setOptions(options: MultiSelectOption[]): MultiSelectHandle;
+  /** The same as setOptions (the name every list piece shares). */
+  setItems(options: MultiSelectOption[]): MultiSelectHandle;
   destroy(): void;
 }
 export interface MultiSelectProps {
@@ -60,6 +64,8 @@ export const MultiSelect: MountedComponent<MultiSelectProps, MultiSelectHandle>;
 export type ComboboxOption = string | { value?: string; label?: string; sub?: string; icon?: string; group?: string; disabled?: boolean };
 export interface ComboboxOptionObject { value: string; label: string; sub?: string; icon?: string; group?: string; disabled?: boolean; custom?: boolean }
 export interface ComboboxHandle {
+  /** The piece's element (the name every handle shares). */
+  readonly el: HTMLElement;
   /** The picked value, or null. */
   readonly value: string | null;
   /** The picked option (custom text has custom: true), or null. */
@@ -72,6 +78,8 @@ export interface ComboboxHandle {
   close(): ComboboxHandle;
   focus(): ComboboxHandle;
   setOptions(options: ComboboxOption[]): ComboboxHandle;
+  /** The same as setOptions (the name every list piece shares). */
+  setItems(options: ComboboxOption[]): ComboboxHandle;
   destroy(): void;
 }
 export interface ComboboxProps {
@@ -504,6 +512,8 @@ export interface PasswordMeterHandle {
   reveal(on: boolean): void;
   readonly input: HTMLInputElement;
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
 }
 export interface PasswordMeterProps extends PasswordMeterOptions, Omit<InputAttrs, 'min'> {
   /** A show / hide eye inside the field. */
@@ -761,11 +771,15 @@ export const InlineEdit: MountedComponent<InlineEditProps, InlineEditHandle>;
 /* ---------- MentionInput ---------- */
 export interface MentionPerson { id?: string | number; name: string; sub?: string; ini?: string; tone?: string }
 export interface MentionInputHandle {
+  /** The piece's element (the name every handle shares). */
+  readonly el: HTMLElement;
   readonly value: string;
   /** Who is mentioned in the text now. */
   readonly mentions: MentionPerson[];
   set(text: string): MentionInputHandle;
   setPeople(people: MentionPerson[] | ((query: string) => MentionPerson[] | Promise<MentionPerson[]>)): MentionInputHandle;
+  /** The same as setPeople (the name every list piece shares). */
+  setItems(people: MentionPerson[] | ((query: string) => MentionPerson[] | Promise<MentionPerson[]>)): MentionInputHandle;
   /** Put a mention at the caret. */
   insert(person: MentionPerson): MentionInputHandle;
   close(): void;

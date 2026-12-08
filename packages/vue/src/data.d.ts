@@ -1,5 +1,5 @@
 import type { VNodeChild } from 'vue';
-import type { GeckoComponent, ModelProps, IconLike, DateLike } from './core.js';
+import type { GeckoComponent, ModelProps, IconLike, DateLike, OpenProps } from './core.js';
 
 type Words<K extends string> = Partial<Record<K, string | ((...a: any[]) => string)>>;
 /** An avatar: a name (initials come from it), or initials and a colour. */
@@ -228,6 +228,8 @@ export interface DataGridHandle<R extends Row = Row> {
   rows(): R[];
   visible(): R[];
   setRows(rows: R[]): void;
+  /** The same as setRows (the name every list piece shares). */
+  setItems(rows: R[]): void;
   search(q: string): void;
   filter(key: string, value?: string): void;
   sort(key: string, dir?: 1 | -1): void;
@@ -277,6 +279,8 @@ export interface VirtualListHandle<T = any> {
   readonly active: number;
   item(index: number): T;
   update(items: T[] | number): VirtualListHandle<T>;
+  /** The same as update(items) (the name every list piece shares). */
+  setItems(items: T[] | number): VirtualListHandle<T>;
   scrollTo(index: number, options?: { align?: 'start' | 'center' | 'end' | 'auto'; smooth?: boolean }): Promise<void>;
   select(index: number, options?: { scroll?: boolean }): boolean;
   refresh(): VirtualListHandle<T>;
@@ -394,6 +398,8 @@ export interface CalendarHandle {
   today(): CalendarHandle;
   select(date: DateLike | null): CalendarHandle;
   setEvents(events: CalendarEvent[]): CalendarHandle;
+  /** The same as setEvents (the name every list piece shares). */
+  setItems(events: CalendarEvent[]): CalendarHandle;
   addEvent(event: CalendarEvent): CalendarHandle;
   removeEvent(id: string | number): CalendarHandle;
   destroy(): void;
@@ -505,6 +511,8 @@ export interface KanbanHandle {
   remove(id: string | number): KanbanHandle;
   move(id: string | number, column: string | number, index?: number): KanbanHandle;
   setCards(cards: KanbanCard[]): KanbanHandle;
+  /** The same as setCards (the name every list piece shares). */
+  setItems(cards: KanbanCard[]): KanbanHandle;
   destroy(): void;
 }
 export interface KanbanProps<T extends KanbanCard = KanbanCard> {
@@ -767,6 +775,8 @@ export interface ChatMessage {
 }
 export interface ChatPerson { id?: string | number; name: string; ini?: string; tone?: string }
 export interface ChatHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   readonly messages: ChatMessage[];
   add(message: ChatMessage): ChatHandle;
   set(messages: ChatMessage[]): ChatHandle;
@@ -803,6 +813,8 @@ export const Chat: GeckoComponent<ChatProps>;
 
 /* ---------------- Countdown ---------------- */
 export interface CountdownHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   /** ms left. */
   readonly left: number;
   readonly ended: boolean;
@@ -844,6 +856,8 @@ export interface CompareFeature {
   values?: Record<string, boolean | string | number | null> | (boolean | string | number | null)[];
 }
 export interface CompareTableHandle {
+  /** Its element. */
+  readonly el: HTMLElement;
   readonly value: string | number | null;
   /** Choose a plan (no onSelect). */
   select(id: string | number): CompareTableHandle;
@@ -1741,7 +1755,7 @@ export interface SavedSearchHandle {
   update(options: Partial<SavedSearchProps>): SavedSearchHandle;
   destroy(): void;
 }
-export interface SavedSearchProps extends ModelProps<SavedSearchValue | null> {
+export interface SavedSearchProps extends ModelProps<SavedSearchValue | null>, OpenProps {
   /** What is being saved, shown as chips. */
   filters?: string[];
   /** The name to suggest (default: the filters joined). */

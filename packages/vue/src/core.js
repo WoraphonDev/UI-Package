@@ -120,6 +120,32 @@ export function useModel(props, { prop = 'modelValue', def = 'defaultValue', eve
 /** The props useModel / mounted({ model }) need: modelValue, defaultValue and onUpdate:modelValue. */
 export const modelProps = (prop = 'modelValue') => ({ [prop]: ANY, defaultValue: ANY, ['onUpdate:' + prop]: Function });
 
+/* v-model:open for a mounted() / wired() piece whose handle opens and closes (spec.open, see mounted()).
+   The props it adds: `open` (unless it is already a vanilla option) and onUpdate:open, plus the event props. */
+const openProps = (spec, decl) => (spec ? {
+  ...(spec.set && !('open' in decl) ? { open: B } : null), 'onUpdate:open': Function,
+  ...Object.fromEntries(Object.keys(spec.on).filter((k) => !(k in decl)).map((k) => [k, Function])),
+} : null);
+/* Wrap the open / close callbacks so v-model:open hears first: on = { onOpen: (...args) => true, … }. */
+const openEmits = (spec, props, out, fallback) => {
+  if (!spec) return out;
+  for (const k in spec.on) {
+    const f = out[k];
+    out[k] = (...a) => {
+      const v = !!spec.on[k](...a);
+      if (props.open !== v) props['onUpdate:open']?.(v);
+      return typeof f === 'function' ? f(...a) : fallback(k, a);
+    };
+  }
+  return out;
+};
+/* Follow the `open` prop: open or close the live handle when it differs. */
+const openFollow = (spec, props, handle) => {
+  const x = handle(), v = props.open;
+  if (!spec?.set || !x || v === undefined || !!spec.read(x) === !!v) return;
+  spec.set(x, !!v);
+};
+
 /* Keep host attributes (class, style, id, aria-…, data-…, listeners) in step on an element Vue does not render. */
 function applyHost(el, next, prev = {}) {
   const pc = String(normalizeClass(prev.class) || '').split(/\s+/).filter(Boolean);
@@ -202,14 +228,17 @@ export function liveOptions(opts, latest) {
  *   options    (opts, props) → the options object to pass (default: every declared prop that is set)
  *   prepare    (el, options) → void: fill the element before mounting (e.g. markup the piece expects)
  *   update     (handle, nextOptions, prevOptions, el) → true when the change was applied in place
+ *   open       { on: { onOpen: () => true, onClose: () => false }, read(handle) → open?, set(handle, open) }: adds
+ *              v-model:open. When the piece calls a callback named in `on`, its result goes to onUpdate:open first
+ *              (only when it differs from the prop); a new `open` prop opens / closes the handle with set().
  * Changes inside arrays/objects you pass (rows.push(…)) are noticed too.
  */
 export function mounted(name, mount, spec = {}) {
-  const { tag = 'div', props: decl = {}, model, options: toOptions, prepare, update } = spec;
+  const { tag = 'div', props: decl = {}, model, options: toOptions, prepare, update, open: os } = spec;
   const mkey = model ? (model.key || 'value') : null;
   const mevent = model ? (model.event || 'onChange') : null;
   const marg = model ? (model.arg ?? 0) : 0;
-  const allProps = { ...decl, ...(model ? modelProps() : null), ...(mevent && !(mevent in decl) ? { [mevent]: Function } : null) };
+  const allProps = { ...decl, ...(model ? modelProps() : null), ...(mevent && !(mevent in decl) ? { [mevent]: Function } : null), ...openProps(os, decl) };
   return defineComponent({
     name,
     inheritAttrs: false,
@@ -229,6 +258,7 @@ export function mounted(name, mount, spec = {}) {
             return (typeof user === 'function' ? user : props[mevent])?.(...a);
           };
         }
+        openEmits(os, props, o, (k, a) => props[k]?.(...a));
         return toOptions ? toOptions(o, props) : o;
       };
       const latest = { current: read() };
@@ -243,6 +273,7 @@ export function mounted(name, mount, spec = {}) {
         prepare?.(el, o);
         cur.current = { el, handle: null, opts: latest.current };
         cur.current.handle = mount(el, o) ?? null;
+        openFollow(os, props, () => cur.current?.handle);
       };
       const destroy = () => {
         const c = cur.current; if (!c) return; cur.current = null;
@@ -262,6 +293,7 @@ export function mounted(name, mount, spec = {}) {
         create();
         // the props themselves (deep: also changes inside the app's arrays/objects); sync() compares plain copies
         watch(() => { const o = {}; for (const k in allProps) o[k] = props[k]; return o; }, sync, { deep: true, flush: 'post' });
+        if (os?.set) watch(() => props.open, () => openFollow(os, props, () => cur.current?.handle), { flush: 'post' });
       });
       onUpdated(() => {
         const c = cur.current; if (!c) return;
@@ -311,15 +343,16 @@ export function outerOf(html) {
  *   update  (handle, patch, next, prev) → true when applied in place; patch = only the changed options.
  *   wrap    a tag: the piece is drawn inside an element of its own (display: contents), for a vanilla piece
  *           that adds siblings next to its element.
+ *   open    v-model:open, as in mounted(): { on: { onOpen: () => true, onClose: () => false }, read, set }.
  * Attributes (class, style, id, aria-…, listeners) go on the builder's root element.
  * A template ref is the live vanilla handle (its methods and values, and `el`).
  */
 export function wired(name, spec) {
-  const { props: decl = {}, build, bind, model, update, wrap } = spec;
+  const { props: decl = {}, build, bind, model, update, wrap, open: os } = spec;
   const fnKeys = Object.keys(decl).filter((k) => decl[k] === Function);
   const optKeys = Object.keys(decl).filter((k) => decl[k] !== Function);
   const mevent = model ? (model.event || 'onChange') : null;
-  const allProps = { ...decl, ...(model ? modelProps() : null), ...(mevent && !(mevent in decl) ? { [mevent]: Function } : null) };
+  const allProps = { ...decl, ...(model ? modelProps() : null), ...(mevent && !(mevent in decl) ? { [mevent]: Function } : null), ...openProps(os, decl) };
   return defineComponent({
     name,
     inheritAttrs: false,
@@ -351,10 +384,14 @@ export function wired(name, spec) {
             return r;
           };
         }
-        return out;
+        return openEmits(os, props, out, (k, a) => props[k]?.(...a));
       };
       /* function values inside the options (format, words) are called through the latest props */
-      const wire = () => { if (el.value && !cur.current) cur.current = bind(el.value, { ...withValue(liveOptions(latest.current, latest)), ...callbacks() }) ?? null; };
+      const wire = () => {
+        if (!el.value || cur.current) return;
+        cur.current = bind(el.value, { ...withValue(liveOptions(latest.current, latest)), ...callbacks() }) ?? null;
+        openFollow(os, props, () => cur.current);
+      };
       const unwire = () => { const x = cur.current; cur.current = null; x?.destroy?.(); };
       /* the HTML drawn now ({ gen, tag, attrs, inner }) and the value to draw it with when it is drawn again */
       let frozen = null, frozenValue;
@@ -375,6 +412,7 @@ export function wired(name, spec) {
           frozenValue = model ? valueNow() : undefined;
           unwire(); gen.value++;   // draw it again; onUpdated wires the new element
         }, { deep: true, flush: 'post' });
+        if (os?.set) watch(() => props.open, () => openFollow(os, props, () => cur.current), { flush: 'post' });
         if (model) watch(() => props.modelValue, () => {
           const x = cur.current;
           if (x && controlled() && !same(model.read(x), snap(props.modelValue))) model.write(x, snap(props.modelValue));

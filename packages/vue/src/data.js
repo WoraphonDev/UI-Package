@@ -1157,12 +1157,14 @@ export const CompareTray = mounted('CompareTray', withDefault(C.compareTray, 'it
  * Same as savedSearch(el, options): a "Save search" bell button that stretches into a panel (filters, how often, a
  * name) and shrinks back to "Alert on · Daily". v-model = null or { frequency, name }; a new value is shown in place.
  * @save({ frequency, name }) / @remove may return a promise; @open, @close. new-count pops a count onto the button.
+ * v-model:open (optional): the panel is open; it turns false when the panel closes by itself (before @close).
  * Template ref → { value, open, show(), hide(), set, el }.
  */
 export const SavedSearch = mounted('SavedSearch', withDefault(C.savedSearch), {
   props: { ...anyProps('filters', 'name', 'frequencies', 'frequency', 'newCount', 'words'), onSave: Function, onRemove: Function, onOpen: Function, onClose: Function },
   model: { event: 'onChange' },
   update: valueOr('value', (ss, v) => ss.set(v ?? null)),
+  open: { on: { onOpen: () => true, onClose: () => false }, read: (ss) => ss.open, set: (ss, v) => (v ? ss.show() : ss.hide()) },
 });
 
 /**

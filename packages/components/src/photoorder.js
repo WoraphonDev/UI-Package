@@ -12,7 +12,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { MB, uid, speak, flipMove, clamp } from './util.js';
+import { MB, uid, speak, flipMove, clamp, takeOver, own } from './util.js';
 import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
 const { g, RM, D, $$ } = M;
@@ -67,6 +67,7 @@ const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pat
 export const photoOrder = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: [], max: 10, accept: 'image/*', maxSize: 10, upload: null, undo: 5000, cover: true, onChange: null, onReject: null, onError: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const hint = typeof W.hint === 'function' ? W.hint(o) : W.hint;
@@ -415,5 +416,5 @@ export const photoOrder = (el, opts = {}) => {
     api.set(o.value);
     if (!RM()) g.fromTo(tiles(), { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: D(0.4), stagger: 0.04, ease: 'power2.out', clearProps: 'transform,opacity' });
   } else shape();
-  return api;
+  return own(el, api);
 };

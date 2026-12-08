@@ -10,7 +10,7 @@
    Page Up / Page Down a month, Enter or Space picks the day. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp, uid, DAY, toN, dayParts as parts, toColor as colorOf, speak } from './util.js';
+import { clamp, uid, DAY, toN, dayParts as parts, toColor as colorOf, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 /* days are counted from 1970 (toN: 'YYYY-MM-DD' or a Date → a day; dates only, the time of day is ignored) */
@@ -47,11 +47,12 @@ const WORDS = {
  *   words: { label, keys, less, more, count, tip, cell, range, summary, selected },
  *   onSelect(day, hm)         // day = { date, value, level }; a click, Enter or Space
  * })
- * hm.set(data) · hm.select(date | null) · hm.value · hm.destroy()
+ * hm.set(data) · hm.select(date | null) · hm.value · hm.el · hm.destroy()
  */
 export const heatmap = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { data: [], end: null, weeks: 26, weekStart: 1, levels: 4, tone: 'accent', format: null, locale: 'en', words: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
@@ -273,6 +274,7 @@ export const heatmap = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     /** The picked day as a Date, or null. */
     get value() { return sel == null ? null : toDate(sel); },
     /** New numbers: every square re-shades in a ripple from the focused (or picked, or last) day. */
@@ -316,5 +318,5 @@ export const heatmap = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

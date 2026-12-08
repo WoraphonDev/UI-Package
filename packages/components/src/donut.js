@@ -8,7 +8,7 @@
    slice as an option ("Coffee: $2,480, 43%"), the data as a hidden table and the picked slice read out. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { r2, decimals, money, uid, autoColor, speak } from './util.js';
+import { r2, decimals, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
@@ -42,11 +42,12 @@ const lerp = (a, b, p) => a + (b - a) * p;
  *   onSelect(index, item, d)    // a slice was picked (index -1 when cleared); item = { label, value, share }
  * })
  * d.set(data)            // slices morph to the new shares (matched by label)
- * d.select(index | label | -1) · d.data · d.total · d.selected · d.destroy()
+ * d.select(index | label | -1) · d.data · d.total · d.selected · d.el · d.destroy()
  */
 export const donut = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { data: [], size: 200, thickness: 26, gap: 3, legend: 'right', sort: false, format: null, centre: null, words: null, label: '', onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
@@ -317,6 +318,7 @@ export const donut = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get data() { return list().map((s) => ({ label: s.label, value: s.value, share: share(s) })); },
     get total() { return totalOf(); },
     get selected() { return sel ? list().indexOf(sel) : -1; },
@@ -336,5 +338,5 @@ export const donut = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

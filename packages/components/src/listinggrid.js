@@ -9,7 +9,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { listingCard, bindListing } from './listing.js';
 import { adSlot } from './adslot.js';
-import { speak } from './util.js';
+import { speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -35,12 +35,13 @@ const WORDS = {
  *   onSave(saved, id, item), onOpen(id, event, item), onLoad(items, page),
  *   onAdImpression(info), onAdClick(info),
  * })
- * feed.items · feed.page · feed.loading · feed.done · feed.more() · feed.append(items) · feed.reset(items?)
+ * feed.items · feed.page · feed.loading · feed.done · feed.more() · feed.append(items) · feed.reset(items?) · feed.setItems(items)
  * feed.update(opts) · feed.el · feed.destroy()
  */
 export const listingGrid = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = {
     items: null, load: null, auto: true, margin: '400px', skeletons: 3, layout: 'grid', min: 240, card: {}, render: null,
     loadAd: null, adFirst: 3, adEvery: 6, ad: {}, words: null,
@@ -212,8 +213,9 @@ export const listingGrid = (el, opts = {}) => {
     },
     /** Start again: with these items as page 1, or empty and load page 1. */
     reset(next) { clear(); start(next); return api; },
+    setItems(list) { return api.reset(list); },
     destroy() { clear(); io?.disconnect(); cancelAnimationFrame(sraf); ac.abort(); el.innerHTML = ''; },
   };
   start(o.items);
-  return api;
+  return own(el, api);
 };

@@ -334,12 +334,14 @@ export default [
   },
   {
     name: 'Burger · uncontrolled',
-    render: () => <Burger defaultOpen escape={false} words={{ open: 'เปิดเมนู', close: 'ปิดเมนู' }} />,
+    render: ({ log }) => <Burger defaultOpen escape={false} words={{ open: 'เปิดเมนู', close: 'ปิดเมนู' }}
+      onToggle={(v) => log('toggle', v)} onOpenChange={(v) => log('openChange', v)} />,
     check: async (root, t) => {
       const b = t.$('button.gk-iconbtn')!;
       if (b.getAttribute('aria-expanded') !== 'true' || b.getAttribute('aria-label') !== 'ปิดเมนู') return 'defaultOpen ignored';
       await t.click(b); await t.sleep(50);
       if (b.getAttribute('aria-expanded') !== 'false') return 'click did not close';
+      if (JSON.stringify(t.logged) !== '[["toggle",false],["openChange",false]]') return 'onToggle / onOpenChange wrong: ' + JSON.stringify(t.logged);
     },
   },
 ] satisfies Fixture[];

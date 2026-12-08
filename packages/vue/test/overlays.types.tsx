@@ -72,4 +72,13 @@ export const uses = [
     words={{ cancel: 'ยกเลิก', left: (t: string) => `อีก ${t}` }} onCancel={(t) => t.status} onAction={(t) => t.close()} onRetry={(t) => t.progress(0)} onDone={(t) => t.el} onFail={(msg) => msg} onClose={(t) => t.minimized} />,
   // @ts-expect-error status is running, done or error
   <BgTask title="X" status="paused" />,
+  // v-model:open on everything that opens and closes
+  <Menu items={[{ label: 'Edit' }]} open={open.value} onUpdate:open={(v: boolean) => (open.value = v)}><button>More</button></Menu>,
+  <ContextMenu items={[{ label: 'Rename' }]} open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} onOpen={(el) => el.focus()} />,
+  <HoverCard open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} onClose={() => {}} />,
+  <ShareButton url="https://rent.example/bikes/7" open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} />,
+  <SplitButton label="Save" items={[{ id: 'draft', label: 'Draft' }]} open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} />,
+  // @ts-expect-error open is a boolean
+  <Menu items={[]} open="yes" />,
 ];
+menu.value?.el?.focus();

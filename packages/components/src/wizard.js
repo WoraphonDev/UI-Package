@@ -11,7 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -48,6 +48,7 @@ const FIELDS = 'input:not([type="hidden"]):not([type="button"]):not([type="submi
 export const wizard = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { steps: [], start: 0, linear: true, header: 'steps', level: 3, label: '', words: null, onStep: null, onFinish: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const steps = o.steps || [], n = steps.length;
@@ -388,5 +389,5 @@ export const wizard = (el, opts = {}) => {
 
   panels[cur].hidden = false;
   paintHead(0); paintFoot();
-  return api;
+  return own(el, api);
 };

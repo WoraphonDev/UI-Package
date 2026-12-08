@@ -10,6 +10,7 @@
      nav: [{ label: 'Main', items: [{ id: 'home', label: 'Home', icon: 'home', subs: [['a','Overview'], ['b','Activity']] }] }],
      end: [{ id: 'settings', label: 'Settings', icon: 'settings' }],
      pages: { home: { head: (sub) => ({ title: 'Home', sub: 'Hello' }), body: (sub) => '<div class="gk-card">…</div>', mount: (el, sub, app) => {} } },
+     words: { search: 'ค้นหา', more: 'เพิ่มเติม' },   // optional: any text the shell shows (see WORDS)
    });
 */
 import { icon } from '@gecko-ui-kit/icons';
@@ -28,6 +29,15 @@ const countOf = (n) => (typeof n.count === 'function' ? n.count() : n.count) ?? 
 const carryOldKeys = (KEY) => { try { for (const k of ['pinned', 'theme']) { const old = localStorage.getItem(`tandem:${k}`); if (old !== null && localStorage.getItem(KEY(k)) === null) localStorage.setItem(KEY(k), old); } } catch {} };
 /** The list in the keyboard-shortcuts dialog: [['⌘ K or /', 'Search'], …] → <dl> */
 const keysHTML = (keys) => `<dl class="gk-keys">${keys.map(([k, v]) => `<dt>${k.split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${x}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+/** Every text the shell shows (English). createShell({ words: { search: 'ค้นหา', more: 'เพิ่มเติม' } }) changes the ones you pass.
+    Same keys as WORDS in @gecko-ui-kit/react (src/shell.js): keep the two maps alike. */
+const WORDS = {
+  sidebar: 'Sidebar', main: 'Main', collapse: 'Collapse sidebar', expand: 'Expand sidebar', collapseTip: 'Collapse  [', expandTip: 'Expand  [',
+  account: 'account', open: 'Open', menu: 'Open menu', breadcrumb: 'Breadcrumb', search: 'Search', searchPlaceholder: 'Search…', searchKey: '⌘K',
+  theme: 'Switch theme', themeTip: 'Theme', bell: 'Notifications', primary: 'New', tabs: 'Tabs', more: 'More', sections: 'Sections',
+  shortcuts: 'Keyboard shortcuts', replay: 'Replay intro', searchPages: 'Search pages…', goTo: 'Go to', toggleRail: 'Collapse / expand sidebar',
+  thisList: 'This list', close: 'Close', empty: 'Nothing here yet', emptyHint: 'Add a page for this route.',
+};
 
 export function createShell(cfg) {
   const opt = {
@@ -35,6 +45,7 @@ export function createShell(cfg) {
     railBreakpoint: 1280, mobile: 760, crumbsRoot: '', end: [], pages: {}, top: {}, user: null, tabbar: null,
     ...cfg,
   };
+  const W = { ...WORDS, ...opt.words };
   const NAV = opt.nav || [];
   const END = opt.end || [];
   const ALL = [...NAV.flatMap((n) => n.items), ...END];
@@ -77,13 +88,13 @@ export function createShell(cfg) {
   const sideHTML = () => `
     <div class="gk-side__head">
       <a class="gk-brand" href="${brand.href || href(HOME)}" aria-label="${esc(brand.name)}"><span class="gk-mark">${brand.html ?? icon(brand.icon || 'logo')}</span><span class="gk-brand__text"><b>${esc(brand.name)}</b>${brand.sub ? `<small>${esc(brand.sub)}</small>` : ''}</span></a>
-      <button type="button" class="gk-collapse" aria-label="Collapse sidebar" data-tip="Collapse  [">${icon('panel')}</button>
+      <button type="button" class="gk-collapse" aria-label="${esc(W.collapse)}" data-tip="${esc(W.collapseTip)}">${icon('panel')}</button>
     </div>
-    <nav class="gk-snav" aria-label="Main"><span class="gk-snav__pill"></span>
+    <nav class="gk-snav" aria-label="${esc(W.main)}"><span class="gk-snav__pill"></span>
       ${NAV.map((grp) => `<div class="gk-snav__group">${grp.label ? `<span class="gk-side__group">${esc(grp.label)}</span>` : ''}${grp.items.map(navItem).join('')}</div>`).join('')}
       ${END.length ? `<div class="gk-snav__group gk-snav__group--end">${END.map(navItem).join('')}</div>` : ''}
     </nav>
-    ${user ? `<div class="gk-side__foot"><button type="button" class="gk-side__me" aria-label="${esc(user.name)} — account">${C.av(user, '', user.online ?? true)}<span class="gk-cell__text"><b>${esc(user.name)}</b>${user.role ? `<small>${esc(user.role)}</small>` : ''}</span>${icon('sort')}</button></div>` : ''}`;
+    ${user ? `<div class="gk-side__foot"><button type="button" class="gk-side__me" aria-label="${esc(user.name)} — ${esc(W.account)}">${C.av(user, '', user.online ?? true)}<span class="gk-cell__text"><b>${esc(user.name)}</b>${user.role ? `<small>${esc(user.role)}</small>` : ''}</span>${icon('sort')}</button></div>` : ''}`;
 
   let side, snav, pill, view, flyout = null, flyTimer = null, railTl = null, subsShut = false;
   const activeItem = () => snav?.querySelector(`.gk-snav__item[data-id="${route.page}"]`);
@@ -92,7 +103,7 @@ export function createShell(cfg) {
     const newNav = tmp.querySelector('.gk-snav'); newNav.querySelector('.gk-snav__pill').replaceWith(pill);
     snav.replaceChildren(...newNav.childNodes);
     const col = side.querySelector('.gk-collapse');
-    col.setAttribute('aria-label', isRail() ? 'Expand sidebar' : 'Collapse sidebar'); col.dataset.tip = isRail() ? 'Expand  [' : 'Collapse  [';
+    col.setAttribute('aria-label', isRail() ? W.expand : W.collapse); col.dataset.tip = isRail() ? W.expandTip : W.collapseTip;
     const me = side.querySelector('.gk-side__me'); if (me) { me.toggleAttribute('data-tip', isRail()); if (isRail()) me.dataset.tip = user.name; }
     $$('.gk-collapse, .gk-side__me', side).forEach((x) => (isRail() ? (x.dataset.tipSide = 'right') : delete x.dataset.tipSide));
     const subs = side.querySelector('.gk-snav__subs');
@@ -141,7 +152,7 @@ export function createShell(cfg) {
     const subs = SUBS[item.id], c = countOf(item), r = a.getBoundingClientRect();
     flyout = document.createElement('div'); flyout.className = 'gk-flyout'; flyout.dataset.id = item.id; flyout.setAttribute('role', 'menu');
     flyout.innerHTML = `<div class="gk-flyout__head"><b>${esc(item.label)}${c ? `<span class="gk-snav__count">${c}</span>` : ''}</b>${item.blurb ? `<small>${esc(item.blurb)}</small>` : ''}</div>` +
-      (subs ? subs.map(([id, l]) => `<a role="menuitem" href="${href(item.id, id)}" ${route.page === item.id && route.sub === id ? 'aria-current="page"' : ''}>${icon('chevR')}${esc(l)}</a>`).join('') : `<a role="menuitem" href="${href(item.id)}" ${route.page === item.id ? 'aria-current="page"' : ''}>${icon('arrowR')}Open ${esc(item.label.toLowerCase())}</a>`);
+      (subs ? subs.map(([id, l]) => `<a role="menuitem" href="${href(item.id, id)}" ${route.page === item.id && route.sub === id ? 'aria-current="page"' : ''}>${icon('chevR')}${esc(l)}</a>`).join('') : `<a role="menuitem" href="${href(item.id)}" ${route.page === item.id ? 'aria-current="page"' : ''}>${icon('arrowR')}${esc(W.open)} ${esc(item.label.toLowerCase())}</a>`);
     document.body.appendChild(flyout);
     flyout.style.left = side.getBoundingClientRect().right + 10 + 'px';
     flyout.style.top = Math.max(8, Math.min(r.top + r.height / 2 - 30, innerHeight - flyout.offsetHeight - 8)) + 'px';
@@ -206,13 +217,13 @@ export function createShell(cfg) {
   };
   let bellCount = T.bell?.count ?? 0;
   const topHTML = () => `<div class="gk-top__in">
-      <button type="button" class="gk-iconbtn gk-top__menu" aria-label="Open menu">${M.burgerIcon()}</button>
-      <nav class="gk-crumbs" aria-label="Breadcrumb">${crumbs()}</nav>
-      ${T.search !== false ? `<button type="button" class="gk-search" aria-label="Search">${icon('search')}<span>${esc(T.search?.placeholder || 'Search…')}</span><kbd>⌘K</kbd></button>` : ''}
+      <button type="button" class="gk-iconbtn gk-top__menu" aria-label="${esc(W.menu)}">${M.burgerIcon()}</button>
+      <nav class="gk-crumbs" aria-label="${esc(W.breadcrumb)}">${crumbs()}</nav>
+      ${T.search !== false ? `<button type="button" class="gk-search" aria-label="${esc(W.search)}">${icon('search')}<span>${esc(T.search?.placeholder || W.searchPlaceholder)}</span><kbd>${esc(W.searchKey)}</kbd></button>` : ''}
       ${T.html || ''}
-      ${T.theme !== false ? `<button type="button" class="gk-iconbtn gk-top__theme" aria-label="Switch theme" data-tip="Theme">${icon('moon', 'gk-i-moon')}${icon('sun', 'gk-i-sun')}</button>` : ''}
-      ${T.bell ? `<button type="button" class="gk-iconbtn gk-top__bell" aria-label="Notifications" data-tip="Notifications">${icon('bell')}<span class="gk-bell__n" ${bellCount ? '' : 'hidden'}>${bellCount}</span></button>` : ''}
-      ${T.primary ? `<button type="button" class="gk-btn gk-btn--primary gk-top__new gk-magnetic" data-tip="${esc(T.primary.tip || '')}">${icon(T.primary.icon || 'plus')}<span>${esc(T.primary.label || 'New')}</span></button>` : ''}
+      ${T.theme !== false ? `<button type="button" class="gk-iconbtn gk-top__theme" aria-label="${esc(W.theme)}" data-tip="${esc(W.themeTip)}">${icon('moon', 'gk-i-moon')}${icon('sun', 'gk-i-sun')}</button>` : ''}
+      ${T.bell ? `<button type="button" class="gk-iconbtn gk-top__bell" aria-label="${esc(W.bell)}" data-tip="${esc(W.bell)}">${icon('bell')}<span class="gk-bell__n" ${bellCount ? '' : 'hidden'}>${bellCount}</span></button>` : ''}
+      ${T.primary ? `<button type="button" class="gk-btn gk-btn--primary gk-top__new gk-magnetic" data-tip="${esc(T.primary.tip || '')}">${icon(T.primary.icon || 'plus')}<span>${esc(T.primary.label || W.primary)}</span></button>` : ''}
     </div>`;
   function setBell(n) {
     const b = document.querySelector('.gk-top__bell'); if (!b) return; const badge = b.querySelector('.gk-bell__n');
@@ -223,15 +234,15 @@ export function createShell(cfg) {
   /* ---------------- palette ---------------- */
   function openPalette() {
     const pages = ALL.flatMap((n) => (SUBS[n.id] ? SUBS[n.id].map(([id, l]) => ({ title: l, sub: n.label, icon: n.icon, run: () => go(href(n.id, id)) })) : [{ title: n.label, sub: n.blurb || '', icon: n.icon, run: () => go(href(n.id)) }]));
-    O.palette({ placeholder: T.search?.placeholder || 'Search pages…', search: (q) => [
+    O.palette({ placeholder: T.search?.placeholder || W.searchPages, search: (q) => [
       ...(opt.search?.(q) || []),
-      { label: 'Go to', items: pages.filter((p) => !q || (p.title + ' ' + p.sub).toLowerCase().includes(q)).slice(0, q ? 12 : 8) },
+      { label: W.goTo, items: pages.filter((p) => !q || (p.title + ' ' + p.sub).toLowerCase().includes(q)).slice(0, q ? 12 : 8) },
     ] });
   }
 
   function shortcuts() {
-    const keys = [['⌘ K or /', 'Search'], ['[', 'Collapse / expand sidebar'], ['?', 'This list'], ['Esc', 'Close'], ...(opt.keys || []).map((k) => [k.key, k.label])];
-    O.modal({ title: 'Keyboard shortcuts', size: 'sm', body: keysHTML(keys),
+    const keys = [['⌘ K or /', W.search], ['[', W.toggleRail], ['?', W.thisList], ['Esc', W.close], ...(opt.keys || []).map((k) => [k.key, k.label])];
+    O.modal({ title: esc(W.shortcuts), size: 'sm', words: { close: W.close }, body: keysHTML(keys),
       onMount: (el) => M.slide(el.querySelectorAll('dt, dd'), { y: 6, stagger: 0.015 }) });
   }
 
@@ -242,8 +253,8 @@ export function createShell(cfg) {
     const pg = pageOf(r), head = headOf(r);
     return `<div class="page page--${r.page}" data-page="${r.page}">
       <header class="gk-phead"><div class="gk-phead__text">${head.eyebrow ? `<span class="gk-phead__eyebrow">${head.eyebrow}</span>` : ''}<h1 data-text="${esc(head.title)}">${esc(head.title)}</h1>${head.sub ? `<p>${head.sub}</p>` : ''}</div>${head.actions ? `<div class="gk-phead__actions">${head.actions}</div>` : ''}</header>
-      ${showTabs(r) ? `<nav class="gk-tabs" aria-label="Sections"><span class="gk-tabs__line"></span>${SUBS[r.page].map(([id, l]) => { const c = pg?.counts?.()[id]; return `<a href="${href(r.page, id)}" ${id === r.sub ? 'aria-current="page"' : ''}>${esc(l)}${c ? `<span class="gk-badge">${c}</span>` : ''}</a>`; }).join('')}</nav>` : ''}
-      <div class="page__body">${pg ? pg.body(r.sub, api) : C.empty('sparkle', 'Nothing here yet', 'Add a page for this route.')}</div></div>`;
+      ${showTabs(r) ? `<nav class="gk-tabs" aria-label="${esc(W.sections)}"><span class="gk-tabs__line"></span>${SUBS[r.page].map(([id, l]) => { const c = pg?.counts?.()[id]; return `<a href="${href(r.page, id)}" ${id === r.sub ? 'aria-current="page"' : ''}>${esc(l)}${c ? `<span class="gk-badge">${c}</span>` : ''}</a>`; }).join('')}</nav>` : ''}
+      <div class="page__body">${pg ? pg.body(r.sub, api) : C.empty('sparkle', esc(W.empty), esc(W.emptyHint))}</div></div>`;
   }
   function mountHead(rootEl, r) {
     const pg = pageOf(r);
@@ -321,7 +332,7 @@ export function createShell(cfg) {
   }
 
   /* ---------------- mobile tab bar ---------------- */
-  const tabbarHTML = () => `<span class="gk-tabbar__line"></span>${TAB.map((id) => { const it = itemOf(id); return `<a href="${href(id)}" data-id="${id}" ${route.page === id ? 'aria-current="page"' : ''}>${icon(it.icon)}<small>${esc(it.label)}</small></a>`; }).join('')}${ALL.length > TAB.length ? `<button type="button" data-more>${icon('menu')}<small>More</small></button>` : ''}`;
+  const tabbarHTML = () => `<span class="gk-tabbar__line"></span>${TAB.map((id) => { const it = itemOf(id); return `<a href="${href(id)}" data-id="${id}" ${route.page === id ? 'aria-current="page"' : ''}>${icon(it.icon)}<small>${esc(it.label)}</small></a>`; }).join('')}${ALL.length > TAB.length ? `<button type="button" data-more>${icon('menu')}<small>${esc(W.more)}</small></button>` : ''}`;
   function updateTabbar() {
     const tb = document.querySelector('.gk-tabbar'); if (!tb) return;
     tb.querySelectorAll('a').forEach((a) => (a.dataset.id === route.page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
@@ -367,7 +378,7 @@ export function createShell(cfg) {
   function bindSidebar() {
     bindSide(); renderSide(false); const stop = M.trackIndicator(pill, activeItem, { radius: 14 });
     side.querySelector('.gk-collapse').addEventListener('click', (e) => { M.pop(e.currentTarget); setRail(!isRail()); });
-    side.querySelector('.gk-side__me')?.addEventListener('click', (e) => O.menu(e.currentTarget, [{ label: user.name }, ...(user.menu || []), ...(user.menu?.length ? ['-'] : []), { icon: 'help', label: 'Keyboard shortcuts', kbd: '?', run: shortcuts }, { icon: 'refresh', label: 'Replay intro', run: () => intro(true) }]));
+    side.querySelector('.gk-side__me')?.addEventListener('click', (e) => O.menu(e.currentTarget, [{ label: user.name }, ...(user.menu || []), ...(user.menu?.length ? ['-'] : []), { icon: 'help', label: W.shortcuts, kbd: '?', run: shortcuts }, { icon: 'refresh', label: W.replay, run: () => intro(true) }]));
     mountEl.querySelector('.gk-side__scrim').addEventListener('click', () => setSideOpen(false));
     return stop;
   }
@@ -402,7 +413,7 @@ export function createShell(cfg) {
   const mountEl = typeof opt.mount === 'string' ? document.querySelector(opt.mount) : opt.mount;
   M.restoreTheme(KEY('theme'));
   mountEl.classList.add('gk-t-app');
-  mountEl.innerHTML = `<aside class="gk-side" id="gk-side" aria-label="Sidebar">${sideHTML()}</aside><div class="gk-t-main"><header class="gk-top">${topHTML()}</header><main class="gk-view" tabindex="-1"></main></div><nav class="gk-tabbar" aria-label="Tabs">${tabbarHTML()}</nav><div class="gk-side__scrim"></div>`;
+  mountEl.innerHTML = `<aside class="gk-side" id="gk-side" aria-label="${esc(W.sidebar)}">${sideHTML()}</aside><div class="gk-t-main"><header class="gk-top">${topHTML()}</header><main class="gk-view" tabindex="-1"></main></div><nav class="gk-tabbar" aria-label="${esc(W.tabs)}">${tabbarHTML()}</nav><div class="gk-side__scrim"></div>`;
   side = mountEl.querySelector('.gk-side'); snav = side.querySelector('.gk-snav'); pill = snav.querySelector('.gk-snav__pill'); view = mountEl.querySelector('.gk-view');
   const top = mountEl.querySelector('.gk-top');
   const off = new AbortController(), on = { signal: off.signal };   // for the listeners on window, removed by destroy()

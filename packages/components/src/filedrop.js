@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, uid, formatBytes, speak } from './util.js';
+import { clamp, uid, formatBytes, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const UP = 'upload';
@@ -90,6 +90,7 @@ const kindOf = (f) => {
 export const fileDrop = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { accept: '', multiple: true, maxSize: 0, maxFiles: 0, upload: null, auto: true, concurrent: 3, compact: false, words: null, onChange: null, onError: null, ...opts };
   const W = { ...WORDS, ...o.words, kinds: { ...WORDS.kinds, ...o.words?.kinds } };
   const id = uid('gk-fd');
@@ -366,5 +367,5 @@ export const fileDrop = (el, opts = {}) => {
     e.preventDefault(); api.add(fs);
   });
 
-  return api;
+  return own(el, api);
 };

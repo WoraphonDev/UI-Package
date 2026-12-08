@@ -7,7 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -49,6 +49,7 @@ const tally = (o) => {
 export const reviewSummary = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { counts: null, reviews: null, average: null, aspects: [], aspectMax: 5, filter: null, filterable: true, barText: 'count', locale: undefined, words: null, onFilter: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let counts = tally(o), filter = null, shown = false;
@@ -213,5 +214,5 @@ export const reviewSummary = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

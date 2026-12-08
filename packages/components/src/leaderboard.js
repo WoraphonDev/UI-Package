@@ -8,7 +8,7 @@
    The list's height follows. A polite live region sums up what changed (“Malee moved up to 1st”). */
 import * as M from '@gecko-ui-kit/motion';
 import { esc, av } from '../index.js';
-import { clamp, money, speak } from './util.js';
+import { clamp, money, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`; };
@@ -35,12 +35,13 @@ const decs = (v) => Math.min(4, (String(v).split('.')[1] || '').length);   // up
  *   label: '',               // name for screen readers (default words.label)
  *   words: { label, place, rank, up, down, fresh, freshSr, movedUp, joined, dropped, more },
  * })
- * lb.set(items)   // rows glide to their new ranks, bars stretch, numbers count
- * lb.items        // [{ …item, rank }] in rank order · lb.destroy()
+ * lb.set(items) · lb.setItems(items)   // rows glide to their new ranks, bars stretch, numbers count
+ * lb.items        // [{ …item, rank }] in rank order · lb.el · lb.destroy()
  */
 export const leaderboard = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], max: 0, format: null, bars: true, medals: true, label: '', words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const max = +o.max > 0 ? Math.round(+o.max) : Infinity;
@@ -188,14 +189,16 @@ export const leaderboard = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     /** Every item in rank order, with its rank. */
     get items() { return all.map((it, i) => ({ ...it.raw, rank: i + 1 })); },
     set(items) { sync(items); return api; },
+    setItems(items) { return api.set(items); },
     destroy() {
       rows.forEach((r) => M.count(r.val, 0, String, { duration: 0 }));   // stops any count still running
       g.killTweensOf([root, list, ...root.querySelectorAll('*')]);
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

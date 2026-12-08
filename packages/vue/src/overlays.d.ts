@@ -1,5 +1,5 @@
 import type { VNodeChild, Ref, MaybeRefOrGetter } from 'vue';
-import type { GeckoComponent, DefaultSlot, EnhancerProps, DateLike, ModelProps } from './core.js';
+import type { GeckoComponent, DefaultSlot, EnhancerProps, DateLike, ModelProps, OpenProps } from './core.js';
 
 /** An element, a template ref to one, or a component (its element is used). */
 export type AnchorLike = Element | Ref<Element | null | undefined> | { $el: Element } | null | undefined;
@@ -116,8 +116,10 @@ export interface MenuHandle {
   open(): void;
   close(): void;
   readonly isOpen: boolean;
+  /** The open panel (.gk-pop), or null. */
+  readonly el: HTMLElement | null;
 }
-export interface MenuProps {
+export interface MenuProps extends OpenProps {
   /** The rows. */
   items: MenuItem[];
   /** Called after an action row is picked (after its run), with the item and its index in items. */
@@ -166,7 +168,7 @@ export interface ContextMenuHandle {
   /** The wrapper element. */
   readonly el: HTMLElement | null;
 }
-export interface ContextMenuProps {
+export interface ContextMenuProps extends OpenProps {
   /** The rows, or (event, el) => rows on every open (event is null for ref.open()). Return [] for the browser's own menu. */
   items: ContextMenuItem[] | ((event: Event | null, el: HTMLElement) => ContextMenuItem[] | null | undefined);
   /** Called after a row is picked (after its run), with the (copied) item and the element. */
@@ -485,7 +487,7 @@ export interface HoverCardBodyProps {
   /** A picture across the top. */
   cover?: string;
 }
-export interface HoverCardProps {
+export interface HoverCardProps extends OpenProps {
   /** The trigger's element ('span'). */
   as?: string;
   /** ms the pointer rests before it opens (450). */
@@ -517,7 +519,7 @@ export interface ShareButtonHandle {
   open(opts?: { native?: boolean | 'mobile' }): ShareButtonHandle;
   close(): ShareButtonHandle;
 }
-export interface ShareButtonProps {
+export interface ShareButtonProps extends OpenProps {
   /** What is shared (default: this page). */
   url?: string | (() => string);
   title?: string | (() => string);
@@ -662,7 +664,7 @@ export interface SplitButtonHandle {
   open(): SplitButtonHandle;
   close(): SplitButtonHandle;
 }
-export interface SplitButtonProps extends ModelProps<string | null> {
+export interface SplitButtonProps extends ModelProps<string | null>, OpenProps {
   /** The main action ('Save'). */
   label?: string;
   /** The id the main action reports (default 'main'). */

@@ -8,6 +8,7 @@
    track when it first shows. With reduced motion everything jumps straight to its place. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { min: 'Minimum', max: 'Maximum', to: 'to', range: (a, b) => `${a} – ${b}` };
@@ -36,6 +37,7 @@ let seq = 0;
 export const rangeSlider = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { min: 0, max: 100, step: 1, value: null, minGap: 0, format: null, parse: null, marks: null, histogram: null, inputs: false, name: '', label: '', disabled: false, onInput: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const id = `gk-rs${++seq}`;
@@ -262,5 +264,5 @@ export const rangeSlider = (el, opts = {}) => {
   paint(false);
   front(1);
   if (bars.length && !RM()) g.from(bars, { scaleY: 0, transformOrigin: '50% 100%', duration: 0.6, ease: 'power3.out', stagger: { each: 0.018, from: 'start' }, clearProps: 'transform' });
-  return api;
+  return own(el, api);
 };

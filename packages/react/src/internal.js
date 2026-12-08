@@ -41,6 +41,26 @@ export function useHandleRef(ref, get, extras) {
   return proxy.current;
 }
 
+/* ---------- onOpenChange: one name for "it opened / it closed" ---------- */
+
+/** tell(open) → get()(open), but only when the state really changes (a piece that reports open twice, or close
+    while already closed, still gives onOpenChange one call per change). Starts closed. */
+export function openTeller(get) {
+  let last = false;
+  return (open) => { open = !!open; if (open === last) return; last = open; get()?.(open); };
+}
+/** Wrap a vanilla mount (el, options) → handle so it also reports onOpenChange(open): the option is taken out
+    before the vanilla code sees it and called after options[on](…) / options[off](…); with no `off`, options[on]
+    is a toggle callback (open, …). The piece's own callbacks still run first, exactly as before. */
+export const openChangeMount = (mount, on, off) => (el, o) => {
+  if (!o || !('onOpenChange' in o)) return mount(el, o);
+  const { onOpenChange, ...x } = o;
+  const tell = openTeller(() => onOpenChange), f0 = x[on], f1 = off ? x[off] : null;
+  x[on] = off ? (...a) => { const r = f0?.(...a); tell(true); return r; } : (open, ...a) => { const r = f0?.(open, ...a); tell(open); return r; };
+  if (off) x[off] = (...a) => { const r = f1?.(...a); tell(false); return r; };
+  return mount(el, x);
+};
+
 /** Give an element to a forwarded ref (a function or a ref object). */
 export const assignRef = (ref, el) => { if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; };
 

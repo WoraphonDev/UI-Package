@@ -7,6 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Breadcrumb', more: (n) => `Show ${n} more` };
@@ -21,11 +22,12 @@ const SEPS = { chevron: () => icon('chevR'), slash: () => '/', dot: () => '<i></
  *   words: { label, more(n) },
  *   onNavigate(item, index, e),   // a click on a step (call e.preventDefault() yourself for links)
  * })
- * bc.items · bc.set(items, { animate }) · bc.expand() · bc.destroy()
+ * bc.items · bc.set(items, { animate }) · bc.setItems(items) · bc.expand() · bc.el · bc.destroy()
  */
 export const breadcrumbs = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], max: 4, separator: 'chevron', size: '', words: null, onNavigate: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
@@ -192,13 +194,15 @@ export const breadcrumbs = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get items() { return crumbs.map((c) => c.item); },
     set, expand,
+    setItems: set,
     destroy() {
       ac.abort(); ro.disconnect(); cancelAnimationFrame(raf);
       g.killTweensOf(root.querySelectorAll('*'));
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

@@ -11,7 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, ring } from '../index.js';
-import { fill } from './util.js';
+import { fill, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -39,12 +39,13 @@ const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><pat
  *   onChange(items),           // after complete(id)
  *   onComplete(cp),            // reached 100%
  * })
- * cp.value (items) · cp.percent · cp.set(items, { animate }) · cp.complete(id) · cp.fold(on?) · cp.update(opts)
+ * cp.value (items) · cp.percent · cp.set(items, { animate }) · cp.setItems(items) · cp.complete(id) · cp.fold(on?) · cp.update(opts)
  * cp.el · cp.destroy()
  */
 export const completeness = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], title: '', size: 64, hint: true, celebrate: true, fold: true, foldDelay: 1.4, words: null, onPick: null, onChange: null, onComplete: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let items = [], pct = 0, folded = false, root, ringEl, fg, numEl, pctEl, titleEl, hintEl, list, body, toggle, live;
@@ -217,6 +218,7 @@ export const completeness = (el, opts = {}) => {
     get folded() { return folded; },
     /** New items (done flags, labels, weights). Rows that changed animate. */
     set(next, { animate = true } = {}) { apply(copy(next), animate); return api; },
+    setItems(next, x) { return api.set(next, x); },
     /** Mark one thing done (animates, calls onChange). */
     complete(id) {
       const it = items.find((x) => String(x.id) === String(id));
@@ -257,5 +259,5 @@ export const completeness = (el, opts = {}) => {
   if (pct >= 100 && o.fold) doFold(true, false);
   if (RM()) { st.p = pct; drawRing(pct); }
   else { drawRing(0); toPct(pct, true); g.from(list.children, { opacity: 0, y: 6, duration: 0.35, stagger: 0.04, delay: 0.1, ease: 'power2.out', clearProps: 'all' }); }
-  return api;
+  return own(el, api);
 };

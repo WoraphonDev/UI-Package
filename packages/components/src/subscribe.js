@@ -12,7 +12,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { spinner } from './spinner.js';
-import { EMAIL, speak } from './util.js';
+import { EMAIL, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -34,11 +34,12 @@ let uid = 0;
  *   words: { label, button, hint, missing, bad, busy, done, doneText, failed },
  *   onSubmit: async (email, sub) => {},   // resolve (a string replaces doneText); reject or throw to show the error
  * })
- * sub.value · sub.state ('idle' | 'bad' | 'busy' | 'done') · sub.setError('…') · sub.reset() · sub.destroy()
+ * sub.value · sub.state ('idle' | 'bad' | 'busy' | 'done') · sub.setError('…') · sub.reset() · sub.el · sub.destroy()
  */
 export const subscribeForm = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: '', name: 'email', icon: '', layout: 'row', validate: null, resetAfter: 0, words: null, onSubmit: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const id = `gk-sub${++uid}`;
@@ -147,7 +148,7 @@ export const subscribeForm = (el, opts = {}) => {
   });
 
   const api = {
-    root: form,
+    root: form, el: form,
     get value() { return input.value.trim(); },
     get state() { return state; },
     /** Show a message of your own under the field (red); '' clears it. */
@@ -169,5 +170,5 @@ export const subscribeForm = (el, opts = {}) => {
   };
   setState('idle');
   looksOk();
-  return api;
+  return own(el, api);
 };

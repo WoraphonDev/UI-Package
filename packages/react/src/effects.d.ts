@@ -345,6 +345,8 @@ export interface ExpandSearchProps extends Omit<React.FormHTMLAttributes<HTMLFor
   defaultOpen?: boolean;
   onOpen?: () => void;
   onClose?: () => void;
+  /** Called with true when it opens and false when it closes (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
 }
 /** <ExpandSearch placeholder="Search bikes…" onChange={setQ} /> — a magnifier that stretches into a search field. */
 export const ExpandSearch: React.ForwardRefExoticComponent<ExpandSearchProps & React.RefAttributes<HTMLFormElement>>;
@@ -391,6 +393,8 @@ export interface BurgerProps extends Omit<ButtonAttrs, 'onToggle'> {
   defaultOpen?: boolean;
   /** A click or Escape asks for this state. */
   onToggle?: (open: boolean, button: HTMLButtonElement | null) => void;
+  /** The same state after onToggle (one name for every piece that opens: Popover, Modal, Drawer…). */
+  onOpenChange?: (open: boolean) => void;
   /** The button's label: { open: 'Open menu', close: 'Close menu' }. */
   words?: { open?: string; close?: string };
   /** Seconds of the morph (0.45). */

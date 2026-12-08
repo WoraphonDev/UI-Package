@@ -6,7 +6,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, bindTabs } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -45,11 +45,12 @@ const TONES = ['accent', 'good', 'warn', 'bad', 'plain', 'indigo', 'teal', 'rose
  *   onDismiss(item, nf), onChange(unreadCount, nf)
  * })
  * nf.items · nf.unread · nf.filter · nf.add(item | items) · nf.update(id, patch) · nf.read(id | ids, read = true)
- * nf.readAll() · nf.remove(id) · nf.setFilter('unread') · nf.setItems(items) · nf.destroy()
+ * nf.readAll() · nf.remove(id) · nf.setFilter('unread') · nf.setItems(items) · nf.el · nf.destroy()
  */
 export const notifications = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], group: true, filter: 'all', header: true, tabs: true, markAll: true, dismissible: true, height: 420, plain: false,
     locale: undefined, when: null, emptyIcon: 'bell', onOpen: null, onAction: null, onDismiss: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
@@ -367,7 +368,7 @@ export const notifications = (el, opts = {}) => {
   }, 30000);
 
   const api = {
-    root,
+    root, el: root,
     get items() { return list.map(pub); },
     get unread() { return unread(); },
     get filter() { return filter; },
@@ -390,5 +391,5 @@ export const notifications = (el, opts = {}) => {
       g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

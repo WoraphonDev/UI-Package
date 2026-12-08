@@ -16,7 +16,7 @@ import { forwardRef, useCallback, useImperativeHandle, useRef, useState, Childre
 import { createPortal, flushSync } from 'react-dom';
 import * as C from '@gecko-ui-kit/components';
 import { h, cx, iconNode, mounted, changedOnly, same, useIsoLayoutEffect, useLatest } from './core.js';
-import { deref, isAttr, attrText, liveOptions, useMarkup } from './internal.js';
+import { deref, isAttr, attrText, liveOptions, useMarkup, openChangeMount } from './internal.js';
 import { TITLE, titled, takeTitle, titledUpdate, dayProps, withDefault, viaUpdate, changes, covers } from './update.js';
 
 /* ---------- shared helpers ---------- */
@@ -1022,9 +1022,10 @@ export const CompareTray = mounted('CompareTray', withDefault(C.compareTray, 'it
  *   onSave={({ frequency, name }) => api.saveSearch(…)} onRemove={() => api.deleteSearch(id)} newCount={3} />
  * Same as savedSearch(el, options): a "Save search" bell button that stretches into a panel (filters, how often,
  * name) and shrinks back to "Alert on · Daily". value (or defaultValue): null or { frequency, name }; a new value is
- * shown in place. newCount: new matches, popped onto the button. ref → { value, open, show(), hide(), set, el }.
+ * shown in place. newCount: new matches, popped onto the button. onOpen(ss) / onClose(ss) when the panel opens / closes,
+ * and onOpenChange(open) after each. ref → { value, open, show(), hide(), set, el }.
  */
-export const SavedSearch = mounted('SavedSearch', withDefault(C.savedSearch, 'value'), {
+export const SavedSearch = mounted('SavedSearch', withDefault(openChangeMount((el, o) => C.savedSearch(el, o), 'onOpen', 'onClose'), 'value'), {
   update: viaUpdate((ss, v) => ss.set(v ?? null)),
 });
 

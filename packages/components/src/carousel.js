@@ -26,7 +26,7 @@ const WORDS = {
  *   label, words: { label, prev, next, slide, goTo, pause, play },
  *   onChange(index, c)
  * })
- * c.index · c.count · c.go(i) · c.next() · c.prev() · c.play() · c.pause() · c.update() · c.destroy()
+ * c.index · c.count · c.go(i) · c.next() · c.prev() · c.play() · c.pause() · c.update() · c.el · c.destroy()
  */
 export const carousel = (el, opts = {}) => {
   el = $$(el)[0];
@@ -252,6 +252,7 @@ export const carousel = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get index() { return index; },
     get count() { return n; },
     get positions() { return maxI + 1; },
@@ -263,5 +264,5 @@ export const carousel = (el, opts = {}) => {
     update: () => measure(),
     destroy() { ac.abort(); ro.disconnect(); auto?.kill(); g.killTweensOf([track, ...slides]); el.innerHTML = ''; },
   };
-  return api;
+  return api;   // no takeOver/own: it reads the slides the app put in el
 };

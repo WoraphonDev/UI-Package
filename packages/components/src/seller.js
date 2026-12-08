@@ -9,6 +9,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, likeBtn, likeButton } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -125,7 +126,7 @@ export const sellerBadge = (opts = {}) => {
 export const bindSeller = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
-  if (el.__slr) { Object.assign(el.__slr.opts, opts); return el.__slr; }
+  takeOver(el);
   let b = el, built = false, o = { ...opts };
   if (!el.matches('.gk-slr')) { el.innerHTML = sellerBadge(o); b = el.firstElementChild; built = true; }
   let ac = null, io = null, played = false, like = null;
@@ -193,7 +194,7 @@ export const bindSeller = (el, opts = {}) => {
   };
   wire();
   b.__slr = api; if (built) el.__slr = api;
-  return api;
+  return own(el, api);
 };
 
 /** Wires every .gk-slr inside root (bindAll does this for you). Returns the handles. */

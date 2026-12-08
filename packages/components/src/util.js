@@ -110,3 +110,27 @@ export const flipMove = (els, change, { skip = null, duration = 0.3 } = {}) => {
     if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
   });
 };
+
+/* ---------- one piece per element ---------- */
+/**
+ * Building a piece on an element that already holds one replaces the old one: call takeOver(el) before drawing,
+ * and own(el, api) once the handle is made. destroy() of the old piece runs once; calling destroy() yourself
+ * first is fine too.
+ */
+export const takeOver = (el) => {
+  const old = el?.__gkPiece;
+  if (el) el.__gkPiece = null;
+  if (!old || typeof old.destroy !== 'function') return;
+  // the app already put new content in el (the old piece's element is gone): stop the old piece but keep that content
+  const keep = old.el && !el.contains(old.el) ? [...el.childNodes] : null;
+  old.destroy();
+  if (keep) el.replaceChildren(...keep);
+};
+export const own = (el, api) => {
+  const d = api.destroy;
+  if (typeof d === 'function') {
+    api.destroy = function destroy(...a) { if (el.__gkPiece === api) el.__gkPiece = null; return d.apply(this, a); };
+  }
+  el.__gkPiece = api;
+  return api;
+};

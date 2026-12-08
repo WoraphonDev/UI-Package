@@ -25,6 +25,8 @@ export interface AccordionItem {
 }
 export interface AccordionHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   /** The open ids. */
   readonly value: string[];
   isOpen(id: string | number): boolean;
@@ -63,6 +65,8 @@ export const Accordion: React.ForwardRefExoticComponent<AccordionProps & Ref<Acc
 /* ---------- Carousel ---------- */
 export interface CarouselHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly index: number;
   readonly count: number;
   readonly positions: number;
@@ -105,7 +109,7 @@ export interface CarouselProps extends HostProps {
 export const Carousel: React.ForwardRefExoticComponent<CarouselProps & Ref<CarouselHandle>>;
 
 /* ---------- BeforeAfter ---------- */
-export interface BeforeAfterHandle { readonly root: HTMLElement; readonly value: number; set(value: number, animate?: boolean): BeforeAfterHandle; destroy(): void }
+export interface BeforeAfterHandle { readonly root: HTMLElement; readonly el: HTMLElement; readonly value: number; set(value: number, animate?: boolean): BeforeAfterHandle; destroy(): void }
 export interface BeforeAfterProps extends HostProps {
   /** The "before" side (React content, e.g. an <img>). */
   before?: React.ReactNode;
@@ -150,6 +154,8 @@ export interface TreeItem {
 export interface TreeInfo { id: string; label: string; item: TreeItem; depth: number; parent: string | null; open: boolean; selected: boolean; checked: boolean | 'mixed'; branch: boolean; loaded: boolean }
 export interface TreeHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly value: string[];
   readonly checked: string[];
   readonly checkedLeaves: string[];
@@ -231,6 +237,8 @@ export interface DataGridHandle<R extends Row = Row> {
   rows(): R[];
   visible(): R[];
   setRows(rows: R[]): void;
+  /** The same as setRows (the name every list piece shares). */
+  setItems(rows: R[]): void;
   search(q: string): void;
   filter(key: string, value?: string): void;
   sort(key: string, dir?: 1 | -1): void;
@@ -273,12 +281,16 @@ export const DataGrid: React.ForwardRefExoticComponent<DataGridProps & Ref<DataG
 /* ---------- VirtualList ---------- */
 export interface VirtualListHandle<T = any> {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly range: { start: number; end: number; rendered: number; count: number };
   readonly count: number;
   readonly selected: number;
   readonly active: number;
   item(index: number): T;
   update(items: T[] | number): VirtualListHandle<T>;
+  /** The same as update(items) (the name every list piece shares). */
+  setItems(items: T[] | number): VirtualListHandle<T>;
   scrollTo(index: number, options?: { align?: 'start' | 'center' | 'end' | 'auto'; smooth?: boolean }): Promise<void>;
   select(index: number, options?: { scroll?: boolean }): boolean;
   refresh(): VirtualListHandle<T>;
@@ -401,6 +413,8 @@ export interface CalendarHandle {
   today(): CalendarHandle;
   select(date: DateLike | null): CalendarHandle;
   setEvents(events: CalendarEvent[]): CalendarHandle;
+  /** The same as setEvents (the name every list piece shares). */
+  setItems(events: CalendarEvent[]): CalendarHandle;
   addEvent(event: CalendarEvent): CalendarHandle;
   removeEvent(id: string | number): CalendarHandle;
   destroy(): void;
@@ -510,6 +524,8 @@ export interface KanbanHandle {
   remove(id: string | number): KanbanHandle;
   move(id: string | number, column: string | number, index?: number): KanbanHandle;
   setCards(cards: KanbanCard[]): KanbanHandle;
+  /** The same as setCards (the name every list piece shares). */
+  setItems(cards: KanbanCard[]): KanbanHandle;
   destroy(): void;
 }
 export interface KanbanProps<T extends KanbanCard = KanbanCard> extends HostProps {
@@ -556,6 +572,8 @@ export interface NotificationItem {
 }
 export interface NotificationsHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly items: NotificationItem[];
   readonly unread: number;
   readonly filter: 'all' | 'unread';
@@ -614,6 +632,8 @@ export interface ActivityItem {
 }
 export interface ActivityHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly items: ActivityItem[];
   add(item: ActivityItem | ActivityItem[]): void;
   remove(id: string | number): ActivityHandle;
@@ -644,6 +664,8 @@ export const Activity: React.ForwardRefExoticComponent<ActivityProps & Ref<Activ
 /* ---------- Pagination ---------- */
 export interface PaginationHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly page: number;
   readonly pageSize: number;
   readonly pages: number;
@@ -681,7 +703,7 @@ export const Pagination: React.ForwardRefExoticComponent<PaginationProps & Ref<P
 
 /* ---------- Breadcrumbs ---------- */
 export interface Crumb { label: string; href?: string; icon?: string; id?: string | number }
-export interface BreadcrumbsHandle { readonly root: HTMLElement; readonly items: Crumb[]; set(items: Crumb[], options?: { animate?: boolean }): void; expand(): void; destroy(): void }
+export interface BreadcrumbsHandle { readonly root: HTMLElement; readonly el: HTMLElement; readonly items: Crumb[]; set(items: Crumb[], options?: { animate?: boolean }): void; expand(): void; destroy(): void }
 export interface BreadcrumbsProps extends HostProps {
   /** No href → a button; the last one is the current page. Set in place when it changes. */
   items: Crumb[];
@@ -699,6 +721,8 @@ export const Breadcrumbs: React.ForwardRefExoticComponent<BreadcrumbsProps & Ref
 /* ---------- Skeleton ---------- */
 export interface SkeletonHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly content: HTMLElement;
   readonly busy: boolean;
   reveal(content?: undefined, options?: { stagger?: boolean }): Promise<void>;
@@ -730,6 +754,8 @@ export const Skeleton: React.ForwardRefExoticComponent<SkeletonProps & Ref<Skele
 export interface AlertAction { label: string; primary?: boolean; run?: (a: AlertHandle, button: HTMLButtonElement) => unknown }
 export interface AlertHandle {
   readonly root: HTMLElement;
+  /** The piece's element: the name every handle shares (root is the older name). */
+  readonly el: HTMLElement;
   readonly open: boolean;
   readonly tone: 'info' | 'good' | 'warn' | 'bad';
   update(next: { tone?: 'info' | 'good' | 'warn' | 'bad'; title?: string; icon?: string | false; actions?: AlertAction[] }): AlertHandle;
@@ -1769,6 +1795,8 @@ export interface SavedSearchProps extends HostProps {
   onChange?: (value: SavedSearchValue | null, ss: SavedSearchHandle) => void;
   onOpen?: (ss: SavedSearchHandle) => void;
   onClose?: (ss: SavedSearchHandle) => void;
+  /** true when the panel opens, false when it closes (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
 }
 /** <SavedSearch filters={chips} value={alert} onChange={setAlert} onSave={save} /> — "Save search" that becomes "Alert on · Daily". */
 export const SavedSearch: React.ForwardRefExoticComponent<SavedSearchProps & Ref<SavedSearchHandle>>;

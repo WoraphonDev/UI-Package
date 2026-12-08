@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
-import { speak } from './util.js';
+import { speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -43,11 +43,12 @@ const TONES = ['accent', 'good', 'warn', 'bad', 'plain', 'indigo', 'teal', 'rose
  *   words: { label, now, added, more },
  * })
  * feed.add(item | items)   // at the top, with a smooth push-down
- * feed.remove(id) · feed.set(items) · feed.play() (draw it again) · feed.items · feed.root · feed.destroy()
+ * feed.remove(id) · feed.set(items) · feed.setItems(items) · feed.play() (draw it again) · feed.items · feed.root · feed.el · feed.destroy()
  */
 export const activity = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], marks: 'auto', latest: true, max: 0, intro: 'view', locale: undefined, format: null, refresh: 30, label: '', words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const max = +o.max > 0 ? Math.round(+o.max) : Infinity;
@@ -193,6 +194,7 @@ export const activity = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     /** The events, newest first. */
     get items() { return list.map(pub); },
     add,
@@ -208,6 +210,7 @@ export const activity = (el, opts = {}) => {
       return api;
     },
     set(items) { set(items); return api; },
+    setItems(items) { return api.set(items); },
     play() { io?.disconnect(); io = null; play(); return api; },
     destroy() {
       dead = true; io?.disconnect(); clearInterval(timer); introTl?.kill();
@@ -215,5 +218,5 @@ export const activity = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

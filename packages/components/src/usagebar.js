@@ -9,7 +9,7 @@
    with reduced motion the parts just appear. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { formatBytes } from './util.js';
+import { formatBytes, takeOver, own } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const COLORS = ['var(--gk-hue-indigo)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-violet)', 'var(--gk-hue-sky)', 'var(--gk-hue-green)', 'var(--gk-hue-slate)'];
@@ -47,6 +47,7 @@ const WORDS = {
 export const usageBar = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { parts: opts.value || [], total: 0, warnAt: 0.85, format: formatBytes, title: '', size: '', legend: true, summary: true, percent: false, words: null, onSelect: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let parts = [], hot = null, dead = false, shown = false, io = null;
@@ -227,5 +228,5 @@ export const usageBar = (el, opts = {}) => {
     }, { threshold: 0.3 });
     io.observe(bar);
   } else shown = true;
-  return api;
+  return own(el, api);
 };

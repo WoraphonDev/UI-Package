@@ -23,7 +23,7 @@ const HID = typeof document !== 'undefined' && 'onbeforematch' in document.body 
  *   onToggle(id, open, acc)
  * })
  * acc.value (open ids) · acc.isOpen(id) · acc.open(id) · acc.close(id) · acc.toggle(id)
- * acc.openAll() · acc.closeAll() · acc.filter(text, { open }) → matches · acc.destroy()
+ * acc.openAll() · acc.closeAll() · acc.filter(text, { open }) → matches · acc.el · acc.destroy()
  */
 export const accordion = (el, opts = {}) => {
   el = $$(el)[0];
@@ -194,6 +194,7 @@ export const accordion = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get value() { return list.filter((x) => x.open).map((x) => x.id); },
     isOpen: (id) => !!byId(id)?.open,
     open: (id) => { anchor = null; return set(byId(id), true); },
@@ -204,5 +205,5 @@ export const accordion = (el, opts = {}) => {
     filter,
     destroy() { ac.abort(); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
-  return api;
+  return api;   // no takeOver/own: it reads the items the app put in el
 };

@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { given, r2 } from './util.js';
+import { given, r2, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -43,6 +43,7 @@ const WORDS = {
 export const priceSummary = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { rate: 0, units: 1, extras: [], toggleExtras: false, discount: null, fee: 0, deposit: 0, depositMode: 'separate', coupon: null,
     format: (n) => n.toLocaleString(), round: r2, title: true, saving: true, ...given(opts) };
   let W = { ...WORDS, ...o.words };
@@ -228,5 +229,5 @@ export const priceSummary = (el, opts = {}) => {
     g.fromTo(ul.children, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.05, clearProps: 'transform,opacity' });
     M.odometer(tamt, calc.total, { format: money, from: 0, duration: 0.9 });
   }
-  return api;
+  return own(el, api);
 };

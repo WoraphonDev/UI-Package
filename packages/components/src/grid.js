@@ -297,6 +297,7 @@ export const grid = (el, opts = {}) => {
     /** The rows that pass the search and filters, in the shown order. */
     visible: () => view().map((r) => ({ ...r })),
     setRows(rows) { data = rows.map((r) => ({ ...r })); data.forEach((r) => { r[o.id] ??= uid('r'); }); st.sel.clear(); draw({ flip: false }); },
+    setItems(rows) { return api.setRows(rows); },
     search(q) { st.q = q; const s = $('.gk-gd__search input'); if (s) s.value = q; st.page = 0; draw(); },
     filter(key, value = '') { st.filters[key] = String(value); const s = el.querySelector(`.gk-gd__filter[data-key="${CSS.escape(key)}"]`); if (s) { s.value = String(value); s.__dd?.sync(); } st.page = 0; draw(); },
     sort(key, dir = 1) { st.sort = key; st.dir = dir; draw(); },

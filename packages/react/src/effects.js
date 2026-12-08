@@ -9,7 +9,7 @@ import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, useControllable, useIsoLayoutEffect, useLatest } from './core.js';
-import { assignRef, plainText } from './internal.js';
+import { assignRef, plainText, openTeller } from './internal.js';
 import { Button } from './basics.js';
 
 /** Drop undefined values, so a prop left out keeps the vanilla default. */
@@ -473,17 +473,18 @@ const CROSS_IN = '<path class="gk-xs__x" d="M7 7l10 10" pathLength="1" stroke-da
 const svg2 = (className, html) => h('svg', { className, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', 'aria-hidden': true, dangerouslySetInnerHTML: { __html: html } });
 
 function SearchInner({ fref, placeholder = 'Search…', label = 'Search', closeLabel = 'Close search', name = 'q', look = 'outline', size = 'md', width, typing, autoClose, shortcut,
-  value, defaultValue, onChange, onSearch, open, defaultOpen = false, onOpen, onClose, className, ...rest }) {
+  value, defaultValue, onChange, onSearch, open, defaultOpen = false, onOpen, onClose, onOpenChange, className, ...rest }) {
   const box = useRef(null), api = useRef(null), id = useId();
-  const cb = useLatest({ onChange, onSearch, onOpen, onClose, value });
+  const cb = useLatest({ onChange, onSearch, onOpen, onClose, onOpenChange, value });
+  const tell = useRef(null); if (!tell.current) tell.current = openTeller(() => cb.current.onOpenChange);
   const opts = defined({ width, typing, autoClose, placeholder, key: shortcut });
   useIsoLayoutEffect(() => {
     api.current = M.expandSearch(box.current, {
       ...opts,
       onInput: (v) => { if (v !== cb.current.value) cb.current.onChange?.(v); },
       onSearch: (v) => cb.current.onSearch?.(v),
-      onOpen: () => cb.current.onOpen?.(),
-      onClose: () => cb.current.onClose?.(),
+      onOpen: () => { cb.current.onOpen?.(); tell.current(true); },
+      onClose: () => { cb.current.onClose?.(); tell.current(false); },
     });
     if (open ?? defaultOpen) api.current.open();
     return () => {
@@ -515,7 +516,8 @@ function SearchInner({ fref, placeholder = 'Search…', label = 'Search', closeL
 /**
  * <ExpandSearch placeholder="Search bikes…" width={280} shortcut="/" onChange={setQuery} onSearch={go} />
  * Same as expandSearch(searchField(…)): a round magnifier that stretches into a field, types its hint in and draws a ×.
- * Escape clears, then closes. value/defaultValue + onChange(text) for the text; open/defaultOpen + onOpen/onClose.
+ * Escape clears, then closes. value/defaultValue + onChange(text) for the text; open/defaultOpen + onOpen/onClose,
+ * and onOpenChange(open) after each (the same name as Popover, Modal, Burger…).
  */
 export const ExpandSearch = keyed('ExpandSearch', SearchInner, (p) => [p.look, p.size, p.name, p.label, p.closeLabel, p.className].join('|'));
 
@@ -561,10 +563,11 @@ const BURGER_WORDS = { open: 'Open menu', close: 'Close menu' };
 /**
  * <Burger open={menuOpen} onToggle={setMenuOpen} controls="main-menu" />
  * Same as burger(button, open): three lines that turn into an ✕ and back. React owns `open` (or defaultOpen);
- * a click or Escape calls onToggle(next). words: { open, close } labels the button. iconClassName styles the lines.
+ * a click or Escape calls onToggle(next, button), then onOpenChange(next) (open + onOpenChange works too).
+ * words: { open, close } labels the button. iconClassName styles the lines.
  */
-export const Burger = forwardRef(function Burger({ open, defaultOpen = false, onToggle, words, duration = 0.45, controls, escape = true, size, iconClassName, className, onClick, ...rest }, ref) {
-  const [on, set] = useControllable(open, defaultOpen, onToggle);
+export const Burger = forwardRef(function Burger({ open, defaultOpen = false, onToggle, onOpenChange, words, duration = 0.45, controls, escape = true, size, iconClassName, className, onClick, ...rest }, ref) {
+  const [on, set] = useControllable(open, defaultOpen, (next, btn) => { onToggle?.(next, btn); onOpenChange?.(next); });
   const el = useRef(null), first = useRef(true);
   const w = { ...BURGER_WORDS, ...words };
   useIsoLayoutEffect(() => {

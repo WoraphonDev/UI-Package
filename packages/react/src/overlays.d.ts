@@ -11,6 +11,8 @@ export interface ModalProps {
   open: boolean;
   /** Called when the modal closes itself (✕, scrim, Esc): set open to false here. */
   onClose?: () => void;
+  /** Called with false when it closes itself (after onClose): set open to false here. The same name as Popover's. */
+  onOpenChange?: (open: boolean) => void;
   /** The heading. Text or React nodes; may change while open. */
   title?: React.ReactNode;
   /** A smaller line under the heading. Text or React nodes; may change while open. */
@@ -34,6 +36,8 @@ export interface DrawerProps {
   open: boolean;
   /** Called when the drawer closes itself (✕, scrim, Esc, another drawer opening): set open to false here. */
   onClose?: () => void;
+  /** Called with false when it closes itself (after onClose): set open to false here. The same name as Popover's. */
+  onOpenChange?: (open: boolean) => void;
   /** The heading. Text or React nodes. */
   title?: React.ReactNode;
   /** A smaller line under the heading. */
@@ -123,6 +127,8 @@ export interface MenuProps {
   items: MenuItem[];
   /** Called after an action row is picked (after its run), with the item and its index in items. */
   onSelect?: (item: Exclude<MenuItem, '-' | { section: string }>, index: number) => void;
+  /** Called with true when it opens and false when it closes (a pick, click outside, Esc, ref.close()). */
+  onOpenChange?: (open: boolean) => void;
   /** Line it up with the trigger's start, center or end. Default 'start'. */
   align?: 'start' | 'center' | 'end';
   /** Extra class on the panel. */
@@ -175,6 +181,8 @@ export interface ContextMenuProps extends Omit<React.HTMLAttributes<HTMLElement>
   /** Called when it opens / closes, with the element. */
   onOpen?: (el: HTMLElement) => void;
   onClose?: (el: HTMLElement) => void;
+  /** Called with true when it opens and false when it closes (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
   /** Only elements inside that match open the menu (el = that element). */
   selector?: string;
   /** ms a finger must rest to open it on touch (0 = off). Default 500. */
@@ -337,6 +345,8 @@ export interface CommandPaletteProps {
   open: boolean;
   /** Called when it closes itself (Esc, scrim, an item picked): set open to false here. */
   onClose?: () => void;
+  /** Called with false when it closes itself (after onClose): set open to false here. The same name as Popover's. */
+  onOpenChange?: (open: boolean) => void;
   /** Called after an item is picked (after its run). */
   onSelect?: (item: PaletteItem) => void;
   /** (q) → groups, called on every key with the trimmed, lowercased text ('' at first). */
@@ -389,6 +399,8 @@ export interface TourProps {
   onStep?: (index: number, step: TourStep) => void;
   /** When it ends by itself: finished = true when Done was pressed on the last step. Set open to false here. */
   onEnd?: (finished: boolean) => void;
+  /** Called with false when it ends by itself (after onEnd). The same name as Popover's. */
+  onOpenChange?: (open: boolean) => void;
   /** Default side for the bubble. Default 'auto'. */
   placement?: 'auto' | 'top' | 'bottom' | 'left' | 'right';
   /** px between the target and the spotlight's edge. Default 8. */
@@ -425,6 +437,8 @@ export interface LightboxProps {
   index?: number;
   /** Called when it closes itself (✕, Esc, drag down, a tap outside), with the last index: set open to false here. */
   onClose?: (index: number) => void;
+  /** Called with false when it closes itself (after onClose): set open to false here. The same name as Popover's. */
+  onOpenChange?: (open: boolean) => void;
   /** Called when another image comes on screen. */
   onChange?: (index: number) => void;
   /** Double-tap zoom. Default 2.5. */
@@ -445,6 +459,8 @@ export interface LightboxGalleryProps extends Omit<React.HTMLAttributes<HTMLElem
   words?: LightboxProps['words'];
   onChange?: (index: number) => void;
   onClose?: (index: number) => void;
+  /** Called with true on the click that opens it and false once it closed (after onClose). */
+  onOpenChange?: (open: boolean) => void;
   /** The wrapper element. Default 'div'. */
   as?: React.ElementType;
   children?: React.ReactNode;
@@ -492,6 +508,8 @@ export interface HoverCardProps extends Omit<React.HTMLAttributes<HTMLElement>, 
   className?: string;
   onOpen?: () => void;
   onClose?: () => void;
+  /** Called with true when it opens and false when it closes (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
   children?: React.ReactNode;
 }
 /** <HoverCard content={<HoverCardBody title="Pim" />}><a href="/pim">Pim</a></HoverCard> */
@@ -529,6 +547,8 @@ export interface ShareButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBu
   onShare?: (target: string, sh: ShareButtonHandle) => void;
   onOpen?: (panel: HTMLElement) => void;
   onClose?: () => void;
+  /** Called with true when it opens and false when it closes (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
   /** Your own content instead of the label (the share glyph stays in front). */
   children?: React.ReactNode;
 }
@@ -627,6 +647,8 @@ export interface ReportButtonProps extends ReportDialogOptions {
   once?: boolean;
   /** What the dialog gave back (null when closed). */
   onResult?: (result: ReportData | null) => void;
+  /** Called with true when its dialog opens and false once it is closed (after onResult). */
+  onOpenChange?: (open: boolean) => void;
 }
 /** <ReportButton subject={bike.name} onSubmit={send} /> — a "Report listing" link that opens the report dialog. */
 export const ReportButton: React.ForwardRefExoticComponent<ReportButtonProps & HostProps & React.RefAttributes<Mounted<ReportButtonHandle>>>;
@@ -690,6 +712,8 @@ export interface SplitButtonProps {
   onChange?: (id: string | null, item: SplitAction, handle: Mounted<SplitHandle>) => void;
   onOpen?: (menu: HTMLElement, handle: Mounted<SplitHandle>) => void;
   onClose?: (handle: Mounted<SplitHandle>) => void;
+  /** Called with true when it opens and false when it closes (after onOpen / onClose). */
+  onOpenChange?: (open: boolean) => void;
   className?: string;
   cls?: string;
   id?: string;

@@ -26,7 +26,7 @@ export const ico = (v) => (!v ? '' : String(v).trim().startsWith('<') ? v : icon
  *   words: { label, actions },     // label names the main button; actions names the list
  *   onSelect(action, dial), onToggle(open, dial),
  * })
- * dial.isOpen · dial.open({ focus }) · dial.close({ focus }) · dial.toggle() · dial.setActions(list) · dial.destroy()
+ * dial.isOpen · dial.open({ focus }) · dial.close({ focus }) · dial.toggle() · dial.setActions(list) (or dial.setItems(list)) · dial.destroy()
  */
 export const speedDial = (el, opts = {}) => {
   el = $$(el)[0];
@@ -93,6 +93,7 @@ export const speedDial = (el, opts = {}) => {
     toggle() { return open ? api.close() : api.open(); },
     /** New actions (closes first). */
     setActions(list0) { api.close(); tl?.progress(1); render(list0); return api; },
+    setItems: (list0) => api.setActions(list0),
     destroy() {
       ac.abort(); tl?.kill(); g.killTweensOf([plus, ...items.flatMap(parts)]);
       delete el.__sdial; el.innerHTML = '';

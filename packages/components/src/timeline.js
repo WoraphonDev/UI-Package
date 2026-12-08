@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon, ICONS } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { DAY, clamp, speak } from './util.js';
+import { DAY, clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 /** A date or date-time → days since 1970 as a number (10:00 = .4167). Clock times are taken as
@@ -57,6 +57,7 @@ const WORDS = {
 export const timeline = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const W = { ...WORDS, ...opts.words };
   const o = { days: 14, locale: 'en-GB', title: 'Bookings', edit: true, overlap: false, minDays: 1, now: true, late: true,
     sub: (it, n) => `${n} ${n === 1 ? W.day : W.days}`, ...opts };
@@ -342,5 +343,5 @@ export const timeline = (el, opts = {}) => {
     },
   };
   render(true);
-  return api;
+  return own(el, api);
 };

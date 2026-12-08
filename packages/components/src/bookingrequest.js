@@ -12,7 +12,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, formatRange } from '../index.js';
 import { TICK, runBusy } from './busybtn.js';
-import { liveLine, money } from './util.js';
+import { liveLine, money, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const MIN = 6e4, H = 36e5, DAY = 864e5;
@@ -69,6 +69,7 @@ const stamp = (t) => (t == null || t === '' ? NaN : t instanceof Date ? t.getTim
 export const bookingRequest = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { renter: {}, listing: {}, dates: null, count: 'days', total: null, earn: null, message: '', sentAt: null, expiresAt: null, now: null,
     warnAt: 0.25, reasons: null, status: 'pending', format: null, locale: undefined, words: null,
     onAccept: null, onDecline: null, onMessage: null, onExpire: null, onChange: null, ...opts };
@@ -269,5 +270,5 @@ export const bookingRequest = (el, opts = {}) => {
     },
   };
   build();
-  return api;
+  return own(el, api);
 };

@@ -13,6 +13,20 @@ animateBits(el)                                                    // meters, ri
 
 Don't want the builders? Copy the HTML from the playground — the CSS works on plain markup.
 
+## Names that are the same everywhere
+Every piece is made the same way: `const x = piece(el, options)` returns a handle, or `null` when `el` is not found.
+- `x.el`: the piece's own element. (Some older pieces also call it `x.root`; both work.)
+- `x.destroy()`: stops its listeners, timers and motions and empties `el`.
+- `x.value` and `x.set(value)`: read or change the value without calling `onChange` (unless the piece says otherwise).
+- `x.setItems(list)`: replace the whole list in pieces that show one. The older names still work: `setRows` (grid),
+  `setCards` (kanban), `setOptions` (combobox, multi-select), `setPeople` (mention), `setEvents` (calendar),
+  `setActions` (speed dial).
+- `x.update(options)`: new options in place, on the pieces that offer it.
+- Text: every piece takes `words` to change its built-in English, for example `words: { done: 'เสร็จแล้ว' }`.
+- Building a piece again on the same `el` destroys the old one first, so nothing runs twice. If you already put
+  new content in `el`, it is kept. Accordion, carousel and before/after read the content you put in `el`, so they
+  leave this to you: call the old handle's `destroy()` before you fill `el` again.
+
 ## Slider and colour swatch
 ```js
 range({ min: 0, max: 100, step: 1, value: 60 })   // <input type="range" class="gk-range">

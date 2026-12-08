@@ -19,12 +19,14 @@ import { Avatar } from './basics.js';
 
 const { g, D, RM, $$ } = M;
 
+/* Every text the shell shows (English); words: { … } changes the ones you pass. Same keys and defaults as WORDS in
+   @gecko-ui-kit/react (src/shell.js) and createShell() in @gecko-ui-kit/shell: keep the three maps alike. */
 const WORDS = {
   sidebar: 'Sidebar', main: 'Main', collapse: 'Collapse sidebar', expand: 'Expand sidebar', collapseTip: 'Collapse  [', expandTip: 'Expand  [',
   account: 'account', open: 'Open', menu: 'Open menu', breadcrumb: 'Breadcrumb', search: 'Search', searchPlaceholder: 'Search…', searchKey: '⌘K',
   theme: 'Switch theme', themeTip: 'Theme', bell: 'Notifications', primary: 'New', tabs: 'Tabs', more: 'More', sections: 'Sections',
   shortcuts: 'Keyboard shortcuts', replay: 'Replay intro', searchPages: 'Search pages…', goTo: 'Go to', toggleRail: 'Collapse / expand sidebar',
-  thisList: 'This list', close: 'Close',
+  thisList: 'This list', close: 'Close', empty: 'Nothing here yet', emptyHint: 'Add a page for this route.',   // empty / emptyHint: only the vanilla shell draws them
 };
 const wordsOf = (w) => (w ? { ...WORDS, ...w } : WORDS);
 

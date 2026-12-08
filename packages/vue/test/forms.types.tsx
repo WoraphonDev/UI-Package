@@ -5,24 +5,29 @@ import {
   AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, InlineEdit, MentionInput, MoneyInput, PhoneInput,
   Rating, type RatingHandle, InspectPins, PhotoOrder, AdBooking, BoostPicker, type InspectPin, type InspectPinsHandle, type OrderedPhoto, type PhotoOrderHandle, type AdBookingValue, type AdBookingHandle, type BoostPickerHandle,
   type InlineEditHandle, type MentionInputHandle, type MoneyInputHandle, type PhoneInputHandle,
-  type MultiSelectHandle, type SignaturePadHandle, type WizardHandle, type PasswordMeterHandle, type DateRangeValue, type AuthMode,
+  type MultiSelectHandle, type ComboboxHandle, type SignaturePadHandle, type WizardHandle, type PasswordMeterHandle, type DateRangeValue, type AuthMode,
 } from '@gecko-ui-kit/vue';
 
 const ids = ref(['ploy']), country = ref<string | null>('th'), tags = ref(['bug']), price = ref<[number, number]>([0, 500]);
 const days = ref(2), how = ref('std'), period = ref('month'), time = ref<string | null>('10:00'), mode = ref<AuthMode>('in');
 const pw = ref(''), photos = ref<any[]>([]), step = ref(0);
 const ms = ref<MultiSelectHandle>(); ms.value?.set(['tom']).open();
+ms.value?.setItems(['Tom']).setOptions([]).el.focus();
+const cbx = ref<ComboboxHandle>(); cbx.value?.setItems(['Thailand']).setOptions([]).el;
 const sig = ref<SignaturePadHandle>(); sig.value?.toImage({ background: '#fff' });
 const wz = ref<WizardHandle>(); wz.value?.next().then((ok) => ok);
 const meter = ref<PasswordMeterHandle>(); meter.value?.check().valid;
+meter.value?.el === meter.value?.root;
 const v = useValidation({ email: (x: string) => (x ? '' : 'Enter your email.'), name: (x: string) => (x ? '' : 'Name?') });
 v.validate(['email']); v.setError('name', 'Taken'); const err: string | undefined = v.errors.email; v.field('email').name;
 
 const bikeName = ref('Honda'), note = ref(''), cost = ref<number | null>(250), tel = ref('');
 const ie = ref<InlineEditHandle>(); ie.value?.edit().cancel(); ie.value?.save().then((ok: boolean) => ok);
 const mi = ref<MentionInputHandle>(); mi.value?.insert({ id: 1, name: 'Pim' }).focus(); mi.value?.mentions.map((p) => p.name);
+mi.value?.setItems([{ name: 'Pim' }]).setPeople([]).el;
 const mo = ref<MoneyInputHandle>(); mo.value?.set(10).focus();
 const ph = ref<PhoneInputHandle>(); ph.value?.set('081').complete;
+ie.value?.el; mo.value?.el; ph.value?.el;
 const pins = ref<InspectPin[]>([]), pics = ref<OrderedPhoto[]>([]), slotBooking = ref<Partial<AdBookingValue> | null>(null), plan = ref<string | number | null>('7d');
 const ins = ref<InspectPinsHandle>(); ins.value?.add({ x: 10, y: 20, kind: 'dent' }); ins.value?.select(null).set([]);
 const po = ref<PhotoOrderHandle>(); po.value?.makeCover('a').move('b', 0).undo();

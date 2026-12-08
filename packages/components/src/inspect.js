@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, given, uid, speak } from './util.js';
+import { clamp, given, uid, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const KINDS = [
@@ -50,12 +50,13 @@ const r1 = (v) => Math.round(clamp(v, 0, 100) * 10) / 10;
  *            photoRemove, photoFailed, remove, done, close, earlier, stages: { pickup, return }, added(n, kind), removed(n), moved(n), full },
  *   onChange(pins), onSelect(pin | null)
  * })
- * ins.value · ins.set(pins) · ins.add({ x, y, kind, note }) · ins.remove(id) · ins.select(id | null)
+ * ins.value · ins.set(pins) · ins.setItems(pins) · ins.add({ x, y, kind, note }) · ins.remove(id) · ins.select(id | null)
  * ins.update(opts) · ins.picture (the box the pins sit on) · ins.el · ins.destroy()
  */
 export const inspectPins = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { kinds: KINDS, stage: 'pickup', compare: true, readOnly: false, photos: true, max: Infinity, list: true, ratio: '16 / 10', ...given(opts) };
   let W = { ...WORDS, ...o.words, stages: { ...WORDS.stages, ...o.words?.stages } };
   const made = new Set();                       // object URLs this component made (freed when their photo goes)
@@ -374,6 +375,7 @@ export const inspectPins = (el, opts = {}) => {
       if (sel && !panel.contains(document.activeElement)) drawPanel();
       return api;
     },
+    setItems(list) { return api.set(list); },
     add: (pt = {}) => add({ x: 50, y: 50, ...pt }),
     remove,
     select: (id) => { select(id); return api; },
@@ -391,5 +393,5 @@ export const inspectPins = (el, opts = {}) => {
   };
   build();
   wire();
-  return api;
+  return own(el, api);
 };

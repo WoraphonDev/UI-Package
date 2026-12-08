@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { fold, speak, flipMove } from './util.js';
+import { fold, speak, flipMove, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -52,6 +52,7 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
 export const tagsInput = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: [], placeholder: null, suggestions: [], max: 0, unique: true, separators: [',', 'Enter'], validate: null, transform: null, name: '', disabled: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
@@ -365,5 +366,5 @@ export const tagsInput = (el, opts = {}) => {
   // the first tags, without animation and without onChange
   (o.value || []).forEach(put);
   sync();
-  return api;
+  return own(el, api);
 };

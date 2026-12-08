@@ -12,7 +12,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, seg, bindSeg, bindRanges } from '../index.js';
 import { runBusy } from './busybtn.js';
-import { liveLine, money } from './util.js';
+import { liveLine, money, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -66,6 +66,7 @@ let uid = 0;
 export const slotBid = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { bids: [], spots: 5, views: [], value: 0, min: 0, max: 0, step: 5, days: 7, dayChoices: [3, 7, 14, 30], label: '', format: null, locale: undefined, words: null,
     onChange: null, onSubmit: null, ...opts };
   let W = { ...WORDS, ...o.words };
@@ -243,5 +244,5 @@ export const slotBid = (el, opts = {}) => {
     },
   };
   build();
-  return api;
+  return own(el, api);
 };

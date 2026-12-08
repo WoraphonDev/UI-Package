@@ -7,6 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { close: 'Close' };
@@ -29,12 +30,13 @@ const ICONS = { info: 'info', good: 'check', warn: 'alert', bad: 'close' };
  *   onClose(a),
  * })
  * a.update({ tone, title, body, icon, actions }) · a.close() → Promise · a.show() → Promise
- * a.shake() · a.open · a.tone · a.destroy()
+ * a.shake() · a.open · a.tone · a.el · a.destroy()
  * Screen readers: role="status" for info / good, role="alert" for warn / bad.
  */
 export const alert = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { tone: 'info', title: '', body: '', icon: null, look: 'soft', dismissible: false, actions: null, open: true, words: null, onClose: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
@@ -190,6 +192,7 @@ export const alert = (el, opts = {}) => {
 
   const api = {
     root,
+    el: root,
     get open() { return open; },
     get tone() { return s.tone; },
     update,
@@ -203,5 +206,5 @@ export const alert = (el, opts = {}) => {
     },
   };
   if (o.open !== false) show();
-  return api;
+  return own(el, api);
 };

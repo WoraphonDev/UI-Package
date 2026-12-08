@@ -10,6 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -44,12 +45,13 @@ const txt = (w, ...a) => (typeof w === 'function' ? w(...a) : w);
  *   onChange: (periodId, prices) => {},
  *   onSelect: (plan, periodId, prices) => {},   // the plan's action button was pressed
  * })
- * prices.period · prices.set('year') · prices.destroy()
+ * prices.period · prices.set('year') · prices.el · prices.destroy()
  * A price may also be a string ('Custom', 'Free'): it is shown as it is.
  */
 export const pricingToggle = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { periods: PERIODS, plans: [], value: '', format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }, locale: undefined,
     motion: 'roll', strike: true, words: null, onChange: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
@@ -172,7 +174,7 @@ export const pricingToggle = (el, opts = {}) => {
   });
 
   const api = {
-    root,
+    root, el: root,
     get period() { return period; },
     /** Show another period's prices (rolls them). onChange runs unless { silent: true }. */
     set: (p, x) => set(p, x),
@@ -185,5 +187,5 @@ export const pricingToggle = (el, opts = {}) => {
   };
   set(o.value || periods[0].id, { silent: true });
   first = false;
-  return api;
+  return own(el, api);
 };

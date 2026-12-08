@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, tag } from '../index.js';
-import { clamp, uid, flipMove, speak } from './util.js';
+import { clamp, uid, flipMove, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -39,12 +39,13 @@ const defaultCard = (c) => `${c.tags?.length ? `<div class="gk-kb__tags">${c.tag
  *   onAdd(columnId, kb),             // shows an "Add card" button under each column
  *   words: { … }                     // every text, for another language
  * })
- * kb.cards() · kb.add(card, index?) · kb.update(id, patch) · kb.remove(id) · kb.move(id, column, index) · kb.destroy()
+ * kb.cards() · kb.add(card, index?) · kb.update(id, patch) · kb.remove(id) · kb.move(id, column, index) · kb.setItems(cards) · kb.destroy()
  * Column width: --gk-kb-col (280px; most of the screen on phones).
  */
 export const kanban = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const W = { ...WORDS, ...opts.words };
   const o = { strictLimit: false, render: defaultCard, ...opts };
   const hintId = uid('gk-kb-hint-');
@@ -303,6 +304,7 @@ export const kanban = (el, opts = {}) => {
       return api;
     },
     setCards(list) { data.clear(); (list || []).forEach((c) => data.set(String(c.id), { ...c })); render(); return api; },
+    setItems(list) { return api.setCards(list); },
     destroy() {
       ac.abort(); cancelAnimationFrame(raf);
       if (drag) clearTimeout(drag.timer);
@@ -313,5 +315,5 @@ export const kanban = (el, opts = {}) => {
     },
   };
   render();
-  return api;
+  return own(el, api);
 };

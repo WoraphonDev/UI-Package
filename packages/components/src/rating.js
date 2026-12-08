@@ -5,7 +5,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Rating', of: (v, max) => `${v} out of ${max}`, none: 'No rating', cleared: 'Rating cleared' };
@@ -25,11 +25,12 @@ const WORDS = { label: 'Rating', of: (v, max) => `${v} out of ${max}`, none: 'No
  *   words: { label, of, none, cleared },
  *   onChange(value, r)
  * })
- * r.value · r.set(n) · r.setReadOnly(bool) · r.destroy()
+ * r.value · r.set(n) · r.setReadOnly(bool) · r.el · r.destroy()
  */
 export const rating = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { value: 0, max: 5, half: false, readOnly: false, clearable: true, icon: 'star', size: '', labels: null, showValue: false, name: '', disabled: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
@@ -161,11 +162,11 @@ export const rating = (el, opts = {}) => {
   draw(value, false); sync();
 
   const api = {
-    root,
+    root, el: root,
     get value() { return value; },
     set: (v, { silent = false } = {}) => commit(+v || 0, { tell: !silent && !ro, animate: true }),
     setReadOnly(b) { ro = !!b; root.classList.remove('gk-is-hover'); draw(value, false); sync(); },
     destroy() { ac.abort(); g.killTweensOf(root.querySelectorAll('*')); stars.forEach((s) => g.killTweensOf(s)); el.innerHTML = ''; },
   };
-  return api;
+  return own(el, api);
 };

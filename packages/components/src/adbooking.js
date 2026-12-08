@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn } from './util.js';
+import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const fmtD = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
@@ -73,6 +73,7 @@ const toCounts = (b) => {
 export const adBooking = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { placements: [], value: null, booked: null, capacity: 1, minDays: 1, maxDays: 0, min: null, max: null, locale: 'en-GB', weekStart: 1, format: null, words: null, onChange: null, onBook: null, ...opts };
   let W = { ...WORDS, ...o.words };
   const money = (n) => (o.format ? String(o.format(n)) : Number(n).toLocaleString());
@@ -444,5 +445,5 @@ export const adBooking = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };

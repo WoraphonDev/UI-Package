@@ -8,7 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { given, uid, speak } from './util.js';
+import { given, uid, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -33,11 +33,12 @@ const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
  *   words: { title, add, addButton, remove, edit, move, done(n), allDone, progress(done, total), hint, added(t), removed(t), moved(t, pos, total), empty },
  *   onChange(items)
  * })
- * list.items · list.add(text) · list.set(items) · list.toggle(id, done) · list.remove(id) · list.update(opts) · list.el · list.destroy()
+ * list.items · list.add(text) · list.set(items) · list.setItems(items) · list.toggle(id, done) · list.remove(id) · list.update(opts) · list.el · list.destroy()
  */
 export const checklist = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   let o = { items: [], title: true, hideDone: false, add: true, edit: true, remove: true, sort: true, readOnly: false, celebrate: 'glow', ...given(opts) };
   let W = { ...WORDS, ...o.words };
   const clean = (x) => ({ ...x, id: String(x.id ?? uid('cl')), text: String(x.text ?? ''), done: !!x.done });
@@ -340,6 +341,7 @@ export const checklist = (el, opts = {}) => {
       progress(true);
       return api;
     },
+    setItems(list) { return api.set(list); },
     toggle: (id, done) => { toggle(id, done); return api; },
     remove: (id) => { remove(id); return api; },
     /** Change options (title, hideDone, add, edit, remove, sort, readOnly, celebrate, words) and redraw. */
@@ -353,5 +355,5 @@ export const checklist = (el, opts = {}) => {
   };
   build();
   if (!RM()) g.fromTo(bar.firstElementChild, { scaleX: 0 }, { scaleX: items.length ? items.filter((x) => x.done).length / items.length : 0, duration: 0.8, ease: 'expo.out' });
-  return api;
+  return own(el, api);
 };

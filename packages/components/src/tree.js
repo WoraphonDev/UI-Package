@@ -7,7 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { clamp, speak } from './util.js';
+import { clamp, speak, takeOver, own } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Tree', loading: 'Loading…', empty: 'Empty', error: 'Couldn’t load this', retry: 'Try again', loaded: (n) => `${n} items loaded` };
@@ -31,11 +31,12 @@ let uid = 0;
  * })
  * t.value · t.checked · t.checkedLeaves · t.get(id) · t.select(id | ids) · t.check(id, on)
  * t.open(id) · t.close(id) · t.toggle(id) · t.expandAll() · t.collapseAll() · t.reveal(id)
- * t.filter(text) → matches · t.add(parentId, item, index) · t.remove(id) · t.rename(id, label) · t.destroy()
+ * t.filter(text) → matches · t.add(parentId, item, index) · t.remove(id) · t.rename(id, label) · t.el · t.destroy()
  */
 export const tree = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
+  takeOver(el);
   const o = { items: [], select: 'single', checkable: false, lines: true, icons: true, openOnClick: true, indent: null, value: null, checked: null, load: null, label: '', words: null, onSelect: null, onCheck: null, onToggle: null, onActivate: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const multi = o.select === 'multiple', single = o.select === 'single', none = !multi && !single;
@@ -451,7 +452,7 @@ export const tree = (el, opts = {}) => {
     open: n.open, selected: sel.has(n.id), checked: n.checked === 'mixed' ? 'mixed' : n.checked === 'true', branch: branch(n), loaded: !n.lazy };
 
   const api = {
-    root,
+    root, el: root,
     get value() { return ordered(); },
     get checked() { return all().filter((n) => n.checked === 'true').map((n) => n.id); },
     get checkedLeaves() { return all().filter((n) => n.checked === 'true' && !n.kids?.length && !n.lazy).map((n) => n.id); },
@@ -487,5 +488,5 @@ export const tree = (el, opts = {}) => {
       el.innerHTML = '';
     },
   };
-  return api;
+  return own(el, api);
 };
