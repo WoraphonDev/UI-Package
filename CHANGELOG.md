@@ -2,6 +2,22 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.37.0 — 2026-12-08
+**Every text colour pair passes the readability standard (WCAG AA), and the missing hover, off and pressed looks are in.** Not on npm yet.
+- Tags, pills and error lines in green, orange and red use a deeper shade of their colour, so the words read clearly on
+  the pale background. The delete (danger) button is a slightly deeper red in light mode and has dark text in dark mode.
+- Grey labels on the page background and the purple tag in dark mode are a touch stronger. Pale hints and placeholders
+  are a little darker (3 : 1), still softer than labels on purpose.
+- Checkboxes and switches show the mouse over them; inputs, chips and switches look switched off when `disabled`;
+  buttons, icon buttons and chips turn a shade darker while pressed.
+- `@gecko-ui-kit/tokens` 0.5.0: new `--gk-good-text`, `--gk-warn-text`, `--gk-bad-text`, `--gk-bad-ink`. Changed:
+  light `--gk-muted` #686e7c, `--gk-faint` #8e95a3, `--gk-bad` #dc3138; dark `--gk-accent` #877bff.
+- `@gecko-ui-kit/components` 0.27.0 and `@gecko-ui-kit/overlays` 0.11.1: use them (with fallbacks, so older tokens
+  still work); the new hover, disabled and pressed styles.
+- `@gecko-ui-kit/shell` 0.4.6, `@gecko-ui-kit/react` 0.8.1, `@gecko-ui-kit/vue` 0.8.1: ask for the new versions.
+- Playground: Foundations → States & focus shows every new look; the Contrast checker and Colours pages list the new
+  colours.
+
 ## 0.36.0 — 2026-12-08
 **Eight new buttons and four new Foundations pages: motion, states, breakpoints and colour contrast.** Not on npm yet.
 - Add → quantity: an "Add" button that stretches open into − 1 +; the number rolls, and at the lowest amount the −

@@ -54,16 +54,17 @@ small { color: var(--gk-muted); }
 .hero { background: var(--gk-accent-grad); }`,
   },
   {
-    title: 'Status', desc: 'Good, warning and bad, each with a soft version for backgrounds.',
-    list: [['--gk-good', 'Success, going up'], ['--gk-good-soft', 'Success background'], ['--gk-warn', 'Needs attention'], ['--gk-warn-soft', 'Warning background'], ['--gk-bad', 'Errors, going down'], ['--gk-bad-soft', 'Error background']],
+    title: 'Status', desc: 'Good, warning and bad, each with a soft version for backgrounds and a deeper text shade for words on it.',
+    list: [['--gk-good', 'Success, going up'], ['--gk-good-soft', 'Success background'], ['--gk-warn', 'Needs attention'], ['--gk-warn-soft', 'Warning background'], ['--gk-bad', 'Errors, going down'], ['--gk-bad-soft', 'Error background'], ['--gk-good-text', 'Words on good soft'], ['--gk-warn-text', 'Words on warn soft'], ['--gk-bad-text', 'Words on bad soft'], ['--gk-bad-ink', 'Text on a red fill']],
     code: `.notice--ok {
-  color: var(--gk-good);
+  color: var(--gk-good-text);
   background: var(--gk-good-soft);
 }
 .notice--error {
-  color: var(--gk-bad);
+  color: var(--gk-bad-text);
   background: var(--gk-bad-soft);
-}`,
+}
+.btn--delete { background: var(--gk-bad); color: var(--gk-bad-ink); }`,
   },
   {
     title: 'Hues', desc: 'Extra colours for avatars, tags and charts, so groups of things are easy to tell apart.',
@@ -223,7 +224,7 @@ const SPEEDS = [['0.4', 'Slow'], ['1', '1×'], ['2', 'Fast']];
 /* ---------------- states & focus ---------------- */
 const ST_STATES = [['rest', 'Rest'], ['hover', 'Hover'], ['press', 'Pressed'], ['focus', 'Keyboard focus'], ['selected', 'Selected'], ['disabled', 'Disabled']];
 const RING = { rest: '', hover: ' fd-is-hover', press: ' fd-is-press', focus: ' fd-is-focus', selected: '', disabled: '' };
-const PRESS = (sel) => `${sel}:active { scale: .96; }   /* not in the kit: a click plays pop() from @gecko-ui-kit/motion */`;
+const PRESS = (sel) => `${sel}:active { filter: brightness(.93); }   /* a shade darker in every variant; pop() from @gecko-ui-kit/motion adds a bounce */`;
 /* Each piece: how to draw it in a state, which states it has no look for (n/a) or no look of its own yet (same as rest),
    and the CSS the kit uses for each state (shown as the code). */
 const ST = {
@@ -240,28 +241,28 @@ const ST = {
     css: { rest: '.gk-btn--primary { background: var(--gk-accent); color: var(--gk-accent-ink); }', hover: '.gk-btn--primary:hover { background: var(--gk-accent-2); }', press: PRESS('.gk-btn--primary'), disabled: '.gk-btn:disabled { opacity: .5; pointer-events: none; }' },
   },
   input: {
-    label: 'Input', na: ['press', 'selected'], same: ['disabled'],
+    label: 'Input', na: ['press', 'selected'], same: [],
     el: (s) => `<input class="gk-input fd-st__input${RING[s]}" value="Mali" aria-label="Name" tabindex="-1"${s === 'disabled' ? ' disabled' : ''}>`,
     html: (s) => `<input class="gk-input" value="Mali"${s === 'disabled' ? ' disabled' : ''}>`,
-    css: { rest: '.gk-input { border: 1px solid var(--gk-line-2); background: var(--gk-card); }', hover: '.gk-input:hover { border-color: color-mix(in srgb, var(--gk-accent) 30%, var(--gk-line-2)); }', focus: '.gk-input:focus { border-color: var(--gk-accent); box-shadow: 0 0 0 4px var(--gk-accent-soft); }   /* a soft halo instead of the ring */', disabled: '/* no disabled look of its own yet: it stays like rest */' },
+    css: { rest: '.gk-input { border: 1px solid var(--gk-line-2); background: var(--gk-card); }', hover: '.gk-input:hover { border-color: color-mix(in srgb, var(--gk-accent) 30%, var(--gk-line-2)); }', focus: '.gk-input:focus { border-color: var(--gk-accent); box-shadow: 0 0 0 4px var(--gk-accent-soft); }   /* a soft halo instead of the ring */', disabled: '.gk-input:disabled { background: var(--gk-card-2); color: var(--gk-faint); border-color: var(--gk-line); cursor: not-allowed; }' },
   },
   chip: {
-    label: 'Chip', na: [], same: ['disabled'],
+    label: 'Chip', na: [], same: [],
     el: (s) => `<button type="button" class="gk-chip${RING[s]}" aria-pressed="${s === 'selected'}"${s === 'disabled' ? ' disabled' : ''}>Design</button>`,
     html: (s) => `<button class="gk-chip" aria-pressed="${s === 'selected'}"${s === 'disabled' ? ' disabled' : ''}>Design</button>`,
-    css: { rest: '.gk-chip { background: var(--gk-card); border: 1px solid var(--gk-line); }', hover: '.gk-chip:hover { border-color: var(--gk-line-2); }', press: PRESS('.gk-chip'), selected: '.gk-chip[aria-pressed="true"] { background: var(--gk-selected, var(--gk-ink)); color: var(--gk-selected-ink, var(--gk-card)); }', disabled: '/* no disabled look of its own yet: it stays like rest */' },
+    css: { rest: '.gk-chip { background: var(--gk-card); border: 1px solid var(--gk-line); }', hover: '.gk-chip:hover { border-color: var(--gk-line-2); }', press: PRESS('.gk-chip'), selected: '.gk-chip[aria-pressed="true"] { background: var(--gk-selected, var(--gk-ink)); color: var(--gk-selected-ink, var(--gk-card)); }', disabled: '.gk-chip:disabled { opacity: .5; cursor: not-allowed; }' },
   },
   check: {
-    label: 'Checkbox', na: ['press'], same: ['hover'],
+    label: 'Checkbox', na: ['press'], same: [],
     el: (s) => `<button type="button" class="gk-check${RING[s]}" role="checkbox" aria-label="Done" aria-checked="${s === 'selected'}"${s === 'disabled' ? ' disabled' : ''}>${icon('check')}</button>`,
     html: (s) => `<button class="gk-check" role="checkbox" aria-checked="${s === 'selected'}"${s === 'disabled' ? ' disabled' : ''}>…</button>`,
-    css: { rest: '.gk-check { border: 1.5px solid var(--gk-line-2); background: var(--gk-card); }', hover: '/* no hover look of its own yet */', selected: '.gk-check[aria-checked="true"] { background: var(--gk-accent); color: var(--gk-accent-ink); }', disabled: '.gk-check:disabled { opacity: .55; }' },
+    css: { rest: '.gk-check { border: 1.5px solid var(--gk-line-2); background: var(--gk-card); }', hover: '.gk-check:hover { border-color: var(--gk-accent-line); background: color-mix(in srgb, var(--gk-accent-soft) 55%, var(--gk-card)); }', selected: '.gk-check[aria-checked="true"] { background: var(--gk-accent); color: var(--gk-accent-ink); }', disabled: '.gk-check:disabled { opacity: .55; }' },
   },
   switch: {
-    label: 'Switch', na: ['press'], same: ['hover', 'disabled'],
+    label: 'Switch', na: ['press'], same: [],
     el: (s) => `<button type="button" class="gk-switch${RING[s]}" role="switch" aria-label="Alerts" aria-checked="${s === 'selected'}"${s === 'disabled' ? ' disabled' : ''}><i></i></button>`,
     html: (s) => `<button class="gk-switch" role="switch" aria-checked="${s === 'selected'}"${s === 'disabled' ? ' disabled' : ''}><i></i></button>`,
-    css: { rest: '.gk-switch { background: var(--gk-line-2); }', hover: '/* no hover look of its own yet */', selected: '.gk-switch[aria-checked="true"] { background: var(--gk-accent); }', disabled: '/* no disabled look of its own yet: it stays like rest */' },
+    css: { rest: '.gk-switch { background: var(--gk-line-2); }', hover: '.gk-switch:hover { background: color-mix(in srgb, var(--gk-ink) 9%, var(--gk-line-2)); }   /* on: var(--gk-accent-2) */', selected: '.gk-switch[aria-checked="true"] { background: var(--gk-accent); }', disabled: '.gk-switch:disabled { opacity: .5; cursor: not-allowed; }' },
   },
   tab: {
     label: 'Tab', na: ['press', 'disabled'], same: [],
@@ -304,13 +305,13 @@ const cqRule = (at) => `@container fd-cq (min-width: ${at}px) { .fd-cqcard { gri
 const SAFE = { portrait: { t: 44, r: 0, b: 26, l: 0 }, landscape: { t: 0, r: 44, b: 18, l: 44 } };
 
 /* ---------------- contrast ---------------- */
-const FG_TOKENS = [['--gk-ink', 'Ink'], ['--gk-ink-2', 'Ink 2 (body)'], ['--gk-muted', 'Muted'], ['--gk-faint', 'Faint'], ['--gk-accent', 'Accent'], ['--gk-accent-ink', 'Accent ink'], ['--gk-good', 'Good'], ['--gk-warn', 'Warn'], ['--gk-bad', 'Bad'], ['#ffffff', 'White']];
+const FG_TOKENS = [['--gk-ink', 'Ink'], ['--gk-ink-2', 'Ink 2 (body)'], ['--gk-muted', 'Muted'], ['--gk-faint', 'Faint'], ['--gk-accent', 'Accent'], ['--gk-accent-ink', 'Accent ink'], ['--gk-good', 'Good'], ['--gk-warn', 'Warn'], ['--gk-bad', 'Bad'], ['--gk-good-text', 'Good text'], ['--gk-warn-text', 'Warn text'], ['--gk-bad-text', 'Bad text'], ['--gk-bad-ink', 'Bad ink'], ['#ffffff', 'White']];
 const BG_TOKENS = [['--gk-card', 'Card'], ['--gk-bg', 'Page background'], ['--gk-bg-2', 'Sunken (bg-2)'], ['--gk-card-2', 'Card 2'], ['--gk-accent', 'Accent'], ['--gk-accent-soft', 'Accent soft'], ['--gk-good-soft', 'Good soft'], ['--gk-warn-soft', 'Warn soft'], ['--gk-bad-soft', 'Bad soft'], ['--gk-ink', 'Ink']];
 const PAIRS = [
   ['--gk-ink', '--gk-card', 'Headings and main text'],
   ['--gk-ink-2', '--gk-card', 'Body text'],
   ['--gk-muted', '--gk-card', 'Labels, secondary text'],
-  ['--gk-faint', '--gk-card', 'Placeholders, hints'],
+  ['--gk-faint', '--gk-card', 'Placeholders, hints (3 : 1 on purpose)'],
   ['--gk-ink', '--gk-bg', 'Text on the page background'],
   ['--gk-muted', '--gk-bg', 'Labels on the page background'],
   ['--gk-accent', '--gk-card', 'Links, accent text'],
@@ -318,10 +319,10 @@ const PAIRS = [
   ['#ffffff', '--gk-accent', 'White on accent (your own banners)'],
   ['--gk-accent', '--gk-accent-soft', 'Accent tag, soft highlight'],
   ['--gk-bg', '--gk-ink', 'Dark button'],
-  ['--gk-good', '--gk-good-soft', 'Good tag'],
-  ['--gk-warn', '--gk-warn-soft', 'Warning tag'],
-  ['--gk-bad', '--gk-bad-soft', 'Error tag'],
-  ['#ffffff', '--gk-bad', 'Danger button'],
+  ['--gk-good-text', '--gk-good-soft', 'Good tag'],
+  ['--gk-warn-text', '--gk-warn-soft', 'Warning tag'],
+  ['--gk-bad-text', '--gk-bad-soft', 'Error tag'],
+  ['--gk-bad-ink', '--gk-bad', 'Danger button'],
 ];
 const LEVELS = { AA: { normal: 4.5, large: 3 }, AAA: { normal: 7, large: 4.5 } };
 /** Where a ratio sits on the 1 … 21 meter (log scale, so 3, 4.5 and 7 are spread out). */
@@ -446,7 +447,7 @@ export default {
     notes: `<h2>Good to know</h2>
       <ul>
         <li>Write <code>var(--gk-card)</code> instead of <code>#ffffff</code>. That one habit is what makes dark mode work.</li>
-        <li>Pair each colour with its partner: <code>--gk-accent</code> with <code>--gk-accent-ink</code>, <code>--gk-good</code> with <code>--gk-good-soft</code>.</li>
+        <li>Pair each colour with its partner: <code>--gk-accent</code> with <code>--gk-accent-ink</code>, <code>--gk-good-text</code> with <code>--gk-good-soft</code>, <code>--gk-bad</code> with <code>--gk-bad-ink</code>.</li>
         <li>To change a colour, see <a href="#/start/theming">Theme &amp; brand</a>.</li>
       </ul>`,
   },
@@ -878,7 +879,7 @@ reduceMotion(true)   // act as if the OS asked for less motion: D() gives 0, RM(
     examples: [
       {
         title: 'Every state side by side',
-        desc: 'Hover, pressed and focus are held still here so you can compare them. A dash means the piece has no such state; "same as rest" means the kit has no look of its own for it yet.',
+        desc: 'Hover, pressed and focus are held still here so you can compare them. A dash means the piece has no such state.',
         stage: { height: 380, center: false },
         controls: [
           { type: 'select', key: 'comp', label: 'Component', options: [['all', 'All of them'], ...Object.entries(ST).map(([k, v]) => [k, v.label])], value: 'all' },
@@ -985,8 +986,8 @@ ${c.own ? '' : '  /* unset: each piece keeps its own look. To colour them all: *
       <ul>
         <li>Never hide the focus ring without something just as clear in its place (inputs use a soft halo instead).</li>
         <li>Don't show "chosen" by colour alone when you can add a tick, a line or bolder text.</li>
-        <li>Pressed: the kit has no <code>:active</code> style; a click plays <code>pop()</code> from the motion package instead.</li>
-        <li>Not covered yet: checkbox and switch have no hover look of their own, and input, chip and switch have no disabled look (they stay like rest).</li>
+        <li>Pressed: buttons, icon buttons and chips turn a shade darker (<code>filter: brightness(.93)</code>, so a button with its own colours keeps them); <code>pop()</code> from the motion package adds a bounce if you want one.</li>
+        <li>Disabled: use the real <code>disabled</code> attribute. Buttons, chips and switches fade to half, inputs turn grey, and the pointer shows "not allowed".</li>
       </ul>`,
   },
 
@@ -1227,7 +1228,7 @@ phone.addEventListener('change', (e) => {
 // check token pairs in the theme the page shows now (the tokens are hex colours)
 const css = getComputedStyle(document.documentElement)
 const rgb = (name) => hex(css.getPropertyValue(name).trim())
-const pairs = [['--gk-ink', '--gk-card'], ['--gk-muted', '--gk-card'], ['--gk-good', '--gk-good-soft']]
+const pairs = [['--gk-ink', '--gk-card'], ['--gk-muted', '--gk-card'], ['--gk-good-text', '--gk-good-soft']]
 const results = pairs.map(([fg, bg]) => ({ fg, bg, ratio: contrast(rgb(fg), rgb(bg)) }))
 
 ${c.fails ? `console.table(results.filter((p) => p.ratio < ${need}))   // only the failing ones` : `console.table(results.map((p) => ({ ...p, pass: p.ratio >= ${need} })))`}   // ${c.level}, ${c.size} text: ${need} : 1` }];
@@ -1243,7 +1244,8 @@ ${c.fails ? `console.table(results.filter((p) => p.ratio < ${need}))   // only t
     notes: `<h2>Good to know</h2>
       <ul>
         <li>The ratio is cut, never rounded up: 4.49 fails AA.</li>
-        <li>Placeholders and hints (<code>--gk-faint</code>) may be soft on purpose, but never put anything important in that colour.</li>
+        <li>Placeholders and hints (<code>--gk-faint</code>) are kept at 3 : 1 on purpose, so they stay softer than labels. Never put anything important in that colour.</li>
+        <li>Words in a status colour on its soft background (tags, pills, error lines) use <code>--gk-good-text</code>, <code>--gk-warn-text</code>, <code>--gk-bad-text</code>: a deeper shade that passes AA. Text on a red fill uses <code>--gk-bad-ink</code> (white in light, dark in dark mode, like <code>--gk-accent-ink</code>).</li>
         <li>The status colours (<code>--gk-good</code>, <code>--gk-warn</code>, <code>--gk-bad</code>) are bright so dots, bars and icons stand out. As small text on their soft backgrounds they fall below 4.5 : 1 in light mode, as the table shows. For an important message, use <code>--gk-ink</code> text with a coloured icon.</li>
         <li>Contrast is not everything: never let colour be the only signal. Add an icon or a word.</li>
       </ul>`,

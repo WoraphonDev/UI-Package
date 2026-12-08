@@ -128,7 +128,9 @@
 .fd-st .gk-input.fd-is-hover { border-color: color-mix(in srgb, var(--gk-accent) 30%, var(--gk-line-2)); }
 .fd-st .gk-chip.fd-is-hover { border-color: var(--gk-line-2); }
 .fd-st .gk-tabs > button.fd-is-hover { color: var(--gk-ink); }
-.fd-st .fd-is-press { scale: .96; }
+.fd-st .fd-is-press { filter: brightness(.93); }
+.fd-st .gk-check.fd-is-hover { border-color: var(--gk-accent-line); background: color-mix(in srgb, var(--gk-accent-soft) 55%, var(--gk-card)); }
+.fd-st .gk-switch.fd-is-hover { background: color-mix(in srgb, var(--gk-ink) 9%, var(--gk-line-2)); }
 .fd-st .fd-is-focus, .fd-ring.gk-is-all > * { outline: var(--gk-focus-w, 2px) solid var(--gk-focus, var(--gk-accent)); outline-offset: var(--gk-focus-offset, 2px); }
 .fd-st .gk-input.fd-is-focus { outline: none; border-color: var(--gk-accent); box-shadow: 0 0 0 4px var(--gk-accent-soft); }
 .fd-ring { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }

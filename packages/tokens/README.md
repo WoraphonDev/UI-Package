@@ -36,6 +36,11 @@ Rebrand: override variables after the import.
   `--gk-r-pill`, `--gk-r-card`, `--gk-r-kpi`, `--gk-r-pop`, `--gk-r-toast` (and the scale `--gk-r-xs` … `--gk-r-xl`).
 - Weights: `--gk-w-light` 300, `--gk-w-medium` 500, `--gk-w-label` 550, `--gk-w-semibold` 600, `--gk-w-strong` 650,
   `--gk-w-bold` 700, `--gk-w-heavy` 750, `--gk-w-black` 800.
+- Readable text: every text colour pair the kit uses passes WCAG AA (4.5 : 1) in light and dark, except
+  `--gk-faint` (placeholders, hints), which is kept at 3 : 1 on purpose. Words in a status colour on its soft
+  background use `--gk-good-text`, `--gk-warn-text`, `--gk-bad-text` (a deeper shade); text on a red fill uses
+  `--gk-bad-ink` (white in light, dark in dark mode, like `--gk-accent-ink`). When you rebrand, the playground page
+  *Foundations → Contrast checker* measures your own colours.
 - Safe area (phone notch, rounded corners, home bar): `--gk-safe-t`, `--gk-safe-r`, `--gk-safe-b`, `--gk-safe-l`.
   They read `env(safe-area-inset-*)`, so they are 0 on desktop, and on phones until the page's viewport meta has
   `viewport-fit=cover`. The shell (sidebar, topbar, tab bar), modal / drawer phone sheets, toasts, lightbox, cookie

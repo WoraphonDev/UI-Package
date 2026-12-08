@@ -8,12 +8,14 @@
   --gk-fs-xs: 11.5px; --gk-fs-sm: 12.5px; --gk-fs: 14px; --gk-fs-md: 16px; --gk-fs-lg: 19px; --gk-fs-xl: 26px; --gk-fs-2xl: 40px;
   /* surfaces + ink */
   --gk-bg: #f3f4f6; --gk-bg-2: #eceef2; --gk-card: #ffffff; --gk-card-2: #f7f8fa; --gk-line: #e4e7ec; --gk-line-2: #d5d9e0;
-  --gk-ink: #14161c; --gk-ink-2: #3b404c; --gk-muted: #6b7280; --gk-faint: #9aa1ad;
+  --gk-ink: #14161c; --gk-ink-2: #3b404c; --gk-muted: #686e7c; --gk-faint: #8e95a3;
   /* brand */
   --gk-accent: #5b4cf0; --gk-accent-2: #4a3bd9; --gk-accent-ink: #ffffff; --gk-accent-soft: #ecebff; --gk-accent-line: #c9c3ff;
   --gk-accent-grad: linear-gradient(140deg, var(--gk-accent), #8a5cf6);
   /* status */
-  --gk-good: #16a36a; --gk-good-soft: #e2f6ec; --gk-warn: #d97706; --gk-warn-soft: #fdf0dc; --gk-bad: #e0464c; --gk-bad-soft: #fde7e7;
+  --gk-good: #16a36a; --gk-good-soft: #e2f6ec; --gk-warn: #d97706; --gk-warn-soft: #fdf0dc; --gk-bad: #dc3138; --gk-bad-soft: #fde7e7;
+  /* status words on their soft backgrounds (tags, pills, error lines) and the text on a red fill (danger button) */
+  --gk-good-text: #117c51; --gk-warn-text: #a45a05; --gk-bad-text: #cd2229; --gk-bad-ink: #ffffff;
   --gk-up: var(--gk-good); --gk-down: var(--gk-bad);
   /* palette for avatars, tags, charts */
   --gk-hue-indigo: #5b4cf0; --gk-hue-teal: #0f9f9a; --gk-hue-rose: #e25577; --gk-hue-amber: #e39a14; --gk-hue-violet: #9b51e0; --gk-hue-green: #2f9e57; --gk-hue-slate: #64748b; --gk-hue-sky: #2b8fd6;
@@ -55,8 +57,9 @@
 [data-theme="dark"] {
   --gk-bg: #0e0f13; --gk-bg-2: #15171d; --gk-card: #17191f; --gk-card-2: #1d2027; --gk-line: #262a33; --gk-line-2: #333845;
   --gk-ink: #f1f2f5; --gk-ink-2: #c9ccd4; --gk-muted: #8b909c; --gk-faint: #636875;
-  --gk-accent: #7d70ff; --gk-accent-2: #9389ff; --gk-accent-ink: #0e0f13; --gk-accent-soft: #232046; --gk-accent-line: #3d3780;
+  --gk-accent: #877bff; --gk-accent-2: #9389ff; --gk-accent-ink: #0e0f13; --gk-accent-soft: #232046; --gk-accent-line: #3d3780;
   --gk-good: #34c98a; --gk-good-soft: #15291f; --gk-warn: #f0a742; --gk-warn-soft: #2b2112; --gk-bad: #ff6b70; --gk-bad-soft: #311819;
+  --gk-good-text: #34c98a; --gk-warn-text: #f0a742; --gk-bad-text: #ff6b70; --gk-bad-ink: #0e0f13;
   --gk-shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset; --gk-shadow-2: 0 16px 40px -12px rgba(0, 0, 0, .6); --gk-shadow-3: 0 40px 90px -20px rgba(0, 0, 0, .75);
   color-scheme: dark;
 }
