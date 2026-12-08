@@ -232,16 +232,18 @@ export const DataGrid = mounted('DataGrid', (el, o) => C.grid(el, o), {
 
 /* ---------------- VirtualList ---------------- */
 
+/* itemKey, not key: React keeps `key` for itself and never hands it to the component */
 const vlKey = (o, item, i) => {
-  if (o.key) return o.key(item, i);
+  if (o.itemKey) return o.itemKey(item, i);
   if (item != null && typeof item === 'object') return item.id ?? item.key ?? i;
   return typeof o.items === 'number' ? i : item;
 };
 
 const VirtualListInner = mounted('VirtualList', (el, o) => {
   let list = null;
-  const opts = without(o, ['slots', 'react', 'defaultValue']);
+  const opts = without(o, ['slots', 'react', 'defaultValue', 'itemKey']);
   opts.value = o.value !== undefined ? o.value : o.defaultValue;
+  if (o.itemKey) opts.key = o.itemKey;
   opts.onSelect = (item, index, l) => { if (!isQuiet(l)) o.onSelect?.(item, index, l); };
   if (o.react) {
     /* Each row gets a container (kept per key, so refresh() hands back the same one); React draws
@@ -287,7 +289,8 @@ const VirtualListInner = mounted('VirtualList', (el, o) => {
  * <VirtualList items={riders} rowHeight={56} height={420} renderItem={(r) => <RiderRow rider={r} />} selectable onSelect={open} />
  * Same as virtualList(el, options): only the rows in view are in the page. Draw rows with renderItem (React)
  * or with render(item, index) → trusted HTML / a Node. A new `items` is applied in place with update().
- * value / defaultValue: the key of the picked row (selectable). ref → { update, scrollTo, select, refresh, range, count, el }.
+ * value / defaultValue: the key of the picked row (selectable); itemKey(item, index) → that key (vanilla `key`).
+ * ref → { update, scrollTo, select, refresh, range, count, el }.
  */
 export const VirtualList = forwardRef(function VirtualList({ renderItem, ...rest }, ref) {
   const [slots, report] = useSlots();

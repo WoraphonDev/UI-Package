@@ -342,6 +342,16 @@ export function createShell(cfg) {
     route: () => route, go, refresh, refreshCounts, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); return () => (listeners[ev] = listeners[ev].filter((f) => f !== fn)); },
     el: { get root() { return mountEl; }, get side() { return side; }, get view() { return view; }, get top() { return mountEl.querySelector('.gk-top'); } },
+    /** Take the shell away: window listeners, observers, timers and the markup go; mount it again with createShell. */
+    destroy() {
+      off.abort(); stopPill?.(); magnet?.destroy(); burgerApi?.destroy();
+      flyTimer?.kill(); railTl?.kill(); flyout?.remove(); flyout = null;
+      [...view.children].forEach((c) => c.__untrack?.());
+      g.killTweensOf([mountEl, ...mountEl.querySelectorAll('*')]);
+      root.classList.remove('gk-is-rail', 'gk-is-sideopen');
+      mountEl.classList.remove('gk-t-app'); mountEl.innerHTML = '';
+      for (const k in listeners) listeners[k] = [];
+    },
   };
 
   /* ---------------- boot ---------------- */
@@ -350,11 +360,12 @@ export function createShell(cfg) {
   mountEl.classList.add('gk-t-app');
   mountEl.innerHTML = `<aside class="gk-side" id="gk-side" aria-label="Sidebar">${sideHTML()}</aside><div class="gk-t-main"><header class="gk-top">${topHTML()}</header><main class="gk-view" tabindex="-1"></main></div><nav class="gk-tabbar" aria-label="Tabs">${tabbarHTML()}</nav><div class="gk-side__scrim"></div>`;
   side = mountEl.querySelector('.gk-side'); snav = side.querySelector('.gk-snav'); pill = snav.querySelector('.gk-snav__pill'); view = mountEl.querySelector('.gk-view');
-  bindSide(); renderSide(false); M.trackIndicator(pill, activeItem, { radius: 14 });
+  const off = new AbortController(), on = { signal: off.signal };   // for the listeners on window, removed by destroy()
+  bindSide(); renderSide(false); const stopPill = M.trackIndicator(pill, activeItem, { radius: 14 });
   side.querySelector('.gk-collapse').addEventListener('click', (e) => { M.pop(e.currentTarget); setRail(!isRail()); });
   side.querySelector('.gk-side__me')?.addEventListener('click', (e) => O.menu(e.currentTarget, [{ label: user.name }, ...(user.menu || []), ...(user.menu?.length ? ['-'] : []), { icon: 'help', label: 'Keyboard shortcuts', kbd: '?', run: shortcuts }, { icon: 'refresh', label: 'Replay intro', run: () => intro(true) }]));
   const top = mountEl.querySelector('.gk-top');
-  addEventListener('scroll', () => top.classList.toggle('gk-is-stuck', scrollY > 4), { passive: true });
+  addEventListener('scroll', () => top.classList.toggle('gk-is-stuck', scrollY > 4), { passive: true, signal: off.signal });
   top.querySelector('.gk-search')?.addEventListener('click', () => (T.search?.onOpen ? T.search.onOpen() : openPalette()));
   top.querySelector('.gk-top__theme')?.addEventListener('click', (e) => { M.pop(e.currentTarget); M.toggleTheme(e.currentTarget, { storageKey: KEY('theme') }); });
   top.querySelector('.gk-top__bell')?.addEventListener('click', (e) => T.bell.onClick?.(e.currentTarget, api));
@@ -364,11 +375,11 @@ export function createShell(cfg) {
   function setSideOpen(open) { root.classList.toggle('gk-is-sideopen', open); burgerApi?.set(open, { silent: true }); }
   mountEl.querySelector('.gk-side__scrim').addEventListener('click', () => setSideOpen(false));
   mountEl.querySelector('.gk-tabbar [data-more]')?.addEventListener('click', (e) => O.menu(e.currentTarget, ALL.filter((n) => !TAB.includes(n.id)).map((n) => ({ icon: n.icon, label: n.label, run: () => go(href(n.id)) })), { align: 'end' }));
-  O.initTips(); M.magnetic(top);
+  O.initTips(); const magnet = M.magnetic(top);
   render(route, true);
   requestAnimationFrame(updateTabbar);
   if (opt.intro) intro();
-  addEventListener('hashchange', onHash);
+  addEventListener('hashchange', onHash, on);
   if (opt.shortcuts) addEventListener('keydown', (e) => {
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.gk-search')?.click(); return; }
     if (e.key === 'Escape') { if (e.defaultPrevented) return; if (O.closeTop()) { e.preventDefault(); return; } if (root.classList.contains('gk-is-sideopen')) { setSideOpen(false); top.querySelector('.gk-top__menu')?.focus(); } return; }
@@ -377,7 +388,7 @@ export function createShell(cfg) {
     else if (e.key === '?') shortcuts();
     else if (e.key === '[') setRail(!isRail());
     else (opt.keys || []).find((k) => k.key.toLowerCase() === e.key.toLowerCase())?.run?.(api);
-  });
+  }, on);
 
   return api;
 }

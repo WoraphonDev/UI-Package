@@ -300,7 +300,7 @@ export interface VirtualListProps<T = any> extends HostProps {
   /** Extra rows kept above and below the view. */
   overscan?: number;
   /** Keeps heights, selection and scroll place across item changes (default item.id ?? item.key ?? index). */
-  key?: (item: T, index: number) => unknown;
+  itemKey?: (item: T, index: number) => unknown;
   /** A listbox with an active row and one picked row. */
   selectable?: boolean;
   /** Key of the picked row (controlled). */

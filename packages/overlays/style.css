@@ -63,7 +63,7 @@
 .gk-drawer__foot { display: flex; gap: 8px; justify-content: flex-end; padding: 14px 20px; border-top: 1px solid var(--gk-line); }
 .gk-dsec { display: flex; flex-direction: column; gap: 10px; }
 .gk-dsec h4 { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--gk-faint); }
-.gk-dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 0; font-size: 13.5px; }
+dl.gk-dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 0; font-size: 13.5px; }
 .gk-dl dt { color: var(--gk-muted); }
 .gk-dl dd { margin: 0; display: flex; align-items: center; gap: 6px; }
 

@@ -72,7 +72,8 @@ export const moneyInput = (el, opts = {}) => {
     let kept = 0, bad = false, seenPoint = false, out = '';
     for (let i = 0; i < before.length; i++) {
       let ch = before[i];
-      if (ch === '.' && POINT !== '.' && !before.includes(POINT)) ch = POINT;     // the phone's own point key
+      // the phone's own point key; where '.' also groups thousands (de-DE), only the '.' just typed is a point
+      if (ch === '.' && POINT !== '.' && !before.includes(POINT) && (GROUP !== '.' || i === at - 1)) ch = POINT;
       if (/\d/.test(ch)) out += ch;
       else if (ch === POINT && dec && !seenPoint) { seenPoint = true; out += ch; }
       else if (ch === GROUP || ch === ' ') { /* our own commas */ }

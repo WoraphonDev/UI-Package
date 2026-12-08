@@ -577,7 +577,7 @@ export const PageHeader = defineComponent({
  *   Nuxt:  useHead({ script: [{ innerHTML: shellBootScript({ storageKey: 'motorent' }), tagPriority: 'critical' }] })
  */
 export const shellBootScript = ({ storageKey = 'gecko', railBreakpoint = 1280 } = {}) =>
-  `try{var d=document.documentElement,k=${JSON.stringify(String(storageKey)).replace(/</g, '\\u003c')},t=localStorage.getItem(k+':theme');if(t)d.dataset.theme=t;var p=localStorage.getItem(k+':pinned');if(p==='0'||(p===null&&innerWidth<${Number(railBreakpoint) || 1280}))d.classList.add('is-rail')}catch(e){}`;
+  `try{var d=document.documentElement,k=${JSON.stringify(String(storageKey)).replace(/</g, '\\u003c')},t=localStorage.getItem(k+':theme');if(t)d.dataset.theme=t;var p=localStorage.getItem(k+':pinned');if(p==='0'||(p===null&&innerWidth<${Number(railBreakpoint) || 1280}))d.classList.add('gk-is-rail')}catch(e){}`;
 
 /**
  * <AppShell :brand="brand" :nav="nav" :end="end" :user="me" :path="route.path" @navigate="(href) => router.push(href)"

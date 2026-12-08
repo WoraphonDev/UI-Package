@@ -32,6 +32,7 @@ const app = createShell({
 })
 
 app.go('#/projects/mine'); app.setRail(true); app.refresh({ swap: true }); app.setBell(5)
+app.destroy()   // removes its window listeners, observers and markup (e.g. before mounting it again)
 ```
 The open section's sub-pages fold and unfold when you click the section again (`aria-expanded` on the item);
 moving to another section opens that one.

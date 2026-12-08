@@ -22,12 +22,13 @@ for (const s of SECTIONS) {
 
 const soon = (label) => ({ title: label, lead: 'This page is on its way.', examples: [{ title: 'Coming soon', body: C.empty('sparkle', 'Not written yet', 'Add a definition in playground/pages.') }] });
 const pages = {};
+let leave = null;   // the cleanup of the page on screen, run before the next one is drawn
 for (const s of SECTIONS) for (const [id, label] of s.subs) {
   const def = DEFS[s.src || s.id]?.[id] ?? soon(label);
   pages[`${s.id}/${id}`] = {
     head: () => ({ eyebrow: s.label, title: def.title || label, sub: def.lead || '' }),
     body: () => kit.body(def),
-    mount: (el) => { kit.mount(el, def); },
+    mount: (el) => { leave?.(); leave = kit.mount(el, def); },
   };
 }
 

@@ -78,9 +78,10 @@ export const glow = (el, opts = {}) => {
     el.classList.remove('gk-is-aimed');
   };
   const move = (e) => {
+    if (!o.follow) return;   // update({ follow: false }) leaves the listener on, so it checks here
     if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
     last = e;
-    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (last && el.isConnected) aimAt(last.clientX, last.clientY); });
+    if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (last && o.follow && el.isConnected) aimAt(last.clientX, last.clientY); });
   };
   const pulse = () => {
     if (RM()) return api;

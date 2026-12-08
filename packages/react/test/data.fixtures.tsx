@@ -118,6 +118,15 @@ function ListDemo({ log }: { log: Log }) {
   </>;
 }
 
+function KeyedListDemo() {
+  const [picked, setPicked] = useState<unknown>('r3');
+  return <>
+    <VirtualList items={RIDERS.slice(0, 20)} itemKey={(r) => `r${r.id}`} height={240} rowHeight={40} selectable value={picked} label="Riders"
+      renderItem={(r) => <span className="rider">{r.name}</span>} />
+    <button type="button" className="pick-r5" onClick={() => setPicked('r5')}>r5</button>
+  </>;
+}
+
 /* ---------- Calendar ---------- */
 function CalendarDemo({ log }: { log: Log }) {
   const [day, setDay] = useState<Date | string>('2026-12-04');
@@ -620,6 +629,15 @@ export default [
       if (!t.$$('.gk-vl__row .rider').some((x) => /Rider 1\d\d/.test(x.textContent || ''))) return `scrolled rows not drawn (${first?.textContent})`;
       await t.click('.few'); await t.sleep(80);
       if (t.$$('.gk-vl__row').length !== 3 || t.$('.gk-vl') !== vp.parentElement) return 'items update not in place';
+    },
+  },
+  {
+    name: 'VirtualList · itemKey',
+    render: () => <KeyedListDemo />,
+    check: async (root, t) => {
+      if (t.$('.gk-vl__row[data-i="2"]')?.getAttribute('aria-selected') !== 'true') return 'itemKey not used for value';
+      await t.click('.pick-r5'); await t.sleep(60);
+      if (t.$('.gk-vl__row[data-i="4"]')?.getAttribute('aria-selected') !== 'true') return 'itemKey not used when value changes';
     },
   },
   {

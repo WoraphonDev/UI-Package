@@ -204,9 +204,9 @@ export const goalBar = (el, opts = {}) => {
     },
     /** New options in place (target, milestones, expected, mode, format, words…). */
     update(next = {}) {
-      const nextValue = 'value' in next ? +next.value || 0 : null;
-      delete next.value;
-      Object.assign(o, next);
+      const { value: nv, ...rest } = next;   // the caller's object stays as it was
+      const nextValue = 'value' in next ? +nv || 0 : null;
+      Object.assign(o, rest);
       W = { ...WORDS, ...o.words };
       tw?.kill(); tw = null; state = '';
       build(); s.v = value; s.max = maxFor(value); words(); paint();

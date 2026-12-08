@@ -777,7 +777,7 @@ Thousands of rows, but only the ones you can see are in the page.
 ```
 - `renderItem(item, index)` draws a row with React. You can also use `render(item, index)`, which returns trusted HTML or a Node.
 - `items` changes are applied in place with `update()`. `value` / `defaultValue`: the key of the picked row.
-- `rowHeight` (px or `'auto'`), `estimate`, `height`, `overscan`, `key(item)`, `label`. `onSelect(item, index)` · `onRange(range)`.
+- `rowHeight` (px or `'auto'`), `estimate`, `height`, `overscan`, `itemKey(item, index)` (the vanilla `key`; React keeps `key` for itself), `label`. `onSelect(item, index)` · `onRange(range)`.
 
 ### Timeline
 A booking timeline: rows of things you rent against days. Drag a bar to move it, or stretch it from either end.

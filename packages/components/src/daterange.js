@@ -13,10 +13,10 @@ const DAY = 864e5;
 /** 'YYYY-MM-DD' (or a Date) → days since 1970. Dates only: the time of day is ignored. */
 const toN = (v) => {
   if (v == null || v === '') return null;
-  if (typeof v === 'number') return Math.floor(v);
-  if (v instanceof Date) return Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY;
+  if (typeof v === 'number') return Number.isFinite(v) ? Math.floor(v) : null;
+  if (v instanceof Date) return Number.isNaN(+v) ? null : Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY;
   const [y, m, d] = String(v).slice(0, 10).split('-').map(Number);
-  return Date.UTC(y, m - 1, d) / DAY;
+  return y && m && d ? Date.UTC(y, m - 1, d) / DAY : null;   // not a 'YYYY-MM-DD' date: treated as none
 };
 const toS = (n) => (n == null ? null : new Date(n * DAY).toISOString().slice(0, 10));
 const parts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };

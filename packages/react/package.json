@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/react",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "description": "Every Gecko UI Kit piece as a React component (Next.js ready): buttons, forms, pickers, data display, charts, motion, overlays and the app shell.",
   "keywords": [
     "react",

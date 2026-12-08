@@ -203,7 +203,9 @@ export const boostPicker = (el, opts = {}) => {
         buying = 'busy'; paintBuy(true);
         say(W.busy);
         const mine = value;
-        r.then((x) => { if (root?.isConnected !== false && mine === value) (x === false ? fail() : ok()); }, () => { if (mine === value) fail(); });
+        // ignore an answer that comes after destroy() or after another plan was picked
+        const live = () => !ac.signal.aborted && root && mine === value;
+        r.then((x) => { if (live()) (x === false ? fail() : ok()); }, () => { if (live()) fail(); });
       } else if (r === false) fail();
       else ok();
     }, { signal: ac.signal });

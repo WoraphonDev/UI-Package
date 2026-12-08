@@ -476,7 +476,7 @@ export const PageHeader = forwardRef(function PageHeader({ title = '', eyebrow, 
  * (Add suppressHydrationWarning to your <html>, since this changes it before React wakes up.)
  */
 export const shellBootScript = ({ storageKey = 'gecko', railBreakpoint = 1280 } = {}) =>
-  `try{var d=document.documentElement,k=${JSON.stringify(String(storageKey)).replace(/</g, '\\u003c')},t=localStorage.getItem(k+':theme');if(t)d.dataset.theme=t;var p=localStorage.getItem(k+':pinned');if(p==='0'||(p===null&&innerWidth<${Number(railBreakpoint) || 1280}))d.classList.add('is-rail')}catch(e){}`;
+  `try{var d=document.documentElement,k=${JSON.stringify(String(storageKey)).replace(/</g, '\\u003c')},t=localStorage.getItem(k+':theme');if(t)d.dataset.theme=t;var p=localStorage.getItem(k+':pinned');if(p==='0'||(p===null&&innerWidth<${Number(railBreakpoint) || 1280}))d.classList.add('gk-is-rail')}catch(e){}`;
 
 /**
  * <AppShell brand={…} nav={nav} end={end} user={me} path={usePathname()} onNavigate={(href) => router.push(href)}

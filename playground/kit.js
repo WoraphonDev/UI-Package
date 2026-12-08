@@ -114,8 +114,10 @@ export const body = (def) => `${(def.examples || []).map(exampleHTML).join('')}
   ${def.api ? `<section class="gk-card gk-card--flush" data-rise><div class="pg-ex__head"><div><h2>API</h2><p>What you can call and pass.</p></div></div><div class="gk-table-wrap"><table class="gk-table pg-api"><tbody>${def.api.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
   ${def.notes ? `<section class="gk-card pg-prose" data-rise>${def.notes}</section>` : ''}`;
 
+/** Draws every example of a page and returns leave(): it runs each demo's cleanup, so nothing keeps going on the next page. */
 export function mount(root, def) {
   bindCode(root);
+  const leaves = [];
   (def.examples || []).forEach((ex, i) => {
     const card = root.querySelector(`[data-ex="${i}"]`); if (!card) return;
     const stage = card.querySelector('.pg-stage');
@@ -156,7 +158,9 @@ export function mount(root, def) {
     // start when the card scrolls into view, so motions are seen
     const io = new IntersectionObserver((ents) => { if (ents.some((x) => x.isIntersecting)) { io.disconnect(); run(); } }, { threshold: 0.15 });
     io.observe(stage);
+    leaves.push(() => { io.disconnect(); try { cleanup?.(); } catch {} cleanup = null; M.gsap.killTweensOf(stage.querySelectorAll('*')); });
   });
+  return () => { leaves.forEach((f) => f()); M.reduceMotion(null); };
 }
 
 /* ---------------- helpers for page authors ---------------- */

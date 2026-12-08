@@ -100,7 +100,7 @@ export const photoUpload = (el, opts = {}) => {
 
   /** @type {{ id, name, size, type, file, src, status, progress, result, error, el, ac, own }[]} */
   let items = [];
-  let msgT = null, active = 0, waiters = [];
+  let msgT = null, active = 0, waiters = [], dead = false;
   const say = (t) => { root.querySelector('.gk-pu__sr').textContent = t; };
   const tiles = () => [...grid.querySelectorAll(':scope > .gk-pu__tile')];
   const byId = (id) => items.find((x) => x.id === id);
@@ -180,7 +180,7 @@ export const photoUpload = (el, opts = {}) => {
   /* ---------- uploads ---------- */
   const settle = () => { if (!api.busy) { const w = waiters; waiters = []; w.forEach((f) => f(api.value)); } };
   const pump = () => {
-    if (!o.upload) return;
+    if (dead || !o.upload) return;
     while (active < Math.max(1, o.concurrent)) {
       const x = items.find((i) => i.status === 'queued' && i.ready);
       if (!x) break;
@@ -305,7 +305,11 @@ export const photoUpload = (el, opts = {}) => {
       items = xs; shape();
       return api;
     },
-    destroy() { clearTimeout(msgT); ac.abort(); items.forEach(drop); el.innerHTML = ''; },
+    destroy() {
+      dead = true; clearTimeout(msgT); ac.abort();
+      const w = waiters, value = api.value; waiters = []; w.forEach((f) => f(value));   // nothing more will finish
+      items.forEach(drop); items = []; el.innerHTML = '';
+    },
   };
 
   /* ---------- events ---------- */

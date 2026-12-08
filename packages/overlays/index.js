@@ -177,19 +177,42 @@ export const dropdowns = (root = document, opts) => {
 enhance((root) => dropdowns(root));
 
 /* ---------------- scrim layers ---------------- */
+/* Things Tab can land on, in order (hidden ones left out). */
+const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
+const tabbables = (el) => [...el.querySelectorAll(TABBABLE)].filter((x) => x.tabIndex >= 0 && x.getClientRects().length);
+/* Keep Tab and Shift+Tab inside el, going round from the last control to the first. */
+const trapTab = (el) => el.addEventListener('keydown', (e) => {
+  if (e.key !== 'Tab') return;
+  const fs = tabbables(el);
+  if (!fs.length) { e.preventDefault(); el.focus({ preventScroll: true }); return; }
+  const first = fs[0], last = fs[fs.length - 1], at = document.activeElement;
+  if (e.shiftKey && (at === first || !el.contains(at) || at === el)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (at === last || !el.contains(at))) { e.preventDefault(); first.focus(); }
+});
+
 function scrimLayer(kind, build) {
   const scrim = document.createElement('div'); scrim.className = 'gk-scrim';
   const el = document.createElement('div');
   host().append(scrim, el);
-  const layer = { kind, el, scrim, lock: true };
+  // remember what had focus, so closing gives it back (see closer)
+  const layer = { kind, el, scrim, lock: true, opener: document.activeElement };
   stack.push(layer); lockScroll();
+  trapTab(el);
   build(el, layer);
+  // nothing inside took focus (no control in the body): hold it on the layer itself, so Tab starts inside
+  if (!el.contains(document.activeElement)) { if (!el.hasAttribute('tabindex')) el.tabIndex = -1; el.focus({ preventScroll: true }); }
   scrim.addEventListener('click', () => layer.close());
   return layer;
 }
 const closer = (layer, el, out) => () => {
   if (layer.closing) return; layer.closing = true; remove(layer);
-  const done = () => { el.remove(); layer.scrim.remove(); layer.onClose?.(); };
+  const done = () => {
+    el.remove(); layer.scrim.remove();
+    // back to the button that opened it, unless focus has already moved somewhere else on purpose
+    const at = document.activeElement, back = layer.opener;
+    if (back?.isConnected && back !== document.body && (!at || at === document.body || !at.isConnected)) back.focus({ preventScroll: true });
+    layer.onClose?.();
+  };
   if (RM()) return done();
   g.to(layer.scrim, { opacity: 0, duration: 0.22 });
   g.to(el, { ...out(), onComplete: done });

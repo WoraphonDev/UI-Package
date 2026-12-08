@@ -2,6 +2,28 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.39.1 — 2026-12-08
+**Bug fixes from a read through the whole library.** Nothing to change in your code, except React's VirtualList
+`key` (below). Not on npm yet.
+- `@gecko-ui-kit/components` 0.29.1:
+  - `upload`: after `destroy()` no file waiting in the queue starts uploading, and `settled()` answers.
+  - `boost`: an `onBuy` answer that arrives after `destroy()` no longer throws.
+  - `formatRange` / `dateRange`: a date that is not `YYYY-MM-DD` counts as none instead of throwing (book bar and
+    booking request pass dates through it).
+  - `moneyInput`: in locales that group thousands with "." (de-DE), typing no longer turns the group into the decimal
+    point ("1.234" + 5 stays "12.345").
+  - `glow`: `update({ follow: false })` really stops following the pointer.
+  - `goalBar`: `update(next)` no longer changes the object you pass in.
+- `@gecko-ui-kit/overlays` 0.12.2: modal, drawer and the command palette keep Tab inside while open and give focus
+  back to the button that opened them; the details list style (`dl.gk-dl`) no longer reaches the download icon of
+  the `edge` motion, which has the same class.
+- `@gecko-ui-kit/shell` 0.4.9: new `app.destroy()` removes its window listeners, observers and markup.
+- `@gecko-ui-kit/react` 0.10.1 and `@gecko-ui-kit/vue` 0.10.1: `shellBootScript` now sets `gk-is-rail`, so a folded
+  sidebar no longer opens for a moment on load. React `VirtualList`: the row key option is now `itemKey` (the same
+  as Vue), because React keeps `key` for itself and the old option never arrived.
+- Playground: code samples are coloured again, and leaving a page stops its demos (a "Reduced motion" switch no
+  longer stays on for the next pages).
+
 ## 0.39.0 — 2026-12-08
 **Six more marketplace pieces, for renting things out and selling ad spots.** Not on npm yet.
 - Book bar: on a phone, a bar at the bottom of a listing with the price, the dates and Book · total; it slides up only
