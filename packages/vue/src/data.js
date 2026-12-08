@@ -2,7 +2,8 @@
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
    Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, and the marketplace pieces Checklist,
    Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot, and the progress pieces Tracker,
-   SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft.
+   SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft, and more marketplace pieces BookBar,
+   BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid.
    ListingCard and SellerBadge are markup pieces: Vue draws the builder's HTML (so it renders on the server) and the
    vanilla code wires it after mount.
    Most are mounted pieces: the vanilla code builds and animates them inside one element. Where the content is
@@ -1164,4 +1165,93 @@ export const TimeLeft = mounted('TimeLeft', (el, o) => C.timeLeft(el, o), {
     onWarn: Function, onEnd: Function, onOvertime: Function, onTick: Function,
   },
   update: valueOr(null, null),
+});
+
+/* ---------------- marketplace, part 2: BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid ---------------- */
+
+/** A ref ({ value } from vue, { current }) given where the vanilla piece wants an element or a selector. */
+const deref = (x) => (x && typeof x === 'object' && !(typeof Element !== 'undefined' && x instanceof Element)
+  ? ('current' in x ? x.current : '__v_isRef' in x || 'value' in x ? x.value : x) : x);
+
+/**
+ * <BookBar :price="250" :dates="{ start, end }" :total="1000" :watch="bookingBox" @book="book" />
+ * Same as bookBar(el, options): the bar fixed to the bottom of a phone screen with the price, the dates (or "Add
+ * dates") and "Book · ฿1,000". watch: the booking box (a template ref, an element or a selector); the bar rises while
+ * it is out of sight. below: only under this width (768; 0 = always). open: show / hide it when there is no watch.
+ * Props are applied in place (amounts roll, dates slide in). @book may return a promise (busy, then a tick or a
+ * shake). @dates, @show, @hide. Template ref → { shown, show(), hide(), update, el }.
+ */
+export const BookBar = mounted('BookBar', (el, o) => C.bookBar(el, o), {
+  props: { ...anyProps('price', 'unit', 'was', 'dates', 'count', 'total', 'note', 'cta', 'watch', 'root', 'below', 'format', 'locale', 'words'), fixed: B, open: B,
+    onBook: Function, onDates: Function, onShow: Function, onHide: Function },
+  options: (o) => ({ ...o, watch: deref(o.watch), root: deref(o.root) }),
+  update: valueOr(null, null),
+});
+
+/**
+ * <BookingRequest v-model="req.status" :renter="req.renter" :listing="bike" :dates="{ start, end }" :total="1000"
+ *   :earn="900" :sent-at="req.createdAt" :expires-at="req.dueAt" @accept="accept" @decline="(reason) => decline(reason)" />
+ * Same as bookingRequest(el, options): the owner's card with a bar draining to the answer-by time; Accept → a green
+ * band and a tick, Decline → reason chips. v-model = the status: 'pending' | 'accepted' | 'declined' |
+ * 'expired'; a new status shows that answer in place. @accept / @decline(reason) may return a promise; @change(status),
+ * @expire, @message (shows a Message button). Template ref → { status, reason, set(status), update, el }.
+ */
+export const BookingRequest = mounted('BookingRequest', withDefault(C.bookingRequest, 'status'), {
+  props: { ...anyProps('renter', 'listing', 'dates', 'count', 'total', 'earn', 'message', 'sentAt', 'expiresAt', 'now', 'warnAt', 'reasons', 'format', 'locale', 'words'),
+    onAccept: Function, onDecline: Function, onMessage: Function, onExpire: Function },
+  model: { key: 'status', event: 'onChange' },
+  update: valueOr('status', (r, v) => { if (v && v !== r.status) r.set(v, { silent: true }); }),
+});
+
+/**
+ * <CompareTray v-model="picked" :max="3" ref="tray" @compare="(items) => router.push(…)" />
+ * Same as compareTray(el, options): a tray that rises from the bottom as listings are picked. v-model = the items
+ * [{ id, title, image, sub }]. To fly a photo in from its card, call tray.value.add(item, imgEl) (or toggle); v-model
+ * follows. A value with other ids is applied in place. @change(items), @compare(items), @full(item).
+ * Template ref → { items, add(item, fromEl), remove(id), toggle(item, fromEl), has(id), clear(), set, el }.
+ */
+export const CompareTray = mounted('CompareTray', withDefault(C.compareTray, 'items'), {
+  props: { ...anyProps('max', 'minimum', 'words'), fixed: B, onCompare: Function, onFull: Function },
+  model: { key: 'items', event: 'onChange' },
+  update: valueOr('items', (tr, v) => { if (!same(v ?? [], tr.items)) tr.set(v ?? []); }),
+});
+
+/**
+ * <SavedSearch v-model="alert" :filters="['Scooter', 'Chiang Mai']" :new-count="3" @save="save" @remove="unsave" />
+ * Same as savedSearch(el, options): a "Save search" bell button that stretches into a panel (filters, how often, a
+ * name) and shrinks back to "Alert on · Daily". v-model = null or { frequency, name }; a new value is shown in place.
+ * @save({ frequency, name }) / @remove may return a promise; @open, @close. new-count pops a count onto the button.
+ * Template ref → { value, open, show(), hide(), set, el }.
+ */
+export const SavedSearch = mounted('SavedSearch', withDefault(C.savedSearch), {
+  props: { ...anyProps('filters', 'name', 'frequencies', 'frequency', 'newCount', 'words'), onSave: Function, onRemove: Function, onOpen: Function, onClose: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (ss, v) => ss.set(v ?? null)),
+});
+
+/**
+ * <OfferBox v-model="offer" :asking="250" :units="7" :min="200" :status="status" :counter="240" @send="send" @accept="takeCounter" />
+ * Same as offerBox(el, options): the offer field with − / + and % chips, a likely ↔ unlikely bar, then a status line.
+ * v-model = the offer per unit (a new value glides there). status ('draft' | 'sent' | 'countered' | 'accepted' |
+ * 'declined') and counter (the owner's price) move the status line along. @send({ amount, total, message }) and
+ * @accept(amount) may return a promise; @again. Template ref → { value, zone, status, set, setStatus(status, { amount }), el }.
+ */
+export const OfferBox = mounted('OfferBox', withDefault(C.offerBox), {
+  props: { ...anyProps('asking', 'unit', 'units', 'min', 'step', 'chips', 'status', 'counter', 'format', 'locale', 'words'), strict: B, message: B,
+    onSend: Function, onAccept: Function, onAgain: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (of, v) => { if (v != null && +v !== of.value) of.set(v); }),
+});
+
+/**
+ * <SlotBid v-model="bid" :bids="[140, 115, 95]" :spots="5" :views="[2400, 1500, 950]" :days="7" @submit="placeBid" />
+ * Same as slotBid(el, options): a ladder of ranked places where your row slides past the others as the daily bid
+ * changes, "฿21 more for #1" with a one-tap bump, days × bid rolling. v-model = your daily bid. @change(bid, { rank,
+ * views, total, days }), @submit({ bid, rank, views, days, total }) may return a promise.
+ * Template ref → { value, rank, days, set(bid), update, el }.
+ */
+export const SlotBid = mounted('SlotBid', withDefault(C.slotBid), {
+  props: { ...anyProps('bids', 'spots', 'views', 'min', 'max', 'step', 'days', 'dayChoices', 'label', 'format', 'locale', 'words'), onSubmit: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (sb, v) => { if (v != null && +v !== sb.value) sb.set(v); }),
 });

@@ -935,4 +935,106 @@ export default [
       if (box.classList.contains('gk-is-over') || box.classList.contains('gk-is-warn') || t.$('.gk-tleft') !== box) return 'extending did not calm it in place';
     },
   },
+  {
+    name: 'BookBar · inline, total in place, dates and book',
+    template: `<div style="position: relative; height: 130px"><button type="button" class="more" @click="total = 1250">more</button>
+      <BookBar :price="250" dates="12–15 Dec · 4 days" :total="total" :below="0" :fixed="false" :format="(n) => '฿' + n.toLocaleString('en-US')"
+        @book="() => { log('book'); return true }" @dates="log('dates')" /></div>`,
+    setup: () => ({ total: ref(1000) }),
+    async check(root, t) {
+      const bar = t.$('.gk-bkbar');
+      if (!bar || bar.hidden || t.$('.gk-bkbar__go')?.textContent !== 'Book · ฿1,000') return 'first paint: ' + t.$('.gk-bkbar__go')?.textContent;
+      await t.click('.gk-bkbar__dates');
+      await t.click('.more'); await t.tick(); await t.sleep(500);
+      if (t.$('.gk-bkbar') !== bar || t.$('.gk-bkbar__go')?.textContent !== 'Book · ฿1,250') return 'a new total: ' + t.$('.gk-bkbar__go')?.textContent;
+      await t.click('.gk-bkbar__go'); await t.sleep(400);
+      if (JSON.stringify(t.logged) !== '[["dates"],["book"]]' || !t.$('.gk-bkbar__go.gk-is-done')) return 'callbacks: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'BookingRequest · v-model status, decline, accept',
+    template: `<button type="button" class="reset" @click="status = 'pending'">reset</button>
+      <BookingRequest v-model="status" :renter="{ name: 'Anna K.', rating: 4.9, trips: 12, verified: true }" :listing="{ title: 'Scooter 125cc' }"
+        dates="12–15 Dec · 4 days" :total="1000" :earn="900" :sent-at="now - 3600e3" :expires-at="now + 3600e3" :now="now" :reasons="['Not free', 'Too short']"
+        @accept="() => { log('accept'); return true }" @decline="(r) => { log('decline', r); return true }" />`,
+    setup: () => ({ status: ref('pending'), now: Date.UTC(2026, 11, 8, 3) }),
+    async check(root, t) {
+      const card = t.$('.gk-breq');
+      if (!card || !/Answer within 1 h 0 min/.test(t.$('.gk-breq__due')?.textContent || '')) return 'first paint: ' + t.$('.gk-breq__due')?.textContent;
+      await t.click('.gk-breq__no'); await t.sleep(500);
+      await t.click(t.$$('.gk-breq__reasons .gk-chip')[1]); await t.click('.gk-breq__sure'); await t.sleep(500);
+      if (!card.classList.contains('gk-is-declined') || t.state.status.value !== 'declined' || JSON.stringify(t.logged) !== '[["decline","Too short"]]') return 'decline: ' + JSON.stringify(t.logged) + ' ' + t.state.status.value;
+      await t.click('.reset'); await t.tick(); await t.sleep(200);
+      if (t.$('.gk-breq') !== card || card.classList.contains('gk-is-declined') || !t.$('.gk-breq__yes')) return 'v-model back to pending did not redraw it in place';
+      await t.click('.gk-breq__yes'); await t.sleep(500);
+      if (t.state.status.value !== 'accepted' || !card.classList.contains('gk-is-accepted')) return 'accept: ' + t.state.status.value;
+    },
+  },
+  {
+    name: 'CompareTray · v-model, add from an element, remove',
+    template: `<div style="position: relative; height: 150px"><img class="pic" alt="" width="40" height="30" :src="pixel">
+      <button type="button" class="add" @click="tray.add({ id: 'b', title: 'Bike', image: pixel }, '.pic')">add</button>
+      <CompareTray ref="tray" v-model="items" :max="2" :fixed="false" @compare="(v) => log('compare', v.length)" /></div>`,
+    setup: () => ({ items: ref([{ id: 'a', title: 'Scooter', sub: '฿250 / day' }]), tray: ref(), pixel: 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==' }),
+    async check(root, t) {
+      if (t.$$('.gk-cmpt__slot.gk-is-full').length !== 1 || !t.$<HTMLButtonElement>('.gk-cmpt__go')?.disabled) return 'first paint';
+      await t.click('.add'); await t.sleep(1000);
+      if (t.state.items.value.length !== 2 || t.$$('.gk-cmpt__slot.gk-is-full').length !== 2) return 'add: ' + t.state.items.value.length;
+      if (document.querySelector('.gk-cmpt__ghost')) return 'the flying photo was left behind';
+      await t.click('.gk-cmpt__go');
+      if (JSON.stringify(t.logged) !== '[["compare",2]]') return 'compare: ' + JSON.stringify(t.logged);
+      t.state.items.value = [{ id: 'c', title: 'Kayak' }]; await t.tick(); await t.sleep(200);
+      if (t.$$('.gk-cmpt__slot.gk-is-full').length !== 1 || !/Kayak/.test(t.$('.gk-cmpt__slots')?.textContent || '')) return 'a new v-model value';
+    },
+  },
+  {
+    name: 'SavedSearch · v-model, save weekly, new count',
+    template: `<SavedSearch v-model="alert" :filters="['Scooter', 'Chiang Mai']" :new-count="n" @save="(v) => log('save', v.frequency)" />`,
+    setup: () => ({ alert: ref(null), n: ref(0) }),
+    async check(root, t) {
+      if (t.$('.gk-svs__pill')?.textContent !== 'Save search') return 'pill';
+      await t.click('.gk-svs__pill'); await t.sleep(600);
+      await t.click('.gk-svs__panel .gk-seg [data-v="weekly"]');
+      await t.click('.gk-svs__ok'); await t.sleep(1400);
+      if (!/Alert on · Weekly/.test(t.$('.gk-svs__pill.gk-is-on')?.textContent || '') || t.state.alert.value?.frequency !== 'weekly') return 'save: ' + JSON.stringify(t.state.alert.value);
+      t.state.n.value = 3; await t.tick(); await t.sleep(300);
+      if (t.$('.gk-svs__new')?.textContent !== '3 new') return 'new-count';
+      t.state.alert.value = null; await t.tick(); await t.sleep(300);
+      if (t.$('.gk-svs__pill')?.textContent !== 'Save search') return 'v-model null did not turn it off';
+    },
+  },
+  {
+    name: 'OfferBox · v-model, chips, send, status prop',
+    template: `<OfferBox v-model="offer" :asking="250" :units="7" :min="200" :status="status" :counter="240" :format="(n) => '฿' + n"
+      @send="(o) => { log('send', o.amount, o.total); return true }" />`,
+    setup: () => ({ offer: ref(225), status: ref('draft') }),
+    async check(root, t) {
+      const box = t.$('.gk-ofr');
+      const zone = () => box?.dataset.zone as string;
+      if (!box || zone() !== 'good' || t.$<HTMLInputElement>('.gk-ofr__num')?.value !== '฿225') return 'first paint';
+      t.state.offer.value = 150; await t.tick(); await t.sleep(200);
+      if (zone() !== 'tooLow' || !t.$<HTMLButtonElement>('.gk-ofr__send')?.disabled) return 'v-model 150 should be too low';
+      await t.click('.gk-ofr__chips [data-pct="0"]'); await t.sleep(200);
+      if (t.state.offer.value !== 250 || zone() !== 'great') return 'asking chip: ' + t.state.offer.value;
+      await t.click('.gk-ofr__send'); await t.sleep(500);
+      if (!box.classList.contains('gk-is-sent') || JSON.stringify(t.logged) !== '[["send",250,1750]]') return 'send: ' + JSON.stringify(t.logged);
+      t.state.status.value = 'countered'; await t.tick(); await t.sleep(500);
+      if (!box.classList.contains('gk-is-countered') || !/฿240/.test(t.$('.gk-ofr__status')?.textContent || '')) return 'status countered';
+    },
+  },
+  {
+    name: 'SlotBid · v-model, bump, days, submit',
+    template: `<SlotBid v-model="bid" :bids="[140, 115, 95, 80]" :spots="3" :views="[900, 500, 200]" :min="20" :max="200" :step="5" :days="7" :day-choices="[3, 7]"
+      :format="(n) => '฿' + n" @submit="(x) => { log('submit', x.bid, x.days, x.total); return true }" />`,
+    setup: () => ({ bid: ref(100) }),
+    async check(root, t) {
+      if (t.$('.gk-sbid__me .gk-sbid__rank')?.textContent !== '#3' || !t.$('.gk-sbid__cut')) return 'first paint';
+      await t.click('.gk-sbid__bump'); await t.sleep(300);
+      if (t.state.bid.value !== 120 || t.$('.gk-sbid__me .gk-sbid__rank')?.textContent !== '#2') return 'bump: ' + t.state.bid.value;
+      t.state.bid.value = 150; await t.tick(); await t.sleep(300);
+      if (t.$('.gk-sbid__me .gk-sbid__rank')?.textContent !== '#1') return 'v-model 150';
+      await t.click('.gk-sbid__days [data-v="3"]'); await t.click('.gk-sbid__go'); await t.sleep(300);
+      if (JSON.stringify(t.logged) !== '[["submit",150,3,450]]') return 'submit: ' + JSON.stringify(t.logged);
+    },
+  },
 ] satisfies Fixture[];

@@ -1596,4 +1596,247 @@ export interface TimeLeftProps {
 /** <TimeLeft :start="pickupAt" :end="returnAt" @end="markLate" /> — template ref → TimeLeftHandle */
 export const TimeLeft: GeckoComponent<TimeLeftProps>;
 
+/* ---------------- marketplace, part 2 ---------------- */
+type Moment = Date | string | number;
+type ElementTarget = Element | string | { value: Element | null | undefined } | null;
+
+/* ---------------- BookBar ---------------- */
+export interface BookBarHandle {
+  readonly el: HTMLElement;
+  /** Is the bar on screen now? */
+  readonly shown: boolean;
+  /** Show / hide it (only for a bar without `watch`). */
+  show(): BookBarHandle;
+  hide(): BookBarHandle;
+  update(options: Partial<BookBarProps>): BookBarHandle;
+  destroy(): void;
+}
+export interface BookBarProps {
+  /** The price per unit. */
+  price: number;
+  /** 'day' (default) | 'night' | 'hour' | 'week' | 'month' | any word. */
+  unit?: string;
+  /** An old price, struck through. */
+  was?: number | null;
+  /** The picked dates: a ready label, or { start, end } (written with formatRange); null = "Add dates". */
+  dates?: string | { start: DateLike; end: DateLike } | null;
+  count?: 'days' | 'nights';
+  /** The total, shown in the button ("Book · ฿1,000"). */
+  total?: number | null;
+  /** A small line under the dates. */
+  note?: string;
+  /** Your own button text. */
+  cta?: string;
+  /** The booking box (a template ref, an element or a selector): the bar shows while it is out of sight. */
+  watch?: ElementTarget;
+  /** The scrolling box `watch` is in (default: the page). */
+  root?: ElementTarget;
+  /** Only on screens narrower than this (768); 0 = always. */
+  below?: number;
+  /** Fixed to the bottom of the screen (true), or at the bottom of its positioned parent. */
+  fixed?: boolean;
+  /** Without `watch`: show (true) or hide (false). */
+  open?: boolean;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Words<'label' | 'per' | 'was' | 'addDates' | 'changeDates' | 'book' | 'bookTotal' | 'busy' | 'done' | 'failed'> & { units?: Record<string, string> };
+  /** The button: may return a promise (busy, then a tick); false / a rejection shakes it. */
+  onBook?: (bar: BookBarHandle) => unknown;
+  onDates?: (bar: BookBarHandle) => void;
+  onShow?: (bar: BookBarHandle) => void;
+  onHide?: (bar: BookBarHandle) => void;
+}
+/** <BookBar :price="250" :dates="range" :total="1000" :watch="box" @book="book" /> — template ref → BookBarHandle */
+export const BookBar: GeckoComponent<BookBarProps>;
+
+/* ---------------- BookingRequest ---------------- */
+export type BookingRequestStatus = 'pending' | 'accepted' | 'declined' | 'expired';
+export interface BookingRequestHandle {
+  readonly el: HTMLElement;
+  readonly status: BookingRequestStatus;
+  /** The reason picked when declining. */
+  readonly reason: string;
+  set(status: BookingRequestStatus, options?: { reason?: string; animate?: boolean; silent?: boolean }): BookingRequestHandle;
+  update(options: Partial<BookingRequestProps>): BookingRequestHandle;
+  destroy(): void;
+}
+export interface BookingRequestProps extends ModelProps<BookingRequestStatus> {
+  /** tone: an avatar colour. */
+  renter: Person & { rating?: number; trips?: number; verified?: boolean };
+  listing?: { title: string; image?: string };
+  dates?: string | { start: DateLike; end: DateLike } | null;
+  count?: 'days' | 'nights';
+  /** What the renter pays. */
+  total?: number | null;
+  /** What the owner gets. */
+  earn?: number | null;
+  message?: string;
+  /** When it was asked (the bar is full here). */
+  sentAt?: Moment;
+  /** The answer is due (the bar is empty here); none = no bar. */
+  expiresAt?: Moment;
+  /** A clock, or a moment the clock runs on from (tests, demos). */
+  now?: Moment | (() => number);
+  /** The bar turns warm in this last part (0.25). */
+  warnAt?: number;
+  /** The chips for Decline; [] = decline at once. */
+  reasons?: string[];
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Record<string, unknown>;
+  onAccept?: (req: BookingRequestHandle) => unknown;
+  onDecline?: (reason: string, req: BookingRequestHandle) => unknown;
+  onMessage?: (req: BookingRequestHandle) => void;
+  onExpire?: (req: BookingRequestHandle) => void;
+  onChange?: (status: BookingRequestStatus, req: BookingRequestHandle) => void;
+}
+/** <BookingRequest v-model="status" :renter="…" :expires-at="dueAt" @accept="accept" /> — template ref → BookingRequestHandle */
+export const BookingRequest: GeckoComponent<BookingRequestProps>;
+
+/* ---------------- CompareTray ---------------- */
+export interface CompareItem { id: string | number; title: string; image?: string; sub?: string }
+export interface CompareTrayHandle {
+  readonly el: HTMLElement;
+  readonly items: CompareItem[];
+  has(id: string | number): boolean;
+  /** fromEl: the card or its photo, where the flying copy starts. false when full or already in. */
+  add(item: CompareItem, fromEl?: Element | string | null): boolean;
+  remove(id: string | number): boolean;
+  /** true when the item is in the tray afterwards. */
+  toggle(item: CompareItem, fromEl?: Element | string | null): boolean;
+  clear(): CompareTrayHandle;
+  set(items: CompareItem[]): CompareTrayHandle;
+  update(options: Partial<CompareTrayProps>): CompareTrayHandle;
+  destroy(): void;
+}
+export interface CompareTrayProps extends ModelProps<CompareItem[]> {
+  /** Places in the tray (3). */
+  max?: number;
+  /** The Compare button turns on from this many (2). */
+  minimum?: number;
+  /** Fixed to the bottom of the screen (true), or inside its positioned parent. */
+  fixed?: boolean;
+  words?: Record<string, unknown>;
+  onChange?: (items: CompareItem[], tray: CompareTrayHandle) => void;
+  onCompare?: (items: CompareItem[], tray: CompareTrayHandle) => void;
+  onFull?: (item: CompareItem, tray: CompareTrayHandle) => void;
+}
+/** <CompareTray v-model="picked" ref="tray" @compare="open" /> — tray.value.add(item, imgEl) flies a photo in. */
+export const CompareTray: GeckoComponent<CompareTrayProps>;
+
+/* ---------------- SavedSearch ---------------- */
+export interface SavedSearchValue { frequency: string; name: string }
+export interface SavedSearchHandle {
+  readonly el: HTMLElement;
+  readonly value: SavedSearchValue | null;
+  /** Is the panel open? */
+  readonly open: boolean;
+  show(): SavedSearchHandle;
+  hide(): SavedSearchHandle;
+  set(value: SavedSearchValue | null, options?: { animate?: boolean }): SavedSearchHandle;
+  update(options: Partial<SavedSearchProps>): SavedSearchHandle;
+  destroy(): void;
+}
+export interface SavedSearchProps extends ModelProps<SavedSearchValue | null> {
+  /** What is being saved, shown as chips. */
+  filters?: string[];
+  /** The name to suggest (default: the filters joined). */
+  name?: string;
+  /** 'instant' | 'daily' | 'weekly', or your own (named in words.frequencies). */
+  frequencies?: string[];
+  /** The one picked first ('daily'). */
+  frequency?: string;
+  /** New matches, shown on the button while the alert is on. */
+  newCount?: number;
+  words?: Record<string, unknown>;
+  onSave?: (value: SavedSearchValue, ss: SavedSearchHandle) => unknown;
+  onRemove?: (ss: SavedSearchHandle) => unknown;
+  onChange?: (value: SavedSearchValue | null, ss: SavedSearchHandle) => void;
+  onOpen?: (ss: SavedSearchHandle) => void;
+  onClose?: (ss: SavedSearchHandle) => void;
+}
+/** <SavedSearch v-model="alert" :filters="chips" @save="save" /> — template ref → SavedSearchHandle */
+export const SavedSearch: GeckoComponent<SavedSearchProps>;
+
+/* ---------------- OfferBox ---------------- */
+export type OfferZone = 'great' | 'good' | 'low' | 'tooLow';
+export type OfferStatus = 'draft' | 'sent' | 'countered' | 'accepted' | 'declined';
+export interface OfferBoxHandle {
+  readonly el: HTMLElement;
+  readonly value: number;
+  readonly zone: OfferZone;
+  readonly status: OfferStatus;
+  /** The owner's price when countered. */
+  readonly counter: number | null;
+  set(amount: number, options?: { silent?: boolean }): OfferBoxHandle;
+  setStatus(status: OfferStatus, options?: { amount?: number; animate?: boolean }): OfferBoxHandle;
+  update(options: Partial<OfferBoxProps>): OfferBoxHandle;
+  destroy(): void;
+}
+export interface OfferBoxProps extends ModelProps<number> {
+  /** The asking price per unit. */
+  asking: number;
+  unit?: string;
+  /** How many units; above 1 adds a total. */
+  units?: number;
+  /** The owner's lowest price (only its effect shows). */
+  min?: number | null;
+  /** Below min, Send stays off (true). */
+  strict?: boolean;
+  step?: number;
+  /** "−x %" chips ([5, 10, 15]). */
+  chips?: number[];
+  /** The message box (true). */
+  message?: boolean;
+  status?: OfferStatus;
+  counter?: number | null;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Record<string, unknown>;
+  onChange?: (amount: number, info: { zone: OfferZone; total: number }, offer: OfferBoxHandle) => void;
+  onSend?: (offer: { amount: number; total: number; message: string }, box: OfferBoxHandle) => unknown;
+  /** Accepting the owner's counter offer. */
+  onAccept?: (amount: number, offer: OfferBoxHandle) => unknown;
+  onAgain?: (offer: OfferBoxHandle) => void;
+}
+/** <OfferBox v-model="offer" :asking="250" :units="7" @send="send" /> — template ref → OfferBoxHandle */
+export const OfferBox: GeckoComponent<OfferBoxProps>;
+
+/* ---------------- SlotBid ---------------- */
+export interface SlotBidInfo { rank: number; views: number; days: number | null; total: number }
+export interface SlotBidHandle {
+  readonly el: HTMLElement;
+  readonly value: number;
+  /** 1… or 0 when the bid is too low to be shown. */
+  readonly rank: number;
+  readonly days: number | null;
+  set(bid: number, options?: { silent?: boolean }): SlotBidHandle;
+  update(options: Partial<SlotBidProps>): SlotBidHandle;
+  destroy(): void;
+}
+export interface SlotBidProps extends ModelProps<number> {
+  /** The other daily bids. */
+  bids: number[];
+  /** Places shown (5); the rest are "Not shown". */
+  spots?: number;
+  /** Views a day by place, or (rank) => n. */
+  views?: number[] | ((rank: number) => number);
+  min?: number;
+  max?: number;
+  step?: number;
+  /** null = no days and total. */
+  days?: number | null;
+  /** The days to pick from ([3, 7, 14, 30]); [] = fixed. */
+  dayChoices?: number[];
+  /** A line under the title. */
+  label?: string;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Record<string, unknown>;
+  onChange?: (bid: number, info: SlotBidInfo, sb: SlotBidHandle) => void;
+  onSubmit?: (bid: SlotBidInfo & { bid: number }, sb: SlotBidHandle) => unknown;
+}
+/** <SlotBid v-model="bid" :bids="others" @submit="place" /> — template ref → SlotBidHandle */
+export const SlotBid: GeckoComponent<SlotBidProps>;
+
 export {};

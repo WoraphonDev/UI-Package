@@ -115,7 +115,7 @@ your native shell already pads for the notch. React Native does not draw with HT
 - [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`, `BookBar`, `BookingRequest`, `CompareTray`, `SavedSearch`, `OfferBox`, `SlotBid`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
@@ -1165,6 +1165,90 @@ A ring that empties as a span of time runs out (a rental, a booking hold), then 
 - `warnAt` (0.15 of the span; above 1 = ms left), `overtime` (count the time late, default `true`), `size` (`'sm'` `'md'` `'lg'`), `label` (text, `false`, or "Until 18:00"), `locale`, `timeFormat(date)`, `words`.
 - `now`: pretend it is this moment (ms / Date / string; the clock runs on from it) or a function — handy for tests and demos.
 - `onWarn()`, `onEnd()` (only when it crosses the end), `onOvertime(msLate)` (once a minute), `onTick(msLeft)`. `ref` → `{ left, state, fraction, label, start(), stop(), el }`.
+
+### BookBar
+
+The booking bar that sticks to the bottom of a listing on a phone: price, dates and a Book button with the total.
+
+```tsx
+const box = useRef<HTMLDivElement>(null);
+<div ref={box}>{/* the booking box */}</div>
+<BookBar price={250} unit="day" dates={range} total={total} note="Free cancellation" watch={box}
+  onDates={() => setPicking(true)} onBook={() => api.book(listing.id)} />
+```
+
+- `watch` (a ref, an element or a selector): the bar slides up only while that box is out of sight. Without it, `open` shows / hides it.
+- `price`, `unit`, `was`, `dates` (a label or `{ start, end }`), `count` (`'days'` `'nights'`), `total`, `note`, `cta`, `root`, `below` (768; 0 = always), `fixed` (false = the bottom of its positioned parent), `format`, `locale`, `words`. Every prop is applied in place.
+- `onBook()` may return a promise (reject or `false` = failed: the button shakes). `onDates()`, `onShow()`, `onHide()`. `ref` → `{ shown, show(), hide(), el }`.
+
+### BookingRequest
+
+The owner's card for a rental request: renter, listing, dates, pay / earn, message and a bar that empties until the answer is due.
+
+```tsx
+<BookingRequest renter={{ name: 'Anna K.', rating: 4.9, trips: 12, verified: true }} listing={{ title: bike.name, image: bike.photo }}
+  dates={{ start: '2026-12-12', end: '2026-12-15' }} total={1000} earn={900} message={req.message}
+  sentAt={req.createdAt} expiresAt={req.answerBy} status={req.status}
+  onAccept={() => api.accept(req.id)} onDecline={(reason) => api.decline(req.id, reason)} onChange={(s) => setStatus(s)} />
+```
+
+- `status` (`'pending'` `'accepted'` `'declined'` `'expired'`): a new value moves the card there.
+- Decline asks why first (`reasons`; `[]` = no question). `onAccept()` / `onDecline(reason)` may return a promise (`false` = failed).
+- `warnAt` (0.25), `now` (tests, demos), `count`, `format`, `locale`, `words`. `onMessage()`, `onExpire()`, `onChange(status)`. `ref` → `{ status, reason, set(status, { reason }), el }`.
+
+### CompareTray
+
+A tray at the bottom of results: tapped listings fly into its places; full, it shakes; Compare turns on from two.
+
+```tsx
+const tray = useRef<Mounted<CompareTrayHandle>>(null);
+<CompareTray ref={tray} value={picked} onChange={setPicked} max={3} onCompare={(items) => router.push(`/compare?ids=${items.map((i) => i.id)}`)} />
+<button onClick={(e) => tray.current?.toggle({ id: bike.id, title: bike.name, image: bike.photo, sub: '฿250 / day' }, e.currentTarget)}>Compare</button>
+```
+
+- `value` / `defaultValue` / `onChange(items)`: `[{ id, title, image, sub }]`. Add through `ref.add(item, fromEl)` / `toggle` to get the flight from the card.
+- `max` (3), `minimum` (2), `fixed` (false = where it is), `words`. `onCompare(items)`, `onFull(item)`.
+- `ref` → `{ items, has(id), add(item, fromEl?), remove(id), toggle(item, fromEl?), clear(), el }`.
+
+### SavedSearch
+
+"Save search" with a bell grows into a panel (filters, how often, name) and shrinks back into "Alert on · Daily".
+
+```tsx
+<SavedSearch filters={['Scooter', 'Chiang Mai', '฿200–800']} value={alert} onChange={setAlert} newCount={newMatches}
+  onSave={(v) => api.saveSearch(query, v)} onRemove={() => api.removeSearch(query)} />
+```
+
+- `value` / `defaultValue`: `null` (not saved) or `{ frequency, name }`; `onChange(value)` after a save or "Turn off".
+- `onSave({ frequency, name })` / `onRemove()` may return a promise (`false` = failed).
+- `filters`, `name`, `frequencies`, `frequency`, `newCount` (a new count pops onto the button), `words`. `onOpen()`, `onClose()`. `ref` → `{ value, open, show(), hide(), el }`.
+
+### OfferBox
+
+Offer a lower price: a rolling amount, − / + and "−10 %" chips, and a bar of how likely the owner says yes.
+
+```tsx
+<OfferBox asking={250} unit="day" units={7} min={200} value={amount} onChange={setAmount}
+  status={status} counter={counter} onSend={({ amount, message }) => api.offer(listing.id, amount, message)}
+  onAccept={(p) => api.acceptCounter(listing.id, p)} onAgain={() => setStatus('draft')} />
+```
+
+- `value` / `defaultValue` / `onChange(amount, { zone, total })`; the zones are `great`, `good`, `low` and `tooLow` (below `min`, which is never shown).
+- `status` (`'draft'` `'sent'` `'countered'` `'accepted'` `'declined'`) with `counter` (the owner's price) for `'countered'`.
+- `step`, `chips` (`[5, 10, 15]`), `strict`, `message`, `format`, `locale`, `words`. `ref` → `{ value, zone, status, setStatus(status, { amount }), el }`.
+
+### SlotBid
+
+Bid for a ranked ad spot: your row slides up and down a ladder of other bids, with views a day and the total.
+
+```tsx
+<SlotBid bids={[120, 95, 80, 60, 40]} spots={5} views={[1800, 1100, 700, 450, 250]} value={bid} onChange={setBid}
+  min={20} max={300} step={5} days={7} label='Search results · "scooter"' onSubmit={({ bid, days }) => api.placeBid(slot.id, bid, days)} />
+```
+
+- `value` / `defaultValue` / `onChange(bid, { rank, views, total, days })`; `rank` is 0 below the last shown place.
+- `bids` (no names shown), `spots` (5), `views` (array or `(rank) => n`), `days` (null = no total), `dayChoices`, `format`, `locale`, `words`.
+- `onSubmit({ bid, rank, views, days, total })` may return a promise. `ref` → `{ value, rank, days, el }`.
 
 ## Action buttons
 

@@ -5,6 +5,9 @@ import {
   Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
   Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
   Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft,
+  BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid,
+  type BookBarHandle, type BookingRequestHandle, type BookingRequestStatus, type CompareTrayHandle, type CompareItem, type SavedSearchHandle, type SavedSearchValue,
+  type OfferBoxHandle, type SlotBidHandle,
   type TrackerHandle, type SegProgressHandle, type CompletenessHandle, type CompletenessItem, type GoalBarHandle, type UploadQueueHandle, type QueueItem, type UsageBarHandle, type TimeLeftHandle,
   type ChecklistItem, type ChecklistHandle, type GanttTask, type GanttHandle, type PriceSummaryHandle, type ReviewSummaryHandle, type ListingCardHandle, type ListingGridHandle, type ListingItem, type SellerBadgeHandle, type AdSlotHandle,
   type ChatHandle, type CountdownHandle, type CompareTableHandle, type ChatMessage,
@@ -41,6 +44,12 @@ const gbr = ref<GoalBarHandle>(); gbr.value?.set(42000, { silent: false }).updat
 const upq = ref<UploadQueueHandle>(); upq.value?.add([{ name: 'contract.pdf', size: 2.4e6, type: 'application/pdf' }]); upq.value?.pauseAll().collapse(true);
 const usg = ref<UsageBarHandle>(); usg.value?.set([{ id: 'photos', value: 1e9 }]).update({ total: 2e9 });
 const tlf = ref<TimeLeftHandle>(); tlf.value?.stop().start().update({ end: Date.now() + 3600e3 });
+const bkb = ref<BookBarHandle>(); bkb.value?.show().hide().update({ total: 1250 });
+const brq = ref<BookingRequestHandle>(); brq.value?.set('accepted').update({ reasons: [] }); const brqS = ref<BookingRequestStatus>('pending');
+const cmt = ref<CompareTrayHandle>(); cmt.value?.add({ id: 1, title: 'Scooter' }, document.body); const picked2 = ref<CompareItem[]>([]);
+const svs = ref<SavedSearchHandle>(); svs.value?.show().set({ frequency: 'daily', name: 'Scooters' }); const alert2 = ref<SavedSearchValue | null>(null);
+const ofb = ref<OfferBoxHandle>(); ofb.value?.set(230).setStatus('countered', { amount: 240 });
+const sbd = ref<SlotBidHandle>(); sbd.value?.set(120).update({ bids: [100] });
 
 export const uses = [
   <Accordion modelValue={open.value} onUpdate:modelValue={(v: (string | number)[]) => (open.value = v)} items={[{ id: 'pay', title: 'Payment', sub: 'Cash or card' }]} multiple look="cards"
@@ -108,6 +117,20 @@ export const uses = [
     words={{ free: 'ว่าง' }} onSelect={(part, u) => u.highlight(part.id)} />,
   <TimeLeft start="2026-12-08T09:00" end={new Date()} now={() => Date.now()} warnAt={30 * 60e3} overtime={false} size="lg" label={false} locale="th-TH" timeFormat={(d) => d.toISOString()}
     words={{ left: 'เหลือ', units: { d: 'ว' } }} onWarn={(tl) => tl.state} onEnd={(tl) => tl.left} onOvertime={(ms, tl) => ms + tl.fraction} onTick={(ms) => ms} />,
+  <BookBar price={250} unit="day" was={320} dates={{ start: '2026-12-11', end: '2026-12-14' }} count="nights" total={1000} note="Free cancellation" watch="#box" root={null} below={0} fixed={false} open
+    format={(n) => `฿${n}`} words={{ book: 'จอง', units: { day: 'วัน' } }} onBook={(b) => b.shown} onDates={(b) => b.hide()} />,
+  <BookingRequest modelValue={brqS.value} onUpdate:modelValue={(v: BookingRequestStatus) => (brqS.value = v)} renter={{ name: 'Anna', tone: 'rose', rating: 4.9, trips: 3, verified: true }}
+    listing={{ title: 'Scooter', image: '/a.jpg' }} dates="12–15 Dec" total={1000} earn={900} sentAt={new Date()} expiresAt="2026-12-09T10:00" now={() => Date.now()} reasons={[]}
+    onAccept={(r) => r.status} onDecline={(why, r) => why + r.reason} onChange={(s) => s === 'accepted'} onExpire={(r) => r.el} />,
+  <CompareTray modelValue={picked2.value} onUpdate:modelValue={(v: CompareItem[]) => (picked2.value = v)} max={3} minimum={2} fixed={false} onCompare={(items, t) => items.length + t.items.length} onFull={(item) => item.id} />,
+  <SavedSearch modelValue={alert2.value} onUpdate:modelValue={(v: SavedSearchValue | null) => (alert2.value = v)} filters={['Scooter']} frequencies={['daily', 'weekly']} newCount={3}
+    onSave={(v) => v.frequency} onRemove={(ss) => ss.value} />,
+  <OfferBox modelValue={230} asking={250} units={7} min={200} strict={false} chips={[5, 10]} message={false} status="sent" counter={240} onSend={(o) => o.amount + o.total} onAccept={(a) => a} onChange={(a, i) => a + i.total} />,
+  <SlotBid modelValue={100} bids={[140, 115]} spots={3} views={(r) => 1000 / r} days={null} dayChoices={[]} onChange={(b, i) => b + i.rank} onSubmit={(x) => x.bid * (x.days ?? 1)} />,
+  // @ts-expect-error a book bar needs its price
+  <BookBar dates="12–15 Dec" />,
+  // @ts-expect-error a status is one of pending / accepted / declined / expired
+  <BookingRequest renter={{ name: 'Anna' }} modelValue="maybe" />,
   // @ts-expect-error a tracker needs its stages
   <Tracker modelValue="out" />,
   // @ts-expect-error mode is goal or budget

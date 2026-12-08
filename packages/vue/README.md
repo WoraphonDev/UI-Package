@@ -125,7 +125,7 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Basics](#basics): `Spinner`, `Button`, `IconButton`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `CardHead`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`, `BookBar`, `BookingRequest`, `CompareTray`, `SavedSearch`, `OfferBox`, `SlotBid`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
@@ -1263,6 +1263,96 @@ A ring that empties as a span of time runs out (a rental, a booking hold), the t
 - `warn-at` (a share of the span, 0.15; above 1 = ms left), `overtime` (false stops at "Time's up"), `size` (`'sm'` `'md'` `'lg'`), `label` (text, `false`, or "Until 18:00" by default), `locale`, `time-format`, `words`.
 - `now`: a clock function, or a moment the clock runs on from (tests, demos).
 - `@warn`, `@end` (only when the time crosses them), `@overtime(msLate)` once a minute, `@tick(msLeft)`. Template ref → `{ left, state, fraction, label, start(), stop(), update, el }`.
+
+### BookBar
+
+The booking bar that sticks to the bottom of a listing on a phone: price, dates and a Book button with the total.
+
+```vue
+<template>
+  <div ref="box"><!-- the booking box --></div>
+  <BookBar :price="250" unit="day" :dates="range" :total="total" note="Free cancellation" :watch="box"
+           @dates="picking = true" @book="() => api.book(listing.id)" />
+</template>
+```
+
+- `watch` (a template ref, an element or a selector): the bar slides up only while that box is out of sight. Without it, `open` shows / hides it.
+- `price`, `unit`, `was`, `dates` (a label or `{ start, end }`), `count`, `total`, `note`, `cta`, `root`, `below` (768; 0 = always), `fixed`, `format`, `locale`, `words`; applied in place.
+- `@book` may return a promise (reject or `false` = failed). `@dates`, `@show`, `@hide`. Template ref → `{ shown, show(), hide(), el }`.
+
+### BookingRequest
+
+The owner's card for a rental request: renter, listing, dates, pay / earn, message and a bar that empties until the answer is due.
+
+```vue
+<template>
+  <BookingRequest v-model="req.status" :renter="req.renter" :listing="bike" :dates="{ start: req.from, end: req.to }"
+                  :total="1000" :earn="900" :message="req.message" :sent-at="req.createdAt" :expires-at="req.answerBy"
+                  @accept="() => api.accept(req.id)" @decline="(reason) => api.decline(req.id, reason)" />
+</template>
+```
+
+- `v-model` is the status: `'pending'`, `'accepted'`, `'declined'` or `'expired'`.
+- Decline asks why first (`reasons`; `[]` = no question). `@accept` / `@decline(reason)` may return a promise (`false` = failed).
+- `warn-at` (0.25), `now` (tests, demos), `count`, `format`, `locale`, `words`, `@message`, `@expire`. Template ref → `{ status, reason, set(status, { reason }), el }`.
+
+### CompareTray
+
+A tray at the bottom of results: tapped listings fly into its places; full, it shakes; Compare turns on from two.
+
+```vue
+<template>
+  <CompareTray ref="tray" v-model="picked" :max="3" @compare="(items) => router.push(`/compare?ids=${items.map((i) => i.id)}`)" />
+  <button @click="(e) => tray.toggle({ id: bike.id, title: bike.name, image: bike.photo, sub: '฿250 / day' }, e.currentTarget)">Compare</button>
+</template>
+```
+
+- `v-model`: `[{ id, title, image, sub }]`. Add through the ref's `add(item, fromEl)` / `toggle` to get the flight from the card.
+- `max` (3), `minimum` (2), `fixed`, `words`, `@full(item)`. Template ref → `{ items, has(id), add, remove(id), toggle, clear(), el }`.
+
+### SavedSearch
+
+"Save search" with a bell grows into a panel (filters, how often, name) and shrinks back into "Alert on · Daily".
+
+```vue
+<template>
+  <SavedSearch v-model="alert" :filters="['Scooter', 'Chiang Mai', '฿200–800']" :new-count="newMatches"
+               @save="(v) => api.saveSearch(query, v)" @remove="() => api.removeSearch(query)" />
+</template>
+```
+
+- `v-model`: `null` (not saved) or `{ frequency, name }`. `@save` / `@remove` may return a promise (`false` = failed).
+- `filters`, `name`, `frequencies`, `frequency`, `new-count` (a new count pops onto the button), `words`, `@open`, `@close`. Template ref → `{ value, open, show(), hide(), el }`.
+
+### OfferBox
+
+Offer a lower price: a rolling amount, − / + and "−10 %" chips, and a bar of how likely the owner says yes.
+
+```vue
+<template>
+  <OfferBox v-model="amount" :asking="250" unit="day" :units="7" :min="200" :status="status" :counter="counter"
+            @send="({ amount, message }) => api.offer(listing.id, amount, message)" @accept="takeCounter" @again="status = 'draft'" />
+</template>
+```
+
+- `v-model`: the amount. Zones `great`, `good`, `low`, `tooLow` (below `min`, never shown); `@change(amount, { zone, total })` comes with v-model.
+- `status` (`'draft'` `'sent'` `'countered'` `'accepted'` `'declined'`) with `counter` for `'countered'`.
+- `step`, `chips`, `strict`, `message`, `format`, `locale`, `words`. Template ref → `{ value, zone, status, setStatus(status, { amount }), el }`.
+
+### SlotBid
+
+Bid for a ranked ad spot: your row slides up and down a ladder of other bids, with views a day and the total.
+
+```vue
+<template>
+  <SlotBid v-model="bid" :bids="[120, 95, 80, 60, 40]" :spots="5" :views="[1800, 1100, 700, 450, 250]"
+           :min="20" :max="300" :step="5" :days="7" @submit="({ bid, days }) => api.placeBid(slot.id, bid, days)" />
+</template>
+```
+
+- `v-model`: your daily bid. `rank` is 0 below the last shown place.
+- `bids` (no names shown), `spots`, `views` (array or `(rank) => n`), `days` (null = no total), `day-choices`, `label`, `format`, `locale`, `words`.
+- `@submit({ bid, rank, views, days, total })` may return a promise. Template ref → `{ value, rank, days, el }`.
 
 ## Action buttons
 

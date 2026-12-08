@@ -1604,4 +1604,258 @@ export interface TimeLeftProps extends HostProps {
 /** <TimeLeft start={pickupAt} end={returnAt} /> — a ring that empties as the time runs out, then counts the time late. */
 export const TimeLeft: React.ForwardRefExoticComponent<TimeLeftProps & Ref<TimeLeftHandle>>;
 
+/* ---------------- marketplace, part 2 ---------------- */
+type Moment = Date | string | number;
+type ElementTarget = Element | string | { current: Element | null } | null;
+
+/* ---------------- BookBar ---------------- */
+export interface BookBarHandle {
+  readonly el: HTMLElement;
+  /** Is the bar on screen now? */
+  readonly shown: boolean;
+  /** Show / hide it (only for a bar without `watch`). */
+  show(): BookBarHandle;
+  hide(): BookBarHandle;
+  update(options: Partial<BookBarProps>): BookBarHandle;
+  destroy(): void;
+}
+export interface BookBarProps extends HostProps {
+  /** The price per unit. */
+  price: number;
+  /** 'day' (default) | 'night' | 'hour' | 'week' | 'month' | any word. */
+  unit?: string;
+  /** An old price, struck through. */
+  was?: number | null;
+  /** The picked dates: a ready label, or { start, end } (written with formatRange); null = "Add dates". */
+  dates?: string | { start: DateLike; end: DateLike } | null;
+  /** For { start, end }: count days (12–15 = 4) or nights (= 3). */
+  count?: 'days' | 'nights';
+  /** The total, shown in the button ("Book · ฿1,000"). */
+  total?: number | null;
+  /** A small line under the dates ('Free cancellation'). */
+  note?: string;
+  /** Your own button text. */
+  cta?: string;
+  /** The booking box: the bar shows only while it is out of sight. */
+  watch?: ElementTarget;
+  /** The scrolling box `watch` is in (default: the page). */
+  root?: ElementTarget;
+  /** Only on screens narrower than this (768); 0 = always. */
+  below?: number;
+  /** Fixed to the bottom of the screen (true), or at the bottom of the element's positioned parent. */
+  fixed?: boolean;
+  /** Without `watch`: show (true) or hide (false). */
+  open?: boolean;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Partial<{ label: string; per: (unit: string) => string; units: Record<string, string>; was: (p: string) => string; addDates: string;
+    changeDates: (text: string) => string; book: string; bookTotal: (t: string) => string; busy: string; done: string; failed: string }>;
+  /** The button: may return a promise (busy, then a tick); false / a rejection shakes it. */
+  onBook?: (bar: BookBarHandle) => unknown;
+  onDates?: (bar: BookBarHandle) => void;
+  onShow?: (bar: BookBarHandle) => void;
+  onHide?: (bar: BookBarHandle) => void;
+}
+/** <BookBar price={250} dates={range} total={1000} watch={boxRef} onBook={book} /> — a booking bar on the bottom of a phone screen. */
+export const BookBar: React.ForwardRefExoticComponent<BookBarProps & Ref<BookBarHandle>>;
+
+/* ---------------- BookingRequest ---------------- */
+export type BookingRequestStatus = 'pending' | 'accepted' | 'declined' | 'expired';
+export interface BookingRequestHandle {
+  readonly el: HTMLElement;
+  readonly status: BookingRequestStatus;
+  /** The reason picked when declining. */
+  readonly reason: string;
+  set(status: BookingRequestStatus, options?: { reason?: string; animate?: boolean; silent?: boolean }): BookingRequestHandle;
+  update(options: Partial<BookingRequestProps>): BookingRequestHandle;
+  destroy(): void;
+}
+export interface BookingRequestProps extends HostProps {
+  /** tone: an avatar colour (indigo teal rose amber violet green slate sky). */
+  renter: { name: string; tone?: string; ini?: string; rating?: number; trips?: number; verified?: boolean };
+  listing?: { title: string; image?: string };
+  dates?: string | { start: DateLike; end: DateLike } | null;
+  count?: 'days' | 'nights';
+  /** What the renter pays. */
+  total?: number | null;
+  /** What the owner gets. */
+  earn?: number | null;
+  message?: string;
+  /** When it was asked (the bar is full here). */
+  sentAt?: Moment;
+  /** The answer is due (the bar is empty here); none = no bar. */
+  expiresAt?: Moment;
+  /** A clock, or a moment the clock runs on from (tests, demos). */
+  now?: Moment | (() => number);
+  /** The bar turns warm in this last part (0.25). */
+  warnAt?: number;
+  /** The chips for Decline; [] = decline at once. */
+  reasons?: string[];
+  status?: BookingRequestStatus;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Partial<Record<string, unknown>>;
+  onAccept?: (req: BookingRequestHandle) => unknown;
+  onDecline?: (reason: string, req: BookingRequestHandle) => unknown;
+  onMessage?: (req: BookingRequestHandle) => void;
+  onExpire?: (req: BookingRequestHandle) => void;
+  onChange?: (status: BookingRequestStatus, req: BookingRequestHandle) => void;
+}
+/** <BookingRequest renter={…} listing={…} expiresAt={dueAt} onAccept={accept} /> — the owner's card for a rental request. */
+export const BookingRequest: React.ForwardRefExoticComponent<BookingRequestProps & Ref<BookingRequestHandle>>;
+
+/* ---------------- CompareTray ---------------- */
+export interface CompareItem { id: string | number; title: string; image?: string; sub?: string }
+export interface CompareTrayHandle {
+  readonly el: HTMLElement;
+  readonly items: CompareItem[];
+  has(id: string | number): boolean;
+  /** fromEl: the card or its photo, where the flying copy starts. false when full or already in. */
+  add(item: CompareItem, fromEl?: Element | string | null): boolean;
+  remove(id: string | number): boolean;
+  /** true when the item is in the tray afterwards. */
+  toggle(item: CompareItem, fromEl?: Element | string | null): boolean;
+  clear(): CompareTrayHandle;
+  set(items: CompareItem[]): CompareTrayHandle;
+  update(options: Partial<CompareTrayProps>): CompareTrayHandle;
+  destroy(): void;
+}
+export interface CompareTrayProps extends HostProps {
+  value?: CompareItem[];
+  defaultValue?: CompareItem[];
+  /** Places in the tray (3). */
+  max?: number;
+  /** The Compare button turns on from this many (2). */
+  minimum?: number;
+  /** Fixed to the bottom of the screen (true), or inside its positioned parent. */
+  fixed?: boolean;
+  words?: Partial<Record<string, unknown>>;
+  onChange?: (items: CompareItem[], tray: CompareTrayHandle) => void;
+  onCompare?: (items: CompareItem[], tray: CompareTrayHandle) => void;
+  onFull?: (item: CompareItem, tray: CompareTrayHandle) => void;
+}
+/** <CompareTray value={picked} onChange={setPicked} onCompare={open} ref={tray} /> — tray.current.add(item, imgEl) flies a photo in. */
+export const CompareTray: React.ForwardRefExoticComponent<CompareTrayProps & Ref<CompareTrayHandle>>;
+
+/* ---------------- SavedSearch ---------------- */
+export interface SavedSearchValue { frequency: string; name: string }
+export interface SavedSearchHandle {
+  readonly el: HTMLElement;
+  readonly value: SavedSearchValue | null;
+  /** Is the panel open? */
+  readonly open: boolean;
+  show(): SavedSearchHandle;
+  hide(): SavedSearchHandle;
+  set(value: SavedSearchValue | null, options?: { animate?: boolean }): SavedSearchHandle;
+  update(options: Partial<SavedSearchProps>): SavedSearchHandle;
+  destroy(): void;
+}
+export interface SavedSearchProps extends HostProps {
+  /** What is being saved, shown as chips. */
+  filters?: string[];
+  /** The name to suggest (default: the filters joined). */
+  name?: string;
+  value?: SavedSearchValue | null;
+  defaultValue?: SavedSearchValue | null;
+  /** 'instant' | 'daily' | 'weekly', or your own (named in words.frequencies). */
+  frequencies?: string[];
+  /** The one picked first ('daily'). */
+  frequency?: string;
+  /** New matches, shown on the button while the alert is on. */
+  newCount?: number;
+  words?: Partial<Record<string, unknown>>;
+  onSave?: (value: SavedSearchValue, ss: SavedSearchHandle) => unknown;
+  onRemove?: (ss: SavedSearchHandle) => unknown;
+  onChange?: (value: SavedSearchValue | null, ss: SavedSearchHandle) => void;
+  onOpen?: (ss: SavedSearchHandle) => void;
+  onClose?: (ss: SavedSearchHandle) => void;
+}
+/** <SavedSearch filters={chips} value={alert} onChange={setAlert} onSave={save} /> — "Save search" that becomes "Alert on · Daily". */
+export const SavedSearch: React.ForwardRefExoticComponent<SavedSearchProps & Ref<SavedSearchHandle>>;
+
+/* ---------------- OfferBox ---------------- */
+export type OfferZone = 'great' | 'good' | 'low' | 'tooLow';
+export type OfferStatus = 'draft' | 'sent' | 'countered' | 'accepted' | 'declined';
+export interface OfferBoxHandle {
+  readonly el: HTMLElement;
+  readonly value: number;
+  readonly zone: OfferZone;
+  readonly status: OfferStatus;
+  /** The owner's price when countered. */
+  readonly counter: number | null;
+  set(amount: number, options?: { silent?: boolean }): OfferBoxHandle;
+  setStatus(status: OfferStatus, options?: { amount?: number; animate?: boolean }): OfferBoxHandle;
+  update(options: Partial<OfferBoxProps>): OfferBoxHandle;
+  destroy(): void;
+}
+export interface OfferBoxProps extends HostProps {
+  /** The asking price per unit. */
+  asking: number;
+  unit?: string;
+  /** How many units; above 1 adds a total. */
+  units?: number;
+  value?: number;
+  defaultValue?: number;
+  /** The owner's lowest price (only its effect shows). */
+  min?: number | null;
+  /** Below min, Send stays off (true). */
+  strict?: boolean;
+  step?: number;
+  /** "−x %" chips ([5, 10, 15]). */
+  chips?: number[];
+  /** The message box (true). */
+  message?: boolean;
+  status?: OfferStatus;
+  counter?: number | null;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Partial<Record<string, unknown>>;
+  onChange?: (amount: number, info: { zone: OfferZone; total: number }, offer: OfferBoxHandle) => void;
+  onSend?: (offer: { amount: number; total: number; message: string }, box: OfferBoxHandle) => unknown;
+  /** Accepting the owner's counter offer. */
+  onAccept?: (amount: number, offer: OfferBoxHandle) => unknown;
+  onAgain?: (offer: OfferBoxHandle) => void;
+}
+/** <OfferBox asking={250} units={7} value={offer} onChange={setOffer} onSend={send} /> — make an offer, then follow its answer. */
+export const OfferBox: React.ForwardRefExoticComponent<OfferBoxProps & Ref<OfferBoxHandle>>;
+
+/* ---------------- SlotBid ---------------- */
+export interface SlotBidInfo { rank: number; views: number; days: number | null; total: number }
+export interface SlotBidHandle {
+  readonly el: HTMLElement;
+  readonly value: number;
+  /** 1… or 0 when the bid is too low to be shown. */
+  readonly rank: number;
+  readonly days: number | null;
+  set(bid: number, options?: { silent?: boolean }): SlotBidHandle;
+  update(options: Partial<SlotBidProps>): SlotBidHandle;
+  destroy(): void;
+}
+export interface SlotBidProps extends HostProps {
+  /** The other daily bids. */
+  bids: number[];
+  /** Places shown (5); the rest are "Not shown". */
+  spots?: number;
+  /** Views a day by place, or (rank) => n. */
+  views?: number[] | ((rank: number) => number);
+  value?: number;
+  defaultValue?: number;
+  min?: number;
+  max?: number;
+  step?: number;
+  /** null = no days and total. */
+  days?: number | null;
+  /** The days to pick from ([3, 7, 14, 30]); [] = fixed. */
+  dayChoices?: number[];
+  /** A line under the title. */
+  label?: string;
+  format?: (n: number) => string;
+  locale?: string;
+  words?: Partial<Record<string, unknown>>;
+  onChange?: (bid: number, info: SlotBidInfo, sb: SlotBidHandle) => void;
+  onSubmit?: (bid: SlotBidInfo & { bid: number }, sb: SlotBidHandle) => unknown;
+}
+/** <SlotBid bids={others} value={bid} onChange={setBid} onSubmit={place} /> — bid for a ranked ad spot. */
+export const SlotBid: React.ForwardRefExoticComponent<SlotBidProps & Ref<SlotBidHandle>>;
+
 export {};

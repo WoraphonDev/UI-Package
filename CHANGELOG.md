@@ -2,6 +2,25 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.39.0 — 2026-12-08
+**Six more marketplace pieces, for renting things out and selling ad spots.** Not on npm yet.
+- Book bar: on a phone, a bar at the bottom of a listing with the price, the dates and Book · total; it slides up only
+  while the booking box is scrolled out of sight.
+- Booking request: the owner's card for a rental request (renter, dates, pay and earn, message) with a bar that empties
+  until the answer is due; Accept, or Decline with a reason; it settles into Accepted, Declined or Expired.
+- Compare tray: tapped listings fly into a tray at the bottom (up to 3); full, it shakes; Compare turns on from two.
+- Saved search: "Save search" with a bell grows into a panel (filters, how often, name) and shrinks back into
+  "Alert on · Daily", with a count of new matches.
+- Make an offer: a rolling amount with − / + and "−10 %" chips, a bar of how likely the owner says yes, and the
+  sent, countered, accepted and declined steps.
+- Slot bid: bid for a ranked ad spot; your row slides up and down a ladder of other bids, with views a day, "฿x more
+  for #2" and the total for the days picked.
+- `@gecko-ui-kit/components` 0.29.0: new `bookBar`, `bookingRequest`, `compareTray`, `savedSearch`, `offerBox`,
+  `slotBid`.
+- `@gecko-ui-kit/react` 0.10.0 and `@gecko-ui-kit/vue` 0.10.0: new `BookBar`, `BookingRequest`, `CompareTray`,
+  `SavedSearch`, `OfferBox`, `SlotBid`.
+- `@gecko-ui-kit/overlays` 0.12.1 and `@gecko-ui-kit/shell` 0.4.8: ask for components 0.29.
+
 ## 0.38.0 — 2026-12-08
 **Eight new pieces in the Progress menu.** Not on npm yet.
 - Status tracker: stages of something on its way (Booked → Picked up → In use → Returned) like a parcel tracker; the line

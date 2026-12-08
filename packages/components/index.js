@@ -271,6 +271,18 @@ export { reviewSummary } from './src/reviews.js';
 export { photoOrder } from './src/photoorder.js';
 /** Ad stats: impressions, clicks, click rate, spend and cost per click that count up with ▲ / ▼ vs the last period, a daily chart that draws in, campaign days and status. See src/adstats.js. */
 export { adStats } from './src/adstats.js';
+/** Book bar: a bar fixed to the bottom of a phone screen with the price, the dates (or "Add dates") and "Book · ฿1,000"; it rises when the booking box scrolls away and sinks when it is back; amounts roll; busy → tick. See src/bookbar.js. */
+export { bookBar } from './src/bookbar.js';
+/** Booking request: the owner's card for a rental request (renter, listing, dates, earnings, message) with a bar draining to the answer-by time; Accept → a green band and a drawn tick, Decline → reason chips; Expired. See src/bookingrequest.js. */
+export { bookingRequest } from './src/bookingrequest.js';
+/** Compare tray: a tray that rises from the bottom as listings are picked; add(item, fromEl) flies the photo in an arc into the next place, full → shake + note, × slides the rest along, "Compare 3". See src/comparetray.js. */
+export { compareTray } from './src/comparetray.js';
+/** Saved search: a "Save search" bell button that stretches into a panel (filters, how often, name), then shrinks back to "Alert on · Daily" with a ring of the bell; reopen to change or turn off. See src/savedsearch.js. */
+export { savedSearch } from './src/savedsearch.js';
+/** Make an offer: the asking price, an offer field with − / + and −5/−10/−15 % chips, a likely → unlikely bar with a gliding marker and words, the total rolling; Send → sent / countered / accepted / declined. See src/offer.js. */
+export { offerBox } from './src/offer.js';
+/** Slot bid: a ranked ad spot ladder (#1, #2… with the other bids and views a day); your row slides past the others as the bid changes, "฿21 more for #1" with a one-tap bump, days × bid rolls. See src/slotbid.js. */
+export { slotBid } from './src/slotbid.js';
 /** Seller badge: photo or initials, name, a Verified seal, a "Top lender" tag, rating, rentals, reply time; row or card (Contact + Follow); bindAll wires .gk-slr. See src/seller.js. */
 export { sellerBadge, bindSeller, bindSellers } from './src/seller.js';
 /** Quantity button: "Add" stretches open into − 1 + (the number rolls); at the lowest amount the − is a bin that folds it back; bindAll wires .gk-qty. See src/qtybutton.js. */

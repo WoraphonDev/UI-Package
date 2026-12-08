@@ -1643,3 +1643,138 @@ lateLong(t), warnSay(t), endSay }`, `onWarn()`, `onEnd()`, `onOvertime(msLate)` 
 `onTick(msLeft)`. Handle: `left` (ms, below 0 when late), `state` (`normal` · `warn` · `over` · `ended`), `fraction`,
 `update(opts)`, `stop()`, `start()`, `destroy()`. A `role="timer"` whose name changes at most once a minute; turning warm
 and running out are announced once. `onWarn` / `onEnd` fire when the time crosses the line, not when it starts past it.
+
+## Book bar
+The bar that sticks to the bottom of a listing on a phone: the price per day (an old price struck through), the picked
+dates (“Add dates” when none) and a Book button with the total. Give it `watch` (the booking box on the page) and it
+slides up only while that box is scrolled out of sight, and away again when it comes back. Book waits for `onBook`
+(a promise is fine): the button spins, then shows a tick, or shakes and says it failed. While a fixed bar shows, the
+page gets `--gk-bookbar-h` so you can add room at the bottom.
+```js
+import { bookBar } from '@gecko-ui-kit/components'
+
+const bar = bookBar(document.querySelector('#book-bar'), {
+  price: 250, unit: 'day', note: 'Free cancellation',
+  watch: '#booking-box',                       // show only while the booking box is out of sight
+  onDates: () => datePicker.open(),
+  onBook: () => api.book(listing.id),          // a promise; reject or false = failed
+})
+bar.update({ dates: { start, end }, total: 1000 })   // after picking dates: "Book · ฿1,000"
+```
+Options: `price`, `unit` (`'day'` · `'night'` · `'hour'` · `'week'` · `'month'` or any word), `was`, `dates` (a ready
+label or `{ start, end }`), `count` (`'days'` or `'nights'`), `total`, `note`, `cta`, `watch`, `root` (the scrolling box
+`watch` is in), `below` (768: only narrower screens; 0 = always), `fixed` (true; false = the bottom of `el`'s positioned
+parent), `open` (without `watch`), `format(n)`, `locale`, `words: { label, per(unit), units, was(p), addDates,
+changeDates(text), book, bookTotal(t), busy, done, failed }`, `onBook(bar)`, `onDates(bar)`, `onShow(bar)`,
+`onHide(bar)`. Handle: `shown`, `show()`, `hide()`, `update(opts)`, `el`, `destroy()`.
+
+## Booking request
+The owner's card for a new rental request: who is asking (avatar, rating, trips, “ID checked”), the listing, the dates,
+what the renter pays and what the owner earns, their message, and a bar that empties until the answer is due
+(“Answer within 9 h 42 min”; warm near the end, minutes and seconds in the last 10 minutes). Accept and Decline wait
+for your callbacks; Decline first asks why (reason chips, or none when `reasons: []`). The card then settles into
+Accepted, Declined (with the reason) or Expired.
+```js
+import { bookingRequest } from '@gecko-ui-kit/components'
+
+const req = bookingRequest(document.querySelector('#request'), {
+  renter: { name: 'Anna K.', rating: 4.9, trips: 12, verified: true },
+  listing: { title: 'Automatic scooter 125cc', image: '/bike.jpg' },
+  dates: { start: '2026-12-12', end: '2026-12-15' }, total: 1000, earn: 900,
+  message: 'Hi! Could I pick it up at 9?',
+  sentAt: request.createdAt, expiresAt: request.answerBy,
+  onAccept: () => api.accept(request.id),
+  onDecline: (reason) => api.decline(request.id, reason),
+})
+```
+Options: `renter: { name, tone, rating, trips, verified, image }`, `listing: { title, image }`, `dates`, `count`,
+`total`, `earn`, `message`, `sentAt`, `expiresAt`, `now` (a function or a starting moment, for tests and demos),
+`warnAt` (0.25), `reasons`, `status` (`'pending'` · `'accepted'` · `'declined'` · `'expired'`), `format(n)`, `locale`,
+`words` (every line, plus `reasons`), `onAccept(req)`, `onDecline(reason, req)`, `onMessage(req)`, `onExpire(req)`,
+`onChange(status, req)`. Handle: `status`, `reason`, `set(status, { reason, animate })`, `update(opts)`, `el`,
+`destroy()`. Status changes are announced.
+
+## Compare tray
+A tray at the bottom of a results page with a few places (3 by default). `add(item, fromEl)` flies a small picture of the
+listing from the card the user tapped into its place along a curve. When the tray is full it gives a little shake and
+says so (`onFull`). Each item has a remove button; Compare turns on from `minimum` items. The tray hides when it is
+empty.
+```js
+import { compareTray } from '@gecko-ui-kit/components'
+
+const tray = compareTray(document.querySelector('#compare'), {
+  max: 3,
+  onCompare: (items) => router.go(`/compare?ids=${items.map((i) => i.id).join(',')}`),
+})
+card.querySelector('.compare-btn').onclick = (e) =>
+  tray.toggle({ id: bike.id, title: bike.name, image: bike.photo, sub: '฿250 / day' }, e.currentTarget.closest('.card'))
+```
+Options: `items` (`[{ id, title, image, sub }]`), `max` (3), `minimum` (2), `fixed` (true; false = where `el` is),
+`words: { label, title, count(n, max), empty(i), remove(t), clear, go(n), full(max), added(t, n, max), removed(t, n,
+max) }`, `onChange(items, tray)`, `onCompare(items, tray)`, `onFull(item, tray)`. Handle: `items`, `has(id)`,
+`add(item, fromEl?)`, `remove(id)`, `toggle(item, fromEl?)`, `clear()`, `set(items)`, `update(opts)`, `el`, `destroy()`.
+
+## Saved search
+“Tell me when something new matches this search.” A small “Save search” button with a bell grows into a panel: the
+filters as chips, how often (Instant · Daily · Weekly) and a name. Saved, the panel shrinks back into the button, now
+filled in (“Alert on · Daily”) with a ring of the bell and a count of new matches. Tapping it again changes how often or
+turns the alert off. Escape or Cancel closes without saving.
+```js
+import { savedSearch } from '@gecko-ui-kit/components'
+
+const alert = savedSearch(document.querySelector('#save-search'), {
+  filters: ['Scooter', 'Chiang Mai', '฿200–800'],
+  onSave: ({ frequency, name }) => api.saveSearch({ query, frequency, name }),
+  onRemove: () => api.removeSearch(query),
+})
+alert.update({ newCount: 3 })   // "3 new" pops onto the button
+```
+Options: `filters`, `name` (default: the filters joined), `value` (`null` or `{ frequency, name }`), `frequencies`
+(`['instant', 'daily', 'weekly']`), `frequency` ('daily'), `newCount`, `words` (every line, plus `frequencies`),
+`onSave({ frequency, name }, ss)`, `onRemove(ss)`, `onChange(value, ss)`, `onOpen(ss)`, `onClose(ss)`. Handle: `value`,
+`open`, `show()`, `hide()`, `set(value)`, `update(opts)`, `el`, `destroy()`.
+
+## Make an offer
+Offer a lower price to the owner. The amount is a big number that rolls as it changes (− / + and quick “−5 %”, “−10 %”
+chips, or type it). Under it a bar shows how likely the owner says yes, in three zones: very likely, good chance, the
+owner may counter. Below the owner's lowest price (`min`, never shown as a number) Send stays off. After Send the box
+waits; `setStatus('countered', { amount })` shows the owner's price with Accept / Offer again, and it can end Accepted or
+Declined.
+```js
+import { offerBox } from '@gecko-ui-kit/components'
+
+const offer = offerBox(document.querySelector('#offer'), {
+  asking: 250, unit: 'day', units: 7, min: 200,
+  onSend: ({ amount, message }) => api.sendOffer(listing.id, amount, message),
+  onAccept: (amount) => api.acceptCounter(listing.id, amount),
+})
+socket.on('counter', (p) => offer.setStatus('countered', { amount: p }))
+```
+Options: `asking`, `unit`, `units` (the total = offer × units; 1 hides it), `value` (default 10 % below asking), `min`,
+`strict` (true), `step`, `chips` (`[5, 10, 15]`), `message` (true), `status` (`'draft'` · `'sent'` · `'countered'` ·
+`'accepted'` · `'declined'`), `counter`, `format(n)`, `locale`, `words` (every line, plus `zones`), `onChange(amount, {
+zone, total }, offer)`, `onSend({ amount, total, message }, offer)`, `onAccept(amount, offer)`, `onAgain(offer)`. Handle:
+`value`, `zone` (`great` · `good` · `low` · `tooLow`), `status`, `set(amount)`, `setStatus(status, { amount })`,
+`update(opts)`, `el`, `destroy()`.
+
+## Slot bid
+Bid for a ranked ad spot (the top places in search results). A ladder shows the places with the other daily bids
+(no names) and the views each place gets; your row slides up and down the ladder as you change your bid, and below the
+last place a line marks “Not shown”. It tells you where you'd be, about how many views a day, and how much more gets
+you one place higher (a button bids exactly that). Pick how many days for the total, then Place bid.
+```js
+import { slotBid } from '@gecko-ui-kit/components'
+
+const bid = slotBid(document.querySelector('#bid'), {
+  bids: [120, 95, 80, 60, 40], spots: 5,
+  views: [1800, 1100, 700, 450, 250],
+  value: 100, min: 20, max: 300, step: 5, days: 7,
+  label: 'Search results · "scooter" · Chiang Mai',
+  onSubmit: ({ bid, days, total }) => api.placeBid(slot.id, bid, days),
+})
+```
+Options: `bids`, `spots` (5), `views` (an array by place or `(rank) => n`), `value`, `min`, `max`, `step`, `days` (7;
+null = no days or total), `dayChoices` (`[3, 7, 14, 30]`; empty = fixed), `label`, `format(n)`, `locale`, `words` (every
+line), `onChange(bid, { rank, views, total, days }, sb)`, `onSubmit({ bid, rank, views, days, total }, sb)`. Handle:
+`value`, `rank` (0 when not shown), `days`, `set(bid)`, `update(opts)`, `el`, `destroy()`. Moving to a new place is
+announced.

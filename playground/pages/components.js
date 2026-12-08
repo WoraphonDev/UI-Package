@@ -2252,6 +2252,135 @@ const TLF_RENTALS = [
 ];
 const tlfLabel = (c, end) => (c.label === 'none' ? false : c.label === 'text' ? (c.lang === 'th' ? 'คืนที่ร้านนิมมาน' : 'Return at the Nimman shop') : undefined);
 
+/* ======================= Marketplace, part 2 (0.39.0): book bar, booking request, compare tray, saved search, offer, slot bid ======================= */
+/* book bar page */
+const BKB_TH = {
+  label: 'การจอง', per: (u) => `/ ${u}`, units: { day: 'วัน' }, was: (p) => `ปกติ ${p}`, addDates: 'เลือกวันที่', changeDates: (t) => `เปลี่ยนวันที่ ${t}`,
+  book: 'จองเลย', bookTotal: (t) => `จอง · ${t}`, busy: 'กำลังจอง…', done: 'จองแล้ว', failed: 'จองไม่สำเร็จ ลองอีกครั้ง',
+};
+const BKB_TH_LIT = `{
+    per: (u) => \`/ \${u}\`, units: { day: 'วัน' }, addDates: 'เลือกวันที่',
+    book: 'จองเลย', bookTotal: (t) => \`จอง · \${t}\`, busy: 'กำลังจอง…', done: 'จองแล้ว',
+  }`;
+/** the picked dates as a label (Thai) or { start, end } (English: the bar writes it with formatRange) */
+const bkbDates = (c) => {
+  if (c.dates !== 'picked') return null;
+  const v = { start: mkDay(3), end: mkDay(6) };
+  return c.lang === 'th' ? C.formatRange(v, { locale: 'th-TH', words: { count: (n) => `${n} วัน` } }) : v;
+};
+const bkbOpts = (c, extra = {}) => ({
+  price: 250, unit: 'day', was: c.deal ? 320 : null, dates: bkbDates(c), total: c.dates === 'picked' ? 1000 : null,
+  note: c.note ? (c.lang === 'th' ? 'ยกเลิกฟรีก่อน 24 ชม.' : 'Free cancellation up to 24 h before') : '',
+  format: mkBaht, words: c.lang === 'th' ? BKB_TH : undefined, ...extra,
+});
+const BKB_TEXT = {
+  en: ['Automatic scooter 125cc', 'Nimman, Chiang Mai · ★ 4.86 (128)', 'Easy to ride, light and quiet: right for town and the road up to Doi Suthep. Two helmets, a phone holder and a rain cover come with it.',
+    'What is included', 'Two clean helmets in your size, a phone holder, a rain poncho, a lock and a full tank. Pick-up at the shop on Nimman soi 7, or we bring it to your hotel for ฿100.',
+    'Before you ride', 'Bring a passport or ID card and a driving licence for motorbikes. A ฿2,000 deposit is held and returned when the bike comes back.', 'Price per day', 'Check dates',
+    'Where to go', 'Up to Doi Suthep and Wat Phra That at sunrise, the Samoeng loop for a whole day, or the night markets on Wualai Road on a Saturday. Keep the headlights on and fill up at the big stations.'],
+  th: ['สกู๊ตเตอร์ออโต้ 125cc', 'นิมมาน, เชียงใหม่ · ★ 4.86 (128)', 'ขับง่าย เบา เงียบ เหมาะกับในเมืองและทางขึ้นดอยสุเทพ มีหมวกกันน็อก 2 ใบ ที่วางมือถือ และผ้าคลุมกันฝนให้',
+    'มีอะไรให้บ้าง', 'หมวกสะอาด 2 ใบตามไซซ์ ที่วางมือถือ เสื้อกันฝน กุญแจล็อก และน้ำมันเต็มถัง รับรถที่ร้านนิมมานซอย 7 หรือส่งถึงโรงแรม ฿100',
+    'ก่อนออกเดินทาง', 'ใช้พาสปอร์ตหรือบัตรประชาชน และใบขับขี่รถจักรยานยนต์ วางมัดจำ ฿2,000 ได้คืนเมื่อคืนรถ', 'ราคาต่อวัน', 'ดูวันว่าง',
+    'ไปเที่ยวไหนดี', 'ขึ้นดอยสุเทพไหว้พระธาตุตอนเช้า วนลูปสะเมิงทั้งวัน หรือเดินตลาดถนนวัวลายคืนวันเสาร์ เปิดไฟหน้าไว้เสมอ และเติมน้ำมันที่ปั๊มใหญ่'],
+};
+const bkbPhone = (c) => {
+  const t = BKB_TEXT[c.lang] || BKB_TEXT.en;
+  return `<div class="cp-bkb-phone"><div class="cp-bkb-scroll"><img class="cp-bkb-hero" src="${mkPhoto('moto', 0, 0)}" alt="">`
+    + `<div class="cp-bkb-body"><h4>${esc(t[0])}</h4><small>${esc(t[1])}</small><p>${esc(t[2])}</p>`
+    + `<div class="cp-bkb-box"><div><small>${esc(t[7])}</small><b>฿250</b></div><button type="button" class="gk-btn gk-btn--primary">${esc(t[8])}</button></div>`
+    + `<h5>${esc(t[3])}</h5><p>${esc(t[4])}</p><h5>${esc(t[5])}</h5><p>${esc(t[6])}</p><h5>${esc(t[9])}</h5><p>${esc(t[10])}</p></div></div><div class="cp-bkb-bar"></div></div>`;
+};
+
+/* booking request page */
+const BRQ_RENTER = { name: 'Anna Keller', tone: 'rose', rating: 4.9, trips: 12, verified: true };
+const BRQ_TH = {
+  label: (n) => `คำขอจองจาก ${n}`, new: 'คำขอใหม่', trips: (n) => `เช่าแล้ว ${n} ครั้ง`, verified: 'ยืนยันตัวตนแล้ว', rated: (r) => `คะแนน ${r} จาก 5`,
+  total: 'ผู้เช่าจ่าย', earn: 'คุณได้รับ', within: (t) => `ตอบภายใน ${t}`, timeLeft: (d, h, m) => (d ? `${d} วัน ${h} ชม.` : h ? `${h} ชม. ${m} นาที` : `${m} นาที`),
+  accept: 'ยืนยัน', decline: 'ปฏิเสธ', message: 'แชท', why: 'เหตุผลที่ปฏิเสธ', back: 'กลับ', confirmDecline: 'ปฏิเสธคำขอ',
+  accepting: 'กำลังยืนยัน…', declining: 'กำลังปฏิเสธ…', accepted: 'ยืนยันแล้ว', acceptedSub: (n) => `แจ้ง ${n} แล้ว วันเหล่านี้ถูกล็อกไว้ให้`,
+  declined: 'ปฏิเสธแล้ว', declinedSub: (r) => (r ? `เหตุผล: ${r}` : 'แจ้งผู้เช่าแล้ว'), expired: 'หมดเวลา', expiredSub: 'ไม่ได้ตอบภายในเวลาที่กำหนด',
+  failed: 'ทำรายการไม่สำเร็จ ลองอีกครั้ง', reasons: ['วันนั้นไม่ว่าง', 'เช่าสั้นเกินไป', 'เหตุผลอื่น'],
+};
+const BRQ_TH_LIT = `{
+    new: 'คำขอใหม่', trips: (n) => \`เช่าแล้ว \${n} ครั้ง\`, verified: 'ยืนยันตัวตนแล้ว',
+    total: 'ผู้เช่าจ่าย', earn: 'คุณได้รับ', within: (t) => \`ตอบภายใน \${t}\`,
+    accept: 'ยืนยัน', decline: 'ปฏิเสธ', accepted: 'ยืนยันแล้ว', declined: 'ปฏิเสธแล้ว', expired: 'หมดเวลา',
+    reasons: ['วันนั้นไม่ว่าง', 'เช่าสั้นเกินไป', 'เหตุผลอื่น'],
+  }`;
+const brqOpts = (c) => {
+  const now = Date.now(), win = +c.window * 36e5, left = c.window === '24' ? (9 * 60 + 42) * 6e4 : 9 * 6e4 + 30e3;
+  const th = c.lang === 'th';
+  return {
+    renter: th ? { ...BRQ_RENTER, name: 'อันนา เคลเลอร์' } : BRQ_RENTER,
+    listing: { title: th ? MK_ROWS[0][4] : MK_ROWS[0][3], image: mkPhoto('moto', 0, 0) },
+    dates: th ? C.formatRange({ start: mkDay(5), end: mkDay(8) }, { locale: 'th-TH', words: { count: (n) => `${n} วัน` } }) : { start: mkDay(5), end: mkDay(8) },
+    total: 1000, earn: 900,
+    message: c.message ? (th ? 'สวัสดีค่ะ ขอรับรถตอน 9 โมงเช้าได้ไหมคะ จะขึ้นดอยสุเทพค่ะ' : 'Hi! Could I pick it up at 9 in the morning? We are riding up to Doi Suthep.') : '',
+    sentAt: now - (win - left), expiresAt: now + left,
+    reasons: c.reasons === 'none' ? [] : undefined,
+    format: mkBaht, words: th ? BRQ_TH : undefined,
+  };
+};
+
+/* compare tray page */
+const CMP_ROWS = [MK_ROWS[0], MK_ROWS[8], MK_ROWS[4], MK_ROWS[7]];
+const CMP_TH = {
+  label: 'เทียบรายการ', title: 'เทียบ', count: (n, max) => `${n} จาก ${max}`, empty: (i) => `ช่อง ${i}`, remove: (t) => `เอา ${t} ออก`, clear: 'ล้าง',
+  go: (n) => `เทียบ ${n} รายการ`, full: (max) => `เทียบได้สูงสุด ${max} รายการ`, added: (t, n, max) => `เพิ่ม ${t} แล้ว ${n} จาก ${max}`, removed: (t, n, max) => `เอา ${t} ออกแล้ว ${n} จาก ${max}`,
+};
+const CMP_TH_LIT = `{
+    title: 'เทียบ', count: (n, max) => \`\${n} จาก \${max}\`, clear: 'ล้าง',
+    go: (n) => \`เทียบ \${n} รายการ\`, full: (max) => \`เทียบได้สูงสุด \${max} รายการ\`,
+  }`;
+const cmpItem = (row, lang) => ({ id: row[0], title: lang === 'th' ? row[4] : row[3], image: mkPhoto(row[1], row[2], 0), sub: `${mkBaht(row[7])} / ${lang === 'th' ? 'วัน' : 'day'}` });
+
+/* saved search page */
+const SVS_FILTERS = { en: ['Scooter', 'Chiang Mai', '฿200–฿500 a day', 'Instant book'], th: ['สกู๊ตเตอร์', 'เชียงใหม่', '฿200–฿500 ต่อวัน', 'จองได้ทันที'] };
+const SVS_TH = {
+  save: 'บันทึกการค้นหา', on: (f) => `แจ้งเตือน · ${f}`, newCount: (n) => `ใหม่ ${n}`, title: 'แจ้งเตือนเมื่อมีรายการใหม่', edit: 'การแจ้งเตือนของคุณ',
+  filters: 'ตัวกรอง', often: 'บ่อยแค่ไหน', frequencies: { instant: 'ทันที', daily: 'วันละครั้ง', weekly: 'สัปดาห์ละครั้ง' }, name: 'ชื่อ',
+  cancel: 'ยกเลิก', confirm: 'บันทึก', change: 'บันทึกการแก้ไข', saving: 'กำลังบันทึก…', saved: 'บันทึกแล้ว', off: 'ปิดการแจ้งเตือน', offing: 'กำลังปิด…',
+  savedSay: (f) => `บันทึกแล้ว แจ้ง${f}`, offSay: 'ปิดการแจ้งเตือนแล้ว', failed: 'บันทึกไม่สำเร็จ ลองอีกครั้ง', close: 'ปิด',
+};
+const SVS_TH_LIT = `{
+    save: 'บันทึกการค้นหา', on: (f) => \`แจ้งเตือน · \${f}\`, title: 'แจ้งเตือนเมื่อมีรายการใหม่',
+    often: 'บ่อยแค่ไหน', frequencies: { instant: 'ทันที', daily: 'วันละครั้ง', weekly: 'สัปดาห์ละครั้ง' },
+    name: 'ชื่อ', cancel: 'ยกเลิก', confirm: 'บันทึก', off: 'ปิดการแจ้งเตือน',
+  }`;
+
+/* make an offer page */
+const OFR_TH = {
+  title: 'ยื่นข้อเสนอราคา', asking: 'ราคาตั้ง', per: (u) => `/ ${u}`, units: { day: 'วัน' }, times: (n, u) => `${n} ${u}`, yours: (u) => `ราคาที่คุณเสนอต่อ${u}`,
+  less: 'ลดลง', more: 'เพิ่มขึ้น', asked: 'ราคาตั้ง', off: (p) => `−${p}%`,
+  zones: { great: 'มีโอกาสสูงมาก', good: 'มีโอกาสดี', low: 'เจ้าของอาจต่อรอง', tooLow: 'ต่ำกว่าราคาที่เจ้าของรับได้' },
+  below: (a, p) => `ต่ำกว่าราคาตั้ง ${a} (−${p}%)`, same: 'เท่าราคาตั้ง', above: (a) => `สูงกว่าราคาตั้ง ${a}`, total: (t) => `รวม ${t}`,
+  chance: 'โอกาสที่เจ้าของจะตกลง', message: 'ข้อความ (ไม่บังคับ)', messageHint: 'บอกเหตุผล เช่น "เช่าทั้งสัปดาห์ รับ-คืนที่ร้าน"',
+  send: 'ส่งข้อเสนอ', sending: 'กำลังส่ง…', sent: 'ส่งข้อเสนอแล้ว', waiting: 'รอเจ้าของตอบกลับ',
+  countered: (p) => `เจ้าของเสนอ ${p}`, counteredSub: 'ตกลงราคานี้ หรือเสนอใหม่', acceptCounter: (p) => `ตกลง ${p}`, accepting: 'กำลังตกลง…', again: 'เสนอใหม่',
+  accepted: 'เจ้าของตกลงแล้ว', acceptedSub: (p) => `คุณจ่าย ${p} จองเลยเพื่อล็อกราคา`, declined: 'เจ้าของไม่รับข้อเสนอ', declinedSub: 'เจ้าของขอใช้ราคาตั้ง', failed: 'ส่งไม่สำเร็จ ลองอีกครั้ง',
+};
+const OFR_TH_LIT = `{
+    title: 'ยื่นข้อเสนอราคา', asking: 'ราคาตั้ง', per: (u) => \`/ \${u}\`, units: { day: 'วัน' },
+    zones: { great: 'มีโอกาสสูงมาก', good: 'มีโอกาสดี', low: 'เจ้าของอาจต่อรอง', tooLow: 'ต่ำกว่าราคาที่เจ้าของรับได้' },
+    send: 'ส่งข้อเสนอ', sent: 'ส่งข้อเสนอแล้ว', countered: (p) => \`เจ้าของเสนอ \${p}\`, accepted: 'เจ้าของตกลงแล้ว',
+  }`;
+
+/* slot bid page */
+const SBD_BIDS = [140, 115, 95, 80, 60, 45];
+const SBD_VIEWS = [2400, 1500, 950, 600, 380];
+const SBD_TH = {
+  title: 'ประมูลตำแหน่งโฆษณา', place: 'อันดับ', bid: 'ราคาต่อวัน', views: 'คนเห็นต่อวัน', other: (n) => `ผู้ลงโฆษณา ${n}`, you: 'คุณ', notShown: 'ไม่แสดง',
+  yours: 'ราคาที่คุณเสนอต่อวัน', less: 'ลดลง', more: 'เพิ่มขึ้น', youdBe: (n) => `คุณจะได้อันดับ ${n}`, out: 'ต่ำเกินไป โฆษณาจะไม่แสดง',
+  viewsDay: (n) => `≈ ${n} ครั้งต่อวัน`, toNext: (a, n) => `เพิ่มอีก ${a} ได้อันดับ ${n}`, toIn: (a) => `เพิ่มอีก ${a} เพื่อให้แสดง`, bump: (a) => `เสนอ ${a}`,
+  top: 'คุณอยู่อันดับ 1', days: 'จำนวนวัน', dayCount: (n) => `${n} วัน`, total: 'รวม', submit: 'ยืนยันการประมูล', sending: 'กำลังส่ง…', done: 'ส่งแล้ว',
+  failed: 'ส่งไม่สำเร็จ ลองอีกครั้ง', moved: (n) => `ตอนนี้อยู่อันดับ ${n}`, movedOut: 'ตอนนี้ต่ำเกินไป โฆษณาจะไม่แสดง',
+};
+const SBD_TH_LIT = `{
+    title: 'ประมูลตำแหน่งโฆษณา', place: 'อันดับ', bid: 'ราคาต่อวัน', views: 'คนเห็นต่อวัน', you: 'คุณ',
+    youdBe: (n) => \`คุณจะได้อันดับ \${n}\`, toNext: (a, n) => \`เพิ่มอีก \${a} ได้อันดับ \${n}\`,
+    dayCount: (n) => \`\${n} วัน\`, total: 'รวม', submit: 'ยืนยันการประมูล',
+  }`;
+
 export default {
   /* ======================================================================= buttons › button */
   button: {
@@ -12225,6 +12354,330 @@ due.update({ end: rental.returnBy + 30 * 60e3 })`, '<div id="due"></div>'),
       ['tl.left · tl.state · tl.fraction · tl.el', '<code>left</code> in ms (below 0 when late); <code>state</code>: normal, warn, over or ended.'],
     ],
     notes: '<p>Built on the kit’s <a href="#/progress/ring">Ring</a>; next to <a href="#/data/countdown">Countdown</a> (digits to a moment) this one shows a <b>span</b>: how much of it is used up, and how late it is after the end. It is a <code>role="timer"</code> whose name says the time left in words, changing at most once a minute; turning warm and running out are said once. <code>onWarn</code> and <code>onEnd</code> fire when the time crosses the line, not when it starts past it.</p>',
+  },
+  bookbar: {
+    title: 'Book bar',
+    lead: 'The bar that keeps <b>“Book” one tap away</b> on a phone: the price, the dates and the button. It <b>rises from the bottom</b> the moment the booking box scrolls out of sight and <b>sinks away</b> when it comes back, so the two never show at once. New prices and totals <b>roll digit by digit</b>.',
+    examples: [
+      {
+        title: 'On a listing page',
+        desc: '<b>Scroll inside the phone</b>: the bar arrives once the price box has gone past, and leaves when you scroll back up to it.',
+        stage: { height: 480, center: true },
+        controls: [
+          { type: 'seg', key: 'dates', label: 'Dates', options: [['picked', 'Picked'], ['none', 'Not yet']], value: 'picked' },
+          { type: 'switch', key: 'deal', label: 'Old price struck through', value: false },
+          { type: 'switch', key: 'note', label: 'Small note', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: (c) => bkbPhone(c),
+        mount: (stage, c) => {
+          const phone = stage.querySelector('.cp-bkb-phone');
+          const bar = C.bookBar(phone.querySelector('.cp-bkb-bar'), bkbOpts(c, {
+            watch: phone.querySelector('.cp-bkb-box'), root: phone.querySelector('.cp-bkb-scroll'), below: 0, fixed: false,
+            onDates: () => O.toast(c.lang === 'th' ? 'เปิดปฏิทินเลือกวัน' : 'Opening the date picker', { icon: 'calendar' }),
+            onBook: () => mkWait(900),
+          }));
+          return () => bar.destroy();
+        },
+        code: (c) => tabsOf(`import { bookBar } from '@gecko-ui-kit/components'
+
+const bar = bookBar(document.querySelector('#book-bar'), {
+  price: 250, unit: 'day',${c.deal ? '\n  was: 320,                       // struck through' : ''}
+  dates: ${c.dates === 'picked' ? (c.lang === 'th' ? "formatRange(range, { locale: 'th-TH' })" : '{ start: pickup, end: dropoff }') : 'null                     // shows “Add dates”'},${c.dates === 'picked' ? '\n  total: 1000,' : ''}${c.note ? `\n  note: ${q(c.lang === 'th' ? 'ยกเลิกฟรีก่อน 24 ชม.' : 'Free cancellation up to 24 h before')},` : ''}
+  watch: '#booking-box',          // show the bar only while this is out of sight
+  below: 768,                     // phones and small tablets only
+  format: (n) => '฿' + n.toLocaleString(),${c.lang === 'th' ? `\n  words: ${BKB_TH_LIT},` : ''}
+  onDates: () => openDatePicker(),
+  onBook: () => api.book(listing.id, range),   // the button waits, then shows a tick
+})
+
+// pad the page so the bar never covers the end of it
+// main { padding-bottom: var(--gk-bookbar-h, 0px) }`, '<div id="book-bar"></div>'),
+      },
+      {
+        title: 'Always there',
+        desc: 'No <code>watch</code>: it simply stays. Press the button: it waits for the booking, then shows a tick (or shakes when it fails).',
+        stage: { height: 200 },
+        controls: [
+          { type: 'seg', key: 'result', label: 'Booking', options: [['ok', 'Goes through'], ['fail', 'Fails']], value: 'ok' },
+          { type: 'switch', key: 'total', label: 'Total on the button', value: true },
+          { type: 'button', key: 'more', label: '+1 day', icon: 'plus', run: (stage) => stage.__more?.() },
+        ],
+        html: () => '<div class="cp-bkb-flat"><p>Page content…</p><div class="cp-bkb-bar"></div></div>',
+        mount: (stage, c) => {
+          let days = 4;
+          const bar = C.bookBar(stage.querySelector('.cp-bkb-bar'), {
+            price: 250, unit: 'day', dates: { start: mkDay(3), end: mkDay(3 + days - 1) }, total: c.total ? 250 * days : null,
+            below: 0, fixed: false, format: mkBaht,
+            onBook: () => mkWait(900).then(() => c.result === 'ok'),
+          });
+          stage.__more = () => { days++; bar.update({ dates: { start: mkDay(3), end: mkDay(3 + days - 1) }, total: c.total ? 250 * days : null }); };
+          return () => { bar.destroy(); delete stage.__more; };
+        },
+        code: (c) => tabsOf(`import { bookBar } from '@gecko-ui-kit/components'
+
+const bar = bookBar(document.querySelector('#book-bar'), {
+  price: 250, unit: 'day',
+  dates: { start: '2026-12-11', end: '2026-12-14' },${c.total ? '\n  total: 1000,                    // “Book · ฿1,000”' : ''}
+  below: 0,                       // on every screen
+  onBook: () => api.book(listing.id)${c.result === 'fail' ? '   // a rejected promise (or false) shakes the button' : ''},
+})
+
+// one more day: the dates slide in${c.total ? ' and the total rolls' : ''}
+bar.update({ dates: { start: '2026-12-11', end: '2026-12-15' }${c.total ? ', total: 1250' : ''} })`, '<div id="book-bar"></div>'),
+      },
+    ],
+    api: [
+      ['bookBar(el, { price, unit, was, dates, count, total, note, cta, watch, root, below, fixed, open, format, locale, words, onBook, onDates, onShow, onHide })', '<code>dates</code>: a label or <code>{ start, end }</code> (written with <code>formatRange</code>), <code>null</code> = “Add dates”. <code>watch</code>: the booking box; the bar shows while it is out of sight. <code>below</code>: only under this width (768; 0 = always). <code>onBook</code> may return a promise.'],
+      ['bar.update({ … }) · bar.show() · bar.hide() · bar.shown · bar.destroy()', '<code>show</code> / <code>hide</code> are for a bar without <code>watch</code>.'],
+      ['--gk-bookbar-h', 'Set on <code>&lt;html&gt;</code> while a fixed bar shows (its height), to pad the end of the page.'],
+    ],
+    notes: '<p>The bar is a <code>region</code> named “Booking”; the dates are a real button (“Change dates, 12–15 Dec · 4 days”) and the waiting, done and failed states are said aloud. It keeps clear of the iPhone home bar. With reduced motion it appears and goes without moving. Next to it: <a href="#/market/price">Price summary</a> for the full breakdown and <a href="#/pickers/date">Date range</a> for picking the dates.</p>',
+  },
+  request: {
+    title: 'Booking request',
+    lead: 'What an owner sees when someone asks to rent: <b>who, what, when, how much</b> and their message, with a bar that <b>drains to the answer-by time</b>. Accept and a <b>green band sweeps across</b> with a drawn tick; Decline turns the buttons into <b>reason chips</b>.',
+    examples: [
+      {
+        title: 'A new request',
+        desc: 'Try Decline (pick a reason, or Back), or Accept. “Start again” brings the request back.',
+        stage: { height: 470, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'window', label: 'Time to answer', options: [['24', '24 hours'], ['2', '2 hours']], value: '24' },
+          { type: 'switch', key: 'message', label: 'Renter’s message', value: true },
+          { type: 'seg', key: 'reasons', label: 'Decline', options: [['ask', 'Ask why'], ['none', 'At once']], value: 'ask' },
+          { type: 'seg', key: 'result', label: 'Server', options: [['ok', 'Works'], ['fail', 'Fails']], value: 'ok' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'button', key: 'again', label: 'Start again', icon: 'refresh', run: (stage) => stage.__again?.() },
+        ],
+        html: () => '<div class="cp-brq"></div>',
+        mount: (stage, c) => {
+          const box = stage.querySelector('.cp-brq');
+          const answer = () => mkWait(800).then(() => c.result === 'ok');
+          const make = () => C.bookingRequest(box, {
+            ...brqOpts(c),
+            onAccept: answer, onDecline: answer,
+            onMessage: () => O.toast(c.lang === 'th' ? 'เปิดแชทกับผู้เช่า' : 'Opening a chat with Anna', { icon: 'chat' }),
+            onChange: (s) => O.toast(s === 'accepted' ? (c.lang === 'th' ? 'ยืนยันการจองแล้ว' : 'Booking confirmed') : (c.lang === 'th' ? 'ปฏิเสธคำขอแล้ว' : 'Request declined'), { tone: s === 'accepted' ? 'good' : undefined }),
+          });
+          let r = make();
+          stage.__again = () => { r.destroy(); r = make(); };
+          return () => { r.destroy(); delete stage.__again; };
+        },
+        code: (c) => tabsOf(`import { bookingRequest } from '@gecko-ui-kit/components'
+
+bookingRequest(document.querySelector('#request'), {
+  renter: { name: request.renter.name, rating: 4.9, trips: 12, verified: true },
+  listing: { title: bike.model, image: bike.photo },
+  dates: { start: request.startAt, end: request.dueAt },
+  total: request.total, earn: request.total - fee,${c.message ? '\n  message: request.message,' : ''}
+  sentAt: request.createdAt,
+  expiresAt: addHours(request.createdAt, ${c.window}),   // the bar drains to this${c.reasons === 'none' ? '\n  reasons: [],                    // decline without asking why' : ''}
+  format: (n) => '฿' + n.toLocaleString(),${c.lang === 'th' ? `\n  locale: 'th-TH',\n  words: ${BRQ_TH_LIT},` : ''}
+  onAccept: () => api.accept(request.id),${c.result === 'fail' ? '   // rejects in this demo: the button shakes' : ''}
+  onDecline: (reason) => api.decline(request.id, reason),
+  onMessage: () => openChat(request.renter.id),
+  onExpire: () => refreshInbox(),
+})`, '<div id="request"></div>'),
+      },
+    ],
+    api: [
+      ['bookingRequest(el, { renter, listing, dates, count, total, earn, message, sentAt, expiresAt, now, warnAt, reasons, status, format, locale, words, onAccept, onDecline, onMessage, onExpire, onChange })', '<code>renter</code>: <code>{ name, tone, rating, trips, verified }</code>. <code>listing</code>: <code>{ title, image }</code>. <code>expiresAt</code>: when the answer is due (none = no bar). <code>reasons</code>: the chips for Decline (<code>[]</code> = decline at once). <code>onAccept</code> / <code>onDecline</code> may return a promise.'],
+      ['req.status · req.reason · req.set(status, { reason }) · req.update(opts) · req.destroy()', '<code>status</code>: <code>pending</code>, <code>accepted</code>, <code>declined</code> or <code>expired</code>. <code>set</code> shows an answer given somewhere else (another device).'],
+    ],
+    notes: '<p>The card is an <code>article</code> named “Booking request from Anna Keller”; the reason chips are a radio group (arrow keys move between them). The time left changes its name at most once a minute and becomes m:ss in the last ten minutes. Next to it: <a href="#/progress/timeleft">Time left</a> for the rental once it starts.</p>',
+  },
+  comparetray: {
+    title: 'Compare tray',
+    lead: 'Pick a few listings while browsing and compare them side by side. The tray <b>rises from the bottom</b> with the first one; each photo <b>flies in an arc</b> from its card into the next place and <b>lands with a squash</b>. One too many and the tray <b>shakes</b>.',
+    examples: [
+      {
+        title: 'While browsing',
+        desc: 'Tap “Compare” on a few cards. Take one out with its × and the others slide along.',
+        stage: { height: 480 },
+        controls: [
+          { type: 'seg', key: 'max', label: 'Places', options: [['2', '2'], ['3', '3'], ['4', '4']], value: '3' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: (c) => `<div class="cp-cmp"><div class="cp-cmp-grid">${CMP_ROWS.map((r) => `<article class="cp-cmp-card" data-id="${r[0]}"><img src="${mkPhoto(r[1], r[2], 0)}" alt=""><b>${esc(c.lang === 'th' ? r[4] : r[3])}</b><small>${mkBaht(r[7])} / ${c.lang === 'th' ? 'วัน' : 'day'}</small><button type="button" class="gk-chip cp-cmp-add" aria-pressed="false">${icon('plus')}<span>${c.lang === 'th' ? 'เทียบ' : 'Compare'}</span></button></article>`).join('')}</div><div class="cp-cmp-tray"></div></div>`,
+        mount: (stage, c) => {
+          const sync = (items) => stage.querySelectorAll('.cp-cmp-card').forEach((card) => {
+            const on = items.some((x) => x.id === card.dataset.id), b = card.querySelector('.cp-cmp-add');
+            b.setAttribute('aria-pressed', String(on)); b.querySelector('svg').outerHTML = icon(on ? 'check' : 'plus');
+          });
+          const tray = C.compareTray(stage.querySelector('.cp-cmp-tray'), {
+            max: +c.max, fixed: false, words: c.lang === 'th' ? CMP_TH : undefined,
+            onChange: sync,
+            onCompare: (items) => O.toast(c.lang === 'th' ? `เปิดหน้าเทียบ ${items.length} รายการ` : `Opening ${items.length} listings side by side`, { icon: 'table' }),
+          });
+          const onClick = (e) => {
+            const b = e.target.closest('.cp-cmp-add'); if (!b) return;
+            const card = b.closest('.cp-cmp-card'), row = CMP_ROWS.find((r) => r[0] === card.dataset.id);
+            tray.toggle(cmpItem(row, c.lang), card.querySelector('img'));
+          };
+          stage.addEventListener('click', onClick);
+          return () => { stage.removeEventListener('click', onClick); tray.destroy(); };
+        },
+        code: (c) => tabsOf(`import { compareTray } from '@gecko-ui-kit/components'
+
+const tray = compareTray(document.querySelector('#compare'), {
+  max: ${c.max},                         // places in the tray${c.lang === 'th' ? `\n  words: ${CMP_TH_LIT},` : ''}
+  onChange: (items) => markCards(items),
+  onCompare: (items) => router.push('/compare?ids=' + items.map((x) => x.id).join(',')),
+})
+
+// on each card's “Compare” button — the photo flies from the card into the tray
+button.onclick = () => tray.toggle(
+  { id: listing.id, title: listing.title, image: listing.photo, sub: '฿250 / day' },
+  card.querySelector('img'),
+)`, '<div id="compare"></div>'),
+      },
+    ],
+    api: [
+      ['compareTray(el, { items, max, minimum, fixed, words, onChange, onCompare, onFull })', '<code>items</code>: <code>[{ id, title, image, sub }]</code>. <code>max</code>: places (3). <code>minimum</code>: the Compare button turns on from this many (2). <code>fixed: false</code> keeps it inside its parent.'],
+      ['tray.add(item, fromEl) · tray.remove(id) · tray.toggle(item, fromEl) · tray.has(id) · tray.clear() · tray.set(items) · tray.items', '<code>fromEl</code>: the card or its photo, where the flying copy starts. <code>add</code> returns <code>false</code> when full (the tray shakes) or already in.'],
+    ],
+    notes: '<p>The tray is a <code>region</code> named “Compare listings”; what goes in or out is said aloud (“Big scooter 160cc added to compare, 2 of 3”), and the × buttons are named after their listing. A fixed tray sits above the <a href="#/market/bookbar">Book bar</a> when both show. With reduced motion nothing flies.</p>',
+  },
+  savedsearch: {
+    title: 'Saved search',
+    lead: '“Tell me when something new matches.” A bell button that <b>stretches into a small panel</b> (the filters, how often, a name), then <b>shrinks back</b> into a filled-in “Alert on · Daily” with <b>a ring of the bell</b>.',
+    examples: [
+      {
+        title: 'Above search results',
+        desc: 'Save it, then tap it again to change how often or turn it off. Escape closes the panel.',
+        stage: { height: 420, pad: true },
+        controls: [
+          { type: 'seg', key: 'often', label: 'Choices', options: [['3', 'Instant · Daily · Weekly'], ['2', 'Daily · Weekly']], value: '3' },
+          { type: 'seg', key: 'start', label: 'At first', options: [['off', 'Not saved'], ['on', 'Alert on']], value: 'off' },
+          { type: 'switch', key: 'fresh', label: 'New matches arrive', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: (c) => `<div class="cp-svs"><div class="cp-svs-head"><b>${c.lang === 'th' ? 'สกู๊ตเตอร์ให้เช่า 128 คัน' : '128 scooters for rent'}</b><small>${c.lang === 'th' ? 'เชียงใหม่ · เรียงตามความนิยม' : 'Chiang Mai · Most popular first'}</small></div><div class="cp-svs-box"></div>${[0, 8].map((i) => { const r = MK_ROWS[i]; return `<div class="cp-svs-row"><img src="${mkPhoto(r[1], r[2], 0)}" alt=""><div><b>${esc(c.lang === 'th' ? r[4] : r[3])}</b><small>${mkBaht(r[7])} / ${c.lang === 'th' ? 'วัน' : 'day'}</small></div></div>`; }).join('')}</div>`,
+        mount: (stage, c) => {
+          let t = 0;
+          const ss = C.savedSearch(stage.querySelector('.cp-svs-box'), {
+            filters: SVS_FILTERS[c.lang], frequencies: c.often === '3' ? ['instant', 'daily', 'weekly'] : ['daily', 'weekly'],
+            value: c.start === 'on' ? { frequency: 'daily', name: SVS_FILTERS[c.lang].join(' · ') } : null,
+            words: c.lang === 'th' ? SVS_TH : undefined,
+            onSave: () => mkWait(700),
+            onRemove: () => mkWait(500),
+            onChange: (v) => { clearTimeout(t); if (v && c.fresh) t = setTimeout(() => ss.update({ newCount: 3 }), 2200); },
+          });
+          return () => { clearTimeout(t); ss.destroy(); };
+        },
+        code: (c) => tabsOf(`import { savedSearch } from '@gecko-ui-kit/components'
+
+const ss = savedSearch(document.querySelector('#alerts'), {
+  filters: ${c.lang === 'th' ? "['สกู๊ตเตอร์', 'เชียงใหม่', '฿200–฿500 ต่อวัน', 'จองได้ทันที']" : "['Scooter', 'Chiang Mai', '฿200–฿500 a day', 'Instant book']"},${c.often === '2' ? "\n  frequencies: ['daily', 'weekly']," : ''}${c.start === 'on' ? "\n  value: { frequency: 'daily', name: 'Scooters in Chiang Mai' },   // already saved" : ''}${c.lang === 'th' ? `\n  words: ${SVS_TH_LIT},` : ''}
+  onSave: ({ frequency, name }) => api.saveSearch({ query, frequency, name }),
+  onRemove: () => api.deleteSearch(savedId),
+})${c.fresh ? '\n\n// later, when new listings match: a small red count pops onto the button\nss.update({ newCount: 3 })' : ''}`, '<div id="alerts"></div>'),
+      },
+    ],
+    api: [
+      ['savedSearch(el, { filters, name, value, frequencies, frequency, newCount, words, onSave, onRemove, onChange, onOpen, onClose })', '<code>filters</code>: words shown as chips. <code>value</code>: <code>null</code> or <code>{ frequency, name }</code>. <code>frequencies</code>: <code>instant</code>, <code>daily</code>, <code>weekly</code> (or your own, named in <code>words.frequencies</code>). <code>onSave</code> / <code>onRemove</code> may return a promise.'],
+      ['ss.value · ss.open · ss.show() · ss.hide() · ss.set(value) · ss.update({ newCount, … }) · ss.destroy()', '<code>update({ newCount: 3 })</code> pops a count onto the button and rings the bell.'],
+    ],
+    notes: '<p>The button says whether it opens the panel (<code>aria-expanded</code>); the panel is a named group whose name field gets the focus, Enter saves and Escape closes it, and focus goes back to the button. Saving and turning off are said aloud. With reduced motion it opens and closes without the stretch.</p>',
+  },
+  offer: {
+    title: 'Make an offer',
+    lead: 'A renter suggests their own price. A big number with − and + and <b>quick % chips</b>; a bar from unlikely to likely with a <b>marker that glides</b> to where the offer sits, said in words. After sending, the form <b>folds into a status line</b>: sent, countered, accepted or declined.',
+    examples: [
+      {
+        title: 'For a week-long rental',
+        desc: 'Move the price, send it, and watch the owner answer (made up here, after a second or two).',
+        stage: { height: 560, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'units', label: 'Rental', options: [['1', '1 day'], ['7', '7 days'], ['30', '30 days']], value: '7' },
+          { type: 'switch', key: 'floor', label: 'Owner’s lowest price', value: true },
+          { type: 'seg', key: 'reply', label: 'Owner', options: [['auto', 'Decides'], ['counter', 'Counters'], ['decline', 'Declines']], value: 'auto' },
+          { type: 'switch', key: 'message', label: 'Message box', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: () => '<div class="cp-ofr"></div>',
+        mount: (stage, c) => {
+          let t = 0;
+          const of = C.offerBox(stage.querySelector('.cp-ofr'), {
+            asking: 250, unit: 'day', units: +c.units, value: 225, min: c.floor ? 200 : null, message: c.message,
+            format: mkBaht, words: c.lang === 'th' ? OFR_TH : undefined,
+            onSend: ({ amount }) => mkWait(700).then(() => {
+              t = setTimeout(() => {
+                const z = of.zone;
+                if (c.reply === 'decline') of.setStatus('declined');
+                else if (c.reply === 'counter' || z === 'low') of.setStatus('countered', { amount: Math.round((250 + amount) / 2 / 5) * 5 });
+                else of.setStatus('accepted');
+              }, 1600);
+            }),
+            onAccept: () => mkWait(600),
+          });
+          return () => { clearTimeout(t); of.destroy(); };
+        },
+        code: (c) => tabsOf(`import { offerBox } from '@gecko-ui-kit/components'
+
+const offer = offerBox(document.querySelector('#offer'), {
+  asking: 250, unit: 'day',${c.units !== '1' ? ` units: ${c.units},             // the total = offer × ${c.units}` : ''}
+  value: 225,${c.floor ? '\n  min: 200,                       // below this: red, and Send stays off (never shown as a number)' : ''}${c.message ? '' : '\n  message: false,'}
+  format: (n) => '฿' + n.toLocaleString(),${c.lang === 'th' ? `\n  words: ${OFR_TH_LIT},` : ''}
+  onSend: ({ amount, total, message }) => api.sendOffer(listing.id, amount, message),
+  onAccept: (amount) => api.acceptCounter(offerId, amount),
+})
+
+// when the owner answers (a push message, a websocket…)
+${c.reply === 'decline' ? "offer.setStatus('declined')" : c.reply === 'counter' ? "offer.setStatus('countered', { amount: 240 })" : "offer.setStatus(answer.ok ? 'accepted' : 'countered', { amount: answer.price })"}`, '<div id="offer"></div>'),
+      },
+    ],
+    api: [
+      ['offerBox(el, { asking, unit, units, value, min, strict, step, chips, message, status, counter, format, locale, words, onChange, onSend, onAccept, onAgain })', '<code>asking</code>: the price per <code>unit</code>; <code>units</code> &gt; 1 adds a total. <code>min</code>: the owner’s lowest (only its effect shows). <code>chips</code>: <code>[5, 10, 15]</code> (% off). <code>onSend</code> / <code>onAccept</code> may return a promise.'],
+      ['offer.value · offer.zone · offer.status · offer.set(amount) · offer.setStatus(status, { amount }) · offer.update(opts) · offer.destroy()', '<code>zone</code>: <code>great</code>, <code>good</code>, <code>low</code> or <code>tooLow</code>. <code>status</code>: <code>draft</code>, <code>sent</code>, <code>countered</code> (with the owner’s <code>amount</code>), <code>accepted</code>, <code>declined</code>.'],
+    ],
+    notes: '<p>The number field reads its zone as its description (“Good chance · ฿20 below asking (−8%)”), arrow keys move it by <code>step</code>, Enter sends. Each status is said aloud. The likely / unlikely line is a rule of thumb (97% and 88% of asking); pass your own words if your owners behave differently.</p>',
+  },
+  slotbid: {
+    title: 'Slot bid',
+    lead: 'For selling ranked ad spots: an advertiser bids per day for a place in search results or on the home page. Change the bid and <b>your row slides past the others</b> into the place it would win; “฿21 more for #1” with <b>a one-tap bump</b>; the total <b>rolls</b>.',
+    examples: [
+      {
+        title: 'Top of search results',
+        desc: 'Drag the slider (or use − / +, or type). An equal bid goes below the one already there.',
+        stage: { height: 640, center: true, pad: true },
+        controls: [
+          { type: 'seg', key: 'spots', label: 'Places shown', options: [['3', '3'], ['5', '5']], value: '5' },
+          { type: 'seg', key: 'days', label: 'Days', options: [['pick', 'Pick'], ['fixed', 'Fixed 7']], value: 'pick' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: () => '<div class="cp-sbd"></div>',
+        mount: (stage, c) => {
+          const sb = C.slotBid(stage.querySelector('.cp-sbd'), {
+            bids: SBD_BIDS, spots: +c.spots, views: SBD_VIEWS, value: 100, min: 20, max: 250, step: 5,
+            days: 7, dayChoices: c.days === 'pick' ? [3, 7, 14, 30] : [],
+            label: c.lang === 'th' ? 'ผลค้นหา · "สกู๊ตเตอร์" · เชียงใหม่' : 'Search results · “scooter” · Chiang Mai',
+            format: mkBaht, words: c.lang === 'th' ? SBD_TH : undefined,
+            onSubmit: () => mkWait(800),
+          });
+          return () => sb.destroy();
+        },
+        code: (c) => tabsOf(`import { slotBid } from '@gecko-ui-kit/components'
+
+slotBid(document.querySelector('#bid'), {
+  bids: [140, 115, 95, 80, 60, 45],       // the other daily bids (no names shown)
+  spots: ${c.spots},${c.spots === '3' ? '                               // only #1–#3 are shown' : ''}
+  views: [2400, 1500, 950, 600, 380],     // views a day at #1, #2, …
+  value: 100, min: 20, max: 250, step: 5,
+  days: 7,${c.days === 'fixed' ? ' dayChoices: [],          // fixed: no choice' : ' dayChoices: [3, 7, 14, 30],'}
+  label: ${q(c.lang === 'th' ? 'ผลค้นหา · "สกู๊ตเตอร์" · เชียงใหม่' : 'Search results · “scooter” · Chiang Mai')},
+  format: (n) => '฿' + n.toLocaleString(),${c.lang === 'th' ? `\n  words: ${SBD_TH_LIT},` : ''}
+  onChange: (bid, { rank, views, total }) => saveDraft({ bid }),
+  onSubmit: ({ bid, days, total }) => api.placeBid(slot.id, bid, days),
+})`, '<div id="bid"></div>'),
+      },
+    ],
+    api: [
+      ['slotBid(el, { bids, spots, views, value, min, max, step, days, dayChoices, label, format, locale, words, onChange, onSubmit })', '<code>bids</code>: the other daily bids. <code>spots</code>: places shown (the rest “Not shown”). <code>views</code>: an array by place or <code>(rank) =&gt; n</code>. <code>days: null</code> hides the days and total. <code>onSubmit</code> may return a promise.'],
+      ['sb.value · sb.rank · sb.days · sb.set(bid) · sb.update(opts) · sb.destroy()', '<code>rank</code> is 0 when the bid is too low to be shown. <code>update({ bids })</code> when other bids change.'],
+    ],
+    notes: '<p>Pairs with <a href="#/market/adbook">Ad booking</a> (a fixed price per day) and <a href="#/market/adstats">Ad stats</a> (how it went). The number field’s description says the place and views; a change of place is said aloud. With reduced motion the rows jump to their places.</p>',
   },
   like: {
     title: 'Like & bookmark',

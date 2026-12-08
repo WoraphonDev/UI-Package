@@ -4,6 +4,10 @@ import {
   Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
   Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
   Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft,
+  BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid,
+} from '@gecko-ui-kit/react';
+import type {
+  BookingRequestStatus, CompareItem, CompareTrayHandle, SavedSearchValue, OfferStatus,
 } from '@gecko-ui-kit/react';
 import type {
   TrackerStage, TrackerHandle, SegProgressHandle, CompletenessItem, UploadQueueHandle, QueueUploadContext, UsagePart, UsageBarHandle, TimeLeftHandle,
@@ -427,6 +431,67 @@ function TimeLeftDemo({ log }: { log: Log }) {
     <TimeLeft ref={ref} start={PICKUP} end={end} now={RETURN - 1500} size="sm" timeFormat={() => '18:00'}
       onEnd={() => log('end')} onWarn={() => log('warn')} />
     <button type="button" className="extend" onClick={() => setEnd(RETURN + 60 * 60e3)}>extend</button>
+  </>;
+}
+
+/* ---------- marketplace, part 2 ---------- */
+const thb = (n: number) => '฿' + n.toLocaleString('en-US');
+function BookBarDemo({ log }: { log: Log }) {
+  const [total, setTotal] = useState(1000);
+  return <div style={{ position: 'relative', height: 130 }}>
+    <button type="button" className="more" onClick={() => setTotal(1250)}>more</button>
+    <BookBar price={250} dates="12–15 Dec · 4 days" total={total} below={0} fixed={false} format={thb}
+      onBook={() => { log('book'); return Promise.resolve(true); }} onDates={() => log('dates')} />
+  </div>;
+}
+const REQ_NOW = Date.UTC(2026, 11, 8, 3);
+function RequestDemo({ log }: { log: Log }) {
+  const [status, setStatus] = useState<BookingRequestStatus>('pending');
+  return <>
+    <button type="button" className="reset" onClick={() => setStatus('pending')}>reset</button>
+    <BookingRequest renter={{ name: 'Anna K.', rating: 4.9, trips: 12, verified: true }} listing={{ title: 'Scooter 125cc' }}
+      dates="12–15 Dec · 4 days" total={1000} earn={900} message="Could I pick it up at 9?" format={thb}
+      sentAt={REQ_NOW - 3600e3} expiresAt={REQ_NOW + 3600e3} now={REQ_NOW} status={status} reasons={['Not free', 'Too short']}
+      onAccept={() => { log('accept'); return true; }} onDecline={(r) => { log('decline', r); return true; }}
+      onChange={(s) => { log('change', s); setStatus(s); }} />
+  </>;
+}
+const PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+function TrayDemo({ log }: { log: Log }) {
+  const [items, setItems] = useState<CompareItem[]>([{ id: 'a', title: 'Scooter', sub: '฿250 / day' }]);
+  const tray = useRef<Mounted<CompareTrayHandle>>(null);
+  return <div style={{ position: 'relative', height: 150 }}>
+    <img className="pic" alt="" width={40} height={30} src={PIXEL} />
+    <button type="button" className="add" onClick={() => tray.current?.add({ id: 'b', title: 'Bike', image: PIXEL }, document.querySelector('.pic'))}>add</button>
+    <CompareTray ref={tray} value={items} max={2} fixed={false}
+      onChange={(v) => { log('change', v.length); setItems(v); }} onCompare={(v) => log('compare', v.length)} onFull={() => log('full')} />
+  </div>;
+}
+function SavedDemo({ log }: { log: Log }) {
+  const [v, setV] = useState<SavedSearchValue | null>(null);
+  const [n, setN] = useState(0);
+  return <>
+    <button type="button" className="news" onClick={() => setN(3)}>news</button>
+    <SavedSearch filters={['Scooter', 'Chiang Mai']} value={v} newCount={n}
+      onSave={(x) => { log('save', x.frequency); return Promise.resolve(); }} onChange={(x) => { log('change', x?.frequency ?? null); setV(x); }} />
+  </>;
+}
+function OfferDemo({ log }: { log: Log }) {
+  const [v, setV] = useState(225);
+  const [st, setSt] = useState<OfferStatus>('draft');
+  return <>
+    <button type="button" className="low" onClick={() => setV(150)}>low</button>
+    <button type="button" className="counter" onClick={() => setSt('countered')}>counter</button>
+    <OfferBox asking={250} units={7} min={200} value={v} status={st} counter={240} format={thb}
+      onChange={(a, i) => { log('change', a, i.zone); setV(a); }} onSend={(o) => { log('send', o.amount, o.total); return true; }} />
+  </>;
+}
+function BidDemo({ log }: { log: Log }) {
+  const [bid, setBid] = useState(100);
+  return <>
+    <button type="button" className="top" onClick={() => setBid(150)}>top</button>
+    <SlotBid bids={[140, 115, 95, 80]} spots={3} views={[900, 500, 200]} value={bid} min={20} max={200} step={5} days={7} dayChoices={[3, 7]} format={thb}
+      onChange={(b, i) => { log('change', b, i.rank, i.days); setBid(b); }} onSubmit={(x) => { log('submit', x.bid, x.days, x.total); return true; }} />
   </>;
 }
 
@@ -1045,6 +1110,106 @@ export default [
       await t.click('.extend'); await t.sleep(200);
       if (tl.classList.contains('gk-is-over') || tl.classList.contains('gk-is-warn') || !/^59:5\d$/.test(t.$('.gk-tleft__time')!.textContent || '')) return 'extend: ' + tl.className + ' ' + t.$('.gk-tleft__time')!.textContent;
       if (t.$('.gk-tleft') !== tl) return 'the ring was drawn again';
+    },
+  },
+  {
+    name: 'BookBar · inline, total rolls, dates and book',
+    render: ({ log }) => <BookBarDemo log={log} />,
+    check: async (root, t) => {
+      const bar = t.$('.gk-bkbar');
+      if (!bar || bar.hidden || !bar.classList.contains('gk-bkbar--inline')) return 'the bar is not showing inline';
+      if (!/฿250/.test(t.$('.gk-bkbar__price')!.textContent || '') || t.$('.gk-bkbar__go')!.textContent !== 'Book · ฿1,000') return 'price / button: ' + t.$('.gk-bkbar__go')!.textContent;
+      await t.click('.gk-bkbar__dates');
+      if (!t.logged.some((x) => x[0] === 'dates')) return 'onDates did not fire';
+      await t.click('.more'); await t.sleep(500);
+      if (t.$('.gk-bkbar') !== bar || t.$('.gk-bkbar__go')!.textContent !== 'Book · ฿1,250') return 'a new total: ' + t.$('.gk-bkbar__go')!.textContent;
+      await t.click('.gk-bkbar__go'); await t.sleep(400);
+      if (!t.logged.some((x) => x[0] === 'book') || !t.$('.gk-bkbar__go.gk-is-done')) return 'onBook did not end in a tick';
+    },
+  },
+  {
+    name: 'BookingRequest · decline with a reason, status from props',
+    render: ({ log }) => <RequestDemo log={log} />,
+    check: async (root, t) => {
+      const card = t.$('.gk-breq');
+      if (!card || !/Anna K\./.test(card.textContent || '') || !/Answer within 1 h 0 min/.test(t.$('.gk-breq__due')!.textContent || '')) return 'card: ' + t.$('.gk-breq__due')?.textContent;
+      if (!/scaleX\(0\.5/.test(t.$<HTMLElement>('.gk-breq__bar i')!.style.transform)) return 'the bar is not half full: ' + t.$<HTMLElement>('.gk-breq__bar i')!.style.transform;
+      await t.click('.gk-breq__no'); await t.sleep(500);
+      const chips = t.$$('.gk-breq__reasons .gk-chip');
+      if (chips.length !== 2 || chips[0].getAttribute('aria-checked') !== 'true') return 'reasons: ' + chips.length;
+      await t.click(chips[1]); await t.click('.gk-breq__sure'); await t.sleep(500);
+      if (!card.classList.contains('gk-is-declined') || !t.logged.some((x) => x[0] === 'decline' && x[1] === 'Too short')) return 'decline: ' + JSON.stringify(t.logged);
+      if (!/Too short/.test(t.$('.gk-breq__result')!.textContent || '')) return 'no reason shown';
+      await t.click('.reset'); await t.sleep(200);
+      if (t.$('.gk-breq') !== card || card.classList.contains('gk-is-declined') || !t.$('.gk-breq__yes')) return 'status="pending" did not bring it back in place';
+      await t.click('.gk-breq__yes'); await t.sleep(500);
+      if (!card.classList.contains('gk-is-accepted') || !t.logged.some((x) => x[0] === 'change' && x[1] === 'accepted')) return 'accept: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'CompareTray · value, add from an element, full, remove',
+    render: ({ log }) => <TrayDemo log={log} />,
+    check: async (root, t) => {
+      const tray = t.$('.gk-cmpt');
+      if (!tray || tray.hidden || t.$$('.gk-cmpt__slot.gk-is-full').length !== 1 || t.$$('.gk-cmpt__slot.gk-is-empty').length !== 1) return 'first paint';
+      if (!t.$<HTMLButtonElement>('.gk-cmpt__go')!.disabled) return 'Compare should wait for 2';
+      await t.click('.add'); await t.sleep(1000);
+      if (t.$$('.gk-cmpt__slot.gk-is-full').length !== 2 || t.$<HTMLButtonElement>('.gk-cmpt__go')!.disabled) return 'add: ' + JSON.stringify(t.logged);
+      if (document.querySelector('.gk-cmpt__ghost')) return 'the flying photo was left behind';
+      await t.click('.add'); await t.sleep(100);
+      if (t.logged.filter((x) => x[0] === 'change').length !== 1) return 'adding the same id twice: ' + JSON.stringify(t.logged);
+      await t.click('.gk-cmpt__go');
+      if (!t.logged.some((x) => x[0] === 'compare' && x[1] === 2)) return 'onCompare';
+      await t.click('.gk-cmpt__x'); await t.sleep(600);
+      if (t.$$('.gk-cmpt__slot.gk-is-full').length !== 1 || t.$('.gk-cmpt') !== tray) return 'remove: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'SavedSearch · save weekly, value round trip, new count',
+    render: ({ log }) => <SavedDemo log={log} />,
+    check: async (root, t) => {
+      if (t.$('.gk-svs__pill')?.textContent !== 'Save search') return 'pill: ' + t.$('.gk-svs__pill')?.textContent;
+      await t.click('.gk-svs__pill'); await t.sleep(600);
+      if (!t.$('.gk-svs__panel') || t.$$('.gk-svs__chips li').length !== 2 || t.$$('.gk-svs__panel .gk-seg button').length !== 3) return 'panel did not open';
+      await t.click('.gk-svs__panel .gk-seg [data-v="weekly"]');
+      await t.click('.gk-svs__ok'); await t.sleep(1400);
+      const pill = t.$('.gk-svs__pill.gk-is-on');
+      if (!pill || !/Alert on · Weekly/.test(pill.textContent || '')) return 'saved pill: ' + t.$('.gk-svs')?.textContent;
+      if (JSON.stringify(t.logged) !== '[["save","weekly"],["change","weekly"]]') return 'callbacks: ' + JSON.stringify(t.logged);
+      await t.click('.news'); await t.sleep(300);
+      if (t.$('.gk-svs__new')?.textContent !== '3 new') return 'newCount';
+    },
+  },
+  {
+    name: 'OfferBox · zones, chips, send, status from props',
+    render: ({ log }) => <OfferDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('.gk-ofr');
+      const zone = () => box?.dataset.zone as string;
+      if (!box || zone() !== 'good' || t.$<HTMLInputElement>('.gk-ofr__num')!.value !== '฿225') return 'first paint: ' + zone();
+      await t.click('.low'); await t.sleep(200);
+      if (zone() !== 'tooLow' || !t.$<HTMLButtonElement>('.gk-ofr__send')!.disabled || t.logged.length) return 'value={150} should be too low, quietly';
+      await t.click('.gk-ofr__chips [data-pct="0"]'); await t.sleep(200);
+      if (zone() !== 'great' || !t.logged.some((x) => x[0] === 'change' && x[1] === 250 && x[2] === 'great')) return 'asking chip: ' + JSON.stringify(t.logged);
+      await t.click('.gk-ofr__send'); await t.sleep(500);
+      if (!box.classList.contains('gk-is-sent') || !t.logged.some((x) => x[0] === 'send' && x[1] === 250 && x[2] === 1750)) return 'send: ' + JSON.stringify(t.logged);
+      await t.click('.counter'); await t.sleep(500);
+      if (!box.classList.contains('gk-is-countered') || !/฿240/.test(t.$('.gk-ofr__status')!.textContent || '') || t.$('.gk-ofr') !== box) return 'status="countered"';
+    },
+  },
+  {
+    name: 'SlotBid · rank, bump, value from props, days, submit',
+    render: ({ log }) => <BidDemo log={log} />,
+    check: async (root, t) => {
+      const rows = () => t.$$('.gk-sbid__ladder > li').map((r) => (r.classList.contains('gk-sbid__cut') ? '|' : r.classList.contains('gk-sbid__me') ? 'me' : r.querySelector('.gk-sbid__amt')!.textContent));
+      if (rows().join() !== '฿140,฿115,me,|,฿95,฿80' || t.$('.gk-sbid__me .gk-sbid__rank')!.textContent !== '#3') return 'ladder: ' + rows().join();
+      await t.click('.gk-sbid__bump'); await t.sleep(300);
+      if (!t.logged.some((x) => x[0] === 'change' && x[1] === 120 && x[2] === 2) || t.$('.gk-sbid__me .gk-sbid__rank')!.textContent !== '#2') return 'bump: ' + JSON.stringify(t.logged);
+      await t.click('.top'); await t.sleep(300);
+      if (rows()[0] !== 'me' || !/top/.test(t.$('.gk-sbid__next')!.textContent || '')) return 'value={150}: ' + rows().join();
+      await t.click('.gk-sbid__days [data-v="3"]'); await t.sleep(100);
+      await t.click('.gk-sbid__go'); await t.sleep(300);
+      if (!t.logged.some((x) => x[0] === 'submit' && x[1] === 150 && x[2] === 3 && x[3] === 450)) return 'submit: ' + JSON.stringify(t.logged);
     },
   },
 ] satisfies Fixture[];

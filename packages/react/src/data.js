@@ -3,7 +3,8 @@
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
    Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, Checklist, Gantt, PriceSummary,
    ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot, and the progress pieces Tracker, SegProgress,
-   Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft.
+   Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft, and more marketplace pieces BookBar, BookingRequest,
+   CompareTray, SavedSearch, OfferBox, SlotBid.
    ListingCard and SellerBadge are markup pieces: they draw the vanilla builder's HTML (so they render on the
    server) and the vanilla code wires it on mount.
    Most are mounted pieces: the vanilla code builds and animates them inside one element. Where the content is
@@ -1064,4 +1065,79 @@ export const UsageBar = titled('UsageBar', mounted('UsageBar', (el, o) => C.usag
  */
 export const TimeLeft = mounted('TimeLeft', (el, o) => C.timeLeft(el, o), {
   update: viaUpdate(),
+});
+
+/* ---------------- marketplace, part 2: BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid ---------------- */
+
+/** A ref ({ current }) given where the vanilla piece wants an element or a selector. */
+const deref = (x) => (x && typeof x === 'object' && 'current' in x ? x.current : x);
+
+/**
+ * <BookBar price={250} dates={{ start, end }} total={1000} watch={bookingBoxRef} onBook={() => api.book(id)} />
+ * Same as bookBar(el, options): the bar fixed to the bottom of a phone screen with the price, the dates (or "Add
+ * dates") and "Book · ฿1,000". watch: a ref (or selector) to the booking box; the bar rises while it is out of
+ * sight. below: only under this width (768; 0 = always). open: show / hide it when there is no watch. New props are
+ * applied in place (amounts roll, dates slide in). onBook may return a promise (busy, then a tick or a shake).
+ * onDates(bar), onShow(bar), onHide(bar). ref → { shown, show(), hide(), update, el }.
+ */
+export const BookBar = mounted('BookBar', (el, o) => C.bookBar(el, o), {
+  options: (o) => ({ ...o, watch: deref(o.watch), root: deref(o.root) }),
+  update: viaUpdate(),
+});
+
+/**
+ * <BookingRequest renter={{ name, rating, trips, verified }} listing={{ title, image }} dates={{ start, end }} total={1000}
+ *   earn={900} sentAt={req.createdAt} expiresAt={req.dueAt} status={req.status} onAccept={() => api.accept(id)} />
+ * Same as bookingRequest(el, options): the owner's card with a bar draining to the answer-by time; Accept → green
+ * band and tick, Decline → reason chips. status ('pending' | 'accepted' | 'declined' | 'expired'): a new one shows
+ * that answer (e.g. given on another device). onAccept / onDecline(reason) may return a promise; onChange(status),
+ * onExpire, onMessage. ref → { status, reason, set(status), update, el }.
+ */
+export const BookingRequest = mounted('BookingRequest', (el, o) => C.bookingRequest(el, o), {
+  update: viaUpdate(),
+});
+
+/**
+ * <CompareTray value={picked} onChange={setPicked} max={3} onCompare={(items) => router.push(…)} ref={tray} />
+ * Same as compareTray(el, options): a tray that rises from the bottom as listings are picked. value (or
+ * defaultValue): the items [{ id, title, image, sub }]. To fly a photo in from its card, call
+ * ref.current.add(item, cardImgEl) (or toggle) and keep value in step from onChange. A value with other ids is
+ * applied in place. ref → { items, add(item, fromEl), remove(id), toggle(item, fromEl), has(id), clear(), set, el }.
+ */
+export const CompareTray = mounted('CompareTray', valueAs(C.compareTray, 'items'), {
+  update: viaUpdate((tr, v) => { if (!covers(v || [], tr.items)) tr.set(v || []); }),
+});
+
+/**
+ * <SavedSearch filters={['Scooter', 'Chiang Mai']} value={alert} onChange={setAlert}
+ *   onSave={({ frequency, name }) => api.saveSearch(…)} onRemove={() => api.deleteSearch(id)} newCount={3} />
+ * Same as savedSearch(el, options): a "Save search" bell button that stretches into a panel (filters, how often,
+ * name) and shrinks back to "Alert on · Daily". value (or defaultValue): null or { frequency, name }; a new value is
+ * shown in place. newCount: new matches, popped onto the button. ref → { value, open, show(), hide(), set, el }.
+ */
+export const SavedSearch = mounted('SavedSearch', valueAs(C.savedSearch, 'value'), {
+  update: viaUpdate((ss, v) => ss.set(v ?? null)),
+});
+
+/**
+ * <OfferBox asking={250} units={7} min={200} value={offer} onChange={setOffer} status={status} counter={240}
+ *   onSend={({ amount, message }) => api.sendOffer(…)} onAccept={(amount) => api.acceptCounter(…)} />
+ * Same as offerBox(el, options): the offer field with − / + and % chips, a likely ↔ unlikely bar, then a status line.
+ * value (or defaultValue): the offer per unit; a new value glides there. status ('draft' | 'sent' | 'countered' |
+ * 'accepted' | 'declined') and counter (the owner's price) move the status line along.
+ * ref → { value, zone, status, set(amount), setStatus(status, { amount }), el }.
+ */
+export const OfferBox = mounted('OfferBox', valueAs(C.offerBox, 'value'), {
+  update: viaUpdate((of, v) => { if (v != null && +v !== of.value) of.set(v); }),
+});
+
+/**
+ * <SlotBid bids={[140, 115, 95]} spots={5} views={[2400, 1500, 950]} value={bid} onChange={setBid} days={7}
+ *   onSubmit={({ bid, days }) => api.placeBid(slot.id, bid, days)} />
+ * Same as slotBid(el, options): a ladder of ranked places where your row slides past the others as the daily bid
+ * changes, "฿21 more for #1" with a one-tap bump, days × bid rolling. value (or defaultValue): your daily bid; a new
+ * value slides your row there. onChange(bid, { rank, views, total, days }). ref → { value, rank, days, set(bid), el }.
+ */
+export const SlotBid = mounted('SlotBid', valueAs(C.slotBid, 'value'), {
+  update: viaUpdate((sb, v) => { if (v != null && +v !== sb.value) sb.set(v); }),
 });
