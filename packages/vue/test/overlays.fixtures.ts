@@ -1,5 +1,5 @@
 import { ref } from 'vue';
-import { confirm, useConfirm, toast, useLoadingBar } from '@gecko-ui-kit/vue';
+import { confirm, useConfirm, toast, useLoadingBar, useBgTask } from '@gecko-ui-kit/vue';
 import type { Fixture } from './fixture';
 
 const $ = <E extends Element = HTMLElement>(s: string) => document.querySelector<E>(s);
@@ -645,6 +645,69 @@ export default [
       if (t.$('.gk-splitbtn__label')!.textContent !== 'Book') return 'without remember the label changed';
       await t.click('.sm'); await t.tick();
       if (t.$('div.gk-splitbtn') !== g || !t.$('.gk-splitbtn__main.gk-btn--sm')) return 'size not changed in place';
+    },
+  },
+  {
+    name: 'BgTask · progress, v-model:minimized, done, v-model:open',
+    template: `<BgTask ref="task" v-model:open="show" v-model:minimized="small" title="Exporting report…" :progress="p" :sub="sub" :status="status" action="Open file" :auto-hide="0"
+        @action="log('action')" @done="log('done')" @close="log('close')" />
+      <output>{{ show }} {{ small }}</output>`,
+    setup: () => ({ task: ref<any>(null), show: ref(true), small: ref(false), p: ref<number | null>(0.2), sub: ref('2 of 10 pages'), status: ref('running') }),
+    async check(root, t) {
+      await t.sleep(300);
+      const card = $('#gk-layers .gk-bgts--end .gk-bgt');
+      if (!card || card.querySelector('.gk-bgt__title')?.textContent !== 'Exporting report…' || card.querySelector('.gk-bgt__pct')?.textContent !== '20%') return 'card not opened with its props';
+      if (root.querySelector('.gk-bgt')) return 'drew something in place';
+      if (t.state.task.value.el !== card || t.state.task.value.status !== 'running') return 'template ref is not the task';
+      t.state.p.value = 0.6; t.state.sub.value = '6 of 10 pages'; await t.tick(); await t.sleep(100);
+      if (card.querySelector('.gk-bgt__pct')?.textContent !== '60%' || !card.querySelector('.gk-bgt__sub')?.textContent?.startsWith('6 of 10 pages')) return 'progress / sub not followed';
+      t.state.p.value = null; await t.tick();
+      if (!card.querySelector('.gk-bgt__bar.gk-is-indet')) return 'progress null did not show the stripe';
+      (card.querySelector('[data-a="min"]') as HTMLElement).click(); await t.sleep(100); await t.tick();
+      if (!card.classList.contains('gk-is-min') || t.$('output')!.textContent !== 'true true') return 'minimise did not reach v-model:minimized: ' + t.$('output')!.textContent;
+      t.state.small.value = false; await t.tick(); await t.sleep(500);
+      if (card.classList.contains('gk-is-min')) return 'minimized = false did not expand it';
+      t.state.status.value = 'done'; await t.tick(); await t.sleep(200);
+      const act = card.querySelector<HTMLElement>('[data-a="action"]');
+      if (card.dataset.s !== 'done' || !t.logged.some((x) => x[0] === 'done') || !act || act.hidden || act.textContent !== 'Open file') return 'status done not applied';
+      act.click(); await t.sleep(100); await t.tick();
+      if (t.$('output')!.textContent !== 'false false' || JSON.stringify(t.logged.slice(-2)) !== '[["action"],["close"]]') return 'the action did not close it through v-model:open: ' + JSON.stringify(t.logged);
+      await t.sleep(600);
+      if (card.isConnected) return 'card not removed after closing';
+      t.state.status.value = 'running'; t.state.show.value = true; await t.tick(); await t.sleep(300);
+      const again = $('.gk-bgt');
+      if (!again || again === card || again.dataset.s !== 'running') return 'open = true did not start a new card';
+      // left open: the unmount must remove it
+    },
+  },
+  {
+    name: 'BgTask · useBgTask(), run and fail',
+    template: `<button type="button" class="go" @click="go">Export</button>`,
+    setup: ({ log }) => {
+      const start = useBgTask();
+      let tries = 0;
+      return {
+        go: () => start({
+          title: 'Building invoice PDF…', place: 'start', eta: false,
+          run: (task: any) => new Promise<void>((res, rej) => {
+            task.progress(0.5, 'Half way');
+            setTimeout(() => (++tries === 1 ? rej(new Error('Server busy')) : res()), 150);
+          }),
+          onFail: (msg: string) => log('fail', msg), onDone: () => log('done'),
+        }),
+      };
+    },
+    async check(root, t) {
+      await t.click('.go'); await t.sleep(80);
+      const card = $('.gk-bgts--start .gk-bgt');
+      if (!card || card.querySelector('.gk-bgt__sub')?.textContent !== 'Half way') return 'useBgTask() did not open a card';
+      await t.sleep(300);
+      if (card.dataset.s !== 'error' || JSON.stringify(t.logged) !== '[["fail","Server busy"]]') return 'a failed run did not fail the card: ' + JSON.stringify(t.logged);
+      const retry = card.querySelector<HTMLElement>('[data-a="retry"]');
+      if (!retry || retry.hidden) return 'no Retry with run';
+      retry.click(); await t.sleep(400);
+      if (card.getAttribute('data-s') !== 'done' || JSON.stringify(t.logged[1]) !== '["done"]') return 'retry did not run again: ' + JSON.stringify(t.logged);
+      await t.click('.go'); await t.sleep(50);   // left running: the unmount must remove it
     },
   },
 ] satisfies Fixture[];

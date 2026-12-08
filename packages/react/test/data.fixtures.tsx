@@ -3,6 +3,10 @@ import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
   Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
   Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
+  Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft,
+} from '@gecko-ui-kit/react';
+import type {
+  TrackerStage, TrackerHandle, SegProgressHandle, CompletenessItem, UploadQueueHandle, QueueUploadContext, UsagePart, UsageBarHandle, TimeLeftHandle,
 } from '@gecko-ui-kit/react';
 import type { ChecklistItem, GanttTask, PriceSummaryHandle, ListingCardOptions, ListingCardHandle } from '@gecko-ui-kit/react';
 import type { ChatMessage, ChatHandle } from '@gecko-ui-kit/react';
@@ -307,6 +311,122 @@ function AdSlotDemo({ log }: { log: Log }) {
     <AdSlot size={size} lazy={false} load={() => ({ title: 'Helmets 20% off', text: 'At Nimman Moto, this week', href: '#helmets' })}
       onLoad={(info) => log('load', info.size)} onImpression={() => log('seen')} onClick={(info) => log('click', info.href)} />
     <button type="button" className="smaller" onClick={() => setSize('mobile-banner')}>smaller</button>
+  </>;
+}
+
+/* ---------- progress: Tracker ---------- */
+const STAGES: TrackerStage[] = [
+  { id: 'booked', label: 'Booked', time: 'Mon 10:00', sub: 'Order #1042' },
+  { id: 'out', label: 'Picked up', time: 'Tue 09:12', flag: 'warn', note: '12 min late' },
+  { id: 'use', label: 'In use', expected: 'Fri 18:00' },
+  { id: 'back', label: 'Returned' },
+];
+function TrackerDemo({ log }: { log: Log }) {
+  const [stage, setStage] = useState<string | number>('out');
+  const ref = useRef<Mounted<TrackerHandle>>(null);
+  return <>
+    <Tracker ref={ref} stages={STAGES} value={stage} onChange={(id) => { setStage(id); log('change', id); }} className="trk-host" />
+    <button type="button" className="next" onClick={() => ref.current!.next()}>next</button>
+    <button type="button" className="returned" onClick={() => setStage('back')}>returned</button>
+    <output>{String(stage)}</output>
+  </>;
+}
+
+/* ---------- progress: SegProgress ---------- */
+function SegDemo({ log }: { log: Log }) {
+  const [step, setStep] = useState(1);
+  return <>
+    <SegProgress steps={['Bike', 'Dates', 'Extras', 'Pay']} value={step} onChange={(i) => { setStep(i); log('change', i); }} jump />
+    <button type="button" className="first" onClick={() => setStep(0)}>first</button>
+    <output>{step}</output>
+  </>;
+}
+function StoryDemo({ log }: { log: Log }) {
+  const [playing, setPlaying] = useState(false);
+  return <>
+    <SegProgress count={3} duration={0.25} playing={playing} onStep={(i) => log('step', i)} onEnd={() => { log('end'); setPlaying(false); }} look="media" label={false} />
+    <button type="button" className="play" onClick={() => setPlaying(true)}>play</button>
+  </>;
+}
+
+/* ---------- progress: Completeness ---------- */
+const PROFILE: CompletenessItem[] = [
+  { id: 'phone', label: 'Verify your phone', weight: 20, done: true },
+  { id: 'photo', label: 'Add a photo', weight: 30, sub: 'A clear face helps owners trust you' },
+  { id: 'id', label: 'Upload your ID', weight: 50 },
+];
+function CompletenessDemo({ log }: { log: Log }) {
+  const [items, setItems] = useState(PROFILE);
+  return <Completeness title="Rider profile" value={items} foldDelay={0.2}
+    onPick={(it) => { log('pick', it.id); setItems((all) => all.map((x) => (x.id === it.id ? { ...x, done: true } : x))); }}
+    onComplete={(cp) => log('complete', cp.percent)} />;
+}
+
+/* ---------- progress: GoalBar ---------- */
+function GoalDemo({ log }: { log: Log }) {
+  const [sales, setSales] = useState(42000);
+  const [cur, setCur] = useState('฿');
+  const [, force] = useState(0);
+  return <>
+    <GoalBar title="December rentals" value={sales} target={60000} expected={45000}
+      milestones={[{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }, { at: 50000, label: 'Gold' }]}
+      format={(n) => cur + Math.round(n).toLocaleString('en-US')}
+      onMilestone={(m) => log('milestone', m.label)} onReach={(v) => log('reach', v)} />
+    <button type="button" className="sell" onClick={() => setSales(61000)}>sell</button>
+    <button type="button" className="again" onClick={() => force((n) => n + 1)}>render again</button>
+    <button type="button" className="usd" onClick={() => setCur('$')}>usd</button>
+  </>;
+}
+
+/* ---------- progress: UploadQueue ---------- */
+const fakeUpload = (file: unknown, { progress, signal }: QueueUploadContext) => new Promise((resolve, reject) => {
+  let p = 0;
+  const tick = () => {
+    if (signal.aborted) { reject(new Error('stopped')); return; }
+    p = Math.min(1, p + 0.34); progress(p);
+    if (p >= 1) resolve({ url: '/files/' + (file as { name: string }).name }); else setTimeout(tick, 40);
+  };
+  setTimeout(tick, 40);
+});
+function UploadDemo({ log }: { log: Log }) {
+  const ref = useRef<Mounted<UploadQueueHandle>>(null);
+  const [folded, setFolded] = useState(false);
+  return <>
+    <UploadQueue ref={ref} upload={fakeUpload} parallel={2} foldDelay={200} collapsed={folded}
+      onChange={(items) => log('change', items.map((x) => x.status).join(','))} onDone={(items) => log('done', items.length)} />
+    <button type="button" className="add" onClick={() => ref.current!.add([
+      { name: 'bike-front.jpg', size: 2.4e6, type: 'image/jpeg' }, { name: 'contract.pdf', size: 8e5, type: 'application/pdf' },
+      { name: 'damage.mp4', size: 1.2e7, type: 'video/mp4' }])}>add</button>
+    <button type="button" className="fold" onClick={() => setFolded(true)}>fold</button>
+  </>;
+}
+
+/* ---------- progress: UsageBar ---------- */
+const STORAGE: UsagePart[] = [
+  { id: 'photos', label: 'Bike photos', value: 1.2e9 },
+  { id: 'docs', label: 'Contracts', value: 4e8 },
+  { id: 'video', label: 'Videos', value: 2.2e9 },
+];
+function UsageDemo({ log }: { log: Log }) {
+  const [parts, setParts] = useState(STORAGE);
+  const ref = useRef<Mounted<UsageBarHandle>>(null);
+  return <>
+    <UsageBar ref={ref} title="Storage" parts={parts} total={5e9} onSelect={(p) => log('select', p.id)} />
+    <button type="button" className="grow" onClick={() => setParts((ps) => ps.map((p) => (p.id === 'video' ? { ...p, value: 4.5e9 } : p)))}>more video</button>
+    <button type="button" className="state" onClick={() => log('state', ref.current!.state)}>state</button>
+  </>;
+}
+
+/* ---------- progress: TimeLeft ---------- */
+const PICKUP = Date.UTC(2026, 11, 8, 3, 0, 0);
+const RETURN = PICKUP + 10 * 60e3;
+function TimeLeftDemo({ log }: { log: Log }) {
+  const [end, setEnd] = useState(RETURN);
+  const ref = useRef<Mounted<TimeLeftHandle>>(null);
+  return <>
+    <TimeLeft ref={ref} start={PICKUP} end={end} now={RETURN - 1500} size="sm" timeFormat={() => '18:00'}
+      onEnd={() => log('end')} onWarn={() => log('warn')} />
+    <button type="button" className="extend" onClick={() => setEnd(RETURN + 60 * 60e3)}>extend</button>
   </>;
 }
 
@@ -790,6 +910,141 @@ export default [
       await t.click('.smaller'); await t.sleep(600);
       if (!t.$('.gk-ad.gk-ad--mobile-banner')) return 'a new size did not redraw the slot';
       if (t.$('[data-gecko="AdSlot"] > *') !== box) return 'remounted on a size change';
+    },
+  },
+  {
+    name: 'Tracker · controlled stages',
+    render: ({ log }) => <TrackerDemo log={log} />,
+    check: async (root, t) => {
+      const trk = t.$('.trk-host > .gk-trk');
+      if (!trk || t.$$('.gk-trk__stage').length !== 4) return 'tracker not drawn: ' + t.$$('.gk-trk__stage').length;
+      const st = () => t.$$('.gk-trk__stage');
+      if (!st()[1].classList.contains('gk-is-now') || st()[1].getAttribute('aria-current') !== 'step') return 'value="out" is not the current stage';
+      if (!st()[0].classList.contains('gk-is-done') || !st()[1].classList.contains('gk-is-warn')) return 'done / warn stages wrong';
+      await t.click('.next'); await t.sleep(900);
+      if (t.logged[0]?.[0] !== 'change' || t.logged[0]?.[1] !== 'use' || t.$('output')!.textContent !== 'use') return 'next() → onChange: ' + JSON.stringify(t.logged);
+      if (!st()[2].classList.contains('gk-is-now')) return 'did not move to "In use"';
+      await t.click('.returned'); await t.sleep(1000);
+      if (!st()[3].classList.contains('gk-is-done') || st()[3].getAttribute('aria-current') !== 'step' || !trk.classList.contains('gk-is-finished')) return 'value="back" did not finish it';
+      if (t.logged.length !== 1) return 'a prop change called onChange: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-trk') !== trk) return 'the tracker was drawn again';
+    },
+  },
+  {
+    name: 'SegProgress · jump, keys and controlled step',
+    render: ({ log }) => <SegDemo log={log} />,
+    check: async (root, t) => {
+      const track = t.$('.gk-sgp__track');
+      if (!track || t.$$('.gk-sgp__seg').length !== 4 || t.$$('.gk-sgp__hit').length !== 4) return 'bars not drawn';
+      if (track.getAttribute('aria-valuetext') !== 'Step 2 of 4: Dates') return 'value={1}: ' + track.getAttribute('aria-valuetext');
+      await t.click(t.$$('.gk-sgp__hit')[2]); await t.sleep(100);
+      if (t.logged[0]?.[1] !== 2 || t.$('output')!.textContent !== '2') return 'tap → onChange: ' + JSON.stringify(t.logged);
+      if (track.getAttribute('aria-valuetext') !== 'Step 3 of 4: Extras') return 'tap did not move: ' + track.getAttribute('aria-valuetext');
+      await t.key('.gk-sgp__hits', 'ArrowRight'); await t.sleep(100);
+      if (t.logged[1]?.[1] !== 3 || t.$('output')!.textContent !== '3') return 'ArrowRight → onChange: ' + JSON.stringify(t.logged);
+      await t.click('.first'); await t.sleep(400);
+      if (track.getAttribute('aria-valuetext') !== 'Step 1 of 4: Bike' || !t.$$('.gk-sgp__seg')[0].classList.contains('gk-is-now')) return 'value={0} did not go back';
+      if (t.logged.length !== 2) return 'a prop change called onChange: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-sgp__track') !== track) return 'the bars were drawn again';
+    },
+  },
+  {
+    name: 'SegProgress · timed story with playing',
+    render: ({ log }) => <StoryDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('.gk-sgp.gk-sgp--media.gk-sgp--inline .gk-sgp__toggle')) return 'no media look / pause button';
+      await t.sleep(400);
+      if (t.logged.length || t.$('.gk-sgp__track')!.getAttribute('aria-valuenow') !== '0') return 'playing={false} still played: ' + JSON.stringify(t.logged);
+      await t.click('.play'); await t.sleep(1200);
+      const steps = t.logged.filter((x) => x[0] === 'step').map((x) => x[1]).join(',');
+      if (steps !== '1,2' || !t.logged.some((x) => x[0] === 'end')) return 'playing={true}: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-sgp__track')!.getAttribute('aria-valuenow') !== '100') return 'not full at the end';
+    },
+  },
+  {
+    name: 'Completeness · pick, fill and fold',
+    render: ({ log }) => <CompletenessDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('.gk-cpl');
+      if (!box || t.$$('.gk-cpl__row').length !== 3 || t.$('.gk-cpl__title')!.textContent !== 'Rider profile') return 'card not drawn';
+      await t.sleep(700);
+      if (t.$('.gk-cpl__ring')!.getAttribute('aria-valuenow') !== '20') return 'start percent: ' + t.$('.gk-cpl__ring')!.getAttribute('aria-valuenow');
+      await t.click('button.gk-cpl__go[data-id="photo"]'); await t.sleep(700);
+      if (t.logged[0]?.[0] !== 'pick' || t.logged[0]?.[1] !== 'photo') return 'onPick: ' + JSON.stringify(t.logged);
+      if (!t.$('.gk-cpl__row[data-id="photo"]')!.classList.contains('gk-is-done') || t.$('.gk-cpl__ring')!.getAttribute('aria-valuenow') !== '50') return 'value did not tick the row: ' + t.$('.gk-cpl__ring')!.getAttribute('aria-valuenow');
+      await t.click('.gk-cpl__hint'); await t.sleep(300);
+      if (t.logged[1]?.[1] !== 'id' || !t.logged.some((x) => x[0] === 'complete' && x[1] === 100)) return 'hint → last item → onComplete: ' + JSON.stringify(t.logged);
+      await t.sleep(1300);
+      if (!box.classList.contains('gk-is-folded') || !box.classList.contains('gk-is-complete')) return 'did not fold at 100%';
+      if (t.$('.gk-cpl') !== box) return 'the card was drawn again';
+    },
+  },
+  {
+    name: 'GoalBar · count, milestones and format',
+    render: ({ log }) => <GoalDemo log={log} />,
+    check: async (root, t) => {
+      await t.sleep(1100);
+      const amt = () => t.$('.gk-goal__amt')!.textContent;
+      if (!t.$('.gk-goal.gk-goal--goal') || amt() !== '฿42,000' || t.$$('.gk-goal__pin').length !== 3) return 'goal bar: ' + amt();
+      if (!/Silver/.test(t.$('.gk-goal__labels')!.textContent || '') || t.$$('.gk-goal__pin.gk-is-lit').length !== 2) return 'milestones not lit';
+      if (t.logged.length) return 'callbacks on the first count-up: ' + JSON.stringify(t.logged);
+      const goal = t.$('.gk-goal');
+      await t.click('.again'); await t.sleep(100);
+      if (t.$('.gk-goal') !== goal) return 'a new format function with the same text drew it again';
+      await t.click('.sell'); await t.sleep(1100);
+      if (amt() !== '฿61,000' || !goal!.classList.contains('gk-is-good')) return 'value={61000}: ' + amt();
+      if (!t.logged.some((x) => x[0] === 'milestone' && x[1] === 'Gold') || !t.logged.some((x) => x[0] === 'reach' && x[1] === 61000)) return 'onMilestone / onReach: ' + JSON.stringify(t.logged);
+      const host = t.$('[data-gecko="GoalBar"] > div');
+      await t.click('.usd'); await t.sleep(100);
+      if (amt() !== '$61,000') return 'a format that writes other text did not redraw: ' + amt();
+      if (t.$('[data-gecko="GoalBar"] > div') !== host) return 'remounted on a new format';
+    },
+  },
+  {
+    name: 'UploadQueue · add, upload and fold',
+    render: ({ log }) => <UploadDemo log={log} />,
+    check: async (root, t) => {
+      const box = t.$('.gk-upq');
+      if (!box || t.$$('.gk-upq__list > *').length) return 'queue not drawn empty';
+      await t.click('.add'); await t.sleep(50);
+      if (t.logged[0]?.[0] !== 'change' || String(t.logged[0]?.[1]).split(',').length !== 3) return 'add → onChange: ' + JSON.stringify(t.logged);
+      await t.sleep(1000);
+      if (!t.logged.some((x) => x[0] === 'done' && x[1] === 3)) return 'onDone: ' + JSON.stringify(t.logged);
+      if (!t.logged.some((x) => x[0] === 'change' && x[1] === 'done,done,done')) return 'statuses: ' + JSON.stringify(t.logged);
+      await t.click('.fold'); await t.sleep(500);
+      if (!box.classList.contains('gk-is-collapsed')) return 'collapsed={true} did not fold the list';
+      if (t.$('.gk-upq') !== box) return 'the queue was drawn again';
+    },
+  },
+  {
+    name: 'UsageBar · legend and new parts',
+    render: ({ log }) => <UsageDemo log={log} />,
+    check: async (root, t) => {
+      await t.sleep(300);
+      const bar = t.$('.gk-usage');
+      if (!bar || t.$$('.gk-usage__seg').length !== 3 || t.$('.gk-usage__title')?.textContent !== 'Storage') return 'usage bar not drawn';
+      if (!/of 4\.7 GB used/.test(t.$('.gk-usage__sum')!.textContent || '')) return 'summary: ' + t.$('.gk-usage__sum')!.textContent;
+      await t.click('button.gk-usage__item[data-id="docs"]');
+      if (t.logged[0]?.[0] !== 'select' || t.logged[0]?.[1] !== 'docs') return 'onSelect: ' + JSON.stringify(t.logged);
+      await t.click('.grow'); await t.sleep(700);
+      await t.click('.state');
+      if (t.logged.at(-1)?.[1] !== 'over' || !bar.classList.contains('gk-is-over')) return 'new parts did not go over the limit: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-usage') !== bar) return 'the bar was drawn again';
+    },
+  },
+  {
+    name: 'TimeLeft · ends, overtime and extend',
+    render: ({ log }) => <TimeLeftDemo log={log} />,
+    check: async (root, t) => {
+      const tl = t.$('.gk-tleft.gk-tleft--sm');
+      if (!tl || !tl.classList.contains('gk-is-warn') || !/^0:0[12]$/.test(t.$('.gk-tleft__time')!.textContent || '')) return 'start: ' + t.$('.gk-tleft__time')?.textContent;
+      if (t.$('.gk-tleft__label')!.textContent !== 'Until 18:00') return 'label: ' + t.$('.gk-tleft__label')!.textContent;
+      await t.sleep(2200);
+      if (!tl.classList.contains('gk-is-over') || !t.logged.some((x) => x[0] === 'end')) return 'did not end: ' + JSON.stringify(t.logged);
+      if (!/^\+/.test(t.$('.gk-tleft__time')!.textContent || '')) return 'no overtime: ' + t.$('.gk-tleft__time')!.textContent;
+      await t.click('.extend'); await t.sleep(200);
+      if (tl.classList.contains('gk-is-over') || tl.classList.contains('gk-is-warn') || !/^59:5\d$/.test(t.$('.gk-tleft__time')!.textContent || '')) return 'extend: ' + tl.className + ' ' + t.$('.gk-tleft__time')!.textContent;
+      if (t.$('.gk-tleft') !== tl) return 'the ring was drawn again';
     },
   },
 ] satisfies Fixture[];

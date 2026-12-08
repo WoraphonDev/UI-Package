@@ -1,7 +1,8 @@
 /* Data display from @gecko-ui-kit/components as Vue components: Accordion, Carousel, BeforeAfter, Tree,
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
    Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, and the marketplace pieces Checklist,
-   Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot.
+   Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot, and the progress pieces Tracker,
+   SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft.
    ListingCard and SellerBadge are markup pieces: Vue draws the builder's HTML (so it renders on the server) and the
    vanilla code wires it after mount.
    Most are mounted pieces: the vanilla code builds and animates them inside one element. Where the content is
@@ -1008,4 +1009,159 @@ export const SellerBadge = markupPiece('SellerBadge', {
 export const AdSlot = mounted('AdSlot', (el, o) => C.adSlot(el, o), {
   props: { ...anyProps('size', 'load', 'fallback', 'margin', 'label', 'target', 'index', 'words'), lazy: B, onImpression: Function, onClick: Function, onLoad: Function, onError: Function },
   update: valueOr(null, null, ['size', 'label', 'words', 'fallback', 'target', 'index']),
+});
+
+/* ---------------- progress pieces ---------------- */
+
+/** The option keys that changed between two option objects (defaultValue left out: it only counts at mount). */
+const changedKeys = (next, prev) => [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
+
+/**
+ * <Tracker v-model="booking.stage" :stages="[{ id: 'booked', label: 'Booked', time: 'Mon 10:00' }, { id: 'out', label: 'Picked up' },
+ *          { id: 'use', label: 'In use', expected: 'Fri 18:00' }, { id: 'back', label: 'Returned' }]" />
+ * Same as tracker(el, options): stages behind are ticked, the current one breathes, a new value fills the line and the
+ * dot travels there. A stage can carry time, sub, expected and flag ('warn' | 'bad') + note. Row on wide boxes, list on
+ * narrow ones (direction 'auto' | 'horizontal' | 'vertical', min-stage). v-model = the current stage id (default: the
+ * first); ref.next() / ref.prev() move it and emit @change(id, stage). New stages, words or size draw it again in place,
+ * keeping the stage. Template ref → { value, index, stage, set(id), next(), prev(), update, el }.
+ */
+export const Tracker = mounted('Tracker', withDefault(C.tracker), {
+  props: { ...anyProps('stages', 'direction', 'minStage', 'size', 'words'), finish: B, onChange: Function },
+  model: { event: 'onChange' },
+  update: valueOr('value', (tr, v) => { if (v != null && String(v) !== String(tr.value)) tr.set(v); }),
+});
+
+/**
+ * <SegProgress v-model="step" :steps="['Bike', 'Dates', 'Extras', 'Pay']" jump />
+ * <SegProgress v-model="story" :count="5" :duration="5" look="media" :playing="!paused" @end="next" />
+ * Same as segProgress(el, options): a row of short bars like a story's, "Step 2 of 4" above them. v-model = the step
+ * index (0-based); `fraction` fills the current bar part way (0–1, when duration is 0). duration > 0: each bar fills
+ * by itself and the next one starts (@step(index), @change({ index, fraction })), then @end. playing: true / false plays
+ * or pauses it (it starts with autoplay). jump: tap a bar or use the arrow keys. Other props: update() in place.
+ * Template ref → { value, index, playing, ended, set, next(), prev(), play(), pause(), update, el }.
+ */
+export const SegProgress = mounted('SegProgress', (el, o) => {
+  const { value, defaultValue, fraction, playing, ...rest } = o;
+  const index = +(value ?? defaultValue ?? 0) || 0;
+  return C.segProgress(el, { ...rest, ...(playing !== undefined ? { autoplay: playing } : null), value: fraction != null ? { index, fraction: +fraction || 0 } : index });
+}, {
+  props: {
+    ...anyProps('count', 'steps', 'duration', 'fraction', 'toggle', 'look', 'size', 'words'),
+    autoplay: B, loop: B, jump: B, label: B, playing: B, onStep: Function, onEnd: Function, onChange: Function,
+  },
+  model: { event: 'onChange', arg: (v) => (v && typeof v === 'object' ? v.index : v) },
+  update(sp, next, prev) {
+    const ks = changedKeys(next, prev);
+    if (ks.some((k) => next[k] === undefined && k !== 'fraction' && k !== 'playing' && k !== 'value')) return false;
+    const patch = {};
+    ks.forEach((k) => { if (k !== 'value' && k !== 'fraction' && k !== 'playing') patch[k] = next[k]; });
+    if (Object.keys(patch).length) sp.update(patch);
+    if (ks.includes('value') || ks.includes('fraction')) {
+      const index = next.value !== undefined ? Math.round(+next.value || 0) : sp.index;
+      // the value the parent got from @change comes back: nothing to do (the timer keeps running)
+      if (index !== sp.index || (ks.includes('fraction') && next.fraction != null)) sp.set(next.fraction != null ? { index, fraction: +next.fraction || 0 } : index);
+    }
+    if (ks.includes('playing') && next.playing !== undefined && next.playing !== sp.playing) { if (next.playing) sp.play(); else sp.pause(); }
+    return true;
+  },
+});
+
+const doneFlags = (items) => (items || []).map((it) => ({ ...it, done: !!it.done }));
+/**
+ * <Completeness v-model="profile.steps" title="Your profile" @pick="(item) => openForm(item.id)" />
+ * Same as completeness(el, options): a ring that counts to the share done, weighted items (done ones ticked and struck,
+ * missing ones are buttons → @pick(item, cp)), a "next best thing" hint, confetti and a fold to a "Complete" badge at 100%.
+ * v-model = the items [{ id, label, weight, done, sub }]; a new value ticks the changed rows in place (new or removed
+ * ids draw it again). ref.complete(id) ticks one and emits @change(items). @complete(cp) at 100%.
+ * Other props: title, size, hint, celebrate, fold, fold-delay, words (update() in place).
+ * Template ref → { value, percent, folded, set, complete(id), fold(on), update, el }.
+ */
+export const Completeness = mounted('Completeness', withDefault(C.completeness, 'items'), {
+  props: { ...anyProps('title', 'size', 'foldDelay', 'words'), hint: B, celebrate: B, fold: B, onPick: Function, onComplete: Function, onChange: Function },
+  model: { key: 'items', event: 'onChange' },
+  update: valueOr('items', (cp, v) => { if (!same(doneFlags(v), cp.value)) cp.set(v ?? []); }),
+});
+
+/**
+ * <GoalBar :value="sales" :target="60000" :milestones="[{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }]"
+ *          :expected="30000" :format="baht" title="December sales" @reach="party" />
+ * Same as goalBar(el, options): the amount counts up while the bar fills; milestone markers light up as the fill passes
+ * them; past the target the scale grows. mode 'goal' (reaching it is good: green + confetti) or 'budget' (amber from
+ * warn-at, red past 100 %). `value` is shown, not edited (no v-model): a new value counts and fills to it and fires
+ * @milestone(m) / @reach(value) / @over(value) when it crosses them going up. Other props: update() in place.
+ * Template ref → { value, set(n, { silent }), update, el }.
+ */
+export const GoalBar = mounted('GoalBar', (el, o) => C.goalBar(el, o), {
+  props: {
+    ...anyProps('value', 'target', 'mode', 'warnAt', 'milestones', 'expected', 'format', 'title', 'words'), showTarget: B, celebrate: B,
+    onReach: Function, onOver: Function, onMilestone: Function, onChange: Function,
+  },
+  update: valueOr('value', (gb, v) => { gb.set(+v || 0); }),
+});
+
+/**
+ * <UploadQueue ref="queue" :upload="(file, { progress, signal }) => api.upload(file, { onProgress: progress, signal })"
+ *              @change="(items) => (files = items)" @done="toast('All uploaded')" />
+ * …  queue.value.add(input.files)
+ * Same as uploadQueue(el, options): one panel that runs many uploads a few at a time, with a total bar, speed, time
+ * left, pause / resume / retry / remove per row, and done rows folding into a "5 done" group. It is not a drop zone:
+ * give it files through the template ref's add(files). Its items are read-only, so there is no v-model:
+ * @change(items, q) reports them (added, removed or a new status), @progress(items, totals, q) while bytes move,
+ * @done(items, q) when nothing is left to run, @error(item, err, q). `items` only gives the first list (at mount).
+ * upload(file, { progress, signal, id, resumeFrom, attempt }) → promise (the latest function is always used).
+ * collapsed folds the list in place; parallel, fold, fold-delay, format, words: update().
+ * Template ref → { value, items, busy, add, pause(id), resume(id), retry(id), remove(id), pauseAll, resumeAll, cancelAll,
+ * clearDone, progress(id, f), done(id), fail(id, msg), collapse(on), update, el }.
+ */
+export const UploadQueue = mounted('UploadQueue', (el, o) => C.uploadQueue(el, o), {
+  props: {
+    ...anyProps('upload', 'items', 'parallel', 'foldDelay', 'format', 'words'), fold: B, collapsed: B,
+    onChange: Function, onProgress: Function, onDone: Function, onError: Function,
+  },
+  update(q, next, prev) {
+    const ks = changedKeys(next, prev).filter((k) => k !== 'items');   // items: only the first list
+    if (ks.some((k) => next[k] === undefined)) return false;
+    const patch = {};
+    ks.forEach((k) => { if (k === 'collapsed') q.collapse(!!next.collapsed); else patch[k] = next[k]; });
+    if (Object.keys(patch).length) q.update(patch);
+    return true;
+  },
+});
+
+/**
+ * <UsageBar :parts="[{ id: 'photos', label: 'Photos', value: 4.2e9 }, { id: 'docs', label: 'Documents', value: 1.1e9 }]"
+ *           :total="15e9" title="Storage" @select="(part) => openFolder(part.id)" />
+ * Same as usageBar(el, options): one bar of coloured parts with a legend and "x of y used · z left"; parts grow in
+ * the first time it is on screen, warm near the limit (warn-at), red over it. `parts` is shown, not edited (no v-model):
+ * a new array glides every part to its size (set()). Other props (total, warn-at, format, title, size, legend,
+ * summary, percent, words) go through update(). @select(part, u) makes the legend items buttons.
+ * Template ref → { value, used, state, set(parts), update, highlight(id), el }.
+ */
+export const UsageBar = mounted('UsageBar', (el, o) => C.usageBar(el, o), {
+  props: { ...anyProps('parts', 'total', 'warnAt', 'format', 'title', 'size', 'words'), legend: B, summary: B, percent: B, onSelect: Function },
+  update(u, next, prev) {
+    const ks = changedKeys(next, prev);
+    if (ks.some((k) => next[k] === undefined && k !== 'parts')) return false;
+    if (ks.length === 1 && ks[0] === 'parts') { u.set(next.parts ?? []); return true; }
+    const patch = Object.fromEntries(ks.map((k) => [k, k === 'parts' ? next.parts ?? [] : next[k]]));
+    u.update(patch);
+    return true;
+  },
+});
+
+/**
+ * <TimeLeft :start="booking.pickupAt" :end="booking.returnAt" :warn-at="30 * 60e3" @warn="remind" @end="markLate" />
+ * Same as timeLeft(el, options): a ring that empties as the time runs out, the time left in the middle ("2d 4h",
+ * "2h 15m", "14:59"), "Until 18:00" under it; warm near the end (warn-at: a share of the span, or ms when above 1),
+ * then it counts the overtime up on a red ring (overtime: false stops at "Time's up"). Display only: a new end
+ * (extend a rental) sweeps the ring back; every prop goes through update(). now: a function, or a moment (ms / Date)
+ * the clock runs on from (tests, demos). @warn(tl), @end(tl), @overtime(msLate, tl) once a minute, @tick(msLeft, tl).
+ * Template ref → { left, state, fraction, label, update, start(), stop(), el }.
+ */
+export const TimeLeft = mounted('TimeLeft', (el, o) => C.timeLeft(el, o), {
+  props: {
+    ...anyProps('start', 'end', 'now', 'warnAt', 'size', 'label', 'locale', 'timeFormat', 'words'), overtime: B,
+    onWarn: Function, onEnd: Function, onOvertime: Function, onTick: Function,
+  },
+  update: valueOr(null, null),
 });

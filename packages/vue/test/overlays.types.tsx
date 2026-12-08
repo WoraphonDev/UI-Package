@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import {
   Modal, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   ShareButton, FilterBar, ReportButton, ReportDialog, SplitButton, type SplitButtonHandle, type ShareButtonHandle, type FilterBarHandle, type FilterValue, type ReportButtonHandle, type ReportResult,
-  confirm, useConfirm, toast, useLoadingBar,
+  confirm, useConfirm, toast, useLoadingBar, BgTask, useBgTask, type BgTaskHandle,
   type PopoverHandle, type MenuHandle, type ContextMenuHandle, type CookieBannerHandle, type LoadingBarHandle, type TourHandle, type TourStep,
 } from '@gecko-ui-kit/vue';
 
@@ -15,6 +15,10 @@ barRef.value?.start().done(); tourRef.value?.start(1);
 const bar = useLoadingBar(() => ({ color: 'var(--gk-good)', delay: 0 }));
 bar.inc(0.1).set(0.5);
 const ask = useConfirm();
+const startTask = useBgTask();
+const job: BgTaskHandle = startTask({ title: 'Exporting…', run: async (t) => { t.progress(0.5, 'Half way'); }, onFail: (msg, t) => t.close() });
+job.minimize().expand().progress(null).done({ action: 'Open file', onAction: (t) => t.close() });
+const bgt = ref<BgTaskHandle>(); bgt.value?.fail('Busy');
 export const answers: Promise<boolean>[] = [confirm({ title: 'Delete bike?', danger: true, anchor: btn }), ask({ body: 'Sure?' })];
 export const closeToast: () => void = toast('Saved', { tone: 'good', undo: () => {} });
 const steps: TourStep[] = [{ title: 'Welcome' }, { target: btn, title: 'Search', slot: 'find' }, { target: '#calendar', text: 'Bookings' }];
@@ -63,4 +67,9 @@ export const uses = [
     words={{ more: 'More save options' }} onClick={(a, s) => s.value ?? a.id} onSelect={(it) => it.label} onChange={(id, it) => id ?? it.id} onOpen={(m) => m.focus()} onClose={(s) => s.isOpen} />,
   // @ts-expect-error variant is '', primary, dark or ghost
   <SplitButton label="Save" variant="loud" />,
+  <BgTask title="Exporting report…" sub="12 of 40 pages" progress={0.3} icon="download" place="start" maxCards={2} short="PDF" eta={false} cancel action="Open file" doneTitle="Ready" doneSub="report.pdf" autoHide={0}
+    status="error" error="Server busy" minimized={false} onUpdate:minimized={(m: boolean) => m} open onUpdate:open={(o: boolean) => o} run={(t) => Promise.resolve(t.value)}
+    words={{ cancel: 'ยกเลิก', left: (t: string) => `อีก ${t}` }} onCancel={(t) => t.status} onAction={(t) => t.close()} onRetry={(t) => t.progress(0)} onDone={(t) => t.el} onFail={(msg) => msg} onClose={(t) => t.minimized} />,
+  // @ts-expect-error status is running, done or error
+  <BgTask title="X" status="paused" />,
 ];

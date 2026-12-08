@@ -227,3 +227,35 @@ Options: `label`, `id` ('main'), `icon`, `items` (`{ id, label, icon, danger, kb
 a heading), `variant` (`''`, `'primary'`, `'dark'`, `'ghost'`), `size`, `block`, `remember` (false), `value` (the
 remembered action's id), `align` (`'end'` | `'start'`), `words: { more, group }`, `onChange(id, item)` (with remember),
 `onOpen(menuEl)`, `onClose()`. `splitButton()` on an empty element builds the button.
+
+## Background task
+A card in the corner for a job that keeps running while people go on working (an export, a big upload, a sync): a bar
+(a percent, or a sliding stripe when you cannot tell), a line under it (“12 of 40 pages · About 1 min left”, the time
+left worked out from the speed so far) and Cancel. Minimise shrinks the card's surface into a pill with a ring and a
+short label; click the pill to grow it back. Several tasks stack, newest nearest the corner; past `maxCards` open cards
+the oldest running ones become pills. When done the icon becomes a tick that draws itself, an action can appear (“Open
+file”), and the card hides itself after `autoHide` (not while hovered or focused). When it fails it turns red and offers
+Retry.
+```js
+import { bgTask } from '@gecko-ui-kit/overlays'
+
+bgTask({
+  title: 'Exporting rentals report…',
+  action: 'Open file', onAction: () => window.open(report.url),
+  run: async (task) => {                       // resolves → done(), throws → fail(message); task.signal aborts on Cancel
+    for (let page = 1; page <= 40; page++) {
+      await report.renderPage(page, task.signal)
+      task.progress(page / 40, `${page} of 40 pages`)
+    }
+  },
+})
+```
+Options: `sub`, `progress` (0…1 or `null`), `icon` ('download'), `place` (`'end'` bottom right, `'start'` bottom left),
+`minimized`, `maxCards` (3; 2 on narrow screens; 0 = no limit), `short` (the pill's label without a percent), `eta`
+(true), `cancel` (true), `action`, `doneTitle`, `doneSub`, `autoHide` (6000 ms; 0 = stays), `run(task)`, `words` (every
+text; see the file), `onCancel`, `onAction`, `onRetry`, `onDone`, `onFail(message)`, `onClose`. Handle: `progress(n,
+sub)`, `done({ title, sub, action, onAction, autoHide })`, `fail(message)`, `minimize()`, `expand()`, `close()`,
+`destroy()`, `status` (`running` · `done` · `error` · `closed`), `value`, `minimized`, `signal`, `el`.
+It keeps clear of the phone's home bar (`--gk-safe-*`); give it more room above a bottom tab bar with
+`--gk-bgt-bottom: 72px`, and change the card width with `--gk-bgt-w`. Screen readers hear when a task starts, every
+quarter of the way (at most every 8 s), and when it is done or fails.

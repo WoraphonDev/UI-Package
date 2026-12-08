@@ -1247,4 +1247,361 @@ export interface AdSlotProps extends HostProps {
 /** <AdSlot size="rectangle" load={loadAd} /> — a place for an ad that keeps its size and counts viewable impressions. */
 export const AdSlot: React.ForwardRefExoticComponent<AdSlotProps & Ref<AdSlotHandle>>;
 
+/* ---------------- Tracker ---------------- */
+export interface TrackerStage {
+  id: string | number;
+  label?: string;
+  /** A small line with when it happened ('Mon 10:00'). */
+  time?: string;
+  /** A second small line ('Order #1042'). */
+  sub?: string;
+  /** "Expected by {time}", shown until the stage is done. */
+  expected?: string;
+  /** 'warn' (late, amber) | 'bad' (a problem, red). */
+  flag?: 'warn' | 'bad';
+  /** The short line that explains the flag. */
+  note?: string;
+}
+export interface TrackerHandle {
+  /** The current stage id. */
+  readonly value: string | number | null;
+  readonly index: number;
+  readonly stage: TrackerStage | null;
+  /** Move to a stage (animated; quiet unless { silent: false }). */
+  set(id: string | number, options?: { animate?: boolean; silent?: boolean }): TrackerHandle;
+  /** One stage on (calls onChange). */
+  next(): TrackerHandle;
+  prev(): TrackerHandle;
+  update(options: Partial<TrackerProps>): TrackerHandle;
+  destroy(): void;
+}
+export interface TrackerProps extends HostProps {
+  stages: TrackerStage[];
+  /** The current stage id (controlled; default the first). A new value moves there with the motion. */
+  value?: string | number | null;
+  defaultValue?: string | number | null;
+  /** The last stage, once reached, is drawn ticked (default true). */
+  finish?: boolean;
+  /** 'auto' (a row when there is room, a list when narrow; default) | 'horizontal' | 'vertical'. */
+  direction?: 'auto' | 'horizontal' | 'vertical';
+  /** auto: px each stage needs to stay in a row (120). */
+  minStage?: number;
+  size?: '' | 'sm';
+  words?: Words<'label' | 'done' | 'now' | 'todo' | 'warn' | 'bad' | 'expected' | 'moved'>;
+  /** After ref.next() / prev() (a new value prop is quiet). */
+  onChange?: (id: string | number, stage: TrackerStage) => void;
+}
+/** <Tracker stages={stages} value={stage} /> — where something is on its way, like a parcel tracker. */
+export const Tracker: React.ForwardRefExoticComponent<TrackerProps & Ref<TrackerHandle>>;
+
+/* ---------------- SegProgress ---------------- */
+export interface SegProgressHandle {
+  readonly value: { index: number; fraction: number };
+  readonly index: number;
+  readonly playing: boolean;
+  readonly ended: boolean;
+  /** Go to a step (and how full its bar is). Quiet unless { silent: false }. */
+  set(value: number | { index: number; fraction?: number }, options?: { animate?: boolean; silent?: boolean }): SegProgressHandle;
+  next(): SegProgressHandle;
+  prev(): SegProgressHandle;
+  play(): SegProgressHandle;
+  pause(): SegProgressHandle;
+  update(options: Partial<SegProgressProps>): SegProgressHandle;
+  destroy(): void;
+}
+export interface SegProgressProps extends HostProps {
+  /** How many steps (4), or give `steps`. */
+  count?: number;
+  /** Step names, shown after the label and read out. */
+  steps?: string[];
+  /** The current step, 0-based (controlled). */
+  value?: number;
+  defaultValue?: number;
+  /** How full the current bar is, 0…1 (when you drive it: duration 0). */
+  fraction?: number;
+  /** Seconds per step: > 0 fills by itself like stories (0 = you set the fraction). */
+  duration?: number;
+  /** Timed bars: a new value plays / pauses (default: plays when duration > 0). */
+  playing?: boolean;
+  /** Timed bars: start at once (default true; `playing` wins). */
+  autoplay?: boolean;
+  /** Timed bars: after the last step start again. */
+  loop?: boolean;
+  /** Every bar is a button that goes to its step (arrow keys too). */
+  jump?: boolean;
+  /** The "Step 2 of 4" line (default true). */
+  label?: boolean;
+  /** The pause / play button (default: with duration). */
+  toggle?: boolean | null;
+  /** 'media': white bars for on top of a photo or video. */
+  look?: '' | 'media';
+  size?: '' | 'sm' | 'lg';
+  words?: Words<'step' | 'label' | 'steps' | 'goTo' | 'pause' | 'play'>;
+  /** The step changed (a tap, the timer, ref.next()); not on a new value prop. */
+  onChange?: (index: number, sp: SegProgressHandle) => void;
+  onStep?: (index: number, sp: SegProgressHandle) => void;
+  /** The last bar is full. */
+  onEnd?: (sp: SegProgressHandle) => void;
+}
+/** <SegProgress steps={['Bike', 'Dates', 'Pay']} value={step} /> — story-style step bars. */
+export const SegProgress: React.ForwardRefExoticComponent<SegProgressProps & Ref<SegProgressHandle>>;
+
+/* ---------------- Completeness ---------------- */
+export interface CompletenessItem {
+  id: string | number;
+  label?: string;
+  /** Its share of the whole (weights need not add up to 100). */
+  weight?: number;
+  done?: boolean;
+  /** A small line under a missing thing. */
+  sub?: string;
+}
+export interface CompletenessHandle {
+  readonly value: (CompletenessItem & { done: boolean })[];
+  /** 0–100. */
+  readonly percent: number;
+  readonly folded: boolean;
+  /** New items (quiet); rows that changed animate. */
+  set(items: CompletenessItem[], options?: { animate?: boolean }): CompletenessHandle;
+  /** Mark one thing done (animates, calls onChange). */
+  complete(id: string | number): CompletenessHandle;
+  /** Fold to the "Complete" badge (only at 100%) or open it (false). */
+  fold(on?: boolean): CompletenessHandle;
+  update(options: Partial<CompletenessProps>): CompletenessHandle;
+  destroy(): void;
+}
+export interface CompletenessProps extends Omit<HostProps, 'title'> {
+  /** The items (controlled; changed rows animate). */
+  value?: CompletenessItem[];
+  defaultValue?: CompletenessItem[];
+  /** The heading (default words.title, "Your profile"). */
+  title?: string;
+  /** Ring size in px (64). */
+  size?: number;
+  /** The "next best thing" line (default true). */
+  hint?: boolean;
+  /** Glow + confetti at 100% (default true). */
+  celebrate?: boolean;
+  /** At 100% fold to a compact "Complete" badge (default true). */
+  fold?: boolean;
+  /** Seconds after 100% before it folds (1.4). */
+  foldDelay?: number;
+  words?: Words<'title' | 'pct' | 'next' | 'gain' | 'done' | 'todo' | 'complete' | 'allDone' | 'show' | 'hide'>;
+  /** A missing thing (or the hint) was pressed: open the right form. */
+  onPick?: (item: CompletenessItem, cp: CompletenessHandle) => void;
+  /** After ref.complete(id). */
+  onChange?: (items: (CompletenessItem & { done: boolean })[]) => void;
+  /** Reached 100%. */
+  onComplete?: (cp: CompletenessHandle) => void;
+}
+/** <Completeness value={items} onPick={openForm} /> — "Your profile is 60% complete". */
+export const Completeness: React.ForwardRefExoticComponent<CompletenessProps & Ref<CompletenessHandle>>;
+
+/* ---------------- GoalBar ---------------- */
+export interface GoalMilestone { at: number; label?: string }
+export interface GoalBarHandle {
+  readonly value: number;
+  /** Count to a new amount (quiet unless { silent: false }). */
+  set(n: number, options?: { animate?: boolean; silent?: boolean }): GoalBarHandle;
+  update(options: Partial<GoalBarProps>): GoalBarHandle;
+  destroy(): void;
+}
+export interface GoalBarProps extends Omit<HostProps, 'title'> {
+  /** The amount so far; a new value counts to it. */
+  value?: number;
+  /** The goal or the budget (100). */
+  target?: number;
+  /** 'goal' (past the target = good, default) | 'budget' (near = warn, past = bad). */
+  mode?: 'goal' | 'budget';
+  /** budget: the share where it turns amber (0.8). */
+  warnAt?: number;
+  milestones?: GoalMilestone[];
+  /** Where you should be by today (a ghost bar + ahead / behind); null = none. */
+  expected?: number | null;
+  /** Amount → text, e.g. (n) => '฿' + n.toLocaleString(). A new function that writes the same text changes nothing. */
+  format?: (n: number) => string;
+  /** Words above the amount ("December sales"). */
+  title?: string;
+  /** A label for the target under the bar (default true). */
+  showTarget?: boolean;
+  /** goal: glow + confetti when reached (default true). */
+  celebrate?: boolean;
+  words?: Words<'label' | 'of' | 'toGo' | 'reached' | 'overGoal' | 'left' | 'overBudget' | 'target' | 'budget' | 'expected' | 'ahead' | 'behind' | 'onPlan' | 'underPlan' | 'overPlan'>;
+  /** goal: crossed the target going up. */
+  onReach?: (value: number, gb: GoalBarHandle) => void;
+  /** budget: crossed 100% going up. */
+  onOver?: (value: number, gb: GoalBarHandle) => void;
+  /** A milestone was passed going up. */
+  onMilestone?: (milestone: GoalMilestone, gb: GoalBarHandle) => void;
+  /** After ref.set(n, { silent: false }). */
+  onChange?: (value: number) => void;
+}
+/** <GoalBar value={sales} target={60000} /> — an amount counting toward a goal or a budget. */
+export const GoalBar: React.ForwardRefExoticComponent<GoalBarProps & Ref<GoalBarHandle>>;
+
+/* ---------------- UploadQueue ---------------- */
+export type QueueStatus = 'queued' | 'uploading' | 'paused' | 'done' | 'error';
+export interface QueueItem {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  kind: 'image' | 'pdf' | 'sheet' | 'archive' | 'media' | 'doc';
+  status: QueueStatus;
+  /** 0…1. */
+  progress: number;
+  error: string;
+  /** What your upload function resolved with. */
+  result: unknown;
+  file: File | null;
+}
+/** A file, or a row without one ({ name, size, type }) that you drive by hand. */
+export type QueueInput = File | { id?: string | number; name: string; size?: number; type?: string; file?: File };
+export interface QueueUploadContext {
+  /** progress(0…1) or progress(loadedBytes, totalBytes). */
+  progress(fractionOrLoaded: number, total?: number): void;
+  /** Aborts on pause, remove or cancel. */
+  signal: AbortSignal;
+  id: string;
+  /** How far it got before a pause (0…1). */
+  resumeFrom: number;
+  attempt: number;
+}
+export interface QueueTotals { pct: number; done: number; total: number; speed: number; left: number }
+export interface UploadQueueHandle {
+  readonly value: QueueItem[];
+  readonly items: QueueItem[];
+  /** Something is queued or uploading. */
+  readonly busy: boolean;
+  /** Hand it files (a FileList, an array, one file) → the new rows. */
+  add(files: FileList | QueueInput | QueueInput[]): QueueItem[];
+  pause(id: string): UploadQueueHandle;
+  resume(id: string): UploadQueueHandle;
+  retry(id: string): UploadQueueHandle;
+  remove(id: string): UploadQueueHandle;
+  pauseAll(): UploadQueueHandle;
+  resumeAll(): UploadQueueHandle;
+  cancelAll(): UploadQueueHandle;
+  clearDone(): UploadQueueHandle;
+  /** Drive a row by hand (without an upload function). */
+  progress(id: string, fraction: number): UploadQueueHandle;
+  done(id: string, result?: unknown): UploadQueueHandle;
+  fail(id: string, message?: string): UploadQueueHandle;
+  collapse(on?: boolean): UploadQueueHandle;
+  update(options: Partial<UploadQueueProps>): UploadQueueHandle;
+  destroy(): void;
+}
+export interface UploadQueueProps extends HostProps {
+  /** Your upload: resolve when it is stored, throw to fail; stop when signal aborts. Without it, drive rows by hand. */
+  upload?: (file: File | QueueItem, ctx: QueueUploadContext) => Promise<unknown>;
+  /** Uploads at the same time (2). */
+  parallel?: number;
+  /** Finished rows fold into a "5 done" group (default true). */
+  fold?: boolean;
+  /** ms a finished row stays first (1200). */
+  foldDelay?: number;
+  /** Only the header shows; a new value folds / opens the list. */
+  collapsed?: boolean;
+  /** Rows to start with (read once; the list is read-only after that: use ref.add()). */
+  defaultValue?: QueueInput[];
+  /** Bytes → text (default "2.3 MB"). */
+  format?: (bytes: number) => string;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  /** A row was added, removed or changed status (not on every percent). */
+  onChange?: (items: QueueItem[], q: UploadQueueHandle) => void;
+  /** At most once a frame while bytes move. */
+  onProgress?: (items: QueueItem[], totals: QueueTotals, q: UploadQueueHandle) => void;
+  /** Nothing is queued, uploading or paused any more. */
+  onDone?: (items: QueueItem[], q: UploadQueueHandle) => void;
+  onError?: (item: QueueItem, error: unknown, q: UploadQueueHandle) => void;
+}
+/** <UploadQueue ref={q} upload={send} /> then q.current.add(files) — many uploads in one panel. */
+export const UploadQueue: React.ForwardRefExoticComponent<UploadQueueProps & Ref<UploadQueueHandle>>;
+
+/* ---------------- UsageBar ---------------- */
+export interface UsagePart {
+  id: string | number;
+  label?: string;
+  value: number;
+  /** Any CSS colour ('' = the kit's hues in turn). */
+  color?: string;
+}
+export interface UsageBarHandle {
+  readonly value: (UsagePart & { id: string; label: string; color: string })[];
+  readonly used: number;
+  readonly state: 'ok' | 'warn' | 'over';
+  /** New amounts: every part glides to its size. */
+  set(parts: UsagePart[]): UsageBarHandle;
+  /** Light up one part (null = none). */
+  highlight(id: string | number | null): void;
+  update(options: Partial<UsageBarProps>): UsageBarHandle;
+  destroy(): void;
+}
+export interface UsageBarProps extends Omit<HostProps, 'title'> {
+  /** The parts; a new list glides them. */
+  parts?: UsagePart[];
+  /** Same as parts. */
+  value?: UsagePart[];
+  /** The limit (0 = none: the bar is the sum). */
+  total?: number;
+  /** used / total where the summary turns warm (0.85). */
+  warnAt?: number;
+  /** n → text (default bytes → KB / MB / GB). A new function that writes the same text changes nothing. */
+  format?: (n: number) => string;
+  /** A heading above the bar ('Storage'). */
+  title?: string;
+  size?: '' | 'sm' | 'lg';
+  legend?: boolean;
+  summary?: boolean;
+  /** Each part's % in the legend too. */
+  percent?: boolean;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  /** A legend item was clicked (Enter / Space); without it the items only highlight. */
+  onSelect?: (part: UsagePart & { id: string }, u: UsageBarHandle) => void;
+}
+/** <UsageBar parts={parts} total={15e9} /> — how much of a limit is used, and by what. */
+export const UsageBar: React.ForwardRefExoticComponent<UsageBarProps & Ref<UsageBarHandle>>;
+
+/* ---------------- TimeLeft ---------------- */
+export interface TimeLeftHandle {
+  /** ms left (below 0 when late). */
+  readonly left: number;
+  readonly state: 'normal' | 'warn' | 'over' | 'ended';
+  /** 0…1 of the span left. */
+  readonly fraction: number;
+  /** What screen readers hear. */
+  readonly label: string;
+  update(options: Partial<TimeLeftProps>): TimeLeftHandle;
+  start(): TimeLeftHandle;
+  stop(): TimeLeftHandle;
+  destroy(): void;
+}
+export interface TimeLeftProps extends HostProps {
+  /** When the span began (the ring is full here). */
+  start?: Date | string | number;
+  /** When it ends; a new end sweeps the ring. */
+  end: Date | string | number;
+  /** Pretend it is this moment (the clock runs on from it), or a function that returns now in ms. */
+  now?: number | Date | string | (() => number);
+  /** The last part of the span that is "warn" (0.15); above 1 = ms left. */
+  warnAt?: number;
+  /** After the end, count the time late (default true). */
+  overtime?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  /** The line under the ring: your text, false for none, or leave it for "Until 18:00". */
+  label?: string | false;
+  locale?: string;
+  /** How the end is written in the label. */
+  timeFormat?: (end: Date) => string;
+  words?: Partial<Record<string, unknown>>;
+  onWarn?: (t: TimeLeftHandle) => void;
+  /** The time ran out (only when it crosses the end while shown). */
+  onEnd?: (t: TimeLeftHandle) => void;
+  /** Once a minute while late. */
+  onOvertime?: (msLate: number, t: TimeLeftHandle) => void;
+  onTick?: (msLeft: number, t: TimeLeftHandle) => void;
+}
+/** <TimeLeft start={pickupAt} end={returnAt} /> — a ring that empties as the time runs out, then counts the time late. */
+export const TimeLeft: React.ForwardRefExoticComponent<TimeLeftProps & Ref<TimeLeftHandle>>;
+
 export {};

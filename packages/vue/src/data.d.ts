@@ -1238,4 +1238,362 @@ export interface AdSlotProps {
 /** <AdSlot size="leaderboard" :load="getAd" /> — template ref → AdSlotHandle */
 export const AdSlot: GeckoComponent<AdSlotProps>;
 
+/* ---------------- Tracker ---------------- */
+export interface TrackerStage {
+  id: string | number;
+  /** The name (default: the id). */
+  label?: string;
+  /** When it happened ('Mon 10:00'). */
+  time?: string;
+  /** A second line ('Order #1042'). */
+  sub?: string;
+  /** Shown as "Expected by {time}" until the stage is done. */
+  expected?: string;
+  /** 'warn' (late, amber) | 'bad' (a problem, red). */
+  flag?: 'warn' | 'bad' | '' | null;
+  /** The short line that explains the flag. */
+  note?: string;
+}
+export interface TrackerHandle {
+  readonly el: HTMLElement;
+  /** The current stage id. */
+  readonly value: string | number | null;
+  readonly index: number;
+  readonly stage: TrackerStage | null;
+  /** Move to a stage (animated). Quiet unless { silent: false }. */
+  set(id: string | number, options?: { animate?: boolean; silent?: boolean }): TrackerHandle;
+  /** One stage on (emits @change). */
+  next(): TrackerHandle;
+  prev(): TrackerHandle;
+  update(options: Partial<TrackerProps>): TrackerHandle;
+  destroy(): void;
+}
+export interface TrackerProps extends ModelProps<string | number> {
+  stages: TrackerStage[];
+  /** The last stage, once reached, is drawn ticked (true). */
+  finish?: boolean;
+  /** 'auto' (a row when there is room, a list when narrow) | 'horizontal' | 'vertical'. */
+  direction?: 'auto' | 'horizontal' | 'vertical';
+  /** auto: px each stage needs to stay in a row (120). */
+  minStage?: number;
+  size?: '' | 'sm';
+  words?: Words<'label' | 'done' | 'now' | 'todo' | 'warn' | 'bad' | 'expected' | 'moved'>;
+  /** After next() / prev() (a v-model change is quiet). */
+  onChange?: (id: string | number, stage: TrackerStage) => void;
+}
+/** <Tracker v-model="stage" :stages="stages" /> — template ref → TrackerHandle */
+export const Tracker: GeckoComponent<TrackerProps>;
+
+/* ---------------- SegProgress ---------------- */
+export interface SegProgressValue { index: number; fraction: number }
+export interface SegProgressHandle {
+  readonly el: HTMLElement;
+  readonly value: SegProgressValue;
+  readonly index: number;
+  readonly playing: boolean;
+  readonly ended: boolean;
+  /** Go to a step (and how full its bar is). Quiet unless { silent: false }. */
+  set(value: number | SegProgressValue, options?: { animate?: boolean; silent?: boolean }): SegProgressHandle;
+  next(): SegProgressHandle;
+  prev(): SegProgressHandle;
+  play(): SegProgressHandle;
+  pause(): SegProgressHandle;
+  update(options: Partial<SegProgressProps>): SegProgressHandle;
+  destroy(): void;
+}
+export interface SegProgressProps extends ModelProps<number> {
+  /** How many steps (4), or give `steps`. */
+  count?: number;
+  /** Step names, shown after the label and read out. */
+  steps?: string[];
+  /** How full the current bar is (0–1), when duration is 0. */
+  fraction?: number;
+  /** Seconds per step: > 0 fills by itself like stories (0 = you set the fraction). */
+  duration?: number;
+  /** With duration: start playing at once (true). */
+  autoplay?: boolean;
+  /** With duration: play (true) or pause (false). */
+  playing?: boolean;
+  /** With duration: after the last step start again. */
+  loop?: boolean;
+  /** Every bar is a button (arrow keys too). */
+  jump?: boolean;
+  /** The "Step 2 of 4" line (true). */
+  label?: boolean;
+  /** The pause / play button (default: shown when duration > 0). */
+  toggle?: boolean;
+  /** 'media': white bars for on top of a photo or video. */
+  look?: '' | 'media';
+  size?: '' | 'sm' | 'lg';
+  words?: Words<'step' | 'label' | 'steps' | 'goTo' | 'pause' | 'play'>;
+  /** A new step started (by time, a tap, next() or prev()). */
+  onStep?: (index: number, handle: SegProgressHandle) => void;
+  /** The last step is full. */
+  onEnd?: (handle: SegProgressHandle) => void;
+  /** The step changed (not on every frame). */
+  onChange?: (value: SegProgressValue) => void;
+}
+/** <SegProgress v-model="step" :steps="['Bike', 'Dates', 'Pay']" jump /> — template ref → SegProgressHandle */
+export const SegProgress: GeckoComponent<SegProgressProps>;
+
+/* ---------------- Completeness ---------------- */
+export interface CompletenessItem {
+  id: string | number;
+  label?: string;
+  /** Its share of the whole (weights need not add up to 100). */
+  weight?: number;
+  done?: boolean;
+  /** A hint under a missing item. */
+  sub?: string;
+  [key: string]: unknown;
+}
+export interface CompletenessHandle {
+  readonly el: HTMLElement;
+  /** Copies of the items. */
+  readonly value: CompletenessItem[];
+  /** 0–100. */
+  readonly percent: number;
+  readonly folded: boolean;
+  set(items: CompletenessItem[], options?: { animate?: boolean }): CompletenessHandle;
+  /** Mark one done (animates, emits @change). */
+  complete(id: string | number): CompletenessHandle;
+  /** Fold to the badge (only when complete) or open it. */
+  fold(on?: boolean): CompletenessHandle;
+  update(options: Partial<CompletenessProps>): CompletenessHandle;
+  destroy(): void;
+}
+export interface CompletenessProps extends ModelProps<CompletenessItem[]> {
+  /** The heading (default words.title, "Your profile"). */
+  title?: string;
+  /** Ring size in px (64). */
+  size?: number;
+  /** The "next best thing" line (true). */
+  hint?: boolean;
+  /** Glow + confetti at 100 % (true). */
+  celebrate?: boolean;
+  /** At 100 % fold to a compact "Complete" badge (true). */
+  fold?: boolean;
+  /** Seconds before it folds (1.4). */
+  foldDelay?: number;
+  words?: Words<'title' | 'pct' | 'next' | 'gain' | 'done' | 'todo' | 'complete' | 'allDone' | 'show' | 'hide'>;
+  /** A missing item (or the hint) was pressed: open the right form. */
+  onPick?: (item: CompletenessItem, handle: CompletenessHandle) => void;
+  /** After complete(id). */
+  onChange?: (items: CompletenessItem[]) => void;
+  /** Reached 100 %. */
+  onComplete?: (handle: CompletenessHandle) => void;
+}
+/** <Completeness v-model="steps" @pick="(item) => open(item.id)" /> — template ref → CompletenessHandle */
+export const Completeness: GeckoComponent<CompletenessProps>;
+
+/* ---------------- GoalBar ---------------- */
+export interface GoalMilestone { at: number; label?: string }
+export interface GoalBarHandle {
+  readonly el: HTMLElement;
+  readonly value: number;
+  /** Move to a new amount (counts and fills). Quiet unless { silent: false }. */
+  set(value: number, options?: { animate?: boolean; silent?: boolean }): GoalBarHandle;
+  update(options: Partial<GoalBarProps>): GoalBarHandle;
+  destroy(): void;
+}
+export interface GoalBarProps {
+  /** The amount so far (shown; a new one counts and fills to it). */
+  value?: number;
+  /** The goal or the budget (100). */
+  target?: number;
+  /** 'goal': past the target is good · 'budget': near it warns, past it is bad. */
+  mode?: 'goal' | 'budget';
+  /** budget: the share where it turns amber (0.8). */
+  warnAt?: number;
+  milestones?: GoalMilestone[];
+  /** Where you should be by today (a ghost bar + ahead / behind); null = none. */
+  expected?: number | null;
+  /** Amount text, e.g. (n) => '฿' + n.toLocaleString(). */
+  format?: (n: number) => string;
+  /** Words above the amount ('December sales'). */
+  title?: string;
+  /** The target label under the bar (true). */
+  showTarget?: boolean;
+  /** goal: glow + confetti when reached (true). */
+  celebrate?: boolean;
+  words?: Words<'label' | 'of' | 'toGo' | 'reached' | 'overGoal' | 'left' | 'overBudget' | 'target' | 'budget' | 'expected' | 'ahead' | 'behind' | 'onPlan' | 'underPlan' | 'overPlan'>;
+  /** goal: crossed the target going up. */
+  onReach?: (value: number, handle: GoalBarHandle) => void;
+  /** budget: crossed 100 % going up. */
+  onOver?: (value: number, handle: GoalBarHandle) => void;
+  /** A milestone was passed going up. */
+  onMilestone?: (milestone: GoalMilestone, handle: GoalBarHandle) => void;
+  /** After ref.set(n, { silent: false }). */
+  onChange?: (value: number) => void;
+}
+/** <GoalBar :value="sales" :target="60000" :format="baht" /> — template ref → GoalBarHandle */
+export const GoalBar: GeckoComponent<GoalBarProps>;
+
+/* ---------------- UploadQueue ---------------- */
+export type QueueStatus = 'queued' | 'uploading' | 'paused' | 'done' | 'error';
+export interface QueueItem {
+  id: string;
+  name: string;
+  size: number;
+  type: string;
+  kind: 'image' | 'pdf' | 'sheet' | 'archive' | 'media' | 'doc';
+  status: QueueStatus;
+  /** 0–1. */
+  progress: number;
+  error: string;
+  /** What your upload function resolved with. */
+  result: unknown;
+  file: File | null;
+}
+/** A file, or something that describes one (rows you drive by hand). */
+export type QueueInput = File | { name: string; size?: number; type?: string; id?: string | number; file?: File };
+export interface QueueTotals { pct: number; done: number; total: number; speed: number; left: number }
+export interface QueueUploadContext {
+  /** progress(0…1) or progress(loadedBytes, totalBytes). */
+  progress: (loaded: number, total?: number) => void;
+  /** Aborts on pause, remove or cancel. */
+  signal: AbortSignal;
+  id: string;
+  /** How far it got before a pause (0–1). */
+  resumeFrom: number;
+  attempt: number;
+}
+export interface UploadQueueHandle {
+  readonly el: HTMLElement;
+  readonly value: QueueItem[];
+  readonly items: QueueItem[];
+  /** Something is queued or uploading. */
+  readonly busy: boolean;
+  /** Hand it files (a FileList, an array or one file) → the new items. */
+  add(files: FileList | QueueInput | QueueInput[]): QueueItem[];
+  pause(id: string): UploadQueueHandle;
+  resume(id: string): UploadQueueHandle;
+  retry(id: string): UploadQueueHandle;
+  remove(id: string): UploadQueueHandle;
+  pauseAll(): UploadQueueHandle;
+  resumeAll(): UploadQueueHandle;
+  cancelAll(): UploadQueueHandle;
+  clearDone(): UploadQueueHandle;
+  /** Drive a row by hand. */
+  progress(id: string, fraction: number): UploadQueueHandle;
+  done(id: string, result?: unknown): UploadQueueHandle;
+  fail(id: string, message?: string): UploadQueueHandle;
+  collapse(on?: boolean): UploadQueueHandle;
+  update(options: Partial<UploadQueueProps>): UploadQueueHandle;
+  destroy(): void;
+}
+export interface UploadQueueProps {
+  /** Your upload (the File, or the item when you added a description): a promise; call progress(); stop when signal aborts. Without it, drive rows by hand. */
+  upload?: (file: File | QueueItem, context: QueueUploadContext) => Promise<unknown>;
+  /** The first list (only read when it mounts; later use add()). */
+  items?: QueueInput[];
+  /** Uploads at the same time (2). */
+  parallel?: number;
+  /** Finished rows fold into a "5 done" group (true). */
+  fold?: boolean;
+  /** ms a finished row stays first (1200). */
+  foldDelay?: number;
+  /** Only the header shows. */
+  collapsed?: boolean;
+  /** Sizes and speeds (bytes → '2.4 MB'). */
+  format?: (bytes: number) => string;
+  words?: Record<string, string | ((...a: any[]) => string)>;
+  /** An item was added, removed or changed status (not on every percent). */
+  onChange?: (items: QueueItem[], handle: UploadQueueHandle) => void;
+  /** At most once a frame while bytes move. */
+  onProgress?: (items: QueueItem[], totals: QueueTotals, handle: UploadQueueHandle) => void;
+  /** Nothing is queued, uploading or paused any more. */
+  onDone?: (items: QueueItem[], handle: UploadQueueHandle) => void;
+  onError?: (item: QueueItem, error: unknown, handle: UploadQueueHandle) => void;
+}
+/** <UploadQueue ref="queue" :upload="send" @change="(items) => (files = items)" /> — queue.value.add(files); template ref → UploadQueueHandle */
+export const UploadQueue: GeckoComponent<UploadQueueProps>;
+
+/* ---------------- UsageBar ---------------- */
+export interface UsagePart {
+  id: string | number;
+  label?: string;
+  value: number;
+  /** Any CSS colour ('' = the kit's hues in turn). */
+  color?: string;
+}
+export interface UsageBarHandle {
+  readonly el: HTMLElement;
+  readonly value: UsagePart[];
+  readonly used: number;
+  readonly state: 'ok' | 'warn' | 'over';
+  /** New parts: each glides to its size. */
+  set(parts: UsagePart[]): UsageBarHandle;
+  update(options: Partial<UsageBarProps>): UsageBarHandle;
+  /** Light up one part (null = none). */
+  highlight(id: string | number | null): void;
+  destroy(): void;
+}
+export interface UsageBarProps {
+  /** The parts (shown; a new array glides to it). */
+  parts?: UsagePart[];
+  /** The limit (0 / null = none: the bar is the sum of the parts). */
+  total?: number | null;
+  /** used / total where the summary turns warm (0.85). */
+  warnAt?: number;
+  /** Amount text (default bytes → KB / MB / GB). */
+  format?: (n: number) => string;
+  title?: string;
+  size?: '' | 'sm' | 'lg';
+  /** The list of parts under the bar (true). */
+  legend?: boolean;
+  /** The "x of y used · z left" line (true). */
+  summary?: boolean;
+  /** Each part's % in the legend too. */
+  percent?: boolean;
+  words?: Words<'label' | 'used' | 'usedOnly' | 'left' | 'over' | 'full' | 'free' | 'part'>;
+  /** A legend item was pressed (it makes them buttons). */
+  onSelect?: (part: UsagePart, handle: UsageBarHandle) => void;
+}
+/** <UsageBar :parts="parts" :total="15e9" title="Storage" /> — template ref → UsageBarHandle */
+export const UsageBar: GeckoComponent<UsageBarProps>;
+
+/* ---------------- TimeLeft ---------------- */
+export interface TimeLeftHandle {
+  readonly el: HTMLElement;
+  /** ms left (below 0 when late). */
+  readonly left: number;
+  readonly state: 'normal' | 'warn' | 'over' | 'ended';
+  /** 0–1 of the span left. */
+  readonly fraction: number;
+  /** What a screen reader hears. */
+  readonly label: string;
+  update(options: Partial<TimeLeftProps>): TimeLeftHandle;
+  start(): TimeLeftHandle;
+  stop(): TimeLeftHandle;
+  destroy(): void;
+}
+export interface TimeLeftProps {
+  /** When the span began (the ring is full here). */
+  start?: Date | string | number;
+  /** When it ends (the ring is empty here). */
+  end: Date | string | number;
+  /** A clock function, or a moment the clock runs on from (tests, demos). */
+  now?: (() => number) | Date | string | number;
+  /** Warn when this share of the span is left (0.15); above 1 = ms left. */
+  warnAt?: number;
+  /** After the end, count the time late (true); false = stop at "Time's up". */
+  overtime?: boolean;
+  size?: 'sm' | 'md' | 'lg';
+  /** The line under the ring: text, false for none, or leave it for words.label(time). */
+  label?: string | false;
+  locale?: string;
+  /** How the end is written in the label. */
+  timeFormat?: (end: Date) => string;
+  words?: Words<'left' | 'late' | 'ended' | 'over' | 'label' | 'days' | 'hours' | 'minutes' | 'lessThanMinute' | 'leftLong' | 'lateLong' | 'warnSay' | 'endSay'> & { units?: { d?: string; h?: string; m?: string; s?: string } };
+  onWarn?: (handle: TimeLeftHandle) => void;
+  /** The time ran out (only when it crosses the end). */
+  onEnd?: (handle: TimeLeftHandle) => void;
+  /** Once a minute while late. */
+  onOvertime?: (msLate: number, handle: TimeLeftHandle) => void;
+  onTick?: (msLeft: number, handle: TimeLeftHandle) => void;
+}
+/** <TimeLeft :start="pickupAt" :end="returnAt" @end="markLate" /> — template ref → TimeLeftHandle */
+export const TimeLeft: GeckoComponent<TimeLeftProps>;
+
 export {};

@@ -115,13 +115,13 @@ your native shell already pads for the notch. React Native does not draw with HT
 - [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
 - [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -1060,6 +1060,111 @@ A place for an ad that keeps its size from the start, loads when it scrolls near
 - `load(info)` → `{ html }`, `{ image, href, title, text, alt, brand, cta }` or `null` (sync or a promise). `fallback`: `null` folds away, a creative, or `{ href, text, sub }` for an "Advertise here" panel.
 - `lazy`, `margin`, `label`, `target`, `index`, `words`. A new size, label or words redraws it and asks again; a new `load` is used from the next `reload()`.
 - `onImpression(info)` (half on screen for a second, once per ad), `onClick(info)`, `onLoad(info)`, `onError(err)`. `ref` → `{ loaded, state, creative, reload(), el }`.
+
+### Tracker
+
+Where something is on its way, like a parcel tracker: stages behind are ticked, the current one breathes, and the dot
+travels along the line when it moves on.
+
+```tsx
+<Tracker value={booking.stage} onChange={(id) => setStage(id)} stages={[
+  { id: 'booked', label: 'Booked', time: 'Mon 10:00', sub: 'Order #1042' },
+  { id: 'out', label: 'Picked up', time: 'Tue 09:12', flag: 'warn', note: '12 min late' },
+  { id: 'use', label: 'In use', expected: 'Fri 18:00' },
+  { id: 'back', label: 'Returned' },
+]} />
+```
+
+- `value` / `defaultValue`: the current stage id; a new `value` moves there with the motion (it does not call `onChange`).
+- `stages`: `{ id, label, time, sub, expected, flag ('warn' | 'bad'), note }`; new stages, `words` or `size` are applied in place, keeping the stage.
+- `finish` (the last stage is drawn ticked, default `true`), `direction` (`'auto'` `'horizontal'` `'vertical'`), `minStage` (120), `size` (`''` `'sm'`), `words`.
+- `onChange(id, stage)` after `ref.next()` / `ref.prev()`. `ref` → `{ value, index, stage, set(id), next(), prev(), el }`.
+
+### SegProgress
+
+A row of short bars, one per step, like the bars on top of a story ("Step 2 of 4").
+
+```tsx
+<SegProgress steps={['Bike', 'Dates', 'Extras', 'Pay']} value={step} onChange={setStep} jump />
+<SegProgress count={5} duration={5} playing={!paused} look="media" label={false} onEnd={closeStory} />
+```
+
+- `value` / `defaultValue`: the step (0-based); `fraction`: how full the current bar is (0…1) when you drive it. A new `value` goes there quietly.
+- `duration` (seconds per step, > 0 fills by itself), `playing` (a new value plays / pauses), `autoplay`, `loop`.
+- `count` or `steps`, `jump` (tap a bar or use the arrow keys), `label`, `toggle`, `look` (`''` `'media'`), `size` (`''` `'sm'` `'lg'`), `words`.
+- `onChange(index)` when the step changes (a tap, the timer, `ref.next()`), `onStep(index)`, `onEnd()`. `ref` → `{ value, index, playing, ended, set, next(), prev(), play(), pause(), el }`.
+
+### Completeness
+
+"Your profile is 60% complete": a ring that counts, the things that make up the whole and a hint for the next best one.
+
+```tsx
+<Completeness title="Your profile" value={items} onPick={(item) => openForm(item.id)} onComplete={() => toast('All set')} />
+```
+
+- `value` / `defaultValue`: `[{ id, label, weight, done, sub }]` (weights are shares, they need not add up to 100). A new `value` ticks the changed rows with motion and fills the ring.
+- Missing things are buttons: `onPick(item)` (also the hint). At 100% it glows, throws confetti (`celebrate`) and folds to a "Complete" badge (`fold`, `foldDelay`).
+- `title`, `size` (ring px, 64), `hint`, `words`. `onChange(items)` after `ref.complete(id)`, `onComplete()`.
+- `ref` → `{ value, percent, folded, set(items), complete(id), fold(on), el }`.
+
+### GoalBar
+
+An amount counting toward a target, with milestones that light up as the bar passes them.
+
+```tsx
+<GoalBar title="December sales" value={sales} target={60000} expected={30000} format={(n) => '฿' + n.toLocaleString()}
+  milestones={[{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }]} onReach={() => toast('Goal reached')} />
+```
+
+- `value`: a new amount counts up (or down) to it. `target`, `milestones` (`{ at, label }`), `expected` (a ghost bar + ahead / behind).
+- `mode`: `'goal'` (past the target turns green with confetti) or `'budget'` (amber from `warnAt`, red and striped past 100%).
+- `format(n)`: a new arrow function on every render is fine; it draws again only when the text it writes changes (e.g. another currency).
+- `title`, `showTarget`, `celebrate`, `words`. `onReach(value)`, `onOver(value)`, `onMilestone(m)` (not on the first count-up). `ref` → `{ value, set(n), el }`.
+
+### UploadQueue
+
+One panel that looks after many uploads at once: a few run, the rest wait, each row can pause, retry or go.
+
+```tsx
+const queue = useRef<Mounted<UploadQueueHandle>>(null);
+<UploadQueue ref={queue} upload={(file, { progress, signal }) => api.upload(file, { onProgress: progress, signal })}
+  onChange={(items) => setFiles(items)} onDone={() => toast('All uploaded')} />
+<input type="file" multiple onChange={(e) => e.target.files && queue.current?.add(e.target.files)} />
+```
+
+- It is not a drop zone: hand it files with `ref.add(files)` (a FileList, `File[]` or `{ name, size, type }` rows you drive by hand).
+- `upload(file, { progress, signal, id, resumeFrom, attempt })` → a promise; call `progress(0…1)` or `progress(loaded, total)`, stop when `signal` aborts. Give it from the start (it is called through the latest props).
+- The list is read-only: `onChange(items)` (added, removed, a new status), `onProgress(items, { pct, done, total, speed, left })`, `onDone(items)`, `onError(item, error)`. `defaultValue`: rows to start with.
+- `parallel` (2), `fold`, `foldDelay`, `collapsed` (a new value folds / opens the list), `format`, `words`.
+- `ref` → `{ value, busy, add(files), pause(id), resume(id), retry(id), remove(id), pauseAll(), resumeAll(), cancelAll(), clearDone(), progress(id, f), done(id), fail(id, msg), collapse(on), el }`.
+
+### UsageBar
+
+How much of a limit is used and by what: one bar of coloured parts, a legend and "2.4 GB of 15 GB used · 12.6 GB left".
+
+```tsx
+<UsageBar title="Storage" total={15e9} onSelect={(part) => openFolder(part.id)} parts={[
+  { id: 'photos', label: 'Photos', value: 1.2e9 }, { id: 'docs', label: 'Documents', value: 4e8 }, { id: 'video', label: 'Video', value: 3e9 },
+]} />
+```
+
+- `parts` (or `value`): `[{ id, label, value, color }]`; they grow in when the bar first shows, and a new list glides every part to its size.
+- `total` (0 = no limit), `warnAt` (0.85: the summary turns warm; over the limit it turns red), `format` (bytes → KB / MB / GB by default; any count works).
+- `title`, `size` (`''` `'sm'` `'lg'`), `legend`, `summary`, `percent`, `words`. Other props are applied in place.
+- `onSelect(part)`: the legend items become buttons. `ref` → `{ value, used, state, set(parts), highlight(id), el }`.
+
+### TimeLeft
+
+A ring that empties as a span of time runs out (a rental, a booking hold), then counts the time late on a red ring.
+
+```tsx
+<TimeLeft start={booking.pickupAt} end={booking.returnAt} onWarn={() => notify('Almost time')} onEnd={() => setLate(true)} />
+```
+
+- `start`, `end`: a Date, a date string or ms. A new `end` (extend the rental) sweeps the ring back; every prop is applied in place.
+- `warnAt` (0.15 of the span; above 1 = ms left), `overtime` (count the time late, default `true`), `size` (`'sm'` `'md'` `'lg'`), `label` (text, `false`, or "Until 18:00"), `locale`, `timeFormat(date)`, `words`.
+- `now`: pretend it is this moment (ms / Date / string; the clock runs on from it) or a function — handy for tests and demos.
+- `onWarn()`, `onEnd()` (only when it crosses the end), `onOvertime(msLate)` (once a minute), `onTick(msLeft)`. `ref` → `{ left, state, fraction, label, start(), stop(), el }`.
 
 ## Action buttons
 
@@ -2285,6 +2390,27 @@ One main action joined to a ▾ that opens a menu of related actions; with `reme
   `onChange(id, item, handle)`. `icon`, `align` (`'end'` `'start'`), `variant`, `size`, `block`, `words: { more, group }`,
   `onOpen(menu, handle)`, `onClose(handle)`.
 - `ref` → `{ value, isOpen, set(id), open(), close(), main, toggle, el }`.
+
+### BgTask · useBgTask
+
+A card in the corner for a job that keeps running while people go on working: a bar (or a sliding stripe), the time
+left, Cancel; it shrinks to a pill, finishes with a drawn tick and an action, or turns red with Retry.
+
+```tsx
+// as a component: opens when it mounts, goes away when it unmounts (it draws nothing in place)
+{exporting && <BgTask title="Exporting report…" progress={pct} sub={`${done} of ${total} pages`} status={state}
+  action="Open file" onAction={openFile} onClose={() => setExporting(false)} />}
+
+// or started from an event
+const startTask = useBgTask();
+startTask({ title: 'Uploading 40 photos…', run: async (task) => { for (…) { await send(photo); task.progress(i / 40) } } });
+```
+
+- `progress` (0…1, or `null` for "can't tell") and `sub` are applied in place; `status` `'running'` `'done'` `'error'` (with `error`, the message) finishes it; back to `'running'` opens a new card.
+- `minimized` (controlled, with `onMinimizedChange(minimized)`: its own button, the pill, or another card making room) or `defaultMinimized`.
+- Read when it opens: `icon`, `place` (`'end'` `'start'`), `maxCards`, `short`, `eta`, `cancel`, `action`, `doneTitle`, `doneSub`, `autoHide`, `run`, `words`; give it a new `key` for a new task. `onCancel`, `onAction`, `onRetry`, `onDone`, `onFail(message)`, `onClose`.
+- `useBgTask()` → `start(options)` → the task. Cards it started that are still open when the component unmounts are closed, so call it in a layout that stays when tasks should outlive a page.
+- `ref` / the task → `{ status, value, minimized, signal, progress(n, sub), done(), fail(msg), minimize(), expand(), close(), el }`.
 
 ## App shell
 

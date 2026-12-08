@@ -1,7 +1,7 @@
 /* Overlays from @gecko-ui-kit/overlays as Vue components. The vanilla code still opens, places, animates,
    stacks and closes them; your slot content is drawn into them with <Teleport>.
    ShareButton, ReportButton and SplitButton draw their button on the server (same HTML as the vanilla builder) and are wired
-   after mount; FilterBar is a mounted piece; ReportDialog renders nothing itself (it opens reportDialog()).
+   after mount; FilterBar is a mounted piece; ReportDialog renders nothing itself (it opens reportDialog()), nor does BgTask (it opens bgTask() in a corner).
 
    How slot content gets in: each overlay keeps a few empty "holder" elements (display: contents) that Vue
    teleports your content into while they are still off the page. When the overlay opens, the holders are moved
@@ -947,3 +947,103 @@ export const SplitButton = wired('SplitButton', {
     return true;
   },
 });
+
+/* ---------------- background task ---------------- */
+const BGT_OPTS = ['title', 'sub', 'progress', 'icon', 'place', 'maxCards', 'short', 'eta', 'cancel', 'action', 'doneTitle', 'doneSub', 'autoHide', 'words'];
+const BGT_EVENTS = ['onCancel', 'onAction', 'onRetry', 'onDone', 'onFail'];
+/**
+ * <BgTask v-if="exporting" title="Exporting report…" :progress="done / total" :sub="`${done} of ${total} pages`"
+ *         :status="failed ? 'error' : done === total ? 'done' : 'running'" error="The server is busy" action="Open file"
+ *         v-model:minimized="small" @action="openFile" @close="exporting = false" />
+ * The card in the corner for a job that keeps running while people go on working (bgTask() from
+ * @gecko-ui-kit/overlays): a bar (a percent, or a sliding stripe while `progress` is null), a line under it with the
+ * time left, Cancel, a minimise button that shrinks it into a pill. It renders nothing where it is placed: it opens
+ * when the component mounts (in the browser) and is removed at once when it unmounts.
+ * - progress (0–1 or null) and sub follow the props while it runs.
+ * - status: 'running' | 'done' (the tick draws, the action button shows, it hides by itself after auto-hide ms) |
+ *   'error' (red, with `error` as the reason, and Retry when there is a @retry or `run`).
+ * - v-model:minimized: the pill (also set when the person minimises it, or when too many cards share a corner).
+ * - v-model:open (optional, open by default): closing from inside (✕, Cancel, the action, auto-hide) sets it to false
+ *   and calls @close(task); open = false closes it (no events); true again starts a new card.
+ * - run(task) → promise: finishes or fails on its own when it settles (task.signal aborts on Cancel).
+ * - title, icon, place ('end' | 'start'), max-cards, short, eta, cancel, action, done-title, done-sub, auto-hide, words
+ *   are read when the card opens.
+ * @cancel(task), @action(task), @retry(task), @done(task), @fail(message, task), @close(task).
+ * Template ref → { status, value, minimized, signal, progress(n, sub), done(), fail(msg), minimize(), expand(), close(), el }.
+ */
+export const BgTask = defineComponent({
+  name: 'BgTask',
+  inheritAttrs: false,
+  props: {
+    ...anyProps('title', 'sub', 'progress', 'icon', 'place', 'maxCards', 'short', 'action', 'doneTitle', 'doneSub', 'autoHide', 'words', 'status', 'error', 'run'),
+    eta: B, cancel: B, minimized: B, open: B,
+    onCancel: Function, onAction: Function, onRetry: Function, onDone: Function, onFail: Function, onClose: Function,
+    'onUpdate:open': Function, 'onUpdate:minimized': Function,
+  },
+  setup(props, { expose }) {
+    const client = useClient();
+    let cur = null, mo = null, min = false;
+    expose(handleRef(() => cur, { get value() { return cur?.el ?? null; } }));
+    const finish = (t, s) => {
+      if (s === 'done' && t.status === 'running') t.done({ title: props.doneTitle || undefined, sub: props.doneSub, action: props.action, autoHide: props.autoHide });
+      else if (s === 'error' && t.status === 'running') t.fail(props.error == null ? '' : String(props.error));
+    };
+    const start = () => {
+      const o = pick(props, BGT_OPTS);
+      if (props.minimized !== undefined) o.minimized = props.minimized;
+      for (const k of BGT_EVENTS) if (props[k]) o[k] = (...a) => props[k]?.(...a);
+      if (props.run) o.run = (t) => props.run?.(t);
+      let t = null;
+      o.onClose = (task) => {
+        if (cur !== task) return;   // closed by the app (open = false) or unmounted: no events
+        cur = null; stopWatch();
+        props['onUpdate:open']?.(false);
+        props.onClose?.(task);
+      };
+      t = cur = O.bgTask(o);
+      min = t.minimized;
+      // the vanilla card has no callback for minimise / expand: follow its class
+      mo = typeof MutationObserver === 'function' ? new MutationObserver(() => {
+        if (cur !== t || t.minimized === min) return;
+        min = t.minimized;
+        props['onUpdate:minimized']?.(min);
+      }) : null;
+      mo?.observe(t.el, { attributes: true, attributeFilter: ['class'] });
+      finish(t, props.status);
+    };
+    const stopWatch = () => { mo?.disconnect(); mo = null; };
+    const close = () => { const t = cur; cur = null; stopWatch(); t?.close(); };
+    const drop = () => { const t = cur; cur = null; stopWatch(); t?.destroy(); };
+
+    watch(() => client.value && props.open !== false, (v) => (v ? (cur || start()) : close()));
+    watch(() => [props.progress, props.sub], ([p, s], [p0, s0]) => {
+      const t = cur; if (!t || t.status !== 'running') return;
+      if (p === p0 && s === s0) return;
+      t.progress(p === undefined ? t.value : p, s === s0 ? undefined : (s ?? ''));
+    });
+    watch(() => props.status, (s) => { if (cur) finish(cur, s); });
+    watch(() => props.minimized, (m) => {
+      const t = cur; if (!t || m === undefined || m === t.minimized) return;
+      min = !!m;
+      if (m) t.minimize(); else t.expand();
+    });
+    onBeforeUnmount(drop);
+    return () => null;
+  },
+});
+
+/**
+ * const start = useBgTask();   (in setup)   …   const task = start({ title: 'Exporting report…', run: async (t) => { … t.progress(0.5) } })
+ * Opens a background-task card from code (same options and handle as bgTask() from @gecko-ui-kit/overlays; title and
+ * texts are shown as plain text). Cards still open when the component unmounts are removed (their signal aborts);
+ * for a job that must outlive the component, call bgTask() from @gecko-ui-kit/overlays instead.
+ */
+export function useBgTask() {
+  const open = new Set();
+  onBeforeUnmount(() => { [...open].forEach((t) => t.destroy()); open.clear(); });
+  return (opts = {}) => {
+    const t = O.bgTask({ ...opts, onClose: (task) => { open.delete(task); opts.onClose?.(task); } });
+    if (t.status !== 'closed') open.add(t);
+    return t;
+  };
+}

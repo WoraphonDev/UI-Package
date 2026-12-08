@@ -753,4 +753,186 @@ export default [
       if (!t.$('.gk-ad.gk-ad--infeed.gk-is-shown')) return 'a new size did not redraw';
     },
   },
+  /* ---------- progress pieces ---------- */
+  {
+    name: 'Tracker · v-model, next(), new stages in place',
+    template: `<Tracker ref="tr" v-model="stage" :stages="stages" class="mine" @change="(id, s) => log('change', id, s.label)" /><output>{{ stage }}</output>`,
+    setup: () => ({
+      tr: ref<any>(null), stage: ref<string | number>('out'),
+      stages: ref<any[]>([
+        { id: 'booked', label: 'Booked', time: 'Mon 10:00', sub: 'Booking #1042' },
+        { id: 'out', label: 'Picked up', time: 'Tue 09:12' },
+        { id: 'use', label: 'In use', expected: 'Fri 18:00' },
+        { id: 'back', label: 'Returned' },
+      ]),
+    }),
+    async check(root, t) {
+      const now = () => t.$('.gk-trk__stage[aria-current="step"] .gk-trk__label')?.textContent;
+      if (t.$$('.gk-trk .gk-trk__stage').length !== 4 || !t.$('.gk-trk__exp')) return 'markup differs from tracker()';
+      if (!t.$('[data-gecko="Tracker"] > div.mine > .gk-trk')) return 'class not on the element';
+      if (now() !== 'Picked up' || !t.$('.gk-trk__stage[data-i="0"].gk-is-done')) return 'v-model not applied: ' + now();
+      t.state.tr.value.next(); await t.sleep(1000); await t.tick();
+      if (t.$('output')!.textContent !== 'use' || JSON.stringify(t.logged[0]) !== '["change","use","In use"]') return 'next() did not reach v-model: ' + JSON.stringify(t.logged);
+      if (now() !== 'In use') return 'next() did not move the dot';
+      const box = t.$('.gk-trk');
+      t.state.stage.value = 'booked'; await t.tick(); await t.sleep(1000);
+      if (now() !== 'Booked' || t.$('.gk-trk') !== box) return 'a new v-model did not move it in place: ' + now();
+      if (t.logged.length !== 1) return '@change fired for a v-model change';
+      t.state.stages.value = t.state.stages.value.map((s: any) => (s.id === 'out' ? { ...s, flag: 'warn', note: '12 min late' } : s)); await t.tick(); await t.sleep(200);
+      if (!t.$('.gk-trk__stage.gk-is-warn .gk-trk__note') || now() !== 'Booked') return 'new stages not drawn, or the stage was lost';
+      t.state.stage.value = 'back'; await t.tick(); await t.sleep(1100);
+      if (!t.$('.gk-trk.gk-is-finished') || !t.$('.gk-trk__stage[data-i="3"].gk-is-done')) return 'the last stage is not drawn finished';
+    },
+  },
+  {
+    name: 'SegProgress · v-model, fraction, tap and arrow keys',
+    template: `<SegProgress v-model="step" :steps="['Bike', 'Dates', 'Extras', 'Pay']" jump :fraction="0.5" @step="(i) => log('step', i)" /><output>{{ step }}</output>`,
+    setup: () => ({ step: ref(1) }),
+    async check(root, t) {
+      const segs = () => t.$$('.gk-sgp__seg');
+      const track = t.$('.gk-sgp__track');
+      if (segs().length !== 4 || t.$$('.gk-sgp__hit').length !== 4) return 'markup differs from segProgress()';
+      if (!segs()[0].classList.contains('gk-is-done') || !segs()[1].classList.contains('gk-is-now')) return 'v-model not applied';
+      if (track?.getAttribute('aria-valuenow') !== '38') return 'fraction not applied: ' + track?.getAttribute('aria-valuenow');
+      await t.click(t.$$('.gk-sgp__hit')[3]); await t.tick();
+      if (t.$('output')!.textContent !== '3' || JSON.stringify(t.logged) !== '[["step",3]]') return 'a tap did not reach v-model: ' + JSON.stringify(t.logged);
+      await t.key(t.$$('.gk-sgp__hit')[3], 'ArrowLeft'); await t.tick();
+      if (t.$('output')!.textContent !== '2' || !segs()[2].classList.contains('gk-is-now')) return 'ArrowLeft did not go back';
+      t.state.step.value = 0; await t.tick(); await t.sleep(400);
+      if (!segs()[0].classList.contains('gk-is-now') || !/Step 1 of 4: Bike/.test(track!.getAttribute('aria-valuetext') || '')) return 'a new v-model not applied: ' + track!.getAttribute('aria-valuetext');
+      if (t.$('.gk-sgp__track') !== track) return 'drawn again for a new value';
+      if (t.logged.length !== 2) return '@step fired for a v-model change: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
+    name: 'SegProgress · timed, playing prop, @end',
+    template: `<SegProgress v-model="i" :count="3" :duration="0.2" :playing="playing" @end="log('end')" /><output>{{ i }}</output>`,
+    setup: () => ({ i: ref(0), playing: ref(false) }),
+    async check(root, t) {
+      if (!t.$('.gk-sgp.gk-is-paused') || !t.$('.gk-sgp__toggle')) return 'playing=false should start paused with a toggle';
+      await t.sleep(300);
+      if (t.$('output')!.textContent !== '0') return 'it ran while paused';
+      t.state.playing.value = true; await t.tick(); await t.sleep(1000);
+      if (t.$('output')!.textContent !== '2' || JSON.stringify(t.logged) !== '[["end"]]') return 'did not play to the end: ' + t.$('output')!.textContent + JSON.stringify(t.logged);
+      if (!t.$$('.gk-sgp__seg')[2].classList.contains('gk-is-done')) return 'last bar not full';
+      await t.click('.gk-sgp__toggle'); await t.tick();
+      if (t.$('output')!.textContent !== '0') return 'play after the end did not start again';
+    },
+  },
+  {
+    name: 'Completeness · v-model, @pick + complete(), 100 %',
+    template: `<Completeness ref="cp" v-model="items" title="Rider profile" :fold-delay="0.2" @pick="pick" @complete="log('complete')" />
+      <output>{{ items.filter((x) => x.done).length }}</output>`,
+    setup: ({ log }) => ({
+      cp: ref<any>(null),
+      items: ref<any[]>([
+        { id: 'phone', label: 'Verify your phone', weight: 20, done: true },
+        { id: 'photo', label: 'Add a photo', weight: 30, sub: 'A clear face helps owners trust you' },
+        { id: 'id', label: 'Upload your ID', weight: 50 },
+      ]),
+      pick: (item: any, cp: any) => { log('pick', item.id); cp.complete(item.id); },
+    }),
+    async check(root, t) {
+      await t.sleep(800);
+      if (t.$$('.gk-cpl .gk-cpl__row').length !== 3 || t.$$('button.gk-cpl__go').length !== 2) return 'markup differs from completeness()';
+      if (t.$('.gk-cpl__num')?.textContent !== '20') return 'ring not at 20: ' + t.$('.gk-cpl__num')?.textContent;
+      if (!/Upload your ID: \+50%/.test(t.$('.gk-cpl__hinttext')?.textContent || '')) return 'hint wrong: ' + t.$('.gk-cpl__hinttext')?.textContent;
+      const card = t.$('.gk-cpl');
+      await t.click('button.gk-cpl__go[data-id="photo"]'); await t.tick(); await t.sleep(700);
+      if (JSON.stringify(t.logged[0]) !== '["pick","photo"]' || t.$('output')!.textContent !== '2') return 'pick + complete() did not reach v-model: ' + JSON.stringify(t.logged);
+      if (t.state.cp.value.percent !== 50 || t.$('.gk-cpl__num')?.textContent !== '50') return 'ring not at 50';
+      t.state.items.value = t.state.items.value.map((x: any) => ({ ...x, done: true })); await t.tick(); await t.sleep(1300);
+      if (t.$('.gk-cpl') !== card) return 'drawn again for a new value';
+      if (!t.$('.gk-cpl.gk-is-complete.gk-is-folded')) return 'did not complete and fold';
+      if (!t.logged.some((x) => x[0] === 'complete')) return '@complete not called';
+      await t.click('.gk-cpl__toggle'); await t.sleep(500);
+      if (t.$('.gk-cpl.gk-is-folded')) return 'the badge did not open again';
+    },
+  },
+  {
+    name: 'GoalBar · value counts up, milestones, reach',
+    template: `<GoalBar :value="sales" :target="60000" :milestones="[{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }]" :format="(n) => '฿' + n.toLocaleString('en-US')"
+        title="December rentals" @milestone="(m) => log('milestone', m.label)" @reach="(v) => log('reach', v)" />
+      <button type="button" class="add" @click="sales += 25000">Add</button>`,
+    setup: () => ({ sales: ref(30000) }),
+    async check(root, t) {
+      await t.sleep(1000);
+      const box = t.$('.gk-goal.gk-goal--goal');
+      if (!box || t.$$('.gk-goal__pin').length !== 2 || t.$('.gk-goal__title')?.textContent !== 'December rentals') return 'markup differs from goalBar()';
+      if (t.$('.gk-goal__amt')?.textContent !== '฿30,000' || t.$$('.gk-goal__pin.gk-is-lit').length !== 1) return 'first value wrong: ' + t.$('.gk-goal__amt')?.textContent;
+      if (t.logged.length) return 'callbacks fired on the first count-up';
+      await t.click('.add'); await t.tick(); await t.sleep(1100);
+      if (t.$('.gk-goal__amt')?.textContent !== '฿55,000' || JSON.stringify(t.logged) !== '[["milestone","Silver"]]') return 'a new value did not count up: ' + JSON.stringify(t.logged);
+      await t.click('.add'); await t.tick(); await t.sleep(1100);
+      if (JSON.stringify(t.logged[1]) !== '["reach",80000]' || !t.$('.gk-goal__lab--target.gk-is-lit')) return 'reach not fired: ' + JSON.stringify(t.logged);
+      if (t.$('.gk-goal') !== box) return 'drawn again for a new value';
+    },
+  },
+  {
+    name: 'UploadQueue · add by ref, remove, @change and @done',
+    template: `<UploadQueue ref="q" :upload="upload" :parallel="1" :collapsed="small" @change="(items) => log('change', items.map((x) => x.status).join())" @done="(items) => log('done', items.length, items[0].result)" />
+      <button type="button" class="add" @click="q.add([{ name: 'contract.pdf', size: 240000, type: 'application/pdf' }, { name: 'bike-front.jpg', size: 1200000, type: 'image/jpeg' }])">Add</button>`,
+    setup: () => ({
+      q: ref<any>(null), small: ref(false),
+      upload: (file: { name: string }, { progress }: { progress: (f: number) => void }) => new Promise((res) => {
+        let f = 0;
+        const id = setInterval(() => { f += 0.25; progress(f); if (f >= 1) { clearInterval(id); res('/files/' + file.name); } }, 60);
+      }),
+    }),
+    async check(root, t) {
+      const panel = t.$('.gk-upq');
+      if (!panel || t.$$('.gk-upq__row').length) return 'markup differs from uploadQueue()';
+      await t.click('.add'); await t.tick();
+      if (t.$$('.gk-upq__list .gk-upq__row').length !== 2) return 'add() did not add two rows';
+      if (JSON.stringify(t.logged.slice(0, 2)) !== '[["change","queued,queued"],["change","uploading,queued"]]') return '@change wrong: ' + JSON.stringify(t.logged);
+      await t.click(t.$$('.gk-upq__row')[1].querySelector('[data-a="remove"]')); await t.tick();
+      if (JSON.stringify(t.logged[2]) !== '["change","uploading"]') return 'remove did not report: ' + JSON.stringify(t.logged);
+      await t.sleep(700);
+      if (!t.logged.some((x) => x[0] === 'done' && x[1] === 1 && x[2] === '/files/contract.pdf')) return '@done not called with the result: ' + JSON.stringify(t.logged);
+      if (t.state.q.value.items[0]?.status !== 'done') return 'ref items wrong';
+      t.state.small.value = true; await t.tick(); await t.sleep(500);
+      if (t.$('.gk-upq') !== panel || !panel.classList.contains('gk-is-collapsed')) return 'collapsed did not fold it in place';
+    },
+  },
+  {
+    name: 'UsageBar · parts glide, @select, warn and over',
+    template: `<UsageBar :parts="parts" :total="total" title="Storage" @select="(p) => log('select', p.id)" />`,
+    setup: () => ({
+      parts: ref<any[]>([{ id: 'photos', label: 'Photos', value: 4e9 }, { id: 'docs', label: 'Documents', value: 1e9 }]),
+      total: ref(15e9),
+    }),
+    async check(root, t) {
+      await t.sleep(900);
+      const box = t.$('.gk-usage');
+      if (!box || t.$$('.gk-usage__seg').length !== 2 || t.$$('button.gk-usage__item').length !== 2) return 'markup differs from usageBar()';
+      if (!/4\.7 GB of 14 GB used/.test(t.$('.gk-usage__main')?.textContent || '')) return 'summary wrong: ' + t.$('.gk-usage__main')?.textContent;
+      await t.click('button.gk-usage__item[data-id="docs"]');
+      if (JSON.stringify(t.logged) !== '[["select","docs"]]') return '@select not called';
+      t.state.parts.value = [...t.state.parts.value, { id: 'video', label: 'Video', value: 9e9 }]; await t.tick(); await t.sleep(600);
+      if (t.$('.gk-usage') !== box || t.$$('.gk-usage__seg').length !== 3) return 'new parts not applied in place';
+      if (!box.classList.contains('gk-is-warn')) return 'not warm near the limit';
+      t.state.total.value = 12e9; await t.tick(); await t.sleep(300);
+      if (!box.classList.contains('gk-is-over') || !/over the limit/.test(t.$('.gk-usage__tail')?.textContent || '')) return 'a lower total did not turn it over';
+    },
+  },
+  {
+    name: 'TimeLeft · fake clock, warn, end, extend',
+    template: `<TimeLeft :start="start" :end="end" :now="now" :time-format="() => '18:00'" @warn="log('warn')" @end="log('end')" />`,
+    setup: () => {
+      const now = Date.UTC(2026, 11, 8, 12);
+      return { now, start: ref(now - 50 * 60e3), end: ref(now + 10 * 60e3) };
+    },
+    async check(root, t) {
+      const box = t.$('.gk-tleft.gk-tleft--md');
+      if (!box || !t.$('.gk-tleft .gk-ring')) return 'markup differs from timeLeft()';
+      if (!/^(10:00|9:5\d)$/.test(t.$('.gk-tleft__time')?.textContent || '') || t.$('.gk-tleft__label')?.textContent !== 'Until 18:00') return 'first paint wrong: ' + t.$('.gk-tleft__time')?.textContent;
+      if (box.classList.contains('gk-is-warn') || t.logged.length) return 'should start normal';
+      t.state.end.value = t.state.now + 5 * 60e3; await t.tick(); await t.sleep(200);
+      if (!box.classList.contains('gk-is-warn') || JSON.stringify(t.logged) !== '[["warn"]]') return 'a nearer end did not warn: ' + JSON.stringify(t.logged);
+      t.state.end.value = t.state.now - 2 * 60e3; await t.tick(); await t.sleep(200);
+      if (!box.classList.contains('gk-is-over') || t.$('.gk-tleft__time')?.textContent !== '+2m' || JSON.stringify(t.logged[1]) !== '["end"]') return 'a past end did not run late: ' + t.$('.gk-tleft__time')?.textContent;
+      t.state.end.value = t.state.now + 30 * 60e3; await t.tick(); await t.sleep(1000);
+      if (box.classList.contains('gk-is-over') || box.classList.contains('gk-is-warn') || t.$('.gk-tleft') !== box) return 'extending did not calm it in place';
+    },
+  },
 ] satisfies Fixture[];

@@ -4,6 +4,8 @@ import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
   Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
   Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
+  Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft,
+  type TrackerHandle, type SegProgressHandle, type CompletenessHandle, type CompletenessItem, type GoalBarHandle, type UploadQueueHandle, type QueueItem, type UsageBarHandle, type TimeLeftHandle,
   type ChecklistItem, type ChecklistHandle, type GanttTask, type GanttHandle, type PriceSummaryHandle, type ReviewSummaryHandle, type ListingCardHandle, type ListingGridHandle, type ListingItem, type SellerBadgeHandle, type AdSlotHandle,
   type ChatHandle, type CountdownHandle, type CompareTableHandle, type ChatMessage,
   type AccordionHandle, type CarouselHandle, type KanbanHandle, type PaginationHandle, type VirtualListHandle, type SwipeHandle,
@@ -31,6 +33,14 @@ const lcd = ref<ListingCardHandle>(); lcd.value?.setSaved(true, { silent: true }
 const lgr = ref<ListingGridHandle>(); lgr.value?.reset([]).append(results.value);
 const slb = ref<SellerBadgeHandle>(); slb.value?.setFollowing(true);
 const ads = ref<AdSlotHandle>(); ads.value?.reload().update({ size: 'infeed' });
+const stage = ref<string | number>('out'), step = ref(0), profile = ref<CompletenessItem[]>([{ id: 'phone', label: 'Verify phone', weight: 20, done: true }]), uploads = ref<QueueItem[]>([]);
+const trk = ref<TrackerHandle>(); trk.value?.next().prev().set('back', { silent: false });
+const sgp = ref<SegProgressHandle>(); sgp.value?.set({ index: 1, fraction: 0.5 }).play().pause();
+const cpl = ref<CompletenessHandle>(); cpl.value?.complete('photo').fold(false);
+const gbr = ref<GoalBarHandle>(); gbr.value?.set(42000, { silent: false }).update({ target: 70000 });
+const upq = ref<UploadQueueHandle>(); upq.value?.add([{ name: 'contract.pdf', size: 2.4e6, type: 'application/pdf' }]); upq.value?.pauseAll().collapse(true);
+const usg = ref<UsageBarHandle>(); usg.value?.set([{ id: 'photos', value: 1e9 }]).update({ total: 2e9 });
+const tlf = ref<TimeLeftHandle>(); tlf.value?.stop().start().update({ end: Date.now() + 3600e3 });
 
 export const uses = [
   <Accordion modelValue={open.value} onUpdate:modelValue={(v: (string | number)[]) => (open.value = v)} items={[{ id: 'pay', title: 'Payment', sub: 'Cash or card' }]} multiple look="cards"
@@ -84,4 +94,24 @@ export const uses = [
   <ListingCard title="X" layout="tile" />,
   // @ts-expect-error a seller needs a name
   <SellerBadge verified />,
+  <Tracker modelValue={stage.value} onUpdate:modelValue={(v: string | number) => (stage.value = v)} stages={[{ id: 'booked', label: 'Booked', time: 'Mon 10:00' }, { id: 'out', label: 'Picked up', flag: 'warn', note: '12 min late' }, { id: 'back', label: 'Returned', expected: 'Fri 18:00' }]}
+    finish direction="auto" minStage={110} size="sm" words={{ expected: 'Due {time}', moved: (v: { label: string }) => `Now ${v.label}` }} onChange={(id, s) => String(id) + s.label} />,
+  <SegProgress modelValue={step.value} onUpdate:modelValue={(v: number) => (step.value = v)} steps={['Bike', 'Dates', 'Pay']} fraction={0.4} duration={5} autoplay playing={false} loop jump label toggle look="media" size="lg"
+    words={{ step: 'ขั้น {n} / {total}' }} onStep={(i, sp) => sp.index + i} onEnd={(sp) => sp.play()} onChange={(v) => v.index + v.fraction} />,
+  <Completeness modelValue={profile.value} onUpdate:modelValue={(v: CompletenessItem[]) => (profile.value = v)} title="Your profile" size={72} hint celebrate={false} fold foldDelay={2}
+    words={{ pct: '{p}% เสร็จ' }} onPick={(item, cp) => cp.complete(item.id)} onComplete={(cp) => cp.percent} onChange={(items) => items.length} />,
+  <GoalBar value={42500} target={60000} mode="budget" warnAt={0.9} milestones={[{ at: 20000, label: 'Bronze' }]} expected={30000} format={(n) => `฿${n}`} title="December" showTarget={false} celebrate
+    onReach={(v, gb) => gb.value + v} onOver={(v) => v} onMilestone={(m) => m.at} onChange={(v) => v} />,
+  <UploadQueue upload={(file, { progress, signal }) => { progress(0.5); return Promise.resolve(signal.aborted ? null : file); }} items={[{ name: 'a.jpg', size: 1000 }]} parallel={3} fold={false} foldDelay={800} collapsed
+    format={(b) => `${b} B`} words={{ label: 'อัปโหลด' }} onChange={(items) => (uploads.value = items)} onProgress={(items, totals) => totals.pct} onDone={(items, q) => q.clearDone()} onError={(item, err) => item.name + String(err)} />,
+  <UsageBar parts={[{ id: 'photos', label: 'Photos', value: 4.2e9, color: 'var(--gk-hue-teal)' }]} total={15e9} warnAt={0.9} format={(n) => `${n}`} title="Storage" size="lg" legend summary={false} percent
+    words={{ free: 'ว่าง' }} onSelect={(part, u) => u.highlight(part.id)} />,
+  <TimeLeft start="2026-12-08T09:00" end={new Date()} now={() => Date.now()} warnAt={30 * 60e3} overtime={false} size="lg" label={false} locale="th-TH" timeFormat={(d) => d.toISOString()}
+    words={{ left: 'เหลือ', units: { d: 'ว' } }} onWarn={(tl) => tl.state} onEnd={(tl) => tl.left} onOvertime={(ms, tl) => ms + tl.fraction} onTick={(ms) => ms} />,
+  // @ts-expect-error a tracker needs its stages
+  <Tracker modelValue="out" />,
+  // @ts-expect-error mode is goal or budget
+  <GoalBar value={1} mode="savings" />,
+  // @ts-expect-error a time-left ring needs its end
+  <TimeLeft start={0} />,
 ];

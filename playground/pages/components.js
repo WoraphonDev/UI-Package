@@ -2062,6 +2062,196 @@ const SP_T = {
 const SP_EXPORT = [{ id: 'csv', label: 'Export CSV', icon: 'table' }, { id: 'pdf', label: 'Export PDF', icon: 'file' }, { id: 'print', label: 'Print', icon: 'printer' }, '-', { label: 'Share', section: true }, { id: 'mail', label: 'Email to owner', icon: 'mail' }];
 const spItemsCode = (items, pad = '    ') => `[\n${items.map((it) => (it === '-' ? `${pad}'-',` : `${pad}${obj(it)},`)).join('\n')}\n${pad.slice(2)}]`;
 
+/* ======================= Progress: tracker, segmented, completeness, goal, background task, upload queue, usage, time left (0.38.0) ======================= */
+/* ======== (a) data constants: paste above `export default {` in playground/pages/components.js ======== */
+
+/* progress pages (tracker, segbar, completeness, goal): small helpers */
+const hWordsLit = (w, pad = '  ') => `{\n${pad}  ${Object.entries(w).map(([k, v]) => `${k}: ${q(v)}`).join(`,\n${pad}  `)},\n${pad}}`;
+const hBaht = (n) => `฿${Math.round(n).toLocaleString('en-US')}`;
+
+/* status tracker page data */
+const TK_TH = { label: 'สถานะการเช่า', done: 'เสร็จแล้ว', now: 'ตอนนี้', todo: 'ยังไม่ถึง', warn: 'ล่าช้า', bad: 'มีปัญหา', expected: 'คาดว่าภายใน {time}', moved: 'ตอนนี้: {label}' };
+const TK_RENT = {
+  en: [['booked', 'Booked', 'Mon 3 Dec, 10:24', 'Honda Click 125'], ['out', 'Picked up', 'Tue 4 Dec, 09:12', 'Nimman shop, Chiang Mai'], ['use', 'In use', 'Since Tue 09:12', '3 days left'], ['back', 'Returned', 'Due Fri 7 Dec, 18:00', 'Same shop']],
+  th: [['booked', 'จองแล้ว', 'จ. 3 ธ.ค. 10:24', 'ฮอนด้า คลิก 125'], ['out', 'รับรถแล้ว', 'อ. 4 ธ.ค. 09:12', 'ร้านนิมมาน เชียงใหม่'], ['use', 'กำลังใช้งาน', 'ตั้งแต่ อ. 09:12', 'เหลืออีก 3 วัน'], ['back', 'คืนรถแล้ว', 'กำหนด ศ. 7 ธ.ค. 18:00', 'ร้านเดิม']],
+};
+const TK_LATE = { en: '25 min late', th: 'ช้าไป 25 นาที' };
+const tkRent = (c) => TK_RENT[c.lang].map(([id, label, time, sub]) => ({ id, label, time, sub, ...(c.late && id === 'out' ? { flag: 'warn', note: TK_LATE[c.lang] } : {}) }));
+const TK_SHIP = [
+  { id: 'ordered', label: 'Ordered', time: 'Sat 10:02', sub: 'Sony A7 IV kit, 5 days' },
+  { id: 'packed', label: 'Packed', time: 'Sat 14:40', sub: 'Phuket Camera Rent' },
+  { id: 'out', label: 'Out for delivery', time: 'Sun 08:15', expected: 'Sun 12:00' },
+  { id: 'done', label: 'Delivered', expected: 'Sun 12:00', sub: 'Patong, Phuket' },
+];
+const TK_ISSUE = { warn: 'Rain on the road: about 30 min late', bad: 'Address not found: call the rider' };
+const tkShip = (c) => TK_SHIP.map((s) => {
+  const t = { ...s };
+  if (!c.expected) delete t.expected;
+  if (s.id === 'out' && c.issue) { t.flag = c.issue; t.note = TK_ISSUE[c.issue]; }
+  return t;
+});
+
+/* segmented progress page data */
+const SGB_SLIDES = [
+  { en: 'Honda Click 125 · front', th: 'ฮอนด้า คลิก 125 · ด้านหน้า', ic: 'moto', bg: 'linear-gradient(135deg,#2b5876,#4e4376)' },
+  { en: 'Under-seat storage fits a helmet', th: 'ใต้เบาะใส่หมวกได้หนึ่งใบ', ic: 'box', bg: 'linear-gradient(135deg,#355c4a,#0f9f9a)' },
+  { en: 'Two helmets come with it', th: 'มีหมวกกันน็อกให้สองใบ', ic: 'user', bg: 'linear-gradient(135deg,#8e3b5f,#e25577)' },
+  { en: 'Pick up in Nimman, Chiang Mai', th: 'รับรถที่นิมมาน เชียงใหม่', ic: 'pin', bg: 'linear-gradient(135deg,#7a4b12,#e39a14)' },
+  { en: '฿250 a day, deposit ฿1,000', th: 'วันละ ฿250 มัดจำ ฿1,000', ic: 'wallet', bg: 'linear-gradient(135deg,#3b3f8f,#5b4cf0)' },
+];
+const SGB_STEPS = { en: ['Bike', 'Dates', 'Extras', 'Pay'], th: ['เลือกรถ', 'วันที่', 'ของเสริม', 'ชำระเงิน'] };
+const SGB_TH = { step: 'ขั้นที่ {n} จาก {total}', label: 'ความคืบหน้าการจอง', steps: 'ขั้นตอน', goTo: 'ไปขั้นที่ {n}', pause: 'หยุด', play: 'เล่น' };
+const sgbSlide = (stage, i, lang = 'en') => {
+  const s = SGB_SLIDES[i], box = stage.querySelector('.cp-sgb-story'); if (!box || !s) return;
+  box.style.background = s.bg;
+  box.querySelector('.cp-sgb-story__pic').innerHTML = icon(s.ic);
+  box.querySelector('.cp-sgb-story__cap').textContent = s[lang];
+  if (!M.RM()) M.gsap.fromTo(box.querySelector('.cp-sgb-story__pic'), { scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(1.8)', clearProps: 'all' });
+};
+
+/* completeness page data */
+const CPL_OWNER = {
+  en: [['phone', 'Verify your phone', 15, true], ['photo', 'Add a profile photo', 25, false, 'Renters book faces they can see'], ['id', 'Upload your ID card', 30, false], ['bank', 'Add a bank account for payouts', 20, true], ['bio', 'Write a short bio', 10, false]],
+  th: [['phone', 'ยืนยันเบอร์โทร', 15, true], ['photo', 'ใส่รูปโปรไฟล์', 25, false, 'ผู้เช่ามักจองกับเจ้าของที่เห็นหน้า'], ['id', 'อัปโหลดบัตรประชาชน', 30, false], ['bank', 'เพิ่มบัญชีรับเงิน', 20, true], ['bio', 'เขียนแนะนำตัวสั้น ๆ', 10, false]],
+};
+const cplOwner = (lang) => CPL_OWNER[lang].map(([id, label, weight, done, sub]) => ({ id, label, weight, done, ...(sub ? { sub } : {}) }));
+const CPL_TH = { title: 'โปรไฟล์เจ้าของรถ', pct: 'ครบ {p}%', next: '{label}: +{p}%', gain: '+{p}%', done: 'ทำแล้ว', todo: 'ยังไม่ได้ทำ', complete: 'โปรไฟล์ครบแล้ว', allDone: 'กรอกข้อมูลครบทุกอย่าง', show: 'ดูรายละเอียด', hide: 'ซ่อนรายละเอียด' };
+const CPL_LISTING = [['photos', 'Add 4 photos of the bike', 30], ['price', 'Set the day price', 20], ['desc', 'Describe the bike', 20], ['pickup', 'Choose a pickup point', 15], ['docs', 'Upload the insurance papers', 15]];
+const CPL_STATE = { start: ['price'], half: ['price', 'desc', 'pickup'], done: ['photos', 'price', 'desc', 'pickup', 'docs'] };
+const cplListing = (state) => CPL_LISTING.map(([id, label, weight]) => ({ id, label, weight, done: CPL_STATE[state].includes(id) }));
+
+/* goal bar page data */
+const GB_TH = { label: 'รายได้ค่าเช่า', of: 'จาก {target}', toGo: 'อีก {amount}', reached: 'ถึงเป้าแล้ว', overGoal: 'เกินเป้า {amount}', left: 'เหลือ {amount}', overBudget: 'เกินงบ {amount}', target: 'เป้า', budget: 'งบ', expected: 'ควรถึง', ahead: 'นำแผน {amount}', behind: 'ช้ากว่าแผน {amount}', onPlan: 'ตามแผน' };
+const GB_MILES = { en: [{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }], th: [{ at: 20000, label: 'ทองแดง' }, { at: 40000, label: 'เงิน' }] };
+
+/* ================= Progress (group i): background task · upload queue · usage bar · time left =================
+   (a) data constants — paste above `export default {` in playground/pages/components.js */
+
+/* --- background task --- */
+const BGT_TH = {
+  working: 'กำลังทำงาน…', cancel: 'ยกเลิก', minimize: 'ย่อ', close: 'ปิด', done: 'เสร็จแล้ว', failed: 'มีบางอย่างผิดพลาด', failedShort: 'ไม่สำเร็จ', retry: 'ลองใหม่',
+  left: (t) => `เหลืออีกประมาณ ${t}`, sec: (n) => `${n} วินาที`, min: (n) => `${n} นาที`, hour: (h, m) => `${h} ชม. ${m} นาที`,
+  show: (t, s) => `${t}, ${s} แสดงรายละเอียด`, sayStart: (t) => `เริ่ม${t}`, sayAt: (t, p) => `${t}: ${p}%`, sayDone: (t) => `${t}: เสร็จแล้ว`, sayFailed: (t, w) => `${t} ไม่สำเร็จ ${w}`,
+};
+const BGT_TH_LIT = `{
+    cancel: 'ยกเลิก', minimize: 'ย่อ', close: 'ปิด', done: 'เสร็จแล้ว', retry: 'ลองใหม่',
+    left: (t) => \`เหลืออีกประมาณ \${t}\`, min: (n) => \`\${n} นาที\`, sec: (n) => \`\${n} วินาที\`,
+    // … every word is listed in the README
+  }`;
+/** waits ms, or stops at once when the task is cancelled */
+const bgtWait = (ms, signal) => new Promise((ok, no) => {
+  const t = setTimeout(ok, ms);
+  signal?.addEventListener('abort', () => { clearTimeout(t); no(new Error('cancelled')); }, { once: true });
+});
+const BGT_JOBS = [
+  { title: 'Uploading 24 photos of Honda Click…', icon: 'image', n: 24, unit: 'photos', speed: 260, action: 'View album' },
+  { title: 'Syncing bookings with Google Calendar…', icon: 'calendar', n: 0, unit: '', speed: 0, action: '' },
+  { title: 'Building invoice INV-2041 (PDF)…', icon: 'file', n: 12, unit: 'pages', speed: 380, action: 'Open file' },
+  { title: 'Backing up camera rentals…', icon: 'box', n: 30, unit: 'records', speed: 180, action: '', fail: true },
+];
+let bgtNext = 0;
+const bgtRun = (job, words) => async (task) => {
+  const fail = job.fail ? Math.floor(job.n * 0.6) : -1;
+  if (!job.n) { await bgtWait(3600, task.signal); return; }    // can't tell how far: just wait
+  for (let i = 1; i <= job.n; i++) {
+    await bgtWait(job.speed * (0.6 + Math.random() * 0.8), task.signal);
+    if (i === fail) { job.fail = false; throw new Error('The server did not answer'); }
+    task.progress(i / job.n, words ? `${i} จาก ${job.n}` : `${i} of ${job.n} ${job.unit}`);
+  }
+};
+
+/* --- upload queue --- */
+const UQ_FILES = [
+  ['click-125-front.jpg', 2.6e6, 'image/jpeg'], ['click-125-side.jpg', 3.1e6, 'image/jpeg'], ['rental-contract.pdf', 1.4e6, 'application/pdf'],
+  ['walkaround-video.mp4', 7.8e6, 'video/mp4'], ['price-list.xlsx', 0.4e6, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'],
+  ['insurance-docs.zip', 4.2e6, 'application/zip'], ['fuji-xt4-kit.jpg', 2.2e6, 'image/jpeg'], ['tent-doi-inthanon.jpg', 3.4e6, 'image/jpeg'],
+  ['phuket-shop-map.png', 1.1e6, 'image/png'], ['id-card-scan.pdf', 0.9e6, 'application/pdf'],
+];
+let uqNext = 0;
+const uqTake = (n) => Array.from({ length: n }, () => { const [name, size, type] = UQ_FILES[uqNext++ % UQ_FILES.length]; return { name, size, type }; });
+/** A pretend upload at about 0.7–1.6 MB/s. With `flaky`, the first try of every 4th file breaks half way. */
+const uqFake = (flaky) => {
+  const broken = new Set();
+  let k = 0;
+  return (file, { progress, signal, resumeFrom }) => new Promise((ok, no) => {
+    const bps = 7e5 + Math.random() * 9e5, breakAt = flaky && ++k % 4 === 2 && !broken.has(file.name) ? 0.4 + Math.random() * 0.3 : 2;
+    let p = resumeFrom || 0;
+    const t = setInterval(() => {
+      p = Math.min(1, p + (bps * 0.2) / Math.max(1, file.size));
+      if (p >= breakAt) { clearInterval(t); broken.add(file.name); no(new Error('Connection lost')); return; }
+      progress(p);
+      if (p >= 1) { clearInterval(t); ok({ url: `/files/${file.name}` }); }
+    }, 200);
+    signal.addEventListener('abort', () => { clearInterval(t); no(new Error('aborted')); }, { once: true });
+  });
+};
+const UQ_TH = {
+  label: 'อัปโหลด', empty: 'ยังไม่มีไฟล์', uploading: (k, n, p) => `กำลังอัปโหลด ${k} จาก ${n} · ${p}%`, paused: (d, n) => `หยุดไว้ · เสร็จ ${d} จาก ${n}`,
+  allDone: (n) => `อัปโหลดครบ ${n} ไฟล์`, someFailed: (d, f) => `สำเร็จ ${d} · ไม่สำเร็จ ${f}`, sizes: (d, t) => `${d} จาก ${t}`, left: (t) => `เหลือ ${t}`,
+  sec: (n) => `${n} วินาที`, min: (n) => `${n} นาที`, hour: (h, m) => `${h} ชม. ${m} นาที`, queued: 'รอคิว', pausedRow: 'หยุดไว้', done: 'อัปโหลดแล้ว', failed: 'ไม่สำเร็จ',
+  total: 'ไฟล์ทั้งหมด', pauseAll: 'หยุดทั้งหมด', resumeAll: 'ทำต่อทั้งหมด', cancelAll: 'ยกเลิกทั้งหมด', collapse: 'ซ่อนรายการ', expand: 'แสดงรายการ',
+  pause: (n) => `หยุด ${n}`, resume: (n) => `ทำต่อ ${n}`, retry: (n) => `ลองใหม่ ${n}`, remove: (n) => `เอา ${n} ออก`, doneGroup: (n) => `เสร็จแล้ว ${n} ไฟล์`,
+  sayDone: (n) => `อัปโหลด ${n} แล้ว`, sayFailed: (n, w) => `${n} ไม่สำเร็จ ${w}`, sayAll: (n) => `อัปโหลดครบทั้ง ${n} ไฟล์`, sayAdded: (n) => `เพิ่ม ${n} ไฟล์เข้าคิว`,
+};
+const UQ_TH_LIT = `{
+    uploading: (k, n, pct) => \`กำลังอัปโหลด \${k} จาก \${n} · \${pct}%\`,
+    allDone: (n) => \`อัปโหลดครบ \${n} ไฟล์\`, queued: 'รอคิว', done: 'อัปโหลดแล้ว',
+    pauseAll: 'หยุดทั้งหมด', resumeAll: 'ทำต่อทั้งหมด', cancelAll: 'ยกเลิกทั้งหมด',
+    doneGroup: (n) => \`เสร็จแล้ว \${n} ไฟล์\`,
+    // … every word is listed in the README
+  }`;
+const UQ_XHR = `// your upload: report progress, stop when the signal aborts (pause / remove / cancel)
+const upload = (file, { progress, signal }) => new Promise((ok, fail) => {
+  const x = new XMLHttpRequest()
+  x.open('POST', '/api/listing-files')
+  x.upload.onprogress = (e) => progress(e.loaded, e.total)
+  x.onload = () => (x.status < 300 ? ok(JSON.parse(x.responseText)) : fail(new Error(x.statusText)))
+  x.onerror = () => fail(new Error('Connection lost'))
+  signal.addEventListener('abort', () => x.abort())
+  const body = new FormData(); body.append('file', file); x.send(body)
+})`;
+
+/* --- usage bar --- */
+const GBy = 1024 ** 3;
+const US_PARTS = [
+  { id: 'photos', label: 'Photos', value: 4.6 * GBy },
+  { id: 'video', label: 'Video', value: 3.2 * GBy },
+  { id: 'docs', label: 'Documents', value: 1.3 * GBy },
+  { id: 'other', label: 'Other', value: 0.7 * GBy, color: 'var(--gk-hue-slate)' },
+];
+const US_TH_LABELS = { photos: 'รูปภาพ', video: 'วิดีโอ', docs: 'เอกสาร', other: 'อื่น ๆ' };
+const US_TH = { label: 'พื้นที่จัดเก็บ', used: (u, t) => `ใช้ไป ${u} จาก ${t}`, usedOnly: (u) => `ใช้ไป ${u}`, left: (n) => `เหลือ ${n}`, over: (n) => `เกินโควตา ${n}`, full: 'เต็มแล้ว', free: 'ว่าง', part: (l, a, p) => `${l}: ${a} (${p}%)` };
+const US_TH_LIT = `{ label: 'พื้นที่จัดเก็บ', used: (u, t) => \`ใช้ไป \${u} จาก \${t}\`, left: (n) => \`เหลือ \${n}\`,
+           over: (n) => \`เกินโควตา \${n}\`, full: 'เต็มแล้ว', free: 'ว่าง' }`;
+const usParts = (c, extra = 0) => US_PARTS.map((p) => ({ ...p, label: c.lang === 'th' ? US_TH_LABELS[p.id] : p.label, value: p.value + (p.id === 'video' ? extra : 0) }));
+const US_ADS = [
+  { id: 'boost', label: 'Boosted listings', value: 1250 },
+  { id: 'top', label: 'Top of search', value: 880 },
+  { id: 'banner', label: 'Home banner', value: 1600 },
+  { id: 'mail', label: 'Newsletter slot', value: 420 },
+];
+const US_FMT = { credits: (n) => `${Math.round(n).toLocaleString()} credits`, baht: (n) => `฿${Math.round(n).toLocaleString()}` };
+
+/* --- time left --- */
+const TLF_TH = {
+  units: { d: ' วัน', h: ' ชม.', m: ' น.', s: ' วิ' }, left: 'เหลือ', late: 'เกินเวลา', ended: 'หมดเวลา', label: (t) => `คืนภายใน ${t}`,
+  days: (n) => `${n} วัน`, hours: (n) => `${n} ชั่วโมง`, minutes: (n) => `${n} นาที`, lessThanMinute: 'ไม่ถึงนาที',
+  leftLong: (t) => `เหลือ ${t}`, lateLong: (t) => `เกินมา ${t}`, warnSay: (t) => `เหลือเวลาอีกแค่ ${t}`, endSay: 'หมดเวลาแล้ว',
+};
+const TLF_TH_LIT = `{
+    units: { d: ' วัน', h: ' ชม.', m: ' น.', s: ' วิ' }, left: 'เหลือ', late: 'เกินเวลา',
+    label: (time) => \`คืนภายใน \${time}\`,
+    // … every word is listed in the README
+  }`;
+const TLF_MIN = 6e4;
+// [who, what, started (min ago), ends (min from now)]
+const TLF_RENTALS = [
+  ['Somchai', 'Honda Click 125', 180, 135],
+  ['Anna K.', 'Fuji X-T4 kit', 290, 9],
+  ['Mark T.', '2-person tent', 1440, -12],
+];
+const tlfLabel = (c, end) => (c.label === 'none' ? false : c.label === 'text' ? (c.lang === 'th' ? 'คืนที่ร้านนิมมาน' : 'Return at the Nimman shop') : undefined);
+
 export default {
   /* ======================================================================= buttons › button */
   button: {
@@ -11348,6 +11538,693 @@ s.set(null)   // back to “Export Excel”`, '<div id="export"></div>'),
       ['words: { more, group }', '<code>more</code>: the ▾’s name (“More actions”). <code>group</code>: the group’s name (default the label).'],
     ],
     notes: '<p>The ▾ has <code>aria-haspopup="menu"</code>, <code>aria-expanded</code> and its own name; the menu has <code>role="menu"</code> and its actions <code>role="menuitem"</code>. ↓ / Enter / Space open it on the first action, ↑ on the last; ↑ ↓ Home End move; Esc or Tab close it and the focus goes back to the ▾. The menu is <code>menu()</code> from overlays, so it slides in and keeps inside the screen on phones. With reduced motion the ▾ and the label change without moving.</p>',
+  },
+  tracker: {
+    title: 'Status tracker',
+    lead: 'Where something is on its way: a rental, a delivery, a repair. Stages behind it are ticked, the current one <b>breathes</b>, and when it moves on the <b>line fills and the dot travels</b> to the next stage. A stage can be <b>late</b> or have a <b>problem</b>, with a short note. A row on wide screens, a list on narrow ones.',
+    examples: [
+      {
+        title: 'Where is my bike?',
+        desc: 'Pick a stage and watch the dot travel there, ticking off every stage it passes. Make the window narrow (or pick Vertical) and it stands up as a list.',
+        stage: { height: 260, pad: true },
+        controls: [
+          { type: 'seg', key: 'at', label: 'Now at', options: [['booked', 'Booked'], ['out', 'Picked up'], ['use', 'In use'], ['back', 'Returned']], value: 'use' },
+          { type: 'seg', key: 'dir', label: 'Direction', options: [['auto', 'By width'], ['horizontal', 'Row'], ['vertical', 'List']], value: 'auto' },
+          { type: 'switch', key: 'late', label: 'Picked up late', value: false },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: () => '<div class="cp-trk"></div>',
+        mount: (stage, c) => {
+          const t = C.tracker(stage.querySelector('.cp-trk'), { stages: tkRent(c), value: c.at, direction: c.dir, words: c.lang === 'th' ? TK_TH : null });
+          stage.__tk = t;
+          return () => { t.destroy(); delete stage.__tk; };
+        },
+        update: (stage, c, k) => {
+          const t = stage.__tk; if (!t) return;
+          if (k === 'at') t.set(c.at);
+          else if (k === 'dir') t.update({ direction: c.dir });
+          else t.update({ stages: tkRent(c), words: c.lang === 'th' ? TK_TH : null });
+        },
+        code: (c) => tabsOf(`import { tracker } from '@gecko-ui-kit/components'
+
+const status = tracker(document.querySelector('#rental-status'), {
+  stages: [
+${tkRent(c).map((s) => `    { id: ${q(s.id)}, label: ${q(s.label)}, time: ${q(s.time)}, sub: ${q(s.sub)}${s.flag ? `, flag: ${q(s.flag)}, note: ${q(s.note)}` : ''} },`).join('\n')}
+  ],
+  value: ${q(c.at)},${c.dir !== 'auto' ? `\n  direction: ${q(c.dir)},` : '                          // a row when there is room, a list when narrow'}${c.lang === 'th' ? `\n  words: ${hWordsLit(TK_TH)},` : ''}
+})
+
+// later, when the rider brings it back:
+status.set('back')`, '<div id="rental-status"></div>'),
+      },
+      {
+        title: 'A delivery with a problem',
+        desc: 'A camera on its way to a hotel in Phuket. Mark the current stage late or as a problem, show the expected times, then press Next stage.',
+        stage: { height: 260, pad: true },
+        controls: [
+          { type: 'seg', key: 'issue', label: 'Out for delivery', options: [['', 'On time'], ['warn', 'Late'], ['bad', 'Problem']], value: 'warn' },
+          { type: 'switch', key: 'expected', label: 'Expected times', value: true },
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['', 'Medium']], value: '' },
+          { type: 'button', key: 'next', label: 'Next stage', icon: 'arrowR', primary: true, run: (stage) => stage.__tk?.next() },
+          { type: 'button', key: 'again', label: 'Start over', icon: 'refresh', run: (stage) => stage.__tk?.set('ordered') },
+        ],
+        html: () => '<div class="cp-trk"></div>',
+        mount: (stage, c) => {
+          const t = C.tracker(stage.querySelector('.cp-trk'), {
+            stages: tkShip(c), value: 'out', size: c.size,
+            onChange: (id, s) => O.toast(esc(s.label), { tone: id === 'done' ? 'good' : undefined }),
+          });
+          stage.__tk = t;
+          return () => { t.destroy(); delete stage.__tk; };
+        },
+        update: (stage, c, k) => { const t = stage.__tk; if (!t) return; t.update(k === 'size' ? { size: c.size } : { stages: tkShip(c) }); },
+        code: (c) => tabsOf(`import { tracker } from '@gecko-ui-kit/components'
+
+const delivery = tracker(document.querySelector('#delivery'), {
+  stages: [
+${tkShip(c).map((s) => `    { ${Object.entries(s).map(([k, v]) => `${k}: ${q(v)}`).join(', ')} },`).join('\n')}
+  ],
+  value: 'out',${c.size ? `\n  size: ${q(c.size)},` : ''}
+  onChange: (id, stage) => toast(stage.label),
+})
+
+delivery.next()      // Out for delivery → Delivered (calls onChange)`, '<div id="delivery"></div>'),
+      },
+    ],
+    api: [
+      ['tracker(el, { stages, value, finish, direction, minStage, size, words, onChange })', '<code>stages</code>: <code>{ id, label, time, sub, expected, flag, note }</code> in order; <code>flag</code> is <code>warn</code> (late) or <code>bad</code> (problem). <code>value</code>: the current stage id. <code>finish</code> (on): the last stage, once reached, is ticked. <code>direction</code>: <code>auto</code>, <code>horizontal</code> or <code>vertical</code>; auto needs <code>minStage</code> (120 px) per stage to stay in a row.'],
+      ['t.value · t.index · t.stage · t.set(id, { animate, silent }) · t.next() · t.prev() · t.update(opts) · t.destroy()', '<code>set</code> is quiet; <code>next</code> / <code>prev</code> call <code>onChange(id, stage)</code>.'],
+      ['words: { label, done, now, todo, warn, bad, expected, moved }', 'Every text; <code>{time}</code> and <code>{label}</code> are filled in.'],
+    ],
+    notes: '<p>It is an ordered list: the current stage has <code>aria-current="step"</code>, every stage starts with a hidden “Done:”, “Current:” or “Not yet:”, a late or problem note says so in words (not only in colour), and a move to a new stage is announced politely. It measures itself, so it lies down or stands up inside cards and side panels too. With reduced motion the stages change at once and the dot does not breathe.</p>',
+  },
+
+  segbar: {
+    title: 'Segmented progress',
+    lead: 'A row of short bars, one per step, like the bars on top of a story: finished ones full, <b>the current one filling</b>, the rest empty. It can fill <b>by itself over time</b> (with pause and play), jump when you <b>tap a bar</b>, and its “Step 2 of 4” label <b>rolls</b>.',
+    examples: [
+      {
+        title: 'Photo story of a listing',
+        desc: 'Each photo stays a few seconds, then the next bar starts. Tap the right or left side of the photo to skip, tap a bar to jump, or pause.',
+        stage: { height: 400, center: true },
+        controls: [
+          { type: 'range', key: 'dur', label: 'Seconds a photo', min: 2, max: 8, step: 1, value: 4, unit: ' s' },
+          { type: 'switch', key: 'jump', label: 'Tap a bar to jump', value: true },
+          { type: 'switch', key: 'loop', label: 'Start again at the end', value: true },
+        ],
+        html: () => `<div class="cp-sgb-story"><div class="cp-sgb-story__bars"></div><div class="cp-sgb-story__pic" aria-hidden="true"></div><p class="cp-sgb-story__cap"></p>
+          <button type="button" class="cp-sgb-story__tap cp-sgb-story__tap--prev" aria-label="Previous photo"></button><button type="button" class="cp-sgb-story__tap cp-sgb-story__tap--next" aria-label="Next photo"></button></div>`,
+        mount: (stage, c) => {
+          const sp = C.segProgress(stage.querySelector('.cp-sgb-story__bars'), {
+            count: SGB_SLIDES.length, duration: c.dur, look: 'media', label: false, jump: c.jump, loop: c.loop,
+            onStep: (i) => sgbSlide(stage, i),
+          });
+          sgbSlide(stage, 0);
+          stage.querySelector('.cp-sgb-story__tap--prev').onclick = () => sp.prev();
+          stage.querySelector('.cp-sgb-story__tap--next').onclick = () => sp.next();
+          stage.__sp = sp;
+          return () => { sp.destroy(); delete stage.__sp; };
+        },
+        update: (stage, c, k) => { const sp = stage.__sp; if (!sp) return; sp.update(k === 'dur' ? { duration: c.dur } : k === 'jump' ? { jump: c.jump } : { loop: c.loop }); },
+        code: (c) => tabsOf(`import { segProgress } from '@gecko-ui-kit/components'
+
+const story = segProgress(document.querySelector('#story-bars'), {
+  count: photos.length,
+  duration: ${c.dur},                 // seconds a photo, then the next bar starts
+  look: 'media',               // white bars on top of the photo
+  label: false,${c.jump ? '\n  jump: true,                  // tap a bar (or use the arrow keys) to go there' : ''}${c.loop ? '\n  loop: true,' : ''}
+  onStep: (i) => showPhoto(i),${c.loop ? '' : '\n  onEnd: () => closeStory(),'}
+})
+
+nextSide.onclick = () => story.next()
+prevSide.onclick = () => story.prev()`, `<div class="story">
+  <div id="story-bars"></div>
+  <img src="click-125-front.jpg" alt="">
+</div>`),
+      },
+      {
+        title: 'Booking steps',
+        desc: 'Without a duration you say how full the current bar is (say, how much of this form is filled in). Next and Back roll the label.',
+        stage: { height: 180, pad: true, center: true },
+        controls: [
+          { type: 'range', key: 'fill', label: 'Current step filled', min: 0, max: 100, step: 5, value: 40, unit: '%' },
+          { type: 'seg', key: 'size', label: 'Bar', options: [['sm', 'Thin'], ['', 'Medium'], ['lg', 'Thick']], value: '' },
+          { type: 'switch', key: 'label', label: '“Step 2 of 4” line', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'button', key: 'back', label: 'Back', icon: 'chevL', run: (stage) => stage.__sp?.prev() },
+          { type: 'button', key: 'next', label: 'Next', icon: 'chevR', primary: true, run: (stage) => stage.__sp?.next() },
+        ],
+        html: () => '<div class="cp-sgb-steps"></div>',
+        mount: (stage, c) => {
+          const sp = C.segProgress(stage.querySelector('.cp-sgb-steps'), {
+            steps: SGB_STEPS[c.lang], value: { index: 1, fraction: c.fill / 100 }, size: c.size, label: c.label, jump: true,
+            words: c.lang === 'th' ? SGB_TH : null,
+          });
+          stage.__sp = sp;
+          return () => { sp.destroy(); delete stage.__sp; };
+        },
+        update: (stage, c, k) => {
+          const sp = stage.__sp; if (!sp) return;
+          if (k === 'fill') sp.set({ index: sp.index, fraction: c.fill / 100 });
+          else if (k === 'size') sp.update({ size: c.size });
+          else if (k === 'label') sp.update({ label: c.label });
+          else sp.update({ steps: SGB_STEPS[c.lang], words: c.lang === 'th' ? SGB_TH : null });
+        },
+        code: (c) => tabsOf(`import { segProgress } from '@gecko-ui-kit/components'
+
+const progress = segProgress(document.querySelector('#booking-progress'), {
+  steps: ${lit(SGB_STEPS[c.lang])},
+  value: { index: 1, fraction: ${c.fill / 100} },   // on step 2, its bar ${c.fill}% full
+  jump: true,${c.size ? `\n  size: ${q(c.size)},` : ''}${c.label ? '' : '\n  label: false,'}${c.lang === 'th' ? `\n  words: ${hWordsLit(SGB_TH)},` : ''}
+  onChange: ({ index }) => showStep(index),
+})
+
+nextButton.onclick = () => progress.next()
+backButton.onclick = () => progress.prev()`, '<div id="booking-progress"></div>'),
+      },
+    ],
+    api: [
+      ['segProgress(el, { count, steps, value, duration, autoplay, loop, jump, label, toggle, look, size, words, onStep, onEnd, onChange })', '<code>count</code> or <code>steps</code> (names). <code>value</code>: a step index or <code>{ index, fraction }</code>. <code>duration</code> (s): fill by itself like stories (0 = you set the fraction). <code>jump</code>: each bar is a button. <code>toggle</code>: the pause button (shown with a duration). <code>look</code>: <code>media</code> for white bars on a photo. <code>size</code>: <code>sm</code> / <code>lg</code>.'],
+      ['sp.value · sp.index · sp.playing · sp.ended · sp.set(v, { animate, silent }) · sp.next() · sp.prev() · sp.play() · sp.pause() · sp.update(opts) · sp.destroy()', '<code>value</code> is <code>{ index, fraction }</code>. <code>onChange</code> runs when the step changes, not on every frame.'],
+      ['words: { step, label, steps, goTo, pause, play }', 'Every text; <code>{n}</code> and <code>{total}</code> are filled in.'],
+    ],
+    notes: '<p>The bars are one <code>role="progressbar"</code> whose text says “Step 2 of 4: Dates”; it changes when the step changes, not on every frame. With <code>jump</code> the bars are buttons in one Tab stop: the arrow keys, Home and End move between steps. Timed playback always has a pause button, so nobody is rushed. With reduced motion the bars still fill over time (that is the information), but the label does not roll.</p>',
+  },
+
+  completeness: {
+    title: 'Profile completeness',
+    lead: '“Your profile is 60% complete”: a ring that <b>fills and counts</b>, the things that make it up with their weight, done ones <b>ticked and struck through</b>, missing ones as buttons, and a hint for the <b>next best thing</b>. At 100% it <b>glows, throws confetti</b> and folds to a small “Complete” badge.',
+    examples: [
+      {
+        title: 'Bike owner profile',
+        desc: 'Press a missing item (or the hint): the demo pretends you filled it in and calls complete(id). Fill them all to see the celebration and the fold.',
+        stage: { height: 470, pad: true, center: true },
+        controls: [
+          { type: 'switch', key: 'fold', label: 'Fold when complete', value: true },
+          { type: 'switch', key: 'hint', label: 'Next best hint', value: true },
+          { type: 'switch', key: 'party', label: 'Confetti at 100%', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'button', key: 'one', label: 'Do the next one', icon: 'check', primary: true, run: (stage) => { const cp = stage.__cp; if (!cp) return; const it = cp.value.filter((x) => !x.done).sort((a, b) => b.weight - a.weight)[0]; if (it) cp.complete(it.id); } },
+          { type: 'button', key: 'reset', label: 'Start over', icon: 'refresh', run: (stage, c) => stage.__cp?.set(cplOwner(c.lang)) },
+        ],
+        html: () => '<div class="cp-cpl"></div>',
+        mount: (stage, c) => {
+          const cp = C.completeness(stage.querySelector('.cp-cpl'), {
+            items: cplOwner(c.lang), fold: c.fold, hint: c.hint, celebrate: c.party, words: c.lang === 'th' ? CPL_TH : null,
+            onPick: (item, api) => { O.toast(esc(c.lang === 'th' ? `เปิด: ${item.label}` : `Opening: ${item.label}`)); setTimeout(() => api.complete(item.id), 700); },
+          });
+          stage.__cp = cp;
+          return () => { cp.destroy(); delete stage.__cp; };
+        },
+        update: (stage, c, k) => {
+          const cp = stage.__cp; if (!cp) return;
+          if (k === 'lang') cp.update({ words: c.lang === 'th' ? CPL_TH : null, items: cp.value.map((it) => ({ ...it, label: cplOwner(c.lang).find((x) => x.id === it.id).label, sub: cplOwner(c.lang).find((x) => x.id === it.id).sub })) });
+          else cp.update(k === 'fold' ? { fold: c.fold } : k === 'hint' ? { hint: c.hint } : { celebrate: c.party });
+        },
+        code: (c) => tabsOf(`import { completeness } from '@gecko-ui-kit/components'
+
+const profile = completeness(document.querySelector('#profile-progress'), {
+  items: [
+${cplOwner(c.lang).map((it) => `    { id: ${q(it.id)}, label: ${q(it.label)}, weight: ${it.weight}${it.done ? ', done: true' : ''} },`).join('\n')}
+  ],${c.fold ? '' : '\n  fold: false,                 // stay open at 100%'}${c.hint ? '' : '\n  hint: false,'}${c.party ? '' : '\n  celebrate: false,            // no glow or confetti'}${c.lang === 'th' ? `\n  words: ${hWordsLit(CPL_TH)},` : ''}
+  onPick: (item) => openForm(item.id),   // a missing item was pressed
+})
+
+// when the form is saved:
+profile.complete('photo')`, '<div id="profile-progress"></div>'),
+      },
+      {
+        title: 'Listing quality',
+        desc: 'Set the whole list at once with set(items): the rows that changed animate and the ring counts to the new share.',
+        stage: { height: 440, pad: true, center: true },
+        controls: [
+          { type: 'seg', key: 'state', label: 'Listing', options: [['start', 'Just started'], ['half', 'Half way'], ['done', 'All done']], value: 'half' },
+          { type: 'range', key: 'size', label: 'Ring size', min: 48, max: 96, step: 8, value: 64, unit: ' px' },
+        ],
+        html: () => '<div class="cp-cpl"></div>',
+        mount: (stage, c) => {
+          const cp = C.completeness(stage.querySelector('.cp-cpl'), { items: cplListing(c.state), title: 'Your listing', size: c.size, fold: false, words: { complete: 'Listing ready', allDone: 'Renters can book it now' } });
+          stage.__cp = cp;
+          return () => { cp.destroy(); delete stage.__cp; };
+        },
+        update: (stage, c, k) => { const cp = stage.__cp; if (!cp) return; if (k === 'state') cp.set(cplListing(c.state)); else cp.update({ size: c.size }); },
+        code: (c) => tabsOf(`import { completeness } from '@gecko-ui-kit/components'
+
+const listing = completeness(document.querySelector('#listing-quality'), {
+  title: 'Your listing',${c.size !== 64 ? `\n  size: ${c.size},` : ''}
+  fold: false,
+  words: { complete: 'Listing ready', allDone: 'Renters can book it now' },
+  items: [
+${cplListing(c.state).map((it) => `    { id: ${q(it.id)}, label: ${q(it.label)}, weight: ${it.weight}${it.done ? ', done: true' : ''} },`).join('\n')}
+  ],
+})
+
+listing.set(await api.listingChecklist(id))   // rows that changed animate`, '<div id="listing-quality"></div>'),
+      },
+    ],
+    api: [
+      ['completeness(el, { items, title, size, hint, celebrate, fold, foldDelay, words, onPick, onChange, onComplete })', '<code>items</code>: <code>{ id, label, weight, done, sub }</code>; weights are shares of the total. <code>size</code>: ring px (64). <code>hint</code> (on): the next best thing. <code>celebrate</code> (on): glow + confetti at 100%. <code>fold</code> (on): fold to a badge at 100%, <code>foldDelay</code> 1.4 s later.'],
+      ['cp.value · cp.percent · cp.folded · cp.set(items) · cp.complete(id) · cp.fold(on) · cp.update(opts) · cp.destroy()', '<code>complete</code> marks one done and calls <code>onChange(items)</code>; <code>set</code> is quiet.'],
+      ['words: { title, pct, next, gain, done, todo, complete, allDone, show, hide }', 'Every text; <code>{p}</code> and <code>{label}</code> are filled in.'],
+    ],
+    notes: '<p>The ring is a <code>role="progressbar"</code> named after the title; every item starts with a hidden “Done:” or “To do:”, missing ones are real buttons, and a new percentage is announced politely. When an item you just pressed turns into a done row, the focus moves on to the next missing one. The folded badge has a button to open the list again. With reduced motion there is no confetti, counting or folding animation.</p>',
+  },
+
+  goal: {
+    title: 'Goal & budget bar',
+    lead: 'An amount on its way to a target: sales, savings, a budget. The amount <b>counts up</b> while the bar fills, <b>milestones light up</b> as it passes them, a <b>ghost bar</b> shows where you should be by today, and past the target it either <b>celebrates</b> (goal) or turns <b>red with the extra drawn past the line</b> (budget).',
+    examples: [
+      {
+        title: 'December rental income',
+        desc: 'Drag the amount. Passing a milestone pops its marker; reaching ฿60,000 turns the bar green with a little confetti; going past it makes room so the extra fits.',
+        stage: { height: 230, pad: true, center: true },
+        controls: [
+          { type: 'range', key: 'amount', label: 'Earned', min: 0, max: 80000, step: 2500, value: 42500, unit: ' ฿' },
+          { type: 'switch', key: 'plan', label: 'Where we should be today', value: true },
+          { type: 'switch', key: 'party', label: 'Confetti at the goal', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: () => '<div class="cp-goal"></div>',
+        mount: (stage, c) => {
+          const gbar = C.goalBar(stage.querySelector('.cp-goal'), {
+            value: c.amount, target: 60000, milestones: GB_MILES[c.lang], expected: c.plan ? 30000 : null, format: hBaht,
+            title: c.lang === 'th' ? 'รายได้ค่าเช่า ธันวาคม' : 'December rental income', celebrate: c.party, words: c.lang === 'th' ? GB_TH : null,
+          });
+          stage.__gb = gbar;
+          return () => { gbar.destroy(); delete stage.__gb; };
+        },
+        update: (stage, c, k) => {
+          const gbar = stage.__gb; if (!gbar) return;
+          if (k === 'amount') gbar.set(c.amount);
+          else gbar.update({ expected: c.plan ? 30000 : null, celebrate: c.party, milestones: GB_MILES[c.lang], title: c.lang === 'th' ? 'รายได้ค่าเช่า ธันวาคม' : 'December rental income', words: c.lang === 'th' ? GB_TH : null });
+        },
+        code: (c) => tabsOf(`import { goalBar } from '@gecko-ui-kit/components'
+
+const income = goalBar(document.querySelector('#income'), {
+  title: ${q(c.lang === 'th' ? 'รายได้ค่าเช่า ธันวาคม' : 'December rental income')},
+  value: ${c.amount},
+  target: 60000,
+  milestones: [${GB_MILES[c.lang].map((m) => `{ at: ${m.at}, label: ${q(m.label)} }`).join(', ')}],${c.plan ? '\n  expected: 30000,             // half way through the month' : ''}
+  format: (n) => '฿' + Math.round(n).toLocaleString(),${c.party ? '' : '\n  celebrate: false,'}${c.lang === 'th' ? `\n  words: ${hWordsLit(GB_TH)},` : ''}
+  onReach: () => toast('Goal reached!'),
+})
+
+income.set(${c.amount + 2500})   // a new booking came in: counts and fills`, '<div id="income"></div>'),
+      },
+      {
+        title: 'Repair budget',
+        desc: 'Budget mode: amber from the warning line, red past 100%, and the part over budget is striped past the budget line. Here, spending less than planned is the good side.',
+        stage: { height: 230, pad: true, center: true },
+        controls: [
+          { type: 'range', key: 'spent', label: 'Spent', min: 0, max: 20000, step: 500, value: 9500, unit: ' ฿' },
+          { type: 'range', key: 'warn', label: 'Warn from', min: 50, max: 95, step: 5, value: 80, unit: '%' },
+          { type: 'switch', key: 'plan', label: 'Planned by today', value: true },
+        ],
+        html: () => '<div class="cp-goal"></div>',
+        mount: (stage, c) => {
+          const gbar = C.goalBar(stage.querySelector('.cp-goal'), {
+            mode: 'budget', value: c.spent, target: 15000, warnAt: c.warn / 100, expected: c.plan ? 10000 : null, format: hBaht,
+            title: 'Fleet repairs this quarter', milestones: [{ at: 5000, label: 'Tyres' }],
+            onOver: () => O.toast('Over the repair budget', { tone: 'bad' }),
+          });
+          stage.__gb = gbar;
+          return () => { gbar.destroy(); delete stage.__gb; };
+        },
+        update: (stage, c, k) => {
+          const gbar = stage.__gb; if (!gbar) return;
+          if (k === 'spent') gbar.set(c.spent); else gbar.update({ warnAt: c.warn / 100, expected: c.plan ? 10000 : null });
+        },
+        code: (c) => tabsOf(`import { goalBar } from '@gecko-ui-kit/components'
+import { toast } from '@gecko-ui-kit/overlays'
+
+const repairs = goalBar(document.querySelector('#repairs'), {
+  mode: 'budget',
+  title: 'Fleet repairs this quarter',
+  value: ${c.spent},
+  target: 15000,${c.warn !== 80 ? `\n  warnAt: ${c.warn / 100},                // amber from ${c.warn}% of the budget` : '                     // amber from 80% (warnAt: 0.8)'}
+  milestones: [{ at: 5000, label: 'Tyres' }],${c.plan ? '\n  expected: 10000,             // planned spend by today' : ''}
+  format: (n) => '฿' + Math.round(n).toLocaleString(),
+  onOver: () => toast('Over the repair budget', { tone: 'bad' }),
+})`, '<div id="repairs"></div>'),
+      },
+    ],
+    api: [
+      ['goalBar(el, { value, target, mode, warnAt, milestones, expected, format, title, showTarget, celebrate, words, onReach, onOver, onMilestone, onChange })', '<code>mode</code>: <code>goal</code> (past the target = good) or <code>budget</code> (amber from <code>warnAt</code> 0.8, red past 100%). <code>milestones</code>: <code>{ at, label }</code>. <code>expected</code>: where you should be today (a ghost bar + ahead / behind). <code>format(n)</code>: money text.'],
+      ['gb.value · gb.set(n, { animate, silent }) · gb.update(opts) · gb.destroy()', '<code>set</code> counts and fills to the new amount; <code>update</code> takes new targets, milestones, words…'],
+      ['words: { label, of, toGo, reached, overGoal, left, overBudget, target, budget, expected, ahead, behind, onPlan }', 'Every text; <code>{amount}</code> and <code>{target}</code> are filled in.'],
+    ],
+    notes: '<p>The bar is a <code>role="progressbar"</code> whose text says the amount, the target, the share and the state (“฿17,500 to go”, “฿2,000 over budget”); a new state is announced politely. The labels under the bar never overlap: one that would touch its neighbour moves to a second row. With reduced motion the amount and bar change at once, without counting, gliding or confetti.</p>',
+  },
+
+  /* ======================================================================= progress › background task */
+  bgtask: {
+    title: 'Background task',
+    lead: 'A card in the corner for a job that keeps running while people go on working: an export, a big upload, a sync. It shows a bar, a line like “12 of 40 pages · about 1 min left” and Cancel. <b>Minimise</b> shrinks the card into a small pill with a ring; several tasks <b>stack up</b>. When it is done a tick <b>draws itself</b> and an action such as “Open file” appears; if it fails it offers Retry.',
+    examples: [
+      {
+        title: 'Export a rentals report',
+        desc: 'Press the button. The card slides in at the corner of the window; try Minimise and click the pill to bring it back. “Can’t tell” is for jobs that do not know how far they are.',
+        stage: { height: 230, center: true },
+        controls: [
+          { type: 'seg', key: 'kind', label: 'Progress', options: [['pct', 'Percent'], ['indet', 'Can’t tell']], value: 'pct' },
+          { type: 'seg', key: 'place', label: 'Corner', options: [['end', 'Right'], ['start', 'Left']], value: 'end' },
+          { type: 'switch', key: 'action', label: '“Open file” when done', value: true },
+          { type: 'switch', key: 'min', label: 'Start as a pill', value: false },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'button', key: 'go', label: 'Start export', icon: 'download', primary: true, run: (stage) => stage.__start?.(false) },
+          { type: 'button', key: 'bad', label: 'Start one that fails', icon: 'alert', run: (stage) => stage.__start?.(true) },
+        ],
+        html: (c) => `<div class="cp-bgt-demo"><span class="cp-bgt-ico">${icon('file')}</span><div class="cp-bgt-txt"><b>${c.lang === 'th' ? 'รายงานการเช่า เดือนพฤศจิกายน' : 'Rentals report · November'}</b><small>${c.lang === 'th' ? '40 หน้า · เชียงใหม่ และ ภูเก็ต' : '40 pages · Chiang Mai and Phuket shops'}</small></div><button type="button" class="gk-btn gk-btn--primary cp-bgt-go">${icon('download')}${c.lang === 'th' ? 'ส่งออก PDF' : 'Export PDF'}</button></div>`,
+        mount: (stage, c) => {
+          const tasks = new Set();
+          const th = c.lang === 'th';
+          stage.__start = (bad) => {
+            let broke = !bad;   // the failing one breaks once; Retry then gets through
+            const t = O.bgTask({
+              title: th ? 'กำลังส่งออกรายงานการเช่า…' : 'Exporting rentals report…', icon: 'download', place: c.place, minimized: c.min,
+              progress: c.kind === 'pct' ? 0 : null, action: c.action ? (th ? 'เปิดไฟล์' : 'Open file') : '', words: th ? BGT_TH : undefined,
+              onAction: () => O.toast(th ? 'เปิด rentals-nov.pdf' : 'Opening rentals-nov.pdf'),
+              onClose: () => tasks.delete(t),
+              run: async (task) => {
+                for (let i = 1; i <= 40; i++) {
+                  await bgtWait(90 + Math.random() * 110, task.signal);
+                  if (!broke && i === 23) { broke = true; throw new Error(th ? 'เซิร์ฟเวอร์ไม่ตอบ ลองอีกครั้ง' : 'The PDF service did not answer'); }
+                  if (c.kind === 'pct') task.progress(i / 40, th ? `${i} จาก 40 หน้า` : `${i} of 40 pages`);
+                  else task.progress(null, th ? `ทำไปแล้ว ${i} หน้า` : `${i} pages so far`);
+                }
+              },
+            });
+            tasks.add(t);
+          };
+          const go = () => stage.__start(false);
+          stage.querySelector('.cp-bgt-go').addEventListener('click', go);
+          return () => { tasks.forEach((t) => t.destroy()); delete stage.__start; };
+        },
+        code: (c) => [{ label: 'JS', lang: 'js', code: `import { bgTask } from '@gecko-ui-kit/overlays'
+
+exportBtn.addEventListener('click', () => {
+  bgTask({
+    title: ${q(c.lang === 'th' ? 'กำลังส่งออกรายงานการเช่า…' : 'Exporting rentals report…')},
+    icon: 'download',${c.place === 'start' ? "\n    place: 'start',                    // bottom left" : ''}${c.min ? '\n    minimized: true,                   // starts as the small pill' : ''}${c.action ? `\n    action: ${q(c.lang === 'th' ? 'เปิดไฟล์' : 'Open file')},\n    onAction: () => window.open(report.url),` : ''}${c.lang === 'th' ? `\n    words: ${BGT_TH_LIT},` : ''}
+    // finishes when this resolves, fails (with Retry) when it throws; task.signal aborts on Cancel
+    run: async (task) => {
+      for (let page = 1; page <= 40; page++) {
+        await report.renderPage(page, task.signal)
+        ${c.kind === 'pct' ? `task.progress(page / 40, ${c.lang === 'th' ? '`${page} จาก 40 หน้า`' : '`${page} of 40 pages`'})` : `task.progress(null, ${c.lang === 'th' ? '`ทำไปแล้ว ${page} หน้า`' : '`${page} pages so far`'})   // null = can’t tell how far`}
+      }
+    },
+  })
+})` }],
+      },
+      {
+        title: 'Several at once',
+        desc: 'Add a few tasks: they stack in the corner, newest at the bottom. One of them fails part way and offers Retry. A finished card hides itself after a while, but waits while your pointer is on it.',
+        stage: { height: 170, center: true },
+        controls: [
+          { type: 'range', key: 'hide', label: 'Hide when done after', min: 0, max: 15, step: 1, value: 6, unit: ' s' },
+          { type: 'switch', key: 'eta', label: 'Time left', value: true },
+          { type: 'switch', key: 'cancel', label: 'Cancel button', value: true },
+          { type: 'button', key: 'add', label: 'Add a task', icon: 'plus', primary: true, run: (stage) => stage.__add?.() },
+          { type: 'button', key: 'mini', label: 'Minimise all', icon: 'minus', run: (stage) => stage.__mini?.() },
+        ],
+        html: () => `<p class="cp-bgt-note">${icon('layers')}<span>Tasks float above the page, in the kit’s overlay layer.</span></p>`,
+        mount: (stage, c) => {
+          const tasks = new Set();
+          stage.__add = () => {
+            const job = { ...BGT_JOBS[bgtNext++ % BGT_JOBS.length] };
+            const t = O.bgTask({
+              title: job.title, icon: job.icon, progress: job.n ? 0 : null, action: job.action, autoHide: c.hide * 1000, eta: c.eta, cancel: c.cancel,
+              onAction: () => O.toast(job.action), onClose: () => tasks.delete(t), run: bgtRun(job),
+            });
+            tasks.add(t);
+          };
+          stage.__mini = () => tasks.forEach((t) => t.minimize());
+          return () => { tasks.forEach((t) => t.destroy()); delete stage.__add; delete stage.__mini; };
+        },
+        code: (c) => [{ label: 'JS', lang: 'js', code: `import { bgTask } from '@gecko-ui-kit/overlays'
+
+const task = bgTask({
+  title: 'Uploading 24 photos of Honda Click…',
+  icon: 'image',
+  progress: 0,
+  action: 'View album',
+  onAction: () => router.go('/album/click-125'),${c.hide !== 6 ? `\n  autoHide: ${c.hide * 1000},${c.hide === 0 ? '                    // stays until closed' : ''}` : ''}${!c.eta ? '\n  eta: false,                     // no “about 1 min left”' : ''}${!c.cancel ? '\n  cancel: false,                  // no Cancel button' : ''}
+})
+
+uploader.on('progress', (done, total) => task.progress(done / total, \`\${done} of \${total} photos\`))
+uploader.on('done', () => task.done({ title: 'Album ready' }))
+uploader.on('error', (e) => task.fail(e.message))   // shows Retry when you give onRetry or run
+
+task.minimize()   // the small pill; task.expand() brings the card back` }],
+      },
+    ],
+    api: [
+      ['bgTask({ title, sub, progress, icon, place, minimized, short, eta, cancel, action, doneTitle, doneSub, autoHide, run, words, onCancel, onAction, onRetry, onDone, onFail, onClose })', '<code>progress</code>: 0…1, or <code>null</code> for a sliding stripe. <code>place</code>: <code>end</code> (bottom right) or <code>start</code>. <code>run(task)</code>: finishes or fails on its own. <code>autoHide</code> (6000 ms; 0 = stays).'],
+      ['task.progress(n, sub) · task.done({ title, sub, action, onAction }) · task.fail(message)', 'Move the bar and change the line under it; finish with a drawn tick; fail with Retry.'],
+      ['task.minimize() · task.expand() · task.close() · task.destroy()', 'Card ↔ pill; close glides it away, destroy removes it at once.'],
+      ['task.status · task.value · task.minimized · task.signal · task.el', '<code>status</code>: running, done, error or closed. <code>signal</code> aborts on Cancel.'],
+    ],
+    notes: '<p>The stack sits above the phone’s home bar (<code>--gk-safe-b</code>). If your app has a bottom tab bar, give the room it needs with <code>--gk-bgt-bottom: 72px</code>. Screen readers hear when a task starts, every quarter of the way (at most every 8 s), and when it is done or fails. With reduced motion the stripe and the ring stand still.</p>',
+  },
+
+  /* ======================================================================= progress › upload queue */
+  uploadq: {
+    title: 'Upload queue',
+    lead: 'One panel for many uploads at once, wherever the files come from. It runs a few at a time while the rest <b>wait in line</b>, sums everything up in the header (“Uploading 3 of 8 · 45%”, speed, time left), lets you <b>pause, retry or remove</b> any file, and <b>folds finished rows</b> into a “5 done” group. It is not a drop zone: pair it with <a href="#/forms/filedrop">File drop</a> or any file picker.',
+    examples: [
+      {
+        title: 'Photos and papers for a listing',
+        desc: 'Ten files go up two at a time. Pause one, pause them all, remove one, or retry the one that breaks. Fold the list with the arrow in the header.',
+        stage: { height: 520, pad: true },
+        controls: [
+          { type: 'range', key: 'parallel', label: 'At the same time', min: 1, max: 4, step: 1, value: 2 },
+          { type: 'switch', key: 'fold', label: 'Fold finished rows', value: true },
+          { type: 'switch', key: 'flaky', label: 'Flaky network', value: true },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'button', key: 'more', label: 'Add 4 more files', icon: 'plus', primary: true, run: (stage) => stage.__q?.add(uqTake(4)) },
+        ],
+        html: () => '<div class="cp-uq"></div>',
+        mount: (stage, c) => {
+          uqNext = 0;
+          const qu = C.uploadQueue(stage.querySelector('.cp-uq'), {
+            upload: uqFake(c.flaky), parallel: c.parallel, fold: c.fold, words: c.lang === 'th' ? UQ_TH : undefined,
+            onError: c.flaky ? (it) => O.toast(c.lang === 'th' ? `${it.name} ไม่สำเร็จ` : `${it.name} failed`, { tone: 'warn' }) : undefined,
+          });
+          qu.add(uqTake(6));
+          stage.__q = qu;
+          return () => { qu.destroy(); delete stage.__q; };
+        },
+        code: (c) => tabsOf(`import { uploadQueue } from '@gecko-ui-kit/components'${c.flaky ? "\nimport { toast } from '@gecko-ui-kit/overlays'" : ''}
+
+${UQ_XHR}
+
+const queue = uploadQueue(document.querySelector('#uploads'), {
+  upload,${c.parallel !== 2 ? `\n  parallel: ${c.parallel},${c.parallel === 1 ? '                 // one after another' : ''}` : ''}${!c.fold ? '\n  fold: false,                // finished rows stay in the list' : ''}${c.flaky ? `\n  onError: (item) => toast(${c.lang === 'th' ? '`${item.name} ไม่สำเร็จ`' : '`${item.name} failed`'}, { tone: 'warn' }),   // the row offers Retry` : ''}${c.lang === 'th' ? `\n  words: ${UQ_TH_LIT},` : ''}
+  onDone: (items) => saveListing(items.filter((i) => i.status === 'done').map((i) => i.result.url)),
+})
+
+// files from anywhere: a picker, a drop zone, the camera…
+picker.addEventListener('change', () => queue.add(picker.files))`, '<div id="uploads"></div>\n<input type="file" id="picker" multiple hidden>'),
+      },
+      {
+        title: 'Folded into the header',
+        desc: 'Start with only the summary showing, for a small corner of a page. Open the list with the arrow.',
+        stage: { height: 420, pad: true },
+        controls: [
+          { type: 'switch', key: 'collapsed', label: 'Start folded', value: true },
+          { type: 'range', key: 'delay', label: 'Fold finished after', min: 0, max: 3000, step: 250, value: 1200, unit: ' ms' },
+          { type: 'button', key: 'again', label: 'Import 6 more', icon: 'upload', run: (stage) => stage.__q?.add(uqTake(6)) },
+        ],
+        html: () => '<div class="cp-uq cp-uq--narrow"></div>',
+        mount: (stage, c) => {
+          const qu = C.uploadQueue(stage.querySelector('.cp-uq'), { upload: uqFake(false), parallel: 3, collapsed: c.collapsed, foldDelay: c.delay });
+          qu.add(uqTake(8));
+          stage.__q = qu;
+          return () => { qu.destroy(); delete stage.__q; };
+        },
+        code: (c) => tabsOf(`import { uploadQueue } from '@gecko-ui-kit/components'
+
+const queue = uploadQueue(document.querySelector('#import'), {
+  upload,                     // see the first example
+  parallel: 3,${c.collapsed ? '\n  collapsed: true,            // only the header until the arrow is pressed' : ''}${c.delay !== 1200 ? `\n  foldDelay: ${c.delay},${c.delay === 0 ? '               // fold the moment a file is done' : ''}` : ''}
+})
+queue.add(cameraRoll.selected)
+
+queue.collapse(${c.collapsed ? 'false' : 'true'})       // or fold / open it from your own button`, '<div id="import"></div>'),
+      },
+    ],
+    api: [
+      ['uploadQueue(el, { upload, parallel, fold, foldDelay, collapsed, format, words, onChange, onProgress, onDone, onError })', '<code>upload(file, { progress, signal, id, resumeFrom, attempt })</code> returns a promise; call <code>progress(0…1)</code> or <code>progress(loaded, total)</code>. <code>parallel</code> (2) uploads at once; the rest are “Queued”.'],
+      ['queue.add(files | [{ name, size, type }]) · queue.value', 'Add from any source. <code>value</code>: <code>[{ id, name, size, type, kind, status, progress, error, result, file }]</code>; status is queued, uploading, paused, done or error.'],
+      ['queue.pause(id) · resume(id) · retry(id) · remove(id) · pauseAll() · resumeAll() · cancelAll() · clearDone()', 'The same as the buttons. Pausing aborts the upload; resuming starts it again with <code>resumeFrom</code>.'],
+      ['queue.progress(id, f) · queue.done(id, result) · queue.fail(id, message)', 'Drive a row yourself when the upload runs somewhere else (no <code>upload</code> given).'],
+      ['queue.collapse(on) · queue.busy · queue.update(opts) · queue.destroy()', ''],
+    ],
+    notes: '<p>The header and every row are real buttons with names (“Pause click-125-front.jpg”). Screen readers hear when a file is done or fails and when everything is finished, not every percent. <code>onChange</code> fires when a file is added, removed or changes status; <code>onProgress</code> at most once a frame while bytes move.</p>',
+  },
+
+  /* ======================================================================= progress › usage bar */
+  usage: {
+    title: 'Usage bar',
+    lead: 'How much of a limit is used, and by what: one bar of <b>coloured parts</b> with a legend and “9.8 GB of 15 GB used · 5.2 GB left”. The parts <b>grow in one after another</b>; point at a legend item (or a part) to <b>light it up</b>. Near the limit the summary turns warm, over it turns red. It works for anything you can count, not only bytes.',
+    examples: [
+      {
+        title: 'Shop storage',
+        desc: 'Pick a smaller plan to see the warning and the over-the-limit look. The buttons change the parts and the bar glides to the new sizes.',
+        stage: { height: 230, pad: true },
+        controls: [
+          { type: 'seg', key: 'plan', label: 'Plan', options: [['15', '15 GB'], ['11', '11 GB'], ['8', '8 GB']], value: '15' },
+          { type: 'range', key: 'warn', label: 'Warn from', min: 50, max: 100, step: 5, value: 85, unit: '%' },
+          { type: 'seg', key: 'size', label: 'Bar', options: [['sm', 'Thin'], ['', 'Medium'], ['lg', 'Thick']], value: '' },
+          { type: 'switch', key: 'percent', label: 'Percent in legend', value: false },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'button', key: 'add', label: 'Add 1 GB of video', icon: 'plus', primary: true, run: (stage) => stage.__more?.(1) },
+          { type: 'button', key: 'free', label: 'Free up 1 GB', icon: 'trash', run: (stage) => stage.__more?.(-1) },
+        ],
+        html: () => '<div class="cp-us"></div>',
+        mount: (stage, c) => {
+          let extra = 0;
+          const u = C.usageBar(stage.querySelector('.cp-us'), {
+            title: c.lang === 'th' ? 'พื้นที่ของร้าน' : 'Shop storage', parts: usParts(c), total: +c.plan * GBy, warnAt: c.warn / 100,
+            size: c.size, percent: c.percent, words: c.lang === 'th' ? US_TH : undefined,
+          });
+          stage.__more = (gb) => { extra = Math.max(-3 * GBy, extra + gb * GBy); u.set(usParts(c, extra)); };
+          return () => { u.destroy(); delete stage.__more; };
+        },
+        code: (c) => tabsOf(`import { usageBar } from '@gecko-ui-kit/components'
+
+const storage = usageBar(document.querySelector('#storage'), {
+  title: ${q(c.lang === 'th' ? 'พื้นที่ของร้าน' : 'Shop storage')},
+  parts: [                                   // bytes; colours come from the kit's hues in turn
+    { id: 'photos', label: ${q(c.lang === 'th' ? 'รูปภาพ' : 'Photos')}, value: 4.6 * GB },
+    { id: 'video', label: ${q(c.lang === 'th' ? 'วิดีโอ' : 'Video')}, value: 3.2 * GB },
+    { id: 'docs', label: ${q(c.lang === 'th' ? 'เอกสาร' : 'Documents')}, value: 1.3 * GB },
+    { id: 'other', label: ${q(c.lang === 'th' ? 'อื่น ๆ' : 'Other')}, value: 0.7 * GB, color: 'var(--gk-hue-slate)' },
+  ],
+  total: ${c.plan} * GB,${c.warn !== 85 ? `\n  warnAt: ${c.warn / 100},${c.warn === 100 ? '                              // only red, never warm' : ''}` : ''}${c.size ? `\n  size: '${c.size}',` : ''}${c.percent ? '\n  percent: true,' : ''}${c.lang === 'th' ? `\n  words: ${US_TH_LIT},` : ''}
+})
+
+storage.set(newParts)   // the parts glide to their new sizes`, '<div id="storage"></div>'),
+      },
+      {
+        title: 'Ad credits this month',
+        desc: 'Not bytes: <code>format</code> writes the amounts. Click a legend item to pick that ad type.',
+        stage: { height: 210, pad: true },
+        controls: [
+          { type: 'seg', key: 'unit', label: 'Amounts', options: [['credits', 'Credits'], ['baht', 'Baht']], value: 'credits' },
+          { type: 'switch', key: 'pick', label: 'Click to pick', value: true },
+          { type: 'switch', key: 'legend', label: 'Legend', value: true },
+        ],
+        html: () => '<div class="cp-us"></div>',
+        mount: (stage, c) => {
+          const u = C.usageBar(stage.querySelector('.cp-us'), {
+            title: 'Ad credits · December', parts: US_ADS, total: 5000, format: US_FMT[c.unit], legend: c.legend,
+            onSelect: c.pick ? (p) => O.toast(`Showing ${p.label}`) : undefined,
+          });
+          return () => u.destroy();
+        },
+        code: (c) => tabsOf(`import { usageBar } from '@gecko-ui-kit/components'
+
+usageBar(document.querySelector('#credits'), {
+  title: 'Ad credits · December',
+  parts: [
+    { id: 'boost', label: 'Boosted listings', value: 1250 },
+    { id: 'top', label: 'Top of search', value: 880 },
+    { id: 'banner', label: 'Home banner', value: 1600 },
+    { id: 'mail', label: 'Newsletter slot', value: 420 },
+  ],
+  total: 5000,
+  format: ${c.unit === 'baht' ? '(n) => `฿${Math.round(n).toLocaleString()}`' : '(n) => `${Math.round(n).toLocaleString()} credits`'},${c.pick ? '\n  onSelect: (part) => showAds(part.id),      // legend items become buttons' : ''}${!c.legend ? '\n  legend: false,' : ''}
+})`, '<div id="credits"></div>'),
+      },
+    ],
+    api: [
+      ['usageBar(el, { parts, total, warnAt, format, title, size, legend, summary, percent, words, onSelect })', '<code>parts</code>: <code>[{ id, label, value, color }]</code> (the value). <code>total</code>: the limit (0 = none). <code>warnAt</code> (0.85). <code>format(n)</code>: bytes → KB/MB/GB by default. <code>size</code>: <code>sm</code> or <code>lg</code>.'],
+      ['u.set(parts) · u.update(opts) · u.highlight(id | null)', 'Glide to new parts; change any option; light one part up from your own code.'],
+      ['u.value · u.used · u.state · u.el · u.destroy()', '<code>state</code>: <code>ok</code>, <code>warn</code> or <code>over</code>.'],
+      ['formatBytes(n)', 'The default format, for your own labels: <code>formatBytes(2.4e9)</code> → “2.2 GB”.'],
+    ],
+    notes: '<p>The bar has a name that lists every part with its amount and share, for screen readers; the legend items can be reached with Tab and light up their part. When the total goes over the limit, the parts share the whole bar and it gets a red edge. With reduced motion the parts appear at once.</p>',
+  },
+
+  /* ======================================================================= progress › time left */
+  timeleft: {
+    title: 'Time left',
+    lead: 'A ring that <b>empties as time runs out</b> between a start and an end, with the time left in the middle (“2h 15m”, then “14:59”, then “0:45”). It turns <b>warm near the end</b> and red at the end, then <b>counts the time late</b> (“+12m”) on a red ring that breathes once a minute. Moving the end sweeps the ring back.',
+    examples: [
+      {
+        title: 'Rentals out right now',
+        desc: 'Three rentals: plenty of time, nearly due, and late.',
+        stage: { height: 290, center: true },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large']], value: 'md' },
+          { type: 'range', key: 'warn', label: 'Warn in the last', min: 5, max: 50, step: 5, value: 15, unit: '%' },
+          { type: 'seg', key: 'label', label: 'Label', options: [['auto', 'Until time'], ['text', 'Own text'], ['none', 'None']], value: 'auto' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+        ],
+        html: () => `<div class="cp-tlf-row">${TLF_RENTALS.map(([who, what]) => `<div class="cp-tlf-cell"><div class="cp-tlf"></div><small class="cp-tlf-who"><b>${esc(who)}</b>${esc(what)}</small></div>`).join('')}</div>`,
+        mount: (stage, c) => {
+          const now = Date.now();
+          const all = M.$$('.cp-tlf', stage).map((box, i) => {
+            const [, , ago, ahead] = TLF_RENTALS[i];
+            const end = now + ahead * TLF_MIN;
+            return C.timeLeft(box, { start: now - ago * TLF_MIN, end, size: c.size, warnAt: c.warn / 100, label: tlfLabel(c, end), words: c.lang === 'th' ? TLF_TH : undefined, locale: c.lang === 'th' ? 'th-TH' : undefined });
+          });
+          return () => all.forEach((t) => t.destroy());
+        },
+        code: (c) => tabsOf(`import { timeLeft } from '@gecko-ui-kit/components'
+
+timeLeft(document.querySelector('#due'), {
+  start: rental.pickedUpAt,     // a Date, '2026-12-08T09:00' or ms
+  end: rental.returnBy,${c.size !== 'md' ? `\n  size: '${c.size}',` : ''}${c.warn !== 15 ? `\n  warnAt: ${c.warn / 100},                 // warm in the last ${c.warn}%` : ''}${c.label === 'text' ? `\n  label: ${q(c.lang === 'th' ? 'คืนที่ร้านนิมมาน' : 'Return at the Nimman shop')},` : c.label === 'none' ? '\n  label: false,' : ''}${c.lang === 'th' ? `\n  locale: 'th-TH',\n  words: ${TLF_TH_LIT},` : ''}
+})`, '<div id="due"></div>'),
+      },
+      {
+        title: 'Watch it run out',
+        desc: 'A fake clock that runs fast: watch it turn warm, run out and start counting the time late. “Extend 30 min” sweeps the ring back.',
+        stage: { height: 290, center: true },
+        controls: [
+          { type: 'seg', key: 'speed', label: 'Clock', options: [['60', '60× faster'], ['300', '300×'], ['1', 'Real time']], value: '60' },
+          { type: 'switch', key: 'overtime', label: 'Count time late', value: true },
+          { type: 'switch', key: 'toasts', label: 'Toasts', value: true },
+          { type: 'button', key: 'ext', label: 'Extend 30 min', icon: 'plus', primary: true, run: (stage) => stage.__extend?.() },
+          { type: 'button', key: 'again', label: 'Start again', icon: 'refresh', run: (stage) => stage.__again?.() },
+        ],
+        html: () => '<div class="cp-tlf"></div>',
+        mount: (stage, c) => {
+          const sp = +c.speed;
+          let real0 = Date.now(), fake0 = real0;
+          const clock = () => fake0 + (Date.now() - real0) * sp;
+          let start = 0, end = 0;
+          const plan = () => { start = clock() - 12 * TLF_MIN; end = clock() + 8 * TLF_MIN; };
+          plan();
+          const t = C.timeLeft(stage.querySelector('.cp-tlf'), {
+            start, end, now: clock, size: 'lg', overtime: c.overtime, label: undefined,
+            onWarn: c.toasts ? () => O.toast('Bike due back soon', { tone: 'warn' }) : undefined,
+            onEnd: c.toasts ? () => O.toast('Return time passed', { tone: 'warn', icon: 'clock' }) : undefined,
+          });
+          stage.__extend = () => { end += 30 * TLF_MIN; t.update({ end }); };
+          stage.__again = () => { real0 = Date.now(); fake0 = real0; plan(); t.update({ start, end }); };
+          return () => { t.destroy(); delete stage.__extend; delete stage.__again; };
+        },
+        code: (c) => tabsOf(`import { timeLeft } from '@gecko-ui-kit/components'${c.toasts ? "\nimport { toast } from '@gecko-ui-kit/overlays'" : ''}
+
+const due = timeLeft(document.querySelector('#due'), {
+  start: rental.pickedUpAt,
+  end: rental.returnBy,
+  size: 'lg',${c.speed !== '1' ? `\n  now: fastClock(${c.speed}),           // demo only: a clock ${c.speed}× faster (tests can pass ms too)` : ''}${!c.overtime ? '\n  overtime: false,              // stop at “Time’s up”' : ''}${c.toasts ? "\n  onWarn: () => toast('Bike due back soon', { tone: 'warn' }),\n  onEnd: () => toast('Return time passed', { tone: 'warn' }),\n  onOvertime: (msLate) => chargeLateFee(msLate),   // once a minute while late" : ''}
+})
+
+// “Extend rental”: the ring sweeps back
+due.update({ end: rental.returnBy + 30 * 60e3 })`, '<div id="due"></div>'),
+      },
+    ],
+    api: [
+      ['timeLeft(el, { start, end, now, warnAt, overtime, size, label, locale, timeFormat, words, onWarn, onEnd, onOvertime, onTick })', '<code>start</code> / <code>end</code>: Date, string or ms. <code>now</code>: a function or a moment in ms (for tests). <code>warnAt</code> (0.15 of the span; above 1 = ms left). <code>size</code>: <code>sm</code>, <code>md</code>, <code>lg</code>. <code>label</code>: text, <code>false</code>, or “Until 18:00” by default.'],
+      ['tl.update({ end, … }) · tl.stop() · tl.start() · tl.destroy()', '<code>update</code> sweeps the ring to the new value (e.g. after extending a rental).'],
+      ['tl.left · tl.state · tl.fraction · tl.el', '<code>left</code> in ms (below 0 when late); <code>state</code>: normal, warn, over or ended.'],
+    ],
+    notes: '<p>Built on the kit’s <a href="#/progress/ring">Ring</a>; next to <a href="#/data/countdown">Countdown</a> (digits to a moment) this one shows a <b>span</b>: how much of it is used up, and how late it is after the end. It is a <code>role="timer"</code> whose name says the time left in words, changing at most once a minute; turning warm and running out are said once. <code>onWarn</code> and <code>onEnd</code> fire when the time crosses the line, not when it starts past it.</p>',
   },
   like: {
     title: 'Like & bookmark',

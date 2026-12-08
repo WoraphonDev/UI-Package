@@ -2,7 +2,8 @@
 /* Data display from @gecko-ui-kit/components as React components: Accordion, Carousel, BeforeAfter, Tree,
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
    Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, Checklist, Gantt, PriceSummary,
-   ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot.
+   ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot, and the progress pieces Tracker, SegProgress,
+   Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft.
    ListingCard and SellerBadge are markup pieces: they draw the vanilla builder's HTML (so they render on the
    server) and the vanilla code wires it on mount.
    Most are mounted pieces: the vanilla code builds and animates them inside one element. Where the content is
@@ -897,5 +898,170 @@ export const SellerBadge = forwardRef(function SellerBadge({ following, defaultF
  * ref → { loaded, state, creative, reload(), el }.
  */
 export const AdSlot = mounted('AdSlot', (el, o) => C.adSlot(el, o), {
+  update: viaUpdate(),
+});
+
+/* ---------------- progress: Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft ---------------- */
+
+/* format(n) as a prop is usually a new arrow function on every render. It is always called through the latest
+   props; what decides whether the piece draws its amounts again is the text it writes for a few sample numbers,
+   so format={(n) => '฿' + n} on each render changes nothing, and a new currency redraws. */
+const FMT = '__geckoFormat';
+const FMT_SAMPLES = [0, 1, 7.5, 1234.5, 1048576, -42];
+const withFormatKey = (o) => {
+  const f = o.format;
+  if (typeof f !== 'function') return { ...o, [FMT]: undefined };
+  let key;
+  try { key = FMT_SAMPLES.map((n) => String(f(n))).join('\u0001'); } catch { key = '?'; }
+  return { ...o, [FMT]: key };
+};
+
+/* ---------------- Tracker ---------------- */
+
+/**
+ * <Tracker stages={[{ id: 'booked', label: 'Booked', time: 'Mon 10:00' }, { id: 'out', label: 'Picked up' }, { id: 'back', label: 'Returned' }]}
+ *   value={stage} onChange={(id) => setStage(id)} />
+ * Same as tracker(el, options): stages behind are ticked, the current one breathes, the line fills and the dot
+ * travels on. value (or defaultValue): the current stage id; a new value moves there with the motion (quietly).
+ * New stages / words / size are applied in place (keeping the stage). onChange(id, stage) after ref.next() / prev().
+ * ref → { value, index, stage, set(id), next(), prev(), el }.
+ */
+export const Tracker = mounted('Tracker', valueAs(C.tracker, 'value'), {
+  update: viaUpdate((tr, v) => { if (v != null && String(v) !== String(tr.value)) tr.set(v); }),
+});
+
+/* ---------------- SegProgress ---------------- */
+
+/**
+ * <SegProgress steps={['Bike', 'Dates', 'Extras', 'Pay']} value={step} onChange={setStep} jump />
+ * <SegProgress count={5} duration={5} playing={!paused} onEnd={() => closeStory()} look="media" />
+ * Same as segProgress(el, options): story-style bars ("Step 2 of 4"). value (or defaultValue): the step index
+ * (0-based); fraction: how full the current bar is (when you drive it, duration 0). A new value goes there quietly.
+ * playing: a new value plays / pauses (timed bars). onChange(index, sp) when the step changes (a tap, the timer,
+ * ref.next()), onStep(index, sp), onEnd(sp). ref → { value, index, playing, ended, set, next(), prev(), play(), pause(), el }.
+ */
+export const SegProgress = mounted('SegProgress', (el, o) => {
+  const { value, defaultValue, fraction, playing, onChange, ...r } = o;
+  const index = value !== undefined ? value : defaultValue;
+  let sp = null;
+  sp = C.segProgress(el, {
+    ...r,
+    ...(index !== undefined || fraction !== undefined ? { value: { index: index ?? 0, fraction: fraction ?? 0 } } : null),
+    ...(playing !== undefined ? { autoplay: !!playing } : null),
+    onChange: (v) => o.onChange?.(v.index, sp),
+  });
+  return sp;
+}, {
+  update(sp, next, prev) {
+    const ch = changes(next, prev); if (!ch) return false;
+    const vIn = 'value' in ch, fIn = 'fraction' in ch, pIn = 'playing' in ch;
+    ['value', 'defaultValue', 'fraction', 'playing'].forEach((k) => delete ch[k]);
+    if (Object.keys(ch).length) {
+      sp.update(ch);
+      if ('duration' in ch && next.playing === false && sp.playing) sp.pause();
+    }
+    if ((vIn && next.value != null && next.value !== sp.index) || (fIn && next.fraction != null)) {
+      sp.set({ index: next.value ?? sp.index, fraction: next.fraction ?? 0 });
+    }
+    if (pIn && next.playing !== undefined && !!next.playing !== sp.playing) { if (next.playing) sp.play(); else sp.pause(); }
+    return true;
+  },
+});
+
+/* ---------------- Completeness ---------------- */
+
+/**
+ * <Completeness title="Your profile" value={items} onPick={(item) => openForm(item.id)} onComplete={() => toast('All set')} />
+ * Same as completeness(el, options): a ring that counts to the share done, weighted items (missing ones are
+ * buttons), a "next best thing" hint, confetti and a fold to a "Complete" badge at 100%.
+ * value (or defaultValue): [{ id, label, weight, done, sub }]; a new value ticks the changed rows with motion.
+ * onPick(item, cp) · onChange(items) after ref.complete(id) · onComplete(cp). ref → { value, percent, folded, set, complete(id), fold(on), el }.
+ */
+export const Completeness = titled('Completeness', mounted('Completeness', (el, o) => valueAs(C.completeness, 'items')(el, takeTitle(o)), {
+  update: titledUpdate(viaUpdate((cp, v) => { if (!covers(v || [], cp.value)) cp.set(v || []); })),
+}));
+
+/* ---------------- GoalBar ---------------- */
+
+/**
+ * <GoalBar title="December sales" value={sales} target={60000} milestones={[{ at: 20000, label: 'Bronze' }]}
+ *   expected={30000} format={(n) => '฿' + n.toLocaleString()} onReach={() => toast('Goal reached')} />
+ * Same as goalBar(el, options): the amount counts up while the bar fills, milestones light up as it passes them,
+ * a ghost bar shows where you should be. mode 'goal' celebrates past the target; 'budget' warns and stripes the
+ * overflow. A new value counts to it in place; other props redraw it (no count-up). format: see FMT above.
+ * onReach(value, gb) · onOver(value, gb) · onMilestone(m, gb). ref → { value, set(n), el }.
+ */
+export const GoalBar = titled('GoalBar', mounted('GoalBar', (el, o) => C.goalBar(el, without(takeTitle(o), [FMT])), {
+  options: withFormatKey,
+  update: titledUpdate((gb, next, prev) => {
+    const ch = changes(next, prev); if (!ch) return false;
+    const fmt = FMT in ch, has = 'value' in ch;
+    delete ch[FMT]; delete ch.value; delete ch.defaultValue;
+    if (Object.keys(ch).length || fmt) gb.update(ch);
+    if (has && (+next.value || 0) !== gb.value) gb.set(next.value);
+    return true;
+  }),
+}));
+
+/* ---------------- UploadQueue ---------------- */
+
+/**
+ * <UploadQueue ref={queue} upload={(file, { progress, signal }) => api.upload(file, { onProgress: progress, signal })}
+ *   onChange={(items) => setFiles(items)} onDone={(items) => toast('All uploaded')} />
+ * …then queue.current.add(input.files) from your drop zone or file picker.
+ * Same as uploadQueue(el, options): a few uploads run at once (parallel), the rest wait; per-row pause / retry /
+ * remove; finished rows fold into a "5 done" group. Its list is read-only: it reports it through onChange(items, q)
+ * (added, removed, a new status) and onProgress(items, totals, q); defaultValue: rows to start with.
+ * collapsed: a new value folds / opens the list. upload, format and words are used live.
+ * ref → { value, items, busy, add(files), pause(id), resume(id), retry(id), remove(id), pauseAll(), resumeAll(),
+ * cancelAll(), clearDone(), progress(id, f), done(id, result), fail(id, msg), collapse(on), el }.
+ */
+export const UploadQueue = mounted('UploadQueue', (el, o) => {
+  const { defaultValue, collapsed, ...r } = o;
+  return C.uploadQueue(el, { ...r, collapsed: !!collapsed, ...(defaultValue ? { items: defaultValue } : null) });
+}, {
+  update(q, next, prev) {
+    const ch = changes(next, prev); if (!ch) return false;
+    const col = 'collapsed' in ch;
+    ['collapsed', 'defaultValue', 'items', 'value'].forEach((k) => delete ch[k]);
+    if (Object.keys(ch).length) q.update(ch);
+    if (col && q.el.classList.contains('gk-is-collapsed') !== !!next.collapsed) q.collapse(!!next.collapsed);
+    return true;
+  },
+});
+
+/* ---------------- UsageBar ---------------- */
+
+/**
+ * <UsageBar title="Storage" parts={[{ id: 'photos', label: 'Photos', value: 1.2e9 }, { id: 'docs', label: 'Documents', value: 4e8 }]}
+ *   total={15e9} onSelect={(part) => openFolder(part.id)} />
+ * Same as usageBar(el, options): one bar of coloured parts with a legend and "2.4 GB of 15 GB used · 12.6 GB left";
+ * the parts grow in when it first shows, warm near the limit, red over it. A new `parts` (or `value`) glides every
+ * part to its size; other props redraw it in place. format (bytes by default): see FMT above.
+ * onSelect(part, u). ref → { value, used, state, set(parts), highlight(id), el }.
+ */
+export const UsageBar = titled('UsageBar', mounted('UsageBar', (el, o) => C.usageBar(el, without(takeTitle(o), [FMT])), {
+  options: withFormatKey,
+  update: titledUpdate((u, next, prev) => {
+    const ch = changes(next, prev); if (!ch) return false;
+    const fmt = FMT in ch, hasParts = 'parts' in ch || 'value' in ch;
+    const parts = next.parts ?? next.value ?? [];
+    delete ch[FMT]; delete ch.parts; delete ch.value;
+    if (Object.keys(ch).length || fmt) u.update(ch);
+    if (hasParts && !covers(parts, u.value)) u.set(parts);
+    return true;
+  }),
+}));
+
+/* ---------------- TimeLeft ---------------- */
+
+/**
+ * <TimeLeft start={booking.pickupAt} end={booking.returnAt} onWarn={() => notify('1 hour left')} onEnd={() => setLate(true)} />
+ * Same as timeLeft(el, options): a ring that empties as the time runs out, the time left in the middle, warm near
+ * the end, then "+12m late" on a red ring. New props are applied in place: a new `end` (extend the rental) sweeps
+ * the ring back. now: a function or a moment (ms / Date / string) to pretend it is; the clock runs on from there.
+ * onWarn(t) · onEnd(t) · onOvertime(msLate, t) · onTick(msLeft, t). ref → { left, state, fraction, label, start(), stop(), el }.
+ */
+export const TimeLeft = mounted('TimeLeft', (el, o) => C.timeLeft(el, o), {
   update: viaUpdate(),
 });

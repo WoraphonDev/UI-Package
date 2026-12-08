@@ -689,4 +689,82 @@ export interface SplitButtonProps extends ModelProps<string | null> {
 /** <SplitButton label="Save" :items="more" @click="save" @select="(it) => run(it.id)" /> — template ref → SplitButtonHandle */
 export const SplitButton: GeckoComponent<SplitButtonProps>;
 
+/* ---------------- BgTask ---------------- */
+export type BgTaskStatus = 'running' | 'done' | 'error' | 'closed';
+export interface BgTaskHandle {
+  readonly el: HTMLElement;
+  readonly status: BgTaskStatus;
+  /** 0–1, or null while it cannot tell. */
+  readonly value: number | null;
+  readonly minimized: boolean;
+  /** Aborts on Cancel / close (with run). */
+  readonly signal: AbortSignal | undefined;
+  /** A new percent (null = a sliding stripe) and, optionally, a new line under the bar. */
+  progress(value: number | null, sub?: string): BgTaskHandle;
+  done(options?: { title?: string; sub?: string; action?: string; onAction?: (task: BgTaskHandle) => void; autoHide?: number }): BgTaskHandle;
+  fail(message?: string): BgTaskHandle;
+  minimize(focus?: boolean): BgTaskHandle;
+  expand(focus?: boolean): BgTaskHandle;
+  /** Close it (animated; a running job is aborted). */
+  close(): BgTaskHandle;
+  /** Remove it at once, no callbacks. */
+  destroy(): void;
+}
+type BgTaskWords = Partial<Record<'region' | 'working' | 'cancel' | 'minimize' | 'close' | 'done' | 'failed' | 'failedShort' | 'retry', string>
+  & Record<'show' | 'left' | 'sec' | 'min' | 'hour' | 'sayStart' | 'sayAt' | 'sayDone' | 'sayFailed', (...a: any[]) => string>>;
+export interface BgTaskOptions {
+  /** 'Exporting report…' */
+  title?: string;
+  /** The line under the bar ('12 of 40 pages'). */
+  sub?: string;
+  /** 0–1, or null for "can't tell" (a sliding stripe). */
+  progress?: number | null;
+  /** An icon name ('download'). */
+  icon?: string;
+  /** 'end' (bottom right) | 'start' (bottom left). */
+  place?: 'end' | 'start';
+  /** Start as the small pill. */
+  minimized?: boolean;
+  /** Open cards in one corner (3; 2 on narrow screens); older ones become pills. 0 = no limit. */
+  maxCards?: number;
+  /** The pill's label while it has no percent. */
+  short?: string;
+  /** "About 2 min left" from the speed so far (true). */
+  eta?: boolean;
+  /** Show Cancel while it runs (true). */
+  cancel?: boolean;
+  /** The button shown when done ('Open file'). */
+  action?: string;
+  doneTitle?: string;
+  doneSub?: string;
+  /** ms a finished card stays (6000; 0 = until closed). */
+  autoHide?: number;
+  /** Resolves → done, throws → fail(error.message); task.signal aborts on Cancel. */
+  run?: (task: BgTaskHandle) => unknown;
+  words?: BgTaskWords;
+  onCancel?: (task: BgTaskHandle) => void;
+  onAction?: (task: BgTaskHandle) => void;
+  onRetry?: (task: BgTaskHandle) => void;
+  onDone?: (task: BgTaskHandle) => void;
+  onFail?: (message: string, task: BgTaskHandle) => void;
+  onClose?: (task: BgTaskHandle) => void;
+}
+export interface BgTaskProps extends Omit<BgTaskOptions, 'minimized'> {
+  /** 'running' (default) · 'done' → done() · 'error' → fail(error). */
+  status?: 'running' | 'done' | 'error';
+  /** The reason shown when status is 'error'. */
+  error?: string;
+  /** The pill (v-model:minimized): also set when the person minimises it or a corner gets too full. */
+  minimized?: boolean;
+  'onUpdate:minimized'?: (minimized: boolean) => void;
+  /** Open by default; false closes it, true again starts a new card (v-model:open). */
+  open?: boolean;
+  /** Set to false when it closes itself (✕, Cancel, the action, auto-hide). */
+  'onUpdate:open'?: (open: boolean) => void;
+}
+/** <BgTask title="Exporting…" :progress="p" :status="state" v-model:minimized="small" /> — renders nothing in place; template ref → BgTaskHandle */
+export const BgTask: GeckoComponent<BgTaskProps>;
+/** const start = useBgTask() in setup; start({ title, run }) → BgTaskHandle. Cards still open on unmount are removed. */
+export function useBgTask(): (options?: BgTaskOptions) => BgTaskHandle;
+
 export {};

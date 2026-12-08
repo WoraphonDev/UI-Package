@@ -352,3 +352,5 @@ import { bindShares as _bindShares } from './src/share.js';
 enhance((root) => _bindShares(root));
 /** Split button: a main action joined to a ▾ that opens a menu of related actions (menu()); with remember the main half takes the last action picked. See src/split.js. */
 export { splitBtn, splitButton } from './src/split.js';
+/** Background task: a card in the corner for a long job (bar or sliding stripe, “12 of 40 pages · about 1 min left”, Cancel); minimises to a pill with a ring, several stack, a drawn tick and “Open file” when done, Retry when it fails; run: async (task) => … See src/bgtask.js. */
+export { bgTask } from './src/bgtask.js';

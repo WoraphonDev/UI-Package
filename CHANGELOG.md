@@ -2,6 +2,30 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.38.0 — 2026-12-08
+**Eight new pieces in the Progress menu.** Not on npm yet.
+- Status tracker: stages of something on its way (Booked → Picked up → In use → Returned) like a parcel tracker; the line
+  fills and a dot travels to the next stage, a stage can be marked late or a problem; a row on wide screens, a list on
+  narrow ones.
+- Segmented progress: story-style bars ("Step 2 of 4"); the current one fills, by itself over time with pause / play,
+  or to a given share; tap a bar to jump.
+- Profile completeness: a ring with the % complete, what is still missing (each with its share), a "next best" hint,
+  confetti at 100% and a fold to a small "Complete" badge.
+- Goal & budget bar: an amount counting toward a target with milestones that light up and a "where we should be today"
+  marker; goal mode celebrates, budget mode turns amber near the limit and red past it.
+- Background task: a card in the corner for a long job (export, sync) with a bar, time left and Cancel; it shrinks to a
+  pill, several stack, and it ends with a drawn tick and "Open file", or Retry.
+- Upload queue: many uploads in one panel; a few run at a time, the rest wait; pause, resume, retry, cancel; total %,
+  speed and time left; finished rows fold away.
+- Usage bar: storage (or any quota) in coloured parts with a legend and "9.8 GB of 15 GB used"; amber near full.
+- Time left: a ring that empties as the rental time runs out, amber near the end, then counts the time late in red.
+- `@gecko-ui-kit/components` 0.28.0: new `tracker`, `segProgress`, `completeness`, `goalBar`, `uploadQueue`,
+  `usageBar`, `formatBytes`, `timeLeft`.
+- `@gecko-ui-kit/overlays` 0.12.0: new `bgTask`.
+- `@gecko-ui-kit/react` 0.9.0 and `@gecko-ui-kit/vue` 0.9.0: new `Tracker`, `SegProgress`, `Completeness`, `GoalBar`,
+  `UploadQueue`, `UsageBar`, `TimeLeft`, `BgTask`.
+- `@gecko-ui-kit/shell` 0.4.7: asks for components 0.28 and overlays 0.12.
+
 ## 0.37.0 — 2026-12-08
 **Every text colour pair passes the readability standard (WCAG AA), and the missing hover, off and pressed looks are in.** Not on npm yet.
 - Tags, pills and error lines in green, orange and red use a deeper shade of their colour, so the words read clearly on

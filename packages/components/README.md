@@ -1463,3 +1463,183 @@ Options: `initials`, `tone`, `href`, `location`, `actions` (card: `['contact', '
 primary }`), `following`, `words: { verified, verifiedHint, levels: { top }, reviews, rentals, since, reply, contact,
 follow, following }`. `bindSeller(el, { onContact, onFollow(on) /* a failed promise puts the heart back */, onAction })`
 returns `{ following, setFollowing(on), update(opts), destroy() }`; buttons also send a bubbling `seller:action` event.
+
+## Status tracker
+Where something is on its way through a few stages, like a parcel tracker: a rental (Booked → Picked up → In use →
+Returned), a delivery, a repair. Stages behind are ticked, the current one has a softly breathing dot, and when it
+moves on the line fills and the dot travels to the next stage, ticking each stage it passes. A stage can be late
+(`flag: 'warn'`) or have a problem (`flag: 'bad'`) with a short note, and can show an "expected by" time. It lies in a
+row when there is room and stands up as a list on narrow boxes (it measures itself). An ordered list with
+`aria-current="step"`; moves are announced.
+```js
+import { tracker } from '@gecko-ui-kit/components'
+
+const status = tracker(document.querySelector('#status'), {
+  stages: [
+    { id: 'booked', label: 'Booked', time: 'Mon 10:24' },
+    { id: 'out', label: 'Picked up', time: 'Tue 09:12', flag: 'warn', note: '25 min late' },
+    { id: 'use', label: 'In use', expected: 'Fri 18:00' },
+    { id: 'back', label: 'Returned' },
+  ],
+  value: 'use',
+})
+status.set('back')   // the dot travels there
+// status.value · status.index · status.stage · status.next() · status.prev() · status.update(opts) · status.destroy()
+```
+Stage fields: `id`, `label`, `time`, `sub`, `expected` (shown until the stage is done), `flag` (`'warn'` | `'bad'`),
+`note`. Options: `value` (the current stage id), `finish` (true: the last stage, once reached, is ticked),
+`direction` (`'auto'`, `'horizontal'`, `'vertical'`), `minStage` (120 px per stage for a row), `size` (`''` | `'sm'`),
+`words: { label, done, now, todo, warn, bad, expected, moved }` (`{time}`, `{label}` filled in),
+`onChange(id, stage)` (after `next()` / `prev()`; `set()` is quiet unless `{ silent: false }`).
+
+## Segmented progress
+A row of short bars, one per step, like the bars on top of a story: finished steps full, the current one filling, the
+rest empty. The current bar fills to a share you give, or by itself over `duration` seconds (then the next starts;
+`onStep`, `onEnd`, pause / play, a pause button comes with it). The “Step 2 of 4” label rolls its number; with `jump`
+each bar is a button (arrow keys, Home, End). One `role="progressbar"`, updated per step, not per frame.
+```js
+import { segProgress } from '@gecko-ui-kit/components'
+
+// a booking in steps
+const progress = segProgress(document.querySelector('#progress'), {
+  steps: ['Bike', 'Dates', 'Extras', 'Pay'],
+  value: { index: 1, fraction: 0.4 },
+  jump: true,
+  onChange: ({ index }) => showStep(index),
+})
+progress.next()
+
+// a photo story
+const story = segProgress(bars, { count: photos.length, duration: 4, look: 'media', label: false, onStep: showPhoto, onEnd: close })
+// story.value ({ index, fraction }) · story.index · story.playing · story.ended · story.set(v) · story.prev()
+// story.play() · story.pause() · story.update(opts) · story.destroy()
+```
+Options: `count` (4) or `steps` (names), `value` (index or `{ index, fraction }`), `duration` (0 = you set the fraction),
+`autoplay` (true), `loop` (false), `jump` (false), `label` (true), `toggle` (pause button; default on with a duration),
+`look` (`''` | `'media'` for white bars on a photo), `size` (`''`, `'sm'`, `'lg'`),
+`words: { step, label, steps, goTo, pause, play }` (`{n}`, `{total}` filled in), `onStep(index)`, `onEnd()`,
+`onChange({ index, fraction })` (when the step changes). CSS: `--gk-sgp-h`, `--gk-sgp-gap`, `--gk-sgp-c`, `--gk-sgp-bg`.
+
+## Profile completeness
+“Your profile is 60% complete”: a ring that fills and counts to the share done, the things that make up the whole with
+their weight (done ones ticked and softly struck through, missing ones buttons that call `onPick(item)`), and a hint
+for the next best thing (“Upload your ID card: +30%”). When one gets done the tick pops, the ring fills and the hint
+moves on. At 100% the ring turns green with a glow and a little confetti, then the card folds to a compact “Complete”
+badge that can be opened again.
+```js
+import { completeness } from '@gecko-ui-kit/components'
+
+const profile = completeness(document.querySelector('#profile'), {
+  items: [
+    { id: 'phone', label: 'Verify your phone', weight: 15, done: true },
+    { id: 'photo', label: 'Add a profile photo', weight: 25, sub: 'Renters book faces they can see' },
+    { id: 'id', label: 'Upload your ID card', weight: 30 },
+  ],
+  onPick: (item) => openForm(item.id),
+})
+profile.complete('photo')   // when the form is saved
+// profile.value (items) · profile.percent · profile.folded · profile.set(items) · profile.fold(on) · profile.update(opts) · profile.destroy()
+```
+Weights are shares of the total (they need not add up to 100). Options: `title`, `size` (ring px, 64), `hint` (true),
+`celebrate` (true), `fold` (true), `foldDelay` (1.4 s), `words: { title, pct, next, gain, done, todo, complete, allDone,
+show, hide }` (`{p}`, `{label}` filled in), `onChange(items)` (after `complete`), `onComplete()`. Uses `ring()` and
+`confetti()` from motion.
+
+## Goal & budget bar
+An amount on its way to a target: sales, savings, a budget. The amount counts up while the bar fills; milestone
+markers light up (with a pop) as the fill passes them; an optional ghost bar shows where you should be by today and
+the line on the right says ahead or behind. Past the target, `mode: 'goal'` turns green and celebrates, `mode:
+'budget'` turns amber from `warnAt` and red past 100% with the extra striped past the budget line (the scale grows so
+it fits, and the markers glide left). Labels under the bar never overlap (a second row when needed).
+```js
+import { goalBar } from '@gecko-ui-kit/components'
+
+const income = goalBar(document.querySelector('#income'), {
+  title: 'December rental income',
+  value: 42500, target: 60000,
+  milestones: [{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }],
+  expected: 30000,
+  format: (n) => '฿' + Math.round(n).toLocaleString(),
+  onReach: () => toast('Goal reached!'),
+})
+income.set(47500)   // counts and fills
+// income.value · income.update({ target, milestones, expected, mode, … }) · income.destroy()
+```
+Options: `mode` (`'goal'` | `'budget'`), `warnAt` (0.8), `showTarget` (true), `celebrate` (true), `words: { label, of,
+toGo, reached, overGoal, left, overBudget, target, budget, expected, ahead, behind, onPlan, underPlan, overPlan }`
+(`{amount}`, `{target}` filled in), `onMilestone(m)`, `onOver(value)` (budget), `onChange(value)` (after
+`set(n, { silent: false })`). A `role="progressbar"` whose text says amount, target, share and state.
+
+## Upload queue
+One panel for many uploads at once, wherever the files come from (a picker, a drop zone, the camera). It is not a drop
+zone: you give it files with `add()` and your own upload function. It runs `parallel` uploads at a time and the rest
+wait as “Queued”. The header sums it up (“Uploading 3 of 8 · 45%”, one bar, size done, speed, time left) with pause all /
+resume all, cancel all and an arrow that folds the list. Each row has an icon for the file type, its own bar and speed,
+pause / resume, Retry when it failed, and remove. Finished rows pop a tick, then fold into a “5 done” group.
+```js
+import { uploadQueue } from '@gecko-ui-kit/components'
+
+const queue = uploadQueue(document.querySelector('#uploads'), {
+  // report progress, stop when the signal aborts (pause, remove, cancel all)
+  upload: (file, { progress, signal, resumeFrom }) => api.upload(file, { onProgress: (e) => progress(e.loaded, e.total), signal }),
+  parallel: 2,
+  onDone: (items) => saveListing(items.filter((i) => i.status === 'done').map((i) => i.result.url)),
+})
+picker.addEventListener('change', () => queue.add(picker.files))   // Files, or [{ name, size, type }]
+```
+Options: `parallel` (2), `fold` (true), `foldDelay` (1200 ms), `collapsed` (false), `format(bytes)` (sizes and speeds),
+`words` (every text, e.g. `uploading(k, n, pct)`, `allDone(n)`, `queued`, `pauseAll`, `doneGroup(n)`; see the file),
+`onChange(items)` (added, removed or status changed), `onProgress(items, { pct, done, total, speed, left })` (at most
+once a frame), `onDone(items)`, `onError(item, error)`.
+Items: `{ id, name, size, type, kind, status, progress, error, result, file }`, status `queued` · `uploading` · `paused` ·
+`done` · `error`. Handle: `value` / `items`, `busy`, `add(files)`, `pause(id)`, `resume(id)`, `retry(id)`, `remove(id)`,
+`pauseAll()`, `resumeAll()`, `cancelAll()`, `clearDone()`, `collapse(on)`, `update(opts)`, `destroy()`. Without
+`upload`, drive rows yourself: `progress(id, f)`, `done(id, result)`, `fail(id, message)`.
+Pausing aborts the upload and frees its slot; resuming starts it again and passes `resumeFrom` (0…1) so your server
+can carry on if it supports that. Screen readers hear when a file is done or fails and when all are finished.
+
+## Usage bar
+How much of a limit is used, and by what: one bar of coloured parts with a legend (colour, name, amount) and a summary,
+“2.4 GB of 15 GB used · 12.6 GB left”. The parts grow in from the left one after another; pointing at or tabbing to a
+legend item lights up its part and dims the rest (and pointing at a part lights its legend item). From `warnAt` the
+summary turns warm; over the limit it turns red, says how much over, and the parts share the whole bar.
+```js
+import { usageBar } from '@gecko-ui-kit/components'
+
+const storage = usageBar(document.querySelector('#storage'), {
+  title: 'Storage',
+  parts: [{ id: 'photos', label: 'Photos', value: 4.6e9 }, { id: 'video', label: 'Video', value: 3.2e9 }, { id: 'docs', label: 'Documents', value: 1.3e9 }],
+  total: 15e9,
+})
+storage.set(newParts)   // the parts glide to their new sizes
+```
+Options: `parts` (the value: `[{ id, label, value, color }]`; colours default to the kit's hues), `total` (0 = no
+limit), `warnAt` (0.85), `format(n)` (default `formatBytes`: KB / MB / GB; pass your own for credits, baht, minutes…),
+`title`, `size` (`'sm'`, `''`, `'lg'`), `legend` (true), `summary` (true), `percent` (false), `words: { label, used(used,
+total), usedOnly(used), left(n), over(n), full, free, part(label, amount, pct) }`, `onSelect(part)` (legend items become
+buttons). Handle: `value`, `used`, `state` (`ok` · `warn` · `over`), `set(parts)`, `update(opts)`, `highlight(id | null)`,
+`destroy()`. Also exported: `formatBytes(n)`. The bar is a `role="img"` whose name lists every part and its share.
+
+## Time left
+A ring that empties as a span of time runs out (a rental from pick-up to return, a booking hold), with the time left
+in the middle: “2d 4h”, “2h 15m”, then “14:59” under an hour, down to “0:45”, and a label below (“Until 6:00 PM”). It
+turns warm at `warnAt` and red at the end; after the end it counts the time late (“+12m late”) on a red ring that
+breathes once a minute. `update({ end })` (e.g. “extend rental”) sweeps the ring back. Built on `ring()`; where
+[Countdown](#countdown) counts digits to a moment, this shows how much of a span is used up and how late it is.
+```js
+import { timeLeft } from '@gecko-ui-kit/components'
+
+const due = timeLeft(document.querySelector('#due'), {
+  start: rental.pickedUpAt, end: rental.returnBy,   // Date, string or ms
+  onWarn: () => notify('Due back soon'), onEnd: () => markLate(rental),
+})
+due.update({ end: rental.returnBy + 30 * 60e3 })     // extended: the ring sweeps back
+```
+Options: `now` (a function, or a moment in ms that the clock then runs on from; for tests and demos), `warnAt` (0.15 of
+the span; a number above 1 means ms left), `overtime` (true; false stops at “Time's up”), `size` (`'sm'`, `'md'`,
+`'lg'`), `label` (text, `false`, or `words.label(time)` by default), `locale`, `timeFormat(date)`, `words: { units: { d,
+h, m, s }, left, late, ended, over(t), label(time), days(n), hours(n), minutes(n), lessThanMinute, leftLong(t),
+lateLong(t), warnSay(t), endSay }`, `onWarn()`, `onEnd()`, `onOvertime(msLate)` (once a minute while late),
+`onTick(msLeft)`. Handle: `left` (ms, below 0 when late), `state` (`normal` · `warn` · `over` · `ended`), `fraction`,
+`update(opts)`, `stop()`, `start()`, `destroy()`. A `role="timer"` whose name changes at most once a minute; turning warm
+and running out are announced once. `onWarn` / `onEnd` fire when the time crosses the line, not when it starts past it.

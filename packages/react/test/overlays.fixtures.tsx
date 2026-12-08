@@ -4,7 +4,7 @@ import {
   CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   type CookieBannerHandle, type TourHandle, type PopoverHandle, type MenuHandle, type ContextMenuHandle, type LoadingBarHandle,
   ShareButton, FilterBar, ReportButton, ReportDialog, type ShareButtonHandle, type FilterDef, type FilterValue, type FilterBarHandle, type Mounted,
-  SplitButton, type SplitItem, type SplitHandle,
+  SplitButton, type SplitItem, type SplitHandle, BgTask, useBgTask, type BgTaskHandle,
 } from '@gecko-ui-kit/react';
 import type { Fixture } from './fixture';
 
@@ -264,6 +264,39 @@ function SaveSplit({ log }: { log: Log }) {
   </>;
 }
 const items = () => [...document.querySelectorAll<HTMLElement>('.gk-pop--split .gk-menu__item')];
+
+/* ---------------- background task ---------------- */
+const cards = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)];
+function BgTaskDemo({ log }: { log: Log }) {
+  const [progress, setProgress] = useState(0.2);
+  const [sub, setSub] = useState('8 of 40 pages');
+  const [status, setStatus] = useState<'running' | 'done' | 'error'>('running');
+  const [min, setMin] = useState(false);
+  const ref = useRef<BgTaskHandle>(null);
+  return <>
+    <BgTask ref={ref} title="Exporting report…" progress={progress} sub={sub} status={status} eta={false} action="Open file"
+      minimized={min} onMinimizedChange={(m) => { setMin(m); log('min', m); }} onDone={() => log('done')} onAction={() => log('action')} />
+    <button type="button" className="more" onClick={() => { setProgress(0.6); setSub('24 of 40 pages'); }}>more</button>
+    <button type="button" className="shrink" onClick={() => setMin(true)}>shrink</button>
+    <button type="button" className="grow" onClick={() => setMin(false)}>grow</button>
+    <button type="button" className="finish" onClick={() => setStatus('done')}>finish</button>
+    <button type="button" className="byref" onClick={() => log('ref', ref.current?.status)}>ref</button>
+    <output>{String(min)}</output>
+  </>;
+}
+function BgHookDemo({ log }: { log: Log }) {
+  const start = useBgTask();
+  return <>
+    <button type="button" className="ok" onClick={() => start({
+      title: 'Uploading photos…', autoHide: 0, onDone: () => log('done'),
+      run: async (task) => { task.progress(0.5, '2 of 4 photos'); await new Promise((r) => setTimeout(r, 150)); },
+    })}>ok</button>
+    <button type="button" className="bad" onClick={() => start({
+      title: 'Building invoice…', place: 'start', onFail: (msg) => log('fail', msg),
+      run: async () => { await new Promise((r) => setTimeout(r, 50)); throw new Error('Server is busy'); },
+    })}>bad</button>
+  </>;
+}
 
 export default [
   {
@@ -695,6 +728,47 @@ export default [
       await t.click('.reset'); await t.sleep(100);
       if (t.$('.gk-splitbtn') !== g) return 'remounted';
       if (label() !== 'Save' || t.$('.gk-splitbtn__icon')) return 'value={null} did not bring the main action back: ' + label();
+    },
+  },
+  {
+    name: 'BgTask · progress, minimise and done',
+    render: ({ log }) => <BgTaskDemo log={log} />,
+    check: async (root, t) => {
+      const card = $('#gk-layers .gk-bgt');
+      if (!card || cards('#gk-layers .gk-bgt').length !== 1) return 'no task card in the corner: ' + cards('#gk-layers .gk-bgt').length;
+      if (card.querySelector('.gk-bgt__title')!.textContent !== 'Exporting report…' || card.querySelector('.gk-bgt__pct')!.textContent !== '20%') return 'card text: ' + card.textContent;
+      if (card.querySelector('.gk-bgt__sub')!.textContent !== '8 of 40 pages') return 'sub: ' + card.querySelector('.gk-bgt__sub')!.textContent;
+      await t.click('.more'); await t.sleep(100);
+      if (card.querySelector('.gk-bgt__pct')!.textContent !== '60%' || card.querySelector('.gk-bgt__sub')!.textContent !== '24 of 40 pages') return 'progress / sub props: ' + card.textContent;
+      await t.click(card.querySelector<HTMLElement>('[data-a="min"]')); await t.sleep(100);
+      if (String(t.logged[0]) !== 'min,true' || t.$('output')!.textContent !== 'true' || !card.classList.contains('gk-is-min')) return 'minimise button: ' + JSON.stringify(t.logged);
+      await t.click(card.querySelector<HTMLElement>('.gk-bgt__pill')); await t.sleep(100);
+      if (String(t.logged[1]) !== 'min,false' || card.classList.contains('gk-is-min')) return 'pill: ' + JSON.stringify(t.logged);
+      await t.click('.shrink'); await t.sleep(100);
+      if (!card.classList.contains('gk-is-min')) return 'minimized={true} did not shrink it';
+      await t.click('.grow'); await t.sleep(100);
+      if (card.classList.contains('gk-is-min')) return 'minimized={false} did not open it';
+      if (t.logged.length !== 2) return 'a prop change called onMinimizedChange: ' + JSON.stringify(t.logged);
+      await t.click('.finish'); await t.sleep(200);
+      if (card.dataset.s !== 'done' || card.querySelector('.gk-bgt__title')!.textContent !== 'Done' || t.logged.at(-1)?.[0] !== 'done') return 'status="done": ' + card.dataset.s + ' ' + JSON.stringify(t.logged);
+      await t.click('.byref');
+      if (String(t.logged.at(-1)) !== 'ref,done') return 'ref: ' + JSON.stringify(t.logged.at(-1));
+      if ($('#gk-layers .gk-bgt') !== card) return 'the card was opened again';
+    },
+  },
+  {
+    name: 'BgTask · useBgTask with run',
+    render: ({ log }) => <BgHookDemo log={log} />,
+    check: async (root, t) => {
+      await t.click('.ok'); await t.sleep(50);
+      const card = $('#gk-layers .gk-bgts--end .gk-bgt');
+      if (!card || card.querySelector('.gk-bgt__pct')!.textContent !== '50%') return 'run did not report progress: ' + card?.textContent;
+      await t.sleep(400);
+      if (card.dataset.s !== 'done' || !t.logged.some((x) => x[0] === 'done')) return 'run did not finish it: ' + card.dataset.s;
+      await t.click('.bad'); await t.sleep(400);
+      const bad = $('#gk-layers .gk-bgts--start .gk-bgt');
+      if (!bad || bad.dataset.s !== 'error' || !t.logged.some((x) => String(x) === 'fail,Server is busy')) return 'a throwing run did not fail it: ' + JSON.stringify(t.logged);
+      if (!/Server is busy/.test(bad.querySelector('.gk-bgt__sub')!.textContent || '') || bad.querySelector<HTMLElement>('[data-a="retry"]')!.hidden) return 'no message / Retry';
     },
   },
 ] satisfies Fixture[];

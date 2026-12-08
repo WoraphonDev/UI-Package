@@ -125,13 +125,13 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Basics](#basics): `Spinner`, `Button`, `IconButton`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `CardHead`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`
+- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -1143,6 +1143,126 @@ A place for an ad that keeps its size from the start, loads when scrolled near, 
 - `lazy`, `margin`, `label`, `target`, `index`, `words`. A new `size`, `label` or `words` redraws and asks again.
 - `@impression(info)` (≥ 50 % in view for 1 s), `@click(info)`, `@load(info)`, `@error(err)`.
 - Template ref → `{ loaded, state, creative, reload(), update, el }`.
+
+### Tracker
+
+Where something is on its way, like a parcel tracker (Booked → Picked up → In use → Returned): stages behind are
+ticked, the current one breathes, and a new stage fills the line while the dot travels there.
+
+```vue
+<template>
+  <Tracker v-model="booking.stage" :stages="[
+    { id: 'booked', label: 'Booked', time: 'Mon 10:00', sub: 'Booking #1042' },
+    { id: 'out', label: 'Picked up', time: 'Tue 09:12', flag: 'warn', note: '12 min late' },
+    { id: 'use', label: 'In use', expected: 'Fri 18:00' },
+    { id: 'back', label: 'Returned' },
+  ]" />
+</template>
+```
+
+- `v-model`: the current stage id (default: the first). A new value moves there with the animation, in place.
+- `stages`: `{ id, label, time, sub, expected, flag: 'warn' | 'bad', note }`. New stages, `words` or `size` draw it again in place and keep the stage.
+- `finish` (the last stage, once reached, is ticked; default true), `direction` (`'auto'` `'horizontal'` `'vertical'`), `min-stage` (px per stage in a row), `size` (`''` `'sm'`), `words`.
+- `@change(id, stage)` after `ref.next()` / `ref.prev()`. Template ref → `{ value, index, stage, set(id), next(), prev(), update, el }`.
+
+### SegProgress
+
+A row of short bars like a story's ("Step 2 of 4"): finished steps full, the current one filling.
+
+```vue
+<template>
+  <SegProgress v-model="step" :steps="['Bike', 'Dates', 'Extras', 'Pay']" jump />
+  <SegProgress v-model="slide" :count="5" :duration="5" look="media" :playing="!paused" @end="closeStory" />
+</template>
+```
+
+- `v-model`: the step index (0-based). `fraction`: how full the current bar is (0–1) when there is no timer.
+- `duration` (seconds per step; each bar fills by itself, then the next starts), `autoplay`, `playing` (true / false plays or pauses it), `loop`, `toggle` (the pause button, shown with a timer).
+- `jump` (tap a bar or use the arrow keys), `label`, `look` (`''` `'media'`), `size` (`''` `'sm'` `'lg'`), `words`. Changes apply in place.
+- `@step(index)`, `@change({ index, fraction })`, `@end`. Template ref → `{ value, index, playing, ended, set, next(), prev(), play(), pause(), el }`.
+
+### Completeness
+
+"Your profile is 60% complete": a ring that counts, weighted items, a hint for the next best thing, confetti and a fold to a "Complete" badge at 100%.
+
+```vue
+<template>
+  <Completeness v-model="profile.steps" title="Your profile" @pick="(item) => openForm(item.id)" />
+</template>
+```
+
+- `v-model`: `[{ id, label, weight, done, sub }]`. A new value ticks the changed rows in place (the ring fills up); new or removed ids draw it again.
+- Missing items are buttons: `@pick(item, cp)` opens your form; then set `done` in your data, or call `cp.complete(id)` (ticks it and emits `@change(items)`).
+- `title`, `size` (ring px), `hint`, `celebrate`, `fold`, `fold-delay` (s), `words`. `@complete(cp)` at 100%.
+- Template ref → `{ value, percent, folded, set, complete(id), fold(on), update, el }`.
+
+### GoalBar
+
+How far an amount has come toward a target, with milestones; the amount counts up while the bar fills.
+
+```vue
+<template>
+  <GoalBar :value="sales" :target="60000" :milestones="[{ at: 20000, label: 'Bronze' }, { at: 40000, label: 'Silver' }]"
+           :expected="30000" :format="baht" title="December sales" @reach="celebrate" />
+</template>
+```
+
+- `value`: the amount, shown (not edited, so no v-model): a new one counts and fills to it.
+- `target`, `mode` (`'goal'`: reaching it is good · `'budget'`: amber from `warn-at`, red past it), `milestones` (`{ at, label }`), `expected` (a ghost bar + ahead / behind), `format`, `title`, `show-target`, `celebrate`, `words`. Applied in place.
+- `@milestone(m)`, `@reach(value)`, `@over(value)` when a new value crosses them going up (not on the first count-up).
+- Template ref → `{ value, set(n, { silent }), update, el }`.
+
+### UploadQueue
+
+One panel that runs many uploads a few at a time: a total bar with speed and time left, pause / resume / retry / remove per row, and done rows folding into a "5 done" group. It is not a drop zone: hand it files through the template ref.
+
+```vue
+<script setup>
+const queue = ref(), files = ref([]);
+const upload = (file, { progress, signal }) => api.upload(file, { onProgress: progress, signal });
+</script>
+
+<template>
+  <FileDrop @change="(list) => queue.add(list)" />
+  <UploadQueue ref="queue" :upload="upload" @change="(items) => (files = items)" @done="toast('All uploaded')" />
+</template>
+```
+
+- Its items are read-only (the queue changes them), so there is **no v-model**: `@change(items, q)` reports them when one is added, removed or changes status (not on every percent). `items` only gives the first list.
+- `upload(file, { progress, signal, id, resumeFrom, attempt })` → a promise: call `progress(0..1)` or `progress(loaded, total)`, stop when `signal` aborts (pause, remove, cancel). Without `upload`, drive rows by hand with the ref.
+- `parallel` (2), `fold`, `fold-delay` (ms), `collapsed` (folds the list in place), `format(bytes)`, `words`.
+- `@progress(items, { pct, done, total, speed, left })`, `@done(items)`, `@error(item, err)`.
+- Template ref → `{ add(files), items, busy, pause(id), resume(id), retry(id), remove(id), pauseAll(), resumeAll(), cancelAll(), clearDone(), progress(id, f), done(id), fail(id, msg), collapse(on), el }`.
+
+### UsageBar
+
+How much of a limit is used and by what: one bar of coloured parts, a legend and "2.4 GB of 15 GB used · 12.6 GB left".
+
+```vue
+<template>
+  <UsageBar :parts="[{ id: 'photos', label: 'Photos', value: 4.2e9 }, { id: 'docs', label: 'Documents', value: 1.1e9 }]"
+            :total="15e9" title="Storage" @select="(part) => openFolder(part.id)" />
+</template>
+```
+
+- `parts`: `{ id, label, value, color }`, shown (no v-model); a new array glides every part to its size.
+- `total` (none = the bar is the sum), `warn-at` (0.85), `format` (bytes by default; any `(n) => text` for credits, listings…), `title`, `size`, `legend`, `summary`, `percent`, `words`.
+- `@select(part)` makes the legend items buttons. Template ref → `{ value, used, state, set(parts), highlight(id), update, el }`.
+
+### TimeLeft
+
+A ring that empties as a span of time runs out (a rental, a booking hold), the time left in the middle; warm near the end, then it counts the overtime on a red ring.
+
+```vue
+<template>
+  <TimeLeft :start="booking.pickupAt" :end="booking.returnAt" :warn-at="30 * 60e3" @warn="remind" @end="markLate" />
+</template>
+```
+
+- `start`, `end` (a Date, a date string or ms). A new `end` (extend the rental) sweeps the ring back in place.
+- `warn-at` (a share of the span, 0.15; above 1 = ms left), `overtime` (false stops at "Time's up"), `size` (`'sm'` `'md'` `'lg'`), `label` (text, `false`, or "Until 18:00" by default), `locale`, `time-format`, `words`.
+- `now`: a clock function, or a moment the clock runs on from (tests, demos).
+- `@warn`, `@end` (only when the time crosses them), `@overtime(msLate)` once a minute, `@tick(msLeft)`. Template ref → `{ left, state, fraction, label, start(), stop(), update, el }`.
 
 ## Action buttons
 
@@ -2514,6 +2634,39 @@ One main action joined to a ▾ that opens a menu of related actions.
 - `remember`: the main half takes the label of the last action picked; `v-model` is then its id (`null` = the main one).
 - `@click(action, handle)` (the main half), `@select(item, handle)`, `@change(id, item, handle)`, `@open(menu, handle)`, `@close(handle)`.
 - Template ref → `{ value, isOpen, set(id), open(), close(), main, toggle, el }`.
+
+### BgTask / useBgTask
+
+A card in the corner for a job that keeps running while people go on working ("Exporting report…"): a bar (or a
+sliding stripe when it cannot tell), the time left, Cancel, and a minimise button that shrinks it into a small pill.
+It renders nothing where you place it: the card opens when the component mounts and is removed when it unmounts.
+
+```vue
+<script setup>
+import { useBgTask } from '@gecko-ui-kit/vue';
+const start = useBgTask();
+function exportPdf() {
+  start({ title: 'Exporting report…', action: 'Open file', onAction: openFile,
+          run: async (task) => { for (let p = 1; p <= 40; p++) { await renderPage(p, task.signal); task.progress(p / 40, `${p} of 40 pages`); } } });
+}
+</script>
+
+<template>
+  <BgTask v-if="exporting" title="Exporting report…" :progress="done / total" :sub="`${done} of ${total} pages`"
+          :status="failed ? 'error' : done === total ? 'done' : 'running'" error="The server is busy"
+          action="Open file" v-model:minimized="small" @action="openFile" @close="exporting = false" />
+</template>
+```
+
+- `progress` (0–1, or `null` for the stripe) and `sub` follow the props while it runs.
+- `status`: `'running'`, `'done'` (a tick draws, the `action` button shows, it hides by itself after `auto-hide` ms) or `'error'` (red, `error` as the reason; Retry shows with `@retry` or `run`).
+- `v-model:minimized`: the pill; it also turns true when the person minimises it or too many cards share a corner.
+- `v-model:open` (optional, open by default): when it closes itself (✕, Cancel, the action, auto-hide) `open` turns false and `@close(task)` runs; `open = false` closes it; true again starts a new card.
+- `run(task)` → a promise: it finishes or fails on its own (`task.signal` aborts on Cancel).
+- Read when the card opens: `title`, `icon`, `place` (`'end'` `'start'`), `max-cards`, `short`, `eta`, `cancel`, `action`, `done-title`, `done-sub`, `auto-hide`, `words`.
+- `@cancel`, `@action`, `@retry`, `@done`, `@fail(message)`, `@close`. Template ref → `{ status, value, minimized, signal, progress(n, sub), done(), fail(msg), minimize(), expand(), close(), el }`.
+- `useBgTask()` (in `setup`) → `start(options)` → the task handle, with the same options as `bgTask()` from `@gecko-ui-kit/overlays`.
+  Cards still open when the component unmounts are removed; for a job that must outlive the component, call `bgTask()` from `@gecko-ui-kit/overlays`.
 
 ## App shell
 

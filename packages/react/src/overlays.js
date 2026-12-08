@@ -826,3 +826,88 @@ export const SplitButton = forwardRef(function SplitButton({ value, defaultValue
   });
   return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'SplitButton', dangerouslySetInnerHTML: { __html: snap.current.html } });
 });
+
+/* ---------------- background task ---------------- */
+/* Open a task card. onMin(minimized, task) hears every minimise / expand: its own button, the pill, or another
+   card making room (maxCards); `quiet()` true mutes it (a prop change is not a user change). */
+function openBgTask(opts, onMin, quiet) {
+  const t = O.bgTask(opts);
+  ['minimize', 'expand'].forEach((k) => {
+    const f = t[k];
+    t[k] = (...a) => { const was = t.minimized; f(...a); if (t.minimized !== was && !quiet?.()) onMin?.(t.minimized, t); return t; };
+  });
+  return t;
+}
+
+/**
+ * const startTask = useBgTask();   …   startTask({ title: 'Exporting report…', run: async (task) => { …task.progress(0.4) } })
+ * Same as bgTask() from @gecko-ui-kit/overlays: a card in the corner for a long job, returned as its handle
+ * (progress(n, sub), done(), fail(msg), minimize(), expand(), close()). Cards this component started that are
+ * still open when it unmounts are closed (their job's signal aborts), so call the hook in a layout that stays
+ * when tasks should outlive a page.
+ */
+export function useBgTask() {
+  const open = useRef(null); if (!open.current) open.current = new Set();
+  useEffect(() => () => { [...open.current].forEach((t) => t.close()); open.current.clear(); }, []);
+  return useCallback((opts = {}) => {
+    let t = null;
+    t = O.bgTask({ ...opts, onClose: (x) => { open.current.delete(t); opts.onClose?.(x); } });
+    if (t.status !== 'closed') open.current.add(t);
+    return t;
+  }, []);
+}
+
+/**
+ * {exporting && <BgTask title="Exporting report…" progress={pct} sub={`${done} of ${total} pages`} status={state}
+ *   action="Open file" onAction={openFile} onClose={() => setExporting(false)} />}
+ * The background task card as a component: it opens in the corner when it mounts and goes away (at once) when it
+ * unmounts; it draws nothing in place. progress (0…1, or null for "can't tell") and sub are applied in place;
+ * status 'running' | 'done' | 'error' (with `error`, the message) finishes it; going back to 'running' starts a new
+ * card. minimized (controlled, with onMinimizedChange) or defaultMinimized. The other bgTask() options (icon, place,
+ * maxCards, short, eta, cancel, action, doneTitle, doneSub, autoHide, run, words, onCancel, onAction, onRetry,
+ * onDone, onFail, onClose) are read when it opens (callbacks are always the latest); give it a new `key` for a new task.
+ * ref → the task: { status, value, minimized, signal, progress(n, sub), done(), fail(msg), minimize(), expand(), close(), el }.
+ */
+export const BgTask = forwardRef(function BgTask({ status = 'running', error, progress, sub, minimized, defaultMinimized = false, onMinimizedChange, ...opts }, ref) {
+  const cur = useRef(null), quiet = useRef(false);
+  const latest = useLatest({ opts, onMinimizedChange, minimized, progress, sub, status, error });
+  const [run, setRun] = useState(0);
+  const proxy = useRef(null);
+  if (!proxy.current) {
+    proxy.current = new Proxy({}, {
+      get(_, k) { const x = cur.current?.t; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
+      has(_, k) { const x = cur.current?.t; return !!x && k in x; },
+    });
+  }
+  useImperativeHandle(ref, () => proxy.current, []);
+  const finish = (c, s, err) => {
+    c.status = s;
+    if (s === 'done') c.t.done();
+    else if (s === 'error') c.t.fail(err == null ? '' : String(err));
+  };
+  useIsoLayoutEffect(() => {
+    const L = latest.current, o = {};
+    for (const k in L.opts) { const v = L.opts[k]; o[k] = typeof v === 'function' ? (...a) => latest.current.opts[k]?.(...a) : v; }
+    const t = openBgTask({ ...o, progress: L.progress ?? null, sub: L.sub ?? '', minimized: L.minimized ?? defaultMinimized },
+      (m, x) => latest.current.onMinimizedChange?.(m, x), () => quiet.current);
+    const c = { t, status: 'running', progress: L.progress, sub: L.sub };
+    cur.current = c;
+    if (L.status !== 'running') finish(c, L.status, L.error);
+    return () => { if (cur.current === c) cur.current = null; t.destroy(); };
+  }, [run]);
+  useIsoLayoutEffect(() => {
+    const c = cur.current; if (!c || c.t.status === 'closed') return;
+    const t = c.t;
+    if (status === 'running' && c.status !== 'running') { setRun((n) => n + 1); return; }
+    if (progress !== c.progress || sub !== c.sub) {
+      if (t.status === 'running') t.progress(progress !== c.progress ? progress ?? null : t.value, sub !== c.sub ? sub ?? '' : undefined);
+      c.progress = progress; c.sub = sub;
+    }
+    if (status !== c.status) finish(c, status, error);
+    if (minimized !== undefined && !!minimized !== t.minimized) {
+      quiet.current = true;
+      try { if (minimized) t.minimize(); else t.expand(); } finally { quiet.current = false; }
+    }
+  });
+  return null;
+});

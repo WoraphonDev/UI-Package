@@ -229,6 +229,20 @@ export { mentionInput } from './src/mention.js';
 export { moneyInput, phoneInput } from './src/formatinput.js';
 /** Countdown: days / hours / minutes / seconds to a moment; each digit drops in like a station board, warm in the last minute. See src/countdown.js. */
 export { countdown } from './src/countdown.js';
+/** Status tracker: stages of something on its way (Booked → Picked up → In use → Returned); ticks behind, a breathing dot on the current stage, the line fills and the dot travels on set(id); late / problem notes; row or list by width. See src/tracker.js. */
+export { tracker } from './src/tracker.js';
+/** Segmented progress: story-style bars ("Step 2 of 4"); finished full, current filling (to a fraction or over `duration` with pause / play), a rolling label, tap a bar to jump. See src/segprogress.js. */
+export { segProgress } from './src/segprogress.js';
+/** Completeness card: "Profile 60% complete" ring that counts, weighted items (done ones ticked and struck, missing ones call onPick), next-best hint, confetti and a fold to a "Complete" badge at 100%. See src/completeness.js. */
+export { completeness } from './src/completeness.js';
+/** Goal / budget bar: an amount counting toward a target with milestone markers that light up, an "expected by today" ghost, goal mode celebrates past the target, budget mode turns amber / red with the overflow striped past the line. See src/goalbar.js. */
+export { goalBar } from './src/goalbar.js';
+/** Upload queue: a panel for many uploads from any source; a few run at a time, the rest wait; header with total %, speed, time left, pause / resume / cancel all; per-row pause, retry, remove; finished rows fold into a “5 done” group. See src/uploadqueue.js. */
+export { uploadQueue } from './src/uploadqueue.js';
+/** Usage bar: one bar of coloured parts (Photos, Video…) with a legend and “2.4 GB of 15 GB used · 12.6 GB left”; parts grow in one after another, a legend item lights up its part, warm near the limit, red over it; format() for non-bytes. See src/usagebar.js. */
+export { usageBar, formatBytes } from './src/usagebar.js';
+/** Time left: a ring that empties between a start and an end with the time left in the middle (2h 15m → 14:59 → 0:45), warm near the end, then counts the time late (+12m) on a red ring; update({ end }) sweeps it back. See src/timeleft.js. */
+export { timeLeft } from './src/timeleft.js';
 /** Chat: bubbles grouped by person, sending / sent / read ticks, retry, typing dots, a growing box to write in. See src/chat.js. */
 export { chat } from './src/chat.js';
 /** Compare table: plans in columns, a band that glides to the column you point at, ticks that draw in, one plan at a time on phones. See src/compare.js. */

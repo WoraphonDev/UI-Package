@@ -700,4 +700,81 @@ export interface SplitButtonProps {
 /** <SplitButton label="Save" items={[{ id: 'draft', label: 'Save as draft' }]} onClick={save} onSelect={(it) => save(it.id)} /> */
 export const SplitButton: React.ForwardRefExoticComponent<SplitButtonProps & React.RefAttributes<Mounted<SplitHandle>>>;
 
+/* ---------------- background task ---------------- */
+export type BgTaskStatus = 'running' | 'done' | 'error' | 'closed';
+export interface BgTaskHandle {
+  readonly status: BgTaskStatus;
+  /** 0…1, or null while it can't tell. */
+  readonly value: number | null;
+  readonly minimized: boolean;
+  /** Aborts on Cancel / close (with `run`). */
+  readonly signal: AbortSignal | undefined;
+  readonly el: HTMLElement;
+  /** How far it is (null = the sliding "can't tell" stripe) and the line under the bar. */
+  progress(n: number | null, sub?: string): BgTaskHandle;
+  /** Finished: a drawn tick, "Done", an optional action button; hides by itself after autoHide. */
+  done(options?: { title?: string; sub?: string; action?: string; onAction?: (task: BgTaskHandle) => void; autoHide?: number }): BgTaskHandle;
+  /** Failed: red, the message, Retry (with run or onRetry). */
+  fail(message?: string): BgTaskHandle;
+  minimize(focus?: boolean): BgTaskHandle;
+  expand(focus?: boolean): BgTaskHandle;
+  /** Animated away (aborts a running job); calls onClose. */
+  close(): BgTaskHandle;
+  /** Removed at once, no callbacks. */
+  destroy(): void;
+}
+export interface BgTaskOptions {
+  /** 'Exporting report…' */
+  title?: string;
+  /** The line under the bar ('12 of 40 pages'). */
+  sub?: string;
+  /** 0…1, or null for "can't tell" (default). */
+  progress?: number | null;
+  /** An icon name (default 'download'). */
+  icon?: string;
+  /** Corner: 'end' (default) | 'start'. */
+  place?: 'end' | 'start';
+  /** Start as the small pill. */
+  minimized?: boolean;
+  /** Open cards per corner before the oldest shrink to pills (3; 2 on phones; 0 = no limit). */
+  maxCards?: number;
+  /** The pill's label while it can't tell. */
+  short?: string;
+  /** Show the time left, worked out from the speed (default true). */
+  eta?: boolean;
+  /** Show Cancel while it runs (default true). */
+  cancel?: boolean;
+  /** The button shown when done ('Open file'). */
+  action?: string;
+  doneTitle?: string;
+  doneSub?: string;
+  /** ms a finished card stays (6000; 0 = until closed); waits while hovered or focused. */
+  autoHide?: number;
+  /** Resolves → done, throws → fail(message); task.signal aborts on Cancel. */
+  run?: (task: BgTaskHandle) => unknown;
+  words?: Partial<Record<string, string | ((...a: any[]) => string)>>;
+  onCancel?: (task: BgTaskHandle) => void;
+  onAction?: (task: BgTaskHandle) => void;
+  onRetry?: (task: BgTaskHandle) => void;
+  onDone?: (task: BgTaskHandle) => void;
+  onFail?: (message: string, task: BgTaskHandle) => void;
+  /** It went away (closed, cancelled, the action, or hidden by itself). */
+  onClose?: (task: BgTaskHandle) => void;
+}
+/** const start = useBgTask(); start({ title, run }) → the task. Cards still open when the component unmounts are closed. */
+export function useBgTask(): (options?: BgTaskOptions) => BgTaskHandle;
+export interface BgTaskProps extends Omit<BgTaskOptions, 'minimized'> {
+  /** 'running' (default) | 'done' | 'error' finishes it; back to 'running' starts a new card. */
+  status?: 'running' | 'done' | 'error';
+  /** The message when status is 'error'. */
+  error?: string;
+  /** Small pill (controlled, with onMinimizedChange). */
+  minimized?: boolean;
+  defaultMinimized?: boolean;
+  /** The card was minimised or opened again (its button, the pill, or another card making room). */
+  onMinimizedChange?: (minimized: boolean, task: BgTaskHandle) => void;
+}
+/** <BgTask title="Exporting…" progress={p} /> — a card in the corner for a long job; opens on mount. */
+export const BgTask: React.ForwardRefExoticComponent<BgTaskProps & React.RefAttributes<BgTaskHandle>>;
+
 export {};
