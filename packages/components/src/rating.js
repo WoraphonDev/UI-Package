@@ -5,6 +5,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Rating', of: (v, max) => `${v} out of ${max}`, none: 'No rating', cleared: 'Rating cleared' };
@@ -33,8 +34,8 @@ export const rating = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const max = Math.max(1, Math.round(+o.max || 5)), step = () => (o.half ? 0.5 : 1);
-  const snap = (v) => Math.min(max, Math.max(0, Math.round(v / step()) * step()));
-  let value = o.readOnly ? Math.min(max, Math.max(0, +o.value || 0)) : snap(+o.value || 0), shown = -1, ro = !!o.readOnly;
+  const snap = (v) => clamp(Math.round(v / step()) * step(), 0, max);
+  let value = o.readOnly ? clamp(+o.value || 0, 0, max) : snap(+o.value || 0), shown = -1, ro = !!o.readOnly;
 
   const star = `<span class="gk-rt__s">${icon(o.icon)}<span class="gk-rt__f">${icon(o.icon)}</span></span>`;
   el.innerHTML = `<div class="gk-rt gk-rt--${esc(o.icon)}${o.size ? ` gk-rt--${esc(o.size)}` : ''}${o.disabled ? ' gk-is-disabled' : ''}">`
@@ -43,12 +44,12 @@ export const rating = (el, opts = {}) => {
     + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="gk-rt__sr" role="status"></span></div>`;
   const root = el.firstElementChild, row = root.querySelector('.gk-rt__stars'), stars = [...row.children];
   const num = root.querySelector('.gk-rt__num'), word = root.querySelector('.gk-rt__word > span'), hidden = root.querySelector('input[type="hidden"]');
-  const say = (t) => { root.querySelector('.gk-rt__sr').textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-rt__sr'), t);
   const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(1).replace(/\.0$/, ''));
   const label = (v) => (o.labels && v > 0 ? o.labels[Math.min(o.labels.length, Math.max(1, ro ? Math.round(v) : Math.ceil(v))) - 1] ?? '' : '');   // read-only 4.3 reads as 4
 
   /* ---------- drawing ---------- */
-  const fills = (v) => stars.map((_, i) => Math.min(1, Math.max(0, v - i)));
+  const fills = (v) => stars.map((_, i) => clamp(v - i, 0, 1));
   const draw = (v, animate = true, dur = 0.18) => {
     const f = fills(v);
     stars.forEach((s, i) => {
@@ -105,7 +106,7 @@ export const rating = (el, opts = {}) => {
   };
 
   const commit = (v, { tell = true, animate = true, toggle = false } = {}) => {
-    v = ro ? Math.min(max, Math.max(0, +v || 0)) : snap(v);
+    v = ro ? clamp(+v || 0, 0, max) : snap(v);
     const from = value;
     if (!ro && o.clearable && toggle && v === value && v > 0) v = 0;
     if (v === value) { draw(value, animate); return false; }
@@ -118,7 +119,7 @@ export const rating = (el, opts = {}) => {
   /* ---------- pointer: hover preview, click or drag to pick ---------- */
   const at = (x) => {
     const r = row.getBoundingClientRect(), w = r.width / max;
-    const raw = Math.min(max, Math.max(0, (x - r.left) / w));
+    const raw = clamp((x - r.left) / w, 0, max);
     return o.half ? Math.max(0.5, Math.ceil(raw * 2) / 2) : Math.max(1, Math.ceil(raw));
   };
   const live = () => !ro && !o.disabled;
@@ -139,7 +140,7 @@ export const rating = (el, opts = {}) => {
     const touch = drag !== null; drag = null;
     if (touch) { try { row.releasePointerCapture(e.pointerId); } catch {} root.classList.remove('gk-is-hover'); }
     commit(at(e.clientX), { toggle: true });
-    if (!touch) draw(value === 0 ? 0 : value);
+    if (!touch) draw(value);
   });
   on(row, 'pointercancel', () => { drag = null; root.classList.remove('gk-is-hover'); draw(value); });
   on(row, 'keydown', (e) => {
@@ -158,7 +159,6 @@ export const rating = (el, opts = {}) => {
   });
 
   draw(value, false); sync();
-  if (o.disabled) row.setAttribute('aria-disabled', 'true');
 
   const api = {
     root,

@@ -15,11 +15,12 @@
    Nothing here touches `document` or `window` while rendering, so every component renders on the server
    (Next.js) and wakes up in the browser. */
 import { PATHS } from '@gecko-ui-kit/icons';
-import { createElement as h, forwardRef, useEffect, useLayoutEffect, useRef, useImperativeHandle, useState, useCallback } from 'react';
+import { createElement as h, forwardRef, useRef, useImperativeHandle, useState, useCallback } from 'react';
+import { useIsoLayoutEffect, liveOptions, useHandleRef, useKeptClasses, childrenKey } from './internal.js';
 
 export { h };
 /** useLayoutEffect in the browser, useEffect on the server (no warning during server rendering). */
-export const useIsoLayoutEffect = typeof document !== 'undefined' ? useLayoutEffect : useEffect;
+export { useIsoLayoutEffect };
 /** Join class names, skipping empty ones: cx('btn', on && 'is-on', className). */
 export const cx = (...a) => a.flat(Infinity).filter(Boolean).join(' ');
 
@@ -69,17 +70,6 @@ export function splitProps(props, extraHost = []) {
   return [host, opts];
 }
 
-/* Options with every function swapped for a stable caller of the latest prop, so a new arrow function
-   on each render does not mount the piece again and the piece never calls an old one. */
-function liveOptions(opts, latest) {
-  const out = {};
-  for (const k in opts) {
-    const v = opts[k];
-    out[k] = typeof v === 'function' ? (...a) => { const f = latest.current[k]; return typeof f === 'function' ? f(...a) : undefined; } : v;
-  }
-  return out;
-}
-
 /** Stop whatever a vanilla call returned: a handle with destroy(), a GSAP tween/timeline, a stop function. */
 export function stop(x) {
   if (!x) return;
@@ -107,19 +97,6 @@ function applyHost(el, next, prev = {}) {
 }
 const attrName = (k) => (k === 'tabIndex' ? 'tabindex' : k);
 
-/* A ref value that stays the same object for the component's life and forwards to the live handle. */
-function handleProxy(cur) {
-  return new Proxy({}, {
-    get(_, k) {
-      const c = cur.current; if (!c) return undefined;
-      if (k === 'el') return c.el;
-      const x = c.handle; if (x == null || typeof x !== 'object' && typeof x !== 'function') return undefined;
-      const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-    },
-    has(_, k) { const c = cur.current; return !!c && (k === 'el' || (c.handle != null && k in Object(c.handle))); },
-  });
-}
-
 /**
  * Turn a vanilla mount function `mount(el, options) → handle` into a React component.
  *
@@ -134,31 +111,28 @@ function handleProxy(cur) {
  * spec:
  *   tag        element to mount into (default 'div')
  *   options    (props) → the options object to pass (default: every prop that is not a host prop)
- *   prepare    (el, options) → void: fill the element before mounting (e.g. markup the piece expects)
  *   update     (handle, nextOptions, prevOptions, el) → true when the change was applied in place
- *   hostProps  extra prop names that go on the element instead of the options
  * Functions in the props are always called through the latest props (no remount when they change).
  * Functions nested inside data (columns[].render) are taken from the props of the latest mount or update.
+ * A controlled `value` is pushed, not enforced: a new value prop goes in through update(), but when people change
+ * the piece and the parent keeps the old value, the piece shows their pick until the next value arrives (see README).
  */
 export function mounted(displayName, mount, spec = {}) {
-  const { tag = 'div', options: toOptions, prepare, update, hostProps = [] } = spec;
+  const { tag = 'div', options: toOptions, update } = spec;
   const C = forwardRef(function GeckoMounted(props, ref) {
     const slot = useRef(null), cur = useRef(null);
-    const [host, rawOpts] = splitProps(props, hostProps);
+    const [host, rawOpts] = splitProps(props);
     const opts = toOptions ? toOptions(rawOpts, props) : rawOpts;
     const latest = useLatest(opts);
     const hostRef = useRef(host);
-    const proxy = useRef(null); if (!proxy.current) proxy.current = handleProxy(cur);
-    useImperativeHandle(ref, () => proxy.current, []);
+    useHandleRef(ref, () => cur.current?.handle, { el: () => cur.current?.el });
 
     const create = () => {
       const el = document.createElement(tag);
       applyHost(el, hostRef.current);
       slot.current.appendChild(el);
-      const o = liveOptions(latest.current, latest);
-      prepare?.(el, o);
       cur.current = { el, handle: null, opts: latest.current };
-      cur.current.handle = mount(el, o) ?? null;
+      cur.current.handle = mount(el, liveOptions(latest.current, latest)) ?? null;
     };
     const destroy = () => {
       const c = cur.current; if (!c) return; cur.current = null;
@@ -207,23 +181,16 @@ export function changedOnly(next, prev, keys) {
  *   rerunOnChildren  run fn again when the children change (for motions that read the text, e.g. split)
  */
 export function enhancer(displayName, fn, spec = {}) {
-  const { tag = 'div', options: keys = [], update, rerunOnChildren = false, defaults = {} } = spec;
+  const { tag = 'div', options: keys = [], update, rerunOnChildren = false } = spec;
   const C = forwardRef(function GeckoEnhancer({ as, children, ...props }, ref) {
     const el = useRef(null), cur = useRef(null);
-    const opts = { ...defaults }, dom = {};
+    const opts = {}, dom = {};
     for (const k in props) (keys.includes(k) ? opts : dom)[k] = props[k];
     const latest = useLatest(opts);
     useImperativeHandle(ref, () => el.current, []);
     const childKey = rerunOnChildren ? childrenKey(children) : '';
-    // React rewrites the whole class attribute when className changes, which would drop classes the motion
-    // added (is-lit, is-armed…). Note them before the commit and put them back after it.
-    const lastClass = useRef(dom.className), kept = useRef(null);
-    if (dom.className !== lastClass.current && el.current) {
-      const was = new Set(String(lastClass.current || '').split(/\s+/));
-      kept.current = [...el.current.classList].filter((c) => !was.has(c));
-    }
-    lastClass.current = dom.className;
-    useIsoLayoutEffect(() => { if (kept.current) { el.current?.classList.add(...kept.current); kept.current = null; } });
+    // classes the motion added (is-lit, is-armed…) stay when className changes
+    const kept = useKeptClasses(el, dom.className, as || tag);
     const run = () => { cur.current = { handle: fn(el.current, liveOptions(latest.current, latest)) ?? null, opts: latest.current, childKey }; };
     useIsoLayoutEffect(() => { run(); return () => { const c = cur.current; cur.current = null; c && stop(c.handle); }; }, []);
     useIsoLayoutEffect(() => {
@@ -234,18 +201,10 @@ export function enhancer(displayName, fn, spec = {}) {
       if (!kidsChanged && update && update(c.handle, next, prev, el.current) === true) { c.opts = next; return; }
       stop(c.handle); run();
     });
-    return h(as || tag, { ref: el, ...dom }, children);
+    return h(as || tag, { ref: el, ...dom, className: cx(dom.className, kept) || dom.className }, children);
   });
   C.displayName = displayName;
   return C;
-}
-/* A cheap fingerprint of children made of text and elements, so a motion that reads the text runs again. */
-function childrenKey(c) {
-  if (c == null || typeof c === 'boolean') return '';
-  if (typeof c === 'string' || typeof c === 'number') return String(c);
-  if (Array.isArray(c)) return c.map(childrenKey).join('\u0001');
-  if (typeof c === 'object' && c.props) return `<${typeof c.type === 'string' ? c.type : 'C'}>${childrenKey(c.props.children)}`;
-  return '?';
 }
 
 /**

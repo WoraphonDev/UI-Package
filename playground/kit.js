@@ -80,6 +80,46 @@ function bindCode(root) {
   });
 }
 
+/* ---------------- code samples ---------------- */
+
+/** A JS string literal in single quotes, for code samples. */
+export const q = (s) => `'${String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`;
+
+/* Pretty-print builder output for the HTML tab: tidy class lists, one element per line. */
+const VOID = new Set(['input', 'br', 'img', 'hr', 'meta', 'link', 'source', 'col']);
+const escText = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const openTag = (n) => `<${n.localName}${[...n.attributes].map((a) => (a.value === '' ? ` ${a.name}` : ` ${a.name}="${escAttr(a.value)}"`)).join('')}>`;
+const serialize = (n) => (n.nodeType === 3 ? escText(n.textContent) : n.nodeType === 8 ? `<!--${n.data}-->`
+  : n.nodeType !== 1 ? '' : VOID.has(n.localName) ? openTag(n) : `${openTag(n)}${[...n.childNodes].map(serialize).join('')}</${n.localName}>`);
+export function pretty(html) {
+  const t = document.createElement('template'); t.innerHTML = html.trim();
+  t.content.querySelectorAll('[class]').forEach((el) => {
+    const c = el.getAttribute('class').trim().split(/\s+/).filter(Boolean).join(' ');
+    c ? el.setAttribute('class', c) : el.removeAttribute('class');
+  });
+  const lines = [];
+  const walk = (n, d) => {
+    const pad = '  '.repeat(d);
+    if (n.nodeType === 3) { const s = n.textContent.replace(/\s+/g, ' ').trim(); if (s) lines.push(pad + escText(s)); return; }
+    if (n.nodeType === 8) { lines.push(pad + serialize(n)); return; }
+    if (n.nodeType !== 1) return;
+    const one = serialize(n);
+    if (n.localName === 'svg' || VOID.has(n.localName) || !n.children.length || one.length <= 90) { lines.push(pad + one); return; }
+    lines.push(pad + openTag(n)); n.childNodes.forEach((c) => walk(c, d + 1)); lines.push(`${pad}</${n.localName}>`);
+  };
+  t.content.childNodes.forEach((c) => walk(c, 0));
+  return lines.join('\n');
+}
+
+/** The code tabs of an example: JS, HTML and CSS when given. `label` names the JS tab;
+    `tidy` pretty-prints the HTML (the Components pages use { label: 'JS builder', tidy: true }). */
+export const codeTabs = (js, html, css, { label = 'JS', tidy = false } = {}) => [
+  { label, lang: 'js', code: js },
+  { label: 'HTML', lang: 'html', code: tidy ? pretty(html) : html },
+  ...(css ? [{ label: 'CSS', lang: 'css', code: css }] : []),
+];
+
 /* ---------------- controls ---------------- */
 const controlHTML = (c) => {
   const v = c.value;
@@ -110,8 +150,12 @@ const exampleHTML = (ex, i) => {
   </section>`;
 };
 
+/** The API reference card: rows of [what you call (plain text), what it does (HTML)]. */
+const apiHTML = (rows) => `<section class="gk-card gk-card--flush" data-rise><div class="pg-ex__head"><div><h2>API</h2><p>What you can call and pass.</p></div></div>`
+  + `<div class="gk-table-wrap"><table class="gk-table pg-api"><tbody>${rows.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>`;
+
 export const body = (def) => `${(def.examples || []).map(exampleHTML).join('')}
-  ${def.api ? `<section class="gk-card gk-card--flush" data-rise><div class="pg-ex__head"><div><h2>API</h2><p>What you can call and pass.</p></div></div><div class="gk-table-wrap"><table class="gk-table pg-api"><tbody>${def.api.map(([a, b]) => `<tr><td><code>${esc(a)}</code></td><td>${b}</td></tr>`).join('')}</tbody></table></div></section>` : ''}
+  ${def.api ? apiHTML(def.api) : ''}
   ${def.notes ? `<section class="gk-card pg-prose" data-rise>${def.notes}</section>` : ''}`;
 
 /** Draws every example of a page and returns leave(): it runs each demo's cleanup, so nothing keeps going on the next page. */

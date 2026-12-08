@@ -6,10 +6,10 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { uid } from './util.js';
 
 const { g, RM, $$ } = M;
 const HID = typeof document !== 'undefined' && 'onbeforematch' in document.body ? 'until-found' : true;
-let uid = 0;
 
 /**
  * const acc = accordion(el, {
@@ -30,7 +30,7 @@ export const accordion = (el, opts = {}) => {
   if (!el) return null;
   const o = { items: null, multiple: false, collapsible: true, look: 'lines', marker: 'chevron', level: 3, onToggle: null, ...opts };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `gk-acc${++uid}`;
+  const base = uid('gk-acc');
 
   /* items: given, or read from <details><summary> already in the page */
   let src = o.items;
@@ -142,7 +142,7 @@ export const accordion = (el, opts = {}) => {
     const b = e.target.closest('.gk-acc__btn'); if (!b || !mine(b)) return;
     const x = list.find((y) => y.btn === b); if (!x) return;
     if (!o.multiple && !x.open) pin(x); else anchor = null;
-    if (!set(x, !x.open) && !RM()) M.shake(x.mk);
+    if (!set(x, !x.open)) M.shake(x.mk);
   });
   on(root, 'keydown', (e) => {
     const b = e.target.closest?.('.gk-acc__btn'); if (!b || !mine(b)) return;

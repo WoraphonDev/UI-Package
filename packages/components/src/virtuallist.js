@@ -8,11 +8,11 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'List', empty: 'Nothing to show', count: (n) => `${n.toLocaleString()} items` };
 let uid = 0;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /**
  * const list = virtualList(el, {
@@ -52,7 +52,7 @@ export const virtualList = (el, opts = {}) => {
     + '<span class="gk-vl__sr" role="status"></span></div>';
   const root = el.firstElementChild, vp = root.querySelector('.gk-vl__vp'), sizer = root.querySelector('.gk-vl__sizer');
   const hl = root.querySelector('.gk-vl__hl'), emptyEl = root.querySelector('.gk-vl__empty'), live = root.querySelector('.gk-vl__sr');
-  const say = (t) => { live.textContent = t; };
+  const say = (t) => speak(live, t);
 
   /* ---------- items + keys ---------- */
   let items = null, n = 0, kIdx = null;

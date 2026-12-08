@@ -9,17 +9,13 @@
    with reduced motion the parts just appear. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { formatBytes } from './util.js';
 
 const { g, RM, D, $$ } = M;
-const KB = 1024, MB = KB * KB, GB = MB * KB, TB = GB * KB;
 const COLORS = ['var(--gk-hue-indigo)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-violet)', 'var(--gk-hue-sky)', 'var(--gk-hue-green)', 'var(--gk-hue-slate)'];
 
-/** 2400000000 → "2.2 GB" (1024 steps; one decimal under 10) */
-export const formatBytes = (b) => {
-  b = Math.max(0, +b || 0);
-  const one = (v, u) => `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} ${u}`;
-  return b < KB ? `${Math.round(b)} B` : b < MB ? one(b / KB, 'KB') : b < GB ? one(b / MB, 'MB') : b < TB ? one(b / GB, 'GB') : one(b / TB, 'TB');
-};
+/** 2400000000 → "2.2 GB" (1024 steps; one decimal under 10). Written in util.js, public from here. */
+export { formatBytes };
 
 const WORDS = {
   label: 'Usage',                                   // name of the bar for screen readers

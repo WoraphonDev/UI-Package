@@ -14,6 +14,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { likeBtn, likeButton } from './like.js';
+import { clamp, money } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const WORDS = {
@@ -29,7 +30,7 @@ const WORDS = {
 const STAR = 'M12 2.6l2.85 5.85 6.4.9-4.65 4.5 1.12 6.38L12 17.2l-5.72 3.03 1.12-6.38L2.75 9.35l6.4-.9z';
 const stars = () => `<svg viewBox="0 0 120 24" aria-hidden="true" focusable="false">${[0, 1, 2, 3, 4].map((i) => `<path transform="translate(${i * 24} 0)" d="${STAR}"/>`).join('')}</svg>`;
 const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg>';
-const fmtOf = (o) => (n) => (o.format ? String(o.format(n)) : Number(n).toLocaleString());
+const fmtCount = (n) => Number(n).toLocaleString();
 const photoOf = (p) => (typeof p === 'string' ? { src: p } : p || {});
 
 /** The "Promoted" tag (with the shine band GSAP sweeps across it). */
@@ -59,12 +60,12 @@ const badgeOf = (b, W) => {
  */
 export const listingCard = (opts = {}) => {
   const W = { ...WORDS, ...opts.words };
-  const fmt = fmtOf(opts);
+  const fmt = money(opts);
   const layout = opts.layout === 'row' ? 'row' : 'grid';
   const photos = (opts.photos || []).map(photoOf).filter((p) => p.src);
   const title = String(opts.title ?? '');
   const href = opts.href || '';
-  const h = Math.min(6, Math.max(2, +opts.heading || 3));
+  const h = clamp(+opts.heading || 3, 2, 6);
   const unit = opts.unit ?? 'day';
   const unitWord = (W.units && W.units[unit]) || unit;
   const hasRating = opts.rating != null && opts.rating !== '' && +opts.rating > 0;
@@ -104,7 +105,6 @@ export const listingCard = (opts = {}) => {
     + `<div class="gk-lst__meta">${rating}</div>${place}${price}</div>`
     + '</article>';
 };
-const fmtCount = (n) => Number(n).toLocaleString();
 
 /**
  * const card = bindListing(el, {
@@ -154,7 +154,7 @@ export const bindListing = (el, opts = {}) => {
   };
   const go = (i, animate = true) => {
     const total = slides().length;
-    i = Math.max(0, Math.min(total - 1, Math.round(i)));
+    i = clamp(Math.round(i), 0, total - 1);
     const x = i * width();
     if (glide) { glide.kill(); glide = null; }
     if (!animate || RM()) {
@@ -212,7 +212,7 @@ export const bindListing = (el, opts = {}) => {
       if (!dragged) return;
       track.releasePointerCapture?.(pid);
       const projected = track.scrollLeft + v * 220;   // where the photo would glide to on its own
-      const target = Math.max(index - 1, Math.min(index + 1, Math.round(projected / width())));
+      const target = clamp(Math.round(projected / width()), index - 1, index + 1);
       go(target);
       setTimeout(() => { dragged = false; }, 0);
     };

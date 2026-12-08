@@ -13,7 +13,7 @@ interface BtnLook {
   block?: boolean;
 }
 
-/* ------------------------------------------------------------------ indicator */
+/* ---------- indicator ---------- */
 
 export interface IndicatorOptions {
   /** Which element in the pill's parent is the active one. Default: [aria-current], [aria-selected="true"], [aria-pressed="true"], .gk-is-active. */
@@ -45,7 +45,7 @@ export interface IndicatorProps extends IndicatorOptions, React.HTMLAttributes<H
 /** <Indicator as="nav" active={page} radius={99}>…items with aria-current…</Indicator> — a stretchy pill that follows the active child. */
 export const Indicator: React.ForwardRefExoticComponent<IndicatorProps & React.RefAttributes<HTMLElement>>;
 
-/* ------------------------------------------------------------------ page swap */
+/* ---------- page swap ---------- */
 
 export interface SwapTiming {
   /** Seconds the old page takes to leave (0.18). */
@@ -75,7 +75,7 @@ export interface PageSwapProps extends Omit<React.HTMLAttributes<HTMLElement>, '
 /** <PageSwap swapKey={pathname} dir={1}>{page}</PageSwap> — page transition between children keyed by a route or value. */
 export const PageSwap: React.ForwardRefExoticComponent<PageSwapProps & React.RefAttributes<HTMLElement>>;
 
-/* ------------------------------------------------------------------ feedback */
+/* ---------- feedback ---------- */
 
 /** An element, a ref to one, or an event (its currentTarget). Left out: the hook's own ref. */
 export type FeedbackTarget = Element | React.RefObject<Element | null> | { currentTarget: EventTarget | null } | null | undefined;
@@ -100,7 +100,7 @@ export function useFlash<E extends HTMLElement = HTMLElement>(value: unknown): R
 /** const ref = useTick(qty) — tints green when the number goes up, red when it goes down. */
 export function useTick<E extends HTMLElement = HTMLElement>(value: number): React.MutableRefObject<E | null>;
 
-/* ------------------------------------------------------------------ confetti */
+/* ---------- confetti ---------- */
 
 export interface ConfettiOptions {
   /** Pieces of paper (120, at most 600). */
@@ -139,7 +139,7 @@ export interface ConfettiButtonProps extends ButtonProps, ConfettiOptions {
 /** <ConfettiButton variant="primary" icon="sparkle">Celebrate</ConfettiButton> — a Button that bursts confetti from itself on click. */
 export const ConfettiButton: React.ForwardRefExoticComponent<ConfettiButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
-/* ------------------------------------------------------------------ sortable */
+/* ---------- sortable ---------- */
 
 export interface ReorderInfo<T> {
   /** The item that moved. */
@@ -188,7 +188,7 @@ export interface SortableProps<T> extends Omit<React.HTMLAttributes<HTMLElement>
 /** <Sortable items={tasks} getKey={(t) => t.id} onReorder={setTasks} renderItem={(t) => <Card task={t} />} /> — drag to reorder; React keeps the order. */
 export function Sortable<T>(props: SortableProps<T> & React.RefAttributes<HTMLElement>): React.ReactElement;
 
-/* ------------------------------------------------------------------ theme */
+/* ---------- theme ---------- */
 
 export type Theme = 'light' | 'dark';
 export interface ThemeOptions {
@@ -213,7 +213,7 @@ export interface ThemeToggleProps extends ThemeOptions, Omit<ButtonAttrs, 'onCha
 /** <ThemeToggle /> — a round moon / sun button that switches light ↔ dark with a circular reveal. */
 export const ThemeToggle: React.ForwardRefExoticComponent<ThemeToggleProps & React.RefAttributes<HTMLButtonElement>>;
 
-/* ------------------------------------------------------------------ send / delete / download / hold */
+/* ---------- send / delete / download / hold ---------- */
 
 export interface SendButtonProps extends ButtonAttrs, BtnLook {
   /** The label (Send). */
@@ -309,7 +309,7 @@ export interface HoldButtonProps extends ButtonAttrs, BtnLook {
 /** <HoldButton tone="bad" onConfirm={remove}>Delete bike</HoldButton> — press and hold to confirm. */
 export const HoldButton: React.ForwardRefExoticComponent<HoldButtonProps & React.RefAttributes<HTMLButtonElement>>;
 
-/* ------------------------------------------------------------------ search */
+/* ---------- search ---------- */
 
 export interface ExpandSearchProps extends Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onChange' | 'defaultValue' | 'onSubmit'> {
   /** The hint that types itself in (Search…). */
@@ -349,7 +349,7 @@ export interface ExpandSearchProps extends Omit<React.FormHTMLAttributes<HTMLFor
 /** <ExpandSearch placeholder="Search bikes…" onChange={setQ} /> — a magnifier that stretches into a search field. */
 export const ExpandSearch: React.ForwardRefExoticComponent<ExpandSearchProps & React.RefAttributes<HTMLFormElement>>;
 
-/* ------------------------------------------------------------------ liquid tabs */
+/* ---------- liquid tabs ---------- */
 
 export interface LiquidItem {
   label: React.ReactNode;
@@ -382,7 +382,7 @@ export interface LiquidTabsProps extends Omit<React.HTMLAttributes<HTMLElement>,
 /** <LiquidTabs items={[…]} value={tab} onChange={setTab} /> — a tab bar where a liquid bubble moves to the active tab. */
 export const LiquidTabs: React.ForwardRefExoticComponent<LiquidTabsProps & React.RefAttributes<HTMLElement>>;
 
-/* ------------------------------------------------------------------ burger */
+/* ---------- burger ---------- */
 
 export interface BurgerProps extends Omit<ButtonAttrs, 'onToggle'> {
   /** Open (controlled). */

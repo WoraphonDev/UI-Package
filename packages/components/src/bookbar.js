@@ -12,7 +12,8 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, formatRange } from '../index.js';
-import { face, runBusy, liveLine, money } from './busybtn.js';
+import { face, runBusy } from './busybtn.js';
+import { liveLine, money } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {

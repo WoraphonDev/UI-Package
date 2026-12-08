@@ -10,7 +10,7 @@
    With reduced motion everything jumps into place. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
-import { stack } from '../index.js';
+import { stack, host, clamp, wrapTab } from './layers.js';
 
 const { g, RM } = M;
 const WORDS = { label: 'Product tour', next: 'Next', back: 'Back', skip: 'Skip', done: 'Done', stepOf: 'Step {n} of {total}' };
@@ -19,12 +19,6 @@ const EDGE = 10;   // px the bubble keeps from the edges of the window
 const SIDES = ['bottom', 'top', 'right', 'left'];
 let uid = 0;
 
-const host = () => {
-  let h = document.getElementById('gk-layers');
-  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
-  return h;
-};
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const mix = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), w: lerp(A.w, B.w, t), h: lerp(A.h, B.h, t), r: lerp(A.r, B.r, t) });
 const fmt = (w, n, total) => (typeof w === 'function' ? w(n, total) : String(w).replace('{n}', n).replace('{total}', total));
@@ -263,12 +257,7 @@ export function tour(steps, opts = {}) {
       const k = e.key;
       if (k === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(false); }
       else if (k === 'ArrowRight' || k === 'ArrowLeft') { e.preventDefault(); if (k === 'ArrowRight') next(); else prev(); }
-      else if (k === 'Tab' && o.backdrop) {
-        const fs = [...R.card.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter((b) => !b.disabled && !b.hidden && b.offsetParent);
-        if (!fs.length) return;
-        e.preventDefault();
-        fs[(fs.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + fs.length) % fs.length].focus();
-      }
+      else if (k === 'Tab' && o.backdrop) wrapTab(R.card, e);
     }, { capture: true });
     on(window, 'resize', refresh);
     on(window, 'scroll', refresh, { capture: true, passive: true });

@@ -21,6 +21,11 @@ export const speed = (v) => { gsap.globalTimeline.timeScale(v); };
 export const $$ = (sel, root = document) =>
   typeof sel === 'string' ? [...root.querySelectorAll(sel)] : !sel ? [] : sel.nodeType ? [sel] : [...sel];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Split text into the letters people see (a Thai consonant keeps its vowel and tone marks); locale is optional. */
+export const graphemes = (s, locale) => {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) return [...new Intl.Segmenter(locale, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+  return [...s];
+};
 
 /** Hover effects wait for this (set true after your intro animation). */
 export const ready = { v: true };

@@ -15,6 +15,7 @@ import * as M from '@gecko-ui-kit/motion';
 import * as O from '@gecko-ui-kit/overlays';
 import { esc } from '@gecko-ui-kit/components';
 import { h, ANY, Icon, iconNode, useModel, modelProps } from './core.js';
+import { Avatar } from './basics.js';
 
 const { g, D, RM, $$ } = M;
 
@@ -115,9 +116,6 @@ const FLIP = [['.gk-side__head .gk-brand', '.gk-mark'], ['.gk-side__head .gk-col
 const FADE = '.gk-brand__text, .gk-side__group, .gk-snav__label, .gk-snav__chev, .gk-snav__count, .gk-snav__subs, .gk-side__me .gk-cell__text, .gk-side__me > .gk-ico';
 const RISE = ':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, [data-rise]';
 
-const initials = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
-/* the same markup as av(person, '', online) */
-const avatar = (person, online) => h('span', { class: `gk-av gk-av--${person.tone || 'indigo'}`, title: person.name }, [person.ini ?? initials(person.name), online ? h('i', { class: 'gk-av__on' }) : null]);
 
 /**
  * <Sidebar :brand="{ name: 'MotoRent', sub: 'Chiang Mai', icon: 'logo' }" :nav="nav" :end="end" :user="me"
@@ -341,7 +339,7 @@ export const Sidebar = defineComponent({
           ]),
           user ? h('div', { class: 'gk-side__foot' }, [
             h('button', { type: 'button', class: 'gk-side__me', 'aria-label': `${user.name} — ${w.account}`, 'data-tip': isRail ? user.name : undefined, 'data-tip-side': isRail ? 'right' : undefined, onClick: openMe }, [
-              avatar(user, user.online ?? true),
+              h(Avatar, { name: user.name, ini: user.ini, tone: user.tone, online: user.online ?? true }),
               h('span', { class: 'gk-cell__text' }, [h('b', null, user.name), user.role ? h('small', null, user.role) : null]),
               h(Icon, { name: 'sort' }),
             ]),

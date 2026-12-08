@@ -7,6 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -50,11 +51,11 @@ export const reviewSummary = (el, opts = {}) => {
   if (!el) return null;
   let o = { counts: null, reviews: null, average: null, aspects: [], aspectMax: 5, filter: null, filterable: true, barText: 'count', locale: undefined, words: null, onFilter: null, ...opts };
   let W = { ...WORDS, ...o.words };
-  let counts = tally(o), filter = null, shown = false, dead = false;
+  let counts = tally(o), filter = null, shown = false;
   const nf = (n, d = 0) => new Intl.NumberFormat(o.locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);
   const total = () => STARS.reduce((t, s) => t + counts[s], 0);
   const average = () => {
-    if (o.average != null && Number.isFinite(+o.average)) return Math.max(0, Math.min(5, +o.average));
+    if (o.average != null && Number.isFinite(+o.average)) return clamp(+o.average, 0, 5);
     const t = total();
     return t ? STARS.reduce((a, s) => a + s * counts[s], 0) / t : 0;
   };
@@ -84,7 +85,7 @@ export const reviewSummary = (el, opts = {}) => {
   };
   const q = (s) => root.querySelector(s);
   const bars = () => [...root.querySelectorAll('.gk-rvs__bar')];
-  const say = (t) => { const s = q('.gk-rvs__sr'); if (s) s.textContent = t; };
+  const say = (t) => speak(q('.gk-rvs__sr'), t);
 
   /** Words, names and states (not the motion). */
   const paint = () => {
@@ -110,7 +111,7 @@ export const reviewSummary = (el, opts = {}) => {
   };
 
   /* ---------- motion ---------- */
-  const fills = (v) => [0, 1, 2, 3, 4].map((i) => Math.min(1, Math.max(0, v - i)));
+  const fills = (v) => [0, 1, 2, 3, 4].map((i) => clamp(v - i, 0, 1));
   const hide = () => {
     g.set(root.querySelectorAll('.gk-rvs__s'), { '--gk-f': 0 });
     g.set(root.querySelectorAll('.gk-rvs__track > i, .gk-rvs__meter > i'), { scaleX: 0 });
@@ -207,7 +208,7 @@ export const reviewSummary = (el, opts = {}) => {
       return api;
     },
     destroy() {
-      dead = true; ac.abort(); io?.disconnect();
+      ac.abort(); io?.disconnect();
       g.killTweensOf(root.querySelectorAll('*'));
       el.innerHTML = '';
     },

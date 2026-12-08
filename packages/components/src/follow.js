@@ -10,6 +10,7 @@
    inside root. With reduced motion the words and icons swap at once and the count does not roll. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { money } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -37,7 +38,7 @@ export const followBtn = (opts = {}) => {
   const W = { ...WORDS, ...opts.words };
   const on = !!opts.following, hasCount = opts.count != null && opts.count !== '';
   const count = hasCount ? Math.max(0, Math.round(+opts.count || 0)) : null;
-  const fmt = (n) => (opts.format ? String(opts.format(n)) : n.toLocaleString());
+  const fmt = money(opts);
   const variant = VARIANTS.includes(opts.variant) ? opts.variant : 'primary';
   const srName = opts.name ? W.name(opts.name) : W.follow;
   return `<button type="button" class="gk-fol gk-fol--${variant}${SIZES.includes(opts.size) ? ` gk-fol--${opts.size}` : ''}${opts.block ? ' gk-fol--block' : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}"`
@@ -71,7 +72,7 @@ export const followButton = (el, opts = {}) => {
   const o = { onChange: null, format: null, ...opts };
   const marked = unpackWords(b.dataset.words);
   const W = () => ({ ...WORDS, ...marked, ...o.words });
-  const fmt = (n) => (o.format ? String(o.format(n)) : n.toLocaleString());
+  const fmt = money(o);
   const $ = (s) => b.querySelector(s);
   const box = $('.gk-fol__label'), plus = $('.gk-fol__plus'), tick = $('.gk-fol__tick'), tickPath = $('.gk-fol__tick path');
   const ac = new AbortController(), on = { signal: ac.signal };

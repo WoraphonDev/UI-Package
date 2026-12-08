@@ -7,6 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
+import { fold, uid, HUES, flipMove, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -21,11 +22,7 @@ const WORDS = {
   max: (n) => `You can choose up to ${n}`,
   count: (n) => `${n} selected`,
 };
-const TONES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-let seq = 0;
 
-/** Lower case without accents, for matching. */
-const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 /** Options can be strings or objects; make them all objects. */
 const normal = (list) => (list || []).map((x) => (typeof x === 'object' && x ? { ...x, value: String(x.value ?? x.label), label: String(x.label ?? x.value) } : { value: String(x), label: String(x) }));
 
@@ -51,7 +48,7 @@ export const multiSelect = (el, opts = {}) => {
   const o = { options: [], value: [], placeholder: null, max: 0, creatable: false, closeOnSelect: false, name: '', disabled: false, onChange: null, onCreate: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
-  const id = `gk-ms${++seq}`;
+  const id = uid('gk-ms');
   let options = normal(o.options);
   let sel = [];
   let active = -1, rows = [], isOpen = false, armed = null, ptr = false;
@@ -63,7 +60,7 @@ export const multiSelect = (el, opts = {}) => {
     + `<span class="gk-ms__sr" role="status"></span><span class="gk-ms__hidden"></span></div>`;
   const root = el.firstElementChild, field = root.querySelector('.gk-ms__field'), box = root.querySelector('.gk-ms__chips');
   const input = root.querySelector('.gk-ms__input'), list = root.querySelector('.gk-ms__list');
-  const say = (t) => { root.querySelector('.gk-ms__sr').textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-ms__sr'), t);
   const find = (v) => options.find((x) => x.value === String(v));
   const chips = () => [...box.querySelectorAll('.gk-ms__chip:not(.gk-is-gone)')];
   const chipOf = (v) => box.querySelector(`.gk-ms__chip[data-v="${CSS.escape(String(v))}"]:not(.gk-is-gone)`);
@@ -71,7 +68,7 @@ export const multiSelect = (el, opts = {}) => {
 
   /* ---------- pieces ---------- */
   const person = (x) => (x.person ? (x.person === true ? { name: x.label } : x.person) : null);
-  const toneOf = (x) => person(x)?.tone || TONES[[...x.value].reduce((a, c) => a + c.charCodeAt(0), 0) % TONES.length];
+  const toneOf = (x) => person(x)?.tone || HUES[[...x.value].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
   const lead = (x, size) => {
     const p = person(x);
     if (p) return av({ ...p, tone: toneOf(x) }, size);
@@ -87,17 +84,7 @@ export const multiSelect = (el, opts = {}) => {
   };
 
   /** Move chips in the field, then slide each from where it was to where it is now. */
-  const flip = (mutate, skip) => {
-    const els = [...chips(), input];
-    const before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
-    mutate();
-    if (RM()) return;
-    before.forEach((r, x) => {
-      if (x === skip || !x.isConnected) return;
-      const n = x.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
-      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.32, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-    });
-  };
+  const flip = (mutate, skip) => flipMove([...chips(), input], mutate, { skip, duration: 0.32 });
 
   const sync = () => {
     root.classList.toggle('gk-has-value', sel.length > 0);
@@ -173,7 +160,7 @@ export const multiSelect = (el, opts = {}) => {
   };
 
   /* ---------- picking ---------- */
-  const tooMany = () => { say(W.max(o.max)); if (!RM()) { M.shake(field); M.pop(root.querySelector('.gk-ms__count')); } };
+  const tooMany = () => { say(W.max(o.max)); M.shake(field); M.pop(root.querySelector('.gk-ms__count')); };
   /** Add a chip; from = an element on screen it flies from. */
   const addChip = (x, from) => {
     const t = document.createElement('template'); t.innerHTML = chipHTML(x);
@@ -254,7 +241,7 @@ export const multiSelect = (el, opts = {}) => {
         if (input.value || !sel.length) break;
         const last = sel[sel.length - 1];
         if (armed === last) { e.preventDefault(); remove(last); }
-        else { disarm(); armed = last; const c = chipOf(last); c?.classList.add('gk-is-armed'); if (c && !RM()) M.shake(c); }
+        else { disarm(); armed = last; const c = chipOf(last); c?.classList.add('gk-is-armed'); M.shake(c); }
         break;
       }
       case 'ArrowLeft': if (input.selectionStart === 0 && input.selectionEnd === 0 && sel.length) { e.preventDefault(); chips().at(-1)?.focus(); } break;

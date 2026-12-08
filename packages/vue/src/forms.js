@@ -8,22 +8,11 @@
 import { defineComponent, ref, shallowRef, reactive, watch, onMounted, onBeforeUnmount, useId, mergeProps, getCurrentInstance, Teleport } from 'vue';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
-import { h, mounted, inPlace, withDefault, anyProps, B, ANY, same, snap, useModel, modelProps } from './core.js';
+import { h, mounted, inPlace, valueOr, withDefault, anyProps, B, ANY, same, snap, useModel, modelProps, handleProxy, dayText } from './core.js';
 
 /* ---------- helpers ---------- */
 
 const str = (v) => (v == null ? '' : String(v));
-/** An object for expose() that forwards to whatever get() returns now (a vanilla handle or a child's ref). */
-function live(get) {
-  return new Proxy({}, {
-    get(t, k) {
-      if (k in t) return t[k];   // Vue's own marks (__v_skip)
-      const x = get(); if (x == null) return undefined;
-      const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-    },
-    has(t, k) { if (k in t) return true; const x = get(); return x != null && k in Object(x); },
-  });
-}
 
 /* ---------- choosing ---------- */
 
@@ -151,11 +140,10 @@ export const PricingToggle = mounted('PricingToggle', withDefault(C.pricingToggl
 
 /* ---------- dates and times ---------- */
 
-const ymd = (d) => (d instanceof Date ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : d == null || d === '' ? null : String(d).slice(0, 10));
 const rangeOf = (v, single) => {
   if (v == null) return { start: null, end: null };
-  if (typeof v === 'string' || v instanceof Date) return { start: ymd(v), end: single ? ymd(v) : null };
-  return { start: ymd(v.start), end: ymd(v.end ?? (single ? v.start : null)) };
+  if (typeof v === 'string' || v instanceof Date) return { start: dayText(v), end: single ? dayText(v) : null };
+  return { start: dayText(v.start), end: dayText(v.end ?? (single ? v.start : null)) };
 };
 
 /**
@@ -298,7 +286,7 @@ export const PasswordMeter = defineComponent({
     const [text, setText] = useModel(props, { initial: '', event: 'onValueChange' });
     const input = ref(null), panel = ref(null);
     let pw = null;
-    expose(live(() => pw));
+    expose(handleProxy(() => pw));
     /* what needs a new meter when it changes (functions are always called through the latest props) */
     const opts = () => { const o = {}; for (const k of METER) if (props[k] !== undefined) o[k] = snap(props[k]); if (o.score) o.score = true; return o; };
     const create = () => {
@@ -355,7 +343,7 @@ export const SignaturePad = defineComponent({
     let last = null;
     const keep = () => last;
     const change = (empty, sig) => { last = empty ? null : sig.toJSON(); return props.onChange?.(empty, sig); };
-    expose(live(() => inner.value));
+    expose(handleProxy(() => inner.value));
     return () => h(SignatureBase, { ...attrs, keep, onChange: change, ref: inner });
   },
 });
@@ -418,7 +406,7 @@ export const Wizard = defineComponent({
   setup(props, { attrs, slots, expose }) {
     const inner = shallowRef(null);
     const bodies = shallowRef([]);
-    expose(live(() => inner.value));
+    expose(handleProxy(() => inner.value));
     const onPanels = (b) => { bodies.value = b; };
     const onStep = (i, wz) => { props['onUpdate:index']?.(i); return props.onStep?.(i, wz); };
     return () => {
@@ -545,18 +533,6 @@ export const PhoneInput = mounted('PhoneInput', withDefault(C.phoneInput), {
 });
 
 /* ---------- marketplace: inspection pins, photo order, ad booking, boost ---------- */
-
-/* Changed options applied in place: the v-model value (option `key`) with put(handle, value) when it differs from
-   what the piece holds, every other changed option with handle.update({ …changed }). A prop that was taken away
-   mounts the piece again (so its own default comes back). */
-const valueOr = (key, put) => (hd, next, prev) => {
-  const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
-  if (ks.some((k) => next[k] === undefined)) return false;
-  const patch = Object.fromEntries(ks.filter((k) => k !== key).map((k) => [k, next[k]]));
-  if (Object.keys(patch).length) hd.update(patch);
-  if (ks.includes(key)) put(hd, next[key]);
-  return true;
-};
 
 /**
  * <InspectPins v-model="pins" image="/img/scooter-side.jpg" alt="Scooter, left side" stage="return" />

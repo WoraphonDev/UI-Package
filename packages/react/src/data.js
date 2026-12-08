@@ -16,8 +16,10 @@ import { forwardRef, useCallback, useImperativeHandle, useRef, useState, Childre
 import { createPortal, flushSync } from 'react-dom';
 import * as C from '@gecko-ui-kit/components';
 import { h, cx, iconNode, mounted, changedOnly, same, useIsoLayoutEffect, useLatest } from './core.js';
+import { deref, isAttr, attrText, liveOptions, useMarkup } from './internal.js';
+import { TITLE, titled, takeTitle, titledUpdate, dayProps, withDefault, viaUpdate, changes, covers } from './update.js';
 
-/* ---------------- shared helpers ---------------- */
+/* ---------- shared helpers ---------- */
 
 /** Per-handle notes (quiet flag, extra elements) without touching the vanilla handle. */
 const notes = new WeakMap();
@@ -46,16 +48,6 @@ const portals = (slots, draw) => (slots ? [...slots].map(([k, s]) => { const n =
 /** Map of key → { el } from elements found in a root. */
 const slotMap = (pairs) => new Map(pairs.filter(([, el]) => el).map(([k, el]) => [k, { el }]));
 
-/* `title` is a host prop in core (it would land on the element as a tooltip); pieces whose own option is
-   called title get it through this wrapper under another name and take it back before mounting. */
-const TITLE = '__geckoTitle';
-const titled = (name, Inner) => {
-  const C2 = forwardRef(function Titled({ title, ...rest }, ref) { return h(Inner, { ...rest, [TITLE]: title, ref }); });
-  C2.displayName = name;
-  return C2;
-};
-const takeTitle = (o) => { const r = without(o, [TITLE]); if (o[TITLE] !== undefined) r.title = o[TITLE]; return r; };
-
 /* A mounted inner component + an outer one that forwards the ref (the inner's handle proxy). */
 function useInnerRef(ref) {
   const inner = useRef(null);
@@ -63,7 +55,7 @@ function useInnerRef(ref) {
   return inner;
 }
 
-/* ---------------- Accordion ---------------- */
+/* ---------- Accordion ---------- */
 
 const AccordionInner = mounted('Accordion', (el, o) => {
   const open = new Set([].concat(o.value ?? o.defaultValue ?? []).map(String));
@@ -120,7 +112,7 @@ export const Accordion = forwardRef(function Accordion({ items = [], ...rest }, 
     }));
 });
 
-/* ---------------- Carousel ---------------- */
+/* ---------- Carousel ---------- */
 
 const CarouselInner = mounted('Carousel', (el, o) => {
   const c = C.carousel(el, {
@@ -154,7 +146,7 @@ export const Carousel = forwardRef(function Carousel({ children, ...rest }, ref)
     portals(slots, (k) => kids[+k] ?? null));
 });
 
-/* ---------------- BeforeAfter ---------------- */
+/* ---------- BeforeAfter ---------- */
 
 const BeforeAfterInner = mounted('BeforeAfter', (el, o) => {
   const ba = C.beforeAfter(el, { ...without(o, ['slots', 'value', 'defaultValue']), before: '', after: '', start: o.value ?? o.defaultValue ?? o.start ?? 50 });
@@ -181,7 +173,7 @@ export const BeforeAfter = forwardRef(function BeforeAfter({ before = null, afte
     portals(slots, (k) => (k === 'before' ? before : after)));
 });
 
-/* ---------------- Tree ---------------- */
+/* ---------- Tree ---------- */
 
 /**
  * <Tree items={folders} value={picked} onSelect={(ids) => setPicked(ids)} checkable label="Files" />
@@ -214,7 +206,7 @@ export const Tree = mounted('Tree', (el, o) => {
   },
 });
 
-/* ---------------- DataGrid ---------------- */
+/* ---------- DataGrid ---------- */
 
 /**
  * <DataGrid columns={[{ key: 'plate', label: 'Plate' }, { key: 'rate', label: 'Rate / day', type: 'number', edit: true }]}
@@ -230,7 +222,7 @@ export const DataGrid = mounted('DataGrid', (el, o) => C.grid(el, o), {
   },
 });
 
-/* ---------------- VirtualList ---------------- */
+/* ---------- VirtualList ---------- */
 
 /* itemKey, not key: React keeps `key` for itself and never hands it to the component */
 const vlKey = (o, item, i) => {
@@ -302,7 +294,7 @@ export const VirtualList = forwardRef(function VirtualList({ renderItem, ...rest
     renderItem ? portals(slots, (k, s) => renderItem(s.item, s.index)) : null);
 });
 
-/* ---------------- Timeline (bookings) ---------------- */
+/* ---------- Timeline (bookings) ---------- */
 
 /**
  * <Timeline rows={bikes} items={bookings} from="2026-12-01" days={14} onChange={(b) => saveBooking(b)} />
@@ -333,7 +325,7 @@ export const Timeline = titled('Timeline', mounted('Timeline', (el, o) => C.time
   },
 }));
 
-/* ---------------- Calendar ---------------- */
+/* ---------- Calendar ---------- */
 
 const dayKey = (d) => { if (d == null || d === '') return null; if (d instanceof Date) return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number); return `${y}-${m - 1}-${dd}`; };
 const monthKey = (d) => { const k = dayKey(d); return k && k.split('-').slice(0, 2).join('-'); };
@@ -353,7 +345,7 @@ export const Calendar = mounted('Calendar', (el, o) => C.calendar(el, { ...witho
   },
 });
 
-/* ---------------- Swipe actions ---------------- */
+/* ---------- Swipe actions ---------- */
 
 const SWIPE_TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);
 const swipeAct = (a) => h('button', {
@@ -391,9 +383,7 @@ export const SwipeActions = forwardRef(function SwipeActions({ as, children, ...
   const latest = useLatest(opts);
   useImperativeHandle(ref, () => el.current, []);
   useIsoLayoutEffect(() => {
-    const live = {};
-    SWIPE_OPTS.forEach((k) => { live[k] = typeof latest.current[k] === 'function' ? (...a) => latest.current[k]?.(...a) : latest.current[k]; });
-    const sw = C.swipeActions(el.current, live);
+    const sw = C.swipeActions(el.current, liveOptions(Object.fromEntries(SWIPE_OPTS.map((k) => [k, latest.current[k]])), latest));
     cur.current = sw;
     return () => { cur.current = null; sw?.destroy(); };
   }, []);
@@ -404,7 +394,7 @@ export const SwipeActions = forwardRef(function SwipeActions({ as, children, ...
   return h(as || 'div', { ref: el, ...dom }, children);
 });
 
-/* ---------------- Kanban ---------------- */
+/* ---------- Kanban ---------- */
 
 const KanbanInner = mounted('Kanban', (el, o) => {
   const opts = without(o, ['slots', 'react']);
@@ -456,7 +446,7 @@ export const Kanban = forwardRef(function Kanban({ renderCard, ...rest }, ref) {
     renderCard ? portals(slots, (k) => { const c = seen.current.get(k); return c ? renderCard(c) : null; }) : null);
 });
 
-/* ---------------- Notifications ---------------- */
+/* ---------- Notifications ---------- */
 
 /**
  * <Notifications items={notes} height={420} onOpen={(n) => markRead(n.id)} onAction={(n, id) => api.answer(n.id, id)} />
@@ -486,7 +476,7 @@ export const Notifications = mounted('Notifications', (el, o) => C.notifications
   },
 });
 
-/* ---------------- Activity ---------------- */
+/* ---------- Activity ---------- */
 
 /**
  * <Activity items={events} marks="auto" locale="th" />
@@ -510,7 +500,7 @@ export const Activity = mounted('Activity', (el, o) => C.activity(el, o), {
   },
 });
 
-/* ---------------- Pagination ---------------- */
+/* ---------- Pagination ---------- */
 
 /**
  * <Pagination total={240} pageSize={10} value={page} onChange={(p, size) => { setPage(p); setSize(size); }} />
@@ -534,7 +524,7 @@ export const Pagination = mounted('Pagination', (el, o) => {
   },
 });
 
-/* ---------------- Breadcrumbs ---------------- */
+/* ---------- Breadcrumbs ---------- */
 
 /**
  * <Breadcrumbs items={[{ label: 'Fleet', href: '/fleet' }, { label: 'Honda Click' }]} onNavigate={(it, i, e) => { e.preventDefault(); router.push(it.href) }} />
@@ -548,7 +538,7 @@ export const Breadcrumbs = mounted('Breadcrumbs', (el, o) => C.breadcrumbs(el, o
   },
 });
 
-/* ---------------- Skeleton ---------------- */
+/* ---------- Skeleton ---------- */
 
 const SkeletonInner = mounted('Skeleton', (el, o) => {
   const sk = C.skeleton(el, without(o, ['slots', 'loading']));
@@ -577,7 +567,7 @@ export const Skeleton = forwardRef(function Skeleton({ children, loading = true,
     portals(slots, () => children ?? null));
 });
 
-/* ---------------- Alert ---------------- */
+/* ---------- Alert ---------- */
 
 const AlertInner = mounted('Alert', (el, o) => {
   const box = document.createElement('div');
@@ -615,7 +605,7 @@ export const Alert = forwardRef(function Alert({ children, title, ...rest }, ref
     portals(slots, () => (hasBody ? children : null)));
 });
 
-/* ---------------- Chat ---------------- */
+/* ---------- Chat ---------- */
 
 /**
  * <Chat me="me" people={people} messages={messages} onSend={(text) => api.send(text)} typing={othersTyping ? ['pim'] : false} />
@@ -646,7 +636,7 @@ export const Chat = mounted('Chat', (el, o) => {
   },
 });
 
-/* ---------------- Countdown ---------------- */
+/* ---------- Countdown ---------- */
 
 /**
  * <Countdown to={booking.returnAt} onEnd={() => setLate(true)} />
@@ -661,7 +651,7 @@ export const Countdown = mounted('Countdown', (el, o) => C.countdown(el, o), {
   },
 });
 
-/* ---------------- CompareTable ---------------- */
+/* ---------- CompareTable ---------- */
 
 /**
  * <CompareTable plans={plans} features={features} highlight="plus" value={plan} onSelect={(p) => setPlan(p.id)} />
@@ -676,48 +666,9 @@ export const CompareTable = mounted('CompareTable', (el, o) => C.compareTable(el
   },
 });
 
-/* ---------------- marketplace and planning: Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard,
-   ListingGrid, SellerBadge, AdSlot ---------------- */
+/* ---------- marketplace and planning: Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot ---------- */
 
-/** The props that changed, for pieces with their own update(partial); null when a prop was taken away. */
-const changes = (next, prev) => {
-  const out = {};
-  for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
-    if (same(next[k], prev[k])) continue;
-    if (!(k in next)) return null;
-    out[k] = next[k];
-  }
-  return out;
-};
-/** Does the piece already hold this list? Every key the app gave must match (ids may come back as strings). */
-const covers = (want, have) => Array.isArray(want) && Array.isArray(have) && want.length === have.length
-  && want.every((w, i) => {
-    const x = have[i];
-    if (!w || typeof w !== 'object' || !x) return same(w, x);
-    return Object.keys(w).every((k) => w[k] === undefined || (w[k] !== null && typeof w[k] === 'object' ? same(w[k], x[k]) || (Array.isArray(w[k]) && same(w[k].map(String), (x[k] || []).map(String))) : String(w[k]) === String(x[k])));
-  });
-const ymdOf = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-/** A Date made on every render (today={new Date()}) is the same day, so it is not new data: pass the day instead. */
-const dayProps = (o, keys) => { const r = { ...o }; keys.forEach((k) => { if (r[k] instanceof Date) r[k] = ymdOf(r[k]); }); return r; };
-/** Mount with `value` (or else `defaultValue`) as the vanilla option `key`. */
-const valueAs = (mount, key) => (el, o) => {
-  const { value, defaultValue, ...r } = o;
-  const v = value !== undefined ? value : defaultValue;
-  return mount(el, v !== undefined ? { ...r, [key]: v } : r);
-};
-/** An update that sends changed props to the piece's update() and the value to `apply(handle, value)`. */
-const viaUpdate = (apply) => (hd, next, prev) => {
-  const ch = changes(next, prev); if (!ch) return false;
-  const has = 'value' in ch && ch.value !== undefined, v = ch.value;
-  delete ch.value; delete ch.defaultValue;
-  if (Object.keys(ch).length) hd.update(ch);
-  if (has && apply) apply(hd, v);
-  return true;
-};
-/* titled() for a piece whose own option is `title`, with the update working on the real names */
-const titledUpdate = (fn) => (hd, next, prev, el) => fn(hd, takeTitle(next), takeTitle(prev), el);
-
-/* ---------------- Checklist ---------------- */
+/* ---------- Checklist ---------- */
 
 /**
  * <Checklist title="Before handover" value={steps} onChange={setSteps} hideDone celebrate="confetti" />
@@ -726,11 +677,11 @@ const titledUpdate = (fn) => (hd, next, prev, el) => fn(hd, takeTitle(next), tak
  * value: [{ id, text, done }]. A new `value` with the same ids updates ticks and words in place (with motion);
  * other props redraw it. onChange(items, list). ref → { items, add(text), set, toggle(id, done), remove(id), el }.
  */
-export const Checklist = titled('Checklist', mounted('Checklist', (el, o) => valueAs(C.checklist, 'items')(el, takeTitle(o)), {
+export const Checklist = titled('Checklist', mounted('Checklist', (el, o) => withDefault(C.checklist, 'items')(el, takeTitle(o)), {
   update: titledUpdate(viaUpdate((cl, v) => { if (!covers(v || [], cl.items)) cl.set(v || []); })),
 }));
 
-/* ---------------- Gantt ---------------- */
+/* ---------- Gantt ---------- */
 
 /**
  * <Gantt value={tasks} onChange={(tasks, changed) => save(changed)} today={new Date()} onConflict="push" />
@@ -740,12 +691,12 @@ export const Checklist = titled('Checklist', mounted('Checklist', (el, o) => val
  * redraw it (keeping the scroll). onChange(tasks, changedTask, plan), onOpen(task, bar, plan).
  * ref → { tasks, from, to, set, scrollTo(date), el }.
  */
-export const Gantt = mounted('Gantt', valueAs(C.gantt, 'tasks'), {
+export const Gantt = mounted('Gantt', withDefault(C.gantt, 'tasks'), {
   options: (o) => dayProps(o, ['from', 'to', 'today']),
   update: viaUpdate((gt, v) => { if (!covers(v || [], gt.tasks)) gt.set(v || []); }),
 });
 
-/* ---------------- PriceSummary ---------------- */
+/* ---------- PriceSummary ---------- */
 
 /**
  * <PriceSummary rate={320} units={days} extras={extras} discount={promo} fee={50} deposit={2000} format={baht} />
@@ -758,7 +709,7 @@ export const PriceSummary = titled('PriceSummary', mounted('PriceSummary', (el, 
   update: titledUpdate(viaUpdate()),
 }));
 
-/* ---------------- ReviewSummary ---------------- */
+/* ---------- ReviewSummary ---------- */
 
 /**
  * <ReviewSummary counts={{ 5: 96, 4: 22, 3: 6, 2: 2, 1: 2 }} aspects={scores} value={stars} onFilter={setStars} />
@@ -767,28 +718,14 @@ export const PriceSummary = titled('PriceSummary', mounted('PriceSummary', (el, 
  * (defaultValue to start with). A new `value` lights its bar in place; new counts glide the bars.
  * onFilter(stars | null, rs). ref → { filter, average, total, setFilter(n), el }.
  */
-export const ReviewSummary = mounted('ReviewSummary', valueAs(C.reviewSummary, 'filter'), {
+export const ReviewSummary = mounted('ReviewSummary', withDefault(C.reviewSummary, 'filter'), {
   update: viaUpdate((rs, v) => { if ((v ?? null) !== rs.filter) rs.setFilter(v ?? null); }),
 });
 
-/* ---------------- ListingCard (markup) ---------------- */
+/* ---------- ListingCard (markup) ---------- */
 
-/* A ref value that stays the same object and forwards to the live handle (its methods and `el`). */
-function useLiveRef(ref, cur) {
-  const proxy = useRef(null);
-  if (!proxy.current) {
-    proxy.current = new Proxy({}, {
-      get(_, k) { const x = cur.current; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
-      has(_, k) { const x = cur.current; return !!x && k in x; },
-    });
-  }
-  useImperativeHandle(ref, () => proxy.current, []);
-  return proxy.current;
-}
-/** Attributes for the markup builders' `attrs` (id, aria-*, data-*), escaped. */
-const attrText = (rest) => Object.entries(rest).filter(([k, v]) => isAttr(k) && v != null && v !== false)
-  .map(([k, v]) => (v === true ? k : `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`)).join(' ');
-const isAttr = (k) => k === 'role' || k.startsWith('aria-') || k.startsWith('data-');
+/* Props that go in the builder's `attrs` text: role, aria-*, data-* (id and title are the listing's own options). */
+const LC_ATTRS = ['role'];
 
 /**
  * <ListingCard id={bike.id} href={`/bikes/${bike.id}`} title={bike.name} photos={bike.photos} price={320} unit="day"
@@ -800,39 +737,26 @@ const isAttr = (k) => k === 'role' || k.startsWith('aria-') || k.startsWith('dat
  * ref → { id, saved, setSaved, promoted, setPromoted, index, go(i), next(), prev(), el }.
  */
 export const ListingCard = forwardRef(function ListingCard({ saved, defaultSaved = false, promoted = false, onSave, onOpen, onPhoto, className, cls, attrs, ...opts }, ref) {
-  const box = useRef(null), cur = useRef(null);
   const controlled = saved !== undefined;
   const latest = useLatest({ onSave, onOpen, onPhoto, controlled });
   const [, force] = useState(0);
-  const proxy = useLiveRef(ref, cur);
-  const card = { ...without(opts, Object.keys(opts).filter(isAttr)), cls: cx(cls, className) || undefined, attrs: [attrs, attrText(opts)].filter(Boolean).join(' ') || undefined };
+  const card = { ...without(opts, Object.keys(opts).filter((k) => isAttr(k, LC_ATTRS))), cls: cx(cls, className) || undefined, attrs: [attrs, attrText(opts, LC_ATTRS)].filter(Boolean).join(' ') || undefined };
   /* the parts bindListing() changes later (heart, Promoted tag) are drawn from the first value and kept until the card changes */
-  const shape = C.listingCard({ ...card, saved: false, promoted: false });
-  const snap = useRef(null);
-  if (!snap.current || snap.current.shape !== shape) {
-    const x = cur.current;
-    const on = controlled ? !!saved : x ? x.saved : !!defaultSaved;
-    snap.current = { shape, html: C.listingCard({ ...card, saved: on, promoted: !!promoted }) };
-  }
-  useIsoLayoutEffect(() => {
-    const x = C.bindListing(box.current.firstElementChild, {
+  return useMarkup(ref, 'ListingCard', C.listingCard({ ...card, saved: false, promoted: false }),
+    (x) => C.listingCard({ ...card, saved: controlled ? !!saved : x ? x.saved : !!defaultSaved, promoted: !!promoted }),
+    (el, proxy) => C.bindListing(el, {
       words: opts.words,
       onSave: (on, id) => { const r = latest.current.onSave?.(on, id, proxy); if (latest.current.controlled) force((n) => n + 1); return r; },
       onOpen: (id, e) => latest.current.onOpen?.(id, e, proxy),
       onPhoto: (i) => latest.current.onPhoto?.(i, proxy),
+    }),
+    (x) => {   // keep the vanilla state in step with the props
+      if (controlled && x.saved !== !!saved) x.setSaved(!!saved, { silent: true });
+      if (x.promoted !== !!promoted) x.setPromoted(!!promoted);
     });
-    cur.current = x;
-    return () => { if (cur.current === x) cur.current = null; x?.destroy(); };
-  }, [shape]);
-  useIsoLayoutEffect(() => {   // keep the vanilla state in step with the props
-    const x = cur.current; if (!x) return;
-    if (controlled && x.saved !== !!saved) x.setSaved(!!saved, { silent: true });
-    if (x.promoted !== !!promoted) x.setPromoted(!!promoted);
-  });
-  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'ListingCard', dangerouslySetInnerHTML: { __html: snap.current.html } });
 });
 
-/* ---------------- ListingGrid ---------------- */
+/* ---------- ListingGrid ---------- */
 
 /**
  * <ListingGrid items={firstPage} load={(page) => api.search(query, page)} loadAd={(n) => api.ad('feed', n)} card={{ format: baht }}
@@ -852,7 +776,7 @@ export const ListingGrid = mounted('ListingGrid', (el, o) => C.listingGrid(el, o
   },
 });
 
-/* ---------------- SellerBadge (markup) ---------------- */
+/* ---------- SellerBadge (markup) ---------- */
 
 /**
  * <SellerBadge name="Somchai P." photo={url} verified level="top" rating={4.9} reviews={128} rentals={312} reply={45}
@@ -863,36 +787,21 @@ export const ListingGrid = mounted('ListingGrid', (el, o) => C.listingGrid(el, o
  * ref → { following, setFollowing(on), el }.
  */
 export const SellerBadge = forwardRef(function SellerBadge({ following, defaultFollowing = false, onFollow, onContact, onAction, className, cls, ...opts }, ref) {
-  const box = useRef(null), cur = useRef(null);
   const controlled = following !== undefined;
   const latest = useLatest({ onFollow, onContact, onAction, controlled });
   const [, force] = useState(0);
-  const proxy = useLiveRef(ref, cur);
   const badge = { ...opts, cls: cx(cls, className) || undefined };
-  const shape = C.sellerBadge({ ...badge, following: false });
-  const snap = useRef(null);
-  if (!snap.current || snap.current.shape !== shape) {
-    const x = cur.current;
-    const on = controlled ? !!following : x ? x.following : !!defaultFollowing;
-    snap.current = { shape, html: C.sellerBadge({ ...badge, following: on }) };
-  }
-  useIsoLayoutEffect(() => {
-    const x = C.bindSeller(box.current.firstElementChild, {
+  return useMarkup(ref, 'SellerBadge', C.sellerBadge({ ...badge, following: false }),
+    (x) => C.sellerBadge({ ...badge, following: controlled ? !!following : x ? x.following : !!defaultFollowing }),
+    (el, proxy) => C.bindSeller(el, {
       onFollow: (on) => { const r = latest.current.onFollow?.(on, proxy); if (latest.current.controlled) force((n) => n + 1); return r; },
       onContact: () => latest.current.onContact?.(proxy),
       onAction: (id) => latest.current.onAction?.(id, proxy),
-    });
-    cur.current = x;
-    return () => { if (cur.current === x) cur.current = null; x?.destroy(); };
-  }, [shape]);
-  useIsoLayoutEffect(() => {
-    const x = cur.current; if (!x) return;
-    if (controlled && x.following !== !!following) x.setFollowing(!!following);
-  });
-  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'SellerBadge', dangerouslySetInnerHTML: { __html: snap.current.html } });
+    }),
+    (x) => { if (controlled && x.following !== !!following) x.setFollowing(!!following); });
 });
 
-/* ---------------- AdSlot ---------------- */
+/* ---------- AdSlot ---------- */
 
 /**
  * <AdSlot size="rectangle" load={(info) => api.ad('sidebar', info)} fallback={{ href: '/advertise' }} onImpression={track} />
@@ -905,7 +814,7 @@ export const AdSlot = mounted('AdSlot', (el, o) => C.adSlot(el, o), {
   update: viaUpdate(),
 });
 
-/* ---------------- progress: Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft ---------------- */
+/* ---------- progress: Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft ---------- */
 
 /* format(n) as a prop is usually a new arrow function on every render. It is always called through the latest
    props; what decides whether the piece draws its amounts again is the text it writes for a few sample numbers,
@@ -920,7 +829,7 @@ const withFormatKey = (o) => {
   return { ...o, [FMT]: key };
 };
 
-/* ---------------- Tracker ---------------- */
+/* ---------- Tracker ---------- */
 
 /**
  * <Tracker stages={[{ id: 'booked', label: 'Booked', time: 'Mon 10:00' }, { id: 'out', label: 'Picked up' }, { id: 'back', label: 'Returned' }]}
@@ -930,11 +839,11 @@ const withFormatKey = (o) => {
  * New stages / words / size are applied in place (keeping the stage). onChange(id, stage) after ref.next() / prev().
  * ref → { value, index, stage, set(id), next(), prev(), el }.
  */
-export const Tracker = mounted('Tracker', valueAs(C.tracker, 'value'), {
+export const Tracker = mounted('Tracker', withDefault(C.tracker, 'value'), {
   update: viaUpdate((tr, v) => { if (v != null && String(v) !== String(tr.value)) tr.set(v); }),
 });
 
-/* ---------------- SegProgress ---------------- */
+/* ---------- SegProgress ---------- */
 
 /**
  * <SegProgress steps={['Bike', 'Dates', 'Extras', 'Pay']} value={step} onChange={setStep} jump />
@@ -972,7 +881,7 @@ export const SegProgress = mounted('SegProgress', (el, o) => {
   },
 });
 
-/* ---------------- Completeness ---------------- */
+/* ---------- Completeness ---------- */
 
 /**
  * <Completeness title="Your profile" value={items} onPick={(item) => openForm(item.id)} onComplete={() => toast('All set')} />
@@ -981,11 +890,11 @@ export const SegProgress = mounted('SegProgress', (el, o) => {
  * value (or defaultValue): [{ id, label, weight, done, sub }]; a new value ticks the changed rows with motion.
  * onPick(item, cp) · onChange(items) after ref.complete(id) · onComplete(cp). ref → { value, percent, folded, set, complete(id), fold(on), el }.
  */
-export const Completeness = titled('Completeness', mounted('Completeness', (el, o) => valueAs(C.completeness, 'items')(el, takeTitle(o)), {
+export const Completeness = titled('Completeness', mounted('Completeness', (el, o) => withDefault(C.completeness, 'items')(el, takeTitle(o)), {
   update: titledUpdate(viaUpdate((cp, v) => { if (!covers(v || [], cp.value)) cp.set(v || []); })),
 }));
 
-/* ---------------- GoalBar ---------------- */
+/* ---------- GoalBar ---------- */
 
 /**
  * <GoalBar title="December sales" value={sales} target={60000} milestones={[{ at: 20000, label: 'Bronze' }]}
@@ -1007,7 +916,7 @@ export const GoalBar = titled('GoalBar', mounted('GoalBar', (el, o) => C.goalBar
   }),
 }));
 
-/* ---------------- UploadQueue ---------------- */
+/* ---------- UploadQueue ---------- */
 
 /**
  * <UploadQueue ref={queue} upload={(file, { progress, signal }) => api.upload(file, { onProgress: progress, signal })}
@@ -1034,7 +943,7 @@ export const UploadQueue = mounted('UploadQueue', (el, o) => {
   },
 });
 
-/* ---------------- UsageBar ---------------- */
+/* ---------- UsageBar ---------- */
 
 /**
  * <UsageBar title="Storage" parts={[{ id: 'photos', label: 'Photos', value: 1.2e9 }, { id: 'docs', label: 'Documents', value: 4e8 }]}
@@ -1057,7 +966,7 @@ export const UsageBar = titled('UsageBar', mounted('UsageBar', (el, o) => C.usag
   }),
 }));
 
-/* ---------------- TimeLeft ---------------- */
+/* ---------- TimeLeft ---------- */
 
 /**
  * <TimeLeft start={booking.pickupAt} end={booking.returnAt} onWarn={() => notify('1 hour left')} onEnd={() => setLate(true)} />
@@ -1070,10 +979,7 @@ export const TimeLeft = mounted('TimeLeft', (el, o) => C.timeLeft(el, o), {
   update: viaUpdate(),
 });
 
-/* ---------------- marketplace, part 2: BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid ---------------- */
-
-/** A ref ({ current }) given where the vanilla piece wants an element or a selector. */
-const deref = (x) => (x && typeof x === 'object' && 'current' in x ? x.current : x);
+/* ---------- marketplace, part 2: BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid ---------- */
 
 /**
  * <BookBar price={250} dates={{ start, end }} total={1000} watch={bookingBoxRef} onBook={() => api.book(id)} />
@@ -1107,7 +1013,7 @@ export const BookingRequest = mounted('BookingRequest', (el, o) => C.bookingRequ
  * ref.current.add(item, cardImgEl) (or toggle) and keep value in step from onChange. A value with other ids is
  * applied in place. ref → { items, add(item, fromEl), remove(id), toggle(item, fromEl), has(id), clear(), set, el }.
  */
-export const CompareTray = mounted('CompareTray', valueAs(C.compareTray, 'items'), {
+export const CompareTray = mounted('CompareTray', withDefault(C.compareTray, 'items'), {
   update: viaUpdate((tr, v) => { if (!covers(v || [], tr.items)) tr.set(v || []); }),
 });
 
@@ -1118,7 +1024,7 @@ export const CompareTray = mounted('CompareTray', valueAs(C.compareTray, 'items'
  * name) and shrinks back to "Alert on · Daily". value (or defaultValue): null or { frequency, name }; a new value is
  * shown in place. newCount: new matches, popped onto the button. ref → { value, open, show(), hide(), set, el }.
  */
-export const SavedSearch = mounted('SavedSearch', valueAs(C.savedSearch, 'value'), {
+export const SavedSearch = mounted('SavedSearch', withDefault(C.savedSearch, 'value'), {
   update: viaUpdate((ss, v) => ss.set(v ?? null)),
 });
 
@@ -1130,7 +1036,7 @@ export const SavedSearch = mounted('SavedSearch', valueAs(C.savedSearch, 'value'
  * 'accepted' | 'declined') and counter (the owner's price) move the status line along.
  * ref → { value, zone, status, set(amount), setStatus(status, { amount }), el }.
  */
-export const OfferBox = mounted('OfferBox', valueAs(C.offerBox, 'value'), {
+export const OfferBox = mounted('OfferBox', withDefault(C.offerBox, 'value'), {
   update: viaUpdate((of, v) => { if (v != null && +v !== of.value) of.set(v); }),
 });
 
@@ -1141,6 +1047,6 @@ export const OfferBox = mounted('OfferBox', valueAs(C.offerBox, 'value'), {
  * changes, "฿21 more for #1" with a one-tap bump, days × bid rolling. value (or defaultValue): your daily bid; a new
  * value slides your row there. onChange(bid, { rank, views, total, days }). ref → { value, rank, days, set(bid), el }.
  */
-export const SlotBid = mounted('SlotBid', valueAs(C.slotBid, 'value'), {
+export const SlotBid = mounted('SlotBid', withDefault(C.slotBid, 'value'), {
   update: viaUpdate((sb, v) => { if (v != null && +v !== sb.value) sb.set(v); }),
 });

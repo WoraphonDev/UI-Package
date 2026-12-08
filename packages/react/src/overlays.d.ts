@@ -452,7 +452,7 @@ export interface LightboxGalleryProps extends Omit<React.HTMLAttributes<HTMLElem
 /** <LightboxGallery>…<a href="big.jpg" data-lightbox="bikes"><img …/></a>…</LightboxGallery> */
 export const LightboxGallery: React.ForwardRefExoticComponent<LightboxGalleryProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- HoverCard ---------------- */
+/* ---------- HoverCard ---------- */
 export interface HoverCardHandle {
   open(): void;
   close(): void;
@@ -499,7 +499,7 @@ export const HoverCard: React.ForwardRefExoticComponent<HoverCardProps & React.R
 /** The ready-made card layout: avatar, name, a line, text and label / value rows. */
 export function HoverCardBody(props: HoverCardBodyProps & { children?: React.ReactNode }): React.ReactElement;
 
-/* ---------------- ShareButton ---------------- */
+/* ---------- ShareButton ---------- */
 export interface ShareTarget { id: string; label?: string; href?: string | ((d: { url: string; title: string; text: string }) => string); /** An <svg> string. */ icon?: string }
 export interface ShareButtonHandle {
   open(x?: { native?: boolean | 'mobile' }): void;
@@ -535,7 +535,7 @@ export interface ShareButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBu
 /** <ShareButton url={link} title={bike.name} /> — the phone's share sheet, or a panel with LINE, Facebook, X, email and Copy link. */
 export const ShareButton: React.ForwardRefExoticComponent<ShareButtonProps & React.RefAttributes<ShareButtonHandle>>;
 
-/* ---------------- FilterBar ---------------- */
+/* ---------- FilterBar ---------- */
 export type FilterOption = string | number | [string | number, string?] | { value: string | number; label?: string; count?: number; sub?: string };
 interface FilterBase { id: string; label: string; /** Extra options for the RangeSlider / DateRange inside. */ picker?: Record<string, unknown> }
 export type FilterDef = FilterBase & (
@@ -584,7 +584,7 @@ export interface FilterBarProps {
 /** <FilterBar filters={filters} value={value} onChange={setValue} /> — filter buttons with panels, chips and a rolling count. */
 export const FilterBar: React.ForwardRefExoticComponent<FilterBarProps & HostProps & React.RefAttributes<Mounted<FilterBarHandle>>>;
 
-/* ---------------- report ---------------- */
+/* ---------- report ---------- */
 export interface ReportReason { id: string; label?: string; hint?: string }
 export interface ReportData { reason: string; details: string; files?: File[]; email?: string }
 export interface ReportDialogOptions {
@@ -700,7 +700,7 @@ export interface SplitButtonProps {
 /** <SplitButton label="Save" items={[{ id: 'draft', label: 'Save as draft' }]} onClick={save} onSelect={(it) => save(it.id)} /> */
 export const SplitButton: React.ForwardRefExoticComponent<SplitButtonProps & React.RefAttributes<Mounted<SplitHandle>>>;
 
-/* ---------------- background task ---------------- */
+/* ---------- background task ---------- */
 export type BgTaskStatus = 'running' | 'done' | 'error' | 'closed';
 export interface BgTaskHandle {
   readonly status: BgTaskStatus;

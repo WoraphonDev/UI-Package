@@ -10,6 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { fold, speak, flipMove } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -29,8 +30,6 @@ const KEYS = { Enter: 1, Tab: 1 };   // separators that are keys, not characters
 let seq = 0;
 let ctx = null;                         // a canvas to measure text (where the caret is)
 
-/** Lower case without accents, for comparing and matching. */
-const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&');
 
 /**
@@ -81,7 +80,7 @@ export const tagsInput = (el, opts = {}) => {
   const root = el.firstElementChild, field = root.querySelector('.gk-ti__field'), list = root.querySelector('.gk-ti__tags');
   const input = root.querySelector('.gk-ti__input'), count = root.querySelector('.gk-ti__count'), msg = root.querySelector('.gk-ti__msg');
   const sug = root.querySelector('.gk-ti__sug'), hidden = root.querySelector('input[type="hidden"]');
-  const say = (t) => { root.querySelector('[role="status"]').textContent = t; };
+  const say = (t) => speak(root.querySelector('[role="status"]'), t);
   const tagEls = () => [...list.querySelectorAll('.gk-ti__tag:not(.gk-is-gone)')];
   const full = () => !!o.max && tags.length >= o.max;
   const indexOf = (t) => { const f = fold(t); return tags.findIndex((x) => fold(x) === f); };
@@ -92,17 +91,7 @@ export const tagsInput = (el, opts = {}) => {
   const make = (t) => { const x = document.createElement('template'); x.innerHTML = tagHTML(t); return x.content.firstElementChild; };
 
   /** Change the tags in the field, then slide every tag (and the text box) from where it was. */
-  const flip = (mutate, skip) => {
-    const els = [...tagEls(), input];
-    const before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
-    mutate();
-    if (RM()) return;
-    before.forEach((r, x) => {
-      if (x === skip || !x.isConnected) return;
-      const n = x.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
-      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.32, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-    });
-  };
+  const flip = (mutate, skip = null) => flipMove([...tagEls(), input], mutate, { skip, duration: 0.32 });
   /** Where the caret is on screen (the end of the typed text). */
   const caretAt = (text) => {
     const r = input.getBoundingClientRect(), s = getComputedStyle(input);

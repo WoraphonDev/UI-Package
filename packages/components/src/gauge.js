@@ -7,6 +7,7 @@
    full and the number keeps counting. It is a role="meter" with the value read out as text. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp, r2, decimals, money, toColor as colorOf, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
@@ -16,14 +17,9 @@ const WORDS = {
   reached: 'Goal reached',
   valuetext: (value, goal, zone) => `${value}${zone ? ` (${zone})` : ''}${goal ? `, goal ${goal}` : ''}`,
 };
-const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)', muted: 'var(--gk-muted)' };
-const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? 'var(--gk-accent)' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
+const toColor = (t) => colorOf(t, 'var(--gk-accent)');
 
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const r2 = (v) => Math.round(v * 100) / 100;
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);
-const decimals = (v) => { const s = String(v), i = s.indexOf('.'); return i < 0 || /e/i.test(s) ? 0 : Math.min(2, s.length - i - 1); };
 
 /* The dial lives in a 200-wide box: centre (100, 100), radius 80, so the arc runs from (20, 100) over the top to (180, 100). */
 const CX = 100, CY = 100, R = 80, SW = 16;
@@ -52,10 +48,9 @@ export const gauge = (el, opts = {}) => {
   if (!el) return null;
   const o = { value: 0, min: 0, max: 100, goal: null, zones: null, tone: 'accent', format: null, label: '', size: 240, needle: true, ends: true, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const ac = new AbortController();               // no listeners yet; kept so destroy() matches the other charts
   const min = num(o.min, 0), max = num(o.max, 100) > min ? num(o.max, 100) : min + 1;
   const goal = o.goal == null || o.goal === '' ? null : num(o.goal, null);
-  const fmt = (v) => (o.format ? String(o.format(v)) : Number(v).toLocaleString());
+  const fmt = money(o);
   const frac = (v) => (v - min) / (max - min);
   const zones = (o.zones || []).map((z) => ({ to: clamp(num(z.to, max), min, max), color: toColor(z.tone), label: z.label ?? '' })).sort((a, b) => a.to - b.to);
   zones.forEach((z, k) => { z.from = k ? zones[k - 1].to : min; });
@@ -85,7 +80,7 @@ export const gauge = (el, opts = {}) => {
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
   const dial = $('.gk-gge__dial'), fill = $('.gk-gge__fill'), needle = $('.gk-gge__needle'), goalEl = $('.gk-gge__goal');
   const numEl = $('.gk-gge__num'), target = $('.gk-gge__target'), live = $('[role="status"]');
-  const say = (t) => { live.textContent = ''; live.textContent = t; };
+  const say = (t) => speak(live, t);
 
   /* ---------- state: F drives the arc + number, N the needle (it overshoots a little) ---------- */
   let value = num(o.value, min);
@@ -109,7 +104,7 @@ export const gauge = (el, opts = {}) => {
     return reached;
   };
 
-  let played = false, io = null, wasReached = false;
+  let played = false, io = null, wasReached = false, dead = false;
   const swing = (to) => {
     g.killTweensOf([F, N]);
     if (RM()) { F.v = N.v = to; draw(); return; }
@@ -127,7 +122,7 @@ export const gauge = (el, opts = {}) => {
     wasReached = reached;
   };
   const play = () => {
-    if (played || ac.signal.aborted) return;
+    if (played || dead) return;
     played = true; io?.disconnect(); io = null;
     swing(value);
     celebrate(goal != null && value >= goal);
@@ -159,7 +154,7 @@ export const gauge = (el, opts = {}) => {
       return api;
     },
     destroy() {
-      ac.abort(); io?.disconnect(); io = null;
+      dead = true; io?.disconnect(); io = null;
       g.killTweensOf([F, N]);
       g.killTweensOf(root.querySelectorAll('*'));
       el.innerHTML = '';

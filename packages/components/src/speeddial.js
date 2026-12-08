@@ -12,7 +12,8 @@ import { esc } from '../index.js';
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Create new', actions: 'Actions' };
 let uid = 0;
-const ico = (v) => (!v ? '' : String(v).trim().startsWith('<') ? v : icon(v));
+/** An icon name → its SVG; a string that starts with '<' is used as it is (trusted SVG markup). swipe.js uses it too. */
+export const ico = (v) => (!v ? '' : String(v).trim().startsWith('<') ? v : icon(v));
 
 /**
  * const dial = speedDial(el, {

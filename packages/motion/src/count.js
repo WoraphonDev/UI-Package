@@ -4,11 +4,11 @@ import { g, RM, $$ } from './core.js';
 const state = new WeakMap();
 /** count(el, 1234, v => '฿' + Math.round(v), { duration, delay, from }) */
 export const count = (el, to, fmt = (v) => Math.round(v), { duration = 1.2, delay = 0, from } = {}) => {
-  if (!el) return;
+  if (!el) return g.timeline();
   let s = state.get(el); if (!s) state.set(el, (s = { v: from ?? 0 }));
   if (from !== undefined) s.v = from;
   g.killTweensOf(s);
-  if (RM() || !duration || s.v === to) { s.v = to; el.textContent = fmt(to); return; }
+  if (RM() || !duration || s.v === to) { s.v = to; el.textContent = fmt(to); return g.timeline(); }
   el.textContent = fmt(s.v);
   return g.to(s, { v: to, duration, delay, ease: 'power3.out', onUpdate: () => (el.textContent = fmt(s.v)), onComplete: () => (el.textContent = fmt(to)) });
 };

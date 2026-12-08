@@ -45,16 +45,5 @@ export const runBusy = async (btn, job, { busy, done, keepDone = true, restore =
   return ok;
 };
 
-/** A screen-reader-only live line inside root. say(text) */
-export const liveLine = (root, cls) => {
-  const live = document.createElement('span');
-  live.className = `gk-mk-sr ${cls || ''}`;
-  live.setAttribute('aria-live', 'polite');
-  root.append(live);
-  const say = (t) => { live.textContent = ''; setTimeout(() => { if (live.isConnected) live.textContent = t || ''; }, 60); };
-  say.el = live;   // put it back with root.append(say.el) after redrawing root
-  return say;
-};
-
-/** Money: format(n), or "1,234" by default. */
-export const money = (o) => (n) => (typeof o.format === 'function' ? o.format(n) : Number(n).toLocaleString(o.locale));
+// liveLine and money live in util.js now; kept here too so older imports keep working
+export { liveLine, money } from './util.js';

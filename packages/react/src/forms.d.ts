@@ -6,7 +6,7 @@ type Ref<H> = React.RefAttributes<Mounted<H>>;
 type MountedComponent<P, H> = React.ForwardRefExoticComponent<P & HostProps & Ref<H>>;
 type InputAttrs = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value' | 'defaultValue' | 'type' | 'min' | 'max' | 'list'>;
 
-/* ---------------- MultiSelect ---------------- */
+/* ---------- MultiSelect ---------- */
 /** An option: a plain string or an object. */
 export type MultiSelectOption = string | {
   value?: string; label?: string; sub?: string; group?: string;
@@ -56,7 +56,7 @@ export interface MultiSelectProps {
 /** <MultiSelect options={people} value={ids} onChange={setIds} /> */
 export const MultiSelect: MountedComponent<MultiSelectProps, MultiSelectHandle>;
 
-/* ---------------- Combobox ---------------- */
+/* ---------- Combobox ---------- */
 export type ComboboxOption = string | { value?: string; label?: string; sub?: string; icon?: string; group?: string; disabled?: boolean };
 export interface ComboboxOptionObject { value: string; label: string; sub?: string; icon?: string; group?: string; disabled?: boolean; custom?: boolean }
 export interface ComboboxHandle {
@@ -105,7 +105,7 @@ export interface ComboboxProps {
 /** <Combobox options={countries} value={c} onChange={setC} /> */
 export const Combobox: MountedComponent<ComboboxProps, ComboboxHandle>;
 
-/* ---------------- TagsInput ---------------- */
+/* ---------- TagsInput ---------- */
 export interface TagsInputHandle {
   readonly value: string[];
   /** Add a tag (through transform, unique, max and validate); true when added. */
@@ -145,7 +145,7 @@ export interface TagsInputProps {
 /** <TagsInput value={tags} onChange={setTags} /> */
 export const TagsInput: MountedComponent<TagsInputProps, TagsInputHandle>;
 
-/* ---------------- RangeSlider ---------------- */
+/* ---------- RangeSlider ---------- */
 export interface RangeSliderHandle {
   readonly value: [number, number];
   /** Go to [low, high] (snapped, inside the limits); onChange runs unless { silent: true }. */
@@ -186,7 +186,7 @@ export interface RangeSliderProps {
 /** <RangeSlider min={0} max={2000} value={price} onChange={setPrice} /> */
 export const RangeSlider: MountedComponent<RangeSliderProps, RangeSliderHandle>;
 
-/* ---------------- Stepper ---------------- */
+/* ---------- Stepper ---------- */
 export interface StepperHandle {
   readonly value: number;
   /** Go to a number (clamped and snapped); onChange runs unless { silent: true }. */
@@ -221,7 +221,7 @@ export interface StepperProps {
 /** <Stepper value={days} onChange={setDays} min={1} max={30} /> */
 export const Stepper: MountedComponent<StepperProps, StepperHandle>;
 
-/* ---------------- Rating ---------------- */
+/* ---------- Rating ---------- */
 export interface RatingHandle {
   readonly value: number;
   /** Go to a score; onChange runs unless { silent: true }. */
@@ -255,7 +255,7 @@ export interface RatingProps {
 /** <Rating value={score} onChange={setScore} /> */
 export const Rating: MountedComponent<RatingProps, RatingHandle>;
 
-/* ---------------- RadioCards ---------------- */
+/* ---------- RadioCards ---------- */
 export interface RadioCardOption { value: string; title?: string; desc?: string; price?: string | number; icon?: string; badge?: string; disabled?: boolean }
 export interface RadioCardsHandle {
   readonly value: string;
@@ -287,7 +287,7 @@ export interface RadioCardsProps {
 /** <RadioCards options={[…]} value={v} onChange={setV} /> */
 export const RadioCards: MountedComponent<RadioCardsProps, RadioCardsHandle>;
 
-/* ---------------- PricingToggle ---------------- */
+/* ---------- PricingToggle ---------- */
 export interface PricingPeriod { id: string; label: string; per?: string; badge?: string }
 export interface PricingPlan {
   id?: string; name: string; desc?: string;
@@ -329,7 +329,7 @@ export interface PricingToggleProps {
 /** <PricingToggle plans={plans} value={period} onChange={setPeriod} /> */
 export const PricingToggle: MountedComponent<PricingToggleProps, PricingToggleHandle>;
 
-/* ---------------- DateRange ---------------- */
+/* ---------- DateRange ---------- */
 export interface DateRangeValue { start: string | null; end: string | null; count: number | null }
 export interface DateRangeHandle {
   readonly value: DateRangeValue;
@@ -369,7 +369,7 @@ export interface DateRangeProps {
 /** <DateRange value={range} onChange={setRange} /> */
 export const DateRange: MountedComponent<DateRangeProps, DateRangeHandle>;
 
-/* ---------------- TimePicker ---------------- */
+/* ---------- TimePicker ---------- */
 export interface TimePickerHandle {
   /** 'HH:MM' (24-hour), or null when nothing is picked (slots). */
   readonly value: string | null;
@@ -399,7 +399,7 @@ export interface TimePickerProps {
 /** <TimePicker look="slots" value={t} onChange={setT} /> */
 export const TimePicker: MountedComponent<TimePickerProps, TimePickerHandle>;
 
-/* ---------------- SubscribeForm ---------------- */
+/* ---------- SubscribeForm ---------- */
 export interface SubscribeFormHandle {
   readonly value: string;
   readonly state: 'idle' | 'bad' | 'busy' | 'done';
@@ -429,7 +429,7 @@ export interface SubscribeFormProps {
 /** <SubscribeForm onSubmit={join} /> */
 export const SubscribeForm: MountedComponent<SubscribeFormProps, SubscribeFormHandle>;
 
-/* ---------------- AuthForm ---------------- */
+/* ---------- AuthForm ---------- */
 export type AuthMode = 'in' | 'up';
 export interface AuthValues { name?: string; email: string; password: string; remember?: boolean }
 export interface PasswordRule { id?: string; test: (value: string) => boolean; label: string }
@@ -481,7 +481,7 @@ export interface AuthFormProps {
 /** <AuthForm onSubmit={signIn} /> */
 export const AuthForm: MountedComponent<AuthFormProps, AuthFormHandle>;
 
-/* ---------------- PasswordToggle / PasswordMeter ---------------- */
+/* ---------- PasswordToggle / PasswordMeter ---------- */
 export interface PasswordToggleProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'onToggle'> {
   /** Letters visible (controlled). */
   shown?: boolean;
@@ -519,7 +519,7 @@ export interface PasswordMeterProps extends PasswordMeterOptions, Omit<InputAttr
 /** <PasswordMeter value={pw} onValueChange={setPw} onChange={(s) => setOk(s.valid)} /> */
 export const PasswordMeter: React.ForwardRefExoticComponent<PasswordMeterProps & React.RefAttributes<PasswordMeterHandle>>;
 
-/* ---------------- SignaturePad ---------------- */
+/* ---------- SignaturePad ---------- */
 /** Strokes saved with toJSON(). */
 export interface SignatureData { v: number; ratio: number; strokes: [number, number, number, number][][] }
 export interface SignaturePadHandle {
@@ -559,7 +559,7 @@ export interface SignaturePadProps {
 /** <SignaturePad onChange={(empty) => setSigned(!empty)} /> */
 export const SignaturePad: MountedComponent<SignaturePadProps, SignaturePadHandle>;
 
-/* ---------------- PhotoUpload ---------------- */
+/* ---------- PhotoUpload ---------- */
 export interface UploadItem { id: string; name: string; size: number; type: string; file: File | null; url: string; status: 'queued' | 'uploading' | 'done' | 'error'; progress: number; result: unknown; error: unknown }
 export interface PhotoUploadHandle {
   readonly items: UploadItem[];
@@ -610,7 +610,7 @@ export interface PhotoUploadProps {
 /** <PhotoUpload upload={send} /> */
 export const PhotoUpload: MountedComponent<PhotoUploadProps, PhotoUploadHandle>;
 
-/* ---------------- FileDrop ---------------- */
+/* ---------- FileDrop ---------- */
 export interface FileDropFile { id: string; file: File; name: string; size: number; type: string; status: 'queued' | 'uploading' | 'done' | 'error'; progress: number; error: string | null; reason: 'type' | 'size' | 'count' | 'upload' | null; result: unknown }
 export interface FileDropHandle {
   readonly files: FileDropFile[];
@@ -652,7 +652,7 @@ export interface FileDropProps {
 /** <FileDrop upload={send} /> */
 export const FileDrop: MountedComponent<FileDropProps, FileDropHandle>;
 
-/* ---------------- Wizard ---------------- */
+/* ---------- Wizard ---------- */
 export interface WizardHandle {
   /** The step on show (from 0); steps.length once finished. */
   readonly index: number;
@@ -700,7 +700,7 @@ export interface WizardProps {
 /** <Wizard steps={[{ title: 'Bike', content: <BikeStep /> }, …]} onFinish={book} /> */
 export const Wizard: MountedComponent<WizardProps, WizardHandle>;
 
-/* ---------------- useValidation ---------------- */
+/* ---------- useValidation ---------- */
 /** A rule: '' (or true / null) when fine, else the message to show. */
 export type ValidationRule = (value: any, values: Record<string, any>) => string | boolean | null | undefined;
 export interface Validation<K extends string> {
@@ -722,7 +722,7 @@ export interface Validation<K extends string> {
 /** const v = useValidation({ email: (v) => (v ? '' : 'Enter your email.') }) */
 export function useValidation<K extends string>(rules: Record<K, ValidationRule>, options?: { live?: boolean; shake?: boolean }): Validation<K>;
 
-/* ---------------- InlineEdit ---------------- */
+/* ---------- InlineEdit ---------- */
 export interface InlineEditHandle {
   readonly value: string;
   readonly editing: boolean;
@@ -758,7 +758,7 @@ export interface InlineEditProps {
 /** <InlineEdit value={name} onSave={rename} /> — click the text to change it where it is. */
 export const InlineEdit: MountedComponent<InlineEditProps, InlineEditHandle>;
 
-/* ---------------- MentionInput ---------------- */
+/* ---------- MentionInput ---------- */
 export interface MentionPerson { id?: string | number; name: string; sub?: string; ini?: string; tone?: string }
 export interface MentionInputHandle {
   readonly value: string;
@@ -796,7 +796,7 @@ export interface MentionInputProps {
 /** <MentionInput people={team} value={text} onChange={setText} /> — @ opens a list of people at the caret. */
 export const MentionInput: MountedComponent<MentionInputProps, MentionInputHandle>;
 
-/* ---------------- MoneyInput ---------------- */
+/* ---------- MoneyInput ---------- */
 export interface MoneyInputHandle {
   readonly value: number | null;
   readonly text: string;
@@ -826,7 +826,7 @@ export interface MoneyInputProps {
 /** <MoneyInput value={price} onChange={setPrice} /> — 1,250.00 as you type. */
 export const MoneyInput: MountedComponent<MoneyInputProps, MoneyInputHandle>;
 
-/* ---------------- PhoneInput ---------------- */
+/* ---------- PhoneInput ---------- */
 export interface PhoneInputHandle {
   /** The digits. */
   readonly value: string;
@@ -854,7 +854,7 @@ export interface PhoneInputProps {
 /** <PhoneInput value={phone} onChange={setPhone} prefix="+66" /> — 081-234-5678 as you type. */
 export const PhoneInput: MountedComponent<PhoneInputProps, PhoneInputHandle>;
 
-/* ---------------- InspectPins ---------------- */
+/* ---------- InspectPins ---------- */
 /** One damage mark. x and y are % of the picture (0–100), so pins stay on the same spot at any size. */
 export interface InspectPin {
   id?: string | number;
@@ -916,7 +916,7 @@ export interface InspectPinsProps {
 /** <InspectPins image={photo} value={pins} onChange={setPins} /> — tap a picture to mark damage. */
 export const InspectPins: MountedComponent<InspectPinsProps, InspectPinsHandle>;
 
-/* ---------------- PhotoOrder ---------------- */
+/* ---------- PhotoOrder ---------- */
 export interface OrderedPhoto { id?: string | number; url: string; name?: string; [key: string]: unknown }
 export interface PhotoOrderItem { id: string; url: string; name: string; status: 'done' | 'uploading' | 'error'; progress: number }
 export interface PhotoOrderHandle {
@@ -961,7 +961,7 @@ export interface PhotoOrderProps {
 /** <PhotoOrder value={photos} onChange={setPhotos} /> — arrange a listing's photos; the first is the cover. */
 export const PhotoOrder: MountedComponent<PhotoOrderProps, PhotoOrderHandle>;
 
-/* ---------------- AdBooking ---------------- */
+/* ---------- AdBooking ---------- */
 export interface AdPlacement {
   id: string | number;
   label: string;
@@ -1019,7 +1019,7 @@ export interface AdBookingProps {
 /** <AdBooking placements={spots} value={booking} onChange={setBooking} onBook={book} /> — a spot, days and a total. */
 export const AdBooking: MountedComponent<AdBookingProps, AdBookingHandle>;
 
-/* ---------------- BoostPicker ---------------- */
+/* ---------- BoostPicker ---------- */
 export interface BoostPlan {
   id: string | number;
   days: number;

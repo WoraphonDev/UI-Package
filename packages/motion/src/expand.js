@@ -49,8 +49,8 @@ export const expand = (cards, panel, opts = {}) => {
   const sel = typeof cards === 'string' ? cards : null;
   const list = () => (sel ? $$(sel) : typeof cards === 'function' ? [...(cards() || [])] : $$(cards));
 
+  const added = { cls: !panel.classList.contains('gk-expand'), role: !panel.hasAttribute('role'), modal: !panel.hasAttribute('aria-modal'), tab: !panel.hasAttribute('tabindex') };
   panel.classList.add('gk-expand');
-  const added = { role: !panel.hasAttribute('role'), modal: !panel.hasAttribute('aria-modal'), tab: !panel.hasAttribute('tabindex') };
   if (added.role) panel.setAttribute('role', 'dialog');
   if (added.modal) panel.setAttribute('aria-modal', 'true');
   if (added.tab) panel.tabIndex = -1;
@@ -297,6 +297,7 @@ export const expand = (cards, panel, opts = {}) => {
       document.removeEventListener('keydown', onKey);
       panel.removeEventListener('click', onPanelClick);
       back?.remove(); fly?.remove(); unlock();
+      if (added.cls) panel.classList.remove('gk-expand');
       if (added.role) panel.removeAttribute('role');
       if (added.modal) panel.removeAttribute('aria-modal');
       if (added.tab) panel.removeAttribute('tabindex');

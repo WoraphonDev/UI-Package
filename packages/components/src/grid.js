@@ -4,9 +4,9 @@
    slide in, deleted rows fold away, and a saved cell gives a small flash. */
 import * as M from '@gecko-ui-kit/motion';
 import { icon, esc, chk, empty, btn, enhancers } from '../index.js';
+import { uid } from './util.js';
 
-const { g, D, RM, $$ } = M;
-let uid = 0;
+const { g, RM, $$ } = M;
 
 const TYPES = { text: 1, number: 1, select: 1, bool: 1, date: 1 };
 const cmp = (a, b) => (a == null || a === '' ? 1 : b == null || b === '' ? -1 : typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }));
@@ -24,11 +24,13 @@ const optLabel = (col, v) => optList(col).find(([id]) => String(id) === String(v
  */
 export const grid = (el, opts = {}) => {
   el = typeof el === 'string' ? document.querySelector(el) : el;
+  el.__gd?.destroy();                // a second grid() on the same element replaces the first (no doubled clicks)
+  const ac = new AbortController(), on = { signal: ac.signal };
   const o = { id: 'id', search: true, pageSize: 8, select: false, add: false, remove: false, density: 'comfy', stripes: false,
     searchPlaceholder: 'Search…', emptyText: 'Nothing matches', addLabel: 'Add row', ...opts };
   const cols = (o.columns || []).map((c) => ({ type: 'text', ...c, type: TYPES[c.type] ? c.type : 'text' }));
   let data = (o.rows || []).map((r) => ({ ...r }));
-  data.forEach((r) => { r[o.id] ??= 'r' + ++uid; });
+  data.forEach((r) => { r[o.id] ??= uid('r'); });
   const st = { q: '', filters: {}, sort: null, dir: 1, page: 0, sel: new Set() };
   const idOf = (r) => String(r[o.id]);
 
@@ -211,7 +213,7 @@ export const grid = (el, opts = {}) => {
 
   /* ---------- rows ---------- */
   const add = (row = {}) => {
-    const r = { ...(o.newRow?.() || {}), ...row }; r[o.id] ??= 'r' + ++uid;
+    const r = { ...(o.newRow?.() || {}), ...row }; r[o.id] ??= uid('r');
     data.unshift(r);
     st.q = ''; const s = $('.gk-gd__search input'); if (s) s.value = '';
     st.page = 0; draw();
@@ -230,13 +232,14 @@ export const grid = (el, opts = {}) => {
     const trs = ids.map((id) => tbody.querySelector(`tr[data-id="${CSS.escape(id)}"]`)).filter(Boolean);
     const done = () => { data = data.filter((r) => !ids.includes(idOf(r))); ids.forEach((id) => st.sel.delete(id)); draw(); o.onRemove?.(gone); };
     if (RM() || !trs.length) return done();
-    g.timeline({ onComplete: done })
+    rmTl?.kill();
+    rmTl = g.timeline({ onComplete: done })
       .to(trs, { opacity: 0, x: -24, duration: 0.25, ease: 'power2.in', stagger: 0.03 })
       .to(trs.flatMap((tr) => [...tr.children]), { paddingTop: 0, paddingBottom: 0, fontSize: 0, lineHeight: 0, duration: 0.28, ease: 'power2.inOut' }, '-=0.05');
   };
 
   /* ---------- events ---------- */
-  let qt;
+  let qt, rmTl = null;
   $('.gk-gd__search input')?.addEventListener('input', (e) => { clearTimeout(qt); qt = setTimeout(() => { st.q = e.target.value; st.page = 0; draw(); }, 120); });
   $$('.gk-gd__filter', el).forEach((s) => s.addEventListener('change', () => { st.filters[s.dataset.key] = s.value; st.page = 0; draw(); }));
 
@@ -274,7 +277,7 @@ export const grid = (el, opts = {}) => {
     }
     const td = t.closest('td.gk-gd__ed');
     if (td && !td.classList.contains('gk-is-editing')) startEdit(td);
-  });
+  }, on);
 
   tbody.addEventListener('keydown', (e) => {
     const td = e.target.closest?.('td.gk-gd__ed'); if (!td || td.classList.contains('gk-is-editing')) return;
@@ -293,7 +296,7 @@ export const grid = (el, opts = {}) => {
     rows: () => data.map((r) => ({ ...r })),
     /** The rows that pass the search and filters, in the shown order. */
     visible: () => view().map((r) => ({ ...r })),
-    setRows(rows) { data = rows.map((r) => ({ ...r })); data.forEach((r) => { r[o.id] ??= 'r' + ++uid; }); st.sel.clear(); draw({ flip: false }); },
+    setRows(rows) { data = rows.map((r) => ({ ...r })); data.forEach((r) => { r[o.id] ??= uid('r'); }); st.sel.clear(); draw({ flip: false }); },
     search(q) { st.q = q; const s = $('.gk-gd__search input'); if (s) s.value = q; st.page = 0; draw(); },
     filter(key, value = '') { st.filters[key] = String(value); const s = el.querySelector(`.gk-gd__filter[data-key="${CSS.escape(key)}"]`); if (s) { s.value = String(value); s.__dd?.sync(); } st.page = 0; draw(); },
     sort(key, dir = 1) { st.sort = key; st.dir = dir; draw(); },
@@ -301,9 +304,15 @@ export const grid = (el, opts = {}) => {
     reset() { st.q = ''; st.filters = {}; st.sort = null; st.page = 0; const s = $('.gk-gd__search input'); if (s) s.value = ''; $$('.gk-gd__filter', el).forEach((f) => { f.value = ''; f.__dd?.sync(); }); draw(); },
     add, remove,
     selected: () => data.filter((r) => st.sel.has(idOf(r))).map((r) => ({ ...r })),
-    destroy() { el.innerHTML = ''; el.classList.remove('gk-gd', `gk-gd--${o.density}`, 'gk-gd--stripes'); },
+    destroy() {
+      ac.abort(); clearTimeout(qt); rmTl?.kill(); editing = null;
+      g.killTweensOf([selBar, ...el.querySelectorAll('*')]);
+      el.innerHTML = ''; el.classList.remove('gk-gd', `gk-gd--${o.density}`, 'gk-gd--stripes');
+      if (el.__gd === api) delete el.__gd;
+    },
   };
   draw({ flip: false });
   if (!RM()) M.slide($$('tr[data-id]', tbody), { stagger: 0.03 });
+  el.__gd = api;
   return api;
 };

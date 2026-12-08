@@ -6,6 +6,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -64,7 +65,7 @@ export const carousel = (el, opts = {}) => {
     return Math.max(1, v);
   };
   const pos = (i) => Math.max(minX, -i * step());
-  const clamp = (i) => Math.min(maxI, Math.max(0, i));
+  const within = (i) => clamp(i, 0, maxI);
 
   /* ---------- look ---------- */
   const look = () => {
@@ -119,9 +120,9 @@ export const carousel = (el, opts = {}) => {
     g.to(track, { x: pos(index), duration: dur, ease: 'power3.out', onUpdate: look, onComplete: inview });
     slides.forEach((s) => { s.inert = false; s.removeAttribute('aria-hidden'); });
   };
-  const say = (t) => { const s = root.querySelector('.gk-cr__sr'); s.textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-cr__sr'), t);
   const go = (i, { animate = true, fromAuto = false } = {}) => {
-    i = clamp(i);
+    i = within(i);
     const moved = i !== index;
     index = i; place(animate); drawDots(); arrows();
     if (moved) { if (!fromAuto) say(W.slide(index + 1, maxI + 1)); o.onChange?.(index, api); }
@@ -156,7 +157,7 @@ export const carousel = (el, opts = {}) => {
     const total = n * sw + (n - 1) * o.gap;
     minX = Math.min(0, w - total);
     maxI = Math.max(0, n - pv);
-    index = clamp(index);
+    index = within(index);
     root.classList.toggle('gk-is-multi', pv > 1);
     if (o.focus) slides.forEach((s) => g.set(s, { clearProps: 'scale,opacity' }));
     place(false); drawDots(); arrows();

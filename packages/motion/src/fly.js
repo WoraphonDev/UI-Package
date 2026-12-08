@@ -1,7 +1,7 @@
 /* Send: the button's plane icon winds back, then flies off along a path (it turns to face the
    way it is going), leaving a short dotted trail. The label lifts away, the button turns green
    and "Sent" rolls in with a tick that draws itself. After a moment it all comes back. */
-import { g, RM, $$ } from './core.js';
+import { g, RM, $$, esc } from './core.js';
 
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>';
 
@@ -30,9 +30,9 @@ export const sendOff = (btn, { done = 'Sent', path = 'up', trail = true, back = 
   btn.__flying = true; btn.classList.add('gk-fly'); btn.setAttribute('aria-disabled', 'true');
   let msg = btn.querySelector('.gk-fly__done');
   if (!msg) { msg = document.createElement('span'); msg.className = 'gk-fly__done'; msg.setAttribute('role', 'status'); btn.append(msg); }
-  msg.innerHTML = `${TICK}<b>${String(done).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`)}</b>`;
+  msg.innerHTML = `${TICK}<b>${esc(done)}</b>`;
   const tick = msg.querySelector('path');
-  const finish = () => { onDone?.(btn); if (back > 0) g.delayedCall(back, () => reset(btn)); };
+  const finish = () => { onDone?.(btn); if (back > 0) btn.__flyBack = g.delayedCall(back, () => reset(btn)); };
 
   if (RM()) {
     btn.classList.add('gk-is-sent'); g.set([ic, ...label], { opacity: 0 }); g.set(msg, { opacity: 1, y: 0 }); g.set(tick, { strokeDashoffset: 0 });
@@ -76,6 +76,7 @@ const dot = (btn, x, y) => {
 export const reset = (btn) => {
   btn = $$(btn)[0]; if (!btn) return g.timeline();
   const ic = btn.querySelector(':scope > svg'), label = [...btn.querySelectorAll(':scope > span:not(.gk-fly__done)')], msg = btn.querySelector('.gk-fly__done');
+  btn.__flyBack?.kill(); btn.__flyBack = null;   // a reset by hand cancels the one still waiting
   g.killTweensOf([ic, ...label, msg]);
   const end = () => { btn.__flying = false; btn.removeAttribute('aria-disabled'); };
   if (RM()) { btn.classList.remove('gk-is-sent'); g.set([ic, ...label, msg], { clearProps: 'all' }); end(); return g.timeline(); }

@@ -1,7 +1,8 @@
 # @gecko-ui-kit/motion
 
 Every animation helper, built on GSAP 3 (peer dependency). All of them respect
-`prefers-reduced-motion`.
+`prefers-reduced-motion`. The one-shot helpers (`rise`, `reveal`, `count`, `ring`, `bars`, `steps`, `flash`, `pop`…)
+return the GSAP tween or timeline (an empty timeline when there is nothing to play), so you can always chain on them.
 
 ```bash
 npm install gsap @gecko-ui-kit/motion
@@ -21,7 +22,7 @@ import { indicator, rise, title, count, swap, drag, theme } from '@gecko-ui-kit/
 | `bars`, `meter`, `ring`, `steps`, `growX`, `growY` | Data motion |
 | `magnetic(root)` / `lift(root)` | `.magnetic` buttons follow the cursor, `[data-lift]` floats on hover |
 | `pop`, `shake`, `flash`, `tick`, `wiggle` | Feedback |
-| `drag(el, e, opts)`, `landFrom(el, rect)`, `sortable(root)` | Drag & drop with elastic landing |
+| `drag(el, e, opts)`, `landFrom(el, rect)`, `sortable(root)` → `{ destroy }` | Drag & drop with elastic landing |
 | `theme(next, button)` / `toggleTheme` | Light/dark with a circle reveal from the button |
 | `popIn`, `popOut`, `zoomFrom`, `fadeIn` | Overlay motions |
 | `liquidTabs(el, opts)` / `liquidBar(items, opts)` | Liquid phone tab bar: the bubble over the active tab sinks and rises (or glides) to the new tab, melting into the bar |

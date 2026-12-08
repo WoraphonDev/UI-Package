@@ -10,22 +10,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn } from './util.js';
 
 const { g, RM, $$ } = M;
-const DAY = 864e5;
-/** 'YYYY-MM-DD' (or a Date, or days since 1970) → days since 1970. The time of day is ignored. */
-const toN = (v) => {
-  if (v == null || v === '') return null;
-  if (typeof v === 'number') return Math.floor(v);
-  if (v instanceof Date) return Number.isNaN(+v) ? null : Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY;
-  const [y, m, d] = String(v).slice(0, 10).split('-').map(Number);
-  return y && m && d ? Date.UTC(y, m - 1, d) / DAY : null;
-};
-const toS = (n) => (n == null ? null : new Date(n * DAY).toISOString().slice(0, 10));
-const parts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };
-const monthOf = (n) => { const p = parts(n); return Date.UTC(p.y, p.m, 1) / DAY; };
-const addMonths = (first, k) => { const p = parts(first); return Date.UTC(p.y, p.m + k, 1) / DAY; };
-const daysIn = (first) => { const p = parts(first); return new Date(Date.UTC(p.y, p.m + 1, 0)).getUTCDate(); };
 const fmtD = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 const AREAS = ['top', 'side', 'feed', 'bottom'];
 
@@ -158,14 +145,14 @@ export const adBooking = (el, opts = {}) => {
 
   /* ---------- the calendar ---------- */
   const monthHTML = () => {
-    const first = view, lead = (parts(first).w - o.weekStart + 7) % 7, n = daysIn(first);
+    const first = view, lead = (dayParts(first).w - o.weekStart + 7) % 7, n = daysIn(first);
     const wk = Array.from({ length: 7 }, (_, i) => fmtD(toN('2024-01-01') + ((o.weekStart + i + 6) % 7), o.locale, { weekday: 'narrow' }));
     let cells = '';
     for (let i = 0; i < lead; i++) cells += '<span aria-hidden="true"></span>';
     for (let d = 0; d < n; d++) {
       const day = first + d, col = (lead + d) % 7;
       const edge = `${col === 0 || d === 0 ? ' gk-is-row-s' : ''}${col === 6 || d === n - 1 ? ' gk-is-row-e' : ''}`;
-      cells += `<button type="button" class="gk-adb__d${edge}${day === today ? ' gk-is-today' : ''}" data-n="${day}" tabindex="-1"><span class="gk-adb__bg"></span><span class="gk-adb__n">${parts(day).d}</span><small class="gk-adb__left"></small></button>`;
+      cells += `<button type="button" class="gk-adb__d${edge}${day === today ? ' gk-is-today' : ''}" data-n="${day}" tabindex="-1"><span class="gk-adb__bg"></span><span class="gk-adb__n">${dayParts(day).d}</span><small class="gk-adb__left"></small></button>`;
     }
     const prevOff = first <= monthOf(lo()), nextOff = hi() != null && first >= monthOf(hi());
     return `<div class="gk-adb__top"><button type="button" class="gk-adb__arrow" data-go="-1" aria-label="${esc(W.prev)}"${prevOff ? ' disabled' : ''}>${icon('chevL')}</button>`
@@ -240,7 +227,6 @@ export const adBooking = (el, opts = {}) => {
     if (!c || RM()) return;
     g.fromTo(c.querySelector('.gk-adb__n'), { scale: 1 }, { keyframes: { scale: [1, 0.84, 1.1, 1] }, duration: 0.4, ease: 'power2.out', clearProps: 'transform' });
   };
-  const shake = (c) => { if (c && !RM()) g.fromTo(c, { x: 0 }, { keyframes: { x: [0, -5, 4, -3, 2, 0] }, duration: 0.36, ease: 'power2.out', clearProps: 'transform' }); };
   /** The band fills in from the first day to the last, day by day. */
   const fill = () => {
     if (RM()) return;
@@ -338,14 +324,14 @@ export const adBooking = (el, opts = {}) => {
     if (loading) return;
     fresh();
     const c = cellOf(n);
-    if (isOff(n)) { shake(c); hint(isPast(n) ? '' : W.soldOut); return; }
+    if (isOff(n)) { M.shake(c); hint(isPast(n) ? '' : W.soldOut); return; }
     focusN = n;
     if (s == null || e != null || n < s || n === lastBad) {
       lastBad = null; s = n; e = null; hover = null;
       paintDays(); popDay(c); hint(''); summary(); emit(); return;
     }
     const bad = why(s, n);
-    if (bad) { hover = n; lastBad = n; paintDays(); shake(c); hint(reasonText(bad)); return; }
+    if (bad) { hover = n; lastBad = n; paintDays(); M.shake(c); hint(reasonText(bad)); return; }
     lastBad = null; e = n; hover = null;
     paintDays(); fill(); hint(''); summary(); emit();
   };
@@ -363,8 +349,8 @@ export const adBooking = (el, opts = {}) => {
     try { ok = (await o.onBook?.(detail)) !== false; } catch { ok = false; }
     if (dead) return;
     const b = q('.gk-adb__book');
-    if (ok) { state = 'done'; setBtn('done'); if (!RM()) M.pop(b); hint(''); }
-    else { state = 'idle'; setBtn('idle'); if (!RM()) M.shake(b); hint(W.failed); }
+    if (ok) { state = 'done'; setBtn('done'); M.pop(b); hint(''); }
+    else { state = 'idle'; setBtn('idle'); M.shake(b); hint(W.failed); }
     b.disabled = state === 'done' || !(pl() && days());
   };
 
@@ -390,7 +376,7 @@ export const adBooking = (el, opts = {}) => {
       ev.preventDefault(); zs[(i + k + zs.length) % zs.length].focus(); return;
     }
     const d = ev.target.closest('.gk-adb__d'); if (!d) return;
-    const n = +d.dataset.n, p = parts(n), lead = (p.w - o.weekStart + 7) % 7;
+    const n = +d.dataset.n, p = dayParts(n), lead = (p.w - o.weekStart + 7) % 7;
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -lead, End: 6 - lead }[ev.key];
     let to = step != null ? n + step : null;
     if (ev.key === 'PageUp' || ev.key === 'PageDown') { const m = addMonths(monthOf(n), ev.key === 'PageUp' ? -1 : 1); to = m + Math.min(p.d, daysIn(m)) - 1; }
@@ -444,7 +430,6 @@ export const adBooking = (el, opts = {}) => {
     update(next = {}) {
       const v = next.value !== undefined ? next.value : val();
       o = { ...o, ...next }; W = { ...WORDS, ...o.words };
-      if (place != null && !o.placements.some((p) => String(p.id) === String(place))) place = null;
       shownTotal = null; build(); place = null;
       setValue({ placement: null, from: null, to: null, ...v }, false);
       return api;

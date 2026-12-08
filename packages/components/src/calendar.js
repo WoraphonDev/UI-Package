@@ -12,32 +12,18 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, uid, DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-const DAY = 864e5;
-/** 'YYYY-MM-DD' (or a Date) → days since 1970. Dates only: the time of day is ignored. */
-const toN = (v) => {
-  if (v == null || v === '') return null;
-  if (typeof v === 'number') return Math.floor(v);
-  if (v instanceof Date) return Number.isNaN(+v) ? null : Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY;
-  const [y, m, d] = String(v).slice(0, 10).split('-').map(Number);
-  return y && m && d ? Date.UTC(y, m - 1, d) / DAY : null;
-};
-const toS = (n) => new Date(n * DAY).toISOString().slice(0, 10);
-const parts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };
 /** Days since 1970 → a local Date at midnight (what the callbacks hand back). */
-const toDate = (n) => { const p = parts(n); return new Date(p.y, p.m, p.d); };
-const monthOf = (n) => { const p = parts(n); return Date.UTC(p.y, p.m, 1) / DAY; };
-const addMonths = (first, k) => { const p = parts(first); return Date.UTC(p.y, p.m + k, 1) / DAY; };
-const daysIn = (first) => { const p = parts(first); return new Date(Date.UTC(p.y, p.m + 1, 0)).getUTCDate(); };
+const toDate = (n) => { const p = dayParts(n); return new Date(p.y, p.m, p.d); };
 const fmt = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 /** A moved date in the same shape it came in: a Date keeps its time of day, a string keeps anything after the date. */
 const like = (orig, n) => {
-  if (orig instanceof Date) { const d = new Date(orig); const p = parts(n); d.setFullYear(p.y, p.m, p.d); return d; }
+  if (orig instanceof Date) { const d = new Date(orig); const p = dayParts(n); d.setFullYear(p.y, p.m, p.d); return d; }
   return typeof orig === 'string' ? toS(n) + orig.slice(10) : toS(n);
 };
 const TONES = ['accent', 'good', 'warn', 'bad', 'indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 const WORDS = {
   label: 'Calendar',
@@ -50,7 +36,6 @@ const WORDS = {
   moveHint: 'Alt + arrow keys move it to another day',
   moved: (title, day) => `Moved ${title} to ${day}`,
 };
-let uid = 0;
 
 /**
  * const cal = calendar(el, {
@@ -85,7 +70,7 @@ export const calendar = (el, opts = {}) => {
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const timers = new Set();
   const later = (fn, ms) => { const t = setTimeout(() => { timers.delete(t); fn(); }, ms); timers.add(t); };
-  const base = `gk-cal${++uid}`;
+  const base = uid('gk-cal');
 
   /* ---------- events: one record per event ---------- */
   let seq = 0, recs = [];
@@ -141,11 +126,11 @@ export const calendar = (el, opts = {}) => {
     + '<div class="gk-cal__vp"></div></div><div class="gk-cal__sr" role="status"></div>';
   el.innerHTML = ''; el.append(root);
   const titleEl = root.querySelector('.gk-cal__title'), vp = root.querySelector('.gk-cal__vp');
-  const say = (t) => { root.querySelector('.gk-cal__sr[role="status"]').textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-cal__sr[role="status"]'), t);
 
   /* ---------- the grid ---------- */
   const gridOf = (first) => {
-    const lead = (parts(first).w - ws0 + 7) % 7, start = first - lead;
+    const lead = (dayParts(first).w - ws0 + 7) % 7, start = first - lead;
     const weeks = Math.ceil((lead + daysIn(first)) / 7);
     return { start, weeks, end: start + weeks * 7 - 1 };
   };
@@ -181,7 +166,7 @@ export const calendar = (el, opts = {}) => {
     });
     let h = `<div class="gk-cal__week" role="row" data-n="${ws}">`;
     for (let c = 0; c < 7; c++) {
-      const n = ws + c, p = parts(n), out = monthOf(n) !== view, isT = n === today;
+      const n = ws + c, p = dayParts(n), out = monthOf(n) !== view, isT = n === today;
       const label = `${long(n)}${isT ? `, ${W.todayMark}` : ''}, ${W.count(cnt[c])}`;
       h += `<div class="gk-cal__cell${out ? ' gk-is-out' : ''}${isT ? ' gk-is-today' : ''}${o.selectable && n === sel ? ' gk-is-sel' : ''}" role="gridcell" data-n="${n}"${o.selectable ? ` aria-selected="${n === sel}"` : ''}>`
         + `<button type="button" class="gk-cal__date" tabindex="-1" aria-label="${esc(label)}"${isT ? ' aria-current="date"' : ''}><span class="gk-cal__dn">${p.d}</span>${p.d === 1 ? `<span class="gk-cal__mo">${esc(fmt(n, o.locale, { month: 'short' }))}</span>` : ''}</button>`
@@ -408,15 +393,15 @@ export const calendar = (el, opts = {}) => {
       if (moveTo(r, ns, { rect: chip.getBoundingClientRect(), day: ns })) {
         const segs = segsOf(r.id);
         (segs.find((b) => { const [a, b2] = segDays(b); return ns >= a && ns <= b2; }) || segs[0] || dateOf(ns))?.focus();
-      } else if (!RM()) M.shake(chip);
+      } else M.shake(chip);
       return;
     }
-    const lead = (parts(n).w - ws0 + 7) % 7;
+    const lead = (dayParts(n).w - ws0 + 7) % 7;
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -lead, End: 6 - lead }[ev.key];
     let to = step != null ? n + step : null;
     if (ev.key === 'PageUp' || ev.key === 'PageDown') {
       const m = addMonths(monthOf(n), (ev.key === 'PageUp' ? -1 : 1) * (ev.shiftKey ? 12 : 1));
-      to = m + Math.min(parts(n).d, daysIn(m)) - 1;
+      to = m + Math.min(dayParts(n).d, daysIn(m)) - 1;
     }
     if (to == null || ev.altKey || ev.ctrlKey || ev.metaKey) return;
     ev.preventDefault();

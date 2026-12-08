@@ -14,29 +14,91 @@
    Esc: the first overlay that opens calls bindEscape() from @gecko-ui-kit/overlays. It installs one listener
    for the whole page (calling it again does nothing), and a single Esc press closes only the newest layer,
    even next to AppShell's or createShell()'s own keys. */
-import { defineComponent, ref, shallowRef, watch, toValue, toRaw, isRef, onMounted, onUpdated, onBeforeUnmount, Teleport, unref, useId } from 'vue';
+import { defineComponent, ref, shallowRef, watch, toValue, toRaw, isRef, onMounted, onUpdated, onBeforeUnmount, Teleport, useId } from 'vue';
 import * as O from '@gecko-ui-kit/overlays';
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { icon } from '@gecko-ui-kit/icons';
-import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault, wired } from './core.js';
+import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault, wired, valueOr, handleProxy, toEl, outerOf } from './core.js';
 
 const { g, RM, D } = M;
 
 /* ---------------- shared helpers ---------------- */
 /** An empty element Vue teleports into while it is off the page; display: contents keeps it out of the layout. */
 const holder = (tag = 'div') => { const d = document.createElement(tag); d.style.display = 'contents'; return d; };
-/** An element, a template ref or a component → its element (selectors and anything else as they are). */
-const deref = (x) => { x = unref(x); return x && typeof x === 'object' && '$el' in x ? x.$el : x; };
 const FOCUSABLE = '[data-autofocus], input, button, [href], select, textarea';
 /** Slot content (or the text prop) teleported into a holder. */
 const into = (el, nodes) => (el && nodes != null && nodes !== false && nodes !== '' ? h(Teleport, { to: el }, Array.isArray(nodes) ? nodes : [nodes]) : null);
 /** The wrapper around a trigger: no box of its own, so the trigger lays out as if it were not there. */
 const trigger = (wrap, name, onClick, kids) => h('span', { ref: wrap, style: { display: 'contents' }, 'data-gecko': name, onClick }, kids);
 /** Only the given options that are set, as plain copies. */
-const pick = (props, keys) => { const o = {}; for (const k of keys) { const v = k === 'mount' ? deref(props[k]) : snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
+const pick = (props, keys) => { const o = {}; for (const k of keys) { const v = k === 'mount' ? toEl(props[k]) : snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
 
-/* ---------------- modal ---------------- */
+/* ---------------- modal and drawer ---------------- */
+/* What Modal and Drawer share: the vanilla layer opens with empty parts; Vue teleports the slots (or text props) into
+   holders placed in it, so app content stays Vue's. kind: 'modal' | 'drawer' (its class names). create(hooks) opens
+   the vanilla layer with { onMount, onClose } added. head: the drawer's #head part. landed(el, box): last step of
+   onMount (focus, the content's rise). restyle(el): first step of refresh() (things that may change while open). */
+function useLayer(props, slots, { kind, create, head = false, landed, restyle }) {
+  const client = useClient();
+  let box = null, hasFoot = false;
+  const layer = { current: null };
+  const alive = ref(false);
+  const titleId = useId();
+
+  const open = () => {
+    const b = box;
+    O.bindEscape();
+    alive.value = true;
+    const l = create({
+      onMount: (el) => {
+        if (head) el.querySelector(`.gk-${kind}__title`).prepend(b.head);
+        const h3 = el.querySelector(`.gk-${kind}__head h3`); h3.id = titleId; h3.append(b.title);
+        const p = document.createElement('p'); p.append(b.sub); h3.after(p);
+        el.querySelector(`.gk-${kind}__body`).append(b.body);
+        const foot = el.querySelector(`.gk-${kind}__foot`); foot.textContent = ''; foot.append(b.foot);
+        landed?.(el, b);
+      },
+      onClose: () => {
+        if (layer.current === l) { layer.current = null; props['onUpdate:open']?.(false); props.onClose?.(); }
+        if (!layer.current) alive.value = false;
+      },
+    });
+    layer.current = l;
+    refresh();
+  };
+  const close = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
+  // things that may change while it is open
+  const refresh = () => {
+    const el = layer.current?.el; if (!el || !box) return;
+    restyle?.(el);
+    el.querySelector(`.gk-${kind}__head [data-close]`)?.setAttribute('aria-label', props.words?.close ?? 'Close');
+    if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
+    else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
+    const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
+    const foot = box.foot.parentElement; if (foot) foot.style.display = hasFoot ? '' : 'none';
+  };
+
+  onMounted(() => { box = { ...(head ? { head: holder('span') } : null), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() }; });
+  // after the render that teleported the content into the holders (flush: 'post'), so it is there to focus
+  watch(() => client.value && !!props.open, (v) => (v ? open() : close()), { flush: 'post' });
+  onUpdated(refresh);
+  onBeforeUnmount(close);
+
+  return () => {
+    if (!client.value || !box || !(props.open || alive.value)) return null;
+    const foot = slots.footer?.();
+    hasFoot = hasContent(foot);   // read here (in render), used by refresh() after the patch
+    return [
+      ...(head ? [into(box.head, slots.head ? slots.head() : props.head)] : []),
+      into(box.title, slots.title ? slots.title() : props.title),
+      into(box.sub, slots.sub ? slots.sub() : props.sub),
+      into(box.body, slots.default?.()),
+      into(box.foot, foot),
+    ];
+  };
+}
+
 /**
  * <Modal v-model:open="open" title="Edit bike" sub="Honda Click" size="sm" :anchor="editBtn">
  *   …any content…
@@ -51,66 +113,15 @@ export const Modal = defineComponent({
   name: 'Modal',
   props: { open: B, title: ANY, sub: ANY, size: { type: String, default: '' }, anchor: ANY, words: Object, onClose: Function, 'onUpdate:open': Function },
   setup(props, { slots }) {
-    const client = useClient();
-    let box = null, hasFoot = false;
-    const layer = { current: null };
-    const alive = ref(false);
-    const titleId = useId();
-
-    const open = () => {
-      const b = box;
-      O.bindEscape();
-      alive.value = true;
-      const l = O.modal({
-        title: '', size: props.size, anchor: deref(props.anchor), body: '', foot: ' ', words: props.words ?? {},
-        onMount: (el) => {
-          const h3 = el.querySelector('.gk-modal__head h3'); h3.id = titleId; h3.append(b.title);
-          const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-          el.querySelector('.gk-modal__body').append(b.body);
-          const foot = el.querySelector('.gk-modal__foot'); foot.textContent = ''; foot.append(b.foot);
-          b.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
-        },
-        onClose: () => {
-          if (layer.current === l) { layer.current = null; props['onUpdate:open']?.(false); props.onClose?.(); }
-          if (!layer.current) alive.value = false;
-        },
-      });
-      layer.current = l;
-      refresh();
-    };
-    const close = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
-    // things that may change while it is open
-    const refresh = () => {
-      const el = layer.current?.el; if (!el || !box) return;
-      el.className = `gk-modal ${props.size ? 'gk-modal--' + props.size : ''}`;
-      el.querySelector('.gk-modal__head [data-close]')?.setAttribute('aria-label', props.words?.close ?? 'Close');
-      if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
-      else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
-      const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
-      const foot = box.foot.parentElement; if (foot) foot.style.display = hasFoot ? '' : 'none';
-    };
-
-    onMounted(() => { box = { title: holder('span'), sub: holder('span'), body: holder(), foot: holder() }; });
-    // after the render that teleported the content into the holders (flush: 'post'), so it is there to focus
-    watch(() => client.value && !!props.open, (v) => (v ? open() : close()), { flush: 'post' });
-    onUpdated(refresh);
-    onBeforeUnmount(close);
-
-    return () => {
-      if (!client.value || !box || !(props.open || alive.value)) return null;
-      const foot = slots.footer?.();
-      hasFoot = hasContent(foot);   // read here (in render), used by refresh() after the patch
-      return [
-        into(box.title, slots.title ? slots.title() : props.title),
-        into(box.sub, slots.sub ? slots.sub() : props.sub),
-        into(box.body, slots.default?.()),
-        into(box.foot, foot),
-      ];
-    };
+    return useLayer(props, slots, {
+      kind: 'modal',
+      create: (hooks) => O.modal({ title: '', size: props.size, anchor: toEl(props.anchor), body: '', foot: ' ', words: props.words ?? {}, ...hooks }),
+      landed: (el, b) => { b.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true }); },
+      restyle: (el) => { el.className = `gk-modal ${props.size ? 'gk-modal--' + props.size : ''}`; },
+    });
   },
 });
 
-/* ---------------- drawer ---------------- */
 /**
  * <Drawer v-model:open="open" title="Somchai K." sub="Customer since 2023" side="right">
  *   <template #head><Avatar name="Somchai K." /></template>
@@ -125,61 +136,13 @@ export const Drawer = defineComponent({
   name: 'Drawer',
   props: { open: B, title: ANY, sub: ANY, head: ANY, side: { type: String, default: 'right' }, words: Object, onClose: Function, 'onUpdate:open': Function },
   setup(props, { slots }) {
-    const client = useClient();
-    let box = null, hasFoot = false;
-    const layer = { current: null };
-    const alive = ref(false);
-    const titleId = useId();
-
-    const open = () => {
-      const b = box;
-      O.bindEscape();
-      alive.value = true;
-      const l = O.drawer({
-        title: '', side: props.side, body: '', foot: ' ', words: props.words ?? {},
-        onMount: (el) => {
-          el.querySelector('.gk-drawer__title').prepend(b.head);
-          const h3 = el.querySelector('.gk-drawer__head h3'); h3.id = titleId; h3.append(b.title);
-          const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-          el.querySelector('.gk-drawer__body').append(b.body);
-          const foot = el.querySelector('.gk-drawer__foot'); foot.textContent = ''; foot.append(b.foot);
-          if (!RM() && b.body.children.length) g.fromTo(b.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
-        },
-        onClose: () => {
-          if (layer.current === l) { layer.current = null; props['onUpdate:open']?.(false); props.onClose?.(); }
-          if (!layer.current) alive.value = false;
-        },
-      });
-      layer.current = l;
-      refresh();
-    };
-    const close = () => { const l = layer.current; if (l) { layer.current = null; l.close(); } };
-    const refresh = () => {
-      const el = layer.current?.el; if (!el || !box) return;
-      el.querySelector('.gk-drawer__head [data-close]')?.setAttribute('aria-label', props.words?.close ?? 'Close');
-      if (!slots.title && props.title != null) { el.setAttribute('aria-label', String(props.title)); el.removeAttribute('aria-labelledby'); }
-      else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
-      const p = box.sub.parentElement; if (p) p.hidden = !slots.sub && (props.sub == null || props.sub === '' || props.sub === false);
-      const foot = box.foot.parentElement; if (foot) foot.style.display = hasFoot ? '' : 'none';
-    };
-
-    onMounted(() => { box = { head: holder('span'), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() }; });
-    watch(() => client.value && !!props.open, (v) => (v ? open() : close()), { flush: 'post' });
-    onUpdated(refresh);
-    onBeforeUnmount(close);
-
-    return () => {
-      if (!client.value || !box || !(props.open || alive.value)) return null;
-      const foot = slots.footer?.();
-      hasFoot = hasContent(foot);
-      return [
-        into(box.head, slots.head ? slots.head() : props.head),
-        into(box.title, slots.title ? slots.title() : props.title),
-        into(box.sub, slots.sub ? slots.sub() : props.sub),
-        into(box.body, slots.default?.()),
-        into(box.foot, foot),
-      ];
-    };
+    return useLayer(props, slots, {
+      kind: 'drawer', head: true,
+      create: (hooks) => O.drawer({ title: '', side: props.side, body: '', foot: ' ', words: props.words ?? {}, ...hooks }),
+      landed: (el, b) => {
+        if (!RM() && b.body.children.length) g.fromTo(b.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
+      },
+    });
   },
 });
 
@@ -189,7 +152,7 @@ function openConfirm({ title = 'Are you sure?', body = '', ok = 'Confirm', cance
   O.bindEscape();
   const promise = new Promise((res) => {
     layer = O.modal({
-      title: esc(title), size: 'sm', anchor: deref(anchor), body: body ? `<p class="gk-muted">${esc(body)}</p>` : '',
+      title: esc(title), size: 'sm', anchor: toEl(anchor), body: body ? `<p class="gk-muted">${esc(body)}</p>` : '',
       foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
       onMount: (el, close) => {
         el.setAttribute('aria-label', String(title));
@@ -387,10 +350,15 @@ export const Tooltip = defineComponent({
     const wrap = ref(null), tipEl = ref(null);
     const tip = shallowRef(null);
     const id = useId();
-    let off = null, tw = null;
+    let off = null, bound = null, tw = null;
     const hasText = () => !!slots.text || !(props.text == null || props.text === '' || props.text === false);
-    onMounted(() => {
-      const t = wrap.value?.firstElementChild; if (!t) return;
+    /* listen on the first child; when Vue swaps it for another element (v-if, a new key), move to the new one */
+    const bind = () => {
+      const t = wrap.value?.firstElementChild ?? null;
+      if (t === bound) return;
+      off?.(); off = null; bound = t;
+      if (tip.value) tip.value = null;
+      if (!t) return;
       const show = () => {
         if (props.disabled || !hasText() || innerWidth <= O.config.mobile) return;
         const r = t.getBoundingClientRect(), right = props.side === 'right' || !!t.closest('[data-tips-right]');
@@ -406,7 +374,9 @@ export const Tooltip = defineComponent({
         t.removeEventListener('pointerleave', out); t.removeEventListener('focusout', out); t.removeEventListener('pointerdown', hide);
         t.removeAttribute('aria-describedby');
       };
-    });
+    };
+    onMounted(bind);
+    onUpdated(bind);
     // the fade-in, after the tip is drawn; centred on its element with xPercent / yPercent (GSAP owns the transform)
     watch(tip, (s) => {
       tw?.kill(); tw = null;
@@ -415,7 +385,7 @@ export const Tooltip = defineComponent({
       tw = g.fromTo(el, { ...at, opacity: 0, x: s.right ? -4 : 0, y: s.right ? 0 : -4 }, { ...at, opacity: 1, x: 0, y: 0, duration: D(0.25), ease: 'power3.out', overwrite: true });
     }, { flush: 'post' });
     watch(() => props.disabled, (d) => { if (d && tip.value) { wrap.value?.firstElementChild?.removeAttribute('aria-describedby'); tip.value = null; } });
-    onBeforeUnmount(() => { off?.(); off = null; tw?.kill(); tw = null; });
+    onBeforeUnmount(() => { off?.(); off = null; bound = null; tw?.kill(); tw = null; });
 
     return () => {
       const s = tip.value;
@@ -570,7 +540,7 @@ export const CommandPalette = defineComponent({
 const TOUR_OPTS = ['placement', 'padding', 'radius', 'backdrop', 'scroll', 'words'];
 /** A step's target → what the vanilla tour wants: a selector, an element, false (a ref not on the page: skipped)
     or undefined (no target: the bubble in the middle). */
-const targetOf = (t) => (isRef(t) || (t && typeof t === 'object' && '$el' in t) ? deref(t) ?? false : t);
+const targetOf = (t) => (isRef(t) || (t && typeof t === 'object' && '$el' in t) ? toEl(t) ?? false : t);
 
 /**
  * <Tour v-model:open="touring" :steps="[
@@ -660,7 +630,7 @@ const lbItems = (items) => (items || []).map((it) => {
   if (typeof it === 'string') return it;
   const { from, ...x } = it;
   const raw = toRaw(it).from;
-  return raw === undefined ? snap(x) : { ...snap(x), from: deref(raw) };
+  return raw === undefined ? snap(x) : { ...snap(x), from: toEl(raw) };
 });
 
 /**
@@ -780,20 +750,6 @@ export const HoverCardBody = defineComponent({
 
 /* ---------------- marketplace: share, filter bar, report ---------------- */
 
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"' };
-const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : ENT[k]));
-/** A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself and the rest as innerHTML. */
-const outer = (html) => {
-  const m = /^<([a-z][\w-]*)([^>]*)>/i.exec(html);
-  const attrs = {};
-  for (const [, k, v] of m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) attrs[k] = v == null ? '' : unesc(v);
-  return { tag: m[1], attrs, inner: html.slice(m[0].length, html.lastIndexOf(`</${m[1]}>`)) };
-};
-/** A template ref value: the live vanilla handle's methods and values, and `el` = the element Vue drew. */
-const handleRef = (get, el) => new Proxy({}, {
-  get(t, k) { if (k in t) return t[k]; if (k === 'el') return el.value; const x = get(); if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
-  has(t, k) { if (k in t) return true; const x = get(); return k === 'el' || (!!x && k in x); },
-});
 /** A prop that is true / false or a word ('mobile'); `<ShareButton native>` still gives true. */
 const BS = { type: [Boolean, String], default: undefined };
 
@@ -812,7 +768,7 @@ export const ShareButton = defineComponent({
   setup(props, { expose }) {
     const btn = ref(null);
     let cur = null;
-    expose(handleRef(() => cur, btn));
+    expose(handleProxy(() => cur, { get el() { return btn.value; } }));
     const val = (k) => () => { const v = props[k]; return typeof v === 'function' ? v() : v; };
     onMounted(() => {
       cur = O.shareButton(btn.value, {
@@ -824,7 +780,7 @@ export const ShareButton = defineComponent({
     onBeforeUnmount(() => { const x = cur; cur = null; x?.destroy(); });
     return () => {
       const str = (k) => (typeof props[k] === 'string' ? props[k] : undefined);
-      const v = outer(O.shareBtn({ url: str('url'), title: str('title'), text: str('text'), label: props.label, iconOnly: props.iconOnly, variant: props.variant, size: props.size, words: snap(props.words) }));
+      const v = outerOf(O.shareBtn({ url: str('url'), title: str('title'), text: str('text'), label: props.label, iconOnly: props.iconOnly, variant: props.variant, size: props.size, words: snap(props.words) }));
       return h(v.tag, { ...v.attrs, ref: btn, innerHTML: v.inner });
     };
   },
@@ -841,14 +797,7 @@ export const ShareButton = defineComponent({
 export const FilterBar = mounted('FilterBar', withDefault(O.filterBar), {
   props: { ...anyProps('filters', 'inline', 'count', 'delay', 'locale', 'words'), chips: B, onChange: Function, onApply: Function },
   model: { event: 'onChange' },
-  update(fb, next, prev) {
-    const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
-    if (ks.some((k) => next[k] === undefined)) return false;   // a prop taken away: its default comes back
-    const patch = Object.fromEntries(ks.filter((k) => k !== 'value').map((k) => [k, next[k]]));
-    if (Object.keys(patch).length) fb.update(patch);
-    if (ks.includes('value') && !same(next.value ?? {}, fb.value)) fb.set(next.value ?? {});
-    return true;
-  },
+  update: valueOr('value', (fb, v) => { if (!same(v ?? {}, fb.value)) fb.set(v ?? {}); }),
 });
 
 const RPT_KEYS = ['reasons', 'subject', 'reason', 'details', 'requireDetails', 'minLength', 'maxLength', 'allowFiles', 'maxFiles', 'accept', 'maxSize', 'askEmail', 'email', 'autoClose', 'words'];
@@ -868,7 +817,7 @@ export const ReportButton = defineComponent({
   setup(props, { expose }) {
     const btn = ref(null);
     let cur = null;
-    expose(handleRef(() => cur, btn));
+    expose(handleProxy(() => cur, { get el() { return btn.value; } }));
     const start = () => { cur = O.reportButton(btn.value, { ...rptOptions(props), ...pick(props, ['look', 'once']), onResult: (r) => props.onResult?.(r) }); };
     const stop = () => { const x = cur; cur = null; x?.destroy(); };
     onMounted(() => {
@@ -903,7 +852,7 @@ export const ReportDialog = defineComponent({
     let cur = null, waiting = false;
     const start = () => {
       O.bindEscape();
-      const me = O.reportDialog({ ...rptOptions(props), anchor: deref(props.anchor) });
+      const me = O.reportDialog({ ...rptOptions(props), anchor: toEl(props.anchor) });
       cur = me; waiting = true;
       me.then((res) => {
         if (cur !== me || !waiting) return;   // closed by the app (open: false) or unmounted
@@ -983,7 +932,7 @@ export const BgTask = defineComponent({
   setup(props, { expose }) {
     const client = useClient();
     let cur = null, mo = null, min = false;
-    expose(handleRef(() => cur, { get value() { return cur?.el ?? null; } }));
+    expose(handleProxy(() => cur, { get el() { return cur?.el ?? null; } }));
     const finish = (t, s) => {
       if (s === 'done' && t.status === 'running') t.done({ title: props.doneTitle || undefined, sub: props.doneSub, action: props.action, autoHide: props.autoHide });
       else if (s === 'error' && t.status === 'running') t.fail(props.error == null ? '' : String(props.error));

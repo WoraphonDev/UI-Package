@@ -5,7 +5,7 @@ import type { Person } from './basics.js';
 type Ref<H> = React.RefAttributes<Mounted<H>>;
 type Words<K extends string> = Partial<Record<K, string | ((...a: any[]) => string)>>;
 
-/* ---------------- Accordion ---------------- */
+/* ---------- Accordion ---------- */
 export interface AccordionItem {
   /** Defaults to its position (1, 2, 3…). */
   id?: string | number;
@@ -60,7 +60,7 @@ export interface AccordionProps extends HostProps {
 /** <Accordion items={[{ id: 'pay', title: 'Payment', content: <PaymentForm /> }]} /> */
 export const Accordion: React.ForwardRefExoticComponent<AccordionProps & Ref<AccordionHandle>>;
 
-/* ---------------- Carousel ---------------- */
+/* ---------- Carousel ---------- */
 export interface CarouselHandle {
   readonly root: HTMLElement;
   readonly index: number;
@@ -104,7 +104,7 @@ export interface CarouselProps extends HostProps {
 /** <Carousel perView={{ 0: 1, 640: 2 }}>{slides}</Carousel> */
 export const Carousel: React.ForwardRefExoticComponent<CarouselProps & Ref<CarouselHandle>>;
 
-/* ---------------- BeforeAfter ---------------- */
+/* ---------- BeforeAfter ---------- */
 export interface BeforeAfterHandle { readonly root: HTMLElement; readonly value: number; set(value: number, animate?: boolean): BeforeAfterHandle; destroy(): void }
 export interface BeforeAfterProps extends HostProps {
   /** The "before" side (React content, e.g. an <img>). */
@@ -132,7 +132,7 @@ export interface BeforeAfterProps extends HostProps {
 /** <BeforeAfter before={<img …/>} after={<img …/>} /> */
 export const BeforeAfter: React.ForwardRefExoticComponent<BeforeAfterProps & Ref<BeforeAfterHandle>>;
 
-/* ---------------- Tree ---------------- */
+/* ---------- Tree ---------- */
 export interface TreeItem {
   id: string | number;
   label: string;
@@ -201,7 +201,7 @@ export interface TreeProps extends HostProps {
 /** <Tree items={folders} onSelect={…} /> */
 export const Tree: React.ForwardRefExoticComponent<TreeProps & Ref<TreeHandle>>;
 
-/* ---------------- DataGrid ---------------- */
+/* ---------- DataGrid ---------- */
 export type Row = Record<string, any>;
 export interface GridColumn<R extends Row = Row> {
   key: string;
@@ -270,7 +270,7 @@ export interface DataGridProps<R extends Row = Row> extends HostProps {
 /** <DataGrid columns={…} rows={…} /> */
 export const DataGrid: React.ForwardRefExoticComponent<DataGridProps & Ref<DataGridHandle>>;
 
-/* ---------------- VirtualList ---------------- */
+/* ---------- VirtualList ---------- */
 export interface VirtualListHandle<T = any> {
   readonly root: HTMLElement;
   readonly range: { start: number; end: number; rendered: number; count: number };
@@ -316,7 +316,7 @@ export interface VirtualListProps<T = any> extends HostProps {
 /** <VirtualList items={rows} renderItem={(r) => <Row r={r} />} /> */
 export const VirtualList: React.ForwardRefExoticComponent<VirtualListProps & Ref<VirtualListHandle>>;
 
-/* ---------------- Timeline ---------------- */
+/* ---------- Timeline ---------- */
 export interface TimelineRow { id: string | number; label: string; sub?: string; icon?: string }
 export interface Booking {
   id: string | number;
@@ -377,7 +377,7 @@ export interface TimelineProps extends HostProps {
 /** <Timeline rows={bikes} items={bookings} /> */
 export const Timeline: React.ForwardRefExoticComponent<TimelineProps & Ref<TimelineHandle>>;
 
-/* ---------------- Calendar ---------------- */
+/* ---------- Calendar ---------- */
 export interface CalendarEvent {
   id?: string | number;
   title: string;
@@ -435,7 +435,7 @@ export interface CalendarProps extends HostProps {
 /** <Calendar events={…} onDay={…} /> */
 export const Calendar: React.ForwardRefExoticComponent<CalendarProps & Ref<CalendarHandle>>;
 
-/* ---------------- Swipe ---------------- */
+/* ---------- Swipe ---------- */
 export interface SwipeAction {
   id: string;
   label?: string;
@@ -488,7 +488,7 @@ export interface SwipeActionsProps extends React.HTMLAttributes<HTMLElement> {
 /** <SwipeActions onAction={…}>{rows}</SwipeActions> */
 export const SwipeActions: React.ForwardRefExoticComponent<SwipeActionsProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Kanban ---------------- */
+/* ---------- Kanban ---------- */
 export interface KanbanColumn { id: string | number; title: string; color?: string; limit?: number }
 export interface KanbanCard {
   id: string | number;
@@ -533,7 +533,7 @@ export interface KanbanProps<T extends KanbanCard = KanbanCard> extends HostProp
 /** <Kanban columns={…} cards={…} renderCard={(c) => <Card c={c} />} /> */
 export const Kanban: React.ForwardRefExoticComponent<KanbanProps<any> & Ref<KanbanHandle>>;
 
-/* ---------------- Notifications ---------------- */
+/* ---------- Notifications ---------- */
 export interface NotificationItem {
   id?: string | number;
   /** Date | ms | ISO string (default: now). */
@@ -596,7 +596,7 @@ export interface NotificationsProps extends HostProps {
 /** <Notifications items={…} /> */
 export const Notifications: React.ForwardRefExoticComponent<NotificationsProps & Ref<NotificationsHandle>>;
 
-/* ---------------- Activity ---------------- */
+/* ---------- Activity ---------- */
 export interface ActivityItem {
   id?: string | number;
   time?: Date | number | string;
@@ -641,7 +641,7 @@ export interface ActivityProps extends HostProps {
 /** <Activity items={…} /> */
 export const Activity: React.ForwardRefExoticComponent<ActivityProps & Ref<ActivityHandle>>;
 
-/* ---------------- Pagination ---------------- */
+/* ---------- Pagination ---------- */
 export interface PaginationHandle {
   readonly root: HTMLElement;
   readonly page: number;
@@ -679,7 +679,7 @@ export interface PaginationProps extends HostProps {
 /** <Pagination total={240} value={page} onChange={setPage} /> */
 export const Pagination: React.ForwardRefExoticComponent<PaginationProps & Ref<PaginationHandle>>;
 
-/* ---------------- Breadcrumbs ---------------- */
+/* ---------- Breadcrumbs ---------- */
 export interface Crumb { label: string; href?: string; icon?: string; id?: string | number }
 export interface BreadcrumbsHandle { readonly root: HTMLElement; readonly items: Crumb[]; set(items: Crumb[], options?: { animate?: boolean }): void; expand(): void; destroy(): void }
 export interface BreadcrumbsProps extends HostProps {
@@ -696,7 +696,7 @@ export interface BreadcrumbsProps extends HostProps {
 /** <Breadcrumbs items={…} onNavigate={…} /> */
 export const Breadcrumbs: React.ForwardRefExoticComponent<BreadcrumbsProps & Ref<BreadcrumbsHandle>>;
 
-/* ---------------- Skeleton ---------------- */
+/* ---------- Skeleton ---------- */
 export interface SkeletonHandle {
   readonly root: HTMLElement;
   readonly content: HTMLElement;
@@ -726,7 +726,7 @@ export interface SkeletonProps extends HostProps {
 /** <Skeleton loading={!data}>{data && <List data={data} />}</Skeleton> */
 export const Skeleton: React.ForwardRefExoticComponent<SkeletonProps & Ref<SkeletonHandle>>;
 
-/* ---------------- Alert ---------------- */
+/* ---------- Alert ---------- */
 export interface AlertAction { label: string; primary?: boolean; run?: (a: AlertHandle, button: HTMLButtonElement) => unknown }
 export interface AlertHandle {
   readonly root: HTMLElement;
@@ -759,7 +759,7 @@ export interface AlertProps extends HostProps {
 /** <Alert tone="good" title="Saved">Your booking is confirmed.</Alert> */
 export const Alert: React.ForwardRefExoticComponent<AlertProps & Ref<AlertHandle>>;
 
-/* ---------------- Chat ---------------- */
+/* ---------- Chat ---------- */
 export interface ChatMessage {
   id?: string | number;
   /** Who wrote it: your `me` id, or a person's id. */
@@ -805,7 +805,7 @@ export interface ChatProps extends HostProps {
 /** <Chat messages={messages} onSend={send} /> — bubbles, ticks, typing dots and a box to write in. */
 export const Chat: React.ForwardRefExoticComponent<ChatProps & Ref<ChatHandle>>;
 
-/* ---------------- Countdown ---------------- */
+/* ---------- Countdown ---------- */
 export interface CountdownHandle {
   /** ms left. */
   readonly left: number;
@@ -837,7 +837,7 @@ export interface CountdownProps extends HostProps {
 /** <Countdown to={returnAt} /> — each digit drops in like a station board. */
 export const Countdown: React.ForwardRefExoticComponent<CountdownProps & Ref<CountdownHandle>>;
 
-/* ---------------- CompareTable ---------------- */
+/* ---------- CompareTable ---------- */
 export interface ComparePlan { id: string | number; name: string; price?: string | number; period?: string; note?: string; badge?: string; cta?: string }
 export interface CompareFeature {
   /** A section title row (with no label). */
@@ -869,7 +869,7 @@ export interface CompareTableProps extends HostProps {
 /** <CompareTable plans={plans} features={features} highlight="plus" /> — plans side by side. */
 export const CompareTable: React.ForwardRefExoticComponent<CompareTableProps & Ref<CompareTableHandle>>;
 
-/* ---------------- Checklist ---------------- */
+/* ---------- Checklist ---------- */
 export interface ChecklistItem { id?: string | number; text: string; done?: boolean; [key: string]: unknown }
 export interface ChecklistHandle {
   readonly items: (ChecklistItem & { id: string; done: boolean })[];
@@ -903,7 +903,7 @@ export interface ChecklistProps extends Omit<HostProps, 'title'> {
 /** <Checklist value={steps} onChange={setSteps} /> — sub-tasks with a drawn strike-through and a progress bar. */
 export const Checklist: React.ForwardRefExoticComponent<ChecklistProps & Ref<ChecklistHandle>>;
 
-/* ---------------- Gantt ---------------- */
+/* ---------- Gantt ---------- */
 export interface GanttTask {
   id: string | number;
   name: string;
@@ -965,7 +965,7 @@ export interface GanttProps extends HostProps {
 /** <Gantt value={tasks} onChange={setTasks} /> — a project plan with bars you drag and stretch. */
 export const Gantt: React.ForwardRefExoticComponent<GanttProps & Ref<GanttHandle>>;
 
-/* ---------------- PriceSummary ---------------- */
+/* ---------- PriceSummary ---------- */
 export interface PriceExtra { id: string | number; label: string; price: number; /** 'unit' (× units, default) | 'once'. */ per?: 'unit' | 'once'; /** Ticked (default true). */ on?: boolean }
 export interface PriceDiscount { type: 'percent' | 'amount'; value: number; label?: string }
 export interface PriceLine { id: string; kind: string; label: string; amount: number; [key: string]: unknown }
@@ -1009,7 +1009,7 @@ export interface PriceSummaryProps extends Omit<HostProps, 'title'> {
 /** <PriceSummary rate={320} units={3} extras={extras} /> — a booking's breakdown whose amounts roll. */
 export const PriceSummary: React.ForwardRefExoticComponent<PriceSummaryProps & Ref<PriceSummaryHandle>>;
 
-/* ---------------- ReviewSummary ---------------- */
+/* ---------- ReviewSummary ---------- */
 export interface ReviewSummaryHandle {
   /** The star bar picked (1–5) or null. */
   readonly filter: number | null;
@@ -1044,7 +1044,7 @@ export interface ReviewSummaryProps extends HostProps {
 /** <ReviewSummary counts={counts} value={stars} onFilter={setStars} /> — the average and five bars that filter. */
 export const ReviewSummary: React.ForwardRefExoticComponent<ReviewSummaryProps & Ref<ReviewSummaryHandle>>;
 
-/* ---------------- ListingCard ---------------- */
+/* ---------- ListingCard ---------- */
 export type ListingBadge = 'instant' | 'new' | (string & {}) | { text: string; icon?: string; tone?: string };
 /** What listingCard() draws (also the items of ListingGrid and BoostPicker's preview). */
 export interface ListingCardOptions {
@@ -1110,7 +1110,7 @@ export interface ListingCardProps extends Omit<ListingCardOptions, 'saved'> {
 /** <ListingCard title="Honda Click 125" photos={photos} price={320} /> — an item for rent with swipeable photos and a save heart. */
 export const ListingCard: React.ForwardRefExoticComponent<ListingCardProps & React.RefAttributes<ListingCardHandle>>;
 
-/* ---------------- ListingGrid ---------------- */
+/* ---------- ListingGrid ---------- */
 export interface ListingGridHandle {
   readonly items: ListingCardOptions[];
   readonly page: number;
@@ -1160,7 +1160,7 @@ export interface ListingGridProps extends HostProps {
 /** <ListingGrid items={page1} load={loadPage} loadAd={loadAd} /> — a feed of listing cards with in-feed ads. */
 export const ListingGrid: React.ForwardRefExoticComponent<ListingGridProps & Ref<ListingGridHandle>>;
 
-/* ---------------- SellerBadge ---------------- */
+/* ---------- SellerBadge ---------- */
 export interface SellerAction { id: string; label?: string; icon?: string; primary?: boolean }
 export interface SellerBadgeHandle {
   readonly following: boolean;
@@ -1207,7 +1207,7 @@ export interface SellerBadgeProps {
 /** <SellerBadge name="Somchai P." verified rating={4.9} /> — who you would rent from, at a glance. */
 export const SellerBadge: React.ForwardRefExoticComponent<SellerBadgeProps & React.RefAttributes<SellerBadgeHandle>>;
 
-/* ---------------- AdSlot ---------------- */
+/* ---------- AdSlot ---------- */
 /** An ad: your own HTML, or a picture / text ad the slot draws. */
 export type AdCreative = { html: string } | { image?: string; href?: string; title?: string; alt?: string; text?: string; brand?: string; cta?: string };
 export type AdSize = 'leaderboard' | 'mobile-banner' | 'rectangle' | 'skyscraper' | 'billboard' | 'infeed' | { w: number; h: number };
@@ -1247,7 +1247,7 @@ export interface AdSlotProps extends HostProps {
 /** <AdSlot size="rectangle" load={loadAd} /> — a place for an ad that keeps its size and counts viewable impressions. */
 export const AdSlot: React.ForwardRefExoticComponent<AdSlotProps & Ref<AdSlotHandle>>;
 
-/* ---------------- Tracker ---------------- */
+/* ---------- Tracker ---------- */
 export interface TrackerStage {
   id: string | number;
   label?: string;
@@ -1294,7 +1294,7 @@ export interface TrackerProps extends HostProps {
 /** <Tracker stages={stages} value={stage} /> — where something is on its way, like a parcel tracker. */
 export const Tracker: React.ForwardRefExoticComponent<TrackerProps & Ref<TrackerHandle>>;
 
-/* ---------------- SegProgress ---------------- */
+/* ---------- SegProgress ---------- */
 export interface SegProgressHandle {
   readonly value: { index: number; fraction: number };
   readonly index: number;
@@ -1346,7 +1346,7 @@ export interface SegProgressProps extends HostProps {
 /** <SegProgress steps={['Bike', 'Dates', 'Pay']} value={step} /> — story-style step bars. */
 export const SegProgress: React.ForwardRefExoticComponent<SegProgressProps & Ref<SegProgressHandle>>;
 
-/* ---------------- Completeness ---------------- */
+/* ---------- Completeness ---------- */
 export interface CompletenessItem {
   id: string | number;
   label?: string;
@@ -1397,7 +1397,7 @@ export interface CompletenessProps extends Omit<HostProps, 'title'> {
 /** <Completeness value={items} onPick={openForm} /> — "Your profile is 60% complete". */
 export const Completeness: React.ForwardRefExoticComponent<CompletenessProps & Ref<CompletenessHandle>>;
 
-/* ---------------- GoalBar ---------------- */
+/* ---------- GoalBar ---------- */
 export interface GoalMilestone { at: number; label?: string }
 export interface GoalBarHandle {
   readonly value: number;
@@ -1439,7 +1439,7 @@ export interface GoalBarProps extends Omit<HostProps, 'title'> {
 /** <GoalBar value={sales} target={60000} /> — an amount counting toward a goal or a budget. */
 export const GoalBar: React.ForwardRefExoticComponent<GoalBarProps & Ref<GoalBarHandle>>;
 
-/* ---------------- UploadQueue ---------------- */
+/* ---------- UploadQueue ---------- */
 export type QueueStatus = 'queued' | 'uploading' | 'paused' | 'done' | 'error';
 export interface QueueItem {
   id: string;
@@ -1518,7 +1518,7 @@ export interface UploadQueueProps extends HostProps {
 /** <UploadQueue ref={q} upload={send} /> then q.current.add(files) — many uploads in one panel. */
 export const UploadQueue: React.ForwardRefExoticComponent<UploadQueueProps & Ref<UploadQueueHandle>>;
 
-/* ---------------- UsageBar ---------------- */
+/* ---------- UsageBar ---------- */
 export interface UsagePart {
   id: string | number;
   label?: string;
@@ -1562,7 +1562,7 @@ export interface UsageBarProps extends Omit<HostProps, 'title'> {
 /** <UsageBar parts={parts} total={15e9} /> — how much of a limit is used, and by what. */
 export const UsageBar: React.ForwardRefExoticComponent<UsageBarProps & Ref<UsageBarHandle>>;
 
-/* ---------------- TimeLeft ---------------- */
+/* ---------- TimeLeft ---------- */
 export interface TimeLeftHandle {
   /** ms left (below 0 when late). */
   readonly left: number;
@@ -1604,11 +1604,11 @@ export interface TimeLeftProps extends HostProps {
 /** <TimeLeft start={pickupAt} end={returnAt} /> — a ring that empties as the time runs out, then counts the time late. */
 export const TimeLeft: React.ForwardRefExoticComponent<TimeLeftProps & Ref<TimeLeftHandle>>;
 
-/* ---------------- marketplace, part 2 ---------------- */
+/* ---------- marketplace, part 2 ---------- */
 type Moment = Date | string | number;
 type ElementTarget = Element | string | { current: Element | null } | null;
 
-/* ---------------- BookBar ---------------- */
+/* ---------- BookBar ---------- */
 export interface BookBarHandle {
   readonly el: HTMLElement;
   /** Is the bar on screen now? */
@@ -1659,7 +1659,7 @@ export interface BookBarProps extends HostProps {
 /** <BookBar price={250} dates={range} total={1000} watch={boxRef} onBook={book} /> — a booking bar on the bottom of a phone screen. */
 export const BookBar: React.ForwardRefExoticComponent<BookBarProps & Ref<BookBarHandle>>;
 
-/* ---------------- BookingRequest ---------------- */
+/* ---------- BookingRequest ---------- */
 export type BookingRequestStatus = 'pending' | 'accepted' | 'declined' | 'expired';
 export interface BookingRequestHandle {
   readonly el: HTMLElement;
@@ -1704,7 +1704,7 @@ export interface BookingRequestProps extends HostProps {
 /** <BookingRequest renter={…} listing={…} expiresAt={dueAt} onAccept={accept} /> — the owner's card for a rental request. */
 export const BookingRequest: React.ForwardRefExoticComponent<BookingRequestProps & Ref<BookingRequestHandle>>;
 
-/* ---------------- CompareTray ---------------- */
+/* ---------- CompareTray ---------- */
 export interface CompareItem { id: string | number; title: string; image?: string; sub?: string }
 export interface CompareTrayHandle {
   readonly el: HTMLElement;
@@ -1737,7 +1737,7 @@ export interface CompareTrayProps extends HostProps {
 /** <CompareTray value={picked} onChange={setPicked} onCompare={open} ref={tray} /> — tray.current.add(item, imgEl) flies a photo in. */
 export const CompareTray: React.ForwardRefExoticComponent<CompareTrayProps & Ref<CompareTrayHandle>>;
 
-/* ---------------- SavedSearch ---------------- */
+/* ---------- SavedSearch ---------- */
 export interface SavedSearchValue { frequency: string; name: string }
 export interface SavedSearchHandle {
   readonly el: HTMLElement;
@@ -1773,7 +1773,7 @@ export interface SavedSearchProps extends HostProps {
 /** <SavedSearch filters={chips} value={alert} onChange={setAlert} onSave={save} /> — "Save search" that becomes "Alert on · Daily". */
 export const SavedSearch: React.ForwardRefExoticComponent<SavedSearchProps & Ref<SavedSearchHandle>>;
 
-/* ---------------- OfferBox ---------------- */
+/* ---------- OfferBox ---------- */
 export type OfferZone = 'great' | 'good' | 'low' | 'tooLow';
 export type OfferStatus = 'draft' | 'sent' | 'countered' | 'accepted' | 'declined';
 export interface OfferBoxHandle {
@@ -1819,7 +1819,7 @@ export interface OfferBoxProps extends HostProps {
 /** <OfferBox asking={250} units={7} value={offer} onChange={setOffer} onSend={send} /> — make an offer, then follow its answer. */
 export const OfferBox: React.ForwardRefExoticComponent<OfferBoxProps & Ref<OfferBoxHandle>>;
 
-/* ---------------- SlotBid ---------------- */
+/* ---------- SlotBid ---------- */
 export interface SlotBidInfo { rank: number; views: number; days: number | null; total: number }
 export interface SlotBidHandle {
   readonly el: HTMLElement;

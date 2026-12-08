@@ -7,16 +7,11 @@
    their consonant instead of on their own. Screen readers never hear single letters: they get the
    whole text (every phrase, as a list) from a hidden copy. It pauses while it is off screen. With
    reduced motion each phrase appears whole and the next one replaces it without typing. */
-import { g, RM, $$ } from './core.js';
+import { g, RM, $$, graphemes } from './core.js';
 
 const state = new WeakMap();
 const CARETS = new Set(['bar', 'block', 'underscore']);
 
-/** Split text into the letters people see (a Thai consonant keeps its vowel and tone marks). */
-const graphemes = (s, locale) => {
-  if (typeof Intl !== 'undefined' && Intl.Segmenter) return [...new Intl.Segmenter(locale, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
-  return [...s];
-};
 /** "a, b and c" in the page language (what screen readers hear for several phrases). */
 export const listText = (items, locale) => {
   if (items.length < 2) return items[0] ?? '';

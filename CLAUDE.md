@@ -87,8 +87,10 @@ Speed: React, Vue and layout check 2 pages side by side on a laptop (the owner's
 
 ## Playground menu
 Getting started · Foundations · Motion · **Components** (Buttons · Forms · Pickers & tabs · Data display ·
-Progress — the owner asked for this finer split) · Overlays · Layout. Sections live in `playground/nav.js`;
-a section can point at another page file with `src` (all 5 Components sections use `pages/components.js`).
+Progress · Marketplace & ads — the owner asked for this finer split) · Overlays · Layout. Sections live in
+`playground/nav.js`; each Components section has its own page file `playground/pages/components/<section id>.js`
+(helpers used by several sections in `shared.js`, CSS still in `pages/components.css`). A new section needs a line
+in `DEFS` in `playground/main.js`. Code tabs come from `codeTabs()` in `playground/kit.js`.
 Each page shows: a live demo, a controls panel and copyable code.
 - **Every control must change the code shown under it** (the owner checks this). Write `code: (c) => …`
   and make each non-button control change the JS/HTML/CSS tabs.

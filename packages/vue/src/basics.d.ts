@@ -158,6 +158,8 @@ export interface EmptyProps {
   title?: string;
   /** A line of text under it (or #body). */
   body?: string;
+  /** Content under the text, e.g. a button (or #action). */
+  action?: VNodeChild;
 }
 /** <Empty icon="search" title="No bikes match" body="Try a shorter word."><template #action>…</template></Empty> */
 export const Empty: GeckoComponent<EmptyProps, { title?: Slot; body?: Slot; action?: Slot } & DefaultSlot>;

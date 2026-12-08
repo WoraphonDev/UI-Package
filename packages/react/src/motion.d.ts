@@ -1,7 +1,7 @@
 import type * as React from 'react';
 import type { EnhancerProps } from './core.js';
 
-/* ---------------- Rise ---------------- */
+/* ---------- Rise ---------- */
 
 export interface RiseProps extends React.HTMLAttributes<HTMLElement> {
   /** Element to render ('div'). */
@@ -29,7 +29,7 @@ export interface RiseProps extends React.HTMLAttributes<HTMLElement> {
 /** <Rise>{cards}</Rise> — the children arrive one after another (rise / slide / deal / reveal). ref → the element. */
 export const Rise: React.ForwardRefExoticComponent<RiseProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Magnetic & Lift ---------------- */
+/* ---------- Magnetic & Lift ---------- */
 
 export interface MagneticOptions {
   /** Share of the pointer's sideways distance it moves (0.2). */
@@ -49,7 +49,7 @@ export interface LiftOptions {
 /** <Lift as="article" y={-6}>…</Lift> — rises a few pixels on hover (mouse / trackpad). ref → the element. */
 export const Lift: React.ForwardRefExoticComponent<EnhancerProps<LiftOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Tilt ---------------- */
+/* ---------- Tilt ---------- */
 
 export interface TiltOptions {
   /** Degrees at the card's edge (12). */
@@ -70,7 +70,7 @@ export interface TiltOptions {
 /** <Tilt max={12} glare className="gk-card">…children with data-depth…</Tilt> */
 export const Tilt: React.ForwardRefExoticComponent<EnhancerProps<TiltOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Spotlight ---------------- */
+/* ---------- Spotlight ---------- */
 
 export interface SpotlightOptions {
   /** The cards: a selector inside, or elements (default: the children). */
@@ -89,7 +89,7 @@ export interface SpotlightOptions {
 /** <Spotlight>{cards}</Spotlight> — a light follows the pointer across the cards. ref → the element. */
 export const Spotlight: React.ForwardRefExoticComponent<EnhancerProps<SpotlightOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Marquee ---------------- */
+/* ---------- Marquee ---------- */
 
 export interface MarqueeProps extends React.HTMLAttributes<HTMLElement> {
   /** Element to render ('div'). */
@@ -129,7 +129,7 @@ export const Marquee: React.ForwardRefExoticComponent<MarqueeProps & React.RefAt
 
 export {};
 
-/* ---------------- CardExpand ---------------- */
+/* ---------- CardExpand ---------- */
 
 export interface CardExpandProps extends Omit<React.HTMLAttributes<HTMLElement>, 'onChange' | 'defaultValue'> {
   /** Element to render around the cards ('div'). */
@@ -180,7 +180,7 @@ export interface CardExpandHandle {
 /** <CardExpand panel={(id) => <Detail id={id} />}>{cards with data-value}</CardExpand> — a card grows into its detail panel. */
 export const CardExpand: React.ForwardRefExoticComponent<CardExpandProps & React.RefAttributes<CardExpandHandle>>;
 
-/* ---------------- Ripple ---------------- */
+/* ---------- Ripple ---------- */
 
 export interface RippleOptions {
   /** A selector inside: pressing a match ripples it (also matches added later). */
@@ -199,7 +199,7 @@ export interface RippleOptions {
 /** <Ripple as="button" className="gk-btn">Book</Ripple> — a ring of colour spreads from where you pressed. ref → the element. */
 export const Ripple: React.ForwardRefExoticComponent<EnhancerProps<RippleOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- StackCards ---------------- */
+/* ---------- StackCards ---------- */
 
 export interface StackCardsOptions {
   /** The cards: a selector inside (default: the children). */
@@ -216,7 +216,7 @@ export interface StackCardsOptions {
 /** <StackCards>{cards}</StackCards> — on scroll each card settles on top of the one before it. ref → the element. */
 export const StackCards: React.ForwardRefExoticComponent<EnhancerProps<StackCardsOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- PullRefresh ---------------- */
+/* ---------- PullRefresh ---------- */
 
 export interface PullRefreshProps extends React.HTMLAttributes<HTMLElement> {
   /** Element to render ('div'). */

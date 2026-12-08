@@ -11,7 +11,8 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, seg, bindSeg } from '../index.js';
-import { runBusy, liveLine } from './busybtn.js';
+import { runBusy } from './busybtn.js';
+import { liveLine } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -116,7 +117,7 @@ export const savedSearch = (el, opts = {}) => {
       if (open) g.from(box.querySelectorAll('.gk-svs__chips li, .gk-svs__row, .gk-svs__acts'), { y: 8, opacity: 0, duration: 0.35, stagger: 0.05, delay: 0.12, ease: 'power3.out', clearProps: 'all' });
     } else after?.();
   };
-  const ring = () => { if (!RM()) M.wiggle(box.querySelector('.gk-svs__bell svg')); };
+  const ring = () => M.wiggle(box.querySelector('.gk-svs__bell svg'));
   const draw = (animate = false, { ringBell = false, focus = false } = {}) => {
     morph(open ? panelHTML() : pillHTML(), animate, () => { if (ringBell) ring(); });
     if (focus) (open ? box.querySelector('.gk-svs__name') : box.querySelector('.gk-svs__pill'))?.focus({ preventScroll: true });

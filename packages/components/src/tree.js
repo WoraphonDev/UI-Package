@@ -7,6 +7,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Tree', loading: 'Loading…', empty: 'Empty', error: 'Couldn’t load this', retry: 'Try again', loaded: (n) => `${n} items loaded` };
@@ -47,7 +48,7 @@ export const tree = (el, opts = {}) => {
     + `<ul class="gk-tv__list" role="tree" aria-label="${esc(o.label || W.label)}"${multi ? ' aria-multiselectable="true"' : ''}></ul>`
     + '<span class="gk-tv__sr" role="status"></span></div>';
   const root = el.firstElementChild, list = root.querySelector('.gk-tv__list'), pill = root.querySelector('.gk-tv__pill');
-  const say = (t) => { root.querySelector('.gk-tv__sr').textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-tv__sr'), t);
 
   /* ---------- the model: one node per item ---------- */
   const byId = new Map(), sel = new Set();
@@ -388,7 +389,7 @@ export const tree = (el, opts = {}) => {
     if (!p || !item || (p.lazy && !p.root)) return null;
     if (!p.root && !branch(p)) { p.kids = []; addGroup(p); p.li.setAttribute('aria-expanded', 'false'); paintIcon(p, false); }
     const n = make(item, p, p.kids.length);
-    const at = index == null ? p.kids.length : Math.max(0, Math.min(p.kids.length, +index || 0));
+    const at = index == null ? p.kids.length : clamp(+index || 0, 0, p.kids.length);
     const next = p.kids[at];
     p.kids.splice(at, 0, n);
     if (!p.root) setStatus(p, null);

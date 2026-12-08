@@ -6,6 +6,7 @@
    content at the same height. With reduced motion the sweep stops and everything swaps at once. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { loading: 'Loading…', loaded: 'Loaded' };
@@ -13,7 +14,7 @@ const LOOKS = ['list', 'card', 'text', 'table', 'custom'];
 const REPLACED = /^(IMG|VIDEO|CANVAS|SVG|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME|PICTURE|OBJECT)$/i;
 const W1 = [46, 38, 54, 42, 58, 35, 50];   // first (title) line widths, %
 const W2 = [84, 68, 76, 90, 62, 80, 72];   // other lines
-const int = (v, a, b, d) => { v = Math.round(+v); return Number.isFinite(v) ? Math.min(b, Math.max(a, v)) : d; };
+const int = (v, a, b, d) => { v = Math.round(+v); return Number.isFinite(v) ? clamp(v, a, b) : d; };
 const bar = (kind, w) => `<span class="gk-sk__b gk-sk__b--${kind}"${w ? ` style="--gk-w:${w}%"` : ''}></span>`;
 /** n lines; the first one is the stronger "title" line. */
 const lines = (n, i) => { let s = ''; for (let k = 0; k < n; k++) s += k === 0 ? bar('line gk-sk__b--strong', W1[(i + k) % 7]) : bar('line', W2[(i * 3 + k) % 7]); return s; };

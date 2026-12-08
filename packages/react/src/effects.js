@@ -9,17 +9,15 @@ import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, useControllable, useIsoLayoutEffect, useLatest } from './core.js';
+import { assignRef, plainText } from './internal.js';
 import { Button } from './basics.js';
 
-const assignRef = (ref, el) => { if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; };
 /** Drop undefined values, so a prop left out keeps the vanilla default. */
 const defined = (o) => { const out = {}; for (const k in o) if (o[k] !== undefined) out[k] = o[k]; return out; };
 /** An element from an element, a React event (its currentTarget) or a ref. */
 const elOf = (x, fallback) => (x && x.nodeType === 1 ? x : x && x.currentTarget && x.currentTarget.nodeType === 1 ? x.currentTarget : x && x.current && x.current.nodeType === 1 ? x.current : fallback);
 /** Stop every tween on an element and everything inside it. */
 const killAll = (el) => { if (el) M.g.killTweensOf([el, ...el.querySelectorAll('*')]); };
-/** Text of a label given as children (strings and numbers only). */
-const textOf = (c) => (c == null || typeof c === 'boolean' ? '' : Array.isArray(c) ? c.map(textOf).join('') : typeof c === 'object' ? '' : String(c));
 /** A wrapper that draws the inner component again (new element) whenever sig(props) changes. */
 function keyed(name, Inner, sig) {
   const C = forwardRef(function GeckoKeyed(p, ref) { return h(Inner, { ...p, key: sig(p), fref: ref }); });
@@ -33,9 +31,9 @@ const svgOf = (html, className) => {
 };
 const BinSvg = svgOf(M.binIcon, 'gk-bin');
 const DownloadSvg = svgOf(M.downloadIcon, 'gk-dl');
-const btnSig = (p) => [p.variant, p.size, p.block, p.className, p.type, textOf(p.children), typeof p.icon === 'string' ? p.icon : ''].join('|');
+const btnSig = (p) => [p.variant, p.size, p.block, p.className, p.type, plainText(p.children), typeof p.icon === 'string' ? p.icon : ''].join('|');
 
-/* ------------------------------------------------------------------ indicator */
+/* ---------- indicator ---------- */
 
 const ACTIVE = '[aria-current]:not([aria-current="false"]), [aria-selected="true"], [aria-pressed="true"], .gk-is-active';
 
@@ -78,7 +76,15 @@ export const Indicator = forwardRef(function Indicator({ as = 'div', active, sel
     children);
 });
 
-/* ------------------------------------------------------------------ page swap */
+/* ---------- page swap ---------- */
+
+/* Put back the M.swapTiming values PageSwap changed; a value someone else set since then is left alone. */
+const undoTiming = (restore) => {
+  const r = restore.current; if (!r) return;
+  restore.current = null;
+  const T = M.swapTiming;
+  for (const k in r.mine) if (T[k] === r.mine[k]) T[k] = r.before[k];
+};
 
 /**
  * <PageSwap swapKey={pathname} dir={forward ? 1 : -1}>{page}</PageSwap>
@@ -91,11 +97,16 @@ export const PageSwap = forwardRef(function PageSwap({ as = 'div', swapKey, dir 
   const kept = useRef(children);
   if (shown === swapKey) kept.current = children;
   const latest = useLatest({ swapKey, onSwap });
-  const inEffect = useRef(false);
+  const inEffect = useRef(false), restore = useRef(null);
   useIsoLayoutEffect(() => {
     if (shown === swapKey || !view.current) return;
-    const T = M.swapTiming, before = { ...T };
-    if (timing) Object.assign(T, timing);
+    // swap() has no timing option: it reads the shared M.swapTiming, `in` and `enter` only when the old page is
+    // out, so `timing` is put in for this swap and taken back when it ends (or on unmount, if it never ends).
+    if (timing) {
+      const T = M.swapTiming, before = restore.current?.before ?? { ...T };
+      Object.assign(T, timing);
+      restore.current = { before, mine: { ...T } };
+    }
     const render = () => {
       const k = latest.current.swapKey;
       if (inEffect.current) setShown(k); else flushSync(() => setShown(k));
@@ -104,13 +115,13 @@ export const PageSwap = forwardRef(function PageSwap({ as = 'div', swapKey, dir 
     inEffect.current = true;
     const p = M.swap(view.current, dir < 0 ? -1 : 1, render, defined({ leave, head }));
     inEffect.current = false;
-    if (timing) p.then(() => Object.assign(T, before));
+    if (timing) p.then(() => undoTiming(restore));
   }, [swapKey]);
-  useEffect(() => () => { const v = view.current; if (v) { killAll(v); v.__swapping = null; v.__pending = null; } }, []);
+  useEffect(() => () => { undoTiming(restore); const v = view.current; if (v) { killAll(v); v.__swapping = null; v.__pending = null; } }, []);
   return h(as, { ref: (n) => { view.current = n; assignRef(ref, n); }, ...rest }, shown === swapKey ? children : kept.current);
 });
 
-/* ------------------------------------------------------------------ feedback */
+/* ---------- feedback ---------- */
 
 /**
  * const fb = useFeedback();  <form ref={fb.ref} onSubmit={() => bad && fb.shake()}>
@@ -153,7 +164,7 @@ export function useTick(value) {
   return ref;
 }
 
-/* ------------------------------------------------------------------ confetti */
+/* ---------- confetti ---------- */
 
 /** confetti(origin, options) from @gecko-ui-kit/motion (a promise with stop(); confetti.clear() stops all). */
 export const confetti = M.confetti;
@@ -189,7 +200,7 @@ export const ConfettiButton = forwardRef(function ConfettiButton({ count, spread
   } });
 });
 
-/* ------------------------------------------------------------------ sortable */
+/* ---------- sortable ---------- */
 
 const groups = new Map();          // group name → Map(zone id → live instance)
 const pendings = new Map();        // group name → { key, rects, back, seen }
@@ -290,7 +301,7 @@ export const Sortable = forwardRef(function Sortable({
   }));
 });
 
-/* ------------------------------------------------------------------ theme */
+/* ---------- theme ---------- */
 
 const readTheme = () => M.getTheme();
 
@@ -337,7 +348,7 @@ export const ThemeToggle = forwardRef(function ThemeToggle({ storageKey, duratio
   }, h(Icon, { name: dark ? 'sun' : 'moon', className: dark ? 'gk-i-sun' : 'gk-i-moon' }));
 });
 
-/* ------------------------------------------------------------------ send / delete */
+/* ---------- send / delete ---------- */
 
 /* Shared life of a one-shot button motion (send, delete): play on click (uncontrolled) or follow a boolean
    prop (controlled); come back after `back` seconds when uncontrolled; stop everything on unmount. */
@@ -382,7 +393,7 @@ function DeleteInner({ fref, deleted, done = 'Deleted', order = 'first', chew = 
     play: (after) => { const b = el.current; if (!b || b.__eating) return null; const c = cb.current; return M.binEat(b, { done: c.done, order: c.order, chew: c.chew, back: 0, onDone: (x) => { c.onDone?.(x); after(); } }); },
     reset: () => (el.current?.__binText ? M.binEat.reset(el.current) : null),
   });
-  return h(Button, { ref: (n) => { el.current = n; assignRef(fref, n); }, ...rest, icon: h(BinSvg), onClick: (e) => { onClick?.(e); if (!e.defaultPrevented && !controlled) go(); } }, textOf(children));
+  return h(Button, { ref: (n) => { el.current = n; assignRef(fref, n); }, ...rest, icon: h(BinSvg), onClick: (e) => { onClick?.(e); if (!e.defaultPrevented && !controlled) go(); } }, plainText(children));
 }
 /**
  * <DeleteButton variant="danger" onDone={() => removeRow(id)}>Delete</DeleteButton>
@@ -391,7 +402,7 @@ function DeleteInner({ fref, deleted, done = 'Deleted', order = 'first', chew = 
  */
 export const DeleteButton = keyed('DeleteButton', DeleteInner, btnSig);
 
-/* ------------------------------------------------------------------ download */
+/* ---------- download ---------- */
 
 function DownloadInner({ fref, progress, state, label, wait, done, fail, back, width, children = 'Download', ...rest }) {
   const el = useRef(null), api = useRef(null);
@@ -411,7 +422,7 @@ function DownloadInner({ fref, progress, state, label, wait, done, fail, back, w
     else if (want === 'done') a.done();
     else if (want === 'failed') { if (a.state === 'idle' || a.state === 'done') { a.reset(true); a.set(progress ?? 0); } a.fail(); }
   }, [state, progress]);
-  return h(Button, { ref: (n) => { el.current = n; assignRef(fref, n); }, ...rest, icon: h(DownloadSvg) }, textOf(children));
+  return h(Button, { ref: (n) => { el.current = n; assignRef(fref, n); }, ...rest, icon: h(DownloadSvg) }, plainText(children));
 }
 /**
  * <DownloadButton progress={p} state={failed ? 'failed' : p === 1 ? 'done' : undefined} onClick={start}>Download</DownloadButton>
@@ -420,7 +431,7 @@ function DownloadInner({ fref, progress, state, label, wait, done, fail, back, w
  */
 export const DownloadButton = keyed('DownloadButton', DownloadInner, btnSig);
 
-/* ------------------------------------------------------------------ hold to confirm */
+/* ---------- hold to confirm ---------- */
 
 function HoldInner({ fref, confirmed, duration, look = 'fill', tone = 'bad', hint, done, back, haptic, onConfirm, onCancel, icon = 'trash', children, variant, size, block, className, ...rest }) {
   const el = useRef(null), api = useRef(null);
@@ -444,9 +455,9 @@ function HoldInner({ fref, confirmed, duration, look = 'fill', tone = 'bad', hin
   }, [confirmed]);
   const setRef = (n) => { el.current = n; assignRef(fref, n); };
   if (look === 'ring') {
-    return h('button', { ref: setRef, type: 'button', 'aria-label': textOf(children), ...rest, className: cx('gk-iconbtn', size && 'gk-iconbtn--' + size, className) }, iconNode(icon));
+    return h('button', { ref: setRef, type: 'button', 'aria-label': plainText(children), ...rest, className: cx('gk-iconbtn', size && 'gk-iconbtn--' + size, className) }, iconNode(icon));
   }
-  return h(Button, { ref: setRef, variant, size, block, className, icon, ...rest }, textOf(children));
+  return h(Button, { ref: setRef, variant, size, block, className, icon, ...rest }, plainText(children));
 }
 /**
  * <HoldButton tone="bad" hint="Hold to delete" done="Deleted" onConfirm={() => deleteBike(id)}>Delete bike</HoldButton>
@@ -455,7 +466,7 @@ function HoldInner({ fref, confirmed, duration, look = 'fill', tone = 'bad', hin
  */
 export const HoldButton = keyed('HoldButton', HoldInner, (p) => [btnSig(p), p.look, p.tone].join('|'));
 
-/* ------------------------------------------------------------------ expanding search */
+/* ---------- expanding search ---------- */
 
 const GLASS_IN = '<g class="gk-xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g>';
 const CROSS_IN = '<path class="gk-xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="gk-xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>';
@@ -508,7 +519,7 @@ function SearchInner({ fref, placeholder = 'Search…', label = 'Search', closeL
  */
 export const ExpandSearch = keyed('ExpandSearch', SearchInner, (p) => [p.look, p.size, p.name, p.label, p.closeLabel, p.className].join('|'));
 
-/* ------------------------------------------------------------------ liquid tab bar */
+/* ---------- liquid tab bar ---------- */
 
 function LiquidInner({ fref, items = [], value, defaultValue = 0, onChange, mode, splash, label = 'Main', labels = true, goo = true, linkAs, className, style, ...rest }) {
   const [v, setV] = useControllable(value, defaultValue, onChange);
@@ -542,9 +553,9 @@ function LiquidInner({ fref, items = [], value, defaultValue = 0, onChange, mode
  * Same as liquidTabs(liquidBar(items, …)): the bar and a bubble over the active tab move like one liquid.
  * value is the active index; onChange(index, tabElement). Items with href are links (linkAs={Link} for Next.js).
  */
-export const LiquidTabs = keyed('LiquidTabs', LiquidInner, (p) => [p.labels !== false, p.goo !== false, (p.items || []).map((it) => [textOf(it.label), typeof it.icon === 'string' ? it.icon : '', it.href ?? ''].join('~')).join('/')].join('|'));
+export const LiquidTabs = keyed('LiquidTabs', LiquidInner, (p) => [p.labels !== false, p.goo !== false, (p.items || []).map((it) => [plainText(it.label), typeof it.icon === 'string' ? it.icon : '', it.href ?? ''].join('~')).join('/')].join('|'));
 
-/* ------------------------------------------------------------------ burger */
+/* ---------- burger ---------- */
 
 const BURGER_WORDS = { open: 'Open menu', close: 'Close menu' };
 /**

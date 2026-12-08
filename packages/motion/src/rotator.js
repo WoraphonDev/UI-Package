@@ -6,7 +6,7 @@
    Add the class rot--pill for a soft highlight box behind the word. Screen readers hear the
    sentence once with every word as a list ("websites, apps and brands"), never the changes.
    It pauses while off screen. With reduced motion the word simply changes. */
-import { g, RM, $$, esc } from './core.js';
+import { g, RM, $$, esc, graphemes } from './core.js';
 import { listText } from './typewriter.js';
 
 const state = new WeakMap();
@@ -17,7 +17,6 @@ const EFFECTS = {
   blur: { in: { opacity: 0, scale: 0.92, filter: 'blur(6px)' }, out: { opacity: 0, scale: 1.06, filter: 'blur(6px)' } },
   letters: { in: { yPercent: 110, rotation: 8, opacity: 0 }, out: { yPercent: -110, rotation: -6, opacity: 0 } },
 };
-const graphemes = (s) => (typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment) : [...s]);
 
 /**
  * const r = rotator(el, {
@@ -57,7 +56,7 @@ export const rotator = (el, opts = {}) => {
   const make = (word) => {
     const w = document.createElement('span');
     w.className = 'gk-rot__w';
-    w.innerHTML = o.effect === 'letters' ? graphemes(word).map((c) => `<span class="gk-rot__ch">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('') : esc(word);
+    w.innerHTML = o.effect === 'letters' ? graphemes(word, lang).map((c) => `<span class="gk-rot__ch">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('') : esc(word);
     box.append(w);
     return w;
   };

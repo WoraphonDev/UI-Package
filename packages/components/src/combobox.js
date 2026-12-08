@@ -8,6 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { fold, uid, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -24,10 +25,7 @@ const WORDS = {
   chosen: (l) => `${l} selected`,
   cleared: 'Cleared',
 };
-let seq = 0;
 
-/** Lower case without accents, for matching. */
-const fold = (s) => String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 /** Options can be strings or objects; make them all objects. */
 const normal = (list) => (list || []).map((x) => (x && typeof x === 'object' ? { ...x, value: String(x.value ?? x.label), label: String(x.label ?? x.value) } : { value: String(x), label: String(x) }));
 /** The text with the first match of q wrapped in <mark> (ignores case and accents). */
@@ -71,7 +69,7 @@ export const combobox = (el, opts = {}) => {
   const o = { options: [], source: null, value: null, placeholder: null, clearable: true, allowCustom: false, minChars: 0, debounce: 150, maxResults: 50, name: '', disabled: false, label: '', words: null, onChange: null, onInput: null, ...opts };
   const W = { ...WORDS, ...o.words };
   if (o.placeholder != null) W.placeholder = o.placeholder;
-  const id = `gk-cb${++seq}`;
+  const id = uid('gk-cb');
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
 
   el.innerHTML = `<div class="gk-cb${o.disabled ? ' gk-is-disabled' : ''}">`
@@ -96,7 +94,7 @@ export const combobox = (el, opts = {}) => {
   let state = 'idle', results = [], lastQ = null, req = null;   // source: 'idle' | 'loading' | 'ready' | 'error'
   let askT = 0, sayT = 0, ghost = null;
 
-  const say = (t, wait = 0) => { clearTimeout(sayT); if (wait) sayT = setTimeout(() => { sr.textContent = t; }, wait); else sr.textContent = t; };
+  const say = (t, wait = 0) => { clearTimeout(sayT); if (wait) sayT = setTimeout(() => speak(sr, t), wait); else speak(sr, t); };
   const query = () => (typed ? input.value.trim() : '');
   const short = () => query().length < o.minChars;
   const pool = () => (o.source ? results : options);
@@ -298,7 +296,7 @@ export const combobox = (el, opts = {}) => {
     chosen = x; sync();
     if (isOpen) close('pick');
     settleIn(from);
-    if (x?.icon && !RM()) M.pop(lead);
+    if (x?.icon) M.pop(lead);
     if (document.activeElement === input) input.setSelectionRange(input.value.length, input.value.length);
     say(x ? W.chosen(x.label) : W.cleared);
     if ((prev?.value ?? null) !== (x?.value ?? null)) o.onChange?.(x ? x.value : null, x, api);

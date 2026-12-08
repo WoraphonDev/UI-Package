@@ -35,9 +35,7 @@ export type Mounted<H> = H & { readonly el: HTMLElement };
 export interface MountedSpec<O> {
   tag?: string;
   options?: (props: any, all: any) => O;
-  prepare?: (el: HTMLElement, options: O) => void;
   update?: (handle: any, next: O, prev: O, el: HTMLElement) => boolean;
-  hostProps?: string[];
 }
 /** Turn mount(el, options) → handle into a React component. */
 export function mounted<P extends object, H = any>(displayName: string, mount: (el: HTMLElement, options: any) => H, spec?: MountedSpec<any>):
@@ -46,7 +44,6 @@ export function mounted<P extends object, H = any>(displayName: string, mount: (
 export interface EnhancerSpec {
   tag?: string;
   options?: string[];
-  defaults?: Record<string, unknown>;
   update?: (handle: any, next: any, prev: any, el: HTMLElement) => boolean;
   rerunOnChildren?: boolean;
 }

@@ -12,6 +12,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { spinner } from './spinner.js';
+import { EMAIL, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -20,7 +21,6 @@ const WORDS = {
   busy: 'Subscribing…', done: 'You’re subscribed!', doneText: 'Check your inbox to confirm.',
   failed: 'Something went wrong. Please try again.',
 };
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;   // the same check as authForm
 let uid = 0;
 
 /**
@@ -62,7 +62,7 @@ export const subscribeForm = (el, opts = {}) => {
   const done = q('.gk-subscribe__done'), doneText = q('.gk-subscribe__done-text'), hint = q('.gk-subscribe__hint'), sr = q('.gk-subscribe__sr');
   let state = 'idle', timer = 0;
 
-  const say = (t) => { sr.textContent = ''; if (t) requestAnimationFrame(() => { sr.textContent = t; }); };
+  const say = (t) => speak(sr, t);
   const setHint = (t, tone = '') => {
     const same = hint.textContent === t;
     hint.textContent = t; hint.className = `gk-subscribe__hint${tone ? ` gk-is-${tone}` : ''}`;

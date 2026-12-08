@@ -5,6 +5,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Amount', less: 'Decrease', more: 'Increase', min: (n) => `The least is ${n}`, max: (n) => `The most is ${n}` };
@@ -46,7 +47,7 @@ export const stepper = (el, opts = {}) => {
     + `${o.name ? `<input type="hidden" name="${esc(o.name)}">` : ''}<span class="gk-st__sr" role="status"></span></div>`;
   const root = el.firstElementChild, val = root.querySelector('.gk-st__val'), odo = root.querySelector('.gk-st__odo'), unitEl = root.querySelector('.gk-st__unit');
   const input = root.querySelector('.gk-st__input'), [less, more] = root.querySelectorAll('.gk-st__btn');
-  const say = (t) => { root.querySelector('.gk-st__sr').textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-st__sr'), t);
 
   let value = clamp(snap(+o.value || 0)), shown = '';
 

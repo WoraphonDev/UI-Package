@@ -12,7 +12,8 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { TICK, runBusy, liveLine, money } from './busybtn.js';
+import { TICK, runBusy } from './busybtn.js';
+import { clamp, uid, liveLine, money } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -51,8 +52,6 @@ const WORDS = {
 const ZONE_AT = { great: 0.97, good: 0.88 };   // share of the asking price
 const BAR_LO = 0.6, BAR_HI = 1.05;            // the bar runs from 60 % to 105 % of asking
 
-let uid = 0;
-
 /**
  * const offer = offerBox(el, {
  *   asking: 250,                 // the price per unit
@@ -82,7 +81,7 @@ export const offerBox = (el, opts = {}) => {
   let fmt = money(o);
   const round = (n) => Math.max(0, Math.round(n));
   let value = round(o.value ?? o.asking * 0.9), status = o.status || 'draft', counter = o.counter, busy = false, dead = false, shownTotal = null;
-  const id = `gk-ofr-${++uid}`;
+  const id = uid('gk-ofr-');
 
   const root = document.createElement('section');
   root.className = 'gk-ofr';
@@ -102,7 +101,7 @@ export const offerBox = (el, opts = {}) => {
     const chips = (o.chips || []).map((p) => `<button type="button" class="gk-chip" data-pct="${p}">${esc(W.off(p))}</button>`).join('')
       + `<button type="button" class="gk-chip" data-pct="0">${esc(W.asked)}</button>`;
     const gl = (ZONE_AT.good - BAR_LO) / (BAR_HI - BAR_LO) * 100, gr = (ZONE_AT.great - BAR_LO) / (BAR_HI - BAR_LO) * 100;
-    const mn = o.min != null && o.asking ? Math.max(0, Math.min(100, (o.min / o.asking - BAR_LO) / (BAR_HI - BAR_LO) * 100)) : null;
+    const mn = o.min != null && o.asking ? clamp((o.min / o.asking - BAR_LO) / (BAR_HI - BAR_LO) * 100, 0, 100) : null;
     root.innerHTML = `<header class="gk-ofr__head"><b>${esc(W.title)}</b><span class="gk-ofr__ask">${esc(W.asking)} <b>${esc(fmt(o.asking))}</b> ${esc(W.per(u))}`
       + `${o.units > 1 ? ` · ${esc(W.times(o.units, u))}` : ''}</span></header>`
       + '<div class="gk-ofr__form">'
@@ -132,7 +131,7 @@ export const offerBox = (el, opts = {}) => {
     const zone = zoneOf(value);
     root.dataset.zone = zone;
     const r = o.asking ? value / o.asking : 1;
-    const x = Math.max(0, Math.min(1, (r - BAR_LO) / (BAR_HI - BAR_LO)));
+    const x = clamp((r - BAR_LO) / (BAR_HI - BAR_LO), 0, 1);
     const mark = q('.gk-ofr__mark');
     if (animate && !RM()) g.to(mark, { left: `${x * 100}%`, duration: 0.45, ease: 'back.out(1.6)', overwrite: true });
     else { g.killTweensOf(mark); mark.style.left = `${x * 100}%`; }

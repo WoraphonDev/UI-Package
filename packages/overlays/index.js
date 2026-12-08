@@ -5,17 +5,13 @@ import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
 import { bindAll, animateBits, empty, esc, enhance } from '@gecko-ui-kit/components';
 
+import { stack, lockScroll, host, trapTab } from './src/layers.js';
+
 const { g, D, RM, $$ } = M;
-export const stack = [];
+export { stack };
 export const config = { mobile: 760 };
 const isMobile = () => innerWidth <= config.mobile;
-const host = () => {
-  let h = document.getElementById('gk-layers');
-  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
-  return h;
-};
 const focusFirst = (el) => { const f = el.querySelector('[data-autofocus], input, button, [href], select, textarea'); f?.focus({ preventScroll: true }); };
-const lockScroll = () => document.documentElement.classList.toggle('gk-is-locked', stack.some((l) => l.lock));
 const remove = (layer) => { const i = stack.indexOf(layer); if (i > -1) stack.splice(i, 1); lockScroll(); };
 
 /* ---------------- popover ---------------- */
@@ -105,7 +101,6 @@ export function dropdown(sel, { size = '' } = {}) {
   };
 
   const rowsHTML = () => {
-    let k = 0;
     const opt = (o) => `<button type="button" class="gk-dd__opt" role="option" data-i="${o.index}" aria-selected="${o.selected}"${o.disabled ? ' disabled' : ''}${o.selected ? ' data-autofocus' : ''} tabindex="-1">${o.dataset.icon ? icon(o.dataset.icon) : ''}<span>${esc(o.textContent)}</span>${icon('check', 'gk-dd__tick')}</button>`;
     return [...sel.children].map((c) => c.tagName === 'OPTGROUP'
       ? `<div class="gk-dd__group">${esc(c.label)}</div>${[...c.children].map(opt).join('')}`
@@ -177,19 +172,7 @@ export const dropdowns = (root = document, opts) => {
 enhance((root) => dropdowns(root));
 
 /* ---------------- scrim layers ---------------- */
-/* Things Tab can land on, in order (hidden ones left out). */
-const TABBABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]), [contenteditable="true"]';
-const tabbables = (el) => [...el.querySelectorAll(TABBABLE)].filter((x) => x.tabIndex >= 0 && x.getClientRects().length);
-/* Keep Tab and Shift+Tab inside el, going round from the last control to the first. */
-const trapTab = (el) => el.addEventListener('keydown', (e) => {
-  if (e.key !== 'Tab') return;
-  const fs = tabbables(el);
-  if (!fs.length) { e.preventDefault(); el.focus({ preventScroll: true }); return; }
-  const first = fs[0], last = fs[fs.length - 1], at = document.activeElement;
-  if (e.shiftKey && (at === first || !el.contains(at) || at === el)) { e.preventDefault(); last.focus(); }
-  else if (!e.shiftKey && (at === last || !el.contains(at))) { e.preventDefault(); first.focus(); }
-});
-
+/* (the Tab trap, trapTab, lives in src/layers.js) */
 function scrimLayer(kind, build) {
   const scrim = document.createElement('div'); scrim.className = 'gk-scrim';
   const el = document.createElement('div');

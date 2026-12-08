@@ -10,6 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
+import { speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -55,7 +56,7 @@ export const activity = (el, opts = {}) => {
   el.innerHTML = `<div class="gk-act${o.latest ? ' gk-act--latest' : ''}"><ol class="gk-act__list" role="list" aria-label="${esc(o.label || W.label)}"></ol>`
     + '<span class="gk-act__sr" role="status" aria-live="polite"></span></div>';
   const root = el.firstElementChild, ol = root.querySelector('.gk-act__list'), live = root.querySelector('.gk-act__sr');
-  const say = (t) => { live.textContent = ''; if (t) requestAnimationFrame(() => { if (!dead) live.textContent = t; }); };
+  const say = (t) => speak(live, t);
 
   /* ---------- time ---------- */
   const toMs = (t) => (t == null ? Date.now() : t instanceof Date ? t.getTime() : typeof t === 'number' ? t : (Date.parse(t) || Date.now()));

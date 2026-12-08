@@ -7,30 +7,18 @@
    the two never fight. Pieces that split your slot content into words or mark it (Highlighter, ScrollReveal words,
    BlurIn) undo their changes before Vue patches a new text in, and run again after it. Classes the vanilla code
    adds to the element (is-typing, is-armed…) survive a class change. */
-import { defineComponent, ref, watch, onMounted, onBeforeUpdate, onUpdated, onBeforeUnmount, normalizeClass, isVNode, toRaw, unref, Comment } from 'vue';
+import { defineComponent, ref, watch, onMounted, onUpdated, onBeforeUnmount, normalizeClass, toRaw, unref } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
-import { h, B, ANY, anyProps, same, stop, changedOnly, enhancer, vnodeKey } from './core.js';
+import { h, B, ANY, anyProps, same, stop, inPlace, enhancer, vnodeKey, handleProxy, liveOptions, keepClasses, toEl, textOf } from './core.js';
 
 /* ---------------- small helpers ---------------- */
 
-/** Options with every function swapped for a stable caller of the latest prop. */
-const live = (o, latest) => {
-  const out = {};
-  for (const k in o) { const v = o[k]; out[k] = typeof v === 'function' ? (...a) => latest.current[k]?.(...a) : v; }
-  return out;
-};
 /** A plain copy of a prop (arrays and plain objects copied, read through Vue so changes inside are noticed). */
 const read = (v) => {
   if (Array.isArray(v)) return v.map(read);
   if (v && typeof v === 'object' && !('$el' in v) && Object.getPrototypeOf(toRaw(v)) === Object.prototype) { const o = {}; for (const k in v) o[k] = read(v[k]); return o; }
   return toRaw(unref(v));
 };
-/** An element from an element, a template ref, a component or a selector. */
-const deref = (x) => { x = unref(x); return x && typeof x === 'object' && '$el' in x ? x.$el : x ?? null; };
-/** The text of slot content made of text ('Hello', 'Hi {{ name }}'). */
-const textOf = (v) => (v == null || typeof v === 'boolean' ? '' : Array.isArray(v) ? v.map(textOf).join('')
-  : isVNode(v) ? (v.type === Comment ? '' : typeof v.children === 'string' ? v.children : Array.isArray(v.children) ? textOf(v.children) : '')
-    : String(v));
 /** "a, b and c" (what screen readers hear for a list). The vanilla code writes its own on mount. */
 const listText = (items, locale) => {
   if (items.length < 2) return items[0] ?? '';
@@ -55,19 +43,11 @@ function owned(name, spec) {
     setup(props, { slots, attrs, expose }) {
       const el = ref(null);
       const latest = { current: {} };
-      let cur = null, first = null, firstTag = null, lastOwn = null, kept = null;
-      if (asHandle) {
-        expose(new Proxy({}, {
-          get(t, k) {
-            if (k in t) return t[k];
-            if (k === 'el') return el.value;
-            const x = cur?.handle; if (x == null || typeof x !== 'object') return undefined;
-            const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-          },
-          has(t, k) { return k in t || k === 'el' || (cur?.handle != null && k in Object(cur.handle)); },
-        }));
-      }
-      const start = () => { const o = latest.current, node = el.value; cur = { el: node, opts: o, handle: run(node, live(o, latest)) ?? null }; };
+      let cur = null, first = null, firstTag = null;
+      if (asHandle) expose(handleProxy(() => cur?.handle, { get el() { return el.value; } }));
+      // Vue writes the whole class attribute: keep the classes the vanilla code added (is-typing…)
+      const keep = keepClasses(el);
+      const start = () => { const o = latest.current, node = el.value; cur = { el: node, opts: o, handle: run(node, liveOptions(o, latest)) ?? null }; };
       const finish = () => { const c = cur; cur = null; if (c) end(c.handle, c.el); };
       const sync = () => {
         const c = cur; if (!c) return;
@@ -78,11 +58,7 @@ function owned(name, spec) {
         finish(); start();
       };
       onMounted(start);
-      onUpdated(() => {
-        if (kept && el.value) el.value.classList.add(...kept);
-        kept = null;
-        sync();
-      });
+      onUpdated(sync);
       onBeforeUnmount(finish);
       return () => {
         const o = { ...defaults };
@@ -91,13 +67,8 @@ function owned(name, spec) {
         latest.current = o;
         const t = props.as || tag;
         const own = normalizeClass([cls?.(o), attrs.class]);
-        if (firstTag !== t) { first = kids(o); firstTag = t; kept = null; }
-        else if (lastOwn !== null && own !== lastOwn && el.value) {
-          // Vue writes the whole class attribute: keep the classes the vanilla code added (is-typing…)
-          const was = new Set(lastOwn.split(/\s+/));
-          kept = [...el.value.classList].filter((c) => !was.has(c));
-        }
-        lastOwn = own;
+        if (firstTag !== t) { first = kids(o); firstTag = t; }
+        keep(own);
         return h(t, { ...attrs, ...rootAttrs?.(o), ref: el, class: own || undefined }, first);
       };
     },
@@ -147,12 +118,10 @@ export const Typewriter = owned('Typewriter', {
     h('span', { class: 'gk-tw__vis', 'aria-hidden': 'true' }, [h('span', { class: 'gk-tw__text' }), h('i', { class: 'gk-tw__caret' })]),
   ],
   run: (el, { paused, ...o }) => { const t = M.typewriter(el, o); if (paused) t?.pause(); return t; },
-  update(t, next, prev) {
-    if (!t || !changedOnly(next, prev, ['phrases', 'paused'])) return false;
-    if (!same(next.phrases, prev.phrases)) t.set(next.phrases);
-    if (!!next.paused !== !!prev.paused) (next.paused ? t.pause() : t.play());
-    return true;
-  },
+  update: inPlace({
+    phrases: (t, v) => { t.set(v); },
+    paused: (t, v, next, prev) => { if (!!v !== !!prev.paused) (v ? t.pause() : t.play()); },
+  }),
 });
 
 /* ---------------- Rotator ---------------- */
@@ -181,13 +150,12 @@ export const Rotator = owned('Rotator', {
     if (r && paused) r.pause();
     return r;
   },
-  update(r, next, prev) {
-    if (!r || !changedOnly(next, prev, ['words', 'index', 'paused', 'pill'])) return false;
-    if (!same(next.words, prev.words)) r.set(next.words);
-    if (next.index != null && next.index !== r.index) r.go(next.index);
-    if (!!next.paused !== !!prev.paused) (next.paused ? r.pause() : r.play());
-    return true;
-  },
+  update: inPlace({
+    words: (r, v) => { r.set(v); },
+    index: (r, v) => { if (v != null && v !== r.index) r.go(v); },
+    paused: (r, v, next, prev) => { if (!!v !== !!prev.paused) (v ? r.pause() : r.play()); },
+    pill: null,
+  }),
 });
 
 /* ---------------- Shine ---------------- */
@@ -224,11 +192,7 @@ export const Highlighter = enhancer('Highlighter', (el, { active, ...o }) => {
 }, {
   tag: 'p', rerunOnChildren: true,
   props: { ...anyProps('selector', 'look', 'tone', 'color', 'trigger', 'threshold', 'duration', 'stagger', 'delay', 'ease'), once: B, active: B },
-  update(hl, next, prev) {
-    if (!hl || !changedOnly(next, prev, ['active'])) return false;
-    if (next.active) hl.play(); else hl.reset();
-    return true;
-  },
+  update: inPlace({ active: (hl, v) => { if (v) hl.play(); else hl.reset(); } }),
 });
 
 /* ---------------- ScrollReveal ---------------- */
@@ -250,29 +214,21 @@ export const ScrollReveal = defineComponent({
   setup(props, { slots, attrs }) {
     const el = ref(null);
     const latest = { current: {} };
-    let st = null, kidsKey = '', again = false, lastClass = normalizeClass(attrs.class), kept = null;
+    let st = null, kidsKey = '', again = false;
     const arm = () => {
       const s = st, node = el.value; if (!s || !node) return;
       const targets = props.items ? [...node.querySelectorAll(props.items)] : [node];
       const fresh = targets.filter((t) => !s.armed.has(t)); if (!fresh.length) return;
       fresh.forEach((t) => s.armed.add(t));
-      const o = live(latest.current, latest);
-      s.handles.push(M.scrollReveal(fresh, { ...o, root: deref(o.root) }));
+      const o = liveOptions(latest.current, latest);
+      s.handles.push(M.scrollReveal(fresh, { ...o, root: toEl(o.root) }));
     };
     const halt = () => { st?.handles.forEach((x) => x.destroy()); st = null; };
     const reset = () => { halt(); st = { handles: [], armed: new WeakSet(), opts: latest.current, items: props.items }; };
     onMounted(() => { reset(); arm(); });
     // Vue rewrites the whole class attribute when `class` changes: keep is-armed / is-shown
-    onBeforeUpdate(() => {
-      const nc = normalizeClass(attrs.class);
-      if (nc !== lastClass && el.value) {
-        const was = new Set(String(lastClass || '').split(/\s+/));
-        kept = [...el.value.classList].filter((c) => !was.has(c));
-      }
-      lastClass = nc;
-    });
+    const keep = keepClasses(el);
     onUpdated(() => {
-      if (kept) { el.value?.classList.add(...kept); kept = null; }
       if (again || !st || !same(latest.current, st.opts) || st.items !== props.items) { again = false; reset(); arm(); }   // new text or options: arm again
       else arm();                                                                                                       // new items: arm them
     });
@@ -281,6 +237,7 @@ export const ScrollReveal = defineComponent({
       const o = {};
       for (const k in SR_PROPS) { const v = read(props[k]); if (v !== undefined) o[k] = v; }
       latest.current = o;
+      keep(attrs.class);
       const kids = slots.default?.();
       if (o.words) {
         const k = vnodeKey(kids);
@@ -327,8 +284,8 @@ export const ScrollProgress = defineComponent({
   setup(props) {
     const el = ref(null);
     let p = null;
-    const go = () => { p?.destroy(); p = M.scrollProgress(el.value, { root: deref(props.root), onChange: (v) => props.onChange?.(v) }); };
-    onMounted(() => { go(); watch(() => deref(props.root), go, { flush: 'post' }); });
+    const go = () => { p?.destroy(); p = M.scrollProgress(el.value, { root: toEl(props.root), onChange: (v) => props.onChange?.(v) }); };
+    onMounted(() => { go(); watch(() => toEl(props.root), go, { flush: 'post' }); });
     onBeforeUnmount(() => { p?.destroy(); p = null; });
     return () => h('div', { ref: el, 'aria-hidden': 'true', class: 'gk-scroll-progress' });
   },

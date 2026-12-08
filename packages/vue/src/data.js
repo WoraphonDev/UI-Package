@@ -14,7 +14,7 @@
    motion plays (a new card grows in, a removed one folds away) instead of the whole thing being drawn again. */
 import { defineComponent, ref, shallowRef, watch, onMounted, onUpdated, onBeforeUnmount, Teleport, Fragment, Comment, Text, isVNode } from 'vue';
 import * as C from '@gecko-ui-kit/components';
-import { h, B, ANY, anyProps, iconNode, mounted, changedOnly, same, snap, modelProps, withDefault } from './core.js';
+import { h, B, ANY, anyProps, iconNode, mounted, inPlace, valueOr, changedOnly, changedKeys, same, snap, modelProps, withDefault, handleProxy, toEl, outerOf, dayText } from './core.js';
 
 /* ---------------- shared helpers ---------------- */
 
@@ -45,11 +45,6 @@ const teleports = (map, draw) => (map ? [...map].map(([k, s]) => {
   const n = draw(k, s);
   return n == null || n === false || n === '' ? null : h(Teleport, { key: k, to: s.el }, Array.isArray(n) ? n : [n]);
 }) : []);
-/** A template ref that forwards to another component's template ref (the inner piece's handle). */
-const forward = (r) => new Proxy({}, {
-  get(t, k) { if (k in t) return t[k]; const x = r.value; return x == null ? undefined : x[k]; },
-  has(t, k) { if (k in t) return true; const x = r.value; return x != null && k in x; },
-});
 /** Slot content as a flat list: v-for fragments opened up, comments and blank text dropped. */
 const flatNodes = (nodes) => (nodes == null ? [] : Array.isArray(nodes) ? nodes : [nodes]).flatMap((n) => {
   if (!isVNode(n)) return n == null || n === false || n === '' ? [] : [n];
@@ -74,7 +69,7 @@ function slotted(name, Inner, props, render, setup) {
     setup(p, { slots, attrs, expose }) {
       const inner = shallowRef(null), map = shallowRef(null);
       const report = (m) => { if (!sameMap(map.value, m)) map.value = m; };
-      expose(forward(inner));
+      expose(handleProxy(() => inner.value));
       const state = setup?.(p, inner, map);
       return () => {
         const r = render(p, slots, state);
@@ -112,18 +107,16 @@ const AccordionInner = mounted('Accordion', (el, o) => {
 }, {
   props: { ...ACC_PROPS, ...anyProps('items', 'nodeTitles'), report: Function },
   model: { event: 'onChange' },
-  update(acc, next, prev) {
-    if (changedOnly(next, prev, ['defaultValue'])) return true;
-    if (changedOnly(next, prev, ['value', 'defaultValue'])) {
-      const want = new Set([].concat(next.value ?? []).map(String));
+  update: inPlace({
+    defaultValue: null,
+    value: (acc, v) => {
+      const want = new Set([].concat(v ?? []).map(String));
       quietly(acc, () => {
         acc.value.filter((id) => !want.has(id)).forEach((id) => acc.close(id));
         want.forEach((id) => { if (!acc.isOpen(id)) acc.open(id); });
       });
-      return true;
-    }
-    return false;
-  },
+    },
+  }),
 });
 
 /**
@@ -169,11 +162,7 @@ const CarouselInner = mounted('Carousel', (el, o) => {
 }, {
   props: { ...CR_PROPS, count: ANY, report: Function },
   model: { event: 'onChange' },
-  update(c, next, prev) {
-    if (changedOnly(next, prev, ['defaultValue'])) return true;
-    if (changedOnly(next, prev, ['value', 'defaultValue'])) { if (next.value != null && next.value !== c.index) quietly(c, () => c.go(next.value)); return true; }
-    return false;
-  },
+  update: inPlace({ defaultValue: null, value: (c, v) => { if (v != null && v !== c.index) quietly(c, () => c.go(v)); } }),
 });
 
 /**
@@ -198,11 +187,7 @@ const BeforeAfterInner = mounted('BeforeAfter', (el, o) => {
 }, {
   props: { ...BA_PROPS, report: Function },
   model: { event: 'onChange' },
-  update(ba, next, prev) {
-    if (changedOnly(next, prev, ['defaultValue'])) return true;
-    if (changedOnly(next, prev, ['value', 'defaultValue'])) { if (next.value != null && Math.round(next.value) !== ba.value) ba.set(next.value); return true; }
-    return false;
-  },
+  update: inPlace({ defaultValue: null, value: (ba, v) => { if (v != null && Math.round(v) !== ba.value) ba.set(v); } }),
 });
 
 /**
@@ -241,20 +226,18 @@ export const Tree = mounted('Tree', (el, o) => {
     onCheck: Function, onToggle: Function, onActivate: Function, 'onUpdate:checked': Function,
   },
   model: { event: 'onSelect' },
-  update(t, next, prev) {
-    if (changedOnly(next, prev, ['value', 'defaultValue', 'checked'])) {
-      if (!same(next.value, prev.value) && next.value !== undefined && !same([].concat(next.value ?? []).map(String), t.value)) quietly(t, () => t.select(next.value));
-      if (!same(next.checked, prev.checked) && next.checked != null) {
-        const want = new Set([].concat(next.checked).map(String)), now = new Set(t.checked);
-        quietly(t, () => {
-          now.forEach((id) => { if (!want.has(id) && t.get(id)?.checked === true) t.check(id, false); });
-          want.forEach((id) => { if (t.get(id)?.checked !== true) t.check(id, true); });
-        });
-      }
-      return true;
-    }
-    return false;
-  },
+  update: inPlace({
+    value: (t, v) => { if (v !== undefined && !same([].concat(v ?? []).map(String), t.value)) quietly(t, () => t.select(v)); },
+    defaultValue: null,
+    checked: (t, v) => {
+      if (v == null) return;
+      const want = new Set([].concat(v).map(String)), now = new Set(t.checked);
+      quietly(t, () => {
+        now.forEach((id) => { if (!want.has(id) && t.get(id)?.checked === true) t.check(id, false); });
+        want.forEach((id) => { if (t.get(id)?.checked !== true) t.check(id, true); });
+      });
+    },
+  }),
 });
 
 /* ---------------- DataGrid ---------------- */
@@ -273,10 +256,7 @@ export const DataGrid = mounted('DataGrid', (el, o) => C.grid(el, o), {
     search: B, select: B, add: B, remove: B, stripes: B, onChange: Function, onAdd: Function, onRemove: Function, onView: Function,
   },
   options: (o) => { const r = without(o, ['rowKey']); if (o.rowKey !== undefined) r.id = o.rowKey; return r; },
-  update(g, next, prev) {
-    if (changedOnly(next, prev, ['rows'])) { if (!same(next.rows ?? [], g.rows())) g.setRows(next.rows || []); return true; }
-    return false;
-  },
+  update: inPlace({ rows: (g, v) => { if (!same(v ?? [], g.rows())) g.setRows(v || []); } }),
 });
 
 /* ---------------- VirtualList ---------------- */
@@ -321,18 +301,16 @@ const VirtualListInner = mounted('VirtualList', (el, o) => {
   return Object.assign(list, { destroy() { note(list).dead = true; destroy(); } });
 }, {
   props: { ...VL_PROPS, ...modelProps(), teleport: B, report: Function },
-  update(l, next, prev) {
-    if (changedOnly(next, prev, ['items', 'modelValue', 'defaultValue'])) {
-      if (!same(next.items, prev.items)) l.update(next.items);
-      if (next.modelValue !== undefined && !same(next.modelValue, prev.modelValue)) {
-        const items = typeof next.items === 'number' ? null : next.items || [];
-        const n = items ? items.length : next.items;
-        for (let i = 0; i < n; i++) if (same(vlKey(next, items ? items[i] : i, i), next.modelValue)) { quietly(l, () => l.select(i, { scroll: false })); break; }
-      }
-      return true;
-    }
-    return false;
-  },
+  update: inPlace({
+    items: (l, v) => { l.update(v); },
+    modelValue: (l, v, next) => {
+      if (v === undefined) return;
+      const items = typeof next.items === 'number' ? null : next.items || [];
+      const n = items ? items.length : next.items;
+      for (let i = 0; i < n; i++) if (same(vlKey(next, items ? items[i] : i, i), v)) { quietly(l, () => l.select(i, { scroll: false })); break; }
+    },
+    defaultValue: null,
+  }),
 });
 
 /**
@@ -389,8 +367,7 @@ export const Timeline = mounted('Timeline', (el, o) => C.timeline(el, o), {
 
 /* ---------------- Calendar ---------------- */
 
-const dayKey = (d) => { if (d == null || d === '') return null; if (d instanceof Date) return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; const [y, m, dd] = String(d).slice(0, 10).split('-').map(Number); return `${y}-${m - 1}-${dd}`; };
-const monthKey = (d) => { const k = dayKey(d); return k && k.split('-').slice(0, 2).join('-'); };
+const monthText = (d) => dayText(d)?.slice(0, 7) ?? null;
 /**
  * <Calendar v-model="day" v-model:month="month" :events="bookings" draggable @move="(ev, start, end) => move(ev.id, start, end)" />
  * Same as calendar(el, options). v-model (or default-value): the picked day, applied in place with select();
@@ -407,13 +384,12 @@ export const Calendar = mounted('Calendar', (el, o) => C.calendar(el, {
     onMonth: Function, onEvent: Function, onMove: Function, 'onUpdate:month': Function,
   },
   model: { event: 'onDay' },
-  update(cal, next, prev) {
-    if (!changedOnly(next, prev, ['events', 'value', 'defaultValue', 'month'])) return false;
-    if (!same(next.events, prev.events) && !same(next.events || [], cal.events)) cal.setEvents(next.events || []);
-    if (!same(next.value, prev.value) && next.value !== undefined && dayKey(next.value) !== dayKey(cal.value)) cal.select(next.value);
-    if (!same(next.month, prev.month) && next.month != null && monthKey(next.month) !== monthKey(cal.month)) cal.go(next.month);
-    return true;
-  },
+  update: inPlace({
+    events: (cal, v) => { if (!same(v || [], cal.events)) cal.setEvents(v || []); },
+    value: (cal, v) => { if (v !== undefined && dayText(v) !== dayText(cal.value)) cal.select(v); },
+    defaultValue: null,
+    month: (cal, v) => { if (v != null && monthText(v) !== monthText(cal.month)) cal.go(v); },
+  }),
 });
 
 /* ---------------- Swipe actions ---------------- */
@@ -639,10 +615,7 @@ export const Pagination = mounted('Pagination', (el, o) => {
  */
 export const Breadcrumbs = mounted('Breadcrumbs', (el, o) => C.breadcrumbs(el, o), {
   props: { ...anyProps('items', 'max', 'separator', 'size', 'words'), onNavigate: Function },
-  update(bc, next, prev) {
-    if (changedOnly(next, prev, ['items'])) { bc.set(next.items || []); return true; }
-    return false;
-  },
+  update: inPlace({ items: (bc, v) => { bc.set(v || []); } }),
 });
 
 /* ---------------- Skeleton ---------------- */
@@ -655,11 +628,7 @@ const SkeletonInner = mounted('Skeleton', (el, o) => {
   return sk;
 }, {
   props: { ...SK_PROPS, loading: B, report: Function },
-  update(sk, next, prev) {
-    if (!changedOnly(next, prev, ['loading'])) return false;
-    if (next.loading === false) sk.reveal(); else sk.loading(true);
-    return true;
-  },
+  update: inPlace({ loading: (sk, v) => { if (v === false) sk.reveal(); else sk.loading(true); } }),
 });
 
 /**
@@ -763,11 +732,7 @@ export const Chat = mounted('Chat', (el, o) => {
  */
 export const Countdown = mounted('Countdown', (el, o) => C.countdown(el, o), {
   props: { ...anyProps('to', 'units', 'labels', 'look', 'size', 'urgent', 'words'), hideZero: B, onEnd: Function, onTick: Function },
-  update(cd, next, prev) {
-    if (!changedOnly(next, prev, ['to'])) return false;
-    cd.set(next.to);
-    return true;
-  },
+  update: inPlace({ to: (cd, v) => { cd.set(v); } }),
 });
 
 /* ---------------- CompareTable ---------------- */
@@ -780,26 +745,13 @@ export const Countdown = mounted('Countdown', (el, o) => C.countdown(el, o), {
 export const CompareTable = mounted('CompareTable', (el, o) => C.compareTable(el, without({ ...o, value: o.value ?? o.defaultValue ?? null }, ['defaultValue'])), {
   props: { ...anyProps('plans', 'features', 'highlight', 'narrow', 'words'), onSelect: Function },
   model: { event: 'onSelect', arg: (plan) => plan?.id ?? null },
-  update(t, next, prev) {
-    if (!changedOnly(next, prev, ['value', 'defaultValue'])) return false;
-    if (next.value != null && String(next.value) !== String(t.value)) t.select(next.value);
-    return true;
-  },
+  update: inPlace({ defaultValue: null, value: (t, v) => { if (v != null && String(v) !== String(t.value)) t.select(v); } }),
 });
 
 /* ---------------- marketplace pieces ---------------- */
 
-/* Changed options applied in place: the v-model value (option `key`) with put(handle, value) when it differs from
-   what the piece holds, every other changed option with handle.update({ …changed }). A prop that was taken away
-   (or one not in `only`, when given) mounts the piece again. */
-const valueOr = (key, put, only) => (hd, next, prev) => {
-  const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
-  if (ks.some((k) => next[k] === undefined || (only && k !== key && !only.includes(k)))) return false;
-  const patch = Object.fromEntries(ks.filter((k) => k !== key).map((k) => [k, next[k]]));
-  if (Object.keys(patch).length) hd.update(patch);
-  if (key && ks.includes(key)) put(hd, next[key]);
-  return true;
-};
+/* Changed options are applied in place with valueOr() (see core.js): the v-model value through put(), the rest
+   through handle.update(). */
 
 /**
  * <Checklist v-model="task.subtasks" title="Before handover" celebrate="confetti" />
@@ -854,16 +806,6 @@ export const ReviewSummary = mounted('ReviewSummary', withDefault(C.reviewSummar
 });
 
 /* --- markup pieces drawn from a vanilla builder --- */
-const ENT = { amp: '&', lt: '<', gt: '>', quot: '"' };
-const unesc = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : ENT[k]));
-/** A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself (its attributes as props) and the rest
-    as innerHTML, so the server HTML is exactly the builder's. */
-const outer = (html) => {
-  const m = /^<([a-z][\w-]*)([^>]*)>/i.exec(html);
-  const attrs = {};
-  for (const [, k, v] of m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) attrs[k] = v == null ? '' : unesc(v);
-  return { tag: m[1], attrs, inner: html.slice(m[0].length, html.lastIndexOf(`</${m[1]}>`)) };
-};
 const isThenable = (r) => !!r && typeof r.then === 'function';
 /* After a promise from a callback fails, the vanilla piece switches back: tell v-model about it too. */
 const onFail = (r, fn) => { if (isThenable(r)) Promise.resolve(r).catch(() => Promise.resolve().then(fn)); };
@@ -882,7 +824,7 @@ function markupPiece(name, { build, bind, props: decl, states, restore }) {
     props: decl,
     setup(props, { expose }) {
       const el = ref(null), cur = { value: null };
-      expose(forward(cur));
+      expose(handleProxy(() => cur.value));
       const applied = {};
       let s = null;
       const view = () => {
@@ -892,7 +834,7 @@ function markupPiece(name, { build, bind, props: decl, states, restore }) {
         if (s && s.shape === shape) return s;
         const x = cur.value;
         const st = Object.fromEntries(Object.keys(states).map((k) => [k, x ? states[k].read(x) : !!props[k]]));
-        return (s = { shape, st, ...outer(build({ ...o, ...st })) });
+        return (s = { shape, st, ...outerOf(build({ ...o, ...st })) });
       };
       const apply = () => {
         const x = cur.value; if (!x) return;
@@ -1013,9 +955,6 @@ export const AdSlot = mounted('AdSlot', (el, o) => C.adSlot(el, o), {
 });
 
 /* ---------------- progress pieces ---------------- */
-
-/** The option keys that changed between two option objects (defaultValue left out: it only counts at mount). */
-const changedKeys = (next, prev) => [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => k !== 'defaultValue' && !same(next[k], prev[k]));
 
 /**
  * <Tracker v-model="booking.stage" :stages="[{ id: 'booked', label: 'Booked', time: 'Mon 10:00' }, { id: 'out', label: 'Picked up' },
@@ -1169,9 +1108,6 @@ export const TimeLeft = mounted('TimeLeft', (el, o) => C.timeLeft(el, o), {
 
 /* ---------------- marketplace, part 2: BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid ---------------- */
 
-/** A ref ({ value } from vue, { current }) given where the vanilla piece wants an element or a selector. */
-const deref = (x) => (x && typeof x === 'object' && !(typeof Element !== 'undefined' && x instanceof Element)
-  ? ('current' in x ? x.current : '__v_isRef' in x || 'value' in x ? x.value : x) : x);
 
 /**
  * <BookBar :price="250" :dates="{ start, end }" :total="1000" :watch="bookingBox" @book="book" />
@@ -1184,7 +1120,7 @@ const deref = (x) => (x && typeof x === 'object' && !(typeof Element !== 'undefi
 export const BookBar = mounted('BookBar', (el, o) => C.bookBar(el, o), {
   props: { ...anyProps('price', 'unit', 'was', 'dates', 'count', 'total', 'note', 'cta', 'watch', 'root', 'below', 'format', 'locale', 'words'), fixed: B, open: B,
     onBook: Function, onDates: Function, onShow: Function, onHide: Function },
-  options: (o) => ({ ...o, watch: deref(o.watch), root: deref(o.root) }),
+  options: (o, p) => ({ ...o, watch: toEl(p.watch), root: toEl(p.root) }),
   update: valueOr(null, null),
 });
 

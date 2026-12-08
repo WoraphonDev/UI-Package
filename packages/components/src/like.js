@@ -10,6 +10,7 @@
    wires one up; bindAll(root) wires every .gk-lk button inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { money, toColor } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` };
@@ -21,9 +22,6 @@ const SHAPES = {
   bookmark: 'M6.5 4.6c0-.9.7-1.6 1.6-1.6h7.8c.9 0 1.6.7 1.6 1.6V21L12 17.2 6.5 21z',
 };
 const KINDS = Object.keys(SHAPES);
-const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
-const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
 const kindOf = (k) => (KINDS.includes(k) ? k : 'heart');
 const defaults = (kind, W) => (kind === 'bookmark' ? [W.save, W.saved] : [kind === 'star' ? W.star : W.like, '']);
 const svg = (kind) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="${SHAPES[kind]}"/></svg>`;
@@ -40,7 +38,7 @@ export const likeBtn = (opts = {}) => {
   const label = opts.label ?? l0, onLabel = opts.onLabel ?? on0;
   const pressed = !!opts.pressed, hasCount = opts.count != null && opts.count !== '';
   const count = hasCount ? Math.max(0, Math.round(+opts.count || 0)) : null;
-  const fmt = (n) => (opts.format ? String(opts.format(n)) : n.toLocaleString());
+  const fmt = money(opts);
   const c = toColor(opts.tone);
   const swap = !opts.iconOnly && onLabel && onLabel !== label;
   const name = opts.iconOnly ? ` aria-label="${esc(hasCount ? W.withCount(label, fmt(count)) : label)}"` : '';
@@ -87,7 +85,7 @@ export const likeButton = (el, opts = {}) => {
   const ac = new AbortController();
   let pressed = b.getAttribute('aria-pressed') === 'true';
   let count = b.dataset.count != null ? Math.max(0, +b.dataset.count || 0) : null;
-  const fmt = (n) => (api.opts.format ? String(api.opts.format(n)) : n.toLocaleString());
+  const fmt = money(o);   // o is api.opts, so a later format is used
 
   /* ---------- the little shows ---------- */
   const burst = () => {

@@ -10,6 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp } from './util.js';
 
 const { g, RM, $$, fine } = M;
 const WORDS = {
@@ -17,7 +18,6 @@ const WORDS = {
   label: 'Before and after divider',              // the slider's name
   value: (n) => `${n}% before`,                   // read out as it moves
 };
-const clamp = (v) => Math.max(0, Math.min(100, v));
 
 /**
  * const ba = beforeAfter(el, {
@@ -56,10 +56,10 @@ export const beforeAfter = (el, opts = {}) => {
   fillPane(root.querySelector('.gk-ba__after'), parts[1]);
 
   /* ---------- the value ---------- */
-  const st = { v: clamp(+o.start || 0) };
+  const st = { v: clamp(+o.start || 0, 0, 100) };
   let shown = -1, ready = false;
   const paint = () => {
-    const v = clamp(st.v);
+    const v = clamp(st.v, 0, 100);
     root.style.setProperty('--gk-ba-pos', `${v}%`);
     const n = Math.round(v);
     if (n !== shown) {
@@ -73,8 +73,8 @@ export const beforeAfter = (el, opts = {}) => {
   };
   const glide = (to, duration = 0.45) => {
     g.killTweensOf(st);
-    if (RM() || !duration) { st.v = clamp(to); paint(); return; }
-    g.to(st, { v: clamp(to), duration, ease: 'power3.out', onUpdate: paint });
+    if (RM() || !duration) { st.v = clamp(to, 0, 100); paint(); return; }
+    g.to(st, { v: clamp(to, 0, 100), duration, ease: 'power3.out', onUpdate: paint });
   };
 
   /* ---------- pointer ---------- */
@@ -93,7 +93,7 @@ export const beforeAfter = (el, opts = {}) => {
     e.preventDefault();
   });
   on(root, 'pointermove', (e) => {
-    if (drag === e.pointerId) { g.killTweensOf(st); st.v = clamp(at(e)); paint(); return; }
+    if (drag === e.pointerId) { g.killTweensOf(st); st.v = clamp(at(e), 0, 100); paint(); return; }
     if (o.hover && e.pointerType === 'mouse' && fine.matches && drag == null) { stopHint(); glide(at(e), 0.35); }
   });
   const up = (e) => {
@@ -131,7 +131,7 @@ export const beforeAfter = (el, opts = {}) => {
 
   const api = {
     root,
-    get value() { return Math.round(clamp(st.v)); },
+    get value() { return Math.round(clamp(st.v, 0, 100)); },
     set(v, animate = true) { stopHint(); glide(+v || 0, animate ? 0.45 : 0); return api; },
     destroy() { ac.abort(); io?.disconnect(); stopHint(); g.killTweensOf([st, knob]); el.innerHTML = ''; },
   };

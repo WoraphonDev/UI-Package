@@ -1,5 +1,5 @@
 /* Motion pages. Each key is a sub-page id from nav.js. See kit.js for the definition format. */
-import { M, C, icon, esc, people } from '../kit.js';
+import { M, C, icon, esc, people, q } from '../kit.js';
 
 /* ---------------- small helpers shared by the demos ---------------- */
 const rnd = (a, b) => a + Math.random() * (b - a);
@@ -7,7 +7,6 @@ const rint = (a, b) => Math.round(rnd(a, b));
 const fmt = (v, dec = 0) => Number(v).toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
 /** A formatter that reads data-pre / data-suf / data-dec (the same attributes countAll uses). */
 const fmtOf = (el) => (v) => (el.dataset.pre || '') + fmt(v, +(el.dataset.dec || 0)) + (el.dataset.suf || '');
-const q = (s) => "'" + String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
 const ms = (s) => Math.round(s * 1000);
 const JS = (code) => ({ label: 'JS', lang: 'js', code });
 const HTML = (code) => ({ label: 'HTML', lang: 'html', code });

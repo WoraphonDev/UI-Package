@@ -2,7 +2,7 @@
    its own element; new data never draws them again from zero: it goes through the handle (update / set),
    so lines morph, slices change size, the needle swings and rows glide to their new places. */
 import * as C from '@gecko-ui-kit/components';
-import { mounted, changedOnly, same, anyProps, B } from './core.js';
+import { mounted, inPlace, valueOr, changedOnly, anyProps, B, isoDay } from './core.js';
 
 /**
  * <LineChart :labels="months" :series="[{ name: 'Walk-in', data: [...] }, { name: 'Online', data: [...] }]" :format="baht" />
@@ -25,10 +25,7 @@ export const LineChart = mounted('LineChart', C.lineChart, {
  */
 export const Donut = mounted('Donut', C.donut, {
   props: { ...anyProps('data', 'size', 'thickness', 'gap', 'legend', 'sort', 'format', 'centre', 'label', 'words'), onSelect: Function },
-  update(d, next, prev) {
-    if (changedOnly(next, prev, ['data'])) { d.set(next.data || []); return true; }
-    return false;
-  },
+  update: inPlace({ data: (d, v) => { d.set(v || []); } }),
 });
 
 /**
@@ -38,10 +35,7 @@ export const Donut = mounted('Donut', C.donut, {
  */
 export const Gauge = mounted('Gauge', C.gauge, {
   props: { ...anyProps('value', 'min', 'max', 'goal', 'zones', 'tone', 'format', 'label', 'size', 'words'), needle: B, ends: B },
-  update(gg, next, prev) {
-    if (changedOnly(next, prev, ['value'])) { gg.set(next.value ?? 0); return true; }
-    return false;
-  },
+  update: inPlace({ value: (gg, v) => { gg.set(v ?? 0); } }),
 });
 
 /**
@@ -51,15 +45,11 @@ export const Gauge = mounted('Gauge', C.gauge, {
  */
 export const Leaderboard = mounted('Leaderboard', C.leaderboard, {
   props: { ...anyProps('items', 'max', 'format', 'label', 'words'), bars: B, medals: B },
-  update(lb, next, prev) {
-    if (changedOnly(next, prev, ['items'])) { lb.set(next.items || []); return true; }
-    return false;
-  },
+  update: inPlace({ items: (lb, v) => { lb.set(v || []); } }),
 });
 
-/* 'YYYY-MM-DD' of a local Date, so :end="new Date()" on every render does not count as new data. */
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-const dayOf = (v) => (v instanceof Date ? ymd(v) : v);
+/* A Date as 'YYYY-MM-DD', so :end="new Date()" on every render does not count as new data. */
+const dayOf = (v) => (v instanceof Date ? isoDay(v) : v);
 
 /**
  * <Heatmap v-model="day" :data="[{ date: '2026-12-03', value: 14 }, …]" :weeks="26" @select="(d) => …" />
@@ -75,21 +65,17 @@ export const Heatmap = mounted('Heatmap', (el, o) => {
   return hm;
 }, {
   props: { ...anyProps('data', 'end', 'weeks', 'weekStart', 'levels', 'tone', 'format', 'locale', 'words') },
-  model: { event: 'onSelect', arg: (day) => (day?.date instanceof Date ? ymd(day.date) : null) },
+  model: { event: 'onSelect', arg: (day) => (day?.date instanceof Date ? isoDay(day.date) : null) },
   options: (o) => {
     const x = { ...o };
     for (const k of ['end', 'value', 'defaultValue']) if (x[k] !== undefined) x[k] = dayOf(x[k]);
     return x;
   },
-  update(hm, next, prev) {
-    if (!changedOnly(next, prev, ['data', 'value', 'defaultValue'])) return false;
-    if (!same(next.data, prev.data)) hm.set(next.data || []);
-    if (!same(next.value, prev.value)) {                                   // default-value is only read at the start
-      const want = next.value ?? null, now = hm.value instanceof Date ? ymd(hm.value) : null;
-      if (want !== now) hm.select(want);
-    }
-    return true;
-  },
+  update: inPlace({
+    data: (hm, v) => { hm.set(v || []); },
+    value: (hm, v) => { const want = v ?? null, now = hm.value instanceof Date ? isoDay(hm.value) : null; if (want !== now) hm.select(want); },
+    defaultValue: null,                                                    // default-value is only read at the start
+  }),
 });
 
 /**
@@ -102,10 +88,5 @@ export const Heatmap = mounted('Heatmap', (el, o) => {
  */
 export const AdStats = mounted('AdStats', (el, o) => C.adStats(el, o), {
   props: { ...anyProps('title', 'sub', 'daily', 'previous', 'compare', 'spend', 'start', 'end', 'today', 'status', 'actions', 'clicksAs', 'format', 'number', 'date', 'words'), chart: B, onAction: Function },
-  update(ad, next, prev) {
-    const ks = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => !same(next[k], prev[k]));
-    if (ks.some((k) => next[k] === undefined)) return false;   // a prop taken away: its default comes back
-    ad.update(Object.fromEntries(ks.map((k) => [k, next[k]])));
-    return true;
-  },
+  update: valueOr(null, null),
 });

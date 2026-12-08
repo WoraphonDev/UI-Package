@@ -8,8 +8,8 @@ import * as M from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
 import * as O from '@gecko-ui-kit/overlays';
 import { h, cx, iconNode, useControllable, useIsoLayoutEffect, useLatest } from './core.js';
+import { assignRef } from './internal.js';
 
-const assignRef = (ref, el) => { if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; };
 
 /**
  * <Switch checked={on} onChange={setOn} label="Wi-Fi" />   (or defaultChecked)
@@ -168,7 +168,7 @@ export const SearchBox = forwardRef(function SearchBox({ placeholder = 'Searchâ€
     }));
 });
 
-/* ---------------- dropdown (Select) ---------------- */
+/* ---------- dropdown (Select) ---------- */
 const normSelect = (o) => (o && typeof o === 'object' && !Array.isArray(o) && Array.isArray(o.options) ? { group: o.group ?? o.label, options: o.options.map(normOption) } : normOption(o));
 const firstValue = (list) => { for (const o of list) { if (o.options) { const f = o.options.find((x) => !x.disabled); if (f) return f.value; } else if (!o.disabled) return o.value; } return ''; };
 
@@ -199,7 +199,7 @@ export const Select = forwardRef(function Select({ options = [], value, defaultV
     }, list.map((o, i) => (o.options ? h('optgroup', { key: 'g' + i, label: o.group }, o.options.map(opt)) : opt(o)))));
 });
 
-/* ---------------- code field (Otp) ---------------- */
+/* ---------- code field (Otp) ---------- */
 const cleanCode = (s, letters) => (letters ? String(s ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '') : String(s ?? '').replace(/\D/g, ''));
 const ANSWER = { true: 'good', good: 'good', false: 'bad', bad: 'bad' };
 

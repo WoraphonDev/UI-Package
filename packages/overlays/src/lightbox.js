@@ -5,7 +5,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
-import { stack } from '../index.js';
+import { stack, host, lockScroll as lock } from './layers.js';
 
 const { g, RM } = M;
 const GAP = 24;
@@ -13,12 +13,6 @@ const WORDS = {
   label: 'Image viewer', close: 'Close', prev: 'Previous image', next: 'Next image', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
   count: (i, n) => `${i} / ${n}`, image: (i, n, cap) => `Image ${i} of ${n}${cap ? `: ${cap}` : ''}`,
 };
-const host = () => {
-  let h = document.getElementById('gk-layers');
-  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
-  return h;
-};
-const lock = () => document.documentElement.classList.toggle('gk-is-locked', stack.some((l) => l.lock));
 
 /**
  * const lb = lightbox(items, {

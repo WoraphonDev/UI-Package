@@ -8,6 +8,7 @@
    The list's height follows. A polite live region sums up what changed (“Malee moved up to 1st”). */
 import * as M from '@gecko-ui-kit/motion';
 import { esc, av } from '../index.js';
+import { clamp, money, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`; };
@@ -22,8 +23,7 @@ const WORDS = {
   dropped: (label) => `${label} dropped off the list`,
   more: (n) => `${n} more ${n === 1 ? 'change' : 'changes'}`,
 };
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const decs = (v) => Math.min(4, (String(v).split('.')[1] || '').length);
+const decs = (v) => Math.min(4, (String(v).split('.')[1] || '').length);   // up to 4 (util's decimals() stops at 2): 4.125 counts to 4.125
 
 /**
  * const lb = leaderboard(el, {
@@ -44,13 +44,13 @@ export const leaderboard = (el, opts = {}) => {
   const o = { items: [], max: 0, format: null, bars: true, medals: true, label: '', words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const max = +o.max > 0 ? Math.round(+o.max) : Infinity;
-  const fmt = (v) => (o.format ? String(o.format(v)) : Number(v).toLocaleString());
+  const fmt = money(o);
   const shown = (to) => { const d = decs(to); return (v) => fmt(d ? +v.toFixed(d) : Math.round(v)); };
 
   el.innerHTML = `<div class="gk-lbd${o.bars ? '' : ' gk-lbd--nobar'}"><ol class="gk-lbd__list" role="list" aria-label="${esc(o.label || W.label)}"></ol>`
     + '<span class="gk-lbd__sr" role="status" aria-live="polite"></span></div>';
   const root = el.firstElementChild, list = root.querySelector('.gk-lbd__list'), live = root.querySelector('.gk-lbd__sr[role="status"]');
-  const say = (t) => { live.textContent = ''; if (t) live.textContent = t; };
+  const say = (t) => speak(live, t);
 
   /* ---------- model ---------- */
   let all = [];                     // every item, in rank order

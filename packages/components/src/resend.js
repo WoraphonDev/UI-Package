@@ -11,6 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { speak } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -74,7 +75,7 @@ export const resendButton = (el, opts = {}) => {
   const sr = document.createElement('span');
   sr.className = 'gk-resend__sr'; sr.setAttribute('role', 'status'); sr.setAttribute('aria-live', 'polite');
   b.after(sr);
-  const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { sr.textContent = t; }); };
+  const say = (t) => speak(sr, t);
   const ac = new AbortController();
   let state = 'ready', shown = faces.ready, end = 0, left = 0, timer = 0, barTween = null, run = 0;
 
@@ -108,9 +109,9 @@ export const resendButton = (el, opts = {}) => {
     });
   };
   const setBar = (p) => { g.killTweensOf(bar); g.set(bar, { scaleX: p }); };
-  const drainBar = (total) => {
+  const drainBar = (full) => {
     barTween?.kill();
-    const p = total > 0 ? Math.max(0, (end - Date.now()) / (total * 1000)) : 0;
+    const p = full > 0 ? Math.max(0, (end - Date.now()) / (full * 1000)) : 0;
     if (RM()) { setBar(p); return; }
     g.set(bar, { scaleX: p });
     barTween = g.to(bar, { scaleX: 0, duration: Math.max(0, (end - Date.now()) / 1000), ease: 'none' });

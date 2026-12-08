@@ -6,6 +6,7 @@
    old time to the new one, stretching a little on the way; taken times are crossed out. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Time', hours: 'Hours', minutes: 'Minutes', period: 'AM or PM', am: 'AM', pm: 'PM', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', taken: 'Not available', none: 'No times left' };
@@ -41,7 +42,7 @@ export const timePicker = (el, opts = {}) => {
   const wheel = (opts.look || 'wheel') !== 'slots';
   const o = { look: wheel ? 'wheel' : 'slots', value: null, step: wheel ? 5 : 30, min: '00:00', max: '23:59', disabled: null, hour12: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const step = Math.max(1, Math.min(60, +o.step || 5));
+  const step = clamp(+o.step || 5, 1, 60);
   const lo = toMin(o.min) ?? 0, hi = toMin(o.max) ?? 1439;
   let blocked = () => false;
   const setBlocked = (d) => { blocked = typeof d === 'function' ? (n) => !!d(toTime(n)) : (() => { const s = new Set((d || []).map(toMin)); return (n) => s.has(n); })(); };
@@ -108,7 +109,7 @@ export const timePicker = (el, opts = {}) => {
       c.rows.forEach((r, i) => {
         const d = i - mid, a = Math.min(Math.abs(d), 3);
         r.style.opacity = String(Math.max(0.12, 1 - a * 0.28));
-        r.style.transform = rm ? '' : `rotateX(${Math.max(-70, Math.min(70, -d * 20))}deg) scale(${1 - a * 0.05})`;
+        r.style.transform = rm ? '' : `rotateX(${clamp(-d * 20, -70, 70)}deg) scale(${1 - a * 0.05})`;
         r.classList.toggle('gk-is-mid', Math.abs(d) < 0.5);
       });
     };
@@ -128,7 +129,8 @@ export const timePicker = (el, opts = {}) => {
     };
     /** After a column stops: read it, and move to the nearest allowed time if needed. */
     const settle = (c) => {
-      const i = Math.max(0, Math.min(c.items.length - 1, Math.round(c.el.scrollTop / rowH())));
+      if (ac.signal.aborted) return;   // destroyed: no more onChange
+      const i = clamp(Math.round(c.el.scrollTop / rowH()), 0, c.items.length - 1);
       c.i = i;
       const n = timeOf(current());
       if (ok(n)) { if (Math.abs(c.el.scrollTop - i * rowH()) > 1) go(c, i); shade(); commit(n); return; }
@@ -140,7 +142,9 @@ export const timePicker = (el, opts = {}) => {
     };
 
     cols.forEach((c) => {
-      let t = null, raf = 0;
+      let t = null, raf = 0, later = null;
+      // destroy(): stop the settle timers and the paint frame, so nothing fires afterwards
+      ac.signal.addEventListener('abort', () => { clearTimeout(t); clearTimeout(later); cancelAnimationFrame(raf); });
       c.el.addEventListener('scroll', () => {
         if (!raf) raf = requestAnimationFrame(() => { raf = 0; paint(c); });
         clearTimeout(t); if (!c.drag) t = setTimeout(() => settle(c), 130);
@@ -162,21 +166,21 @@ export const timePicker = (el, opts = {}) => {
           removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
           c.el.classList.remove('gk-is-drag'); c.drag = false;
           const h = rowH(), fling = RM() ? 0 : -v * 140;                 // a flick carries on a little
-          const i = Math.max(0, Math.min(c.items.length - 1, Math.round((c.el.scrollTop + fling) / h)));
+          const i = clamp(Math.round((c.el.scrollTop + fling) / h), 0, c.items.length - 1);
           go(c, i); setTimeout(() => { c.moved = false; }, 0);
-          setTimeout(() => settle(c), RM() ? 0 : 320);
+          clearTimeout(later); later = setTimeout(() => settle(c), RM() ? 0 : 320);
         };
-        addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+        addEventListener('pointermove', move, on); addEventListener('pointerup', up, on); addEventListener('pointercancel', up, on);
       }, on);
       c.el.addEventListener('keydown', (e) => {
         const n = { ArrowUp: -1, ArrowDown: 1, PageUp: -5, PageDown: 5 }[e.key];
         let i = c.i;
-        if (n) { i = c.i + n; for (let k = 0; k < c.items.length && c.rows[Math.max(0, Math.min(c.items.length - 1, i))]?.classList.contains('gk-is-off'); k++) i += Math.sign(n); }
+        if (n) { i = c.i + n; for (let k = 0; k < c.items.length && c.rows[clamp(i, 0, c.items.length - 1)]?.classList.contains('gk-is-off'); k++) i += Math.sign(n); }
         else if (e.key === 'Home') i = c.rows.findIndex((r) => !r.classList.contains('gk-is-off'));
         else if (e.key === 'End') i = c.rows.length - 1 - [...c.rows].reverse().findIndex((r) => !r.classList.contains('gk-is-off'));
         else return;
         e.preventDefault();
-        go(c, Math.max(0, Math.min(c.items.length - 1, i)), false); settle(c);
+        go(c, clamp(i, 0, c.items.length - 1), false); settle(c);
       }, on);
     });
 

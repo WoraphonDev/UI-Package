@@ -10,6 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -63,7 +64,7 @@ export const payButton = (el, opts = {}) => {
   const sr = document.createElement('span');
   sr.className = 'gk-pay__sr'; sr.setAttribute('role', 'status');
   b.after(sr);
-  const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { sr.textContent = t; }); };
+  const say = (t) => speak(sr, t);
   const ac = new AbortController();
   let state = 'idle', shown = faces.idle, tl = null, backCall = null, run = 0;
 
@@ -150,7 +151,7 @@ export const payButton = (el, opts = {}) => {
     say(typeof W.sayFail === 'function' ? W.sayFail(error) : W.sayFail);
     const t = fresh();
     swapTo(faces.failed, t, 0);
-    if (!RM()) t.add(() => M.shake(b), 0.15);
+    t.add(() => M.shake(b), 0.15);
     api.opts.onFail?.(error, api);
     return false;
   };

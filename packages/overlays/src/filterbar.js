@@ -420,7 +420,7 @@ export const filterBar = (el, opts = {}) => {
   root.addEventListener('click', (e) => {
     const chip = e.target.closest('.gk-fbar__chip');
     if (chip && chip.dataset.key) {
-      const [fid, ...rest] = chip.dataset.key.split(':'), f = byId(fid); if (!f) return;
+      const [fid] = chip.dataset.key.split(':'), f = byId(fid); if (!f) return;
       const c = chipsOf(f, val[f.id]).find((x) => x.key === chip.dataset.key);
       const sib = chip.nextElementSibling || chip.previousElementSibling;
       setOne(f, c?.rest?.length ? c.rest : null);

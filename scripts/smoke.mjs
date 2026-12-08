@@ -15,32 +15,21 @@
     - the page opens and throws no error, nothing sticks out sideways
   Exits with 1 and a list of problems if anything is wrong.
 */
-import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
-import { join, dirname, extname, normalize } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { serve, origin } from './lib/serve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const only = process.argv.slice(2).find((a) => !a.startsWith('--'));
-const WORKERS = Number(process.env.SMOKE_WORKERS || 4);
+const WORKERS = Number(process.env.CHECK_WORKERS || 2);   // pages side by side (GitHub uses 4)
 
 let chromium;
 try { ({ chromium } = await import('playwright')); }
 catch { console.error('Playwright is not installed. Run:  npm install  then  npx playwright install chromium'); process.exit(2); }
 
 /* ---- a tiny static server for the repo root ---- */
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const server = createServer(async (req, res) => {
-  try {
-    let p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-    let file = join(ROOT, p);
-    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-    res.end(await readFile(file));
-  } catch { res.writeHead(404); res.end('not found'); }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${server.address().port}/playground/`;
+const server = await serve(ROOT);
+const BASE = `${origin(server)}/playground/`;
 
 /* ---- the routes, straight from the playground menu ---- */
 const { SECTIONS } = await import(pathToFileURL(join(ROOT, 'playground/nav.js')).href);

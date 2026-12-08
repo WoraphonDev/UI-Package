@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
-  Checks the six packages before they can reach npm. No browser, no installs, a few seconds.
+  Checks every package in packages/ before it can reach npm. No browser, no installs, a few seconds.
 
     npm run check:packages
 

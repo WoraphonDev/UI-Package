@@ -10,25 +10,14 @@
    Page Up / Page Down a month, Enter or Space picks the day. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp, uid, DAY, toN, dayParts as parts, toColor as colorOf, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-const DAY = 864e5;
-/** 'YYYY-MM-DD' (or a Date) → days since 1970. Dates only: the time of day is ignored. */
-const toN = (v) => {
-  if (v == null || v === '') return null;
-  if (typeof v === 'number') return Math.floor(v);
-  if (v instanceof Date) return Number.isNaN(+v) ? null : Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY;
-  const [y, m, d] = String(v).slice(0, 10).split('-').map(Number);
-  return y && m && d ? Date.UTC(y, m - 1, d) / DAY : null;
-};
-const parts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };
+/* days are counted from 1970 (toN: 'YYYY-MM-DD' or a Date → a day; dates only, the time of day is ignored) */
 /** Days since 1970 → a local Date at midnight (what the callbacks hand back). */
 const toDate = (n) => { const p = parts(n); return new Date(p.y, p.m, p.d); };
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const num = (v) => (v === null ? null : v == null || v === '' || !Number.isFinite(+v) ? 0 : +v);   // missing → 0, null → no data
-const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)' };
-const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : t && /^[#\w\s(),.%-]+$/.test(t) ? String(t) : 'var(--gk-accent)');
+const toColor = (t) => colorOf(t, 'var(--gk-accent)');
 const SUN = 19729;   // 2024-01-07, a Sunday (days since 1970)
 
 const WORDS = {
@@ -42,7 +31,6 @@ const WORDS = {
   summary: (label, from, to, total, best) => `${label}, ${from} to ${to}. Total ${total}.${best ? ` Busiest day: ${best}.` : ''}`,
   selected: (day) => `${day} picked`,
 };
-let uid = 0;
 
 /**
  * const hm = heatmap(el, {
@@ -67,7 +55,7 @@ export const heatmap = (el, opts = {}) => {
   const o = { data: [], end: null, weeks: 26, weekStart: 1, levels: 4, tone: 'accent', format: null, locale: 'en', words: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `gk-hmap${++uid}`;
+  const base = uid('gk-hmap');
   const nf = new Intl.NumberFormat(o.locale);
   const fmtV = (v) => (o.format ? String(o.format(v)) : nf.format(v));
   const dtf = (opt) => new Intl.DateTimeFormat(o.locale, { timeZone: 'UTC', ...opt });
@@ -150,7 +138,7 @@ export const heatmap = (el, opts = {}) => {
   const scroller = $('.gk-hmap__scroll'), grid = $('.gk-hmap__grid'), tip = $('.gk-hmap__tip'), sumEl = $(`#${base}-s`), live = $('[role="status"]');
   const cells = [...grid.querySelectorAll('.gk-hmap__cell:not(.gk-is-pad)')];
   const cellAt = new Map(cells.map((c) => [+c.dataset.n, c]));
-  const say = (t) => { live.textContent = ''; live.textContent = t; };
+  const say = (t) => speak(live, t);
 
   /* ---------- the summary and the key ---------- */
   const describe = () => {

@@ -11,9 +11,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, spinner } from '../index.js';
+import { speak, uid } from './util.js';
 
 const { g, RM, $$ } = M;
-const NS = 'http://www.w3.org/2000/svg';
 const WORDS = {
   title: 'Ad performance',
   impressions: 'Impressions',
@@ -108,7 +108,7 @@ export const adStats = (el, opts = {}) => {
   const $ = (s) => root.querySelector(s);
   const metricsEl = $('.gk-ads__metrics'), chartEl = $('.gk-ads__chart'), svg = $('svg'), tip = $('.gk-ads__tip');
   const fill = $('.gk-ads__track i'), track = $('.gk-ads__track'), actionsEl = $('.gk-ads__actions'), sr = $('.gk-ads__sr');
-  const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { if (!dead) sr.textContent = t; }); };
+  const say = (t) => speak(sr, t);
 
   /* ---------- numbers ---------- */
   const totals = () => {
@@ -174,7 +174,7 @@ export const adStats = (el, opts = {}) => {
     const ptsC = rows.map((r, i) => [G.x(i), G.yC(+r.clicks || 0)]);
     return { line, area, cline: smooth(ptsC), ptsI, ptsC };
   };
-  const gradId = `gk-ads-g${Math.random().toString(36).slice(2, 8)}`;
+  const gradId = uid('gk-ads-g');
   const drawChart = (animate) => {
     const rows = o.daily || [];
     chartEl.hidden = !o.chart || !rows.length;

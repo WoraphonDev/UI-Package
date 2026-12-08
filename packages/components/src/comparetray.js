@@ -10,7 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
-import { liveLine } from './busybtn.js';
+import { liveLine } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -152,7 +152,7 @@ export const compareTray = (el, opts = {}) => {
     if (!item || find(idOf(item)) >= 0) return false;
     if (items.length >= o.max) {
       showTray(true);
-      if (!RM()) M.shake(q('.gk-cmpt__in'));
+      M.shake(q('.gk-cmpt__in'));
       note(W.full(o.max)); say(W.full(o.max));
       o.onFull?.(item, api);
       return false;
@@ -166,7 +166,7 @@ export const compareTray = (el, opts = {}) => {
       // wait for the tray to be in place when it is just rising
       if (!wasShown && !RM()) { g.set(slot.querySelector('.gk-cmpt__pic'), { opacity: 0 }); g.delayedCall(0.3, () => { if (!dead && slot.isConnected) fly(fromEl, slot); }); } else fly(fromEl, slot);
     } else if (!RM()) g.from(slot, { scale: 0.8, opacity: 0, duration: 0.4, ease: 'back.out(2)', clearProps: 'all' });
-    if (!RM()) M.pop(q('.gk-cmpt__count'));
+    M.pop(q('.gk-cmpt__count'));
     say(W.added(item.title || '', items.length, o.max));
     changed();
     return true;

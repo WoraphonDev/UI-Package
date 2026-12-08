@@ -11,6 +11,7 @@
    late. With reduced motion the ring jumps instead of sweeping and the overtime pulse is off. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc, ring } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const H = 36e5, MIN = 6e4, S = 1e3, DAY = 864e5;
@@ -95,7 +96,7 @@ export const timeLeft = (el, opts = {}) => {
 
   const live = document.createElement('span');
   live.className = 'gk-tleft__sr'; live.setAttribute('aria-live', 'polite');
-  const say = (t) => { live.textContent = ''; setTimeout(() => { if (!dead) live.textContent = t; }, 60); };
+  const say = (t) => speak(live, t);
 
   const fmtEnd = () => {
     const d = new Date(end);
@@ -127,7 +128,7 @@ export const timeLeft = (el, opts = {}) => {
   const span = () => Math.max(1, end - start);
   const warnLine = () => (o.warnAt > 1 ? o.warnAt : o.warnAt * span());
   const drawRing = (f, animate) => {
-    f = Math.max(0, Math.min(1, f));
+    f = clamp(f, 0, 1);
     if (Math.abs(f - shownF) < 0.0005 && shownF >= 0) return;
     const from = shownF < 0 ? f : shownF; shownF = f;
     sweep?.kill(); sweep = null;
@@ -231,7 +232,7 @@ export const timeLeft = (el, opts = {}) => {
     get el() { return root; },
     get left() { return end - clock(); },
     get state() { return state; },
-    get fraction() { return Math.max(0, Math.min(1, (end - clock()) / span())); },
+    get fraction() { return clamp((end - clock()) / span(), 0, 1); },
     get label() { return spoken; },
     update(next = {}) {
       const rebuild = next.size !== undefined && next.size !== o.size;

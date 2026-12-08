@@ -30,8 +30,6 @@
 .ov-mrow { display: grid; grid-template-columns: 110px 1fr 44px; align-items: center; gap: 12px; font-size: 13px; color: var(--gk-muted); font-weight: 600; }
 .ov-mrow b { color: var(--gk-ink); text-align: right; font-variant-numeric: tabular-nums; }
 .ov-form .gk-seg { margin-bottom: 0; align-self: flex-start; }
-.gk-field.gk-is-invalid .gk-input { border-color: var(--gk-bad); box-shadow: 0 0 0 4px var(--gk-bad-soft); }
-.gk-field.gk-is-invalid .gk-field__hint { color: var(--gk-bad); }
 .ov-confirm { display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .ov-out { font-size: 13px; color: var(--gk-muted); }
 .ov-out b { color: var(--gk-ink); font-family: ui-monospace, "SF Mono", Menlo, monospace; }

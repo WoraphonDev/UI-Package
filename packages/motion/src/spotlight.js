@@ -30,6 +30,8 @@ export const spotlight = (group, opts = {}) => {
   if (!group) return { moveTo() {}, destroy() {} };
   const o = { items: null, size: 240, follow: 0.2, border: true, fill: true, focus: true, ...opts };
   const cards = o.items ? $$(o.items, typeof o.items === 'string' ? group : document) : [...group.children];
+  // destroy() takes off only the classes added here (markup that already had them keeps them)
+  const hadGroup = group.classList.contains('gk-spotlight'), hadCard = cards.map((c) => c.classList.contains('gk-spotlight__card'));
   group.classList.add('gk-spotlight');
   group.classList.toggle('gk-spotlight--no-ring', !o.border);
   group.classList.toggle('gk-spotlight--no-fill', !o.fill);
@@ -85,8 +87,9 @@ export const spotlight = (group, opts = {}) => {
       removeEventListener('scroll', rescroll, { capture: true });
       removeEventListener('resize', rescroll);
       group.classList.remove('gk-is-lit', 'gk-spotlight--no-ring', 'gk-spotlight--no-fill');
+      if (!hadGroup) group.classList.remove('gk-spotlight');
       group.style.removeProperty('--gk-spot-size');
-      cards.forEach((c) => { c.style.removeProperty('--gk-spot-x'); c.style.removeProperty('--gk-spot-y'); });
+      cards.forEach((c, i) => { c.style.removeProperty('--gk-spot-x'); c.style.removeProperty('--gk-spot-y'); if (!hadCard[i]) c.classList.remove('gk-spotlight__card'); });
     },
   };
 };

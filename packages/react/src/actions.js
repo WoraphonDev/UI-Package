@@ -7,25 +7,13 @@
    clicks and the little shows. The parts the vanilla code changes later (aria-pressed, the count, the
    "On / Off" line…) are drawn once from the first value and never redrawn by React, so the two never fight;
    value changes go through the handle (set(), setCount()). SpeedDial, Typing and SwipeConfirm are mounted pieces.
-   QtyButton, ToggleGroup, FollowButton and ResendButton draw the vanilla builder's own HTML (see useMarkup below);
+   QtyButton, ToggleGroup, FollowButton and ResendButton draw the vanilla builder's own HTML (see useMarkup in internal.js);
    BackToTop makes its own floating button, like a portal; GlowButton is a plain button with the glow classes. */
 import { forwardRef, useEffect, useId, useImperativeHandle, useReducer, useRef } from 'react';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, mounted, changedOnly, same, useLatest, useIsoLayoutEffect } from './core.js';
-
-/* A ref value that stays the same object and forwards to the live vanilla handle (its methods and `el`). */
-function useHandleRef(ref, cur) {
-  const proxy = useRef(null);
-  if (!proxy.current) {
-    proxy.current = new Proxy({}, {
-      get(_, k) { const x = cur.current; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
-      has(_, k) { const x = cur.current; return !!x && k in x; },
-    });
-  }
-  useImperativeHandle(ref, () => proxy.current, []);
-  return proxy.current;
-}
+import { useHandleRef, useMarkup, splitAttrs, deref } from './internal.js';
 
 const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
@@ -33,7 +21,7 @@ const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-
 const withVar = (name, c, style) => (c ? { [name]: c, ...style } : style);
 const wordsKey = (w) => JSON.stringify(w || {});   // the text words (functions are read live or ignored)
 
-/* ------------------------------------------------------------------ LikeButton */
+/* ---------- LikeButton ---------- */
 const LK_WORDS = { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` };
 const LK_KINDS = ['heart', 'star', 'bookmark'];
 const lkPath = {};   // the outline of each kind, read from likeBtn() so it never drifts from the vanilla one
@@ -62,7 +50,7 @@ export const LikeButton = forwardRef(function LikeButton({ kind, pressed, defaul
   const btn = useRef(null), cur = useRef(null), prevCount = useRef(count);
   const latest = useLatest({ onChange, format, controlled });
   const [, force] = useReducer((x) => x + 1, 0);
-  const proxy = useHandleRef(ref, cur);
+  const proxy = useHandleRef(ref, () => cur.current);
 
   /* what React draws for the parts likeButton() changes later: the first value, kept until the shape changes */
   const snap = useRef(null);
@@ -107,7 +95,7 @@ export const LikeButton = forwardRef(function LikeButton({ kind, pressed, defaul
   ]);
 });
 
-/* ------------------------------------------------------------------ BellSwitch */
+/* ---------- BellSwitch ---------- */
 const NB_WORDS = { label: 'Notifications', on: 'On', off: 'Off' };
 const nbSvg = {};   // the bell drawing from bellBtn(), on and off (library geometry, no app data)
 const bellSvg = (on) => (nbSvg[on] ??= /<svg[\s\S]*<\/svg>/.exec(C.bellBtn({ on, iconOnly: true }))?.[0] ?? '');
@@ -126,7 +114,7 @@ export const BellSwitch = forwardRef(function BellSwitch({ on, defaultOn = false
   const btn = useRef(null), cur = useRef(null);
   const latest = useLatest({ onChange, controlled });
   const [, force] = useReducer((x) => x + 1, 0);
-  const proxy = useHandleRef(ref, cur);
+  const proxy = useHandleRef(ref, () => cur.current);
 
   const snap = useRef(null);
   if (!snap.current || snap.current.shape !== shape) {
@@ -165,7 +153,7 @@ export const BellSwitch = forwardRef(function BellSwitch({ on, defaultOn = false
 /** The same component as BellSwitch, under the name of the vanilla builder bellBtn(). */
 export const BellButton = BellSwitch;
 
-/* ------------------------------------------------------------------ PayButton */
+/* ---------- PayButton ---------- */
 const PAY_WORDS = { label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again' };
 const PAY_STATES = ['gk-is-busy', 'gk-is-done', 'gk-is-failed'];
 
@@ -180,7 +168,7 @@ export const PayButton = forwardRef(function PayButton({ label, variant = 'dark'
   const W = { ...PAY_WORDS, ...words };
   const btn = useRef(null), cur = useRef(null);
   const latest = useLatest({ onPay, onDone, onFail });
-  const proxy = useHandleRef(ref, cur);
+  const proxy = useHandleRef(ref, () => cur.current);
   const cls = cx('gk-btn', variant && 'gk-btn--' + variant, size && 'gk-btn--' + size, block && 'gk-btn--block', 'gk-pay', className);
 
   useIsoLayoutEffect(() => {
@@ -212,7 +200,7 @@ export const PayButton = forwardRef(function PayButton({ label, variant = 'dark'
     h('span', { className: 'gk-pay__card', 'aria-hidden': true }));
 });
 
-/* ------------------------------------------------------------------ SpeedDial */
+/* ---------- SpeedDial ---------- */
 /**
  * <SpeedDial actions={[{ id: 'booking', label: 'New booking', icon: 'calendar' }, …]} onSelect={(a) => go(a.id)} />
  * Same as speedDial(el, options): the + turns into an × and the actions spring out. New `actions` are swapped in
@@ -225,7 +213,7 @@ export const SpeedDial = mounted('SpeedDial', C.speedDial, {
   },
 });
 
-/* ------------------------------------------------------------------ Typing */
+/* ---------- Typing ---------- */
 /**
  * <Typing visible={othersTyping} names={['Pim']} />
  * Same as typing(el, options): three bouncing dots in a bubble with "Pim is typing…". `visible` shows / hides it
@@ -240,7 +228,7 @@ export const Typing = mounted('Typing', C.typing, {
   },
 });
 
-/* ------------------------------------------------------------------ CopyButton */
+/* ---------- CopyButton ---------- */
 const CP_WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
 const cpFace = () => h('span', { className: 'gk-copy__icon', 'aria-hidden': true },
   h('span', { className: 'gk-copy__a' }, h(Icon, { name: 'copy' })),
@@ -256,7 +244,7 @@ export const CopyButton = forwardRef(function CopyButton({ text = '', label, ico
   const L = label ?? (iconOnly ? W.label : W.copy);
   const btn = useRef(null), cur = useRef(null);
   const latest = useLatest({ text, onCopy, onError });
-  useHandleRef(ref, cur);
+  useHandleRef(ref, () => cur.current);
   useIsoLayoutEffect(() => {
     const x = C.copyButton(btn.current, {
       reset, words,
@@ -285,22 +273,15 @@ export const CopyField = forwardRef(function CopyField({ text = '', label, mono 
     h(CopyButton, { ref, text, iconOnly: true, size: 'sm', label: label ?? { ...CP_WORDS, ...words }.label, words, onCopy }));
 });
 
-/* ------------------------------------------------------------------ markup pieces drawn from a builder's HTML */
+/* ---------- markup pieces drawn from a builder's HTML ---------- */
 /* QtyButton, ToggleGroup, FollowButton and ResendButton put the vanilla builder's own HTML (qtyBtn(), toggleGroupHtml()…)
    inside a display: contents box that React owns, so they render on the server, and the vanilla code wires that very
    markup on mount. The HTML is drawn from the props of the first render and drawn again only when `shape` changes
    (the few props the vanilla code cannot change in place); every other change goes through the handle (update(),
    set()), so React and the vanilla code never write to the same nodes. Anything the vanilla code adds next to its
    button (ResendButton's status line) stays inside the box. */
-const isAttr = (k) => k === 'id' || k === 'title' || k === 'role' || k.startsWith('aria-') || k.startsWith('data-');
-const attrText = (a) => Object.entries(a).filter(([, v]) => v != null && v !== false)
-  .map(([k, v]) => (v === true ? k : `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`)).join(' ');
 /** props → [options (undefined left out), the builder's attrs text for id / title / role / aria-* / data-*]. */
-const optsAndAttrs = (props) => {
-  const o = {}, a = {};
-  for (const k in props) { const v = props[k]; if (isAttr(k)) a[k] = v; else if (v !== undefined) o[k] = v; }
-  return [o, attrText(a) || undefined];
-};
+const optsAndAttrs = (props) => splitAttrs(props, ['id', 'title', 'role']);
 /** The options that changed (functions never count; a prop that went away comes back as undefined), or null. */
 const diff = (next, prev) => {
   let out = null;
@@ -308,28 +289,10 @@ const diff = (next, prev) => {
   return out;
 };
 
-/**
- * The shared part of the markup pieces. html(handle | null) → the builder's HTML (handle: the live one when the shape
- * changes, so the new HTML starts from the current state); bind(el, ref) → handle, run on mount and for every new
- * shape; sync(handle) after every render. Returns the element to render.
- */
-function useMarkup(ref, name, shape, html, bind, sync) {
-  const box = useRef(null), cur = useRef(null);
-  const proxy = useHandleRef(ref, cur);
-  const snap = useRef(null);
-  if (!snap.current || snap.current.shape !== shape) snap.current = { shape, html: html(cur.current) };
-  useIsoLayoutEffect(() => {
-    const x = bind(box.current.firstElementChild, proxy);
-    cur.current = x;
-    return () => { if (cur.current === x) cur.current = null; x?.destroy(); };
-  }, [shape]);
-  useIsoLayoutEffect(() => { if (cur.current) sync(cur.current); });
-  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': name, dangerouslySetInnerHTML: { __html: snap.current.html } });
-}
 /** format(n) read from the latest props (default n.toLocaleString()). */
 const liveFormat = (latest) => (n) => { const f = latest.current.format; return f ? String(f(n)) : n.toLocaleString(); };
 
-/* ------------------------------------------------------------------ QtyButton */
+/* ---------- QtyButton ---------- */
 /**
  * <QtyButton item="Helmet" max={stock} value={qty} onChange={setQty} />
  * Same markup as qtyBtn(options), wired by qtyButton(): "Add" stretches open into − 1 + (the number rolls), at the
@@ -357,7 +320,7 @@ export const QtyButton = forwardRef(function QtyButton({ value, defaultValue, on
     });
 });
 
-/* ------------------------------------------------------------------ SwipeConfirm */
+/* ---------- SwipeConfirm ---------- */
 /**
  * <SwipeConfirm label="Slide to return the bike" tone="good" onConfirm={() => api.returnBike(id)} resetAfter={2000} />
  * Same as swipeConfirm(el, options): drag the handle to the end (or hold Space); onConfirm(handle) may return a promise
@@ -373,7 +336,7 @@ export const SwipeConfirm = mounted('SwipeConfirm', C.swipeConfirm, {
   },
 });
 
-/* ------------------------------------------------------------------ ToggleGroup */
+/* ---------- ToggleGroup ---------- */
 const tgList = (v, multiple) => {
   if (multiple) return (Array.isArray(v) ? v : v == null || v === '' ? [] : [v]).map(String).sort();
   const one = Array.isArray(v) ? v[0] : v;
@@ -406,7 +369,7 @@ export const ToggleGroup = forwardRef(function ToggleGroup({ value, defaultValue
     });
 });
 
-/* ------------------------------------------------------------------ FollowButton */
+/* ---------- FollowButton ---------- */
 /**
  * <FollowButton name={shop.name} count={shop.followers} following={on} onChange={(on, n) => { setOn(on); return api.follow(shop.id, on); }} />
  * Same markup as followBtn(options), wired by followButton(): "Follow" → "Following" with a drawn tick, "Unfollow" on
@@ -436,7 +399,7 @@ export const FollowButton = forwardRef(function FollowButton({ following, defaul
     });
 });
 
-/* ------------------------------------------------------------------ ResendButton */
+/* ---------- ResendButton ---------- */
 /**
  * <ResendButton seconds={30} startCounting onResend={() => api.sendOtp(phone)} />
  * Same markup as resendBtn(options), wired by resendButton(): after a press it rests ("Resend in 0:30", the digits
@@ -473,9 +436,7 @@ export const ResendButton = forwardRef(function ResendButton({ startCounting = f
     });
 });
 
-/* ------------------------------------------------------------------ BackToTop */
-/** A ref object → its element; anything else (an element, a selector, window) as it is. */
-const deref = (x) => (x && typeof x === 'object' && !(typeof Node !== 'undefined' && x instanceof Node) && x !== globalThis && 'current' in x ? x.current : x);
+/* ---------- BackToTop ---------- */
 /**
  * <BackToTop />                         the page: fixed in the corner of the window
  * <BackToTop target={listRef} />        a scrolling box (its parent should be position: relative)
@@ -487,7 +448,7 @@ const deref = (x) => (x && typeof x === 'object' && !(typeof Node !== 'undefined
 export const BackToTop = forwardRef(function BackToTop({ target, container, focusTo, onTop, ...opts }, ref) {
   const cur = useRef(null), hd = useRef(null);
   const latest = useLatest({ onTop });
-  const proxy = useHandleRef(ref, hd);
+  const proxy = useHandleRef(ref, () => hd.current);
   useEffect(() => {   // after every render, when every ref is set: make it, or apply what changed
     const t = deref(target) ?? null, c = deref(container) ?? null;
     const o = { ...opts, focusTo: deref(focusTo) ?? null };
@@ -505,7 +466,7 @@ export const BackToTop = forwardRef(function BackToTop({ target, container, focu
   return null;
 });
 
-/* ------------------------------------------------------------------ GlowButton */
+/* ---------- GlowButton ---------- */
 /**
  * <GlowButton variant="primary" icon="sparkle">Book now</GlowButton>     <GlowButton soft follow>Upgrade</GlowButton>
  * The same button as glowBtn(label, options): a streak of light laps the edge and a halo shows on hover / focus

@@ -10,6 +10,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
 import { typing as typingDots } from './typing.js';
+import { uid } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -17,7 +18,6 @@ const WORDS = {
   sending: 'Sending…', sent: 'Sent', read: 'Read', failed: 'Not sent', retry: 'Retry', you: 'You',
 };
 const TICK = '<svg viewBox="0 0 26 24" aria-hidden="true" focusable="false"><path class="gk-chat__t1" d="m2 12.5 4.5 4.5L16 7.5" pathLength="1"/><path class="gk-chat__t2" d="m10 15.5 1.5 1.5L21 7.5" pathLength="1"/></svg>';
-let uid = 0;
 
 /**
  * const c = chat(el, {
@@ -40,7 +40,7 @@ export const chat = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const people = Array.isArray(o.people) ? Object.fromEntries(o.people.map((p) => [p.id, p])) : { ...o.people };
   const fmt = o.time || ((d) => d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-  let msgs = [], dead = false, ids = 0;
+  let msgs = [], dead = false;
 
   el.innerHTML = `<div class="gk-chat${o.avatars ? '' : ' gk-chat--plain'}"><div class="gk-chat__scroll"><ol class="gk-chat__log" role="log" aria-live="polite" aria-label="${esc(W.log)}"></ol>`
     + `<div class="gk-chat__typing"></div></div>`
@@ -104,7 +104,7 @@ export const chat = (el, opts = {}) => {
 
   const add = (m, { animate = true } = {}) => {
     if (dead || !m) return api;
-    const msg = { status: m.from === o.me ? 'sent' : undefined, time: new Date(), ...m, id: m.id ?? `m${++uid}-${++ids}` };
+    const msg = { status: m.from === o.me ? 'sent' : undefined, time: new Date(), ...m, id: m.id ?? uid('m') };
     const follow = atEnd() || mine(msg);
     msgs.push(msg);
     log.insertAdjacentHTML('beforeend', rowHTML(msg));
@@ -134,7 +134,7 @@ export const chat = (el, opts = {}) => {
       if (s === 'sent') g.fromTo(st.querySelector('.gk-chat__t1'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out', clearProps: 'strokeDashoffset' });
       if (s === 'read') g.fromTo(st.querySelector('.gk-chat__t2'), { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, ease: 'power2.out', clearProps: 'strokeDashoffset' });
     }
-    if (s === 'failed' && !RM()) M.shake(row.querySelector('.gk-chat__bubble'));
+    if (s === 'failed') M.shake(row.querySelector('.gk-chat__bubble'));
     return api;
   };
   const deliver = async (m) => {
@@ -151,7 +151,7 @@ export const chat = (el, opts = {}) => {
   const send = (text) => {
     const t = String(text ?? '').trim();
     if (!t || dead) return Promise.resolve(false);
-    const m = { id: `m${++uid}-${++ids}`, from: o.me, text: t, time: new Date(), status: o.onSend ? 'sending' : 'sent' };
+    const m = { id: uid('m'), from: o.me, text: t, time: new Date(), status: o.onSend ? 'sending' : 'sent' };
     add(m);
     return o.onSend ? deliver(msgs[msgs.length - 1]) : Promise.resolve(true);
   };

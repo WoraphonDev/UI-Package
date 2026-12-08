@@ -1,7 +1,7 @@
 /* Delete: the bin on the button opens its lid and eats its own label. Each letter hops in an
    arc into the bin, the bin gulps as it lands, the lid snaps shut with a bounce, the bin chews,
    and the new label ("Deleted") rises in. After a moment the word comes back. */
-import { g, RM, $$ } from './core.js';
+import { g, RM, $$, esc } from './core.js';
 
 /* A bin drawn in two parts so the lid can open on its left hinge. */
 const BIN = `<svg class="gk-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -19,7 +19,6 @@ const parts = (btn) => {
   }
   return { svg, lid: svg.querySelector('.gk-bin__lid'), body: svg.querySelector('.gk-bin__body'), label: btn.querySelector(':scope > span:not(.gk-bin__sr)') };
 };
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
 /** Width change without a jump: run fn (which changes the text), then tween from the old width to the new. */
 const keepWidth = (btn, fn, duration = 0.4) => {
@@ -41,7 +40,7 @@ export const binEat = (btn, { done = 'Deleted', order = 'first', chew = true, ba
   btn.__eating = true; btn.__binText ??= label.textContent; btn.classList.add('gk-bin-eat');
   btn.setAttribute('aria-disabled', 'true');
   const word = btn.__binText;
-  const finish = () => { btn.classList.add('gk-is-eaten'); onDone?.(btn); if (back > 0) g.delayedCall(back, () => reset(btn)); };
+  const finish = () => { btn.classList.add('gk-is-eaten'); onDone?.(btn); if (back > 0) btn.__binBack = g.delayedCall(back, () => reset(btn)); };
   const showDone = () => keepWidth(btn, () => { label.textContent = done; });
 
   if (RM()) { showDone(); finish(); return g.timeline(); }
@@ -84,6 +83,7 @@ export const binEat = (btn, { done = 'Deleted', order = 'first', chew = true, ba
 export const reset = (btn) => {
   btn = $$(btn)[0]; if (!btn || !btn.__binText) return g.timeline();
   const { svg, lid, label } = parts(btn);
+  btn.__binBack?.kill(); btn.__binBack = null;   // a reset by hand cancels the one still waiting
   g.killTweensOf([btn, svg, lid, label]);
   const end = () => { btn.__eating = false; btn.classList.remove('gk-is-eaten'); btn.removeAttribute('aria-disabled'); label.removeAttribute('aria-label'); };
   if (RM()) { keepWidth(btn, () => { label.textContent = btn.__binText; }); end(); return g.timeline(); }

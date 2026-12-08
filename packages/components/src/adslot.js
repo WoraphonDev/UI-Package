@@ -12,13 +12,14 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { sig } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const WORDS = { ad: 'Ad', sponsored: 'Sponsored', loading: 'Loading ad', advertise: 'Advertise here', advertiseSub: 'Your brand in front of people ready to rent' };
 const SIZES = {
   leaderboard: [728, 90], 'mobile-banner': [320, 100], rectangle: [300, 250], skyscraper: [300, 600], billboard: [970, 250],
 };
-const sizeOf = (s) => (s && typeof s === 'object' ? 'custom' : SIZES[s] || s === 'infeed' ? s : 'rectangle');
+const sizeOf = (s) => (s && typeof s === 'object' ? 'custom' : (SIZES[s] || s === 'infeed') ? s : 'rectangle');
 const SEL_LINK = 'a[href]';
 
 /**
@@ -216,7 +217,6 @@ export const adSlot = (el, opts = {}) => {
     /** Change options. A new size, label or words redraws the frame and asks again; a new load / fallback / callback
         is only kept for next time (call reload() to use it now), so passing a fresh function on every render is fine. */
     update(next = {}) {
-      const sig = (x) => JSON.stringify(x, (k, v) => (typeof v === 'function' ? String(v) : v));
       const redraw = ['size', 'label', 'words'].some((k) => k in next && sig(next[k]) !== sig(o[k]));
       Object.assign(o, next);
       W = { ...WORDS, ...o.words };

@@ -8,10 +8,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { given, r2 } from './util.js';
 
 const { g, RM, $$ } = M;
-/** Options left undefined (e.g. a wrapper passing every prop) keep their defaults. */
-const given = (x) => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v !== undefined));
 const WORDS = {
   title: 'Price details', unit: 'day', units: 'days',
   base: (rate, n, unit) => `${rate} × ${n} ${unit}`,
@@ -21,7 +20,6 @@ const WORDS = {
   save: (amount) => `You save ${amount}`,
   coupon: 'Coupon code', apply: 'Apply', couponBad: 'That code does not work', couponOk: (code) => `${code} applied`, removeCoupon: 'Remove coupon',
 };
-const round2 = (n) => Math.round(n * 100) / 100;
 
 /**
  * const sum = priceSummary(el, {
@@ -46,7 +44,7 @@ export const priceSummary = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   let o = { rate: 0, units: 1, extras: [], toggleExtras: false, discount: null, fee: 0, deposit: 0, depositMode: 'separate', coupon: null,
-    format: (n) => n.toLocaleString(), round: round2, title: true, saving: true, ...given(opts) };
+    format: (n) => n.toLocaleString(), round: r2, title: true, saving: true, ...given(opts) };
   let W = { ...WORDS, ...o.words };
   let extras = (o.extras || []).map((x) => ({ per: 'unit', ...x, id: String(x.id), on: x.on !== false }));
   let applied = null;                     // { code, discount } from the coupon field

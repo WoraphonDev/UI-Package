@@ -8,6 +8,7 @@
    slice as an option ("Coffee: $2,480, 43%"), the data as a hidden table and the picked slice read out. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { r2, decimals, money, uid, autoColor, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
@@ -23,15 +24,8 @@ const WORDS = {
   cleared: 'Nothing picked',
   part: 'Part', value: 'Value', share: 'Share',   // headings of the hidden table
 };
-const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)', muted: 'var(--gk-muted)' };
-const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const AUTO = ['var(--gk-accent)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-sky)', 'var(--gk-hue-green)', 'var(--gk-hue-violet)', 'var(--gk-hue-slate)'];
-const toColor = (t, k) => (!t ? AUTO[k % AUTO.length] : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
-let uid = 0;
 
 const lerp = (a, b, p) => a + (b - a) * p;
-const r2 = (v) => Math.round(v * 100) / 100;
-const decimals = (v) => { const s = String(v), i = s.indexOf('.'); return i < 0 ? 0 : Math.min(2, s.length - i - 1); };
 
 /**
  * const d = donut(el, {
@@ -56,7 +50,7 @@ export const donut = (el, opts = {}) => {
   const o = { data: [], size: 200, thickness: 26, gap: 3, legend: 'right', sort: false, format: null, centre: null, words: null, label: '', onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `gk-dnt${++uid}`, name = o.label || W.label;
+  const base = uid('gk-dnt'), name = o.label || W.label;
   const SZ = Math.max(80, +o.size || 200), LIFT = Math.max(4, Math.round(SZ * 0.035));
   const cx = SZ / 2, ro = SZ / 2 - LIFT - 2, ri = Math.max(0, ro - Math.max(4, +o.thickness || 26));
   const gap = Math.max(0, +o.gap || 0);
@@ -73,10 +67,10 @@ export const donut = (el, opts = {}) => {
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
   const svg = $('.gk-dnt__svg'), slicesG = $('.gk-dnt__slices'), legend = $('.gk-dnt__legend');
   const valEl = $('.gk-dnt__val'), labEl = $('.gk-dnt__lab'), table = $('table.gk-dnt__sr'), live = $('[role="status"]');
-  const say = (t) => { live.textContent = ''; live.textContent = t; };
+  const say = (t) => speak(live, t);
 
   /* ---------- model ---------- */
-  const fmt = (v) => (o.format ? String(o.format(v)) : Number(v).toLocaleString());
+  const fmt = money(o);
   const prep = (data) => {
     const list = (data || []).map((d, k) => ({ label: String(d.label ?? `Part ${k + 1}`), value: Math.max(0, Number.isFinite(+d.value) ? +d.value : 0), tone: d.tone ?? d.color ?? null }));
     const dir = o.sort === 'asc' ? 1 : o.sort ? -1 : 0;
@@ -84,7 +78,7 @@ export const donut = (el, opts = {}) => {
   };
   let S = [], ci = 0;
   const make = (d) => {
-    const s = { label: d.label, value: d.value, color: toColor(d.tone, ci++), leaving: false, f0: 0, f1: 0, t0: 0, t1: 0, rev: { k: 0 }, lift: { v: 0, to: 0 } };
+    const s = { label: d.label, value: d.value, color: autoColor(d.tone, ci++), leaving: false, f0: 0, f1: 0, t0: 0, t1: 0, rev: { k: 0 }, lift: { v: 0, to: 0 } };
     s.el = document.createElementNS(NS, 'path');
     s.el.setAttribute('class', 'gk-dnt__slice');
     s.el.setAttribute('role', 'option');
@@ -293,7 +287,7 @@ export const donut = (el, opts = {}) => {
     const old = S.slice(), used = new Set(), order = [];
     items.forEach((d) => {
       let s = old.find((x) => x.label === d.label && !used.has(x));
-      if (s) { s.value = d.value; s.leaving = false; if (d.tone != null) { s.color = toColor(d.tone, 0); s.el.style.setProperty('--gk-c', s.color); } }
+      if (s) { s.value = d.value; s.leaving = false; if (d.tone != null) { s.color = autoColor(d.tone, 0); s.el.style.setProperty('--gk-c', s.color); } }
       else { s = make(d); s.isNew = true; if (played) s.rev.k = 1; }
       used.add(s); order.push(s);
     });

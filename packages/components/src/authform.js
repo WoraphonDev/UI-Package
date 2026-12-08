@@ -11,6 +11,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { passwordMeter, passwordToggle } from './password.js';
+import { EMAIL, uid } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -29,8 +30,6 @@ const WORDS = {
   meter: null,                 // words for the strength meter (see passwordMeter)
 };
 const ORDER = ['name', 'email', 'password', 'confirm'];
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-let uid = 0;
 
 const txt = (w, ...a) => (typeof w === 'function' ? w(...a) : w);
 const describe = (el, id, add) => {
@@ -63,7 +62,7 @@ export const authForm = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const V = { name: '', email: '', remember: true, ...o.values };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const id = `gk-auth${++uid}`;
+  const id = uid('gk-auth');
 
   const field = (k, type, auto, extra = '') => `<div class="gk-field gk-auth__field" data-f="${k}"><label for="${id}-${k}">${esc(W[k])}</label>`
     + `<input class="gk-input" id="${id}-${k}" name="${k}" type="${type}" autocomplete="${auto}"${extra}>`
@@ -96,7 +95,7 @@ export const authForm = (el, opts = {}) => {
   const live = (k) => !!inputs[k] && (k === 'email' || k === 'password' || mode === 'up');
 
   /* ---------- small motions ---------- */
-  const say = (t, tone = '') => {
+  const note = (t, tone = '') => {
     msg.textContent = t;
     msg.className = `gk-auth__msg${tone ? ` gk-is-${tone}` : ''}`;
     g.killTweensOf(msg);
@@ -180,7 +179,7 @@ export const authForm = (el, opts = {}) => {
     const pw = inputs.password;
     pw.autocomplete = up ? 'new-password' : 'current-password';
     pw.placeholder = up ? W.newPasswordPh : '';
-    clearErrs(); say('');
+    clearErrs(); note('');
     if (up && o.meter && !meter) {
       const mo = typeof o.meter === 'object' ? o.meter : {};
       meter = passwordMeter(pw, { ...mo, reveal: false, panel: meterWrap, words: { ...mo.words, ...W.meter } });
@@ -213,26 +212,26 @@ export const authForm = (el, opts = {}) => {
     const errs = findErrs(), bad = ORDER.filter((k) => errs[k]);
     ORDER.forEach((k) => live(k) && setErr(k, errs[k] || ''));
     if (bad.length) {
-      say(txt(W.invalid, bad.length), 'bad');
+      note(txt(W.invalid, bad.length), 'bad');
       M.shake(form);
       inputs[bad[0]].focus();
       return;
     }
     const m = mode, v = values();
-    if (!o.onSubmit) { say(m === 'up' ? W.doneUp : W.doneIn, 'good'); return; }
-    setBusy(true); say(m === 'up' ? W.busyUp : W.busyIn);
+    if (!o.onSubmit) { note(m === 'up' ? W.doneUp : W.doneIn, 'good'); return; }
+    setBusy(true); note(m === 'up' ? W.busyUp : W.busyIn);
     try {
       const r = await o.onSubmit(v, m, api);
       if (ac.signal.aborted) return;
       setBusy(false);
       if (r === false) throw new Error('');
-      say(typeof r === 'string' && r ? r : m === 'up' ? W.doneUp : W.doneIn, 'good');
+      note(typeof r === 'string' && r ? r : m === 'up' ? W.doneUp : W.doneIn, 'good');
     } catch (err) {
       if (ac.signal.aborted) return;
       setBusy(false);
       const text = (typeof err === 'string' ? err : err?.message) || W.failed;
       const k = err?.field;
-      say(text, 'bad');
+      note(text, 'bad');
       M.shake(form);
       if (k && live(k)) { setErr(k, text); inputs[k].focus(); }
     }
@@ -254,7 +253,7 @@ export const authForm = (el, opts = {}) => {
     if (!bad.length) return;
     const errs = findErrs();
     bad.forEach((x) => setErr(x, errs[x] || ''));
-    if (!ORDER.some((x) => inputs[x]?.getAttribute('aria-invalid') === 'true') && msg.classList.contains('gk-is-bad')) say('');
+    if (!ORDER.some((x) => inputs[x]?.getAttribute('aria-invalid') === 'true') && msg.classList.contains('gk-is-bad')) note('');
   });
   if (check) on(check, 'click', () => { if (busy) return; check.setAttribute('aria-checked', check.getAttribute('aria-checked') !== 'true'); M.pop(check); });
   if (forgotEl && forgotEl.tagName === 'BUTTON') on(forgotEl, 'click', () => o.onForgot?.(inputs.email.value.trim(), api));
@@ -268,7 +267,7 @@ export const authForm = (el, opts = {}) => {
     setError: (k, text) => { if (live(k)) setErr(k, text || ''); },
     reset() {
       if (busy) return;
-      form.reset(); clearErrs(); say('');
+      form.reset(); clearErrs(); note('');
       if (check) check.setAttribute('aria-checked', !!V.remember);
       eye?.show(false); meter?.check();
     },

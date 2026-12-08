@@ -9,6 +9,7 @@
    and each point read out as the crosshair moves. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp, r2, money, uid, autoColor, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
@@ -24,15 +25,8 @@ const WORDS = {
   range: (name, first, last, lo, hi) => `${name} goes from ${first} to ${last}, lowest ${lo}, highest ${hi}`,
   summary: (label, n, parts) => `${label}. ${n} points. ${parts.join('. ')}.`,
 };
-const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)', ink: 'var(--gk-ink-2)', muted: 'var(--gk-muted)' };
-const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const AUTO = ['var(--gk-accent)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-sky)', 'var(--gk-hue-violet)', 'var(--gk-hue-green)'];
-const toColor = (t, k) => (!t ? AUTO[k % AUTO.length] : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
-let uid = 0;
 
 const lerp = (a, b, p) => a + (b - a) * p;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const r2 = (v) => Math.round(v * 100) / 100;
 const num = (v) => (v == null || v === '' || !Number.isFinite(+v) ? null : +v);
 const norm = (data, n) => Array.from({ length: n }, (_, i) => num(data?.[i]));
 
@@ -120,10 +114,10 @@ export const lineChart = (el, opts = {}) => {
   const o = { labels: [], series: [], area: true, smooth: true, stacked: false, height: 240, yMin: null, yMax: null, ticks: 4,
     format: null, axisFormat: null, grid: true, dots: 'hover', tooltip: true, legend: true, label: '', words: null, onPoint: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const fmt = (v) => (v == null ? W.none : o.format ? String(o.format(v)) : Number(v).toLocaleString());
+  const show = money(o), fmt = (v) => (v == null ? W.none : show(v));
   const afmt = (v) => (o.axisFormat ? String(o.axisFormat(v)) : fmt(v));
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
-  const base = `gk-lc${++uid}`, name = o.label || W.label;
+  const base = uid('gk-lc'), name = o.label || W.label;
 
   el.innerHTML = `<div class="gk-lc${o.stacked ? ' gk-lc--stacked' : ''}${o.grid ? '' : ' gk-lc--nogrid'}">`
     + `${o.legend ? '<div class="gk-lc__legend"></div>' : ''}`
@@ -137,7 +131,7 @@ export const lineChart = (el, opts = {}) => {
   const legend = $('.gk-lc__legend'), plot = $('.gk-lc__plot'), svg = $('.gk-lc__svg'), defs = $('defs'), clipRect = $('clipPath rect');
   const gridG = $('.gk-lc__grid'), xsG = $('.gk-lc__xs'), ser = $('.gk-lc__ser'), baseLine = $('.gk-lc__base'), cross = $('.gk-lc__cross'), hds = $('.gk-lc__hds');
   const tip = $('.gk-lc__tip'), table = $('table.gk-lc__sr'), live = $('[role="status"]');
-  const say = (t) => { live.textContent = ''; live.textContent = t; };
+  const say = (t) => speak(live, t);
 
   /* ---------- model ---------- */
   let labels = (o.labels || []).map(String);
@@ -145,7 +139,7 @@ export const lineChart = (el, opts = {}) => {
   let ci = 0, gid = 0;
   const make = (d, k) => {
     const n = labels.length;
-    const s = { name: String(d.name ?? `Series ${k + 1}`), color: toColor(d.tone ?? d.color, ci++), on: !d.hidden, leaving: false,
+    const s = { name: String(d.name ?? `Series ${k + 1}`), color: autoColor(d.tone ?? d.color, ci++), on: !d.hidden, leaving: false,
       b: norm(d.data, n), a: null, va: d.hidden ? 0 : 1, vb: d.hidden ? 0 : 1, py: [] };
     s.a = s.b.slice();
     s.gid = `${base}-g${++gid}`;
@@ -500,11 +494,11 @@ export const lineChart = (el, opts = {}) => {
 
   let lastW = Math.round(plot.clientWidth), rz = 0;
   const relayout = () => { killIntro(); layout(); if (!tween) lA = lB; draw(); };
-  const ro = new ResizeObserver(() => {
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
     cancelAnimationFrame(rz);
     rz = requestAnimationFrame(() => { const w = Math.round(plot.clientWidth); if (!w || w === lastW) return; lastW = w; relayout(); });
-  });
-  ro.observe(plot);
+  }) : null;
+  ro?.observe(plot);
   document.fonts?.ready.then(() => { if (ac.signal.aborted) return; layout(); if (!tween) lA = lB; draw(); });   // labels measured with the real font
 
   const api = {
@@ -523,7 +517,7 @@ export const lineChart = (el, opts = {}) => {
             if (s) {
               s.leaving = false; s.b = norm(d.data, n);
               if (d.hidden != null) s.on = !d.hidden;
-              if (d.tone != null || d.color != null) { s.color = toColor(d.tone ?? d.color, 0); paintColor(s); }
+              if (d.tone != null || d.color != null) { s.color = autoColor(d.tone ?? d.color, 0); paintColor(s); }
             } else { s = make({ ...d, name: nm }, k); s.va = 0; }
             keep.add(s); order.push(s);
           });
@@ -539,7 +533,7 @@ export const lineChart = (el, opts = {}) => {
     highlight(index) { point(index == null ? -1 : index, { tell: false }); return api; },
     toggle: (nm, onOff) => toggle(nm, onOff),
     destroy() {
-      ac.abort(); ro.disconnect(); cancelAnimationFrame(rz);
+      ac.abort(); ro?.disconnect(); cancelAnimationFrame(rz);
       tween?.kill(); g.killTweensOf([T, hx]);
       if (tip) g.killTweensOf(tip);
       g.killTweensOf(root.querySelectorAll('*'));

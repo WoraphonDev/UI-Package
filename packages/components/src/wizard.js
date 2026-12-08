@@ -11,6 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -52,7 +53,7 @@ export const wizard = (el, opts = {}) => {
   const steps = o.steps || [], n = steps.length;
   if (!n) { el.innerHTML = ''; return null; }
   const head = ['steps', 'bar', 'none'].includes(o.header) ? o.header : 'steps';
-  const hl = Math.min(6, Math.max(1, +o.level || 3));
+  const hl = clamp(+o.level || 3, 1, 6);
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const base = `gk-wz${++uid}`;
 
@@ -93,7 +94,7 @@ export const wizard = (el, opts = {}) => {
     const body = panels[i].querySelector('.gk-wz__body');
     if (s.content instanceof Node) body.append(s.content); else if (s.content != null) body.innerHTML = String(s.content);
   });
-  const say = (t) => { root.querySelector('.gk-wz__sr[role="status"]').textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-wz__sr[role="status"]'), t);
 
   /* ---------- values: every named field in the panels ---------- */
   const values = () => {
@@ -129,7 +130,6 @@ export const wizard = (el, opts = {}) => {
     if (r === false) return W.invalid;
     return typeof r === 'string' && r ? r : true;
   };
-  const shake = (t) => { if (t && !RM()) g.fromTo(t, { x: 0 }, { keyframes: { x: [0, -7, 6, -4, 2, 0] }, duration: 0.42, ease: 'power2.out', clearProps: 'transform' }); };
   const fail = (i, msg) => {
     const p = panels[i], err = p.querySelector('.gk-wz__err');
     const had = !!err.textContent;
@@ -141,11 +141,11 @@ export const wizard = (el, opts = {}) => {
       wrap?.classList.add('gk-is-bad');
       const ids = (f.getAttribute('aria-describedby') || '').split(' ').filter(Boolean);
       if (!ids.includes(err.id)) f.setAttribute('aria-describedby', [...ids, err.id].join(' '));
-      shake(wrap || f);
+      M.shake(wrap || f);
       // a <select> upgraded into a dropdown is hidden: focus its button instead
       (f.__dd?.button ?? (f.getAttribute('aria-hidden') === 'true' && f.nextElementSibling?.matches('button') ? f.nextElementSibling : f)).focus({ preventScroll: true });
-    } else if (had) shake(err);
-    shake(nextBtn);
+    } else if (had) M.shake(err);
+    M.shake(nextBtn);
   };
   const clearBad = (f) => {
     const p = f.closest('.gk-wz__panel'); if (!p || p === finEl) return;
@@ -323,7 +323,7 @@ export const wizard = (el, opts = {}) => {
   const jump = async (k) => {
     if (busy || finished || k === cur) return;
     if (k < cur || !o.linear) { show(k, { focus: true }); return; }
-    if (!reachable(k)) { shake(items[k]?.querySelector('.gk-wz__sbtn')); return; }
+    if (!reachable(k)) { M.shake(items[k]?.querySelector('.gk-wz__sbtn')); return; }
     const at = cur, r = await check(at);
     if (r !== true) { fail(at, r); return; }
     clearAll(panels[at]); done.add(at);

@@ -5,13 +5,14 @@
    clash with another booking; letting go on a clash springs the bar back with a shake. Every
    change can be undone. A line marks "now", and a booking still out after its end time turns
    red by itself. On a phone, hold a bar for a moment to pick it up (a plain swipe still scrolls).
-   Arrow keys move a focused bar, Shift + arrows change its length. */
+   Arrow keys move a focused bar, Shift + arrows change its length.
+   A row's icon is an icon name ('bike') or SVG markup you trust: markup is put in as it is, never escaped. */
 import * as M from '@gecko-ui-kit/motion';
+import { icon, ICONS } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { DAY, clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-const DAY = 864e5;
-const pad = (v) => String(v).padStart(2, '0');
 /** A date or date-time → days since 1970 as a number (10:00 = .4167). Clock times are taken as
  *  written; a string with Z or an offset (or a Date) is turned into this device's local time. */
 const dn = (v) => {
@@ -37,6 +38,7 @@ const WORDS = {
 /**
  * const tl = timeline(el, {
  *   rows:  [{ id, label, sub, icon }],                         // what is booked: bikes, rooms, people
+ *          // icon: an icon name ('bike') or trusted SVG markup (not escaped)
  *   items: [{ id, row, start, end, label, status, color, edit }],
  *          // start/end: '2026-12-04' or '2026-12-04T10:00' (end = when it comes back)
  *          // status: 'booked' | 'out' (in use now) | 'late' | 'done' | 'service'
@@ -66,14 +68,14 @@ export const timeline = (el, opts = {}) => {
   const startDay = (v) => Math.floor(dn(v));
   let from = startDay(o.from || o.today || new Date());
   const today = startDay(o.today || new Date());
-  const lead = Math.max(0, Math.min(o.days - 1, today - from));   // how many days before today the view starts; today() keeps it
+  const lead = clamp(today - from, 0, o.days - 1);   // how many days before today the view starts; today() keeps it
   const history = [];
   let drag = null, eatClick = false;
 
   const vars = [o.dayWidth && `--gk-tl-day:${o.dayWidth}px`, o.rowHeight && `--gk-tl-row:${o.rowHeight}px`, o.labelWidth && `--gk-tl-label:${o.labelWidth}px`].filter(Boolean).join(';');
   el.innerHTML = `<div class="gk-tl${o.edit ? '' : ' gk-tl--readonly'}" role="region" aria-label="${esc(o.title)}" style="${vars}"><div class="gk-tl__scroll"><div class="gk-tl__grid"></div></div><div class="gk-tl__sr" role="status"></div></div>`;
   const root = el.firstElementChild, scroller = root.querySelector('.gk-tl__scroll'), grid = root.querySelector('.gk-tl__grid'), sr = root.querySelector('.gk-tl__sr');
-  const say = (t) => { sr.textContent = t; };
+  const say = (t) => speak(sr, t);
   const dayW = () => parseFloat(getComputedStyle(root).getPropertyValue('--gk-tl-day')) || 56;
   const fmt = (n, opt) => new Date(Math.round(n * DAY)).toLocaleDateString(o.locale, { timeZone: 'UTC', ...opt });
   const when = (n, t) => fmt(n, t ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short' });
@@ -126,7 +128,7 @@ export const timeline = (el, opts = {}) => {
     const cls = (n) => { const w = new Date(n * DAY).getUTCDay(); return `${w === 0 || w === 6 ? ' gk-is-wk' : ''}${n === today ? ' gk-is-today' : ''}`; };
     grid.innerHTML = `<div class="gk-tl__head"><div class="gk-tl__corner"><b>${esc(o.title)}</b><small>${esc(m1 === m2 ? m1 : `${fmt(from, { month: 'short' })} – ${m2}`)}</small></div><div class="gk-tl__days">${ks.map((n) => `<div class="gk-tl__day${cls(n)}"${n === today ? ' aria-current="date"' : ''}><small>${esc(fmt(n, { weekday: 'short' }))}</small><b>${fmt(n, { day: 'numeric' })}</b></div>`).join('')}</div></div>`
       + `<div class="gk-tl__body"><div class="gk-tl__cols" aria-hidden="true">${ks.map((n) => `<i class="gk-tl__col${cls(n)}"></i>`).join('')}</div>${o.now ? '<i class="gk-tl__now" aria-hidden="true"></i>' : ''}`
-      + rows.map((r) => `<div class="gk-tl__row" data-row="${esc(r.id)}"><div class="gk-tl__label">${r.icon ? `<span class="gk-tl__ic">${r.icon}</span>` : ''}<span class="gk-tl__name"><b>${esc(r.label)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></div><div class="gk-tl__lane"></div></div>`).join('')
+      + rows.map((r) => `<div class="gk-tl__row" data-row="${esc(r.id)}"><div class="gk-tl__label">${r.icon ? `<span class="gk-tl__ic">${ICONS.includes(r.icon) ? icon(r.icon) : r.icon}</span>` : ''}<span class="gk-tl__name"><b>${esc(r.label)}</b>${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></div><div class="gk-tl__lane"></div></div>`).join('')
       + '</div>';
     drawNow();
     const bars = items.map(place).filter(Boolean);
@@ -140,13 +142,12 @@ export const timeline = (el, opts = {}) => {
     const last = bar.getBoundingClientRect();
     g.fromTo(bar, { x: first.left - last.left, y: first.top - last.top, width: first.width }, { x: 0, y: 0, width: last.width, duration: 0.45, ease: 'back.out(1.5)', clearProps: 'transform,width' });
   };
-  const shake = (bar) => { if (bar && !RM()) g.fromTo(bar, { x: 0 }, { keyframes: { x: [0, -7, 6, -4, 2, 0] }, duration: 0.42, ease: 'power2.out', clearProps: 'transform' }); };
   const refuse = (it, other) => { say(W.clashBack(nameOf(other))); o.onClash?.(pub(it), pub(other), api); };
 
   /** Try to move item to { s, e, row }. Clashes are refused. first = the bar's rect before (for the glide). */
   const apply = (it, to, first, { record = true, quiet = false, check = true } = {}) => {
     const other = check && clashWith(it, to.s, to.e, to.row);
-    if (other) { shake(barOf(it.id)); refuse(it, other); return false; }
+    if (other) { M.shake(barOf(it.id)); refuse(it, other); return false; }
     if (to.s === it.s && to.e === it.e && String(to.row) === String(it.row)) return false;
     const before = pub(it);
     if (record) history.push({ id: it.id, s: it.s, e: it.e, row: it.row });
@@ -171,20 +172,20 @@ export const timeline = (el, opts = {}) => {
     if (!RM()) g.fromTo(bar, { scale: 1 }, { scale: 1.04, duration: 0.18, ease: 'back.out(3)' });
   };
   const follow = (st, e) => {
-    const { it, bar, mode } = st, D = dayW();
+    const { it, bar, mode } = st, dw = dayW();
     const dx = e.clientX - st.x0 + (scroller.scrollLeft - st.sx0), dy = e.clientY - st.y0 + (scroller.scrollTop - st.sy0);
-    const step = Math.round(dx / D);
+    const step = Math.round(dx / dw);
     let s = it.s, en = it.e, r = st.rowIdx;
     if (mode === 'move') {
-      s += step; en += step; r = Math.max(0, Math.min(rows.length - 1, st.rowIdx + Math.round(dy / st.rowH)));
+      s += step; en += step; r = clamp(st.rowIdx + Math.round(dy / st.rowH), 0, rows.length - 1);
       g.set(bar, { x: dx, y: dy });
     } else if (mode === 'start') {
       s = Math.min(it.s + step, it.e - o.minDays);
-      const px = Math.min(dx, st.w0 - D * o.minDays);
+      const px = Math.min(dx, st.w0 - dw * o.minDays);
       bar.style.left = `${st.left0 + px}px`; bar.style.width = `${st.w0 - px}px`;
     } else {
       en = Math.max(it.e + step, it.s + o.minDays);
-      bar.style.width = `${Math.max(D * o.minDays - 6, st.w0 + dx)}px`;
+      bar.style.width = `${Math.max(dw * o.minDays - 6, st.w0 + dx)}px`;
     }
     const row = rows[r].id, other = clashWith(it, s, en, row);
     st.to = { s, e: en, row }; st.other = other;
@@ -333,7 +334,12 @@ export const timeline = (el, opts = {}) => {
       return api;
     },
     today() { return api.go(today - lead - from); },
-    destroy() { ac.abort(); clearInterval(tick); el.innerHTML = ''; },
+    destroy() {
+      ac.abort(); clearInterval(tick);
+      if (drag) { clearTimeout(drag.timer); drag = null; }
+      g.killTweensOf(root.querySelectorAll('*'));
+      el.innerHTML = '';
+    },
   };
   render(true);
   return api;

@@ -8,17 +8,10 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, uid, formatBytes, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const UP = 'upload';
-const KB = 1024, MB = KB * KB, GB = MB * KB;
-
-/** 2400000 → "2.3 MB" */
-const fmtSize = (b) => {
-  b = Math.max(0, +b || 0);
-  const one = (v, u) => `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} ${u}`;
-  return b < KB ? `${b} B` : b < MB ? one(b / KB, 'KB') : b < GB ? one(b / MB, 'MB') : one(b / GB, 'GB');
-};
 const WORDS = {
   label: 'Files',
   title: 'Drop files here',
@@ -44,10 +37,9 @@ const WORDS = {
   removed: (name) => `${name} removed`,
   uploaded: (name) => `${name} uploaded`,
   problem: (name, why) => `${name}: ${why}`,
-  size: fmtSize,
+  size: formatBytes,   // 2400000 → "2.3 MB"
 };
 const ICONS = { image: 'image', pdf: 'file', sheet: 'table', archive: 'box', media: 'play', doc: 'file' };
-let seq = 0;
 
 /** Does a file match an accept string like '.pdf,image/*'? */
 const accepts = (file, accept) => {
@@ -100,7 +92,7 @@ export const fileDrop = (el, opts = {}) => {
   if (!el) return null;
   const o = { accept: '', multiple: true, maxSize: 0, maxFiles: 0, upload: null, auto: true, concurrent: 3, compact: false, words: null, onChange: null, onError: null, ...opts };
   const W = { ...WORDS, ...o.words, kinds: { ...WORDS.kinds, ...o.words?.kinds } };
-  const id = `gk-fd${++seq}`;
+  const id = uid('gk-fd');
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const hintText = typeof W.hint === 'function'
     ? W.hint({ types: typesText(o.accept, W.kinds), size: o.maxSize ? W.size(o.maxSize) : '', maxSize: o.maxSize, maxFiles: o.multiple ? o.maxFiles : 1, multiple: o.multiple, accept: o.accept })
@@ -119,8 +111,8 @@ export const fileDrop = (el, opts = {}) => {
 
   /** @type {{ id, file, name, size, type, kind, status, progress, error, reason, result, url, el, ac, go, err }[]} */
   let items = [];
-  let active = 0, waiters = [], depth = 0, pageT = 0, sayT = 0, made = 0;
-  const say = (t) => { clearTimeout(sayT); sr.textContent = ''; sayT = setTimeout(() => { sr.textContent = t; }, 30); };
+  let active = 0, waiters = [], depth = 0, pageT = 0, made = 0;
+  const say = (t) => speak(sr, t);
   const byId = (x) => items.find((i) => i.id === x);
   const pub = (x) => ({ id: x.id, file: x.file, name: x.name, size: x.size, type: x.type, status: x.status, progress: x.progress, error: x.error, reason: x.reason, result: x.result });
   const counted = () => items.filter((x) => !['type', 'size', 'count'].includes(x.reason)).length;
@@ -214,7 +206,7 @@ export const fileDrop = (el, opts = {}) => {
     try {
       const result = await o.upload(x.file, { signal: c.signal, id: x.id, progress: (p) => {
         if (c.signal.aborted || x.status !== 'uploading') return;
-        x.progress = Math.max(0, Math.min(1, +p || 0)); paint(x);
+        x.progress = clamp(+p || 0, 0, 1); paint(x);
       } });
       if (c.signal.aborted) return;
       x.status = 'done'; x.progress = 1; x.result = result; paint(x);
@@ -327,7 +319,7 @@ export const fileDrop = (el, opts = {}) => {
       return api.busy ? new Promise((r) => waiters.push(r)) : Promise.resolve(api.value);
     },
     destroy() {
-      ac.abort(); clearTimeout(pageT); clearTimeout(sayT);
+      ac.abort(); clearTimeout(pageT); speak(sr);
       items.forEach(drop);
       g.killTweensOf([zone, ico, ...root.querySelectorAll('.gk-fd__row, .gk-fd__card, .gk-fd__bar i, .gk-fd__ok, .gk-fd__thumb img')]);
       items = []; waiters = [];

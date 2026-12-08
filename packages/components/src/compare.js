@@ -7,7 +7,7 @@
    readers read "Pro, Helmet: Included". With reduced motion the band jumps and nothing draws or slides. */
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, seg, bindSeg } from '../index.js';
+import { esc, seg } from '../index.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { yes: 'Included', no: 'Not included', choose: 'Choose', chosen: 'Chosen', recommended: 'Popular', plans: 'Plans' };
@@ -87,7 +87,7 @@ export const compareTable = (el, opts = {}) => {
       b.setAttribute('aria-pressed', String(on));
       b.classList.toggle('gk-btn--primary', on || (value == null && String(b.dataset.plan) === String(o.highlight)));
       b.innerHTML = on ? `${icon('check')}<span>${esc(W.chosen)}</span>` : `<span>${esc(p?.cta || W.choose)}</span>`;
-      if (on && b.dataset.plan === popId && !RM()) M.pop(b);
+      if (on && b.dataset.plan === popId) M.pop(b);
     });
     root.querySelectorAll('th.gk-cmp__plan').forEach((th) => th.classList.toggle('gk-is-chosen', String(th.dataset.plan) === String(value)));
   };
@@ -111,7 +111,19 @@ export const compareTable = (el, opts = {}) => {
     if (btn && btn.getAttribute('aria-pressed') !== 'true') btn.click();
     if (animate && !RM() && narrow()) g.fromTo(root.querySelectorAll('.gk-is-shown'), { x: 18, opacity: 0 }, { x: 0, opacity: 1, duration: 0.35, stagger: 0.015, ease: 'power3.out', clearProps: 'transform,opacity' });
   };
-  bindSeg(pick, (_, v) => { if (String(v) !== String(shown)) show(v); });
+  /* the plan picker, wired here (not with bindSeg) so destroy() can stop its thumb following the buttons */
+  const segEl = pick.querySelector('.gk-seg'), thumb = segEl.querySelector('.gk-seg__thumb');
+  const pressed = () => segEl.querySelector('[aria-pressed="true"]');
+  segEl.__on = [];   // marks it as wired, so a later bindSeg() / bindAll() only adds its handler
+  M.indicator(thumb, pressed(), { animate: false, radius: 'auto' });
+  const stopTrack = typeof ResizeObserver === 'function' ? M.trackIndicator(thumb, pressed, { radius: 'auto' }) : () => {};
+  segEl.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-v]'); if (!b || b.getAttribute('aria-pressed') === 'true') return;
+    segEl.querySelectorAll('button[data-v]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    M.pop(b); M.indicator(thumb, b, { radius: 'auto' });
+    if (String(b.dataset.v) !== String(shown)) show(b.dataset.v);
+    segEl.__on.forEach((fn) => fn(segEl.dataset.seg, b.dataset.v, b));
+  });
   const fit = () => {
     if (dead) return;
     const one = root.clientWidth > 0 && root.clientWidth < o.narrow;
@@ -123,8 +135,8 @@ export const compareTable = (el, opts = {}) => {
     }
     place(hover ?? rest(), false);
   };
-  const ro = new ResizeObserver(fit);
-  ro.observe(root);
+  const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
+  ro?.observe(root);
 
   /* ticks draw in row by row, once */
   const draw = () => {
@@ -135,8 +147,8 @@ export const compareTable = (el, opts = {}) => {
       if (ticks.length) g.fromTo(ticks, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.4, delay: 0.1 + i * 0.05, ease: 'power2.out', clearProps: 'strokeDashoffset' });
     });
   };
-  const io = new IntersectionObserver((ents) => { if (ents.some((x) => x.isIntersecting)) { io.disconnect(); draw(); } }, { threshold: 0.2 });
-  io.observe(table);
+  const io = typeof IntersectionObserver === 'function' ? new IntersectionObserver((ents) => { if (ents.some((x) => x.isIntersecting)) { io.disconnect(); draw(); } }, { threshold: 0.2 }) : null;
+  if (io) io.observe(table); else draw();
 
   paintChosen(null);
   show(shown, false);
@@ -146,7 +158,7 @@ export const compareTable = (el, opts = {}) => {
     el: root,
     get value() { return value; },
     select: (id) => select(id, { silent: true }),
-    destroy() { dead = true; ro.disconnect(); io.disconnect(); g.killTweensOf(band); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
+    destroy() { dead = true; ro?.disconnect(); io?.disconnect(); stopTrack(); g.killTweensOf(band); g.killTweensOf(root.querySelectorAll('*')); el.innerHTML = ''; },
   };
   return api;
 };

@@ -11,7 +11,8 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, formatRange } from '../index.js';
-import { TICK, runBusy, liveLine, money } from './busybtn.js';
+import { TICK, runBusy } from './busybtn.js';
+import { liveLine, money } from './util.js';
 
 const { g, RM, $$ } = M;
 const MIN = 6e4, H = 36e5, DAY = 864e5;

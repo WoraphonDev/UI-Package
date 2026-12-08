@@ -14,6 +14,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
+import { host, announcer } from './layers.js';
 
 const { g, RM, D } = M;
 const WORDS = {
@@ -43,8 +44,7 @@ const RING = `<svg class="gk-bgt__ring" viewBox="0 0 24 24" aria-hidden="true"><
 
 /* one stack per corner, inside the overlay layer host */
 const stackOf = (place) => {
-  let h = document.getElementById('gk-layers');
-  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
+  const h = host();
   let s = h.querySelector(`.gk-bgts--${place}`);
   if (!s) {
     s = document.createElement('div');
@@ -54,17 +54,7 @@ const stackOf = (place) => {
   }
   return s;
 };
-let srEl = null;
-const announce = (t) => {
-  if (!t) return;
-  if (!srEl || !srEl.isConnected) {
-    srEl = document.createElement('span');
-    srEl.className = 'gk-bgts__sr'; srEl.setAttribute('aria-live', 'polite'); srEl.setAttribute('role', 'status');
-    document.body.appendChild(srEl);
-  }
-  srEl.textContent = '';
-  setTimeout(() => { srEl.textContent = t; }, 60);
-};
+const announce = announcer('gk-bgts__sr');
 
 /**
  * const task = bgTask({

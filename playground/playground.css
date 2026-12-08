@@ -54,12 +54,6 @@
 .pg-api td:first-child code { white-space: normal; overflow-wrap: break-word; line-height: 1.8; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .pg-api td { color: var(--gk-ink-2); }
 
-/* small reusable demo bits */
-.pg-swatch { display: flex; flex-direction: column; gap: 8px; }
-.pg-swatch i { display: block; height: 64px; border-radius: 14px; border: 1px solid var(--gk-line); }
-.pg-swatch b { font-size: 13px; } .pg-swatch small { color: var(--gk-muted); font: 12px ui-monospace, Menlo, monospace; }
-.pg-box { width: 72px; height: 72px; border-radius: 18px; background: var(--gk-accent-grad); box-shadow: 0 10px 24px -10px var(--gk-accent); }
-
 @media (max-width: 1100px) { .pg-ex__main { grid-template-columns: 1fr; } .pg-controls { border-left: 0; border-top: 1px solid var(--gk-line); } }
 @media (max-width: 760px) { .pg-speed { display: none; } .pg-stage.gk-is-pad { padding: 18px; } }
 

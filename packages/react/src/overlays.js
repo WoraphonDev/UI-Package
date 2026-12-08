@@ -16,17 +16,17 @@ import * as O from '@gecko-ui-kit/overlays';
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { h, cx, same, useLatest, useControllable, useIsoLayoutEffect, enhancer, mounted } from './core.js';
+import { deref, liveOptions, useHandleRef, useMarkup, splitAttrs } from './internal.js';
+import { withDefault, viaUpdate } from './update.js';
 
 const { g, RM, D } = M;
 
-/* ---------------- shared helpers ---------------- */
+/* ---------- shared helpers ---------- */
 /** false on the server and in the first browser render (hydration), true after mount. */
 function useClient() { const [c, set] = useState(false); useEffect(() => set(true), []); return c; }
 const useForce = () => useReducer((n) => n + 1, 0)[1];
 /** An empty element React renders into while it is off the page; display: contents keeps it out of the layout. */
 const holder = (tag = 'div') => { const d = document.createElement(tag); d.style.display = 'contents'; return d; };
-/** A ref object → its element; anything else as it is. */
-const deref = (x) => (x && typeof x === 'object' && !(typeof Node !== 'undefined' && x instanceof Node) && 'current' in x ? x.current : x);
 const FOCUSABLE = '[data-autofocus], input, button, [href], select, textarea';
 const portal = (node, el) => (el && node != null && node !== false ? createPortal(node, el) : null);
 /** Bump a number whenever `spec` changes by content (functions do not count): use it as an effect dependency. */
@@ -37,21 +37,17 @@ function useVersion(spec) {
 }
 const isText = (x) => typeof x === 'string' || typeof x === 'number';
 
-/* ---------------- modal ---------------- */
-/**
- * <Modal open={open} onClose={() => setOpen(false)} title="Edit bike" sub="Honda Click" size="sm"
- *        footer={<Button variant="primary" onClick={save}>Save</Button>}>
- *   …any React content…
- * </Modal>
- * Opens when `open` turns true (zooms out of `anchor` if given; bottom sheet on phones) and closes, animated,
- * when it turns false. Closing from inside (✕, scrim, Esc) calls onClose: set open to false there.
- * title, sub and footer may change while it is open; title and sub may be text or React nodes.
- * words: { close } — the ✕ button's label (default 'Close'), e.g. words={{ close: 'ปิด' }}.
- */
-export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, footer, words, children }) {
+/* ---------- modal and drawer ---------- */
+/* The shared part of Modal and Drawer (kind 'modal' | 'drawer'): the holders React draws into, the layer that opens
+   when `open` turns true and closes (animated) when it turns false, onClose when it closes from inside, the aria name,
+   the ✕ label, and the sub / footer rows that may change while it is open.
+     create(options) → the layer (O.modal / O.drawer with the kind's own options)
+     onMount(el, holders) after the common parts are in · sync(el) after every render while it is open
+   Returns the holders while there is something to draw (open or closing), else null. */
+function useLayer(kind, { open, onClose, title, sub, footer, words }, { head = false, create, onMount, sync }) {
   const client = useClient();
   const box = useRef(null);
-  if (client && !box.current) box.current = { title: holder('span'), sub: holder('span'), body: holder(), foot: holder() };
+  if (client && !box.current) box.current = { ...(head ? { head: holder('span') } : null), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() };
   const layer = useRef(null), alive = useRef(false), force = useForce();
   const cb = useLatest({ onClose });
   const titleId = useId();
@@ -61,14 +57,14 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
     const b = box.current;
     O.bindEscape();
     alive.current = true;
-    const l = O.modal({
-      title: '', size, anchor: deref(anchor), body: '', foot: ' ', words: words ?? {},
+    const l = create({
+      title: '', body: '', foot: ' ', words: words ?? {},
       onMount: (el) => {
-        const h3 = el.querySelector('.gk-modal__head h3'); h3.id = titleId; h3.append(b.title);
+        const h3 = el.querySelector(`.gk-${kind}__head h3`); h3.id = titleId; h3.append(b.title);
         const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-        el.querySelector('.gk-modal__body').append(b.body);
-        const foot = el.querySelector('.gk-modal__foot'); foot.textContent = ''; foot.append(b.foot);
-        b.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true });
+        el.querySelector(`.gk-${kind}__body`).append(b.body);
+        const foot = el.querySelector(`.gk-${kind}__foot`); foot.textContent = ''; foot.append(b.foot);
+        onMount?.(el, b);
       },
       onClose: () => {
         if (layer.current === l) { layer.current = null; cb.current.onClose?.(); }
@@ -82,20 +78,37 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
   // things that may change while it is open
   useIsoLayoutEffect(() => {
     const el = layer.current?.el; if (!el) return;
-    el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`;
-    el.querySelector('.gk-modal__head [data-close]')?.setAttribute('aria-label', words?.close ?? 'Close');
+    sync?.(el);
+    el.querySelector(`.gk-${kind}__head [data-close]`)?.setAttribute('aria-label', words?.close ?? 'Close');
     if (isText(title)) { el.setAttribute('aria-label', String(title)); el.removeAttribute('aria-labelledby'); }
     else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
     const p = box.current.sub.parentElement; if (p) p.hidden = sub == null || sub === '' || sub === false;
     const foot = box.current.foot.parentElement; if (foot) foot.style.display = footer ? '' : 'none';
   });
 
-  if (!client || !(open || alive.current)) return null;
-  const b = box.current;
+  return client && (open || alive.current) ? box.current : null;
+}
+
+/**
+ * <Modal open={open} onClose={() => setOpen(false)} title="Edit bike" sub="Honda Click" size="sm"
+ *        footer={<Button variant="primary" onClick={save}>Save</Button>}>
+ *   …any React content…
+ * </Modal>
+ * Opens when `open` turns true (zooms out of `anchor` if given; bottom sheet on phones) and closes, animated,
+ * when it turns false. Closing from inside (✕, scrim, Esc) calls onClose: set open to false there.
+ * title, sub and footer may change while it is open; title and sub may be text or React nodes.
+ * words: { close } — the ✕ button's label (default 'Close'), e.g. words={{ close: 'ปิด' }}.
+ */
+export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, footer, words, children }) {
+  const b = useLayer('modal', { open, onClose, title, sub, footer, words }, {
+    create: (o) => O.modal({ ...o, size, anchor: deref(anchor) }),
+    onMount: (el, x) => { x.body.querySelector(FOCUSABLE)?.focus({ preventScroll: true }); },
+    sync: (el) => { el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; },
+  });
+  if (!b) return null;
   return h(Fragment, null, portal(title, b.title), portal(sub, b.sub), portal(children, b.body), portal(footer, b.foot));
 }
 
-/* ---------------- drawer ---------------- */
 /**
  * <Drawer open={open} onClose={() => setOpen(false)} title="Somchai K." sub="Customer since 2023"
  *         head={<Avatar …/>} side="right" footer={<Button>Message</Button>}>…</Drawer>
@@ -103,52 +116,19 @@ export function Modal({ open, onClose, title = '', sub = '', size = '', anchor, 
  * closes any other drawer. Closing from inside (✕, scrim, Esc) calls onClose. words: { close } — the ✕ button's label.
  */
 export function Drawer({ open, onClose, title = '', sub = '', head, side = 'right', footer, words, children }) {
-  const client = useClient();
-  const box = useRef(null);
-  if (client && !box.current) box.current = { head: holder('span'), title: holder('span'), sub: holder('span'), body: holder(), foot: holder() };
-  const layer = useRef(null), alive = useRef(false), force = useForce();
-  const cb = useLatest({ onClose });
-  const titleId = useId();
-
-  useIsoLayoutEffect(() => {
-    if (!open || !client) return;
-    const b = box.current;
-    O.bindEscape();
-    alive.current = true;
-    const l = O.drawer({
-      title: '', side, body: '', foot: ' ', words: words ?? {},
-      onMount: (el) => {
-        el.querySelector('.gk-drawer__title').prepend(b.head);
-        const h3 = el.querySelector('.gk-drawer__head h3'); h3.id = titleId; h3.append(b.title);
-        const p = document.createElement('p'); p.append(b.sub); h3.after(p);
-        el.querySelector('.gk-drawer__body').append(b.body);
-        const foot = el.querySelector('.gk-drawer__foot'); foot.textContent = ''; foot.append(b.foot);
-        if (!RM() && b.body.children.length) g.fromTo(b.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
-      },
-      onClose: () => {
-        if (layer.current === l) { layer.current = null; cb.current.onClose?.(); }
-        if (!layer.current) { alive.current = false; force(); }
-      },
-    });
-    layer.current = l;
-    return () => { if (layer.current === l) { layer.current = null; l.close(); } };
-  }, [open, client]);
-
-  useIsoLayoutEffect(() => {
-    const el = layer.current?.el; if (!el) return;
-    el.querySelector('.gk-drawer__head [data-close]')?.setAttribute('aria-label', words?.close ?? 'Close');
-    if (isText(title)) { el.setAttribute('aria-label', String(title)); el.removeAttribute('aria-labelledby'); }
-    else { el.removeAttribute('aria-label'); el.setAttribute('aria-labelledby', titleId); }
-    const p = box.current.sub.parentElement; if (p) p.hidden = sub == null || sub === '' || sub === false;
-    const foot = box.current.foot.parentElement; if (foot) foot.style.display = footer ? '' : 'none';
+  const b = useLayer('drawer', { open, onClose, title, sub, footer, words }, {
+    head: true,
+    create: (o) => O.drawer({ ...o, side }),
+    onMount: (el, x) => {
+      el.querySelector('.gk-drawer__title').prepend(x.head);
+      if (!RM() && x.body.children.length) g.fromTo(x.body.children, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.5, delay: 0.12, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' });
+    },
   });
-
-  if (!client || !(open || alive.current)) return null;
-  const b = box.current;
+  if (!b) return null;
   return h(Fragment, null, portal(head, b.head), portal(title, b.title), portal(sub, b.sub), portal(children, b.body), portal(footer, b.foot));
 }
 
-/* ---------------- confirm ---------------- */
+/* ---------- confirm ---------- */
 function openConfirm({ title = 'Are you sure?', body = '', ok = 'Confirm', cancel = 'Cancel', danger = false, anchor } = {}) {
   let answered = false, layer = null;
   O.bindEscape();
@@ -187,7 +167,7 @@ export function useConfirm() {
   }, []);
 }
 
-/* ---------------- popover ---------------- */
+/* ---------- popover ---------- */
 const Trigger = (props) => h('span', { ...props, style: { display: 'contents' }, suppressHydrationWarning: true });
 
 /**
@@ -232,7 +212,7 @@ export const Popover = forwardRef(function Popover({ content, open, defaultOpen 
     portal(body, box.current));
 });
 
-/* ---------------- menu ---------------- */
+/* ---------- menu ---------- */
 const menuItems = (items, onPick) => (items || []).filter((it) => it != null && it !== false).map((it, i) => {
   if (it === '-' || it.sep) return '-';
   if (it.section != null) return { label: String(it.section) };
@@ -268,7 +248,7 @@ export const Menu = forwardRef(function Menu({ items = [], onSelect, align = 'st
   return h(Trigger, { ref: wrap, 'data-gecko': 'Menu', onClick: (e) => { if (e.defaultPrevented) return; isOpen() ? hide() : show(); } }, children);
 });
 
-/* ---------------- context menu ---------------- */
+/* ---------- context menu ---------- */
 /* Copies of the items on every open, so checked items flip on the copy (never on your data), and run()
    is always the latest one. */
 const ctxCopy = (list, onPick) => (list || []).map((it) => {
@@ -317,7 +297,7 @@ export const ContextMenu = forwardRef(function ContextMenu({ items, onSelect, on
   return h(as, { ref: el, ...rest }, children);
 });
 
-/* ---------------- tooltip ---------------- */
+/* ---------- tooltip ---------- */
 /**
  * <Tooltip text="Edit booking"><IconButton icon="edit" label="Edit" /></Tooltip>
  * <Tooltip text={<>Somchai K.<br/>Mechanic</>} side="right">…</Tooltip>
@@ -365,7 +345,7 @@ export function Tooltip({ text, side = 'below', disabled = false, children }) {
     }, text), document.body) : null);
 }
 
-/* ---------------- toast ---------------- */
+/* ---------- toast ---------- */
 /**
  * toast('Booking saved', { tone: 'good', icon: 'check', undo: () => restore(), duration: 4200 }) → close()
  * The vanilla toast, callable from anywhere in the browser (event handlers, effects, after a fetch); no
@@ -373,7 +353,7 @@ export function Tooltip({ text, side = 'below', disabled = false, children }) {
  */
 export const toast = (text, opts = {}) => O.toast(esc(text == null ? '' : String(text)), { ...opts, ...(opts.undoneText != null ? { undoneText: esc(String(opts.undoneText)) } : null) });
 
-/* ---------------- cookie banner ---------------- */
+/* ---------- cookie banner ---------- */
 /**
  * <CookieBanner policy="/privacy" onChange={(choices) => choices.analytics && loadAnalytics()} ref={cookies} />
  * Slides up from the bottom (position="start" | "end": a card in a corner) with Reject all / Accept all /
@@ -403,7 +383,7 @@ export const CookieBanner = forwardRef(function CookieBanner({ onChange, mount, 
   return null;
 });
 
-/* ---------------- loading bar ---------------- */
+/* ---------- loading bar ---------- */
 /**
  * const bar = useLoadingBar({ color: 'var(--gk-good)' });   …   bar.start(); await save(); bar.done()
  * The thin loading line along the top of the page (or along the top of `mount`). Returns a handle that stays
@@ -449,7 +429,7 @@ export const LoadingBar = forwardRef(function LoadingBar({ active, ...options },
   return null;
 });
 
-/* ---------------- command palette ---------------- */
+/* ---------- command palette ---------- */
 /**
  * <CommandPalette open={open} onClose={() => setOpen(false)} placeholder="Search bikes, riders…"
  *   search={(q) => [{ label: 'Bikes', items: bikes.filter(…).map((b) => ({ title: b.name, sub: b.plate, icon: 'bike', run: () => openBike(b) })) }]}
@@ -481,7 +461,7 @@ export function CommandPalette({ open, onClose, onSelect, search, placeholder = 
   return null;
 }
 
-/* ---------------- tour ---------------- */
+/* ---------- tour ---------- */
 const TOUR_OPTS = ['placement', 'padding', 'radius', 'backdrop', 'scroll', 'words'];
 /**
  * <Tour open={touring} onEnd={() => setTouring(false)} steps={[
@@ -515,7 +495,7 @@ export const Tour = forwardRef(function Tour({ steps = [], open = false, start =
       if (!s) return s;
       const { content, target, ...x } = s;
       const step = { ...x };
-      Object.defineProperty(step, 'target', { enumerable: true, get: () => (target && typeof target === 'object' && !(target instanceof Node) && 'current' in target ? target.current ?? false : target) });
+      Object.defineProperty(step, 'target', { enumerable: true, get: () => { const t = deref(target); return t !== target ? t ?? false : t; } });
       if (content != null && holders.current[i]) step.html = holders.current[i];
       return step;
     });
@@ -538,7 +518,7 @@ export const Tour = forwardRef(function Tour({ steps = [], open = false, start =
   return h(Fragment, null, steps.map((s, i) => (s?.content != null && holders.current[i] ? h(Fragment, { key: i }, createPortal(s.content, holders.current[i])) : null)));
 });
 
-/* ---------------- lightbox ---------------- */
+/* ---------- lightbox ---------- */
 const lbItems = (items) => (items || []).map((it) => {
   if (typeof it === 'string') return it;
   const { from, ...x } = it;
@@ -582,7 +562,7 @@ export const LightboxGallery = enhancer('LightboxGallery', (el, o) => O.lightbox
   options: ['selector', 'zoom', 'maxZoom', 'words', 'onChange', 'onClose'],
 });
 
-/* ---------------- hover card ---------------- */
+/* ---------- hover card ---------- */
 
 /**
  * <HoverCard content={<ProfileCard person={p} />}><a href={`/people/${p.id}`}>{p.name}</a></HoverCard>
@@ -636,7 +616,7 @@ export function HoverCardBody({ title = '', sub = '', image = '', initials = '',
     children);
 }
 
-/* ---------------- share button ---------------- */
+/* ---------- share button ---------- */
 const SHARE_WORDS = { share: 'Share' };
 const shareInner = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(O.SHARE_GLYPHS.share)?.[1] ?? '';
 const shareGlyph = () => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: shareInner } });
@@ -682,7 +662,7 @@ export const ShareButton = forwardRef(function ShareButton({ url, title, text, t
     shareGlyph(), iconOnly ? null : children ?? h('span', null, L));
 });
 
-/* ---------------- filter bar ---------------- */
+/* ---------- filter bar ---------- */
 /**
  * <FilterBar filters={filters} value={filters} onChange={setFilters} count={(f) => api.count(f)} onApply={search} />
  * Same as filterBar(el, options): filter buttons with panels (tick lists, a price range, a place search, dates, on/off),
@@ -691,28 +671,12 @@ export const ShareButton = forwardRef(function ShareButton({ url, title, text, t
  * new filters / words redraw it and keep the values that still fit. onChange(value, fb), onApply(value, fb).
  * ref → { value, count, set, clear(), open(id), close(), refresh(), el }.
  */
-export const FilterBar = mounted('FilterBar', (el, o) => {
-  O.bindEscape();
-  const { value, defaultValue, ...r } = o;
-  const v = value !== undefined ? value : defaultValue;
-  return O.filterBar(el, v !== undefined ? { ...r, value: v } : r);
-}, {
-  update(fb, next, prev) {
-    const ch = {};
-    for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
-      if (same(next[k], prev[k])) continue;
-      if (!(k in next)) return false;
-      ch[k] = next[k];
-    }
-    const has = 'value' in ch && ch.value !== undefined, v = ch.value;
-    delete ch.value; delete ch.defaultValue;
-    if (Object.keys(ch).length) fb.update(ch);   // redraws and keeps the values
-    if (has && !same(v || {}, fb.value)) fb.set(v || {});
-    return true;
-  },
+export const FilterBar = mounted('FilterBar', withDefault((el, o) => { O.bindEscape(); return O.filterBar(el, o); }), {
+  // other props: update() redraws and keeps the values
+  update: viaUpdate((fb, v) => { if (!same(v || {}, fb.value)) fb.set(v || {}); }),
 });
 
-/* ---------------- report ---------------- */
+/* ---------- report ---------- */
 /**
  * <ReportButton subject={`${bike.name} · ${bike.place}`} onSubmit={(data) => api.report(bike.id, data)} once onResult={log} />
  * Same as reportButton(): a quiet "Report listing" link (look="button" for a small button) that opens the report dialog.
@@ -731,14 +695,12 @@ export const ReportButton = mounted('ReportButton', (el, o) => { O.bindEscape();
  */
 export function ReportDialog({ open = false, onOpenChange, onResult, anchor, ...opts }) {
   const cur = useRef(null);
-  const latest = useLatest({ onOpenChange, onResult, opts, anchor });
+  const latest = useLatest({ onOpenChange, onResult, anchor }), liveOpts = useLatest(opts);
   useIsoLayoutEffect(() => () => { const c = cur.current; cur.current = null; c?.p.close(); }, []);   // unmounted: close it
   useIsoLayoutEffect(() => {
     if (!open) return;
     O.bindEscape();
-    const L = latest.current, o = {};
-    for (const k in L.opts) { const v = L.opts[k]; o[k] = typeof v === 'function' ? (...a) => latest.current.opts[k]?.(...a) : v; }
-    const p = O.reportDialog({ ...o, anchor: deref(L.anchor) });
+    const p = O.reportDialog({ ...liveOptions(liveOpts.current, liveOpts), anchor: deref(latest.current.anchor) });
     const c = { p, settled: false };
     cur.current = c;
     p.then((res) => {
@@ -752,10 +714,9 @@ export function ReportDialog({ open = false, onOpenChange, onResult, anchor, ...
   return null;
 }
 
-/* ---------------- split button ---------------- */
-const splitAttr = (k) => k === 'id' || k === 'title' || k.startsWith('aria-') || k.startsWith('data-');
-const splitAttrs = (a) => Object.entries(a).filter(([, v]) => v != null && v !== false)
-  .map(([k, v]) => (v === true ? k : `${k}="${String(v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"`)).join(' ') || undefined;
+/* ---------- split button ---------- */
+/* Props that go in splitBtn()'s `attrs` text: id, title, aria-*, data-*. */
+const SPLIT_ATTRS = ['id', 'title'];
 /** What the main half does for this value: the remembered item, or the main action. */
 const splitDoing = (o, v) => {
   const it = o.remember && v != null ? (o.items || []).find((x) => x && typeof x === 'object' && !x.section && x.id === v) : null;
@@ -773,61 +734,49 @@ const splitDoing = (o, v) => {
  * ref → { value, isOpen, set(id), open(), close(), main, toggle, el }.
  */
 export const SplitButton = forwardRef(function SplitButton({ value, defaultValue, onChange, onClick, onSelect, onOpen, onClose, actionId, block, className, cls, ...props }, ref) {
-  const opts = {}, attr = {};
-  for (const k in props) { const v = props[k]; if (splitAttr(k)) attr[k] = v; else if (v !== undefined) opts[k] = v; }
+  const [opts, attrs] = splitAttrs(props, SPLIT_ATTRS);
   if (actionId !== undefined) opts.id = actionId;
-  const attrs = splitAttrs(attr), klass = cx(cls, className) || undefined;
+  const klass = cx(cls, className) || undefined;
   const controlled = value !== undefined;
   const latest = useLatest({ onChange, onClick, onSelect, onOpen, onClose, controlled });
   const force = useForce();
-  const box = useRef(null), cur = useRef(null), applied = useRef(null), carry = useRef(undefined);
-  const proxy = useRef(null);
-  if (!proxy.current) {
-    proxy.current = new Proxy({}, {
-      get(_, k) { const x = cur.current; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
-      has(_, k) { const x = cur.current; return !!x && k in x; },
+  const applied = useRef(null), carry = useRef(undefined);
+  return useMarkup(ref, 'SplitButton', JSON.stringify([klass, attrs, !!block]),
+    (x) => {
+      const d = splitDoing(opts, controlled ? value : x ? x.value : defaultValue);
+      return O.splitBtn({ ...opts, label: d.label, icon: d.icon, block, cls: klass, attrs });
+    },
+    (el, p) => {
+      O.bindEscape();
+      const left = carry.current; carry.current = undefined;   // drawn again: keep the remembered action
+      const v = controlled ? value : left !== undefined ? left : defaultValue;
+      const x = O.splitButton(el, {
+        ...opts, value: v ?? null,
+        onClick: (a) => latest.current.onClick?.(a, p),
+        onSelect: (it) => latest.current.onSelect?.(it, p),
+        onChange: (id, it) => { latest.current.onChange?.(id, it, p); if (latest.current.controlled) force(); },
+        onOpen: (m) => latest.current.onOpen?.(m, p),
+        onClose: () => latest.current.onClose?.(p),
+      });
+      applied.current = opts;
+      const destroy = x.destroy;
+      x.destroy = () => { carry.current = x.value; destroy(); };
+      return x;
+    },
+    (x) => {
+      const prev = applied.current; applied.current = opts;
+      const ch = {};
+      let any = false;
+      for (const k of new Set([...Object.keys(opts), ...Object.keys(prev)])) {
+        if (same(opts[k], prev[k])) continue;
+        ch[k] = opts[k] ?? (k === 'variant' || k === 'size' ? '' : k === 'id' ? 'main' : k === 'label' ? '' : opts[k]); any = true;
+      }
+      if (any) x.update(ch);
+      if (controlled && (value ?? null) !== x.value) x.set(value ?? null);
     });
-  }
-  useImperativeHandle(ref, () => proxy.current, []);
-  const shape = JSON.stringify([klass, attrs, !!block]);
-  const snap = useRef(null);
-  if (!snap.current || snap.current.shape !== shape) {
-    const v = controlled ? value : cur.current ? cur.current.value : defaultValue;
-    const d = splitDoing(opts, v);
-    snap.current = { shape, html: O.splitBtn({ ...opts, label: d.label, icon: d.icon, block, cls: klass, attrs }) };
-  }
-  useIsoLayoutEffect(() => {
-    O.bindEscape();
-    const left = carry.current; carry.current = undefined;   // drawn again: keep the remembered action
-    const v = controlled ? value : left !== undefined ? left : defaultValue;
-    const p = proxy.current;
-    const x = O.splitButton(box.current.firstElementChild, {
-      ...opts, value: v ?? null,
-      onClick: (a) => latest.current.onClick?.(a, p),
-      onSelect: (it) => latest.current.onSelect?.(it, p),
-      onChange: (id, it) => { latest.current.onChange?.(id, it, p); if (latest.current.controlled) force(); },
-      onOpen: (m) => latest.current.onOpen?.(m, p),
-      onClose: () => latest.current.onClose?.(p),
-    });
-    applied.current = opts; cur.current = x;
-    return () => { carry.current = x.value; if (cur.current === x) cur.current = null; x.destroy(); };
-  }, [shape]);
-  useIsoLayoutEffect(() => {
-    const x = cur.current; if (!x) return;
-    const prev = applied.current; applied.current = opts;
-    const ch = {};
-    let any = false;
-    for (const k of new Set([...Object.keys(opts), ...Object.keys(prev)])) {
-      if (same(opts[k], prev[k])) continue;
-      ch[k] = opts[k] ?? (k === 'variant' || k === 'size' ? '' : k === 'id' ? 'main' : k === 'label' ? '' : opts[k]); any = true;
-    }
-    if (any) x.update(ch);
-    if (controlled && (value ?? null) !== x.value) x.set(value ?? null);
-  });
-  return h('div', { key: shape, ref: box, style: { display: 'contents' }, 'data-gecko': 'SplitButton', dangerouslySetInnerHTML: { __html: snap.current.html } });
 });
 
-/* ---------------- background task ---------------- */
+/* ---------- background task ---------- */
 /* Open a task card. onMin(minimized, task) hears every minimise / expand: its own button, the pill, or another
    card making room (maxCards); `quiet()` true mutes it (a prop change is not a user change). */
 function openBgTask(opts, onMin, quiet) {
@@ -870,25 +819,17 @@ export function useBgTask() {
  */
 export const BgTask = forwardRef(function BgTask({ status = 'running', error, progress, sub, minimized, defaultMinimized = false, onMinimizedChange, ...opts }, ref) {
   const cur = useRef(null), quiet = useRef(false);
-  const latest = useLatest({ opts, onMinimizedChange, minimized, progress, sub, status, error });
+  const latest = useLatest({ onMinimizedChange, minimized, progress, sub, status, error }), liveOpts = useLatest(opts);
   const [run, setRun] = useState(0);
-  const proxy = useRef(null);
-  if (!proxy.current) {
-    proxy.current = new Proxy({}, {
-      get(_, k) { const x = cur.current?.t; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
-      has(_, k) { const x = cur.current?.t; return !!x && k in x; },
-    });
-  }
-  useImperativeHandle(ref, () => proxy.current, []);
+  useHandleRef(ref, () => cur.current?.t);
   const finish = (c, s, err) => {
     c.status = s;
     if (s === 'done') c.t.done();
     else if (s === 'error') c.t.fail(err == null ? '' : String(err));
   };
   useIsoLayoutEffect(() => {
-    const L = latest.current, o = {};
-    for (const k in L.opts) { const v = L.opts[k]; o[k] = typeof v === 'function' ? (...a) => latest.current.opts[k]?.(...a) : v; }
-    const t = openBgTask({ ...o, progress: L.progress ?? null, sub: L.sub ?? '', minimized: L.minimized ?? defaultMinimized },
+    const L = latest.current;
+    const t = openBgTask({ ...liveOptions(liveOpts.current, liveOpts), progress: L.progress ?? null, sub: L.sub ?? '', minimized: L.minimized ?? defaultMinimized },
       (m, x) => latest.current.onMinimizedChange?.(m, x), () => quiet.current);
     const c = { t, status: 'running', progress: L.progress, sub: L.sub };
     cur.current = c;

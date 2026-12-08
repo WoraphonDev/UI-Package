@@ -5,25 +5,21 @@
    state; the vanilla code only animates it. Buttons whose label or look changes are drawn again (a new
    element), because the vanilla motion writes into them while it plays. */
 import {
-  defineComponent, ref, shallowRef, readonly, computed, watch, nextTick, toValue, unref, isVNode, useId,
-  onMounted, onUpdated, onBeforeUnmount, normalizeClass, normalizeStyle, Comment, Fragment,
+  defineComponent, ref, shallowRef, readonly, computed, watch, nextTick, toValue, useId,
+  onMounted, onUpdated, onBeforeUnmount, normalizeClass, normalizeStyle, Fragment,
 } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
-import { h, B, ANY, anyProps, iconNode, Icon, useModel, modelProps } from './core.js';
+import { h, B, ANY, anyProps, iconNode, Icon, useModel, modelProps, toEl, textOf } from './core.js';
 import { Button } from './basics.js';
 
 /** Drop undefined values, so a prop left out keeps the vanilla default. */
 const defined = (o) => { const out = {}; for (const k in o) if (o[k] !== undefined) out[k] = o[k]; return out; };
 /** An element from an element, a template ref or a component (its $el); else null. */
-const nodeOf = (x) => { x = unref(x); if (x && typeof x === 'object' && '$el' in x) x = x.$el; return x && x.nodeType === 1 ? x : null; };
+const nodeOf = (x) => { x = toEl(x); return x && x.nodeType === 1 ? x : null; };
 /** An element from an element, a template ref, a component or an event (its currentTarget). */
 const elOf = (x, fallback) => nodeOf(x) ?? (x && x.currentTarget && x.currentTarget.nodeType === 1 ? x.currentTarget : null) ?? fallback;
 /** Stop every tween on an element and everything inside it. */
 const killAll = (el) => { if (el) M.g.killTweensOf([el, ...el.querySelectorAll('*')]); };
-/** The text of slot content (a label). */
-const textOf = (c) => (c == null || typeof c === 'boolean' ? '' : Array.isArray(c) ? c.map(textOf).join('')
-  : isVNode(c) ? (c.type === Comment ? '' : typeof c.children === 'string' ? c.children : Array.isArray(c.children) ? textOf(c.children) : '')
-    : String(c));
 /** An attribute given in camelCase or kebab-case. */
 const at = (attrs, k) => attrs[k] ?? attrs[k.replace(/[A-Z]/g, (m) => '-' + m.toLowerCase())];
 /** A wrapper that draws the inner component again (new element) whenever sig(attrs, slots) changes. */

@@ -10,10 +10,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, given, uid, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-/** Options left undefined (e.g. a wrapper passing every prop) keep their defaults. */
-const given = (x) => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v !== undefined));
 const KINDS = [
   { id: 'scratch', label: 'Scratch', color: 'var(--gk-hue-amber)' },
   { id: 'dent', label: 'Dent', color: 'var(--gk-hue-rose)' },
@@ -33,8 +32,7 @@ const WORDS = {
 };
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
-const r1 = (v) => Math.round(Math.max(0, Math.min(100, v)) * 10) / 10;
-let uid = 0;
+const r1 = (v) => Math.round(clamp(v, 0, 100) * 10) / 10;
 
 /**
  * const ins = inspectPins(el, {
@@ -61,10 +59,10 @@ export const inspectPins = (el, opts = {}) => {
   let o = { kinds: KINDS, stage: 'pickup', compare: true, readOnly: false, photos: true, max: Infinity, list: true, ratio: '16 / 10', ...given(opts) };
   let W = { ...WORDS, ...o.words, stages: { ...WORDS.stages, ...o.words?.stages } };
   const made = new Set();                       // object URLs this component made (freed when their photo goes)
-  const clean = (p) => ({ id: String(p.id ?? `pin${++uid}`), x: r1(+p.x || 0), y: r1(+p.y || 0), kind: p.kind ?? o.kinds[0]?.id, note: p.note ?? '', photo: p.photo ?? '', stage: p.stage ?? o.stage });
+  const clean = (p) => ({ id: String(p.id ?? uid('pin')), x: r1(+p.x || 0), y: r1(+p.y || 0), kind: p.kind ?? o.kinds[0]?.id, note: p.note ?? '', photo: p.photo ?? '', stage: p.stage ?? o.stage });
   let pins = (o.value || []).map(clean);
   let sel = null, lastKind = null, drag = null, eatClick = false, dead = false;
-  const hid = `gk-ip-h${Math.random().toString(36).slice(2, 8)}`;
+  const hid = uid('gk-ip-h');
   const out = () => pins.map((p) => ({ ...p }));
   const kindOf = (id) => o.kinds.find((k) => k.id === id) || { id, label: id ?? '', color: 'var(--gk-accent)' };
   const byId = (id) => pins.find((p) => p.id === String(id));
@@ -75,7 +73,7 @@ export const inspectPins = (el, opts = {}) => {
   const change = () => o.onChange?.(out(), api);
 
   let root, pic, layer, panel, list, sr;
-  const say = (t) => { sr.textContent = t; };
+  const say = (t) => speak(sr, t);
 
   /* ---------- drawing ---------- */
   const build = () => {
@@ -157,7 +155,7 @@ export const inspectPins = (el, opts = {}) => {
     const p = byId(sel);
     if (!p) return;
     const k = kindOf(p.kind), lk = locked(p);
-    panel.style.setProperty('--ax', `${Math.max(4, Math.min(96, p.x))}%`);
+    panel.style.setProperty('--ax', `${clamp(p.x, 4, 96)}%`);
     panel.style.setProperty('--c', k.color);
     panel.setAttribute('role', 'group'); panel.setAttribute('aria-label', W.mark(numOf(p)));
     const stage = o.compare && pins.some((x) => x.stage !== p.stage) ? `<span class="gk-tag gk-tag--plain">${esc(W.stages[p.stage] ?? p.stage)}</span>` : '';
@@ -211,7 +209,7 @@ export const inspectPins = (el, opts = {}) => {
   };
   const add = (pt, { quiet = false } = {}) => {
     if (o.readOnly || pins.filter((p) => !old(p)).length >= o.max) { say(W.full); if (pic) M.shake(pic); return null; }
-    const p = clean({ kind: lastKind ?? o.kinds[0]?.id, ...pt, stage: pt.stage ?? o.stage, id: pt.id ?? `pin${Date.now().toString(36)}${++uid}` });
+    const p = clean({ kind: lastKind ?? o.kinds[0]?.id, ...pt, stage: pt.stage ?? o.stage, id: pt.id ?? uid('pin') });
     pins.push(p);
     const b = pinEl(p); layer.append(b);
     paint(); drawList(true); drop(b);
@@ -345,7 +343,7 @@ export const inspectPins = (el, opts = {}) => {
     const pt = at(e);
     st.p.x = pt.x; st.p.y = pt.y;
     st.b.style.setProperty('--x', `${pt.x}%`); st.b.style.setProperty('--y', `${pt.y}%`);
-    if (sel === st.p.id) panel.style.setProperty('--ax', `${Math.max(4, Math.min(96, pt.x))}%`);
+    if (sel === st.p.id) panel.style.setProperty('--ax', `${clamp(pt.x, 4, 96)}%`);
   }, on);
   const up = (e) => {
     const st = drag; if (!st || e.pointerId !== st.pid) return;

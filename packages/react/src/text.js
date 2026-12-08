@@ -10,31 +10,10 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, same, stop, changedOnly, useLatest, useIsoLayoutEffect, enhancer } from './core.js';
+import { liveOptions, handleProxy, deref, textOf, markupKey, useKeptClasses } from './internal.js';
 
-/* ---------------- small helpers ---------------- */
+/* ---------- small helpers ---------- */
 
-/** Options with every function swapped for a stable caller of the latest prop. */
-const live = (o, latest) => {
-  const out = {};
-  for (const k in o) { const v = o[k]; out[k] = typeof v === 'function' ? (...a) => latest.current[k]?.(...a) : v; }
-  return out;
-};
-/** An element from a ref, an element or a selector. */
-const resolve = (x) => (x && typeof x === 'object' && 'current' in x ? x.current : x) ?? null;
-/** The text of children made of strings and numbers ('Hello', ['Hi ', name]). */
-const textOf = (c) => (c == null || typeof c === 'boolean' ? '' : Array.isArray(c) ? c.map(textOf).join('') : typeof c === 'object' ? textOf(c.props?.children) : String(c));
-/** A fingerprint of children (tags, text and simple props), to know when split words must be drawn again. */
-const keyOf = (c) => {
-  if (c == null || typeof c === 'boolean') return '';
-  if (typeof c === 'string' || typeof c === 'number') return String(c);
-  if (Array.isArray(c)) return c.map(keyOf).join('\u0001');
-  if (typeof c === 'object' && c.props) {
-    const { children, ...p } = c.props;
-    const attrs = Object.keys(p).filter((k) => ['string', 'number', 'boolean'].includes(typeof p[k])).map((k) => `${k}=${p[k]}`).join(' ');
-    return `<${typeof c.type === 'string' ? c.type : c.type?.displayName || c.type?.name || 'C'} ${attrs}>${keyOf(children)}</>`;
-  }
-  return '?';
-};
 /** "a, b and c" (what screen readers hear for a list). The vanilla code writes its own on mount. */
 const listText = (items, locale) => {
   if (items.length < 2) return items[0] ?? '';
@@ -47,29 +26,10 @@ const part = (props, keys, defaults = {}) => {
   return [o, d];
 };
 
-/** Classes the vanilla code added to the element (not ours), so a className change in React keeps them. */
-function useKept(el, own, key = '') {
-  const mine = useRef({ own, key });
-  useIsoLayoutEffect(() => { mine.current = { own, key }; });
-  const node = el.current;
-  if (!node || mine.current.key !== key) return '';
-  const ours = new Set(String(mine.current.own || '').split(/\s+/));
-  return [...node.classList].filter((c) => !ours.has(c)).join(' ');
-}
-
 /** ref → the vanilla handle's methods and values plus `el` (asHandle), or → the element. */
 function useRefTo(ref, el, cur, asHandle) {
   const proxy = useRef(null);
-  if (asHandle && !proxy.current) {
-    proxy.current = new Proxy({}, {
-      get(_, k) {
-        if (k === 'el') return el.current;
-        const x = cur.current?.handle; if (x == null || typeof x !== 'object') return undefined;
-        const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-      },
-      has(_, k) { return k === 'el' || (cur.current?.handle != null && k in Object(cur.current.handle)); },
-    });
-  }
+  if (asHandle && !proxy.current) proxy.current = handleProxy(() => cur.current?.handle, { el: () => el.current });
   useImperativeHandle(ref, () => (asHandle ? proxy.current : el.current), []);
 }
 
@@ -89,11 +49,11 @@ function owned(displayName, spec) {
     const latest = useLatest(opts);
     const el = useRef(null), cur = useRef(null);
     const own = cx(cls?.(opts), className);
-    const kept = useKept(el, own);
+    const kept = useKeptClasses(el, own);
     const [first] = useState(() => kids(opts));
     useRefTo(ref, el, cur, asHandle);
 
-    const start = () => { const o = latest.current, node = el.current; cur.current = { el: node, opts: o, handle: run(node, live(o, latest)) ?? null }; };
+    const start = () => { const o = latest.current, node = el.current; cur.current = { el: node, opts: o, handle: run(node, liveOptions(o, latest)) ?? null }; };
     const finish = () => { const c = cur.current; cur.current = null; if (c) end(c.handle, c.el); };
     useIsoLayoutEffect(() => { start(); return finish; }, []);
     useIsoLayoutEffect(() => {
@@ -109,7 +69,7 @@ function owned(displayName, spec) {
   return C;
 }
 
-/* ---------------- TextReveal ---------------- */
+/* ---------- TextReveal ---------- */
 
 /**
  * <TextReveal as="h1" stagger={0.022} tilt={6}>Bikes for every trip</TextReveal>
@@ -129,7 +89,7 @@ export const TextReveal = owned('TextReveal', {
   },
 });
 
-/* ---------------- Typewriter ---------------- */
+/* ---------- Typewriter ---------- */
 
 const CARETS = ['bar', 'block', 'underscore'];
 const caretOf = (c) => (c === undefined ? 'bar' : CARETS.includes(c) ? c : 'none');
@@ -157,7 +117,7 @@ export const Typewriter = owned('Typewriter', {
   },
 });
 
-/* ---------------- Rotator ---------------- */
+/* ---------- Rotator ---------- */
 
 /**
  * <h2>Rent a <Rotator words={['scooter', 'city bike', 'e-bike']} effect="roll" pill /> by the hour</h2>
@@ -192,7 +152,7 @@ export const Rotator = owned('Rotator', {
   },
 });
 
-/* ---------------- Shine ---------------- */
+/* ---------- Shine ---------- */
 
 const SHINE_LOOKS = ['gradient', 'ink', 'color'];
 const ShineMotion = enhancer('Shine', (el, o) => M.shine(el, o), {
@@ -209,7 +169,7 @@ export const Shine = forwardRef(function Shine({ className, ...props }, ref) {
 });
 Shine.displayName = 'Shine';
 
-/* ---------------- Highlighter ---------------- */
+/* ---------- Highlighter ---------- */
 
 const HL_KEYS = ['selector', 'look', 'tone', 'color', 'trigger', 'threshold', 'once', 'duration', 'stagger', 'delay', 'ease', 'active'];
 /**
@@ -230,7 +190,7 @@ export const Highlighter = enhancer('Highlighter', (el, { active, ...o }) => {
   },
 });
 
-/* ---------------- ScrollReveal ---------------- */
+/* ---------- ScrollReveal ---------- */
 
 const SR_KEYS = ['effect', 'words', 'y', 'x', 'scale', 'blur', 'duration', 'stagger', 'wordStagger', 'delay', 'ease', 'once', 'threshold', 'rootMargin', 'root', 'onEnter', 'onLeave'];
 /**
@@ -245,9 +205,9 @@ const SR_KEYS = ['effect', 'words', 'y', 'x', 'scale', 'blur', 'duration', 'stag
 export const ScrollReveal = forwardRef(function ScrollReveal({ as, items, className, children, ...props }, ref) {
   const [opts, dom] = part(props, SR_KEYS);
   const latest = useLatest(opts);
-  const key = opts.words ? keyOf(children) : '';
+  const key = opts.words ? markupKey(children) : '';
   const el = useRef(null), st = useRef(null);
-  const kept = useKept(el, className, key);
+  const kept = useKeptClasses(el, className, key);
   useImperativeHandle(ref, () => el.current, [key]);
 
   const arm = () => {
@@ -255,8 +215,8 @@ export const ScrollReveal = forwardRef(function ScrollReveal({ as, items, classN
     const targets = items ? [...node.querySelectorAll(items)] : [node];
     const fresh = targets.filter((t) => !s.armed.has(t)); if (!fresh.length) return;
     fresh.forEach((t) => s.armed.add(t));
-    const o = live(latest.current, latest);
-    s.handles.push(M.scrollReveal(fresh, { ...o, root: resolve(o.root) }));
+    const o = liveOptions(latest.current, latest);
+    s.handles.push(M.scrollReveal(fresh, { ...o, root: deref(o.root) ?? null }));
   };
   const reset = () => { st.current?.handles.forEach((x) => x.destroy()); st.current = { handles: [], armed: new WeakSet(), opts: latest.current }; };
   useEffect(() => { reset(); arm(); return () => { st.current?.handles.forEach((x) => x.destroy()); st.current = null; }; }, [key]);
@@ -267,7 +227,7 @@ export const ScrollReveal = forwardRef(function ScrollReveal({ as, items, classN
   return h(as || 'div', { key, ref: el, ...(items ? null : { 'data-reveal': '' }), ...dom, className: cx(className, kept) || undefined }, children);
 });
 
-/* ---------------- BlurIn ---------------- */
+/* ---------- BlurIn ---------- */
 
 /**
  * <BlurIn as="p" blur={12} stagger={0.05}>Slow mornings, fresh coffee and a bike waiting at the door.</BlurIn>
@@ -276,7 +236,7 @@ export const ScrollReveal = forwardRef(function ScrollReveal({ as, items, classN
  */
 export const BlurIn = forwardRef(function BlurIn({ as, blur, y, duration, stagger, delay, ease, children, ...rest }, ref) {
   const opts = { blur, y, duration, stagger, delay, ease };
-  const key = keyOf(children);
+  const key = markupKey(children);
   const el = useRef(null), stable = useRef(opts);
   if (!same(stable.current, opts)) stable.current = opts;
   useImperativeHandle(ref, () => el.current, [key]);
@@ -290,7 +250,7 @@ export const BlurIn = forwardRef(function BlurIn({ as, blur, y, duration, stagge
   return h(as || 'p', { key, ref: el, 'data-reveal': '', ...rest }, children);
 });
 
-/* ---------------- ScrollProgress ---------------- */
+/* ---------- ScrollProgress ---------- */
 
 /**
  * <ScrollProgress />   or   <ScrollProgress root={panelRef} onChange={(p) => setRead(p)} />
@@ -301,13 +261,13 @@ export const ScrollProgress = forwardRef(function ScrollProgress({ root, onChang
   const el = useRef(null), cb = useLatest(onChange);
   useImperativeHandle(ref, () => el.current, []);
   useEffect(() => {
-    const p = M.scrollProgress(el.current, { root: resolve(root), onChange: (v) => cb.current?.(v) });
+    const p = M.scrollProgress(el.current, { root: deref(root) ?? null, onChange: (v) => cb.current?.(v) });
     return () => p.destroy();
   }, [root]);
   return h('div', { ref: el, 'aria-hidden': true, ...rest, className: cx('gk-scroll-progress', className) });
 });
 
-/* ---------------- Odometer ---------------- */
+/* ---------- Odometer ---------- */
 
 const odoText = (v, o) => {
   if (typeof v === 'string') return v;
@@ -330,7 +290,7 @@ export const Odometer = owned('Odometer', {
   update: (_, { value, ...o }, prev, el) => { M.odometer(el, value, o); return true; },
 });
 
-/* ---------------- CountUp ---------------- */
+/* ---------- CountUp ---------- */
 
 const countFormat = (o) => (typeof o.format === 'function' ? (v) => o.format(v)
   : (v) => (o.prefix ?? '') + Number(v).toLocaleString(o.locale ?? 'en-US', { minimumFractionDigits: o.decimals ?? 0, maximumFractionDigits: o.decimals ?? 0 }) + (o.suffix ?? ''));

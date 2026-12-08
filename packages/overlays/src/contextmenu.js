@@ -9,7 +9,8 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
-import { stack, closeAll } from '../index.js';
+import { closeAll } from '../index.js';
+import { stack, host, clamp } from './layers.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Actions' };
@@ -17,12 +18,6 @@ const SUB_DELAY = 110;   // ms the pointer rests on a row before its submenu ope
 const AIM_WAIT = 320;    // ms we wait while the pointer is heading for an open submenu
 const GUARD = 450;       // ms after a long-press lifts in which taps are ignored (no accidental pick)
 
-const host = () => {
-  let h = document.getElementById('gk-layers');
-  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
-  return h;
-};
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const isSep = (it) => it === '-' || !!it?.sep;
 const isSection = (it) => it?.section != null;
 const focusable = (el) => el?.nodeType === 1 && el.matches('[tabindex], a[href], button, input, select, textarea, [contenteditable]');

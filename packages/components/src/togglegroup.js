@@ -149,7 +149,7 @@ export const toggleGroup = (el, opts = {}) => {
       ids = isOn ? [] : [id];
     }
     write(ids, true);
-    if (!RM()) M.pop(b);
+    M.pop(b);
     o.onChange?.(read(), api, id);
   };
   const nope = (b) => { if (!RM()) g.fromTo(b, { x: 0 }, { keyframes: { x: [0, -3, 3, -1, 0] }, duration: 0.3, ease: 'power2.out', clearProps: 'x' }); };

@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/shell",
-  "version": "0.4.9",
+  "version": "0.4.10",
   "description": "App shell: sidebar with rail and flyout, topbar, page header with tabs, hash router, mobile tabbar.",
   "keywords": [
     "vanilla-js",

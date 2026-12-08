@@ -10,13 +10,13 @@
    and a move to a new stage is announced. With reduced motion the stages just change. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { fill, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Progress', done: 'Done', now: 'Current', todo: 'Not yet', warn: 'Late', bad: 'Problem',
   expected: 'Expected by {time}', moved: 'Now: {label}',
 };
-const say = (w, v = {}) => (typeof w === 'function' ? w(v) : String(w ?? '').replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m)));
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
 const BANG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5v7M12 17.5h.01"/></svg>';
 
@@ -45,7 +45,7 @@ export const tracker = (el, opts = {}) => {
   if (!el) return null;
   const o = { stages: [], value: null, finish: true, direction: 'auto', minStage: 120, size: '', words: null, onChange: null, ...opts };
   let W = { ...WORDS, ...o.words };
-  let idx = 0, root, list, rail, fill, mover, live, items = [], vertical = false, tl = null, ro = null, raf = 0, dead = false;
+  let idx = 0, root, list, rail, railFill, mover, live, items = [], vertical = false, tl = null, ro = null, raf = 0, dead = false;
 
   const find = (id) => o.stages.findIndex((s) => String(s.id) === String(id));
   const isEnd = (i) => o.finish && i === o.stages.length - 1;
@@ -59,7 +59,7 @@ export const tracker = (el, opts = {}) => {
       + `<span class="gk-trk__sr"></span><b class="gk-trk__label">${esc(s.label ?? s.id)}</b>`
       + (s.time ? `<small class="gk-trk__time">${esc(s.time)}</small>` : '')
       + (s.sub ? `<small class="gk-trk__sub">${esc(s.sub)}</small>` : '')
-      + (s.expected ? `<small class="gk-trk__exp">${esc(say(W.expected, { time: s.expected }))}</small>` : '')
+      + (s.expected ? `<small class="gk-trk__exp">${esc(fill(W.expected, { time: s.expected }))}</small>` : '')
       + (s.note ? `<small class="gk-trk__note">${flag ? `<span class="gk-trk__sr">${esc(W[flag])}: </span>` : ''}${esc(s.note)}</small>` : '')
       + '</span></li>';
   };
@@ -72,7 +72,7 @@ export const tracker = (el, opts = {}) => {
       + '<span class="gk-trk__sr" aria-live="polite"></span></div>';
     root = el.firstElementChild;
     list = root.querySelector('.gk-trk__list');
-    rail = root.querySelector('.gk-trk__rail'); fill = rail.firstElementChild;
+    rail = root.querySelector('.gk-trk__rail'); railFill = rail.firstElementChild;
     mover = root.querySelector('.gk-trk__mover'); live = root.lastElementChild;
     items = [...list.children];
   };
@@ -111,7 +111,7 @@ export const tracker = (el, opts = {}) => {
     if (vertical) g.set(rail, { left: a.x - 1.5, top: a.y, width: 3, height: Math.max(0, z.y - a.y) });
     else g.set(rail, { left: a.x, top: a.y - 1.5, height: 3, width: Math.max(0, z.x - a.x) });
     rail.hidden = C.length < 2;
-    g.set(fill, vertical ? { scaleX: 1, scaleY: fracAt(idx) } : { scaleY: 1, scaleX: fracAt(idx) });
+    g.set(railFill, vertical ? { scaleX: 1, scaleY: fracAt(idx) } : { scaleY: 1, scaleX: fracAt(idx) });
     g.set(mover, { x: C[idx].x, y: C[idx].y, xPercent: -50, yPercent: -50 });
   };
   const orient = () => {
@@ -136,7 +136,7 @@ export const tracker = (el, opts = {}) => {
     // the stage it leaves stops being "now" at once; stages on the way change as the dot passes them
     if (dir > 0) mark(from, 'done'); else mark(from, 'todo');
     tl = g.timeline({ onComplete: () => { tl = null; } });
-    tl.to(fill, vertical ? { scaleY: fracAt(n), duration: dur, ease: 'power2.inOut' } : { scaleX: fracAt(n), duration: dur, ease: 'power2.inOut' }, 0)
+    tl.to(railFill, vertical ? { scaleY: fracAt(n), duration: dur, ease: 'power2.inOut' } : { scaleX: fracAt(n), duration: dur, ease: 'power2.inOut' }, 0)
       .to(mover, { x: C[n].x, y: C[n].y, duration: dur, ease: 'power2.inOut' }, 0)
       .fromTo(mover, { scale: 1 }, { keyframes: { scale: [1, 0.7, 1] }, duration: dur, ease: 'none' }, 0);
     for (let k = from + dir; dir > 0 ? k < n : k > n; k += dir) {
@@ -148,7 +148,7 @@ export const tracker = (el, opts = {}) => {
       .fromTo(items[n].firstElementChild, { scale: 0.6 }, { scale: 1, duration: 0.45, ease: 'back.out(2.4)', clearProps: 'transform' }, dur * 0.9);
     if (isEnd(n)) tl.fromTo(items[n].querySelector('.gk-trk__tick'), { scale: 0.2 }, { scale: 1, duration: 0.4, ease: 'back.out(2.8)', clearProps: 'transform' }, dur * 0.95);
   };
-  const announce = () => { live.textContent = say(W.moved, { label: o.stages[idx]?.label ?? '' }); };
+  const announce = () => speak(live, fill(W.moved, { label: o.stages[idx]?.label ?? '' }));
 
   const api = {
     get el() { return root; },
@@ -183,7 +183,7 @@ export const tracker = (el, opts = {}) => {
     destroy() {
       dead = true;
       tl?.kill(); ro?.disconnect(); cancelAnimationFrame(raf);
-      g.killTweensOf([fill, mover, ...items.map((li) => li.firstElementChild), ...items.map((li) => li.querySelector('.gk-trk__tick'))]);
+      g.killTweensOf([railFill, mover, ...items.map((li) => li.firstElementChild), ...items.map((li) => li.querySelector('.gk-trk__tick'))]);
       el.innerHTML = '';
     },
   };

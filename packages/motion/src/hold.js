@@ -60,6 +60,8 @@ export const holdConfirm = (btn, opts = {}) => {
       icons().forEach((i) => g.set(i, { x: (Math.random() - 0.5) * 2 * a, y: (Math.random() - 0.5) * 2 * a, rotation: (Math.random() - 0.5) * a * 4 }));
     }
   };
+  /** The tick on a face goes back to the original icon (or away, if there was none). */
+  const untick = (f) => { const t = f.querySelector(':scope > .gk-hold__tick'); if (t) { if (icon0) { const x = document.createElement('template'); x.innerHTML = icon0; t.replaceWith(x.content.firstElementChild); } else t.remove(); } };
   const settleIcons = () => icons().forEach((i) => g.to(i, { x: 0, y: 0, rotation: 0, duration: 0.2, overwrite: true }));
 
   /** Change the label on both faces; the button glides to its new width. */
@@ -75,7 +77,7 @@ export const holdConfirm = (btn, opts = {}) => {
 
   const start = () => {
     if (state === 'done' || state === 'holding' || btn.disabled) return;
-    clearTimeout(hintT); state = 'holding';
+    hintT?.kill(); state = 'holding';
     if (labels()[0]?.textContent !== label0) setLabel(label0);
     run?.kill();
     run = g.to(p, { v: 1, duration: o.duration * (1 - p.v), ease: 'none', onUpdate: draw, onComplete: () => api.confirm() });
@@ -91,7 +93,7 @@ export const holdConfirm = (btn, opts = {}) => {
     if (!RM()) g.fromTo(btn, { x: 0 }, { keyframes: { x: [0, -4, 3, -2, 0] }, duration: 0.32, ease: 'power2.out', clearProps: 'x' });
     if (o.hint) {
       setLabel(o.hint); sr.textContent = o.hint;
-      hintT = setTimeout(() => { if (state === 'idle') setLabel(label0); }, 1400);
+      hintT = g.delayedCall(1.4, () => { if (state === 'idle') setLabel(label0); });
     }
     o.onCancel?.(btn, api, left);
   };
@@ -103,7 +105,7 @@ export const holdConfirm = (btn, opts = {}) => {
     /** Finish straight away (also what holding to the end does). */
     confirm() {
       if (state === 'done') return api;
-      state = 'done'; run?.kill(); clearTimeout(hintT); p.v = 1; draw();
+      state = 'done'; run?.kill(); hintT?.kill(); p.v = 1; draw();
       btn.classList.add('gk-is-done'); btn.setAttribute('aria-disabled', 'true');
       if (aria0) btn.setAttribute('aria-label', o.done);
       // the icon becomes a tick that draws itself
@@ -118,21 +120,26 @@ export const holdConfirm = (btn, opts = {}) => {
         g.fromTo(burst, { scale: 1, opacity: 0.55 }, { scale: ring ? 1.7 : 1.25, opacity: 0, duration: 0.6, ease: 'power2.out', onComplete: () => burst.remove() });
       }
       o.onConfirm?.(btn, api);
-      if (o.back > 0) backT = setTimeout(() => api.reset(), o.back * 1000);
+      if (o.back > 0) backT = g.delayedCall(o.back, () => api.reset());
       return api;
     },
     /** Back to the start: the colour drains, the icon and label come back. */
     reset() {
-      clearTimeout(backT); clearTimeout(hintT); run?.kill();
+      backT?.kill(); hintT?.kill(); run?.kill();
       state = 'idle'; btn.classList.remove('gk-is-done'); btn.removeAttribute('aria-disabled');
       if (aria0) btn.setAttribute('aria-label', aria0);
-      faces().forEach((f) => { const t = f.querySelector(':scope > .gk-hold__tick'); if (t) { if (icon0) { const x = document.createElement('template'); x.innerHTML = icon0; t.replaceWith(x.content.firstElementChild); } else t.remove(); } });
+      faces().forEach(untick);
       setLabel(label0); sr.textContent = '';
       if (RM()) { p.v = 0; draw(); } else run = g.to(p, { v: 0, duration: 0.4, ease: 'power2.inOut', onUpdate: draw });
       return api;
     },
     destroy() {
-      clearTimeout(backT); clearTimeout(hintT); run?.kill(); ac.abort();
+      backT?.kill(); hintT?.kill(); run?.kill(); ac.abort();
+      // put back what a confirm or a hint changed: the tick becomes the icon again, the label and aria come back
+      g.killTweensOf([btn, ...icons(), ...labels()]); g.set([btn, ...icons(), ...labels()], { clearProps: 'transform,opacity,width' });
+      untick(btn); btn.querySelector(':scope > .gk-hold__burst')?.remove();
+      const lb = labels()[0]; if (lb && lb.textContent !== label0) lb.textContent = label0;
+      btn.removeAttribute('aria-disabled'); if (aria0) btn.setAttribute('aria-label', aria0);
       fill?.remove(); btn.querySelector(':scope > .gk-hold__ring')?.remove(); sr.remove();
       if (btn.dataset.holdTitle) { btn.removeAttribute('title'); delete btn.dataset.holdTitle; }
       btn.classList.remove('gk-hold', 'gk-hold--ring', 'gk-hold--fill', 'gk-is-done', ...[...TONES].map((t) => `gk-hold--${t}`));

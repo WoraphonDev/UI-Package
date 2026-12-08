@@ -2,6 +2,25 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.39.2 — 2026-12-08
+**A tidy-up: each small helper is written once, and a few more bugs are fixed.** Nothing to change in your code.
+Not on npm yet.
+- `@gecko-ui-kit/components` 0.29.2: shared helpers in `src/util.js` (numbers, dates, colours, screen-reader
+  announcements, sliding things into place) and `src/sortgrid.js` (photo upload and photo order). Screen readers now
+  hear a repeated message again. Line charts take the same colours as donuts. Fixed: `grid` called twice on one
+  element no longer doubles clicks; `kanban`, `timepicker`, `timeline` stop their timers on `destroy()`;
+  `signature.replay()` settles when cut short; `compare` stops its observers on `destroy()`; `timeline` row icons
+  can be icon names. File sizes above 1 TB read "TB".
+- `@gecko-ui-kit/motion` 0.12.1: every motion returns a tween or timeline, also with reduced motion; `sortable()`
+  takes a selector and returns `{ destroy }`; `destroy()` of spotlight, marquee, expand and hold removes what they
+  added; resets of bin and fly can no longer be cut short by an older run.
+- `@gecko-ui-kit/overlays` 0.12.3: one layer host, focus trap and announcer (`src/layers.js`) for every overlay.
+- `@gecko-ui-kit/shell` 0.4.10: `createShell` split into readable parts.
+- `@gecko-ui-kit/react` 0.10.2 and `@gecko-ui-kit/vue` 0.10.2: one copy of each internal helper; React Topbar's
+  magnetic button and PageSwap timing, Vue `as` on motions and Tooltip with a changing child fixed; React README:
+  `value` is pushed to the piece, not enforced.
+- Playground: the Components pages are split into one file per menu section (`playground/pages/components/`).
+
 ## 0.39.1 — 2026-12-08
 **Bug fixes from a read through the whole library.** Nothing to change in your code, except React's VirtualList
 `key` (below). Not on npm yet.

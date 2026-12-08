@@ -2,9 +2,9 @@
 /* Charts: LineChart, Donut, Gauge, Heatmap, Leaderboard, AdStats. The vanilla code draws and animates each one inside
    its own element; new data never draws them again from zero: it goes through the handle (update / set),
    so lines morph, slices change size, the needle swings and rows glide to their new places. */
-import { forwardRef } from 'react';
 import * as C from '@gecko-ui-kit/components';
-import { h, mounted, changedOnly, same } from './core.js';
+import { mounted, changedOnly, same } from './core.js';
+import { ymd, dayProps, titled, takeTitle, changes } from './update.js';
 
 /**
  * <LineChart labels={months} series={[{ name: 'Walk-in', data: [...] }, { name: 'Online', data: [...] }]} format={baht} />
@@ -54,8 +54,7 @@ export const Leaderboard = mounted('Leaderboard', C.leaderboard, {
   },
 });
 
-/* 'YYYY-MM-DD' of a local Date, so end={new Date()} on every render does not count as new data. */
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+/* A Date as its day ('YYYY-MM-DD'), so end={new Date()} on every render does not count as new data. */
 const dayOf = (v) => (v instanceof Date ? ymd(v) : v);
 
 /**
@@ -80,20 +79,13 @@ export const Heatmap = mounted('Heatmap', (el, o) => {
 });
 
 /* `title` is a host prop in core (it would land on the element as a tooltip): AdStats takes its own title through
-   another name and gives it back before the vanilla code sees it. */
-const TITLE = '__geckoTitle';
-const takeTitle = (o) => { const { [TITLE]: t, ...r } = o; if (t !== undefined) r.title = t; return r; };
-const adDays = (o) => { const r = takeTitle(o); ['start', 'end', 'today'].forEach((k) => { if (r[k] instanceof Date) r[k] = ymd(r[k]); }); return r; };
+   titled() and gets it back (takeTitle) before the vanilla code sees it. */
+const adDays = (o) => dayProps(takeTitle(o), ['start', 'end', 'today']);
 
 const AdStatsInner = mounted('AdStats', (el, o) => C.adStats(el, o), {
   options: adDays,   // a Date made on every render (today={new Date()}) is the same day, not new data
   update(ad, next, prev) {
-    const ch = {};
-    for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
-      if (same(next[k], prev[k])) continue;
-      if (!(k in next)) return false;
-      ch[k] = next[k];
-    }
+    const ch = changes(next, prev); if (!ch) return false;
     ad.update(ch);
     return true;
   },
@@ -106,5 +98,4 @@ const AdStatsInner = mounted('AdStats', (el, o) => C.adStats(el, o), {
  * through update(): numbers count from where they were and the chart morphs. onAction(id, ad) may return a promise.
  * ref → { totals, status, el }.
  */
-export const AdStats = forwardRef(function AdStats({ title, ...rest }, ref) { return h(AdStatsInner, { ...rest, [TITLE]: title, ref }); });
-AdStats.displayName = 'AdStats';
+export const AdStats = titled('AdStats', AdStatsInner);

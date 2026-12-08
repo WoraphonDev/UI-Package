@@ -6,6 +6,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, bindTabs } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -68,7 +69,7 @@ export const notifications = (el, opts = {}) => {
   const root = el.firstElementChild, scroll = root.querySelector('.gk-nf__scroll'), wrap = root.querySelector('.gk-nf__groups');
   const pill = root.querySelector('.gk-nf__pill'), emptyEl = root.querySelector('.gk-nf__empty'), countEl = root.querySelector('.gk-nf__count');
   const allBtn = root.querySelector('.gk-nf__all'), tabsEl = root.querySelector('.gk-nf__tabs');
-  const say = (t) => { const s = root.querySelector('.gk-nf__sr'); s.textContent = ''; requestAnimationFrame(() => { s.textContent = t; }); };
+  const say = (t) => speak(root.querySelector('.gk-nf__sr'), t);
 
   /* ---------- time ---------- */
   const toMs = (t) => (t == null ? Date.now() : t instanceof Date ? t.getTime() : typeof t === 'number' ? t : (Date.parse(t) || Date.now()));
@@ -336,7 +337,7 @@ export const notifications = (el, opts = {}) => {
   on(wrap, 'keydown', (e) => {
     const m = e.target.closest?.('.gk-nf__main'); if (!m) return;
     const mains = $$('.gk-nf__main', wrap).filter((x) => visibleRow(x.closest('.gk-nf__row'))), i = mains.indexOf(m);
-    const go = (k) => { e.preventDefault(); mains[Math.max(0, Math.min(mains.length - 1, k))]?.focus(); };
+    const go = (k) => { e.preventDefault(); mains[clamp(k, 0, mains.length - 1)]?.focus(); };
     if (e.key === 'ArrowDown') go(i + 1);
     else if (e.key === 'ArrowUp') go(i - 1);
     else if (e.key === 'Home') go(0);

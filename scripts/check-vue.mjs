@@ -16,12 +16,12 @@
      No JavaScript error, console warning (Vue or GSAP), hydration mismatch or sideways scroll is allowed.
   Exits with 1 and a list of problems if anything is wrong.
 */
-import { createServer } from 'node:http';
-import { readFile, stat, mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
-import { join, dirname, extname, normalize } from 'node:path';
+import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { serve, origin } from './lib/serve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKG = join(ROOT, 'packages/vue');
@@ -84,18 +84,8 @@ ${rendered.map((r) => `<section data-fx="${escAttr(r.name)}">${r.html}</section>
 await writeFile(join(OUT, 'light.html'), page('light'));
 await writeFile(join(OUT, 'dark.html'), page('dark'));
 
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
-const server = createServer(async (req, res) => {
-  try {
-    const p = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, '');
-    const file = join(ROOT, p);
-    if ((await stat(file)).isDirectory()) throw 0;
-    res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-    res.end(await readFile(file));
-  } catch { res.writeHead(404); res.end('not found'); }
-});
-await new Promise((r) => server.listen(0, '127.0.0.1', r));
-const BASE = `http://127.0.0.1:${server.address().port}`;
+const server = await serve(ROOT);
+const BASE = origin(server);
 
 let chromium;
 try { ({ chromium } = await import('playwright')); } catch { console.error('Playwright is not installed: npm install && npx playwright install chromium'); process.exit(2); }

@@ -12,9 +12,10 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { MB, uid, speak, flipMove, clamp } from './util.js';
+import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
 const { g, RM, D, $$ } = M;
-const MB = 1024 * 1024;
 const WORDS = {
   label: 'Photos',
   add: 'Add photos',
@@ -46,16 +47,6 @@ const WORDS = {
 };
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.6 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>';
 
-let seq = 0;
-const uid = () => `ph${Date.now().toString(36)}${(seq++).toString(36)}`;
-/** Does a file match an accept string like 'image/*,.heic'? */
-const accepts = (file, accept) => {
-  if (!accept) return true;
-  const name = (file.name || '').toLowerCase(), type = (file.type || '').toLowerCase();
-  return accept.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean)
-    .some((a) => (a.startsWith('.') ? name.endsWith(a) : a.endsWith('/*') ? type.startsWith(a.slice(0, -1)) : type === a));
-};
-
 /**
  * const po = photoOrder(el, {
  *   value: [{ id, url, name }],   // photos already saved, in order ([0] is the cover); other keys are kept
@@ -79,7 +70,7 @@ export const photoOrder = (el, opts = {}) => {
   const o = { value: [], max: 10, accept: 'image/*', maxSize: 10, upload: null, undo: 5000, cover: true, onChange: null, onReject: null, onError: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const hint = typeof W.hint === 'function' ? W.hint(o) : W.hint;
-  const keysId = uid();
+  const keysId = uid('ph');
 
   el.innerHTML = `<div class="gk-pord${o.cover ? ' gk-pord--cover' : ''}">`
     + `<input class="gk-pord__input" type="file" multiple tabindex="-1" aria-hidden="true"${o.accept ? ` accept="${esc(o.accept)}"` : ''}>`
@@ -101,8 +92,8 @@ export const photoOrder = (el, opts = {}) => {
   let gone = null;           // the last removed photo, while its Undo chip shows: { x, index, timer }
   let focusId = null;        // the tile that holds the tab stop
   let grab = null;           // keyboard move mode: { id, from }
-  let msgT = 0, dead = false;
-  const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { sr.textContent = t; }); };
+  let dead = false;
+  const say = (t) => speak(sr, t);
   const byId = (id) => items.find((x) => x.id === id);
   const tiles = () => [...grid.querySelectorAll(':scope > .gk-pord__tile')];
   const pub = (x) => ({ ...x.data, id: x.id, url: x.url, name: x.name });
@@ -111,18 +102,14 @@ export const photoOrder = (el, opts = {}) => {
 
   /** Change the grid, then slide every tile from where it was to where it is now. */
   const flip = (mutate, { skip = null, fly = null } = {}) => {
-    const els = [...grid.children], before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
-    mutate();
-    if (RM()) return;
-    before.forEach((r, x) => {
-      if (x === skip || !x.isConnected || x.classList.contains('gk-is-gone')) return;
-      const n = x.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
-      if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
-      if (x === fly) {   // the photo going to the cover spot rises over the others on its way
-        x.classList.add('gk-is-fly');
-        g.fromTo(x, { x: dx, y: dy, scale: 1 }, { x: 0, y: 0, keyframes: { scale: [1, 1.1, 1] }, duration: 0.6, ease: 'power3.inOut', overwrite: 'auto', clearProps: 'transform', onComplete: () => x.classList.remove('gk-is-fly') });
-      } else g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.42, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-    });
+    const r = fly?.getBoundingClientRect();
+    flipMove([...grid.children].filter((x) => x !== fly && !x.classList.contains('gk-is-gone')), mutate, { skip, duration: 0.42 });
+    if (!fly || RM() || !fly.isConnected) return;
+    // the photo going to the cover spot rises over the others on its way
+    const n = fly.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
+    if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+    fly.classList.add('gk-is-fly');
+    g.fromTo(fly, { x: dx, y: dy, scale: 1 }, { x: 0, y: 0, keyframes: { scale: [1, 1.1, 1] }, duration: 0.6, ease: 'power3.inOut', overwrite: 'auto', clearProps: 'transform', onComplete: () => fly.classList.remove('gk-is-fly') });
   };
 
   /* ---------- tiles ---------- */
@@ -182,12 +169,9 @@ export const photoOrder = (el, opts = {}) => {
   };
   const focusTile = (t) => { if (!t) return; focusId = t.dataset.id; rove(); t.focus({ preventScroll: false }); };
 
-  const tell = (text) => {
-    clearTimeout(msgT);
-    msg.innerHTML = `${icon('alert')}<span>${esc(text)}</span>`;
-    if (!RM()) { M.shake(root.classList.contains('gk-is-full') ? grid : addLi); g.fromTo(msg, { y: -4, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25, ease: 'power2.out' }); }
-    msgT = setTimeout(() => { msg.textContent = ''; }, 5000);
-  };
+  const tell = teller(msg, () => (root.classList.contains('gk-is-full') ? grid : addLi), {
+    ms: 5000, ease: 'power2.out', render: (m, text) => { m.innerHTML = `${icon('alert')}<span>${esc(text)}</span>`; },
+  });
 
   /* ---------- uploads ---------- */
   const send = async (x) => {
@@ -198,7 +182,7 @@ export const photoOrder = (el, opts = {}) => {
     try {
       const res = await o.upload(x.file, (p) => {
         if (ac.signal.aborted || x.status !== 'uploading') return;
-        x.progress = Math.max(0, Math.min(1, +p || 0)); paint(x);
+        x.progress = clamp(+p || 0, 0, 1); paint(x);
         x.el?.setAttribute('aria-label', W.photo(x.name, items.indexOf(x) + 1, items.length) + ', ' + W.uploading(Math.round(x.progress * 100)));
       }, { signal: ac.signal });
       if (ac.signal.aborted || dead) return;
@@ -214,7 +198,7 @@ export const photoOrder = (el, opts = {}) => {
     } catch (err) {
       if (ac.signal.aborted || dead) return;
       x.status = 'error'; paint(x); shape();
-      if (x.el && !RM()) M.shake(x.el);
+      M.shake(x.el);
       say(`${x.name}: ${W.failed}`); o.onError?.(pub(x), err, api);
     } finally { if (x.ac === ac) x.ac = null; }
   };
@@ -257,7 +241,7 @@ export const photoOrder = (el, opts = {}) => {
       }
       if (!ok.length) return [];
       ok.forEach(build);
-      flip(() => { ok.forEach((x) => grid.insertBefore(x.el, addLi)); items.push(...ok); shape(); }, { skip: null });
+      flip(() => { ok.forEach((x) => grid.insertBefore(x.el, addLi)); items.push(...ok); shape(); });
       if (!RM()) ok.forEach((x, i) => g.fromTo(x.el, { scale: 0.5, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.45, delay: i * 0.06, ease: 'back.out(1.7)', clearProps: 'transform,opacity' }));
       say(W.added(ok.length));
       if (o.upload) { shape(); ok.forEach(send); } else changed();
@@ -276,7 +260,7 @@ export const photoOrder = (el, opts = {}) => {
       if (RM()) out();
       else { li.classList.add('gk-is-gone'); g.to(li, { scale: 0.4, opacity: 0, duration: 0.26, ease: 'power2.in', onComplete: out }); }
       if (hadFocus) { if (next) focusTile(next); else pick.focus(); }
-      if (index === 0 && items[0] && o.cover && !RM()) setTimeout(() => M.pop(items[0]?.el?.querySelector('.gk-pord__badge')), 300);
+      if (index === 0 && items[0] && o.cover) setTimeout(() => M.pop(items[0]?.el?.querySelector('.gk-pord__badge')), 300);
       say(o.undo > 0 ? W.removed : `${W.removed}: ${x.name}`);
       if (x.status === 'done') changed(); else shape();
       return api;
@@ -301,12 +285,12 @@ export const photoOrder = (el, opts = {}) => {
     /** Put a photo at a new place (0 = first, the cover). */
     move(id, index, { announce = true } = {}) {
       const x = byId(id); if (!x) return api;
-      const from = items.indexOf(x); index = Math.max(0, Math.min(items.length - 1, index));
+      const from = items.indexOf(x); index = clamp(index, 0, items.length - 1);
       if (from === index) return api;
       const cover0 = items[0];
       items.splice(from, 1); items.splice(index, 0, x);
       flip(() => { grid.insertBefore(x.el, items[index + 1]?.el || addLi); shape(); }, { fly: index === 0 && from > 1 ? x.el : null });
-      if (o.cover && items[0] !== cover0 && !RM()) setTimeout(() => M.pop(items[0].el.querySelector('.gk-pord__badge')), index === 0 ? 380 : 120);
+      if (o.cover && items[0] !== cover0) setTimeout(() => M.pop(items[0]?.el?.querySelector('.gk-pord__badge')), index === 0 ? 380 : 120);
       if (announce) say(index === 0 && o.cover ? W.nowCover(x.name) : W.moved(x.name, index + 1, items.length));
       changed();
       return api;
@@ -345,9 +329,8 @@ export const photoOrder = (el, opts = {}) => {
       return api;
     },
     destroy() {
-      dead = true; ac.abort(); clearTimeout(msgT);
+      dead = true; ac.abort(); tell.stop();
       if (gone) { clearTimeout(gone.timer); forget(gone.x); gone = null; }
-      if (drag) { clearTimeout(drag.timer); drag = null; }
       items.forEach(forget);
       g.killTweensOf([chip, drain, msg, grid, addLi, ...root.querySelectorAll('.gk-pord__tile, .gk-pord__tile *')]);
       el.innerHTML = '';
@@ -375,16 +358,7 @@ export const photoOrder = (el, opts = {}) => {
   }, on);
 
   // drag files in from the desktop
-  let depth = 0;
-  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
-  root.addEventListener('dragenter', (e) => { if (!hasFiles(e)) return; e.preventDefault(); depth++; root.classList.add('gk-is-over'); }, on);
-  root.addEventListener('dragover', (e) => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = root.classList.contains('gk-is-full') ? 'none' : 'copy'; }, on);
-  root.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; root.classList.remove('gk-is-over'); } }, on);
-  root.addEventListener('drop', (e) => {
-    if (!hasFiles(e)) return;
-    e.preventDefault(); depth = 0; root.classList.remove('gk-is-over');
-    api.add(e.dataTransfer.files);
-  }, on);
+  fileDrop(root, { signal: ac.signal, onFiles: (files) => api.add(files) });
 
   /* keyboard: arrows look around, Alt + arrows move, Enter picks up / puts down, Esc cancels, Delete removes */
   const cols = () => {
@@ -415,71 +389,27 @@ export const photoOrder = (el, opts = {}) => {
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -c, ArrowDown: c }[e.key];
     if (step == null && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
-    const to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : Math.max(0, Math.min(n - 1, i + step));
+    const to = e.key === 'Home' ? 0 : e.key === 'End' ? n - 1 : clamp(i + step, 0, n - 1);
     if (grab || e.altKey) { api.move(x.id, to); t.focus({ preventScroll: true }); }
     else focusTile(tiles()[to]);
   }, on);
 
   /* ---------- drag to reorder (mouse at once, touch after a long press) ---------- */
-  let drag = null;
-  const lift = () => {
-    drag.on = true; drag.el.classList.add('gk-is-lift'); root.classList.add('gk-is-sorting');
-    if (drag.touch) navigator.vibrate?.(8);
-    if (!RM()) g.to(drag.el, { scale: 1.06, rotation: drag.tilt, duration: 0.2, ease: 'power2.out' });
-  };
-  const follow = (cx, cy) => {
-    const gr = grid.getBoundingClientRect(), px = cx - gr.left, py = cy - gr.top;
-    const over = tiles().find((t) => t !== drag.el && px >= t.offsetLeft && px <= t.offsetLeft + t.offsetWidth && py >= t.offsetTop && py <= t.offsetTop + t.offsetHeight);
-    if (over) {
-      const from = items.indexOf(byId(drag.el.dataset.id)), to = items.indexOf(byId(over.dataset.id));
-      const x = items.splice(from, 1)[0]; items.splice(to, 0, x);
-      flip(() => { grid.insertBefore(drag.el, items[to + 1]?.el || addLi); shape(); }, { skip: drag.el });
-    }
-    g.set(drag.el, { x: px - drag.gx - drag.el.offsetLeft, y: py - drag.gy - drag.el.offsetTop });
-  };
-  const endDrag = (cancel) => {
-    const d = drag; drag = null; if (!d) return;
-    clearTimeout(d.timer);
-    removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onCancel);
-    if (!d.on) return;
-    d.el.classList.remove('gk-is-lift'); root.classList.remove('gk-is-sorting');
-    const x = byId(d.el.dataset.id);
-    if (cancel && x) {
-      const now = items.indexOf(x);
-      if (now !== d.from) { items.splice(now, 1); items.splice(d.from, 0, x); flip(() => { grid.insertBefore(d.el, items[d.from + 1]?.el || addLi); shape(); }, { skip: d.el }); }
-    }
-    if (RM()) g.set(d.el, { clearProps: 'transform' });
-    else g.to(d.el, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(1.6)', clearProps: 'transform' });
-    const at = x ? items.indexOf(x) : -1;
-    if (!cancel && x && at !== d.from) {
-      if (o.cover && (at === 0 || d.from === 0) && !RM()) setTimeout(() => M.pop(items[0]?.el?.querySelector('.gk-pord__badge')), 200);
+  sortDrag(grid, {
+    root, tile: '.gk-pord__tile', tiles, scale: 1.06, signal: ac.signal,
+    can: () => items.length >= 2,
+    index: (t) => items.indexOf(byId(t.dataset.id)),
+    moveTo: (t, to) => {
+      const x = byId(t.dataset.id), from = items.indexOf(x);
+      items.splice(from, 1); items.splice(to, 0, x);
+      flip(() => { grid.insertBefore(t, items[to + 1]?.el || addLi); shape(); }, { skip: t });
+    },
+    onDrop: (t, from, at) => {
+      const x = byId(t.dataset.id);
+      if (o.cover && (at === 0 || from === 0)) setTimeout(() => M.pop(items[0]?.el?.querySelector('.gk-pord__badge')), 200);
       say(at === 0 && o.cover ? W.nowCover(x.name) : W.moved(x.name, at + 1, items.length)); changed();
-    }
-  };
-  const onMove = (e) => {
-    if (!drag || e.pointerId !== drag.pid) return;
-    const dist = Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy);
-    if (!drag.on) {
-      if (drag.touch) { if (dist > 8) endDrag(true); return; }   // a swipe before the long press: let the page scroll
-      if (dist < 5) return;
-      lift();
-    }
-    e.preventDefault();
-    follow(e.clientX, e.clientY);
-  };
-  const onUp = (e) => { if (drag && e.pointerId === drag.pid) endDrag(false); };
-  const onCancel = (e) => { if (drag && e.pointerId === drag.pid) endDrag(true); };
-  grid.addEventListener('pointerdown', (e) => {
-    const t = e.target.closest('.gk-pord__tile');
-    if (!t || e.button > 0 || drag || e.target.closest('button') || items.length < 2) return;
-    const r = t.getBoundingClientRect();
-    drag = { el: t, pid: e.pointerId, sx: e.clientX, sy: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false, touch: e.pointerType === 'touch', from: items.indexOf(byId(t.dataset.id)), tilt: (Math.random() < 0.5 ? -1 : 1) * 2 };
-    if (drag.touch) drag.timer = setTimeout(() => { if (drag && !drag.on) lift(); }, 320);
-    addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onCancel);
-  }, on);
-  grid.addEventListener('touchmove', (e) => { if (drag?.on) e.preventDefault(); }, { passive: false, signal: ac.signal });
-  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.gk-pord__tile')) e.preventDefault(); }, on);
-  ac.signal.addEventListener('abort', () => { if (drag) endDrag(true); });
+    },
+  });
 
   if (o.value?.length) {
     api.set(o.value);

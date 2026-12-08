@@ -6,22 +6,10 @@
    clicks and the little shows. The parts the vanilla code changes later (aria-pressed, the count, the
    "On / Off" line…) are drawn once from the first value and never redrawn by Vue, so the two never fight;
    value changes go through the handle (set(), setCount()). SpeedDial and Typing are mounted pieces. */
-import { defineComponent, ref, computed, watch, onMounted, onUpdated, onBeforeUnmount, nextTick, useId, normalizeClass, unref } from 'vue';
+import { defineComponent, ref, computed, watch, onMounted, onUpdated, onBeforeUnmount, nextTick, useId, normalizeClass } from 'vue';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
-import { h, B, ANY, anyProps, iconNode, Icon, mounted, wired, useMotion, changedOnly, same, snap, modelProps } from './core.js';
-
-/* A value for expose() that stays the same object and forwards to the live vanilla handle (its methods and `el`). */
-function handleOf(cur) {
-  return new Proxy({}, {
-    get(t, k) {
-      if (k in t) return t[k];   // Vue's own marks (__v_skip)
-      const x = cur.current; if (!x) return undefined;
-      const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-    },
-    has(t, k) { if (k in t) return true; const x = cur.current; return !!x && k in x; },
-  });
-}
+import { h, B, ANY, anyProps, iconNode, Icon, mounted, wired, useMotion, inPlace, changedKeys, same, snap, modelProps, handleProxy, toEl } from './core.js';
 
 const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
 const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
@@ -54,7 +42,7 @@ export const LikeButton = defineComponent({
   },
   setup(props, { expose }) {
     const btn = ref(null), cur = { current: null };
-    const proxy = handleOf(cur);
+    const proxy = handleProxy(() => cur.current);
     expose(proxy);
     const controlled = () => props.modelValue !== undefined;
     const view = computed(() => {
@@ -161,7 +149,7 @@ export const BellSwitch = defineComponent({
   setup(props, { slots, expose }) {
     const id = useId();
     const btn = ref(null), cur = { current: null };
-    const proxy = handleOf(cur);
+    const proxy = handleProxy(() => cur.current);
     expose(proxy);
     const controlled = () => props.modelValue !== undefined;
     const W = computed(() => ({ ...NB_WORDS, ...snap(props.words) }));
@@ -244,7 +232,7 @@ export const PayButton = defineComponent({
   },
   setup(props, { slots, attrs, expose }) {
     const btn = ref(null), cur = { current: null };
-    const proxy = handleOf(cur);
+    const proxy = handleProxy(() => cur.current);
     expose(proxy);
     const W = computed(() => ({ ...PAY_WORDS, ...snap(props.words) }));
     const cls = () => normalizeClass(['gk-btn', props.variant && 'gk-btn--' + props.variant, props.size && 'gk-btn--' + props.size, props.block && 'gk-btn--block', 'gk-pay']);
@@ -306,10 +294,7 @@ export const PayButton = defineComponent({
  */
 export const SpeedDial = mounted('SpeedDial', C.speedDial, {
   props: { ...anyProps('actions', 'direction', 'side', 'icon', 'words'), labels: B, fixed: B, onSelect: Function, onToggle: Function },
-  update(d, next, prev) {
-    if (changedOnly(next, prev, ['actions'])) { d.setActions(next.actions || []); return true; }
-    return false;
-  },
+  update: inPlace({ actions: (d, v) => { d.setActions(v || []); } }),
 });
 
 /* ------------------------------------------------------------------ Typing */
@@ -321,12 +306,10 @@ export const SpeedDial = mounted('SpeedDial', C.speedDial, {
  */
 export const Typing = mounted('Typing', C.typing, {
   props: { ...anyProps('names', 'size', 'tone', 'words'), visible: B, text: B, bubble: B, collapse: B },
-  update(t, next, prev) {
-    if (!changedOnly(next, prev, ['visible', 'names'])) return false;
-    if (!same(next.names, prev.names)) t.set(next.names ?? []);
-    if (!!next.visible !== t.visible) (next.visible ? t.show() : t.hide());
-    return true;
-  },
+  update: inPlace({
+    names: (t, v) => { t.set(v ?? []); },
+    visible: (t, v) => { if (!!v !== t.visible) (v ? t.show() : t.hide()); },
+  }),
 });
 
 /* ------------------------------------------------------------------ CopyButton */
@@ -347,10 +330,7 @@ export const CopyButton = defineComponent({
   setup(props, { expose }) {
     const btn = ref(null);
     let cur = null;
-    expose(new Proxy({}, {
-      get(_, k) { if (k === 'el') return btn.value; const x = cur; if (!x) return undefined; const v = x[k]; return typeof v === 'function' ? v.bind(x) : v; },
-      has(_, k) { return k === 'el' || (!!cur && k in cur); },
-    }));
+    expose(handleProxy(() => cur, { get el() { return btn.value; } }));
     const start = () => {
       cur = C.copyButton(btn.value, {
         reset: props.reset, words: snap(props.words),
@@ -421,7 +401,7 @@ export const SwipeConfirm = mounted('SwipeConfirm', C.swipeConfirm, {
   props: { ...anyProps('label', 'resetAfter', 'threshold', 'tone', 'words'), disabled: B, haptic: B, onConfirm: Function, onCancel: Function },
   update(s, next, prev) {
     const patch = {};
-    for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) if (typeof next[k] !== 'function' && !same(next[k], prev[k])) patch[k] = next[k];
+    for (const k of changedKeys(next, prev, [])) if (typeof next[k] !== 'function') patch[k] = next[k];
     s.update(back(patch, SWC_DEFAULTS));
     return true;
   },
@@ -504,8 +484,6 @@ export const ResendButton = wired('ResendButton', {
 
 /* ------------------------------------------------------------------ BackToTop */
 const BTT_DEFAULTS = { offset: 400, side: 'right', bottom: 24, inset: 24, size: '', ring: true, variant: 'card', label: '', words: null, focusTo: null };
-/** An element, a template ref or a component → its element (selectors and anything else as they are). */
-const derefEl = (x) => { x = unref(x); return x && typeof x === 'object' && '$el' in x ? x.$el : x; };
 
 /**
  * <div ref="list" class="scroller">…</div>  <BackToTop :target="list" side="left" @top="…" />
@@ -522,12 +500,12 @@ export const BackToTop = defineComponent({
   props: { target: ANY, container: ANY, ...anyProps('offset', 'side', 'bottom', 'inset', 'size', 'variant', 'label', 'words', 'focusTo'), ring: B, onTop: Function },
   setup(props, { expose }) {
     const cur = { current: null };
-    expose(handleOf(cur));
+    expose(handleProxy(() => cur.current));
     const KEYS = Object.keys(BTT_DEFAULTS);
-    const options = () => { const o = {}; for (const k of KEYS) { const v = k === 'focusTo' ? derefEl(props[k]) : snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
+    const options = () => { const o = {}; for (const k of KEYS) { const v = k === 'focusTo' ? toEl(props[k]) : snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
     let last = {}, place = [];
     const start = () => {
-      const target = derefEl(props.target), container = derefEl(props.container);
+      const target = toEl(props.target), container = toEl(props.container);
       place = [target, container];
       if (target === null) return;   // a template ref not filled yet: wait for it
       last = options();
@@ -536,11 +514,11 @@ export const BackToTop = defineComponent({
     const end = () => { const x = cur.current; cur.current = null; x?.destroy(); };
     onMounted(() => {
       start();
-      watch(() => [derefEl(props.target), derefEl(props.container)], ([t, c]) => { if (t !== place[0] || c !== place[1]) { end(); start(); } }, { flush: 'post' });
+      watch(() => [toEl(props.target), toEl(props.container)], ([t, c]) => { if (t !== place[0] || c !== place[1]) { end(); start(); } }, { flush: 'post' });
       watch(() => options(), (o) => {
         const x = cur.current; if (!x || same(o, last)) return;
         const patch = {};
-        for (const k of new Set([...Object.keys(o), ...Object.keys(last)])) if (!same(o[k], last[k])) patch[k] = o[k] === undefined ? BTT_DEFAULTS[k] : o[k];
+        for (const k of changedKeys(o, last, [])) patch[k] = o[k] === undefined ? BTT_DEFAULTS[k] : o[k];
         last = o;
         x.update(patch);
       }, { deep: true, flush: 'post' });

@@ -1,9 +1,9 @@
 /* Overlay pages. Each key is a sub-page id from nav.js. See kit.js for the definition format.
    Every demo opens real overlays from buttons in the stage, so what you see is the library itself. */
-import { M, C, O, icon, esc, people } from '../kit.js';
+import { M, C, O, icon, esc, people, codeTabs } from '../kit.js';
 
 const IMPORT = "import * as O from '@gecko-ui-kit/overlays'";
-const say = (text, opts) => O.toast(text, opts);
+const say = (text, opts) => O.toast(esc(text), opts);
 
 /* ======================================================================= */
 /* Tooltip                                                                 */
@@ -258,12 +258,12 @@ button.addEventListener('click', () => O.modal({
             const submit = () => {
               const v = input.value.trim();
               if (v.length < 3) {
-                box.classList.add('gk-is-invalid'); hint.textContent = v ? 'Too short — at least 3 letters.' : 'Please give the project a name.';
+                box.classList.add('gk-is-bad'); hint.textContent = v ? 'Too short — at least 3 letters.' : 'Please give the project a name.';
                 M.shake(input); input.focus(); return;
               }
-              close(); say(`Project “${esc(v)}” created`, { tone: 'good' });
+              close(); say(`Project “${v}” created`, { tone: 'good' });
             };
-            input.addEventListener('input', () => { box.classList.remove('gk-is-invalid'); hint.textContent = 'At least 3 letters.'; });
+            input.addEventListener('input', () => { box.classList.remove('gk-is-bad'); hint.textContent = 'At least 3 letters.'; });
             form.addEventListener('submit', (ev) => { ev.preventDefault(); submit(); });
             el.querySelector('[data-submit]').addEventListener('click', submit);
           },
@@ -286,7 +286,7 @@ O.modal({
     const input = el.querySelector('[name="name"]')
     const submit = () => {
       if (input.value.trim().length < 3) {
-        input.closest('.gk-field').classList.add('gk-is-invalid')
+        input.closest('.gk-field').classList.add('gk-is-bad')   // the red border and hint come with the components CSS
         shake(input)                 // a quick "no"
         input.focus()
         return
@@ -298,9 +298,6 @@ O.modal({
     el.querySelector('form').addEventListener('submit', (e) => { e.preventDefault(); submit() })
   },
 })` },
-        { label: 'CSS', lang: 'css', code: `/* your own error style */
-.gk-field.gk-is-invalid .gk-input { border-color: var(--gk-bad); box-shadow: 0 0 0 4px var(--gk-bad-soft); }
-.gk-field.gk-is-invalid .gk-field__hint { color: var(--gk-bad); }` },
       ],
     },
     {
@@ -370,7 +367,7 @@ const openProfile = (p, s, side) => O.drawer({
     <div class="gk-dsec"><h4>Goal for this quarter</h4><div class="ov-mrow"><span>Progress</span>${C.meter(s.goal, s.goal > 0.6 ? 'good' : 'warn')}<b>${Math.round(s.goal * 100)}%</b></div></div>
     <div class="gk-dsec"><h4>Skills</h4><div class="gk-tags">${s.skills.map((k) => C.tag(k, 'plain', false)).join('')}</div></div>`,
   foot: `<button type="button" class="gk-btn" data-close>Close</button><button type="button" class="gk-btn gk-btn--primary" data-msg>${icon('send')}<span>Message</span></button>`,
-  onMount: (el, close) => el.querySelector('[data-msg]').addEventListener('click', () => { close(); say(`Message sent to ${esc(p.name.split(' ')[0])}`, { icon: 'send' }); }),
+  onMount: (el, close) => el.querySelector('[data-msg]').addEventListener('click', () => { close(); say(`Message sent to ${p.name.split(' ')[0]}`, { icon: 'send' }); }),
 });
 
 const drawer = {
@@ -448,7 +445,7 @@ const toast = {
         stage.firstElementChild.addEventListener('click', (e) => {
           const b = e.target.closest('[data-tone]'); if (!b) return;
           const t = TONES.find(([x]) => x === b.dataset.tone);
-          M.pop(b); say(esc(c.text || 'Done'), { tone: t[0], icon: t[2], duration: c.dur * 1000 });
+          M.pop(b); say(c.text || 'Done', { tone: t[0], icon: t[2], duration: c.dur * 1000 });
         });
       },
       code: (c) => `${IMPORT}
@@ -560,7 +557,7 @@ const paletteDef = {
       ],
       html: () => `<div class="ov-palhint"><button type="button" class="gk-search ov-palbtn" data-open>${icon('search')}<span>Search…</span><kbd>${MOD} J</kbd></button><small class="gk-muted">or press <kbd>${MOD}</kbd> <kbd>J</kbd> anywhere on this page</small></div>`,
       mount: (stage, c) => {
-        const run = (what) => () => say(esc(what), { icon: 'arrowR' });
+        const run = (what) => () => say(what, { icon: 'arrowR' });
         const match = (q) => (it) => !q || `${it.title} ${it.sub || ''}`.toLowerCase().includes(q);
         const open = () => O.palette({
           placeholder: c.ph || 'Search…', emptyTitle: esc(c.empty || 'Nothing found'), emptyBody: 'Try a shorter word.',
@@ -620,7 +617,7 @@ addEventListener('keydown', (e) => {
 /* ======================================================================= */
 const LB_SKIES = [['#ffd3a5', '#fd6585', '#5f2c82'], ['#a1c4fd', '#4f7cff', '#1c2e7a'], ['#fbe7a1', '#f7a35c', '#c0392b'], ['#c2f0e3', '#43b692', '#1f5f4c'], ['#e3d0ff', '#9b6bff', '#3d2a7a'], ['#ffe0e9', '#ff8fab', '#7a2849'], ['#d4f1ff', '#3fb2e0', '#124b66'], ['#fff1c1', '#f2b134', '#7a4b06']];
 const LB_SHOTS = [[0, 1200, 800, 'Sunrise over the bay'], [1, 800, 1100, 'The road up the hill'], [2, 1200, 800, 'Old town at dusk'], [3, 1000, 1000, 'Rice fields after rain'], [4, 1200, 760, 'Night market lights'], [5, 820, 1100, 'Temple gate'], [6, 1200, 800, 'Lagoon from the pier'], [7, 1100, 820, 'Last light on the ridge']];
-const tabsOf = (js, html, css) => [{ label: 'JS', lang: 'js', code: js }, { label: 'HTML', lang: 'html', code: html }, ...(css ? [{ label: 'CSS', lang: 'css', code: css }] : [])];
+const tabsOf = (js, html, css) => codeTabs(js, html, css);
 const lbCache = {};
 const lbArt = (k, w, h) => {
   const key = `${k}-${w}-${h}`; if (lbCache[key]) return lbCache[key];

@@ -10,6 +10,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { money, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -52,7 +53,7 @@ export const qtyBtn = (opts = {}) => {
   const variant = VARIANTS.includes(opts.variant) ? opts.variant : 'primary';
   const size = SIZES.includes(opts.size) ? ` gk-qty--${opts.size}` : '';
   const ic = opts.icon ?? 'plus', dis = opts.disabled ? ' disabled' : '';
-  const fmt = (n) => (opts.format ? String(opts.format(n)) : n.toLocaleString());
+  const fmt = money(opts);
   const last = opts.bin !== false && v - r.step <= r.min;
   const group = opts.item ? W.itemLabel(opts.item) : W.label;
   return `<div class="gk-qty gk-qty--${variant}${size}${opts.block ? ' gk-qty--block' : ''}${open ? ' gk-is-open' : ''}${last ? ' gk-is-last' : ''}${v >= r.max ? ' gk-is-max' : ''}${opts.disabled ? ' gk-is-disabled' : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}"`
@@ -99,11 +100,11 @@ export const qtyButton = (el, opts = {}) => {
   const num = $('.gk-qty__num'), sr = $('.gk-qty__sr'), word = $('.gk-qty__word');
   const marked = unpackWords(ds.words);
   const W = () => ({ ...WORDS, ...marked, ...o.words });
-  const fmt = (n) => (o.format ? String(o.format(n)) : n.toLocaleString());
+  const fmt = money(o);
   const ac = new AbortController(), on = { signal: ac.signal };
   let value = r.clamp(o.value ?? ds.value), isOpen = value > r.min, morphing = null;
 
-  const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { sr.textContent = t; }); };
+  const say = (t) => speak(sr, t);
   const roll = (n, animate) => {
     const tl = M.odometer(num, n, { format: fmt, duration: 0.5, stagger: 0.05 });
     if (!animate) tl.progress(1);
@@ -163,7 +164,6 @@ export const qtyButton = (el, opts = {}) => {
   const apply = (n, { silent = true, animate = true } = {}) => {
     const next = r.clamp(n);
     if (next === value) return false;
-    const prev = value;
     value = next;
     const toOpen = value > r.min;
     if (toOpen !== isOpen) {
@@ -176,7 +176,7 @@ export const qtyButton = (el, opts = {}) => {
       say(value > r.min ? W().count(fmt(value)) : W().removed);
       o.onChange?.(value, api);
     }
-    return prev !== value;
+    return true;
   };
   const press = (d) => {
     if (o.disabled) return;
@@ -224,8 +224,8 @@ export const qtyButton = (el, opts = {}) => {
   };
 
   add.addEventListener('click', () => { if (!o.disabled) apply(r.start, { silent: false }); }, on);
-  less.addEventListener('click', () => { press(-1); if (isOpen && !RM()) M.pop(less.querySelector('.gk-qty__ico')); }, on);
-  more.addEventListener('click', () => { const was = value; press(1); if (value !== was && !RM()) M.pop(more.querySelector('.gk-qty__ico')); }, on);
+  less.addEventListener('click', () => { press(-1); if (isOpen) M.pop(less.querySelector('.gk-qty__ico')); }, on);
+  more.addEventListener('click', () => { const was = value; press(1); if (value !== was) M.pop(more.querySelector('.gk-qty__ico')); }, on);
   root.addEventListener('keydown', (e) => {
     if (o.disabled || e.altKey || e.ctrlKey || e.metaKey) return;
     const up = ['ArrowUp', 'ArrowRight', '+', '='].includes(e.key), down = ['ArrowDown', 'ArrowLeft', '-', '_'].includes(e.key);

@@ -6,6 +6,7 @@
    Loads can overlap: every start() needs its done(), and the bar only finishes when the last one
    is done. With reduced motion the bar still shows progress, but jumps instead of gliding. */
 import * as M from '@gecko-ui-kit/motion';
+import { speak } from './layers.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Page loading', loading: 'Loading…', done: '', failed: 'Loading failed' };
@@ -50,9 +51,9 @@ export function loadingBar(opts = {}) {
   g.set(fill, { xPercent: -100 }); g.set(bar, { opacity: 0 });
 
   let v = 0, loads = 0, phase = 'idle', shown = false, dead = false;   // phase: idle | run | end
-  let showT = 0, trickT = 0, sayT = 0, fin = null;
+  let showT = 0, trickT = 0, fin = null;
 
-  const say = (t) => { if (!t) return; clearTimeout(sayT); sr.textContent = ''; sayT = setTimeout(() => { sr.textContent = t; }, 60); };
+  const say = (t) => speak(sr, t);
   const draw = (duration = 0.45, ease = 'power2.out') => {
     bar.setAttribute('aria-valuenow', String(Math.round(v * 100)));
     g.killTweensOf(fill);
@@ -164,7 +165,7 @@ export function loadingBar(opts = {}) {
     destroy() {
       if (dead) return;
       dead = true;
-      clearTimeout(showT); clearTimeout(trickT); clearTimeout(sayT); fin?.kill();
+      clearTimeout(showT); clearTimeout(trickT); clearTimeout(sr.__gkSay); fin?.kill();
       g.killTweensOf([fill, bar]);
       bar.remove(); sr.remove();
       if (madeRelative) mount.style.position = '';

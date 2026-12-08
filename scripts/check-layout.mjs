@@ -22,12 +22,12 @@
 
   Needs Playwright once: `npm install` then `npx playwright install chromium`.
 */
-import { createServer } from 'node:http';
-import { readFile, stat, mkdtemp, rm, mkdir, appendFile } from 'node:fs/promises';
-import { join, dirname, extname, normalize } from 'node:path';
+import { mkdtemp, rm, mkdir, appendFile } from 'node:fs/promises';
+import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { serve, origin } from './lib/serve.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -64,20 +64,8 @@ const OLD = await mkdtemp(join(tmpdir(), 'gk-layout-'));
 execFileSync('sh', ['-c', `git archive "${base}" ${PATHS.join(' ')} | tar -x -C "${OLD}"`], { cwd: ROOT, stdio: ['ignore', 'ignore', 'inherit'] });
 
 /* ---- two tiny static servers: before and after ---- */
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2' };
-const serve = (dir) => new Promise((done) => {
-  const s = createServer(async (req, res) => {
-    try {
-      let file = join(dir, normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname)).replace(/^(\.\.[/\\])+/, ''));
-      if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-      res.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
-      res.end(await readFile(file));
-    } catch { res.writeHead(404); res.end('not found'); }
-  });
-  s.listen(0, '127.0.0.1', () => done(s));
-});
 const [oldSrv, newSrv] = await Promise.all([serve(OLD), serve(ROOT)]);
-const url = (srv) => `http://127.0.0.1:${srv.address().port}/playground/`;
+const url = (srv) => `${origin(srv)}/playground/`;
 
 /* ---- pages, from the menu of the "after" version ---- */
 const { SECTIONS } = await import(pathToFileURL(join(ROOT, 'playground/nav.js')).href);

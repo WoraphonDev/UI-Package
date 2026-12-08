@@ -8,10 +8,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { given, uid, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-/** Options left undefined (e.g. a wrapper passing every prop) keep their defaults. */
-const given = (x) => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v !== undefined));
 const WORDS = {
   title: 'Checklist', add: 'Add an item', addButton: 'Add', remove: 'Delete', edit: 'Change the words', move: 'Drag to move',
   done: (n) => `Done (${n})`, allDone: 'All done', progress: (done, total) => `${done} of ${total} done`,
@@ -22,7 +21,6 @@ const WORDS = {
 const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></svg>';
 const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';
-let uid = 0;
 
 /**
  * const list = checklist(el, {
@@ -42,16 +40,16 @@ export const checklist = (el, opts = {}) => {
   if (!el) return null;
   let o = { items: [], title: true, hideDone: false, add: true, edit: true, remove: true, sort: true, readOnly: false, celebrate: 'glow', ...given(opts) };
   let W = { ...WORDS, ...o.words };
-  const clean = (x) => ({ ...x, id: String(x.id ?? `cl${Date.now().toString(36)}${++uid}`), text: String(x.text ?? ''), done: !!x.done });
+  const clean = (x) => ({ ...x, id: String(x.id ?? uid('cl')), text: String(x.text ?? ''), done: !!x.done });
   let items = (o.items || []).map(clean);
   let openDone = false, drag = null, wasAll = null;
-  const hid = `gk-cl-h${Math.random().toString(36).slice(2, 8)}`;
+  const hid = uid('gk-cl-h');
   const out = () => items.map((x) => ({ ...x }));
   const byId = (id) => items.find((x) => x.id === String(id));
   const can = (what) => !o.readOnly && !!o[what];
 
   let root, ul, dul, dbox, bar, sr;
-  const say = (t) => { sr.textContent = t; };
+  const say = (t) => speak(sr, t);
 
   const itemHTML = (x) => `<li class="gk-cl__item${x.done ? ' gk-is-done' : ''}" data-id="${esc(x.id)}">`
     + (can('sort') ? `<span class="gk-cl__grip" title="${esc(W.move)}" aria-hidden="true">${GRIP}</span>` : '')

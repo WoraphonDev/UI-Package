@@ -11,6 +11,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { listingCard, bindListing } from './listing.js';
+import { DAY, r2, sig, uid } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -19,7 +20,6 @@ const WORDS = {
   buy: (p) => `Boost for ${p}`, pick: 'Pick a package', busy: 'Processing…', done: 'Boosted', failed: 'That did not go through. Try again.',
   preview: 'Preview', reach: (n) => `≈ ${n}× more views`, now: 'Now', boosted: 'Boosted',
 };
-const DAY = 864e5;
 const toDate = (v) => { const d = v instanceof Date ? new Date(v) : v != null && v !== '' ? new Date(typeof v === 'string' && v.length === 10 ? `${v}T00:00` : v) : new Date(); return Number.isNaN(+d) ? new Date() : d; };
 const TICK = '<svg class="gk-bo__done-tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
@@ -48,19 +48,19 @@ export const boostPicker = (el, opts = {}) => {
   const fdate = (d) => (o.formatDate ? String(o.formatDate(d)) : d.toLocaleDateString(o.locale, { day: 'numeric', month: 'short', year: 'numeric' }));
   let value = null, buying = 'idle', card = null, stopTrack = null, root, plansEl, hl, sideEl;
   const planOf = (id) => o.plans.find((p) => String(p.id) === String(id)) || null;
-  const perDay = (p) => Math.round((+p.price / Math.max(1, +p.days || 1)) * 100) / 100;
+  const perDay = (p) => r2(+p.price / Math.max(1, +p.days || 1));
   const maxReach = () => Math.max(1, ...o.plans.map((p) => +p.reach || 1));
 
   const draw = () => {
-    const uid = `gk-bo-${Math.random().toString(36).slice(2, 8)}`;
+    const pid = uid('gk-bo-');
     el.innerHTML = `<div class="gk-bo${o.listing ? '' : ' gk-bo--solo'}"><div class="gk-bo__in"><div class="gk-bo__main">`
       + `<div class="gk-bo__plans" role="radiogroup" aria-label="${esc(W.plans)}"><span class="gk-bo__hl" aria-hidden="true"></span>`
-      + o.plans.map((p) => `<button type="button" role="radio" class="gk-bo__plan" data-id="${esc(p.id)}" aria-checked="false" tabindex="-1" aria-describedby="${uid}-${esc(p.id)}">`
+      + o.plans.map((p) => `<button type="button" role="radio" class="gk-bo__plan" data-id="${esc(p.id)}" aria-checked="false" tabindex="-1" aria-describedby="${pid}-${esc(p.id)}">`
         + '<span class="gk-bo__face">'
         + `${p.tag ? `<span class="gk-bo__tag">${esc(p.tag)}</span>` : ''}`
         + `<span class="gk-bo__days">${esc(W.days(+p.days))}</span>`
         + `<span class="gk-bo__price">${esc(fmt(+p.price))}</span>`
-        + `<span class="gk-bo__per" id="${uid}-${esc(p.id)}">${esc(W.perDay(fmt(perDay(p))))}${p.note ? `<span class="gk-bo__note"> · ${esc(p.note)}</span>` : ''}</span>`
+        + `<span class="gk-bo__per" id="${pid}-${esc(p.id)}">${esc(W.perDay(fmt(perDay(p))))}${p.note ? `<span class="gk-bo__note"> · ${esc(p.note)}</span>` : ''}</span>`
         + `<span class="gk-bo__tick" aria-hidden="true">${icon('check')}</span>`
         + '</span></button>').join('')
       + '</div>'
@@ -84,7 +84,7 @@ export const boostPicker = (el, opts = {}) => {
   const $ = (s) => root.querySelector(s);
   const buttons = () => [...plansEl.querySelectorAll('.gk-bo__plan')];
 
-  const say = (t, error = false) => { const n = $('.gk-bo__say'); n.textContent = t; n.classList.toggle('gk-is-error', error && !!t); };
+  const note = (t, error = false) => { const n = $('.gk-bo__say'); n.textContent = t; n.classList.toggle('gk-is-error', error && !!t); };
 
   /* ---------- the button ---------- */
   const face = (html, animate, up = true) => {
@@ -156,7 +156,7 @@ export const boostPicker = (el, opts = {}) => {
     if (next === value) return api;
     value = next;
     if (buying !== 'busy') buying = 'idle';
-    say('');
+    note('');
     paintPlans(animate); paintWhen(animate); paintReach(animate); paintBuy(animate);
     if (!silent) o.onChange?.(value == null ? null : p.id, p, api);
     return api;
@@ -168,7 +168,7 @@ export const boostPicker = (el, opts = {}) => {
       if (!b) return;
       if (b.dataset.id === value) return;
       choose(b.dataset.id, { silent: false });
-      if (!RM()) M.pop(b);
+      M.pop(b);
     }, { signal: ac.signal });
     plansEl.addEventListener('keydown', (e) => {
       const bs = buttons(), i = bs.indexOf(e.target.closest('.gk-bo__plan'));
@@ -191,17 +191,17 @@ export const boostPicker = (el, opts = {}) => {
       try { r = o.onBuy?.(p, api); } catch { r = false; }
       const ok = () => {
         buying = 'done'; paintBuy(true);
-        say(W.done);
+        note(W.done);
         if (!RM()) g.fromTo(b, { scale: 0.96 }, { scale: 1, duration: 0.5, ease: 'elastic.out(1, 0.5)', clearProps: 'transform' });
       };
       const fail = () => {
         buying = 'idle'; paintBuy(true);
-        say(W.failed, true);
+        note(W.failed, true);
         M.shake(b);
       };
       if (r && typeof r.then === 'function') {
         buying = 'busy'; paintBuy(true);
-        say(W.busy);
+        note(W.busy);
         const mine = value;
         // ignore an answer that comes after destroy() or after another plan was picked
         const live = () => !ac.signal.aborted && root && mine === value;
@@ -227,7 +227,6 @@ export const boostPicker = (el, opts = {}) => {
         fresh objects every render); the value is kept when that plan still exists. */
     update(next = {}) {
       const keep = 'value' in next ? next.value : value;
-      const sig = (x) => JSON.stringify(x, (k, v) => (typeof v === 'function' ? String(v) : v));
       const rebuild = ['plans', 'listing', 'words', 'locale', 'format', 'formatDate'].some((k) => k in next && sig(next[k]) !== sig(o[k]));
       Object.assign(o, next);
       W = { ...WORDS, ...o.words };

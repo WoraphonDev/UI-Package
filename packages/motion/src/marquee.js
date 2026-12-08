@@ -36,6 +36,8 @@ export const marquee = (el, opts = {}) => {
   const words = { ...WORDS, ...(o.words || {}) };
   const kids = [...el.childNodes];               // destroy() puts these very nodes back (not a copy)
 
+  // destroy() puts back the class and the gap the element had before
+  const hadClass = el.classList.contains('gk-marquee'), gap0 = el.style.getPropertyValue('--gk-marquee-gap');
   el.classList.add('gk-marquee');
   el.classList.toggle('gk-marquee--fade', !!o.fade);
   if (o.gap != null) el.style.setProperty('--gk-marquee-gap', typeof o.gap === 'number' ? `${o.gap}px` : o.gap);
@@ -145,6 +147,8 @@ export const marquee = (el, opts = {}) => {
       btn?.removeEventListener('click', onBtn);
       if (btn) btn.hidden = false;
       el.classList.remove('gk-marquee--fade', 'gk-is-static');
+      if (!hadClass) el.classList.remove('gk-marquee');
+      if (gap0) el.style.setProperty('--gk-marquee-gap', gap0); else el.style.removeProperty('--gk-marquee-gap');
       el.removeAttribute('tabindex');
       if (!listClass) list.classList.remove('gk-marquee__list');
       el.replaceChildren(...kids);

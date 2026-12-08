@@ -6,8 +6,9 @@ import { Children, Fragment, forwardRef, useEffect, useImperativeHandle, useRef,
 import { createPortal, flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, same, changedOnly, useLatest, useControllable, useIsoLayoutEffect, enhancer } from './core.js';
+import { liveOptions, useHandleRef, useKeptClasses, deref, itemsKey } from './internal.js';
 
-/* ---------------- Rise ---------------- */
+/* ---------- Rise ---------- */
 
 const KINDS = ['rise', 'slide', 'deal', 'reveal'];
 /**
@@ -54,7 +55,7 @@ export const Rise = forwardRef(function Rise({ as, kind = 'rise', items, y, x, s
   return h(as || 'div', { ref: el, ...rest }, children);
 });
 
-/* ---------------- Magnetic & Lift ---------------- */
+/* ---------- Magnetic & Lift ---------- */
 
 const MagneticMotion = enhancer('Magnetic', (el, o) => M.magnetic(el, o), { tag: 'span', options: ['strength', 'strengthY'] });
 /**
@@ -80,7 +81,7 @@ export const Lift = forwardRef(function Lift(props, ref) {
 });
 Lift.displayName = 'Lift';
 
-/* ---------------- Tilt ---------------- */
+/* ---------- Tilt ---------- */
 
 const TiltMotion = enhancer('Tilt', (el, o) => M.tilt(el, o), {
   options: ['max', 'scale', 'perspective', 'glare', 'parallax', 'follow', 'spring'], rerunOnChildren: true,
@@ -94,7 +95,7 @@ export const Tilt = forwardRef(function Tilt({ className, ...props }, ref) {
 });
 Tilt.displayName = 'Tilt';
 
-/* ---------------- Spotlight ---------------- */
+/* ---------- Spotlight ---------- */
 
 const SpotlightMotion = enhancer('Spotlight', (el, o) => M.spotlight(el, o), {
   options: ['items', 'size', 'follow', 'border', 'fill', 'focus'], rerunOnChildren: true,
@@ -112,19 +113,10 @@ export const Spotlight = forwardRef(function Spotlight({ className, ...props }, 
 });
 Spotlight.displayName = 'Spotlight';
 
-/* ---------------- Marquee ---------------- */
+/* ---------- Marquee ---------- */
 
 const MQ_SET = ['speed', 'direction', 'gap', 'fade'];
 const MQ_KEYS = [...MQ_SET, 'pauseOnHover', 'button', 'words', 'paused'];
-const resolve = (x) => (x && typeof x === 'object' && 'current' in x ? x.current : x) ?? null;
-const live = (o, latest) => {
-  const out = {};
-  for (const k in o) { const v = o[k]; out[k] = typeof v === 'function' ? (...a) => latest.current[k]?.(...a) : v; }
-  return out;
-};
-/* A fingerprint of the items, so the copies are measured again when they change. */
-const keyOf = (c) => (c == null || typeof c === 'boolean' ? '' : typeof c !== 'object' ? String(c) : Array.isArray(c) ? c.map(keyOf).join('\u0001')
-  : c.props ? `<${c.key ?? ''}>${keyOf(c.props.children)}` : '?');
 
 /**
  * <Marquee aria-label="Our partners" speed={50} gap={48}>{logos.map((l) => <img key={l.id} src={l.src} alt={l.name} />)}</Marquee>
@@ -136,28 +128,19 @@ export const Marquee = forwardRef(function Marquee({ as, listAs = 'ul', classNam
   const o = {}, dom = {};
   for (const k in props) { if (MQ_KEYS.includes(k)) { if (props[k] !== undefined) o[k] = props[k]; } else dom[k] = props[k]; }
   const latest = useLatest(o);
-  const el = useRef(null), cur = useRef(null), mine = useRef('');
-  const items = keyOf(children);
+  const el = useRef(null), cur = useRef(null);
+  const items = itemsKey(children);   // the copies are measured again when the items change
   const own = cx('gk-marquee', o.fade !== false && 'gk-marquee--fade', className);
-  const node = el.current, ours = new Set(mine.current.split(/\s+/));
-  const kept = node ? [...node.classList].filter((c) => !ours.has(c)).join(' ') : '';
-  const proxy = useRef(null);
-  if (!proxy.current) {
-    proxy.current = new Proxy({}, {
-      get(_, k) { if (k === 'el') return el.current; const m = cur.current?.m; if (!m) return undefined; const v = m[k]; return typeof v === 'function' ? v.bind(m) : v; },
-      has(_, k) { return k === 'el' || (!!cur.current?.m && k in cur.current.m); },
-    });
-  }
-  useImperativeHandle(ref, () => proxy.current, []);
+  const kept = useKeptClasses(el, own);
+  useHandleRef(ref, () => cur.current?.m, { el: () => el.current });
 
   const start = () => {
-    const { paused, button, ...rest } = live(latest.current, latest);
-    const m = M.marquee(el.current, { ...rest, button: resolve(button) });
+    const { paused, button, ...rest } = liveOptions(latest.current, latest);
+    const m = M.marquee(el.current, { ...rest, button: deref(button) ?? null });
     if (paused) m.pause();
     cur.current = { m, o: latest.current, items };
   };
   const end = () => { const c = cur.current; cur.current = null; c?.m.destroy(); };
-  useIsoLayoutEffect(() => { mine.current = own; });
   useEffect(() => { start(); return end; }, []);          // after paint: a button ref of a sibling is set by then
   useEffect(() => {
     const c = cur.current; if (!c) return;
@@ -176,7 +159,7 @@ export const Marquee = forwardRef(function Marquee({ as, listAs = 'ul', classNam
     h(listAs, { className: 'gk-marquee__list' }, Children.map(children, (c) => (c == null || typeof c === 'boolean' ? null : h(item, null, c)))));
 });
 
-/* ---------------- CardExpand ---------------- */
+/* ---------- CardExpand ---------- */
 
 const XP_KEYS = ['duration', 'ease', 'shared', 'content', 'backdrop', 'lock'];
 /**
@@ -251,7 +234,7 @@ export const CardExpand = forwardRef(function CardExpand({ as, value, defaultVal
 });
 CardExpand.displayName = 'CardExpand';
 
-/* ---------------- Ripple ---------------- */
+/* ---------- Ripple ---------- */
 
 /**
  * <Ripple as="button" className="gk-btn gk-btn--primary" onClick={book}>Book</Ripple>
@@ -261,7 +244,7 @@ CardExpand.displayName = 'CardExpand';
  */
 export const Ripple = enhancer('Ripple', (el, o) => M.ripple(el, o), { options: ['items', 'color', 'opacity', 'duration', 'center', 'keys'] });
 
-/* ---------------- StackCards ---------------- */
+/* ---------- StackCards ---------- */
 
 /**
  * <StackCards className="steps" top={72}>{steps.map((s) => <article key={s.id} className="gk-card">…</article>)}</StackCards>
@@ -272,7 +255,7 @@ export const StackCards = enhancer('StackCards', (el, o) => M.stackCards(el, o),
   options: ['items', 'top', 'peek', 'shrink', 'dim'], rerunOnChildren: true,
 });
 
-/* ---------------- PullRefresh ---------------- */
+/* ---------- PullRefresh ---------- */
 
 const PULL_KEYS = ['onRefresh', 'distance', 'max', 'rest', 'mouse', 'words'];
 /**

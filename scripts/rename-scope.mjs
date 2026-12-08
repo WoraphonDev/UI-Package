@@ -25,7 +25,7 @@ if (!next || !/^@[a-z0-9][a-z0-9._-]*$/.test(next)) {
 const old = JSON.parse(readFileSync(join(ROOT, 'packages/motion/package.json'), 'utf8')).name.split('/')[0];
 if (old === next) { console.log(`The packages are already called ${next}/…`); process.exit(0); }
 
-const SKIP_DIRS = new Set(['.git', 'node_modules', 'tandem', 'scripts']);
+const SKIP_DIRS = new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude', '.cache']);   // the same folders check-packages skips
 const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.md', '.json']);
 const SKIP_FILES = new Set(['CHANGELOG.md', 'package-lock.json']);
 const files = [];

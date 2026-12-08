@@ -6,9 +6,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const WORDS = { label: 'Signature', hint: 'Sign here', undo: 'Undo last stroke', clear: 'Clear signature', signed: 'Signed', empty: 'Not signed yet', cleared: 'Signature cleared' };
 
 /**
@@ -72,7 +72,7 @@ export const signaturePad = (el, opts = {}) => {
   };
   const redraw = () => { ctx.clearRect(0, 0, box.w, box.h); const color = ink(); strokes.forEach((s) => paint(ctx, s, k(), color)); };
 
-  const say = (t) => { const s = root.querySelector('.gk-sig__sr'); if (s) s.textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-sig__sr'), t);
   const changed = () => {
     const empty = !strokes.length;
     root.classList.toggle('gk-is-signed', !empty);
@@ -164,7 +164,8 @@ export const signaturePad = (el, opts = {}) => {
       const total = all.reduce((a, x) => a + x.d + 0.12, 0), speed = Math.max(1, total / 2.5);
       ctx.clearRect(0, 0, box.w, box.h);
       return new Promise((res) => {
-        const tl = g.timeline({ onComplete: () => { replaying = null; redraw(); res(api); } });
+        // clear(), destroy() or a new replay() kill it: the promise still resolves
+        const tl = g.timeline({ onComplete: () => { replaying = null; redraw(); res(api); }, onInterrupt: () => { if (replaying === tl) replaying = null; res(api); } });
         const color = ink();
         all.forEach(({ s, d }) => {
           const p = { n: 1 };

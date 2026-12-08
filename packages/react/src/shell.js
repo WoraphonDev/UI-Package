@@ -15,7 +15,7 @@ import { createPortal, flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
 import * as O from '@gecko-ui-kit/overlays';
 import { esc } from '@gecko-ui-kit/components';
-import { h, cx, Icon, iconNode, useLatest, useIsoLayoutEffect } from './core.js';
+import { h, cx, Icon, iconNode, stop, useLatest, useIsoLayoutEffect } from './core.js';
 
 const { g, D, RM, $$ } = M;
 
@@ -28,7 +28,7 @@ const WORDS = {
 };
 const wordsOf = (w) => (w ? { ...WORDS, ...w } : WORDS);
 
-/* ---------------- routes from nav + path ---------------- */
+/* ---------- routes from nav + path ---------- */
 const clean = (p) => (String(p ?? '/').replace(/[?#].*$/, '').replace(/\/+$/, '') || '/');
 const normSub = (s) => (Array.isArray(s) ? { id: String(s[0]), label: s[1] ?? s[0], href: s[2] } : { ...s, id: String(s.id) });
 
@@ -58,7 +58,7 @@ function model({ nav = [], end = [], base = '', path, home }) {
 }
 const countOf = (it) => (typeof it.count === 'function' ? it.count() : it.count) ?? 0;
 
-/* ---------------- navigation ---------------- */
+/* ---------- navigation ---------- */
 const go = (onNavigate, href) => { if (onNavigate) onNavigate(href); else location.assign(href); };
 /** A real link; a plain left click calls onNavigate(href) instead of loading the page. */
 const NavLink = forwardRef(function NavLink({ href, onNavigate, link, onClick, ...rest }, ref) {
@@ -95,9 +95,7 @@ const ShellCtx = createContext(null);
  */
 export const useShell = () => useContext(ShellCtx);
 
-/* ======================================================================= */
-/* Sidebar                                                                 */
-/* ======================================================================= */
+/* ---------- Sidebar ---------- */
 /* FLIP targets and the parts that fade while the sidebar collapses / expands (same as the vanilla shell) */
 const FLIP = [['.gk-side__head .gk-brand', '.gk-mark'], ['.gk-side__head .gk-collapse', ''], ['.gk-snav__item', '.gk-ico'], ['.gk-side__me', ':scope > .gk-av']];
 const FADE = '.gk-brand__text, .gk-side__group, .gk-snav__label, .gk-snav__chev, .gk-snav__count, .gk-snav__subs, .gk-side__me .gk-cell__text, .gk-side__me > .gk-ico';
@@ -126,7 +124,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
   const isMobile = () => innerWidth <= mobile;
   const state = useLatest({ rail, m, railBreakpoint, storageKey });
 
-  /* ----- rail ----- */
+  /* ---------- rail ---------- */
   const setRail = (r) => {
     railTl.current?.progress(1);
     if (state.current.rail === r) return;
@@ -192,7 +190,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
     };
   }, []);
 
-  /* ----- pill, sub-pages, counts ----- */
+  /* ---------- pill, sub-pages, counts ---------- */
   const counts = useRef({});
   const shown = useRef({ page: m.page, rail, phone });
   useIsoLayoutEffect(() => {
@@ -233,7 +231,7 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
     }
   };
 
-  /* ----- rail flyout ----- */
+  /* ---------- rail flyout ---------- */
   const openFly = (item, a) => {
     if (!state.current.rail || isMobile()) return;
     flyTimer.current?.kill();
@@ -258,14 +256,14 @@ export const Sidebar = forwardRef(function Sidebar({ brand = { name: 'App' }, na
     }
   }, [fly?.id, fly?.out]);
 
-  /* ----- account menu ----- */
+  /* ---------- account menu ---------- */
   const openMe = (e) => {
     const btn = e.currentTarget;
     O.bindEscape();
     O.menu(btn, toMenu([{ section: user.name }, ...(user.menu || [])]));
   };
 
-  /* ----- markup ----- */
+  /* ---------- markup ---------- */
   const navItem = (n) => {
     const on = n.id === m.page, c = countOf(n), list = m.subsOf(n), open = on && !!list && (!rail || phone);
     return h('div', { className: 'gk-snav__wrap', key: n.id },
@@ -317,9 +315,7 @@ const initials = (name = '') => String(name).split(/\s+/).filter(Boolean).slice(
 /* the same markup as av(person, '', online) */
 const Avatar = ({ person, online }) => h('span', { className: `gk-av gk-av--${person.tone || 'indigo'}`, title: person.name }, person.ini ?? initials(person.name), online ? h('i', { className: 'gk-av__on' }) : null);
 
-/* ======================================================================= */
-/* Topbar                                                                  */
-/* ======================================================================= */
+/* ---------- Topbar ---------- */
 /**
  * <Topbar nav={nav} path={pathname} onNavigate={router.push} crumbsRoot="MotoRent"
  *         search={{ placeholder: 'Search bikes…', onOpen: openSearch }} bell={{ count: unread, onClick: openInbox }}
@@ -342,9 +338,10 @@ export const Topbar = forwardRef(function Topbar({ nav, end, path, base, home, o
     const b = M.bindBurger(menuBtn.current, { controls: 'gk-side', escape: false, onToggle: (open) => setSideOpen(open) });
     const sync = (e) => b?.set(e.detail, { silent: true });
     addEventListener(SIDE_EVENT, sync);
-    M.magnetic(top.current);
     return () => { removeEventListener('scroll', onScroll); removeEventListener(SIDE_EVENT, sync); b?.destroy(); };
   }, []);
+  // the main action leans toward the pointer (wired again when it comes back)
+  useEffect(() => { const mg = primary ? M.magnetic(top.current) : null; return () => stop(mg); }, [!!primary]);
   // breadcrumbs slide in after a move
   useIsoLayoutEffect(() => { if (!first.current && crumbs.current) M.slide(crumbs.current.children, { x: -6, y: 0, stagger: 0.02 }); }, [m.page, m.sub]);
   // the bell wiggles and its badge pops when the number goes up
@@ -379,9 +376,7 @@ export const Topbar = forwardRef(function Topbar({ nav, end, path, base, home, o
         iconNode(primary.icon || 'plus'), h('span', null, primary.label || W.primary)) : null));
 });
 
-/* ======================================================================= */
-/* Mobile tab bar                                                          */
-/* ======================================================================= */
+/* ---------- Mobile tab bar ---------- */
 /**
  * <MobileTabbar nav={nav} end={end} path={pathname} onNavigate={router.push} tabbar={['today', 'bikes', 'bookings', 'riders']} />
  * On phones (CSS: 760px and below) a tab bar sits at the bottom with your main sections; a soft highlight
@@ -406,9 +401,7 @@ export const MobileTabbar = forwardRef(function MobileTabbar({ nav, end, path, b
     }, h(Icon, { name: 'menu' }), h('small', null, W.more)) : null);
 });
 
-/* ======================================================================= */
-/* Page header                                                             */
-/* ======================================================================= */
+/* ---------- Page header ---------- */
 /* the same markup split() from @gecko-ui-kit/motion makes, so title() animates it without touching it.
    Letters are grapheme clusters, so Thai vowels and tone marks stay on their letter. */
 const seg = typeof Intl !== 'undefined' && typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
@@ -467,9 +460,7 @@ export const PageHeader = forwardRef(function PageHeader({ title = '', eyebrow, 
         }, t.label, badge(t.count))))) : null);
 });
 
-/* ======================================================================= */
-/* AppShell                                                                */
-/* ======================================================================= */
+/* ---------- AppShell ---------- */
 /**
  * A script for <head> that puts the saved theme and rail on <html> before the first paint (no jump).
  *   <script dangerouslySetInnerHTML={{ __html: shellBootScript({ storageKey: 'motorent' }) }} />

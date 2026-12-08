@@ -96,6 +96,12 @@ your native shell already pads for the notch. React Native does not draw with HT
   vanilla piece inside an element React leaves alone, so the CSS, motion and accessibility are identical.
 - **Value props.** A piece with a value takes `value` + `onChange` (controlled) or `defaultValue` (uncontrolled).
   A new `value` updates the piece in place (it animates to it); it does not rebuild it.
+- **A controlled value is pushed, not enforced, in pieces the vanilla code builds** (Rating, DateRange, MultiSelect,
+  Checklist…). When someone changes the piece, it shows their pick at once and calls `onChange`. If your `onChange`
+  keeps the old `value`, the piece still shows their pick until you pass a different `value`. It is not forced back
+  because many pieces animate each change and some call `onChange` again when set from code, so forcing could loop
+  or replay the motion. To refuse a change, put the old value back yourself: `ref.current.set(old)`.
+  Pieces React draws (Switch, Tabs, Select, QtyButton, LikeButton, FollowButton…) always show exactly `value`.
 - **Callbacks are always fresh.** Pass inline arrow functions freely: they never cause a rebuild, and the piece always
   calls the latest one.
 - **Your content is React.** Titles, card bodies, modal and drawer bodies, popover and tooltip content, slides, steps,
@@ -112,17 +118,17 @@ your native shell already pads for the notch. React Native does not draw with HT
 
 ## Components
 
-- [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
+- [Basics](#basics): `Button`, `IconButton`, `Spinner`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `Card`, `CardHead`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
 - [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`, `BookBar`, `BookingRequest`, `CompareTray`, `SavedSearch`, `OfferBox`, `SlotBid`
-- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
+- [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `BellButton`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
-- [Interactive effects](#interactive-effects): `Indicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
+- [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
 - [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
-- [App shell](#app-shell): `AppShell`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
+- [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
 
@@ -198,6 +204,16 @@ A white panel with an optional head (title, small line, things on the right); `l
 ```
 - `title`, `sub`, `right`: any nodes (the head shows when `title` is set) · `flush`: no padding · `lift`
 - `CardHead` draws just the head row (`title`, `sub`, `right`)
+
+### CardHead
+Just the head row of a card (a title, a small line, things on the right), for a panel you lay out yourself.
+```tsx
+<div className="gk-card">
+  <CardHead title="Bookings" sub="This week" right={<Button size="sm" variant="ghost">Export</Button>} />
+  <BookingTable rows={rows} />
+</div>
+```
+- `title`, `sub`, `right`: any nodes. Same as `chead(title, sub, right)`; any other prop goes on the `<div>`.
 
 ### Kpi
 A number tile: a caption, a big value and a small line.
@@ -1299,6 +1315,14 @@ useEffect(() => onNewBooking(() => bell.current?.ring()), []);
 - `onChange(on, handle)`: return a promise; if it fails, it switches back with a shake.
 - `ref` → `{ on, set(on), toggle(), ring(), el }`: `ring()` when something new comes in.
 
+### BellButton
+
+Another name for `BellSwitch` (the same component, the same props and ref), to match the vanilla `bellBtn()`.
+
+```tsx
+<BellButton iconOnly label="Booking alerts" defaultOn onChange={(on) => saveSetting('booking-alerts', on)} />
+```
+
 ### PayButton
 
 A checkout button: a card swipes through, "Processing", then "Paid" with a tick, or red "Try again" when the payment fails.
@@ -1960,6 +1984,19 @@ const [page, setPage] = useState('bikes');
 - `pillClassName` / `pillStyle` style the pill (default: the accent colour). `as` picks the element.
 - Hook form for your own markup: `const pill = useIndicator(page, { radius: 99 })`, then `<span ref={pill} className="gk-menu__pill" />` as a child of the menu.
 
+### useIndicator
+The hook behind `Indicator`, for a menu you draw yourself: you give it the active item, it gives you a ref for the pill.
+
+```tsx
+const pill = useIndicator(page, { radius: 99 });
+<nav className="gk-menu">
+  <span ref={pill} className="gk-menu__pill" />
+  {pages.map((p) => <a key={p.id} href={p.href} aria-current={page === p.id ? 'page' : undefined}>{p.label}</a>)}
+</nav>
+```
+- The pill must be a child of the menu; it goes to the sibling that matches `selector` (default: `aria-current`, `aria-selected="true"`, `aria-pressed="true"`, `.gk-is-active`).
+- Options: `radius`, `line`, `lead` / `trail` / `cross`, `selector`. It follows the item when the menu resizes too, and stops on unmount.
+
 ### PageSwap
 A page transition: when `swapKey` changes, the old page steps back and fades, then the new one slides in from the side you are heading to.
 
@@ -2009,6 +2046,20 @@ async function pay(e: React.MouseEvent) { await charge(); fire(e); }   // from t
 - Options: `count` (120), `spread` (100°), `angle` (90 = up), `velocity`, `colors`, `shapes`, `gravity`, `duration` (3 s), `zIndex`, `reduced` (`'sparkle'` | `'none'`).
 - `ConfettiButton` takes every `Button` prop too; `onDone` runs when the last piece has landed. Call `event.preventDefault()` in `onClick` to skip the burst.
 - `confetti(origin, options)` is the vanilla function itself; bursts from `useConfetti` stop when the component unmounts.
+
+### confetti
+The vanilla burst itself, for code outside a component (after a save, from a store action…).
+
+```tsx
+import { confetti } from '@gecko-ui-kit/react';
+
+await confetti('#pay-button', { count: 80 });   // from an element or selector; resolves when the last piece lands
+confetti({ x: innerWidth / 2, y: 120 });       // from a point on the screen
+confetti.clear();                              // stop every burst now
+```
+- `origin`: an element, a selector, or `{ x, y }` in screen pixels. Same options as `useConfetti`.
+- Returns a promise with `stop()`. Call it from an event or an effect, never while rendering. Bursts started here are
+  not stopped on unmount: prefer `useConfetti` inside components.
 
 ### Sortable
 A list you reorder by dragging (mouse at once, touch after a long press): the card lifts and tilts, the others slide aside, and it lands with a squash. React keeps the order.
@@ -2546,6 +2597,44 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 - `useShell()` inside it → `{ route, path, navigate, palette(), shortcuts(), intro(), setRail(b), isRail() }`.
 - Put `shellBootScript({ storageKey })` in an inline `<script>` in your `<head>` so the saved theme and rail are set before the first paint
   (and add `suppressHydrationWarning` to `<html>`). Set the page title with Next's `metadata`.
+
+### useShell
+
+Inside `AppShell`, any component can read where the app is and drive the frame.
+
+```tsx
+function NewBookingKey() {
+  const shell = useShell();
+  return <Button onClick={() => shell?.navigate('/bookings/new')}>New booking</Button>;
+}
+```
+
+- Returns `{ route: { page, sub }, path, navigate(href), palette(), shortcuts(), intro(), setRail(rail), isRail() }`,
+  or `null` outside `AppShell`.
+- `palette()` opens search, `shortcuts()` the keyboard list, `intro()` plays the opening again. Call them from events.
+
+### shellBootScript
+
+A tiny script for `<head>` that puts the saved theme and the rail (collapsed sidebar) on `<html>` before the first
+paint, so the page does not flash from light to dark or jump when it wakes up.
+
+```tsx
+// app/shell-boot.tsx
+'use client';
+import { shellBootScript } from '@gecko-ui-kit/react';
+export const ShellBoot = () => <script dangerouslySetInnerHTML={{ __html: shellBootScript({ storageKey: 'motorent' }) }} />;
+
+// app/layout.tsx
+<html lang="en" suppressHydrationWarning>
+  <head><ShellBoot /></head>
+  <body>{children}</body>
+</html>
+```
+
+- `storageKey`: the same one you give `AppShell` / `Sidebar` (default `'gecko'`). `railBreakpoint` (1280): narrower
+  screens start as a rail unless someone pinned the sidebar open.
+- It returns a string (the script runs in the browser only). The package is a client module (`'use client'`), so a
+  Next.js server layout cannot call it directly: call it in a small client component, as above.
 
 ### Sidebar
 

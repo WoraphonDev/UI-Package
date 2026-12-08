@@ -1,9 +1,9 @@
 /* Motions from @gecko-ui-kit/motion that wrap elements you already have: Rise (rise / slide / deal / reveal
    entrances), Magnetic, Lift, Tilt, Spotlight, Marquee, CardExpand, Ripple, StackCards and PullRefresh. Any other helper (flash, pop, shake, swap…) runs on
    your own element with useMotion(fn, options) from the core. */
-import { defineComponent, ref, shallowRef, unref, isVNode, watch, nextTick, onMounted, onBeforeUpdate, onUpdated, onBeforeUnmount, normalizeClass, Fragment, Comment, Text, Teleport } from 'vue';
+import { defineComponent, ref, shallowRef, isVNode, watch, nextTick, onMounted, onUpdated, onBeforeUnmount, normalizeClass, Fragment, Comment, Text, Teleport } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
-import { h, B, ANY, anyProps, enhancer, same, changedOnly, vnodeKey, useModel, modelProps } from './core.js';
+import { h, B, ANY, anyProps, enhancer, same, changedOnly, vnodeKey, useModel, modelProps, handleProxy, keepClasses, toEl } from './core.js';
 
 /* ---------------- Rise ---------------- */
 
@@ -129,8 +129,6 @@ export const Spotlight = defineComponent({
 
 const MQ_SET = ['speed', 'direction', 'gap', 'fade'];
 const MQ_KEYS = [...MQ_SET, 'pauseOnHover', 'button', 'words', 'paused'];
-/** An element from an element, a template ref, a component (its $el) or a selector (kept as text). */
-const resolve = (x) => { x = unref(x); return (x && typeof x === 'object' && '$el' in x ? x.$el : x) ?? null; };
 /** Slot content as a flat list of items: fragments (v-for) opened, comments and blank text left out. */
 const flat = (nodes) => (nodes == null ? [] : (Array.isArray(nodes) ? nodes : [nodes])).flatMap((n) => (
   !isVNode(n) ? (n == null || typeof n === 'boolean' || n === '' ? [] : [n])
@@ -155,21 +153,13 @@ export const Marquee = defineComponent({
   },
   setup(props, { slots, attrs, expose }) {
     const el = ref(null);
-    let cur = null, items = '', lastClass = '', kept = null;
+    let cur = null, items = '';
     const read = () => {
       const o = {};
-      for (const k of MQ_KEYS) { const v = k === 'button' ? resolve(props.button) : props[k]; if (v !== undefined && v !== null) o[k] = v; }
+      for (const k of MQ_KEYS) { const v = k === 'button' ? toEl(props.button) : props[k]; if (v !== undefined && v !== null) o[k] = v; }
       return o;
     };
-    expose(new Proxy({}, {
-      get(t, k) {
-        if (k in t) return t[k];   // Vue's own marks (__v_skip)
-        if (k === 'el') return el.value;
-        const m = cur?.m; if (!m) return undefined;
-        const v = m[k]; return typeof v === 'function' ? v.bind(m) : v;
-      },
-      has(t, k) { return k in t || k === 'el' || (!!cur?.m && k in cur.m); },
-    }));
+    expose(handleProxy(() => cur?.m, { get el() { return el.value; } }));
 
     const start = () => {
       const o = read();
@@ -182,14 +172,8 @@ export const Marquee = defineComponent({
 
     onMounted(start);
     // Vue rewrites the whole class attribute when it changes, which would drop classes marquee() added (is-static)
-    onBeforeUpdate(() => {
-      const node = el.value; if (!node) return;
-      const was = new Set(lastClass.split(/\s+/));
-      kept = [...node.classList].filter((c) => !was.has(c));
-    });
+    const keep = keepClasses(el);
     onUpdated(() => {
-      if (kept?.length) el.value?.classList.add(...kept);
-      kept = null;
       const c = cur; if (!c) return;
       const next = read(), prev = c.o;
       if (!same(next, prev)) {
@@ -206,7 +190,7 @@ export const Marquee = defineComponent({
       const list = flat(slots.default?.());
       items = keyOf(list);
       const own = ['gk-marquee', props.fade !== false && 'gk-marquee--fade'];
-      lastClass = String(normalizeClass([own, attrs.class]) || '');
+      keep([own, attrs.class]);
       const gap = props.gap != null ? { '--gk-marquee-gap': typeof props.gap === 'number' ? `${props.gap}px` : props.gap } : null;
       const item = props.listAs === 'ul' || props.listAs === 'ol' ? 'li' : 'div';
       return h(props.as || 'div', { ref: el, class: own, style: gap },
@@ -218,7 +202,7 @@ export const Marquee = defineComponent({
 /* ---------------- CardExpand ---------------- */
 
 const XP_KEYS = ['duration', 'ease', 'shared', 'content', 'backdrop', 'lock'];
-const str = (v) => (v == null ? null : String(v));
+const strOrNull = (v) => (v == null ? null : String(v));
 /**
  * <CardExpand v-model="openId" panel-label="Bike details" class="gk-grid">
  *   <button v-for="b in bikes" :key="b.id" :data-value="b.id" class="gk-card">…<b data-expand="name">{{ b.name }}</b></button>
@@ -239,7 +223,7 @@ export const CardExpand = defineComponent({
   },
   setup(props, { slots, attrs, expose }) {
     const [model, set] = useModel(props, { initial: null });
-    const value = () => str(model.value);
+    const value = () => strOrNull(model.value);
     const shown = ref(null), box = shallowRef(null), el = ref(null);
     let ex = null, lastCls = [];
     const display = () => value() ?? shown.value;
@@ -262,17 +246,12 @@ export const CardExpand = defineComponent({
       const c = cardOf(x); if (c) ex.open(c);
     };
 
-    expose(new Proxy({}, {
-      get(t, k) {
-        if (k in t) return t[k];
-        if (k === 'open') return (x) => { const c = cardOf(x); if (c) ex?.open(c); };
-        if (k === 'close') return () => ex?.close();
-        if (k === 'isOpen') return !!ex?.isOpen;
-        if (k === 'el') return el.value;
-        if (k === 'panel') return box.value;
-        return undefined;
-      },
-      has(t, k) { return k in t || ['open', 'close', 'isOpen', 'el', 'panel'].includes(k); },
+    expose(handleProxy(() => null, {
+      open: (x) => { const c = cardOf(x); if (c) ex?.open(c); },
+      close: () => ex?.close(),
+      get isOpen() { return !!ex?.isOpen; },
+      get el() { return el.value; },
+      get panel() { return box.value; },
     }));
 
     onMounted(() => {
@@ -346,15 +325,10 @@ export const PullRefresh = defineComponent({
     const read = () => { const o = {}; for (const k of PULL_SET) if (props[k] !== undefined) o[k] = props[k]; return o; };
     const start = () => { cur = M.pullRefresh(el.value, { ...read(), onRefresh: () => props.onRefresh?.() }); };
     const halt = () => { const c = cur; cur = null; c?.destroy(); };
-    expose(new Proxy({}, {
-      get(t, k) {
-        if (k in t) return t[k];
-        if (k === 'refresh') return () => cur?.refresh();
-        if (k === 'busy') return !!cur?.busy;
-        if (k === 'el') return el.value;
-        return undefined;
-      },
-      has(t, k) { return k in t || ['refresh', 'busy', 'el'].includes(k); },
+    expose(handleProxy(() => null, {
+      refresh: () => cur?.refresh(),
+      get busy() { return !!cur?.busy; },
+      get el() { return el.value; },
     }));
     onMounted(() => {
       start();

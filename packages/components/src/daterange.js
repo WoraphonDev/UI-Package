@@ -7,22 +7,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-const DAY = 864e5;
-/** 'YYYY-MM-DD' (or a Date) → days since 1970. Dates only: the time of day is ignored. */
-const toN = (v) => {
-  if (v == null || v === '') return null;
-  if (typeof v === 'number') return Number.isFinite(v) ? Math.floor(v) : null;
-  if (v instanceof Date) return Number.isNaN(+v) ? null : Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY;
-  const [y, m, d] = String(v).slice(0, 10).split('-').map(Number);
-  return y && m && d ? Date.UTC(y, m - 1, d) / DAY : null;   // not a 'YYYY-MM-DD' date: treated as none
-};
-const toS = (n) => (n == null ? null : new Date(n * DAY).toISOString().slice(0, 10));
-const parts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };
-const monthOf = (n) => { const p = parts(n); return Date.UTC(p.y, p.m, 1) / DAY; };
-const addMonths = (first, k) => { const p = parts(first); return Date.UTC(p.y, p.m + k, 1) / DAY; };
-const daysIn = (first) => { const p = parts(first); return new Date(Date.UTC(p.y, p.m + 1, 0)).getUTCDate(); };
 const fmt = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 const todayN = () => toN(new Date());
 
@@ -111,7 +98,7 @@ export const dateRange = (el, opts = {}) => {
     ? `<div class="gk-rp__presets" role="group">${o.presets.map((p, i) => `<button type="button" class="gk-rp__preset" data-p="${i}" aria-pressed="false">${esc(p.label)}</button>`).join('')}</div>` : '');
 
   const monthHTML = (first, k) => {
-    const lead = (parts(first).w - o.weekStart + 7) % 7, n = daysIn(first);
+    const lead = (dayParts(first).w - o.weekStart + 7) % 7, n = daysIn(first);
     const wk = Array.from({ length: 7 }, (_, i) => fmt(toN('2024-01-01') + ((o.weekStart + i + 6) % 7), o.locale, { weekday: 'narrow' }));
     let cells = '';
     for (let i = 0; i < lead; i++) cells += '<span class="gk-rp__x" aria-hidden="true"></span>';
@@ -120,7 +107,7 @@ export const dateRange = (el, opts = {}) => {
       const edge = `${col === 0 || d === 0 ? ' gk-is-row-s' : ''}${col === 6 || d === n - 1 ? ' gk-is-row-e' : ''}`;
       const off = isOff(day);
       const label = `${fmt(day, o.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${day === today ? `, ${W.today}` : ''}${off ? `, ${W.off}` : ''}`;
-      cells += `<button type="button" class="gk-rp__d${edge}${day === today ? ' gk-is-today' : ''}${off ? ' gk-is-off' : ''}" data-n="${day}" tabindex="-1" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}><span class="gk-rp__bg"></span><span class="gk-rp__n">${parts(day).d}</span></button>`;
+      cells += `<button type="button" class="gk-rp__d${edge}${day === today ? ' gk-is-today' : ''}${off ? ' gk-is-off' : ''}" data-n="${day}" tabindex="-1" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}><span class="gk-rp__bg"></span><span class="gk-rp__n">${dayParts(day).d}</span></button>`;
     }
     return `<div class="gk-rp__month" data-k="${k}"><div class="gk-rp__title" aria-live="polite">${esc(fmt(first, o.locale, { month: 'long', year: 'numeric' }))}</div><div class="gk-rp__wk" aria-hidden="true">${wk.map((w) => `<span>${esc(w)}</span>`).join('')}</div><div class="gk-rp__grid">${cells}</div></div>`;
   };
@@ -140,7 +127,7 @@ export const dateRange = (el, opts = {}) => {
 
   const cells = () => [...root.querySelectorAll('.gk-rp__d')];
   const cellOf = (n) => root.querySelector(`.gk-rp__d[data-n="${n}"]`);
-  const say = (t) => { const sr = root.querySelector('.gk-rp__sr'); if (sr) sr.textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-rp__sr'), t);
 
   /** Put the classes on every day for the picked range and the preview. */
   const paint = () => {
@@ -192,7 +179,6 @@ export const dateRange = (el, opts = {}) => {
     const ring = document.createElement('span'); ring.className = 'gk-rp__ring'; c.append(ring);
     g.fromTo(ring, { scale: 0.6, opacity: 0.9 }, { scale: 1.7, opacity: 0, duration: 0.55, ease: 'power2.out', onComplete: () => ring.remove() });
   };
-  const shake = (c) => { if (c && !RM()) g.fromTo(c, { x: 0 }, { keyframes: { x: [0, -5, 4, -3, 2, 0] }, duration: 0.38, ease: 'power2.out', clearProps: 'transform' }); };
   /** The band fills in from start to end, day by day. */
   const fill = () => {
     if (RM()) return;
@@ -205,7 +191,7 @@ export const dateRange = (el, opts = {}) => {
   const choose = (n) => {
     const c = cellOf(n);
     const endPick = !single && s != null && e == null && n > s;
-    if (isOff(n) && !(endPick && o.count === 'nights')) { shake(c); o.onInvalid?.('off', api); return; }   // with nights, the day you leave may be taken
+    if (isOff(n) && !(endPick && o.count === 'nights')) { M.shake(c); o.onInvalid?.('off', api); return; }   // with nights, the day you leave may be taken
     focusN = n;
     if (single) { s = e = n; hover = null; paint(); pop(c); say(W.picked(formatRange(val(), { locale: o.locale, count: o.count, words: W, withCount: false }))); emit(); return; }
     if (s == null || e != null || n < s || n === lastBad) {   // a new start (or a second tap on a day that could not end the range)
@@ -214,7 +200,7 @@ export const dateRange = (el, opts = {}) => {
     }
     if (n === s && o.count === 'nights') return;
     const bad = why(s, n);
-    if (bad) { hover = n; lastBad = n; paint(); shake(c); o.onInvalid?.(bad, api); say(reasonText(bad)); return; }
+    if (bad) { hover = n; lastBad = n; paint(); M.shake(c); o.onInvalid?.(bad, api); say(reasonText(bad)); return; }
     lastBad = null;
     e = n; hover = null; paint(); fill();
     say(W.picked(formatRange(val(), { locale: o.locale, count: o.count, words: W })));
@@ -243,7 +229,7 @@ export const dateRange = (el, opts = {}) => {
     const d = ev.target.closest('.gk-rp__d'); if (d) { choose(+d.dataset.n); return; }
     const a = ev.target.closest('.gk-rp__arrow'); if (a && !a.disabled) { api.go(a.classList.contains('gk-rp__arrow--prev') ? -1 : 1); return; }
     const p = ev.target.closest('.gk-rp__preset');
-    if (p) { const r = presetRange(o.presets[+p.dataset.p]); if (r && !why(r[0], r[1])) setRange(r[0], r[1]); else { shake(p); o.onInvalid?.(r ? why(r[0], r[1]) : 'off', api); } }
+    if (p) { const r = presetRange(o.presets[+p.dataset.p]); if (r && !why(r[0], r[1])) setRange(r[0], r[1]); else { M.shake(p); o.onInvalid?.(r ? why(r[0], r[1]) : 'off', api); } }
   }, on);
   root.addEventListener('pointerover', (ev) => {
     if (single || s == null || e != null || ev.pointerType === 'touch') return;
@@ -253,7 +239,7 @@ export const dateRange = (el, opts = {}) => {
   root.addEventListener('pointerleave', () => { if (hover != null) { hover = null; paint(); } }, on);
   root.addEventListener('keydown', (ev) => {
     const d = ev.target.closest('.gk-rp__d'); if (!d) return;
-    const n = +d.dataset.n, p = parts(n);
+    const n = +d.dataset.n, p = dayParts(n);
     const lead = (p.w - o.weekStart + 7) % 7;
     const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7, Home: -lead, End: 6 - lead }[ev.key];
     let to = step != null ? n + step : null;

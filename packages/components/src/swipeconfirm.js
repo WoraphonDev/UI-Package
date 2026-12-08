@@ -14,6 +14,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -62,13 +63,13 @@ export const swipeConfirm = (el, opts = {}) => {
 
   const st = { x: 0 };
   let aim = 0, max = 1, pad = 4, state = 'idle', run = null, drag = null, idleT = 0, backT = 0, msgT = 0, token = 0, holding = false, lastPct = -1;
-  const say = (t) => { sr.textContent = ''; requestAnimationFrame(() => { sr.textContent = t; }); };
+  const say = (t) => speak(sr, t);
   const buzz = (p) => { if (o.haptic) navigator.vibrate?.(p); };
   const measure = () => {
     pad = parseFloat(getComputedStyle(root).paddingLeft) || 0;
     max = Math.max(1, root.clientWidth - knob.offsetWidth - pad * 2);
   };
-  const prog = () => Math.min(1, Math.max(0, st.x / max));
+  const prog = () => clamp(st.x / max, 0, 1);
 
   /* everything that follows the handle */
   const draw = () => {
@@ -161,7 +162,7 @@ export const swipeConfirm = (el, opts = {}) => {
   }, on);
   knob.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
-    st.x = Math.min(max, Math.max(0, e.clientX - drag.from));
+    st.x = clamp(e.clientX - drag.from, 0, max);
     draw();
     if (st.x >= max - 0.5) { root.classList.remove('gk-is-grab'); finish(); }
   }, on);

@@ -7,10 +7,10 @@
    readers, autofill and spell check. With reduced motion the list just appears. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc, av } from '../index.js';
+import { clamp, uid } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { none: 'No one found', label: 'Message' };
-let uid = 0;
 
 /**
  * const m = mentionInput(el, {
@@ -32,7 +32,7 @@ export const mentionInput = (el, opts = {}) => {
   if (!el) return null;
   const o = { people: [], value: '', placeholder: '', label: '', rows: 3, maxRows: 8, trigger: '@', max: 6, onChange: null, onMention: null, onSubmit: null, words: null, ...opts };
   const W = { ...WORDS, ...o.words };
-  const id = `gk-mention-${++uid}`;
+  const id = uid('gk-mention-');
   el.innerHTML = `<div class="gk-mention"><div class="gk-mention__box"><div class="gk-mention__back" aria-hidden="true"></div>`
     + `<textarea class="gk-input gk-mention__input" rows="${+o.rows || 1}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="${id}" aria-label="${esc(o.label || W.label)}" placeholder="${esc(o.placeholder)}"></textarea></div>`
     + `<ul class="gk-mention__list" id="${id}" role="listbox" aria-label="${esc(o.label || W.label)}" hidden></ul></div>`;
@@ -121,7 +121,7 @@ export const mentionInput = (el, opts = {}) => {
     if (opening || fresh) {
       const { x, y } = caretXY(q.start);
       const w = list.offsetWidth, boxW = root.offsetWidth;
-      list.style.left = Math.max(0, Math.min(x - 14, boxW - w)) + 'px';
+      list.style.left = clamp(x - 14, 0, boxW - w) + 'px';
       list.style.top = y + 6 + 'px';
       if (!RM()) {
         g.fromTo(list, { opacity: 0, scale: 0.92, y: -6, transformOrigin: `${Math.max(12, x - parseFloat(list.style.left))}px 0px` }, { opacity: 1, scale: 1, y: 0, duration: 0.32, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });

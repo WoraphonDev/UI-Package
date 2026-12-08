@@ -8,6 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const fmt = (n) => Number(n).toLocaleString('en-US');
@@ -77,7 +78,7 @@ export const pagination = (el, opts = {}) => {
   const $ = (s) => root.querySelector(s);
   const prevB = $('.gk-pgn__prev'), nextB = $('.gk-pgn__next'), nums = $('.gk-pgn__nums'), list = $('.gk-pgn__list'), pill = $('.gk-pgn__pill'), ghosts = $('.gk-pgn__ghosts');
   const infoBox = $('.gk-pgn__info .gk-pgn__roll'), ofBox = $('.gk-pgn__of .gk-pgn__roll'), sel = $('.gk-pgn__size select'), sr = $('.gk-pgn__sr');
-  const say = (t) => { sr.textContent = t; };
+  const say = (t) => speak(sr, t);
 
   /* ---------- text that rolls up (forward) or down (back) ---------- */
   const roll = (box, text, dir, animate) => {

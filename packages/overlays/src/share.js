@@ -8,6 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { esc, writeClipboard } from '@gecko-ui-kit/components';
 import { popover } from '../index.js';
+import { announcer } from './layers.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -50,14 +51,7 @@ export const shareBtn = (opts = {}) => {
 };
 
 /* one polite status for every share panel */
-let live = null;
-const say = (t) => {
-  if (!live || !live.isConnected) {
-    live = document.createElement('span'); live.className = 'gk-share-live';
-    live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite'); document.body.append(live);
-  }
-  live.textContent = ''; requestAnimationFrame(() => { live.textContent = t; });
-};
+const say = announcer('gk-share-live');
 
 /**
  * const sh = shareButton(button, {

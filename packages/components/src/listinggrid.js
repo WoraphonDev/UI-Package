@@ -9,6 +9,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { listingCard, bindListing } from './listing.js';
 import { adSlot } from './adslot.js';
+import { speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -58,7 +59,7 @@ export const listingGrid = (el, opts = {}) => {
   const moreB = root.querySelector('.gk-lgrid__more'), sr = root.querySelector('.gk-lgrid__sr'), end = root.querySelector('.gk-lgrid__end');
   let items = [], cards = [], ads = [], page = 0, adCount = 0, loading = false, done = !o.load, failed = false, io = null, ticket = 0;
 
-  const say = (t) => { sr.textContent = ''; setTimeout(() => { sr.textContent = t; }, 30); };
+  const say = (t) => speak(sr, t);
   const cardHTML = (it, i) => (o.render ? o.render(it, i) : listingCard({ layout: row ? 'row' : 'grid', ...o.card, ...it }));
   /** Is there an ad after the n-th card (1-based)? */
   const adAfter = (n) => {

@@ -8,6 +8,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
@@ -46,8 +47,7 @@ const say = (t) => {
     live.className = 'gk-copy-live'; live.setAttribute('role', 'status'); live.setAttribute('aria-live', 'polite');
     document.body.append(live);
   }
-  live.textContent = '';
-  requestAnimationFrame(() => { live.textContent = t; });
+  speak(live, t);
 };
 
 /** Put text on the clipboard; falls back to a hidden textarea where the Clipboard API is missing or refused. */
@@ -126,11 +126,11 @@ export const copyButton = (el, opts = {}) => {
     if (!el.isConnected) return ok;
     if (ok) {
       go('done'); say(W().announce);
-      if (!RM()) M.pop(el);
+      M.pop(el);
       o.onCopy?.(text);
     } else {
       go('failed'); say(W().failed);
-      if (!RM()) M.shake(el);
+      M.shake(el);
       o.onError?.(text);
     }
     if (o.reset > 0) timer = setTimeout(() => go('idle'), o.reset);

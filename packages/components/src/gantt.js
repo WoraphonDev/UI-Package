@@ -11,21 +11,13 @@
    With reduced motion bars and arrows jump to their new place. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp, given, uid, DAY, toN, toS, dayParts, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-/** Options left undefined (e.g. a wrapper passing every prop) keep their defaults. */
-const given = (x) => Object.fromEntries(Object.entries(x || {}).filter(([, v]) => v !== undefined));
-const DAY = 864e5;
-/** 'YYYY-MM-DD' (or a Date) → whole days since 1970 (UTC, so time zones never shift a bar). */
-const dn = (v) => {
-  if (v == null || v === '') return NaN;
-  if (typeof v === 'number') return Math.floor(v);
-  if (v instanceof Date) return Math.round(Date.UTC(v.getFullYear(), v.getMonth(), v.getDate()) / DAY);
-  const [y, m, d] = String(v).slice(0, 10).split('-').map(Number);
-  return Math.round(Date.UTC(y, m - 1, d) / DAY);
-};
-const ds = (n) => new Date(n * DAY).toISOString().slice(0, 10);
-const wd = (n) => (new Date(n * DAY).getUTCDay() + 6) % 7;   // Monday = 0 … Sunday = 6
+/** 'YYYY-MM-DD' (or a Date) → whole days since 1970 (UTC, so time zones never shift a bar); NaN when it is no date. */
+const dn = (v) => toN(v) ?? NaN;
+const ds = toS;
+const wd = (n) => (dayParts(n).w + 6) % 7;   // Monday = 0 … Sunday = 6
 const WORDS = {
   chart: 'Project plan', task: 'Task', today: 'Today', milestone: 'Milestone',
   day: 'day', days: 'days', done: 'done',
@@ -33,6 +25,7 @@ const WORDS = {
   pushed: (n) => `moves ${n} more`,
   late: (name) => `starts before ${name} ends`,
   hint: 'Arrow keys move it by a day. Shift and arrow keys change its end.',
+  week: null,   // (first, last) → a week's heading ('YYYY-MM-DD' days); null = the dates written for the locale
 };
 
 /**
@@ -48,7 +41,7 @@ const WORDS = {
  *   links: true,            // draw the dependency arrows
  *   today: new Date(),      // the day the red line marks (false = no line)
  *   scrollToToday: true,    // start scrolled so today is in view
- *   locale: 'en-GB', words: { chart, task, today, milestone, day, days, done, tasks(n), pushed(n), late(name), hint },
+ *   locale: 'en-GB', words: { chart, task, today, milestone, day, days, done, tasks(n), pushed(n), late(name), hint, week(first, last) },
  *   sub: (task, days) => '5 days · Ploy',   // the small line under a name on the left
  *   onChange(tasks, changedTask), onOpen(task, bar)
  * })
@@ -62,28 +55,28 @@ export const gantt = (el, opts = {}) => {
   const norm = (t) => {
     const s = dn(t.start ?? t.end), ms = !!t.milestone;
     const e = ms ? s : Math.max(s, dn(t.end ?? t.start));
-    return { ...t, id: String(t.id), deps: (t.deps || []).map(String), s, e, ms, progress: Math.max(0, Math.min(100, +t.progress || 0)) };
+    return { ...t, id: String(t.id), deps: (t.deps || []).map(String), s, e, ms, progress: clamp(+t.progress || 0, 0, 100) };
   };
   const pub = (t) => { const { s, e, ms, ...rest } = t; const out = { ...rest, start: ds(s), end: ds(e) }; if (!ms) delete out.milestone; else out.milestone = true; return out; };
   let tasks = (o.tasks || []).map(norm).filter((t) => !Number.isNaN(t.s));
   let from = 0, to = 0, auto = true;
   let view = new Map();                 // what each bar shows now: id → { s, e } (differs from the task while dragging)
-  let drag = null, eatClick = false, hot = null, raf = 0, dead = false, introDone = false;
+  let drag = null, eatClick = false, hot = null, raf = 0, dead = false;
   const byId = (id) => tasks.find((t) => t.id === String(id));
   const days = (t) => t.e - t.s + 1;
 
   el.innerHTML = '<div class="gk-gt" role="region"><div class="gk-gt__scroll"><div class="gk-gt__grid"></div></div><span class="gk-gt__sr" role="status"></span><span class="gk-gt__sr gk-gt__hint"></span></div>';
   const root = el.firstElementChild, scroller = root.querySelector('.gk-gt__scroll'), grid = root.querySelector('.gk-gt__grid');
   const sr = root.querySelector('[role="status"]'), hint = root.querySelector('.gk-gt__hint');
-  const hintId = `gk-gt-h${Math.random().toString(36).slice(2, 8)}`; hint.id = hintId;
-  const say = (t) => { sr.textContent = t; };
+  const hintId = uid('gk-gt-h'); hint.id = hintId;
+  const say = (t) => speak(sr, t);
   let body, svg, tip;
 
   const dayW = () => parseFloat(getComputedStyle(root).getPropertyValue('--gk-gt-day')) || 34;
   const fmt = (n, f = { day: 'numeric', month: 'short' }) => new Date(n * DAY).toLocaleDateString(o.locale, { timeZone: 'UTC', ...f });
   const span = (s, e) => (s === e ? fmt(s) : `${fmt(s)} → ${fmt(e)}`);
   const weekLabel = (a, b) => {
-    if (o.words?.week) return o.words.week(ds(a), ds(b));
+    if (typeof W.week === 'function') return W.week(ds(a), ds(b));
     try { return new Intl.DateTimeFormat(o.locale, { day: 'numeric', month: 'short', timeZone: 'UTC' }).formatRange(new Date(a * DAY), new Date(b * DAY)); } catch { return `${fmt(a)} – ${fmt(b)}`; }
   };
   const monthSpan = () => {
@@ -160,15 +153,14 @@ export const gantt = (el, opts = {}) => {
     tasks.forEach((t) => place(t.id, false));
     draw();
     if (intro && !RM()) {
-      introDone = false;
       const bars = $$('.gk-gt__bar:not(.gk-gt__bar--ms)', body), gems = $$('.gk-gt__bar--ms .gk-gt__gem', body), sums = $$('.gk-gt__sum', body);
       if (bars.length) g.fromTo(bars, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0% 50%', duration: 0.55, ease: 'power3.out', stagger: 0.04, clearProps: 'transform' });
       if (sums.length) g.fromTo(sums, { scaleX: 0 }, { scaleX: 1, transformOrigin: '0% 50%', duration: 0.6, ease: 'power3.out', clearProps: 'transform' });
       if (gems.length) g.fromTo(gems, { scale: 0, rotation: 0 }, { scale: 1, rotation: 45, duration: 0.5, ease: 'back.out(2.2)', delay: 0.35, stagger: 0.06, clearProps: 'transform' });
       const paths = $$('path', svg);
       if (paths.length) g.fromTo(paths, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.5, ease: 'power2.inOut', delay: 0.45, stagger: 0.03,
-        onStart: () => paths.forEach((p) => p.setAttribute('stroke-dasharray', '1')), onComplete: () => { introDone = true; paths.forEach((p) => { p.removeAttribute('stroke-dasharray'); p.style.strokeDashoffset = ''; }); } });
-    } else introDone = true;
+        onStart: () => paths.forEach((p) => p.setAttribute('stroke-dasharray', '1')), onComplete: () => { paths.forEach((p) => { p.removeAttribute('stroke-dasharray'); p.style.strokeDashoffset = ''; }); } });
+    }
   };
 
   const barOf = (id) => body?.querySelector(`.gk-gt__bar[data-id="${CSS.escape(String(id))}"]`);
@@ -282,7 +274,7 @@ export const gantt = (el, opts = {}) => {
     const lane = bar.parentElement, below = lane.offsetTop < 40;
     tip.classList.toggle('gk-is-below', below);
     const x = bar.offsetLeft + bar.offsetWidth / 2;
-    tip.style.left = `calc(var(--gk-gt-label) + ${Math.max(60, Math.min(x, (to - from + 1) * dayW() - 60))}px)`;
+    tip.style.left = `calc(var(--gk-gt-label) + ${clamp(x, 60, (to - from + 1) * dayW() - 60)}px)`;
     tip.style.top = `${below ? lane.offsetTop + lane.offsetHeight - 2 : lane.offsetTop + 2}px`;
   };
   /** Save the bars as they are shown: update tasks, tell the app, show the pushed ones. */
@@ -313,8 +305,8 @@ export const gantt = (el, opts = {}) => {
     const { t } = st, w = dayW();
     const dx = e.clientX - st.x0 + (scroller.scrollLeft - st.sx0), step = Math.round(dx / w);
     let s = t.s, en = t.e;
-    if (st.mode === 'move') { const d = Math.max(from - t.s, Math.min(to - t.e, step)); s += d; en += d; }
-    else if (st.mode === 'start') s = Math.max(from, Math.min(t.e, t.s + step));
+    if (st.mode === 'move') { const d = clamp(step, from - t.s, to - t.e); s += d; en += d; }
+    else if (st.mode === 'start') s = clamp(t.s + step, from, t.e);
     else en = Math.min(to, Math.max(t.s, t.e + step));
     if (st.last && st.last.s === s && st.last.e === en) return;
     st.last = { s, e: en };
@@ -390,7 +382,7 @@ export const gantt = (el, opts = {}) => {
     const d = e.key === 'ArrowLeft' ? -1 : 1;
     let s = t.s, en = t.e;
     if (e.shiftKey && !t.ms) en = Math.max(t.s, Math.min(to, t.e + d));
-    else { const k = Math.max(from - t.s, Math.min(to - t.e, d)); s += k; en += k; }
+    else { const k = clamp(d, from - t.s, to - t.e); s += k; en += k; }
     view = propose(t, s, en);
     placeAll(true, 0.28);
     commit(t, view);

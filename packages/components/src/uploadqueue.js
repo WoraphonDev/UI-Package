@@ -13,16 +13,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, formatBytes, speak } from './util.js';
 
 const { g, RM, D, $$ } = M;
-const KB = 1024, MB = KB * KB, GB = MB * KB;
-
-/** 2400000 → "2.3 MB" */
-const fmtBytes = (b) => {
-  b = Math.max(0, +b || 0);
-  const one = (v, u) => `${v >= 10 ? Math.round(v) : Math.round(v * 10) / 10} ${u}`;
-  return b < KB ? `${Math.round(b)} B` : b < MB ? one(b / KB, 'KB') : b < GB ? one(b / MB, 'MB') : one(b / GB, 'GB');
-};
 /** ms → "40 s" / "2 min" / "1 h 5 min", in the words given */
 const fmtLeft = (ms, W) => {
   const s = Math.max(1, Math.round(ms / 1000));
@@ -104,10 +97,10 @@ let seq = 0;
 export const uploadQueue = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
-  let o = { upload: null, parallel: 2, fold: true, foldDelay: 1200, collapsed: false, format: fmtBytes, words: null,
+  let o = { upload: null, parallel: 2, fold: true, foldDelay: 1200, collapsed: false, format: formatBytes, words: null,
     onChange: null, onProgress: null, onDone: null, onError: null, ...opts };
   let W = { ...WORDS, ...o.words };
-  const fmt = (n) => (o.format || fmtBytes)(n);
+  const fmt = (n) => (o.format || formatBytes)(n);
   const items = [];
   let dead = false, raf = 0, collapsed = !!o.collapsed, groupOpen = false, wasBusy = false;
   const timers = new Set();
@@ -134,7 +127,7 @@ export const uploadQueue = (el, opts = {}) => {
   const body = $('.gk-upq__body'), list = $('.gk-upq__list'), group = $('.gk-upq__group'), gbtn = $('.gk-upq__gbtn'), glist = $('.gk-upq__glist'), sr = $('.gk-upq__sr');
   g.set(totalFill, { scaleX: 0, transformOrigin: '0 50%' });
 
-  const say = (t) => { sr.textContent = ''; later(() => { sr.textContent = t; }, 60); };
+  const say = (t) => speak(sr, t);
   const find = (id) => items.find((x) => x.id === id);
   const view = (it) => ({ id: it.id, name: it.name, size: it.size, type: it.type, kind: it.kind, status: it.status, progress: it.progress, error: it.error, result: it.result, file: it.file });
   const snapshot = () => items.map(view);
@@ -316,7 +309,7 @@ export const uploadQueue = (el, opts = {}) => {
     const progress = (a, b) => {
       if (it.ctrl !== ctrl || dead || it.status !== 'uploading') return;
       let f = b ? a / b : +a;
-      f = Math.max(0, Math.min(1, f || 0));
+      f = clamp(f || 0, 0, 1);
       it.progress = f;
       const t = now(), dt = t - it.lastT, bytes = it.size * f;
       if (dt >= 250) {
@@ -449,7 +442,7 @@ export const uploadQueue = (el, opts = {}) => {
     progress(id, f) {
       const it = find(id); if (!it || it.status === 'done') return api;
       if (it.status !== 'uploading') { it.status = 'uploading'; it.lastT = now(); it.lastB = it.size * it.progress; paintRow(it); changed(); }
-      const t = now(), dt = t - (it.lastT || t); f = Math.max(0, Math.min(1, +f || 0));
+      const t = now(), dt = t - (it.lastT || t); f = clamp(+f || 0, 0, 1);
       if (dt >= 250) { const inst = Math.max(0, ((it.size * f - it.lastB) / dt) * 1000); it.speed = it.speed ? it.speed * 0.65 + inst * 0.35 : inst; it.lastT = t; it.lastB = it.size * f; }
       it.progress = f; schedule(it); return api;
     },

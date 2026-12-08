@@ -8,16 +8,10 @@
    just appears and goes. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
-import { stack } from '../index.js';
+import { stack, host, clamp } from './layers.js';
 
 const { g, RM, $$ } = M;
 let uid = 0;
-const host = () => {
-  let h = document.getElementById('gk-layers');
-  if (!h) { h = document.createElement('div'); h.id = 'gk-layers'; document.body.appendChild(h); }
-  return h;
-};
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /**
  * hoverCardHTML({ title, sub, image, initials, tone, body, meta: [[label, value]], cover }) → HTML string

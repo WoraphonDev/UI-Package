@@ -8,9 +8,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp } from './util.js';
 
 const { g, RM, $$ } = M;
-const nudge = (el) => { if (!RM()) M.shake(el); };
 
 /* put the caret after the same number of "kept" characters it was after before tidying */
 const keepCaret = (inp, kept, isKept) => {
@@ -37,7 +37,7 @@ export const moneyInput = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   const o = { value: null, currency: '฿', after: false, decimals: 2, locale: 'en-US', min: null, max: null, placeholder: '', label: '', size: '', onChange: null, ...opts };
-  const dec = Math.max(0, Math.min(6, +o.decimals || 0));
+  const dec = clamp(+o.decimals || 0, 0, 6);
   const parts = new Intl.NumberFormat(o.locale).formatToParts(12345.6);
   const GROUP = parts.find((p) => p.type === 'group')?.value ?? ',';
   const POINT = parts.find((p) => p.type === 'decimal')?.value ?? '.';
@@ -86,14 +86,14 @@ export const moneyInput = (el, opts = {}) => {
     if (int === '' && frac != null) int = '0';
     inp.value = group(int) + (frac != null ? POINT + frac : '');
     keepCaret(inp, kept, isKept);
-    if (bad) nudge(root);
+    if (bad) M.shake(root);
     emit();
   };
   const blur = () => {
     let n = read();
     if (n == null) { inp.value = ''; emit(); return; }
-    if (o.min != null && n < o.min) { n = +o.min; nudge(root); }
-    if (o.max != null && n > o.max) { n = +o.max; nudge(root); }
+    if (o.min != null && n < o.min) { n = +o.min; M.shake(root); }
+    if (o.max != null && n > o.max) { n = +o.max; M.shake(root); }
     inp.value = show(n, true);
     emit();
   };
@@ -171,7 +171,7 @@ export const phoneInput = (el, opts = {}) => {
     digits = cap(all);
     inp.value = layout(digits);
     keepCaret(inp, Math.min(kept, digits.length), (ch) => /\d/.test(ch));
-    if (bad) nudge(root);
+    if (bad) M.shake(root);
     mark(false);
     o.onChange?.(digits, inp.value);
   };

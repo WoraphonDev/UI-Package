@@ -1,4 +1,4 @@
-/* The shared parts every Vue component in this package is built from (Vue 3.4+, works in Nuxt).
+/* The shared parts every Vue component in this package is built from (Vue 3.5+, works in Nuxt).
 
    The library's pieces come in three kinds, and each has a helper here:
 
@@ -24,7 +24,7 @@
 import { PATHS } from '@gecko-ui-kit/icons';
 import {
   defineComponent, h, ref, shallowRef, computed, watch, toRaw, isRef, unref, isVNode,
-  onMounted, onBeforeUnmount, onBeforeUpdate, onUpdated, nextTick, normalizeClass, normalizeStyle, Comment, Fragment, Text,
+  onMounted, onBeforeUnmount, onUpdated, nextTick, normalizeClass, normalizeStyle, Comment, Fragment, Text,
 } from 'vue';
 
 export { h };
@@ -37,7 +37,7 @@ export const cx = (...a) => a.flat(Infinity).filter(Boolean).join(' ');
 export const B = { type: Boolean, default: undefined };
 /** A prop of any type (string, number, array, object, function…). */
 export const ANY = { type: null, default: undefined };
-/** Props for a list of names: props('max', 'labels') → { max: ANY, labels: ANY }. */
+/** Props for a list of names: anyProps('max', 'labels') → { max: ANY, labels: ANY }. */
 export const anyProps = (...names) => Object.fromEntries(names.map((n) => [n, ANY]));
 
 /** Deep "same data" test: plain objects, arrays, dates and primitives by content; functions always count
@@ -65,6 +65,10 @@ export function snap(v) {
   return v;
 }
 
+/** The option keys whose value changed between two option objects, except those in `skip` (by default
+    defaultValue: it only counts at mount). */
+export const changedKeys = (next, prev, skip = ['defaultValue']) => [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => !skip.includes(k) && !same(next[k], prev[k]));
+
 /** True when only these keys changed between two option objects. */
 export function changedOnly(next, prev, keys) {
   const all = new Set([...Object.keys(next), ...Object.keys(prev)]);
@@ -86,6 +90,10 @@ export function stop(x) {
   else if (typeof x.kill === 'function') x.kill();
   else if (typeof x.stop === 'function') x.stop();
 }
+
+/** An element from an element, a template ref or a component (its $el); selectors and anything else (null,
+    undefined) as they are. */
+export const toEl = (x) => { x = unref(x); return x && typeof x === 'object' && '$el' in x ? x.$el : x; };
 
 /** false on the server and during hydration, true once mounted in the browser. */
 export function useClient() { const c = ref(false); onMounted(() => { c.value = true; }); return c; }
@@ -143,23 +151,28 @@ function toStyle(s) {
   return n;
 }
 
-/* An object that forwards to the live handle (stays the same object for the component's life), with .el. */
-function handleProxy(cur) {
+/**
+ * A value for expose(): one object for the component's whole life that forwards to the live vanilla handle
+ * (get() → the handle now, or null): its values, and its methods bound to it. extras: own values that win over
+ * the handle's (getters work: { get el() { return el.value; } }). Vue's own marks (__v_skip) stay on the object.
+ */
+export function handleProxy(get, extras = {}) {
+  const own = (k) => Object.prototype.hasOwnProperty.call(extras, k);
+  const live = () => { const x = get(); return x != null && (typeof x === 'object' || typeof x === 'function') ? x : null; };
   return new Proxy({}, {
     get(t, k) {
       if (k in t) return t[k];   // Vue's own marks (__v_skip)
-      const c = cur.current; if (!c) return undefined;
-      if (k === 'el') return c.el;
-      const x = c.handle; if (x == null || (typeof x !== 'object' && typeof x !== 'function')) return undefined;
+      if (own(k)) return extras[k];
+      const x = live(); if (!x) return undefined;
       const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
     },
-    has(t, k) { if (k in t) return true; const c = cur.current; return !!c && (k === 'el' || (c.handle != null && k in Object(c.handle))); },
+    has(t, k) { if (k in t || own(k)) return true; const x = live(); return !!x && k in x; },
   });
 }
 
 /* Options with every function swapped for a stable caller of the latest value, so the piece never calls an old
    callback and a new arrow function in the template does not mount it again. */
-function liveOptions(opts, latest) {
+export function liveOptions(opts, latest) {
   const out = {};
   for (const k in opts) {
     const v = opts[k];
@@ -220,7 +233,7 @@ export function mounted(name, mount, spec = {}) {
       };
       const latest = { current: read() };
       let host = { ...attrs };
-      expose(handleProxy(cur));
+      expose(handleProxy(() => cur.current?.handle, { get el() { return cur.current?.el; } }));
 
       const create = () => {
         const el = document.createElement(tag);
@@ -247,9 +260,7 @@ export function mounted(name, mount, spec = {}) {
 
       onMounted(() => {
         create();
-        // props (deep: also changes inside arrays/objects the app passed)
-        // watch the props themselves (not copies), so deep: true also tracks changes inside the app's arrays/objects;
-        // sync() compares plain copies, so it only acts on a real change
+        // the props themselves (deep: also changes inside the app's arrays/objects); sync() compares plain copies
         watch(() => { const o = {}; for (const k in allProps) o[k] = props[k]; return o; }, sync, { deep: true, flush: 'post' });
       });
       onUpdated(() => {
@@ -263,10 +274,12 @@ export function mounted(name, mount, spec = {}) {
   });
 }
 
-/* A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself and the rest as innerHTML. */
 const HTML_ENT = { amp: '&', lt: '<', gt: '>', quot: '"' };
-const unescHtml = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : HTML_ENT[k]));
-function outerOf(html) {
+/** Undo esc(): &amp; &lt; &gt; &quot; and &#NN; back to their characters. */
+export const unescHtml = (s) => s.replace(/&(amp|lt|gt|quot|#\d+);/g, (m, k) => (k[0] === '#' ? String.fromCharCode(+k.slice(1)) : HTML_ENT[k]));
+/** A builder's HTML as { tag, attrs, inner }: Vue draws the outer element itself (its attributes as props) and the
+    rest as innerHTML, so the server HTML is exactly the builder's. */
+export function outerOf(html) {
   const m = /^<([a-z][\w-]*)([^>]*)>/i.exec(html);
   const attrs = {};
   for (const [, k, v] of m[2].matchAll(/([^\s=]+)(?:="([^"]*)")?/g)) attrs[k] = v == null ? '' : unescHtml(v);
@@ -313,14 +326,7 @@ export function wired(name, spec) {
     props: allProps,
     setup(props, { attrs, expose }) {
       const el = ref(null), gen = ref(0), cur = { current: null };
-      expose(new Proxy({}, {
-        get(t, k) {
-          if (k in t) return t[k];
-          const x = cur.current; if (k === 'el') return x?.el ?? el.value; if (!x) return undefined;
-          const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-        },
-        has(t, k) { if (k in t) return true; return k === 'el' || (!!cur.current && k in cur.current); },
-      }));
+      expose(handleProxy(() => cur.current, { get el() { return cur.current?.el ?? el.value; } }));
       const controlled = () => !!model && props.modelValue !== undefined;
       const opts = () => { const o = {}; for (const k of optKeys) { const v = snap(props[k]); if (v !== undefined) o[k] = v; } return o; };
       const latest = { current: opts() };
@@ -348,13 +354,11 @@ export function wired(name, spec) {
         return out;
       };
       /* function values inside the options (format, words) are called through the latest props */
-      const live = (o) => {
-        const out = {};
-        for (const k in o) out[k] = typeof o[k] === 'function' ? (...a) => { const f = latest.current[k]; return typeof f === 'function' ? f(...a) : undefined; } : o[k];
-        return out;
-      };
-      const wire = () => { if (el.value && !cur.current) cur.current = bind(el.value, { ...withValue(live(latest.current)), ...callbacks() }) ?? null; };
+      const wire = () => { if (el.value && !cur.current) cur.current = bind(el.value, { ...withValue(liveOptions(latest.current, latest)), ...callbacks() }) ?? null; };
       const unwire = () => { const x = cur.current; cur.current = null; x?.destroy?.(); };
+      /* the HTML drawn now ({ gen, tag, attrs, inner }) and the value to draw it with when it is drawn again */
+      let frozen = null, frozenValue;
+      const keep = keepClasses(el);
 
       onMounted(() => {
         wire();
@@ -363,8 +367,7 @@ export function wired(name, spec) {
           if (same(next, prev)) return;
           latest.current = next;
           const x = cur.current; if (!x) return;
-          const patch = {};
-          for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) if (!same(next[k], prev[k])) patch[k] = next[k];
+          const patch = Object.fromEntries(changedKeys(next, prev, []).map((k) => [k, next[k]]));
           if (update && update(x, patch, next, prev) === true) {
             if (model && !same(model.read(x), valueNow()) && controlled()) emitModel(model.read(x));   // the piece moved the value (a new max, items…)
             return;
@@ -377,20 +380,7 @@ export function wired(name, spec) {
           if (x && controlled() && !same(model.read(x), snap(props.modelValue))) model.write(x, snap(props.modelValue));
         }, { deep: true, flush: 'post' });
       });
-      /* Vue rewrites the class attribute when your class changes: keep the classes the vanilla code added */
-      let lastClass = normalizeClass(attrs.class), kept = null, frozen = null, frozenValue;
-      onBeforeUpdate(() => {
-        const nc = normalizeClass(attrs.class);
-        if (nc !== lastClass && el.value && frozen) {
-          const was = new Set([...String(lastClass || '').split(/\s+/), ...String(frozen.attrs.class || '').split(/\s+/)]);
-          kept = [...el.value.classList].filter((c) => !was.has(c));
-        }
-        lastClass = nc;
-      });
-      onUpdated(() => {
-        if (kept) { el.value?.classList.add(...kept); kept = null; }
-        wire();
-      });
+      onUpdated(wire);
       onBeforeUnmount(unwire);
 
       return () => {
@@ -401,6 +391,7 @@ export function wired(name, spec) {
         }
         const { class: c0, style: s0, ...a0 } = frozen.attrs;
         const { class: c1, style: s1, ...a1 } = attrs;
+        keep([c0, c1]);   // your class changed: keep the classes the vanilla code added
         const node = h(frozen.tag, {
           ...a0, ...a1, key: frozen.gen, ref: el, innerHTML: frozen.inner,
           ...(c0 || c1 ? { class: [c0, c1] } : null), ...(s0 || s1 ? { style: [s0, s1] } : null),
@@ -409,6 +400,29 @@ export function wired(name, spec) {
       };
     },
   });
+}
+
+/**
+ * Vue writes the whole class attribute when the class it renders changes, which drops the classes the vanilla code
+ * added to the element (is-lit, is-armed, is-typing…). Call it in setup with the element's ref (before your own
+ * onUpdated, so the classes are back first); call what it returns in render with the class Vue is about to write.
+ * When that class changed, the classes Vue did not write are noted (render runs before the patch) and put back after
+ * the patch. A new element (another tag or key) starts clean.
+ */
+export function keepClasses(el) {
+  let last = null, kept = null, from = null;
+  onUpdated(() => {
+    if (kept && el.value && el.value === from) el.value.classList.add(...kept);
+    kept = null; from = null;
+  });
+  return (cls) => {
+    const now = String(normalizeClass(cls) || '');
+    if (last !== null && now !== last && el.value) {
+      const was = new Set(last.split(/\s+/));
+      kept = [...el.value.classList].filter((c) => !was.has(c)); from = el.value;
+    }
+    last = now;
+  };
 }
 
 /**
@@ -434,7 +448,7 @@ export function enhancer(name, fn, spec = {}) {
     props: { ...decl, as: { type: String, default: undefined } },
     setup(props, { slots, attrs }) {
       const el = ref(null);
-      let cur = null, kidsKey = '', lastClass = normalizeClass(attrs.class), kept = null;
+      let cur = null, kidsKey = '';
       const read = () => {
         const o = { ...defaults };
         for (const k in decl) { const v = snap(props[k]); if (v !== undefined) o[k] = v; }
@@ -452,25 +466,17 @@ export function enhancer(name, fn, spec = {}) {
           if (update && update(c.handle, next, c.opts, el.value) === true) { c.opts = next; return; }
           halt(); run();
         }, { deep: true, flush: 'post' });
+        // a new `as` is a new element: run the motion on it
+        watch(() => props.as || tag, () => { halt(); run(); }, { flush: 'post' });
       });
-      // Vue rewrites the whole class attribute when `class` changes, which would drop classes the motion
-      // added (is-lit, is-armed…): note them before the patch and put them back after it.
-      onBeforeUpdate(() => {
-        const nc = normalizeClass(attrs.class);
-        if (nc !== lastClass && el.value) {
-          const was = new Set(String(lastClass || '').split(/\s+/));
-          kept = [...el.value.classList].filter((c) => !was.has(c));
-        }
-        lastClass = nc;
-      });
+      // the classes the motion added (is-lit, is-armed…) survive a change of your class
+      const keep = keepClasses(el);
       let rerun = false;
-      onUpdated(() => {
-        if (kept) { el.value?.classList.add(...kept); kept = null; }
-        if (rerun) { rerun = false; run(); }
-      });
+      onUpdated(() => { if (rerun) { rerun = false; run(); } });
       onBeforeUnmount(halt);
       return () => {
         const kids = slots.default?.();
+        keep([baseClass, attrs.class]);
         if (rerunOnChildren) {
           const k = vnodeKey(kids);
           // the content changed: undo the motion now (render runs before the patch), run it again after
@@ -537,6 +543,10 @@ const px = (v) => (typeof v === 'number' ? v + 'px' : v);
 export const iconNode = (ic, extra) => (ic == null || ic === false || ic === '' ? null
   : typeof ic === 'string' ? h(Icon, { name: ic, ...extra }) : isVNode(ic) ? ic : h(ic, extra));
 
+/** The text of slot content made of text ('Hello', 'Hi {{ name }}', a label). */
+export const textOf = (v) => (v == null || typeof v === 'boolean' ? '' : Array.isArray(v) ? v.map(textOf).join('')
+  : isVNode(v) ? (v.type === Comment ? '' : typeof v.children === 'string' ? v.children : Array.isArray(v.children) ? textOf(v.children) : '')
+    : String(v));
 /** Slot content if the slot is given, else the prop value (text): slotOr(slots.title, props.title). */
 export const slotOr = (slot, fallback, ...args) => (slot ? slot(...args) : fallback);
 /** True when a slot renders something other than comments / empty text. */
@@ -545,15 +555,40 @@ export function hasContent(nodes) {
     : n.type === Comment ? false : n.type === Fragment ? hasContent(n.children) : n.type === Text ? String(n.children).trim() !== '' : true);
 }
 
-/** An update for mounted(): apply changed options through the handle's own methods.
+/** An update for mounted() / enhancer(): apply changed options through the handle's own methods.
     map: { option: (handle, value, next, prev, el) => false | void } — null means "nothing to do" (defaultValue).
-    Any other option that changed mounts the piece again; a function that returns false does too. */
+    The functions run in the map's order. Any other option that changed mounts the piece again; so does a function
+    that returns false, and a piece without a handle. */
 export const inPlace = (map) => (hd, next, prev, el) => {
-  const changed = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => !same(next[k], prev[k]));
+  if (hd == null) return false;
+  const changed = changedKeys(next, prev, []);
   if (!changed.every((k) => k in map)) return false;
   for (const k of Object.keys(map)) if (changed.includes(k) && map[k] && map[k](hd, next[k], next, prev, el) === false) return false;
   return true;
 };
+/** An update for mounted(): the v-model value (option `key`) goes through put(handle, value), every other changed
+    option through handle.update({ …changed }). A prop that was taken away mounts the piece again (so its own default
+    comes back), and so does one not in `only` when it is given. key / put may be null (no v-model). */
+export const valueOr = (key, put, only) => (hd, next, prev) => {
+  const ks = changedKeys(next, prev);
+  if (ks.some((k) => next[k] === undefined || (only && k !== key && !only.includes(k)))) return false;
+  const patch = Object.fromEntries(ks.filter((k) => k !== key).map((k) => [k, next[k]]));
+  if (Object.keys(patch).length) hd.update(patch);
+  if (key && ks.includes(key)) put(hd, next[key]);
+  return true;
+};
+
+const pad2 = (n) => String(n).padStart(2, '0');
+/** 'YYYY-MM-DD' of a local Date. */
+export const isoDay = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+/** A day given as a Date or a date string ('2026-12-04', '2026-12-04T10:00') → 'YYYY-MM-DD'; null when empty. */
+export const dayText = (d) => {
+  if (d instanceof Date) return isoDay(d);
+  if (d == null || d === '') return null;
+  const m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(String(d));   // '2026-1-4' and '2026-01-04' are the same day
+  return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : String(d).slice(0, 10);
+};
+
 /** Mount with the v-model value (option `key`) or else `defaultValue` as that option. */
 export const withDefault = (mount, key = 'value', from = 'defaultValue') => (el, o) => {
   const x = { ...o }; delete x[from];

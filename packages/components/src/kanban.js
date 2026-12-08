@@ -8,9 +8,9 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, tag } from '../index.js';
+import { clamp, uid, flipMove, speak } from './util.js';
 
 const { g, RM, $$ } = M;
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const WORDS = {
   empty: 'Nothing here yet',
   add: 'Add card',
@@ -27,7 +27,6 @@ const WORDS = {
 const defaultCard = (c) => `${c.tags?.length ? `<div class="gk-kb__tags">${c.tags.map((t) => (typeof t === 'string' ? tag(t, 'plain', false) : tag(t.label, t.tone || 'plain', false))).join('')}</div>` : ''}`
   + `<b class="gk-kb__title">${esc(c.title ?? '')}</b>${c.text ? `<p class="gk-kb__text">${esc(c.text)}</p>` : ''}${c.meta ? `<div class="gk-kb__meta">${c.meta}</div>` : ''}`;
 
-let uid = 0;
 /**
  * const kb = kanban(el, {
  *   columns: [{ id, title, color, limit }],                    // limit: how many cards it should hold
@@ -48,7 +47,7 @@ export const kanban = (el, opts = {}) => {
   if (!el) return null;
   const W = { ...WORDS, ...opts.words };
   const o = { strictLimit: false, render: defaultCard, ...opts };
-  const hintId = `gk-kb-hint-${++uid}`;
+  const hintId = uid('gk-kb-hint-');
   let columns = (o.columns || []).map((c) => ({ ...c }));
   const data = new Map((o.cards || []).map((c) => [String(c.id), { ...c }]));
 
@@ -74,7 +73,7 @@ export const kanban = (el, opts = {}) => {
   const cardsIn = (list) => [...list.children].filter((x) => x.classList.contains('gk-kb__card') && !x.classList.contains('gk-is-src'));
   const elOf = (id) => root.querySelector(`.gk-kb__card[data-id="${CSS.escape(String(id))}"]`);
   const pub = (id) => ({ ...data.get(String(id)) });
-  const say = (t) => { const s = root.querySelector('.gk-kb__sr[role="status"]'); if (s) s.textContent = t; };
+  const say = (t) => speak(root.querySelector('.gk-kb__sr[role="status"]'), t);
   const titleOf = (id) => data.get(String(id))?.title ?? String(id);
 
   /** Update the count beside each column title (and its full / over-the-limit look). */
@@ -82,23 +81,13 @@ export const kanban = (el, opts = {}) => {
     const c = colEl(col.id); if (!c) return;
     const n = cardsIn(c.querySelector('.gk-kb__list')).length + (c.querySelector('.gk-kb__ph') ? 1 : 0);   // the gap counts where the card will land
     const span = c.querySelector('.gk-kb__count'), text = col.limit ? `${n}/${col.limit}` : String(n);
-    if (span.textContent !== text) { span.textContent = text; if (!quiet && !RM()) M.pop(span); }
+    if (span.textContent !== text) { span.textContent = text; if (!quiet) M.pop(span); }
     c.classList.toggle('gk-is-full', !!col.limit && n >= col.limit); c.classList.toggle('gk-is-over', !!col.limit && n > col.limit);
     span.title = col.limit && n >= col.limit ? W.full(col.title) : '';
   });
 
   /** Move things in the DOM, then slide every card from where it was to where it is now. */
-  const flip = (mutate, skip) => {
-    const els = [...root.querySelectorAll('.gk-kb__card:not(.gk-is-src), .gk-kb__ph')];
-    const before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
-    mutate();
-    if (RM()) return;
-    before.forEach((r, x) => {
-      if (x === skip || !x.isConnected) return;
-      const n = x.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
-      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.3, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-    });
-  };
+  const flip = (mutate, skip) => flipMove(root.querySelectorAll('.gk-kb__card:not(.gk-is-src), .gk-kb__ph'), mutate, { skip });
 
   const allowed = (id, to, from) => {
     if (o.canDrop && o.canDrop(pub(id), to) === false) return false;
@@ -108,7 +97,7 @@ export const kanban = (el, opts = {}) => {
   };
 
   /* ---------- pointer dragging ---------- */
-  let drag = null, eatClick = false, raf = 0;
+  let drag = null, eatClick = false, raf = 0, flying = null;   // flying: the ghost on its way into the gap
   const lift = (d) => {
     d.live = true; eatClick = true;
     const { card } = d, r = card.getBoundingClientRect();
@@ -172,6 +161,7 @@ export const kanban = (el, opts = {}) => {
     const { card, ghost, ph } = d;
     if (cancel) flip(() => { const list = listOf(d.from); list.insertBefore(ph, cardsIn(list)[d.fromIndex] || null); }, ph);
     const finish = () => {
+      flying = null;
       ph.replaceWith(card); card.classList.remove('gk-is-src'); ghost.remove(); root.classList.remove('gk-is-dragging');
       counts();
       if (!RM()) g.fromTo(card, { scaleY: 0.94, scaleX: 1.02 }, { scaleY: 1, scaleX: 1, duration: 0.4, ease: 'back.out(3)', clearProps: 'transform' });
@@ -181,6 +171,7 @@ export const kanban = (el, opts = {}) => {
     if (RM()) { finish(); return; }
     const r = ph.getBoundingClientRect();
     g.killTweensOf(ghost);
+    flying = ghost;
     g.to(ghost, { left: r.left, top: r.top, rotation: 0, scale: 1, duration: 0.32, ease: 'power3.out', onComplete: finish });
   };
   /** After a card has landed: tell the app, or put it back if the app says no. */
@@ -312,7 +303,14 @@ export const kanban = (el, opts = {}) => {
       return api;
     },
     setCards(list) { data.clear(); (list || []).forEach((c) => data.set(String(c.id), { ...c })); render(); return api; },
-    destroy() { ac.abort(); cancelAnimationFrame(raf); drag?.ghost?.remove(); el.innerHTML = ''; },
+    destroy() {
+      ac.abort(); cancelAnimationFrame(raf);
+      if (drag) clearTimeout(drag.timer);
+      [drag?.ghost, flying].forEach((x) => { if (x) { g.killTweensOf(x); x.remove(); } });   // no landing (or onMove) after destroy
+      drag = null; flying = null;
+      g.killTweensOf(root.querySelectorAll('*'));
+      el.innerHTML = '';
+    },
   };
   render();
   return api;

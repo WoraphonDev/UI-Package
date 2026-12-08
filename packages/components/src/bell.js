@@ -9,13 +9,10 @@
    .gk-nbell inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { toColor, uid } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = { label: 'Notifications', on: 'On', off: 'Off' };
-const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
-const HUES = ['indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
-const toColor = (t) => (!t ? '' : TONES[t] || (HUES.includes(t) ? `var(--gk-hue-${t})` : String(t)));
-let uid = 0;
 
 const SVG = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
   + '<g class="gk-nbell__waves"><path d="M3.6 6.2a8.6 8.6 0 0 0-1 4.3"/><path d="M20.4 6.2a8.6 8.6 0 0 1 1 4.3"/></g>'
@@ -31,7 +28,7 @@ const SVG = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="fals
  */
 export const bellBtn = (opts = {}) => {
   const W = { ...WORDS, ...opts.words }, on = !!opts.on, label = opts.label || W.label;
-  const id = `gk-nbell-${++uid}`, c = toColor(opts.tone);
+  const id = uid('gk-nbell-'), c = toColor(opts.tone);
   return `<button type="button" class="gk-nbell${opts.iconOnly ? ' gk-nbell--icon' : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}" role="switch" aria-checked="${on}"`
     + (opts.iconOnly ? ` aria-label="${esc(label)}"` : ` aria-labelledby="${id}"`)
     + ` data-on-text="${esc(W.on)}" data-off-text="${esc(W.off)}"${c ? ` style="--gk-nb-c:${esc(c)}"` : ''}${opts.attrs ? ' ' + opts.attrs : ''}>`

@@ -5,12 +5,12 @@
 import { forwardRef, useRef, useState } from 'react';
 import * as M from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
-import { h, cx, iconNode, useMotion, useIsoLayoutEffect } from './core.js';
+import { h, cx, iconNode, useMotion, useControllable, useIsoLayoutEffect } from './core.js';
+import { assignRef } from './internal.js';
 
-const assignRef = (ref, el) => { if (typeof ref === 'function') ref(el); else if (ref) ref.current = el; };
 const has = (x) => x != null && x !== false && x !== '';
 
-/* ---------------- spinner ---------------- */
+/* ---------- spinner ---------- */
 const SPIN_TONES = ['accent', 'ink', 'muted', 'good', 'warn', 'bad', 'current'];
 /**
  * <Spinner size={28} tone="accent" label="Loading bookings…" stack />
@@ -32,7 +32,7 @@ export const Spinner = forwardRef(function Spinner({ size, tone = 'accent', spee
   }, h('span', { className: 'gk-orb__dial', 'aria-hidden': true }, h('span', { className: 'gk-orb__spin' })), text);
 });
 
-/* ---------------- buttons ---------------- */
+/* ---------- buttons ---------- */
 /**
  * <Button variant="primary" size="sm" icon="check" onClick={save}>Save</Button>
  * Same as btn('Save', { variant, size, icon, iconRight, block, magnetic }). Any other prop goes on the <button>.
@@ -58,21 +58,19 @@ export const Button = forwardRef(function Button({ variant, size, icon, iconRigh
  */
 export const IconButton = forwardRef(function IconButton({ icon, label, size, pressed, defaultPressed, onChange, onClick, type = 'button', className, children, ...rest }, ref) {
   const toggle = pressed !== undefined || defaultPressed !== undefined;
-  const [inner, setInner] = useState(!!defaultPressed);
-  const on = pressed !== undefined ? !!pressed : inner;
+  const [on, setOn] = useControllable(pressed === undefined ? undefined : !!pressed, !!defaultPressed, onChange);
   return h('button', {
     ref, type, 'aria-label': label, ...(toggle ? { 'aria-pressed': on } : null), ...rest,
     className: cx('gk-iconbtn', size && 'gk-iconbtn--' + size, className),
     onClick: (e) => {
       onClick?.(e);
       if (!toggle || e.defaultPrevented) return;
-      if (pressed === undefined) setInner(!on);
-      M.pop(e.currentTarget); onChange?.(!on, e);
+      M.pop(e.currentTarget); setOn(!on, e);
     },
   }, iconNode(icon), children);
 });
 
-/* ---------------- labels ---------------- */
+/* ---------- labels ---------- */
 /** <Tag tone="good">Paid</Tag> — same as tag('Paid', 'good', dot). tone: good | warn | bad | accent | plain */
 export const Tag = forwardRef(function Tag({ tone = 'plain', dot = true, icon, className, children, ...rest }, ref) {
   return h('span', { ref, ...rest, className: cx('gk-tag', 'gk-tag--' + (tone || 'plain'), className) }, dot && !icon ? h('i') : null, iconNode(icon), children);
@@ -83,7 +81,7 @@ export const Badge = forwardRef(function Badge({ tone, className, children, ...r
   return h('span', { ref, ...rest, className: cx('gk-badge', tone && 'gk-badge--' + tone, className) }, children);
 });
 
-/* ---------------- people ---------------- */
+/* ---------- people ---------- */
 /**
  * <Avatar name="Pim Wong" tone="teal" size="sm" online />
  * Same as av({ name, ini, tone }, size, online). No name and no ini: an empty "open slot" circle with a plus.
@@ -108,7 +106,7 @@ export const Cell = forwardRef(function Cell({ name, ini, tone, sub, online = fa
     h('span', { className: 'gk-cell__text' }, h('b', null, name ?? ''), sub !== undefined && sub !== null ? h('small', null, sub) : null));
 });
 
-/* ---------------- cards ---------------- */
+/* ---------- cards ---------- */
 /** <CardHead title="Today" sub="12 bookings" right={<Button size="sm">See all</Button>} /> — same as chead(title, sub, right). */
 export const CardHead = forwardRef(function CardHead({ title, sub, right, className, ...rest }, ref) {
   return h('div', { ref, ...rest, className: cx('gk-chead', className) },
@@ -140,7 +138,7 @@ export const Empty = forwardRef(function Empty({ icon = 'inbox', title, body, ac
     h('span', { className: 'gk-empty__icon' }, iconNode(icon)), h('b', null, title), has(body) ? h('p', null, body) : null, action ?? null, children);
 });
 
-/* ---------------- table ---------------- */
+/* ---------- table ---------- */
 /**
  * A table styled by .gk-table, inside .gk-table-wrap (scrolls sideways on small screens).
  * Data:     <Table columns={[{ key: 'bike', title: 'Bike' }, { key: 'days', title: 'Days', align: 'right' }]} rows={bookings} rowKey="id" />
@@ -169,7 +167,7 @@ export const Table = forwardRef(function Table({ columns, rows, rowKey = 'id', f
   return wrap ? h('div', { className: 'gk-table-wrap' }, table) : table;
 });
 
-/* ---------------- progress ---------------- */
+/* ---------- progress ---------- */
 const clamp01 = (f) => Math.max(0, Math.min(1, +f || 0));
 
 /** <Meter value={0.7} tone="good" /> — same as meter(0.7, 'good'): fills from 0 when it appears, glides when value changes. */
@@ -265,7 +263,7 @@ export const Bars = forwardRef(function Bars({ values = [], max, labels, showVal
   }));
 });
 
-/* ---------------- form fields ---------------- */
+/* ---------- form fields ---------- */
 /** <Field label="Email" hint="We only use it for reminders."><Input type="email" /></Field> — same as field(label, control, hint). invalid: red border + red hint. */
 export const Field = forwardRef(function Field({ label, hint, invalid = false, className, children, ...rest }, ref) {
   return h('label', { ref, ...rest, className: cx('gk-field', invalid && 'gk-is-bad', className) },

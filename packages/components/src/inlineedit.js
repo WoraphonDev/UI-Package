@@ -86,7 +86,7 @@ export const inlineEdit = (el, opts = {}) => {
   };
   const refuse = (why) => {
     note(why || W.failed, 'bad');
-    if (!RM()) M.shake(root.querySelector('.gk-inline__box'));
+    M.shake(root.querySelector('.gk-inline__box'));
     field.focus();
   };
   const save = async (focusBack = true) => {

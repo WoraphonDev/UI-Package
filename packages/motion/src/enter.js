@@ -21,4 +21,4 @@ export const deal = (els, { delay = 0, stagger = 0.07, tilt = 2.5 } = {}) => {
 };
 
 /** Small fade-down used for accordion bodies. */
-export const reveal = (el, y = -4) => { if (el) g.fromTo(el, { opacity: 0, y }, { opacity: 1, y: 0, duration: D(0.3), ease: 'power3.out', clearProps: 'transform,opacity' }); };
+export const reveal = (el, y = -4) => (el ? g.fromTo(el, { opacity: 0, y }, { opacity: 1, y: 0, duration: D(0.3), ease: 'power3.out', clearProps: 'transform,opacity' }) : g.timeline());

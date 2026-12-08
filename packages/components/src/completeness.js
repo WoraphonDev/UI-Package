@@ -11,6 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, ring } from '../index.js';
+import { fill } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -18,7 +19,6 @@ const WORDS = {
   done: 'Done', todo: 'To do', complete: 'Profile complete', allDone: 'Everything is filled in',
   show: 'Show details', hide: 'Hide details',
 };
-const say = (w, v = {}) => (typeof w === 'function' ? w(v) : String(w ?? '').replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m)));
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
 
 /**
@@ -69,7 +69,7 @@ export const completeness = (el, opts = {}) => {
       + `<span class="gk-cpl__check" aria-hidden="true">${TICK}</span>`
       + `<span class="gk-cpl__text"><span class="gk-cpl__lab"><span class="gk-cpl__sr">${esc(it.done ? W.done : W.todo)}: </span>${esc(it.label ?? it.id)}</span>`
       + (it.sub && !it.done ? `<small class="gk-cpl__sub">${esc(it.sub)}</small>` : '') + '</span>'
-      + `<span class="gk-cpl__w">${esc(say(W.gain, { p: share(it) }))}</span>`
+      + `<span class="gk-cpl__w">${esc(fill(W.gain, { p: share(it) }))}</span>`
       + (it.done ? '' : `<span class="gk-cpl__arrow" aria-hidden="true">${icon('chevR')}</span>`)
       + `</${tag}>`;
   };
@@ -111,16 +111,16 @@ export const completeness = (el, opts = {}) => {
   const words = () => {
     const full = pct >= 100;
     titleEl.textContent = full ? W.complete : (o.title || W.title);
-    pctEl.textContent = full ? W.allDone : say(W.pct, { p: pct });
+    pctEl.textContent = full ? W.allDone : fill(W.pct, { p: pct });
     ringEl.setAttribute('aria-valuenow', String(pct));
     ringEl.setAttribute('aria-label', o.title || W.title);
-    ringEl.setAttribute('aria-valuetext', say(W.pct, { p: pct }));
+    ringEl.setAttribute('aria-valuetext', fill(W.pct, { p: pct }));
     toggle.querySelector('.gk-cpl__sr').textContent = folded ? W.show : W.hide;
   };
   const hintText = (animate) => {
     if (!hintEl) return;
     const it = best(), t = hintEl.querySelector('.gk-cpl__hinttext');
-    const text = it ? say(W.next, { label: it.label ?? it.id, p: share(it) }) : '';
+    const text = it ? fill(W.next, { label: it.label ?? it.id, p: share(it) }) : '';
     hintEl.hidden = !it;
     if (t.textContent === text) return;
     g.killTweensOf(t);
@@ -197,7 +197,7 @@ export const completeness = (el, opts = {}) => {
     else items.forEach((it) => { const b = before.get(String(it.id)); if (b.done !== it.done || b.label !== it.label || b.weight !== it.weight || b.sub !== it.sub) flip(it, animate && b.done !== it.done); });
     root.classList.toggle('gk-is-complete', pct >= 100);
     words(); hintText(animate); toPct(pct, animate);
-    if (pct !== was) live.textContent = pct >= 100 ? W.complete : say(W.pct, { p: pct });
+    if (pct !== was) live.textContent = pct >= 100 ? W.complete : fill(W.pct, { p: pct });
     if (pct < 100) { clearTimeout(foldTimer); if (folded) doFold(false, animate); toggle.hidden = true; }
     else {
       toggle.hidden = !o.fold;

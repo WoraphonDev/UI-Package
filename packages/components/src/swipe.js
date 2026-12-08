@@ -6,15 +6,14 @@
    (it slides off and the gap closes), and ctx.undo() brings it back. Rows scroll up and down as
    usual: only a sideways move picks one up. Arrow keys open a focused row, Escape shuts it. */
 import * as M from '@gecko-ui-kit/motion';
-import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp } from './util.js';
+import { ico } from './speeddial.js';
 
 const { g, RM, $$ } = M;
 const TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const svg = (ic) => (!ic ? '' : String(ic).trim().startsWith('<') ? ic : icon(ic));
 
-const actBtn = (a) => `<button type="button" class="gk-swp__act gk-swp__act--${TONES.has(a.tone) ? a.tone : 'neutral'}" data-act="${esc(a.id)}"${a.remove ? ' data-remove' : ''} tabindex="-1"><span class="gk-swp__in">${svg(a.icon)}<span class="gk-swp__lb">${esc(a.label ?? a.id)}</span></span></button>`;
+const actBtn = (a) => `<button type="button" class="gk-swp__act gk-swp__act--${TONES.has(a.tone) ? a.tone : 'neutral'}" data-act="${esc(a.id)}"${a.remove ? ' data-remove' : ''} tabindex="-1"><span class="gk-swp__in">${ico(a.icon)}<span class="gk-swp__lb">${esc(a.label ?? a.id)}</span></span></button>`;
 
 /**
  * swipeItem({ body, start, end, id, look: 'both'|'icons'|'labels', label }) → HTML for one row.

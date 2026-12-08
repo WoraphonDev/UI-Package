@@ -1,9 +1,9 @@
 /* Drag & drop: pointer drag (mouse immediate, touch long-press) + elastic landing */
-import { g, RM } from './core.js';
+import { g, RM, $$ } from './core.js';
 
 /** Animate el from an old rect to where it is now, then squash like it landed. */
 export const landFrom = (el, rect, { squash = true, rotate = 0 } = {}) => {
-  if (!el || !rect || RM()) return;
+  if (!el || !rect || RM()) return g.timeline();
   const n = el.getBoundingClientRect();
   const tl = g.timeline();
   tl.fromTo(el, { x: rect.left - n.left, y: rect.top - n.top, rotation: rotate }, { x: 0, y: 0, rotation: 0, duration: 0.42, ease: 'power3.out' });
@@ -59,13 +59,18 @@ export const drag = (el, e, { lift = { scale: 1.04, rotation: 1.5 }, targets = '
   return { back };
 };
 
-/** Make every child matching `items` inside `root` draggable between `zones`. Moves the DOM node. */
+/** Make every child matching `items` inside `root` draggable between `zones`. Moves the DOM node.
+    Returns { destroy() } (stops listening). */
 export const sortable = (root, { items = '[data-drag]', zones = '[data-drop]', onChange } = {}) => {
+  root = $$(root)[0];
+  const ac = new AbortController();
+  if (!root) return { destroy: () => ac.abort() };
   root.addEventListener('pointerdown', (e) => {
     const el = e.target.closest(items); if (!el || !root.contains(el) || e.target.closest('button, input, a')) return;
     drag(el, e, { targets: zones, onDrop: (zone, rect) => {
       if (zone === el.parentElement) return false;
       g.set(el, { clearProps: 'transform' }); zone.appendChild(el); landFrom(el, rect); onChange?.(el, zone); return true;
     } });
-  });
+  }, { signal: ac.signal });
+  return { destroy: () => ac.abort() };
 };

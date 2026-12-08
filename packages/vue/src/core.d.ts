@@ -15,8 +15,26 @@ export function same(a: unknown, b: unknown): boolean;
 /** A plain, non-reactive copy of arrays and plain objects (refs read, everything else kept). */
 export function snap<T>(value: T): T;
 export function changedOnly(next: object, prev: object, keys: string[]): boolean;
+/** The option keys whose value changed, except those in skip (default ['defaultValue']). */
+export function changedKeys(next: Record<string, any>, prev: Record<string, any>, skip?: string[]): string[];
 /** Stop what a vanilla call returned: destroy(), revert(), kill(), stop() or a stop function. */
 export function stop(handle: unknown): void;
+/** An element from an element, a template ref or a component (its $el); anything else as it is. */
+export function toEl<T = unknown>(x: T): any;
+/** One object for expose() that forwards to the live vanilla handle get() returns; extras win over the handle. */
+export function handleProxy<E extends object = {}>(get: () => unknown, extras?: E): any;
+/** Options with every function swapped for a stable caller of latest.current[key]. */
+export function liveOptions<O extends Record<string, any>>(opts: O, latest: { current: Record<string, any> }): O;
+/** Undo esc(): &amp; &lt; &gt; &quot; and &#NN; back to their characters. */
+export function unescHtml(s: string): string;
+/** A builder's HTML as { tag, attrs, inner }. */
+export function outerOf(html: string): { tag: string; attrs: Record<string, string>; inner: string };
+/** Keep the classes the vanilla code added across Vue's class patches: call in setup, call the result in render with the class Vue writes. */
+export function keepClasses(el: Readonly<{ value: Element | null | undefined }>): (cls: unknown) => void;
+/** 'YYYY-MM-DD' of a local Date. */
+export function isoDay(d: Date): string;
+/** A Date or a date string → 'YYYY-MM-DD'; null when empty. */
+export function dayText(d: Date | string | null | undefined): string | null;
 /** false on the server and during hydration, true once mounted. */
 export function useClient(): Readonly<ShallowRef<boolean>>;
 /** The main value of a markup piece with or without v-model: [value, set(next, ...extra)]. */
@@ -87,6 +105,8 @@ export interface EnhancerSpec { tag?: string; props?: Record<string, unknown>; u
 export function enhancer(name: string, fn: (el: HTMLElement, options: any) => unknown, spec?: EnhancerSpec): GeckoComponent<any, DefaultSlot>;
 /** An update for mounted(): apply changed options through the handle's methods. */
 export function inPlace(map: Record<string, null | ((handle: any, value: any, next: any, prev: any, el: HTMLElement) => false | void)>): (handle: any, next: any, prev: any, el: HTMLElement) => boolean;
+/** An update for mounted(): the v-model option `key` through put(handle, value), the rest through handle.update(patch). */
+export function valueOr(key: string | null, put: ((handle: any, value: any) => unknown) | null, only?: string[]): (handle: any, next: any, prev: any) => boolean;
 export function withDefault<O>(mount: (el: HTMLElement, o: O) => unknown, key?: string, from?: string): (el: HTMLElement, o: O) => unknown;
 export function vnodeKey(nodes: unknown): string;
 
@@ -112,6 +132,8 @@ export type IconLike = string | Component | VNode;
 export function iconNode(icon: IconLike | null | undefined | false, props?: Partial<IconProps>): VNode | null;
 export function slotOr<T>(slot: ((...a: any[]) => T) | undefined, fallback: unknown, ...args: any[]): T | unknown;
 export function hasContent(nodes: unknown): boolean;
+/** The text of slot content made of text. */
+export function textOf(nodes: unknown): string;
 
 /** A date as a Date or an ISO string ('2026-12-04' or '2026-12-04T10:00'). */
 export type DateLike = Date | string;

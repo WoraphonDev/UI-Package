@@ -12,6 +12,7 @@
    amount, the target and the state. Reduced motion: no counting, gliding or confetti. */
 import * as M from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { clamp, fill, speak } from './util.js';
 
 const { g, RM, $$ } = M;
 const WORDS = {
@@ -20,7 +21,6 @@ const WORDS = {
   ahead: '{amount} ahead of plan', behind: '{amount} behind plan', onPlan: 'On plan',
   underPlan: '{amount} under plan', overPlan: '{amount} over plan',
 };
-const say = (w, v = {}) => (typeof w === 'function' ? w(v) : String(w ?? '').replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m)));
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
 
 /**
@@ -48,7 +48,7 @@ export const goalBar = (el, opts = {}) => {
   if (!el) return null;
   const o = { value: 0, target: 100, mode: 'goal', warnAt: 0.8, milestones: [], expected: null, format: null, title: '', showTarget: true, celebrate: true, words: null, onReach: null, onOver: null, onMilestone: null, onChange: null, ...opts };
   let W = { ...WORDS, ...o.words };
-  let value = +o.value || 0, root, bar, amt, fill, over, ghost, status, plan, labelsBox, pins = [], labels = [], tPin, ePin, live;
+  let value = +o.value || 0, root, bar, amt, fillEl, over, ghost, status, plan, labelsBox, pins = [], labels = [], tPin, ePin, live;
   let s = { v: 0, max: 1 }, tw = null, ro = null, raf = 0, party = null, dead = false, widths = [], state = '';
 
   const fmt = (n) => (o.format ? String(o.format(n)) : (Math.round(n * 100) / 100).toLocaleString());
@@ -64,7 +64,7 @@ export const goalBar = (el, opts = {}) => {
     el.innerHTML = `<div class="gk-goal gk-goal--${budget() ? 'budget' : 'goal'}">`
       + '<div class="gk-goal__head"><div class="gk-goal__now">'
       + (o.title ? `<small class="gk-goal__title">${esc(o.title)}</small>` : '')
-      + `<span class="gk-goal__line"><b class="gk-goal__amt"></b><span class="gk-goal__of">${esc(say(W.of, { target: fmt(T()) }))}</span></span></div>`
+      + `<span class="gk-goal__line"><b class="gk-goal__amt"></b><span class="gk-goal__of">${esc(fill(W.of, { target: fmt(T()) }))}</span></span></div>`
       + `<div class="gk-goal__status"><span class="gk-goal__left"><span class="gk-goal__ok" aria-hidden="true">${TICK}</span><span class="gk-goal__lt"></span></span>${hasExp() ? '<small class="gk-goal__plan"></small>' : ''}</div></div>`
       + `<div class="gk-goal__bar" role="progressbar" aria-valuemin="0" aria-label="${esc(o.title || W.label)}">`
       + '<div class="gk-goal__track"><i class="gk-goal__ghost"></i><i class="gk-goal__fill"></i><i class="gk-goal__over"></i></div>'
@@ -79,7 +79,7 @@ export const goalBar = (el, opts = {}) => {
       + '</div><span class="gk-goal__sr" aria-live="polite"></span></div>';
     root = el.firstElementChild;
     bar = root.querySelector('.gk-goal__bar'); amt = root.querySelector('.gk-goal__amt');
-    fill = root.querySelector('.gk-goal__fill'); over = root.querySelector('.gk-goal__over'); ghost = root.querySelector('.gk-goal__ghost');
+    fillEl = root.querySelector('.gk-goal__fill'); over = root.querySelector('.gk-goal__over'); ghost = root.querySelector('.gk-goal__ghost');
     status = root.querySelector('.gk-goal__left'); plan = root.querySelector('.gk-goal__plan');
     labelsBox = root.querySelector('.gk-goal__labels');
     pins = [...root.querySelectorAll('.gk-goal__pin')]; tPin = root.querySelector('.gk-goal__tpin'); ePin = root.querySelector('.gk-goal__exp');
@@ -89,7 +89,7 @@ export const goalBar = (el, opts = {}) => {
   const measure = () => { widths = labels.map((l) => l.offsetWidth); };
 
   /* ---------- drawing ---------- */
-  const pc = (n) => `${Math.max(0, Math.min(100, (n / s.max) * 100))}%`;
+  const pc = (n) => `${clamp((n / s.max) * 100, 0, 100)}%`;
   const at = (lab) => (lab.classList.contains('gk-goal__lab--exp') ? +o.expected : lab.classList.contains('gk-goal__lab--target') ? T() : +marks()[+lab.dataset.k].at);
   /* labels under the bar: centred on their marker, kept inside, pushed to a second row when they would touch */
   const placeLabels = () => {
@@ -98,7 +98,7 @@ export const goalBar = (el, opts = {}) => {
     let rows = 1;
     labels.map((l, i) => ({ l, i, x: (at(l) / s.max) * w })).sort((a, b) => a.x - b.x).forEach(({ l, i, x }) => {
       const lw = widths[i] || l.offsetWidth;
-      const left = Math.max(0, Math.min(w - lw, x - lw / 2));
+      const left = clamp(x - lw / 2, 0, w - lw);
       let row = left >= ends[0] + 8 ? 0 : 1;
       if (row === 1 && left < ends[1] + 8) row = 0;   // no room on either row: overlap on the first rather than vanish
       ends[row] = left + lw;
@@ -109,7 +109,7 @@ export const goalBar = (el, opts = {}) => {
   };
   const paint = () => {
     const v = s.v, t = T();
-    fill.style.width = pc(Math.min(Math.max(v, 0), t));
+    fillEl.style.width = pc(clamp(v, 0, t));
     const isOver = v > t;
     over.style.left = pc(t); over.style.width = isOver ? `calc(${pc(v)} - ${pc(t)})` : '0%';
     tPin.style.left = pc(t); tPin.hidden = s.max <= t * 1.0001;
@@ -139,21 +139,21 @@ export const goalBar = (el, opts = {}) => {
   const words = () => {
     const v = value, t = T(), lt = status.querySelector('.gk-goal__lt');
     let text;
-    if (budget()) text = v > t ? say(W.overBudget, { amount: fmt(v - t) }) : say(W.left, { amount: fmt(t - v) });
-    else text = v > t ? say(W.overGoal, { amount: fmt(v - t) }) : v >= t ? W.reached : say(W.toGo, { amount: fmt(t - v) });
+    if (budget()) text = v > t ? fill(W.overBudget, { amount: fmt(v - t) }) : fill(W.left, { amount: fmt(t - v) });
+    else text = v > t ? fill(W.overGoal, { amount: fmt(v - t) }) : v >= t ? W.reached : fill(W.toGo, { amount: fmt(t - v) });
     lt.textContent = text;
     let pl = '';
     if (plan) {
       const d = v - +o.expected, near = Math.abs(d) < t * 0.005;
       // in a budget, spending less than planned is the good side
       const good = budget() ? d <= 0 : d >= 0;
-      pl = near ? W.onPlan : say(budget() ? (d > 0 ? W.overPlan : W.underPlan) : (d > 0 ? W.ahead : W.behind), { amount: fmt(Math.abs(d)) });
+      pl = near ? W.onPlan : fill(budget() ? (d > 0 ? W.overPlan : W.underPlan) : (d > 0 ? W.ahead : W.behind), { amount: fmt(Math.abs(d)) });
       plan.textContent = pl;
       plan.classList.toggle('gk-is-good', !near && good); plan.classList.toggle('gk-is-warn', !near && !good);
     }
     bar.setAttribute('aria-valuemax', String(Math.max(t, v)));
     bar.setAttribute('aria-valuenow', String(v));
-    bar.setAttribute('aria-valuetext', `${fmt(v)} ${say(W.of, { target: fmt(t) })}, ${Math.round((v / t) * 100)}%. ${text}${pl ? `. ${pl}` : ''}`);
+    bar.setAttribute('aria-valuetext', `${fmt(v)} ${fill(W.of, { target: fmt(t) })}, ${Math.round((v / t) * 100)}%. ${text}${pl ? `. ${pl}` : ''}`);
     return text;
   };
 
@@ -178,13 +178,13 @@ export const goalBar = (el, opts = {}) => {
           g.delayedCall(0.45, () => {
             if (dead) return;
             g.fromTo(root.querySelector('.gk-goal__track'), { boxShadow: '0 0 0 0 color-mix(in srgb, var(--gk-good) 55%, transparent)' }, { boxShadow: '0 0 0 10px color-mix(in srgb, var(--gk-good) 0%, transparent)', duration: 0.8, ease: 'power2.out', clearProps: 'boxShadow' });
-            party = M.confetti?.(tPin.hidden ? fill : tPin, { count: 60, spread: 70, velocity: 0.65, duration: 2.2 });
+            party = M.confetti(tPin.hidden ? fillEl : tPin, { count: 60, spread: 70, velocity: 0.65, duration: 2.2 });
           });
         }
       }
       if (budget() && from <= t && n > t) {
         o.onOver?.(n, api);
-        if (moving) g.delayedCall(0.5, () => { if (!dead) M.shake?.(bar); });
+        if (moving) g.delayedCall(0.5, () => { if (!dead) M.shake(bar); });
       }
     }
     return text;
@@ -198,7 +198,7 @@ export const goalBar = (el, opts = {}) => {
       n = +n || 0;
       if (n === value && !tw) return api;
       const text = go(n, animate);
-      live.textContent = text;
+      speak(live, text);
       if (!silent) o.onChange?.(value);
       return api;
     },

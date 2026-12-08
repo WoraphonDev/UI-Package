@@ -7,9 +7,10 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { MB, uid, speak, flipMove, clamp } from './util.js';
+import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
-const { g, RM, D, $$ } = M;
-const MB = 1024 * 1024;
+const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Photos',
   title: 'Drop photos here',
@@ -31,17 +32,6 @@ const WORDS = {
   removed: (name) => `${name} removed`,
   moved: (name, i, n) => `${name} moved to ${i} of ${n}`,
   keys: 'Alt + arrow keys to move, Delete to remove',
-};
-
-let seq = 0;
-const uid = () => `pu${Date.now().toString(36)}${(seq++).toString(36)}`;
-
-/** Does a file match an accept string like 'image/*,.heic'? */
-const accepts = (file, accept) => {
-  if (!accept) return true;
-  const name = (file.name || '').toLowerCase(), type = (file.type || '').toLowerCase();
-  return accept.split(',').map((x) => x.trim().toLowerCase()).filter(Boolean).some((a) =>
-    a.startsWith('.') ? name.endsWith(a) : a.endsWith('/*') ? type.startsWith(a.slice(0, -1)) : type === a);
 };
 
 /** Make a big photo smaller before it is uploaded (keeps it upright, re-encodes it). */
@@ -100,24 +90,14 @@ export const photoUpload = (el, opts = {}) => {
 
   /** @type {{ id, name, size, type, file, src, status, progress, result, error, el, ac, own }[]} */
   let items = [];
-  let msgT = null, active = 0, waiters = [], dead = false;
-  const say = (t) => { root.querySelector('.gk-pu__sr').textContent = t; };
+  let active = 0, waiters = [], dead = false;
+  const say = (t) => speak(root.querySelector('.gk-pu__sr'), t);
   const tiles = () => [...grid.querySelectorAll(':scope > .gk-pu__tile')];
   const byId = (id) => items.find((x) => x.id === id);
   const pub = (x) => ({ id: x.id, name: x.name, size: x.size, type: x.type, file: x.file, url: x.src, status: x.status, progress: x.progress, result: x.result, error: x.error });
 
   /** Move things in the grid, then slide every tile from where it was to where it is now. */
-  const flip = (mutate, skip) => {
-    const els = [...grid.children];
-    const before = new Map(els.map((x) => [x, x.getBoundingClientRect()]));
-    mutate();
-    if (RM()) return;
-    before.forEach((r, x) => {
-      if (x === skip || !x.isConnected || x.classList.contains('gk-is-gone')) return;
-      const n = x.getBoundingClientRect(), dx = r.left - n.left, dy = r.top - n.top;
-      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) g.fromTo(x, { x: dx, y: dy }, { x: 0, y: 0, duration: 0.38, ease: 'power3.out', overwrite: 'auto', clearProps: 'transform' });
-    });
-  };
+  const flip = (mutate, skip = null) => flipMove([...grid.children].filter((x) => !x.classList.contains('gk-is-gone')), mutate, { skip, duration: 0.38 });
 
   const room = () => (o.max ? o.max - items.length : Infinity);
   const shape = () => {
@@ -132,11 +112,7 @@ export const photoUpload = (el, opts = {}) => {
   };
   const changed = () => { shape(); o.onChange?.(items.map(pub), api); };
 
-  const tell = (text) => {
-    const m = root.querySelector('.gk-pu__msg'); m.textContent = text; clearTimeout(msgT);
-    if (!RM()) { M.shake(addLi && !root.classList.contains('gk-is-full') ? addLi : grid); g.fromTo(m, { y: -4, opacity: 0 }, { y: 0, opacity: 1, duration: 0.25 }); }
-    msgT = setTimeout(() => { m.textContent = ''; }, 4500);
-  };
+  const tell = teller(root.querySelector('.gk-pu__msg'), () => (addLi && !root.classList.contains('gk-is-full') ? addLi : grid), { ms: 4500 });
 
   /* ---------- tiles ---------- */
   const tileHTML = (x) => `<li class="gk-pu__tile" data-id="${x.id}" role="listitem"${o.readOnly ? '' : ` tabindex="0" title="${esc(W.keys)}"`}>`
@@ -192,7 +168,7 @@ export const photoUpload = (el, opts = {}) => {
     active++; x.status = 'uploading'; x.progress = 0; x.error = null; paint(x); shape();
     const ac = new AbortController(); x.ac = ac;
     try {
-      const result = await o.upload(x.file, { signal: ac.signal, item: pub(x), progress: (p) => { if (ac.signal.aborted || x.status !== 'uploading') return; x.progress = Math.max(0, Math.min(1, +p || 0)); paint(x); shape(); } });
+      const result = await o.upload(x.file, { signal: ac.signal, item: pub(x), progress: (p) => { if (ac.signal.aborted || x.status !== 'uploading') return; x.progress = clamp(+p || 0, 0, 1); paint(x); shape(); } });
       if (ac.signal.aborted) return;
       x.status = 'done'; x.progress = 1; x.result = result; paint(x);
       if (!RM() && x.el) { const tk = x.el.querySelector('.gk-pu__tick'); g.timeline().fromTo(tk, { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.4, ease: 'back.out(2.2)' }).to(tk, { scale: 0.8, opacity: 0, duration: 0.3, ease: 'power2.in', delay: 0.6 }); }
@@ -200,7 +176,7 @@ export const photoUpload = (el, opts = {}) => {
     } catch (err) {
       if (ac.signal.aborted) return;
       x.status = 'error'; x.error = err; paint(x);
-      if (x.el && !RM()) M.shake(x.el);
+      M.shake(x.el);
       say(`${x.name}: ${W.failed}`); o.onError?.(pub(x), err, api); changed();
     } finally {
       active--; x.ac = null; pump();
@@ -208,7 +184,7 @@ export const photoUpload = (el, opts = {}) => {
   };
 
   /* ---------- adding & removing ---------- */
-  const fresh = (file) => ({ id: uid(), name: file.name || 'photo', size: file.size, type: file.type, file, src: URL.createObjectURL(file), own: true, status: o.upload ? 'queued' : 'done', progress: 0, result: o.upload ? null : file, error: null, ready: !o.resize });
+  const fresh = (file) => ({ id: uid('pu'), name: file.name || 'photo', size: file.size, type: file.type, file, src: URL.createObjectURL(file), own: true, status: o.upload ? 'queued' : 'done', progress: 0, result: o.upload ? null : file, error: null, ready: !o.resize });
 
   const insert = (list, from) => {
     if (!list.length) return;
@@ -280,12 +256,12 @@ export const photoUpload = (el, opts = {}) => {
     /** Put a photo at a new place (0 = first, the cover). */
     move(id, index) {
       const x = byId(id); if (!x) return api;
-      const from = items.indexOf(x); index = Math.max(0, Math.min(items.length - 1, index));
+      const from = items.indexOf(x); index = clamp(index, 0, items.length - 1);
       if (from === index) return api;
       const cover0 = items[0];
       items.splice(from, 1); items.splice(index, 0, x);
       flip(() => grid.insertBefore(x.el, items[index + 1]?.el || addLi || null));
-      if (o.cover && items[0] !== cover0 && !RM()) M.pop(items[0].el.querySelector('.gk-pu__badge'));
+      if (o.cover && items[0] !== cover0) M.pop(items[0].el.querySelector('.gk-pu__badge'));
       say(W.moved(x.name, index + 1, items.length)); changed();
       return api;
     },
@@ -300,13 +276,13 @@ export const photoUpload = (el, opts = {}) => {
     /** Show photos that are already uploaded: [{ url, name?, …anything }] (kept as each one's result). */
     setValue(list = []) {
       items.forEach(drop); tiles().forEach((t) => t.remove()); items = [];
-      const xs = list.map((v) => { const url = typeof v === 'string' ? v : v.url; return { id: uid(), name: (typeof v === 'object' && v.name) || decodeURIComponent((url || '').split('/').pop().split('?')[0]) || 'photo', size: 0, type: '', file: null, src: url, own: false, status: 'done', progress: 1, result: v, error: null, ready: true }; });
+      const xs = list.map((v) => { const url = typeof v === 'string' ? v : v.url; return { id: uid('pu'), name: (typeof v === 'object' && v.name) || decodeURIComponent((url || '').split('/').pop().split('?')[0]) || 'photo', size: 0, type: '', file: null, src: url, own: false, status: 'done', progress: 1, result: v, error: null, ready: true }; });
       xs.forEach((x) => { build(x); grid.insertBefore(x.el, addLi || null); });
       items = xs; shape();
       return api;
     },
     destroy() {
-      dead = true; clearTimeout(msgT); ac.abort();
+      dead = true; tell.stop(); ac.abort();
       const w = waiters, value = api.value; waiters = []; w.forEach((f) => f(value));   // nothing more will finish
       items.forEach(drop); items = []; el.innerHTML = '';
     },
@@ -318,16 +294,7 @@ export const photoUpload = (el, opts = {}) => {
   input.addEventListener('change', () => { api.add(input.files); input.value = ''; }, on);
 
   // drag files in from the desktop
-  let depth = 0;
-  const hasFiles = (e) => [...(e.dataTransfer?.types || [])].includes('Files');
-  root.addEventListener('dragenter', (e) => { if (o.readOnly || !hasFiles(e)) return; e.preventDefault(); depth++; root.classList.add('gk-is-over'); }, on);
-  root.addEventListener('dragover', (e) => { if (o.readOnly || !hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = root.classList.contains('gk-is-full') ? 'none' : 'copy'; }, on);
-  root.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; root.classList.remove('gk-is-over'); } }, on);
-  root.addEventListener('drop', (e) => {
-    if (o.readOnly || !hasFiles(e)) return;
-    e.preventDefault(); depth = 0; root.classList.remove('gk-is-over');
-    api.add(e.dataTransfer.files, { x: e.clientX, y: e.clientY });
-  }, on);
+  fileDrop(root, { signal: ac.signal, off: () => o.readOnly, onFiles: (files, e) => api.add(files, { x: e.clientX, y: e.clientY }) });
   // paste a screenshot or copied image while the box has focus
   root.addEventListener('paste', (e) => {
     if (o.readOnly) return;
@@ -353,67 +320,20 @@ export const photoUpload = (el, opts = {}) => {
   }, on);
 
   /* ---------- drag to reorder ---------- */
-  let d = null;
-  const lift = () => {
-    d.on = true; d.el.classList.add('gk-is-lift'); root.classList.add('gk-is-sorting');
-    if (d.touch) navigator.vibrate?.(8);
-    if (!RM()) g.to(d.el, { scale: 1.07, rotation: d.tilt, duration: 0.2, ease: 'power2.out' });
-  };
-  const follow = (cx, cy) => {
-    const gr = grid.getBoundingClientRect();
-    const px = cx - gr.left, py = cy - gr.top;
-    // the tile under the pointer, by layout position (ignores tiles that are still sliding)
-    const over = tiles().find((t) => t !== d.el && px >= t.offsetLeft && px <= t.offsetLeft + t.offsetWidth && py >= t.offsetTop && py <= t.offsetTop + t.offsetHeight);
-    if (over) {
-      const from = items.indexOf(byId(d.el.dataset.id)), to = items.indexOf(byId(over.dataset.id));
-      const x = items[from]; items.splice(from, 1); items.splice(to, 0, x);
-      flip(() => grid.insertBefore(d.el, items[to + 1]?.el || addLi || null), d.el);
-    }
-    g.set(d.el, { x: px - d.gx - d.el.offsetLeft, y: py - d.gy - d.el.offsetTop });
-  };
-  const endDrag = (cancelled) => {
-    const x = d; d = null;
-    clearTimeout(x.timer);
-    removeEventListener('pointermove', onMove); removeEventListener('pointerup', onUp); removeEventListener('pointercancel', onCancel);
-    if (!x.on) return;
-    x.el.classList.remove('gk-is-lift'); root.classList.remove('gk-is-sorting');
-    if (cancelled) {
-      const now = items.indexOf(byId(x.el.dataset.id));
-      if (now !== x.from) { const it = items.splice(now, 1)[0]; items.splice(x.from, 0, it); flip(() => grid.insertBefore(x.el, items[x.from + 1]?.el || addLi || null), x.el); }
-    }
-    if (RM()) g.set(x.el, { clearProps: 'transform' });
-    else g.to(x.el, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.45, ease: 'back.out(1.6)', clearProps: 'transform' });
-    const at = items.indexOf(byId(x.el.dataset.id));
-    if (!cancelled && at !== x.from) {
-      if (o.cover && (at === 0 || x.from === 0) && !RM()) M.pop(items[0].el.querySelector('.gk-pu__badge'));
-      say(W.moved(byId(x.el.dataset.id).name, at + 1, items.length)); changed();
-    }
-  };
-  const onMove = (e) => {
-    if (!d || e.pointerId !== d.pid) return;
-    const dist = Math.hypot(e.clientX - d.sx, e.clientY - d.sy);
-    if (!d.on) {
-      if (d.touch) { if (dist > 8) endDrag(true); return; }   // a swipe before the long-press: let the page scroll
-      if (dist < 5) return;
-      lift();
-    }
-    e.preventDefault();
-    follow(e.clientX, e.clientY);
-  };
-  const onUp = (e) => { if (d && e.pointerId === d.pid) endDrag(false); };
-  const onCancel = (e) => { if (d && e.pointerId === d.pid) endDrag(true); };
-  grid.addEventListener('pointerdown', (e) => {
-    const t = e.target.closest('.gk-pu__tile');
-    if (!t || !o.sortable || o.readOnly || e.button > 0 || d || e.target.closest('button') || items.length < 2) return;
-    const r = t.getBoundingClientRect();
-    d = { el: t, pid: e.pointerId, sx: e.clientX, sy: e.clientY, gx: e.clientX - r.left, gy: e.clientY - r.top, on: false, touch: e.pointerType === 'touch', from: items.indexOf(byId(t.dataset.id)), tilt: (Math.random() < 0.5 ? -1 : 1) * 2 };
-    if (d.touch) d.timer = setTimeout(() => { if (d && !d.on) lift(); }, 320);
-    addEventListener('pointermove', onMove, { passive: false }); addEventListener('pointerup', onUp); addEventListener('pointercancel', onCancel);
-  }, on);
-  // while a finger holds a tile, the page must not scroll
-  grid.addEventListener('touchmove', (e) => { if (d?.on) e.preventDefault(); }, { passive: false, signal: ac.signal });
-  grid.addEventListener('contextmenu', (e) => { if (e.target.closest('.gk-pu__tile')) e.preventDefault(); }, on);
-  ac.signal.addEventListener('abort', () => { if (d) endDrag(true); });
+  sortDrag(grid, {
+    root, tile: '.gk-pu__tile', tiles, scale: 1.07, signal: ac.signal,
+    can: () => o.sortable && !o.readOnly && items.length >= 2,
+    index: (t) => items.indexOf(byId(t.dataset.id)),
+    moveTo: (t, to) => {
+      const x = byId(t.dataset.id), from = items.indexOf(x);
+      items.splice(from, 1); items.splice(to, 0, x);
+      flip(() => grid.insertBefore(t, items[to + 1]?.el || addLi || null), t);
+    },
+    onDrop: (t, from, at) => {
+      if (o.cover && (at === 0 || from === 0)) M.pop(items[0].el.querySelector('.gk-pu__badge'));
+      say(W.moved(byId(t.dataset.id).name, at + 1, items.length)); changed();
+    },
+  });
 
   if (o.value?.length) api.setValue(o.value); else shape();
   return api;

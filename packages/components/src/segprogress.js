@@ -11,11 +11,10 @@
 import * as M from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
+import { clamp, fill } from './util.js';
 
 const { g, RM, D, $$ } = M;
 const WORDS = { step: 'Step {n} of {total}', label: 'Progress', steps: 'Steps', goTo: 'Go to step {n}', pause: 'Pause', play: 'Play' };
-const say = (w, v = {}) => (typeof w === 'function' ? w(v) : String(w ?? '').replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m)));
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /**
  * const sp = segProgress(el, {
@@ -57,8 +56,8 @@ export const segProgress = (el, opts = {}) => {
     let line;
     if (typeof t === 'string' && t.includes('{n}')) {
       const [a, b] = t.split('{n}');
-      line = `${esc(say(a, { total: total() }))}<span class="gk-sgp__n"><span>${idx + 1}</span></span>${esc(say(b, { total: total() }))}`;
-    } else line = `<span class="gk-sgp__n"><span>${esc(say(t, { n: idx + 1, total: total() }))}</span></span>`;
+      line = `${esc(fill(a, { total: total() }))}<span class="gk-sgp__n"><span>${idx + 1}</span></span>${esc(fill(b, { total: total() }))}`;
+    } else line = `<span class="gk-sgp__n"><span>${esc(fill(t, { n: idx + 1, total: total() }))}</span></span>`;
     return `<span class="gk-sgp__label" aria-hidden="true">${line}<span class="gk-sgp__title">${name(idx) ? esc(name(idx)) : ''}</span></span>`;
   };
   const build = () => {
@@ -69,7 +68,7 @@ export const segProgress = (el, opts = {}) => {
       + '<div class="gk-sgp__bar">'
       + `<div class="gk-sgp__track" role="progressbar" aria-label="${esc(W.label)}" aria-valuemin="0" aria-valuemax="100">`
       + '<span class="gk-sgp__seg"><i class="gk-sgp__fill"></i></span>'.repeat(n) + '</div>'
-      + (o.jump ? `<div class="gk-sgp__hits" role="group" aria-label="${esc(W.steps)}">${Array.from({ length: n }, (_, i) => `<button type="button" class="gk-sgp__hit" data-i="${i}" tabindex="-1" aria-label="${esc(say(W.goTo, { n: i + 1, total: n }))}${name(i) ? `: ${esc(name(i))}` : ''}"></button>`).join('')}</div>` : '')
+      + (o.jump ? `<div class="gk-sgp__hits" role="group" aria-label="${esc(W.steps)}">${Array.from({ length: n }, (_, i) => `<button type="button" class="gk-sgp__hit" data-i="${i}" tabindex="-1" aria-label="${esc(fill(W.goTo, { n: i + 1, total: n }))}${name(i) ? `: ${esc(name(i))}` : ''}"></button>`).join('')}</div>` : '')
       + '</div>' + (!o.label && withToggle ? toggleHTML() : '') + '</div>';
     root = el.firstElementChild;
     track = root.querySelector('.gk-sgp__track');
@@ -93,7 +92,7 @@ export const segProgress = (el, opts = {}) => {
   const aria = () => {
     const n = total(), pct = Math.round(((idx + (ended ? 1 : frac)) / n) * 100);
     track.setAttribute('aria-valuenow', String(clamp(pct, 0, 100)));
-    track.setAttribute('aria-valuetext', say(W.step, { n: idx + 1, total: n }) + (name(idx) ? `: ${name(idx)}` : ''));
+    track.setAttribute('aria-valuetext', fill(W.step, { n: idx + 1, total: n }) + (name(idx) ? `: ${name(idx)}` : ''));
     hits.forEach((h, k) => { h.tabIndex = k === idx ? 0 : -1; if (k === idx) h.setAttribute('aria-current', 'step'); else h.removeAttribute('aria-current'); });
     root.querySelectorAll('.gk-sgp__seg').forEach((s, k) => { s.classList.toggle('gk-is-done', k < idx || (ended && k === idx)); s.classList.toggle('gk-is-now', k === idx && !ended); });
   };
@@ -101,7 +100,7 @@ export const segProgress = (el, opts = {}) => {
   const relabel = (animate) => {
     if (!numEl || shown === idx) return;
     const up = idx > shown, inner = numEl.firstElementChild;
-    const text = typeof W.step === 'string' && W.step.includes('{n}') ? String(idx + 1) : say(W.step, { n: idx + 1, total: total() });
+    const text = typeof W.step === 'string' && W.step.includes('{n}') ? String(idx + 1) : fill(W.step, { n: idx + 1, total: total() });
     shown = idx;
     g.killTweensOf([inner, titleEl]);
     if (!animate || RM()) { inner.textContent = text; g.set(inner, { clearProps: 'all' }); if (titleEl) titleEl.textContent = name(idx); return; }

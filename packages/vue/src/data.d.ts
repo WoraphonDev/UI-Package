@@ -97,6 +97,8 @@ export interface CarouselProps extends ModelProps<number> {
   dots?: boolean;
   /** Name for screen readers. */
   label?: string;
+  /** The first slide when there is no v-model or default-value (0). */
+  start?: number;
   words?: Words<'label' | 'prev' | 'next' | 'slide' | 'goTo' | 'pause' | 'play'>;
   onChange?: (index: number, c: CarouselHandle) => void;
 }
@@ -120,6 +122,8 @@ export interface BeforeAfterProps extends ModelProps<number> {
   ratio?: string;
   /** Arrow-key step in % (Shift × 4). */
   step?: number;
+  /** Where the divider starts, 0–100, when there is no v-model or default-value (50). */
+  start?: number;
   words?: Words<'before' | 'after' | 'label' | 'value'>;
   /** 0–100, while it moves. */
   onChange?: (value: number, ba: BeforeAfterHandle) => void;

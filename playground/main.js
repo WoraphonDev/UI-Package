@@ -7,11 +7,16 @@ import { SECTIONS } from './nav.js';
 import start from './pages/start.js';
 import foundations from './pages/foundations.js';
 import motion from './pages/motion.js';
-import components from './pages/components.js';
+import buttons from './pages/components/buttons.js';
+import forms from './pages/components/forms.js';
+import pickers from './pages/components/pickers.js';
+import data from './pages/components/data.js';
+import progress from './pages/components/progress.js';
+import market from './pages/components/market.js';
 import overlays from './pages/overlays.js';
 import layout from './pages/layout.js';
 
-const DEFS = { start, foundations, motion, components, overlays, layout };
+const DEFS = { start, foundations, motion, buttons, forms, pickers, data, progress, market, overlays, layout };
 
 const groups = [];
 for (const s of SECTIONS) {
@@ -24,7 +29,7 @@ const soon = (label) => ({ title: label, lead: 'This page is on its way.', examp
 const pages = {};
 let leave = null;   // the cleanup of the page on screen, run before the next one is drawn
 for (const s of SECTIONS) for (const [id, label] of s.subs) {
-  const def = DEFS[s.src || s.id]?.[id] ?? soon(label);
+  const def = DEFS[s.id]?.[id] ?? soon(label);
   pages[`${s.id}/${id}`] = {
     head: () => ({ eyebrow: s.label, title: def.title || label, sub: def.lead || '' }),
     body: () => kit.body(def),

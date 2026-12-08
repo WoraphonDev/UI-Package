@@ -6,40 +6,16 @@
    as options, keep `value` in step through the piece's own set(), and clean up on unmount.
    PasswordToggle is drawn by React; Wizard draws your React step content into its panels through portals;
    useValidation is a small hook for the red-field pattern (.gk-field.gk-is-bad + hint + shake). */
-import { forwardRef, useId, useRef, useState, useCallback, useImperativeHandle, Fragment } from 'react';
+import { forwardRef, useId, useRef, useState, useCallback, Fragment } from 'react';
 import { createPortal } from 'react-dom';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
 import { h, cx, mounted, same, useLatest, useControllable, useIsoLayoutEffect } from './core.js';
+import { useHandleRef } from './internal.js';
+import { ymd, dayProps, withDefault, inPlace, changes, covers } from './update.js';
 
 /* ---------- helpers ---------- */
 
-/** An update for mounted(): apply changed props through the handle's own methods, in the order of `map`.
-    map: { prop: (handle, value, next, prev) => false | void } — null means "nothing to do" (e.g. defaultValue).
-    Any other prop that changed mounts the piece again. */
-const inPlace = (map) => (hd, next, prev, el) => {
-  const changed = [...new Set([...Object.keys(next), ...Object.keys(prev)])].filter((k) => !same(next[k], prev[k]));
-  if (!changed.every((k) => k in map)) return false;
-  for (const k of Object.keys(map)) if (changed.includes(k) && map[k] && map[k](hd, next[k], next, prev, el) === false) return false;
-  return true;
-};
-/** Mount with `value` (controlled) or else `defaultValue` as the vanilla `value` option. */
-const withDefault = (mount, key = 'value', from = 'defaultValue') => (el, o) => {
-  const x = { ...o }; delete x[from];
-  if (x[key] === undefined) { delete x[key]; if (o[from] !== undefined) x[key] = o[from]; }   // undefined would hide the piece's own default
-  return mount(el, x);
-};
-/** A ref value that forwards to whatever the current handle is (stays the same object). */
-function liveHandle(cur, extra = {}) {
-  return new Proxy({}, {
-    get(_, k) {
-      if (k in extra) return extra[k]();
-      const x = cur.current; if (!x) return undefined;
-      const v = x[k]; return typeof v === 'function' ? v.bind(x) : v;
-    },
-    has(_, k) { return k in extra || (!!cur.current && k in cur.current); },
-  });
-}
 const str = (v) => (v == null ? '' : String(v));
 
 /* ---------- choosing ---------- */
@@ -149,11 +125,12 @@ export const PricingToggle = mounted('PricingToggle', withDefault(C.pricingToggl
 
 /* ---------- dates and times ---------- */
 
-const ymd = (d) => (d instanceof Date ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}` : d == null || d === '' ? null : String(d).slice(0, 10));
+/** A day as 'YYYY-MM-DD' from a Date or an ISO string, or null. */
+const dayOrNull = (d) => (d instanceof Date ? ymd(d) : d == null || d === '' ? null : String(d).slice(0, 10));
 const rangeOf = (v, single) => {
   if (v == null) return { start: null, end: null };
-  if (typeof v === 'string' || v instanceof Date) return { start: ymd(v), end: single ? ymd(v) : null };
-  return { start: ymd(v.start), end: ymd(v.end ?? (single ? v.start : null)) };
+  if (typeof v === 'string' || v instanceof Date) return { start: dayOrNull(v), end: single ? dayOrNull(v) : null };
+  return { start: dayOrNull(v.start), end: dayOrNull(v.end ?? (single ? v.start : null)) };
 };
 
 /**
@@ -205,7 +182,7 @@ export const SubscribeForm = mounted('SubscribeForm', withDefault(C.subscribeFor
  * The sign-in / create-account card. `mode` ('in' | 'up') is applied in place; or defaultMode.
  * `values` fills the fields in when it mounts. ref → { mode, setMode, values, busy, setError, reset, el }.
  */
-export const AuthForm = mounted('AuthForm', withDefault(C.authForm, 'mode', 'defaultMode'), {
+export const AuthForm = mounted('AuthForm', withDefault(C.authForm, 'mode', 'mode', 'defaultMode'), {
   update: inPlace({
     defaultMode: null,
     values: null,
@@ -262,8 +239,7 @@ export const PasswordMeter = forwardRef(function PasswordMeter(props, ref) {
   /* what needs a new meter when it changes (functions are always called through the latest props) */
   const key = { ...opts, score: !!opts.score, rules: opts.rules?.map(({ test, ...r }) => r) };
   const stable = useRef(key); if (!same(stable.current, key)) stable.current = key;
-  const proxy = useRef(null); if (!proxy.current) proxy.current = liveHandle(cur);
-  useImperativeHandle(ref, () => proxy.current, []);
+  useHandleRef(ref, () => cur.current);
   useIsoLayoutEffect(() => {
     const o = latest.current;
     const pw = C.passwordMeter(input.current, {
@@ -460,31 +436,6 @@ export const PhoneInput = mounted('PhoneInput', withDefault(C.phoneInput), {
 
 /* ---------- marketplace: inspection pins, photo order, ad booking, boost picker ---------- */
 
-/** The props that changed since the last mount or update, for pieces with their own update(partial).
-    null when a prop was taken away (the piece keeps old options in update(), so it mounts again). */
-const changes = (next, prev) => {
-  const out = {};
-  for (const k of new Set([...Object.keys(next), ...Object.keys(prev)])) {
-    if (same(next[k], prev[k])) continue;
-    if (!(k in next)) return null;
-    out[k] = next[k];
-  }
-  return out;
-};
-/** Does the piece already hold this list? Every key the app gave must match (the piece may fill in defaults,
-    and ids may come back as strings), so passing back what onChange gave never redraws anything. */
-const covers = (want, have) => Array.isArray(want) && Array.isArray(have) && want.length === have.length
-  && want.every((w, i) => {
-    const x = have[i];
-    if (!w || typeof w !== 'object' || !x) return same(w, x);
-    return Object.keys(w).every((k) => w[k] === undefined || (w[k] !== null && typeof w[k] === 'object' ? same(w[k], x[k]) || (Array.isArray(w[k]) && same(w[k].map(String), (x[k] || []).map(String))) : String(w[k]) === String(x[k])));
-  });
-/** A Date made on every render (min={new Date()}) is the same day, so it is not new data: pass the day instead. */
-const dayProps = (o, keys) => {
-  const r = { ...o };
-  keys.forEach((k) => { if (r[k] instanceof Date) r[k] = ymd(r[k]); });
-  return r;
-};
 /** Take the value (and defaultValue) out of the changes: { rest, has, value }. */
 const takeValue = (ch) => {
   const { value, defaultValue, ...rest } = ch;
@@ -523,7 +474,7 @@ export const PhotoOrder = mounted('PhotoOrder', withDefault(C.photoOrder), {
   }),
 });
 
-const abValue = (v) => ({ placement: v?.placement ?? null, from: ymd(v?.from), to: ymd(v?.to) });
+const abValue = (v) => ({ placement: v?.placement ?? null, from: dayOrNull(v?.from), to: dayOrNull(v?.to) });
 /**
  * <AdBooking placements={spots} booked={(id) => api.soldDays(id)} value={booking} onChange={setBooking} onBook={(b) => api.book(b)} />
  * Same as adBooking(el, options): pick a spot on a small page map, then the days on a calendar (sold-out days are

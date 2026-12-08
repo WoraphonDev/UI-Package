@@ -7,7 +7,7 @@ type ElementProps = Omit<React.HTMLAttributes<HTMLElement>, 'children' | 'onChan
   as?: React.ElementType;
 };
 
-/* ---------------- TextReveal ---------------- */
+/* ---------- TextReveal ---------- */
 
 export interface TextRevealProps extends ElementProps {
   /** The text (a string). A new text plays again in place (retitle). */
@@ -26,7 +26,7 @@ export interface TextRevealProps extends ElementProps {
 /** <TextReveal as="h1">Bikes for every trip</TextReveal> — the letters roll up out of a mask (title()). ref → the element. */
 export const TextReveal: React.ForwardRefExoticComponent<TextRevealProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Typewriter ---------------- */
+/* ---------- Typewriter ---------- */
 
 export interface TypewriterOptions {
   /** The phrases, typed in turn (default: the children's text as one phrase). A new list is typed in place. */
@@ -78,7 +78,7 @@ export interface TypewriterProps extends ElementProps, TypewriterOptions {
 /** <Typewriter phrases={['scooters', 'e-bikes']} /> — text typed letter by letter behind a caret. ref → the handle. */
 export const Typewriter: React.ForwardRefExoticComponent<TypewriterProps & React.RefAttributes<TypewriterHandle>>;
 
-/* ---------------- Rotator ---------------- */
+/* ---------- Rotator ---------- */
 
 export interface RotatorOptions {
   /** The words, in turn. A new list starts again from the first word. */
@@ -123,7 +123,7 @@ export interface RotatorProps extends ElementProps, RotatorOptions {}
 /** <Rotator words={['scooter', 'e-bike']} pill /> — one word in a sentence keeps changing. ref → the handle. */
 export const Rotator: React.ForwardRefExoticComponent<RotatorProps & React.RefAttributes<RotatorHandle>>;
 
-/* ---------------- Shine ---------------- */
+/* ---------- Shine ---------- */
 
 export interface ShineOptions {
   /** 'gradient' (brand gradient letters, white glint), 'ink' (grey letters, ink band) or 'color' (own colour). */
@@ -148,7 +148,7 @@ export interface ShineOptions {
 /** <Shine as="h2">Fresh roast</Shine> — a band of light sweeps across the letters. ref → the element. */
 export const Shine: React.ForwardRefExoticComponent<EnhancerProps<ShineOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- Highlighter ---------------- */
+/* ---------- Highlighter ---------- */
 
 export interface HighlighterOptions {
   /** Which words inside get the stroke ('mark'). */
@@ -179,7 +179,7 @@ export interface HighlighterOptions {
 /** <Highlighter>Helmets are <mark>free</mark></Highlighter> — marker strokes behind the <mark> words. ref → the element. */
 export const Highlighter: React.ForwardRefExoticComponent<EnhancerProps<HighlighterOptions> & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- ScrollReveal ---------------- */
+/* ---------- ScrollReveal ---------- */
 
 /** An element, a ref to one, or a selector. */
 export type ElementLike = Element | string | React.RefObject<Element | null> | null;
@@ -230,7 +230,7 @@ export interface ScrollRevealProps extends Omit<React.HTMLAttributes<HTMLElement
 /** <ScrollReveal effect="rise">…</ScrollReveal> — arrives when it scrolls into view. ref → the element. */
 export const ScrollReveal: React.ForwardRefExoticComponent<ScrollRevealProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- BlurIn ---------------- */
+/* ---------- BlurIn ---------- */
 
 export interface BlurInProps extends React.HTMLAttributes<HTMLElement> {
   /** Element to render ('p'). */
@@ -252,7 +252,7 @@ export interface BlurInProps extends React.HTMLAttributes<HTMLElement> {
 /** <BlurIn>Slow mornings…</BlurIn> — the words come into focus one after another, right away. ref → the element. */
 export const BlurIn: React.ForwardRefExoticComponent<BlurInProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- ScrollProgress ---------------- */
+/* ---------- ScrollProgress ---------- */
 
 export interface ScrollProgressProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'children'> {
   /** The scrolling box (default the page). */
@@ -263,7 +263,7 @@ export interface ScrollProgressProps extends Omit<React.HTMLAttributes<HTMLDivEl
 /** <ScrollProgress /> — a thin line that fills as the page (or root) is read. ref → the element. */
 export const ScrollProgress: React.ForwardRefExoticComponent<ScrollProgressProps & React.RefAttributes<HTMLDivElement>>;
 
-/* ---------------- Odometer ---------------- */
+/* ---------- Odometer ---------- */
 
 export interface OdometerProps extends ElementProps {
   /** The number (or a ready-made string). A new value rolls in place. */
@@ -286,7 +286,7 @@ export interface OdometerProps extends ElementProps {
 /** <Odometer value={1990} format={{ style: 'currency', currency: 'THB' }} /> — digits roll like a meter. ref → the element. */
 export const Odometer: React.ForwardRefExoticComponent<OdometerProps & React.RefAttributes<HTMLElement>>;
 
-/* ---------------- CountUp ---------------- */
+/* ---------- CountUp ---------- */
 
 export interface CountUpProps extends ElementProps {
   /** The number. A new value counts from the number on screen. */
