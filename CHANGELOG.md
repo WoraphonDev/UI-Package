@@ -3,7 +3,7 @@
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
 ## 0.40.0 — 2026-12-08
-**The same names everywhere.** Old names keep working, so nothing to change in your code. Not on npm yet.
+**The same names everywhere.** Old names keep working, so nothing to change in your code. On npm.
 - `@gecko-ui-kit/components` 0.30.0:
   - Every handle has `.el` (pieces that only had `.root` keep it too).
   - `setItems(list)` replaces the whole list in every piece that shows one; `setRows`, `setCards`, `setOptions`,
@@ -24,7 +24,7 @@
 
 ## 0.39.2 — 2026-12-08
 **A tidy-up: each small helper is written once, and a few more bugs are fixed.** Nothing to change in your code.
-Not on npm yet.
+On npm.
 - `@gecko-ui-kit/components` 0.29.2: shared helpers in `src/util.js` (numbers, dates, colours, screen-reader
   announcements, sliding things into place) and `src/sortgrid.js` (photo upload and photo order). Screen readers now
   hear a repeated message again. Line charts take the same colours as donuts. Fixed: `grid` called twice on one
@@ -43,7 +43,7 @@ Not on npm yet.
 
 ## 0.39.1 — 2026-12-08
 **Bug fixes from a read through the whole library.** Nothing to change in your code, except React's VirtualList
-`key` (below). Not on npm yet.
+`key` (below). On npm.
 - `@gecko-ui-kit/components` 0.29.1:
   - `upload`: after `destroy()` no file waiting in the queue starts uploading, and `settled()` answers.
   - `boost`: an `onBuy` answer that arrives after `destroy()` no longer throws.
@@ -64,7 +64,7 @@ Not on npm yet.
   longer stays on for the next pages).
 
 ## 0.39.0 — 2026-12-08
-**Six more marketplace pieces, for renting things out and selling ad spots.** Not on npm yet.
+**Six more marketplace pieces, for renting things out and selling ad spots.** On npm.
 - Book bar: on a phone, a bar at the bottom of a listing with the price, the dates and Book · total; it slides up only
   while the booking box is scrolled out of sight.
 - Booking request: the owner's card for a rental request (renter, dates, pay and earn, message) with a bar that empties
@@ -83,7 +83,7 @@ Not on npm yet.
 - `@gecko-ui-kit/overlays` 0.12.1 and `@gecko-ui-kit/shell` 0.4.8: ask for components 0.29.
 
 ## 0.38.0 — 2026-12-08
-**Eight new pieces in the Progress menu.** Not on npm yet.
+**Eight new pieces in the Progress menu.** On npm.
 - Status tracker: stages of something on its way (Booked → Picked up → In use → Returned) like a parcel tracker; the line
   fills and a dot travels to the next stage, a stage can be marked late or a problem; a row on wide screens, a list on
   narrow ones.
@@ -107,7 +107,7 @@ Not on npm yet.
 - `@gecko-ui-kit/shell` 0.4.7: asks for components 0.28 and overlays 0.12.
 
 ## 0.37.0 — 2026-12-08
-**Every text colour pair passes the readability standard (WCAG AA), and the missing hover, off and pressed looks are in.** Not on npm yet.
+**Every text colour pair passes the readability standard (WCAG AA), and the missing hover, off and pressed looks are in.** On npm.
 - Tags, pills and error lines in green, orange and red use a deeper shade of their colour, so the words read clearly on
   the pale background. The delete (danger) button is a slightly deeper red in light mode and has dark text in dark mode.
 - Grey labels on the page background and the purple tag in dark mode are a touch stronger. Pale hints and placeholders
@@ -123,7 +123,7 @@ Not on npm yet.
   colours.
 
 ## 0.36.0 — 2026-12-08
-**Eight new buttons and four new Foundations pages: motion, states, breakpoints and colour contrast.** Not on npm yet.
+**Eight new buttons and four new Foundations pages: motion, states, breakpoints and colour contrast.** On npm.
 - Add → quantity: an "Add" button that stretches open into − 1 +; the number rolls, and at the lowest amount the −
   becomes a bin that folds it back.
 - Swipe to confirm: drag a handle to the end of its track to confirm (it springs back if let go early), then a drawn
@@ -149,7 +149,7 @@ Not on npm yet.
 - `@gecko-ui-kit/shell` 0.4.5: asks for components 0.26 and overlays 0.11.
 
 ## 0.35.0 — 2026-12-08
-**Sixteen new components for a rental marketplace that sells ads, plus a checklist and a Gantt chart.** Not on npm yet.
+**Sixteen new components for a rental marketplace that sells ads, plus a checklist and a Gantt chart.** On npm.
 - Listing card: photos you swipe inside the card, price per day, stars, place, a save heart, Promoted and Instant book
   tags. Listings with ads: a grid of cards with an ad every few cards, more loaded near the end behind skeleton cards.
 - Filter bar: category, price, place and dates in popovers (one bottom sheet on phones), removable chips and a result
@@ -187,7 +187,7 @@ Not on npm yet.
 
 ## 0.34.0 — 2026-12-08
 **Eight new components: copy button, inline edit, mentions, money & phone fields, chat, countdown, compare plans and
-hover card.** Not on npm yet.
+hover card.** On npm.
 - Copy button: the copy icon tips away while a tick draws in and “Copy” rolls up to “Copied”; a copy field puts the
   text (an account number, a booking code) in a box with the button at its end.
 - Inline edit: click a text to change it where it is; Enter saves with a tick, Esc puts it back, a refused text shakes
@@ -210,7 +210,7 @@ hover card.** Not on npm yet.
   Countdown, Compare plans; Overlays → Hover card. The Introduction page and the README show a 17-second demo video.
 
 ## 0.33.0 — 2026-12-07
-**Three new motions: Ripple, Stack cards and Pull to refresh.** Not on npm yet.
+**Three new motions: Ripple, Stack cards and Pull to refresh.** On npm.
 - Ripple: press a button, a row or a card and a soft ring of colour spreads from the exact spot you touched, then
   fades as you let go (hold and it stays filled). Enter / Space start it from the middle.
 - Stack cards: as you scroll, each card slides up and settles on top of the one before it; the covered cards shrink
