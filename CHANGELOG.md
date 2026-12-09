@@ -2,6 +2,11 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## devtools 0.1.2 — 2026-12-10
+- The contrast check sees shapes slid under the text, like the sidebar's sliding pill (or any `indicator()`): it reads
+  the shape's colour, cut to its `clip-path: inset(…)`. White text on the active sidebar item no longer shows as a
+  1.0:1 problem on every page.
+
 ## On npm — 2026-12-10
 Everything from 0.41.0 to 0.50.0 is now on npm: tokens 0.8.0, icons 0.6.1, motion 0.16.0, components 0.38.0,
 overlays 0.16.0, shell 0.11.0, react 0.16.1, vue 0.16.1, and for the first time astro 0.3.0, testing 0.1.1,

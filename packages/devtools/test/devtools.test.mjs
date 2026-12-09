@@ -47,6 +47,25 @@ test('scan() finds pieces, components and accessibility problems', () => {
   assert.match(r.issues.find((x) => x.kind === 'label').message, /placeholder is not one/);
 });
 
+test('text over a shape slid under it (the sidebar pill) is read against that shape', () => {
+  document.body.innerHTML = `
+    <nav style="position:relative;background:rgb(255,255,255)">
+      <span id="pill" style="position:absolute;background:rgb(20,20,120)"></span>
+      <a id="on" href="/a" style="color:rgb(255,255,255)">Home</a>
+      <span id="after" style="position:absolute;background:rgb(0,0,0)"></span>
+    </nav>`;
+  const box = (l, t, w, h) => () => ({ left: l, top: t, width: w, height: h, right: l + w, bottom: t + h });
+  document.getElementById('pill').getBoundingClientRect = box(0, 0, 200, 40);
+  document.getElementById('on').getBoundingClientRect = box(10, 10, 60, 20);
+  document.getElementById('after').getBoundingClientRect = box(0, 0, 200, 40);
+  assert.deepEqual(D.scan(document).issues.filter((x) => x.kind === 'contrast'), [], 'white on the dark pill is fine');
+  document.getElementById('pill').style.clipPath = 'inset(0px 0px 0px 100px round 14px)';   // cut down to another item
+  assert.match(D.scan(document).issues.find((x) => x.kind === 'contrast')?.message || '', /1\.00:1/, 'the cut-away part does not count');
+  document.getElementById('pill').style.clipPath = '';
+  document.getElementById('pill').getBoundingClientRect = box(0, 100, 200, 40);   // the pill is somewhere else
+  assert.match(D.scan(document).issues.find((x) => x.kind === 'contrast')?.message || '', /1\.00:1/, 'white on white is flagged');
+});
+
 test('the panel opens, lists and goes away', () => {
   document.body.innerHTML = '<div data-gk="carousel" data-gk-id="pics"></div><button></button>';
   const p = D.devtools();

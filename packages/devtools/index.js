@@ -55,10 +55,40 @@ const lum = ([r, g, b]) => [r, g, b].map((v) => { v /= 255; return v <= 0.03928 
 /** The WCAG contrast ratio of two colours [r, g, b] (1 to 21). */
 export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 
-/** The colour behind an element: its own and its parents' backgrounds, laid over each other; null over a picture. */
+/** A box cut by its clip-path: inset(t r b l …) in px (how motion's indicator() draws a pill over one item) shrinks it;
+    another clip-path shape cannot be read, so null. */
+function cut(r, clip) {
+  if (!clip || clip === 'none') return r;
+  const m = /^inset\(([^)]*?)(?:\s+round\b[^)]*)?\)$/.exec(clip.trim());
+  if (!m) return null;
+  const v = m[1].trim().split(/\s+/).map((x) => (/^-?[\d.]+px$|^0$/.test(x) ? parseFloat(x) : NaN));
+  if (!v.length || v.length > 4 || v.some(Number.isNaN)) return null;
+  const [t, rr = t, b = t, l = rr] = v;
+  return { left: r.left + l, right: r.right - rr, top: r.top + t, bottom: r.bottom - b };
+}
+
+/** A shape painted under the text but outside its parents: an earlier sibling (of the text or of one of its parents)
+    that is positioned, has no text of its own and covers the point, like the sidebar's sliding pill. Its colour, or null. */
+function underlay(parent, child, x, y) {
+  for (const c of parent.children) {
+    if (c === child) return null;               // later siblings paint over the text, not under it
+    const s = getComputedStyle(c);
+    if ((s.position !== 'absolute' && s.position !== 'fixed') || s.display === 'none' || s.visibility === 'hidden' || c.textContent.trim()) continue;
+    const bg = parseColor(s.backgroundColor), o = +s.opacity;
+    if (!bg || !(bg[3] * o > 0) || s.backgroundImage !== 'none') continue;
+    const r = cut(c.getBoundingClientRect(), s.clipPath);
+    if (r && r.right > r.left && r.bottom > r.top && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) return [bg[0], bg[1], bg[2], bg[3] * o];
+  }
+  return null;
+}
+
+/** The colour behind an element: its own and its parents' backgrounds, and shapes slid under it, laid over each other;
+    null over a picture. */
 function backdrop(el) {
   const layers = [];
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
+  const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  for (let n = el, child = null; n && n.nodeType === 1; child = n, n = n.parentElement) {
+    if (child) { const u = underlay(n, child, x, y); if (u) { layers.push(u); if (u[3] >= 1) break; } }
     const s = getComputedStyle(n);
     if (s.backgroundImage && s.backgroundImage !== 'none') return null;
     const c = parseColor(s.backgroundColor);
