@@ -27,6 +27,7 @@ const LOAD = {
   adStats: () => import('./adstats.js').then((m) => m.adStats),
   alert: () => import('./alert.js').then((m) => m.alert),
   authForm: () => import('./authform.js').then((m) => m.authForm),
+  form: () => import('./form.js').then((m) => m.form),
   beforeAfter: () => import('./beforeafter.js').then((m) => m.beforeAfter),
   bellSwitch: () => import('./bell.js').then((m) => m.bellSwitch),
   bookBar: () => import('./bookbar.js').then((m) => m.bookBar),

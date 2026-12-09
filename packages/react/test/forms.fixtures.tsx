@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import {
   Rating, MultiSelect, Combobox, TagsInput, RangeSlider, Stepper, RadioCards, PricingToggle, DateRange, TimePicker,
   SubscribeForm, AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, cx,
-  InlineEdit, MentionInput, MoneyInput, PhoneInput, InspectPins, PhotoOrder, AdBooking, BoostPicker,
+  InlineEdit, MentionInput, MoneyInput, PhoneInput, InspectPins, PhotoOrder, AdBooking, BoostPicker, Form,
 } from '@gecko-ui-kit/react';
 import type { InspectPin, OrderedPhoto, AdPlacement, AdBookingValue, BoostPlan } from '@gecko-ui-kit/react';
 import type { InlineEditHandle, MoneyInputHandle, MentionPerson } from '@gecko-ui-kit/react';
@@ -303,7 +303,56 @@ function BoostControlled({ log }: { log: Log }) {
   </>;
 }
 
+/* A schema in the Standard Schema shape (what Zod 3.24+ / Valibot give), so the test needs no Zod. */
+const bookingSchema = { '~standard': { validate: (v: any) => (Number(v.days) > 14 ? { issues: [{ path: ['days'], message: '14 days at most' }] } : { value: { ...v, days: Number(v.days) } }) } };
+function BookingForm({ log }: { log: Log }) {
+  const [, setN] = useState(0);
+  const sent = useRef(0);
+  return <Form action="/api/bookings" method="post" className="fx-form" schema={bookingSchema}
+    checks={{ email: (v: string) => v.endsWith('@test.invalid') && 'Use a real address' }}
+    submit={async (values: any) => {
+      sent.current += 1; log('send', values.name, values.days, values.licence);
+      await new Promise((r) => setTimeout(r, 120));
+      return sent.current === 1 ? { errors: { email: 'Already booked' } } : { id: 'BK-1' };
+    }}
+    onSuccess={(r: any) => { log('done', r.id); setN((n) => n + 1); }}>
+    <label className="gk-field"><span>Name</span><input className="gk-input" name="name" required minLength={2} /></label>
+    <label className="gk-field"><span>Email</span><input className="gk-input" name="email" type="email" required /></label>
+    <label className="gk-field"><span>Days</span><input className="gk-input" name="days" type="number" min={1} max={30} defaultValue={3} /></label>
+    <label className="gk-form__tick"><input type="checkbox" name="licence" required /> <span>Licence</span></label>
+    <button className="gk-btn gk-btn--primary">Book</button>
+  </Form>;
+}
+
 export default [
+  {
+    name: 'Form · checks, server errors, one send',
+    render: ({ log }) => <BookingForm log={log} />,
+    check: async (root, t) => {
+      const form = t.$<HTMLFormElement>('form.fx-form');
+      if (!form || !form.classList.contains('gk-form') || !form.noValidate) return 'form() did not wire the <form>';
+      const go = t.$<HTMLButtonElement>('form.fx-form button')!;
+      await t.click(go); await t.sleep(80);
+      const errs = t.$$('.gk-field__err').map((e) => e.textContent);
+      if (errs.length !== 3 || t.logged.some((x) => x[0] === 'send')) return 'empty form: ' + JSON.stringify(errs);
+      if (!t.$('.gk-form__err:not([hidden])') || t.$('[name="name"]')!.getAttribute('aria-invalid') !== 'true') return 'no top box / aria-invalid';
+      await t.type('[name="name"]', 'Pim'); await t.type('[name="email"]', 'pim@test.invalid');
+      (t.$<HTMLInputElement>('[name="licence"]')!).click();
+      const days = t.$<HTMLInputElement>('[name="days"]')!; days.value = '20'; days.dispatchEvent(new Event('input', { bubbles: true }));
+      await t.click(go); await t.sleep(80);
+      if (t.$('[id$="email-err"]')?.textContent !== 'Use a real address' || t.$('[id$="days-err"]')?.textContent !== '14 days at most') return 'checks / schema messages missing';
+      const email = t.$<HTMLInputElement>('[name="email"]')!; email.value = 'pim@example.com'; email.dispatchEvent(new Event('input', { bubbles: true }));
+      days.value = '5'; days.dispatchEvent(new Event('input', { bubbles: true })); await t.sleep(40);
+      go.click(); go.click(); go.click(); await t.sleep(400);
+      if (t.logged.filter((x) => x[0] === 'send').length !== 1) return 'three presses sent ' + t.logged.filter((x) => x[0] === 'send').length + ' times';
+      if (t.$('[id$="email-err"]')?.textContent !== 'Already booked') return 'the server error is not under the email field';
+      await t.click(go); await t.sleep(400);
+      const send = t.logged.filter((x) => x[0] === 'send').at(-1);
+      if (send?.[2] !== 5 || send?.[3] !== true) return 'values: ' + JSON.stringify(send);
+      if (last(t)?.[0] !== 'done' || t.$('.gk-field__err')) return 'onSuccess not called or errors left';
+      if (!t.$('form.fx-form.gk-form')) return 'a re-render dropped the wiring';
+    },
+  },
   {
     name: 'Rating · controlled',
     render: ({ log }) => <RatingControlled log={log} />,

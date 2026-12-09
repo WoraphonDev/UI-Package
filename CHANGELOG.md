@@ -2,6 +2,21 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.45.0 — 2026-12-09
+**One way to do forms: `form()` checks, shows errors under each field, and sends once.** Nothing to change in your
+code. Not on npm yet.
+- `@gecko-ui-kit/components` 0.35.0: `form(el, { schema, checks, submit, onSuccess, csrf, … })` wires a `<form>` you
+  wrote in HTML. Checks run in order: the HTML attributes (required, type="email", minlength, min/max, pattern…), your
+  `checks`, then a schema (Zod, Valibot, ArkType… through Standard Schema, or an older Zod). Each message goes under
+  its field (`aria-invalid` + `aria-describedby`), a box at the top counts them, the first wrong field gets focus.
+  The button goes busy and the form sends once however often it is pressed; `submit` may return `{ errors, message }`
+  from the server, or be `'fetch'` (posts to the action). A CSRF token goes in as a hidden field and a header.
+  Without JS the form still works the normal way. `checkValues()` runs the same checks on a server. Messages in
+  Thai, Chinese and Russian.
+- `@gecko-ui-kit/react` 0.15.0, `@gecko-ui-kit/vue` 0.15.0: `<Form>` (React: a server action works as `submit`;
+  `checkValues` also from `@gecko-ui-kit/react/server`).
+- Playground: Forms → Form: check & send.
+
 ## 0.44.0 — 2026-12-09
 **Small things a real app needs: shell drawn on the server, formatters, safe HTML, booking emails, article text, icon
 sprite, hot reload.** Nothing to change in your code. Not on npm yet.

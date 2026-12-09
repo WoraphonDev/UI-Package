@@ -213,4 +213,19 @@ const safeCard: string = cardOf({ title: safe, body: 'plain <p>' }) + String(isS
 // @ts-expect-error: format.date takes a style it knows
 format.date('2026-12-09', { style: 'huge' });
 
+// forms: checks, errors under fields, one send at a time
+import { form, checkValues } from '@gecko-ui-kit/components';
+type Booking = { name: string; email: string; days: number };
+const booking = form<Booking, { id: string }>('#book', {
+  checks: { days: (v) => v > 30 && 'Book 30 days or fewer' },
+  schema: { '~standard': { validate: (v: unknown) => ({ value: v }) } },
+  submit: async (values, { signal }) => { void signal; return { id: values.name }; },
+  onSuccess: (r) => r.id,
+  csrf: { value: () => 'token' },
+});
+booking?.setErrors({ email: 'Taken' }, 'Fix the email');
+const checked: Promise<boolean> = checkValues({ a: 1 }, { checks: { a: (v) => !v && 'Need a' } }).then((r) => r.ok);
+// @ts-expect-error: submit is a function, 'fetch' or true
+form('#f', { submit: 'post' });
+
 export { drawnHtml, when, safeCard, mail, iconMode, sprite, photo, files, headHtml, intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };

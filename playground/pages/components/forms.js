@@ -3,6 +3,7 @@
    See kit.js for the page definition format. */
 import { M, C, O, icon, esc, people, q } from '../../kit.js';
 import { lit, obj, puArt, tabsOf, watch, labelOf, say, TEAMS, rcLit } from './shared.js';
+import { formPage } from './form.js';
 
 /* dropdown page data */
 const DD_OPTS = [['online', 'Online', 'check'], ['busy', 'Busy', 'clock'], ['away', 'Away', 'moon'], ['focus', 'Focus time', 'bolt'], ['off', 'Off today', 'close']];
@@ -1749,6 +1750,7 @@ ${rcBikes(c.lang).map((x) => `    ${rcLit(x)},`).join('\n')}
     notes: '<p>The cards are real <code>&lt;input type="radio"&gt;</code> inside a <code>&lt;fieldset&gt;</code> with a <code>&lt;legend&gt;</code>, so the browser handles everything a radio group should: Tab goes to the picked card, the arrow keys move and pick, a form sends the value, and screen readers say “radio button, 2 of 3, checked”. Each radio is named by its title and described by its description and price. The focused card shows a clear outline. With reduced motion the mark and tick appear at once and the cards do not bounce.</p>',
   },
   /* ======================================================================= forms › validation */
+  form: formPage,
   validation: {
     title: 'Validation',
     lead: 'Tell people when something they typed is wrong, right next to the field: a red border, a short reason in the hint and a little shake.',

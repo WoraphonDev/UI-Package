@@ -1507,6 +1507,63 @@ export interface AuthFormHandle extends PieceHandle {
 /** See src/authform.js. */
 export function authForm(el: Target, options?: AuthFormOptions): AuthFormHandle | null;
 
+/* ---------- form (src/form.js) ---------- */
+/** Anything with Standard Schema's `~standard.validate` (Zod 3.24+, Valibot, ArkType…), an older Zod schema
+ *  (safeParseAsync), or a function (values) → { field: message } | null. */
+export type FormSchema =
+  | { readonly '~standard': { validate(value: unknown): unknown } }
+  | { safeParseAsync(value: unknown): Promise<unknown> }
+  | ((values: Record<string, any>) => Record<string, string> | null | undefined | Promise<Record<string, string> | null | undefined>);
+/** { field: message } ('' for the whole form), a list of issues ({ path, message }), or Zod's flatten(). */
+export type FormErrors = Record<string, string | string[] | undefined> | ReadonlyArray<{ path?: ReadonlyArray<PropertyKey | { key: PropertyKey }>; message: string }>;
+export interface FormWords {
+  required?: string; choose?: string; check?: string; email?: string; url?: string; number?: string;
+  minLength?: (n: number) => string; maxLength?: (n: number) => string; min?: (n: string) => string; max?: (n: string) => string;
+  step?: string; pattern?: string; invalid?: (n: number) => string; failed?: string; offline?: string;
+}
+export interface FormSubmitContext { form: HTMLFormElement; formData: FormData; signal: AbortSignal; submitter?: HTMLElement | null }
+export interface FormOptions<V = Record<string, any>, R = any> {
+  schema?: FormSchema;
+  /** Extra checks per field: return a message (or '' / false when fine). */
+  checks?: Record<string, (value: any, values: V) => string | false | null | undefined | Promise<string | false | null | undefined>>;
+  /** Your sender, or 'fetch' (posts the form to its action). Left out: the browser posts the form as usual once it checks out.
+   *  Return { errors, message } to show the server's errors; throw an Error (error.field = 'name' marks a field). */
+  submit?: 'fetch' | true | ((values: V, ctx: FormSubmitContext) => R | Promise<R>);
+  onSuccess?: (result: R, values: V) => void;
+  onError?: (error: unknown, values: V) => void;
+  onInvalid?: (errors: Record<string, string>) => void;
+  /** Adds a hidden field (and, with fetch, a header; header: '' for none). */
+  csrf?: { name?: string; value: string | (() => string); header?: string };
+  /** Build the values yourself. */
+  parse?: (data: FormData, form: HTMLFormElement) => V;
+  /** Clear the form after a good send. */
+  reset?: boolean;
+  /** When a field's message first shows: 'blur' (default: after you leave a field you changed), 'input' (while typing), 'submit'. */
+  validateOn?: 'blur' | 'input' | 'submit';
+  words?: FormWords;
+}
+export interface FormCheck<V = Record<string, any>> { ok: boolean; value: V; errors: Record<string, string> }
+export interface FormHandle<V = Record<string, any>> {
+  el: HTMLFormElement;
+  values(): V;
+  validate(): Promise<FormCheck<V>>;
+  /** Show errors under fields; message (or an error for an unknown field) goes to the box at the top. Returns how many. */
+  setErrors(errors: FormErrors, message?: string): number;
+  clear(): void;
+  /** Check and send, as if the button was pressed. Resolves true when it went through. */
+  submit(): Promise<boolean>;
+  /** Change options in place (errors on screen stay). */
+  set(options: Partial<FormOptions<V>>): void;
+  readonly busy: boolean;
+  destroy(): void;
+}
+/** Wire a <form> you wrote: checks, errors under fields, busy button, one send at a time. */
+export function form<V = Record<string, any>, R = any>(el: Target, options?: FormOptions<V, R>): FormHandle<V> | null;
+/** The same checks on a server (or anywhere): schema + checks → { ok, value, errors }. */
+export function checkValues<V = Record<string, any>>(values: V, options?: { schema?: FormSchema; checks?: FormOptions<V>['checks'] }): Promise<FormCheck<V>>;
+/** One { field: message } map from issues, Zod's flatten() or a plain map. */
+export function issuesToErrors(errors: unknown): Record<string, string>;
+
 /* ---------- heatmap (src/heatmap.js) ---------- */
 export interface HeatmapOptions {
   /** a missing day counts as 0, value: null = no data */
@@ -3225,7 +3282,7 @@ export type HydrateName =
   | 'accordion' | 'activity' | 'adBooking' | 'adSlot' | 'adStats' | 'alert' | 'authForm' | 'beforeAfter'
   | 'bellSwitch' | 'bookBar' | 'bookingRequest' | 'boostPicker' | 'breadcrumbs' | 'calendar' | 'carousel'
   | 'chat' | 'checklist' | 'combobox' | 'compareTable' | 'compareTray' | 'completeness' | 'copyButton'
-  | 'countdown' | 'dateRange' | 'donut' | 'fileDrop' | 'followButton' | 'gantt' | 'gauge' | 'glow' | 'goalBar'
+  | 'countdown' | 'dateRange' | 'donut' | 'fileDrop' | 'followButton' | 'form' | 'gantt' | 'gauge' | 'glow' | 'goalBar'
   | 'grid' | 'heatmap' | 'inlineEdit' | 'inspectPins' | 'kanban' | 'leaderboard' | 'likeButton' | 'lineChart'
   | 'listingGrid' | 'mentionInput' | 'moneyInput' | 'multiSelect' | 'notifications' | 'offerBox' | 'pagination'
   | 'passwordMeter' | 'passwordToggle' | 'payButton' | 'phoneInput' | 'photoOrder' | 'photoUpload'

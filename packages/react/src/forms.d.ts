@@ -1077,3 +1077,16 @@ export interface BoostPickerProps {
 export const BoostPicker: MountedComponent<BoostPickerProps, BoostPickerHandle>;
 
 export {};
+
+/* ---------- Form ---------- */
+import type { FormOptions, FormHandle } from '@gecko-ui-kit/components';
+export interface FormProps<V = Record<string, any>, R = any>
+  extends FormOptions<V, R>, Omit<React.FormHTMLAttributes<HTMLFormElement>, 'onError' | 'onInvalid'> {
+  /** Called once wired, with the handle: setErrors(), validate(), submit(), values()… */
+  onReady?: (form: FormHandle<V>) => void;
+  /** Render another tag than <form> (rarely needed). */
+  as?: string;
+  children?: React.ReactNode;
+}
+/** <Form schema={Booking} submit={book} onSuccess={done}>…</Form>, ref → the <form>. */
+export const Form: <V = Record<string, any>, R = any>(props: FormProps<V, R> & React.RefAttributes<HTMLFormElement>) => React.ReactElement | null;

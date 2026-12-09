@@ -9,7 +9,7 @@ import { defineComponent, ref, shallowRef, reactive, watch, onMounted, onBeforeU
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
 import { localized } from '@gecko-ui-kit/motion';
-import { h, mounted, inPlace, valueOr, withDefault, anyProps, B, ANY, same, snap, useModel, modelProps, handleProxy, dayText } from './core.js';
+import { h, mounted, enhancer, inPlace, valueOr, withDefault, anyProps, B, ANY, same, snap, useModel, modelProps, handleProxy, dayText } from './core.js';
 
 /* ---------- helpers ---------- */
 
@@ -591,4 +591,17 @@ export const BoostPicker = mounted('BoostPicker', withDefault(C.boostPicker), {
   props: { ...anyProps('plans', 'listing', 'start', 'format', 'locale', 'formatDate', 'words'), onChange: Function, onBuy: Function },
   model: { event: 'onChange' },
   update: valueOr('value', (bo, v) => { if (String(v ?? '') !== String(bo.value ?? '')) bo.set(v ?? null, { silent: true }); }),
+});
+
+/* ---------- Form ---------- */
+/**
+ * <Form action="/api/bookings" method="post" :schema="Booking" :submit="(values) => book(values)" @success="done">…fields…</Form>
+ * A real <form> around your slot, wired by form() from components: checks (HTML attributes, checks, schema), errors
+ * under each field, busy button, one send at a time. Options change in place (errors on screen stay).
+ * @ready(handle) gives the handle (setErrors, validate, submit, values…). Your own @submit still reaches the <form>.
+ */
+export const Form = enhancer('Form', (el, o) => { const f = C.form(el, o); o.onReady?.(f); return f; }, {
+  tag: 'form',
+  props: { ...anyProps('schema', 'checks', 'submit', 'csrf', 'parse', 'validateOn', 'words'), reset: B, onSuccess: Function, onError: Function, onInvalid: Function, onReady: Function },
+  update(f, next) { f?.set(next); return true; },
 });

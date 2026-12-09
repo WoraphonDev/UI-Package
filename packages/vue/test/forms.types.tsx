@@ -3,7 +3,7 @@ import { ref } from 'vue';
 import {
   MultiSelect, Combobox, TagsInput, RangeSlider, Stepper, RadioCards, PricingToggle, DateRange, TimePicker, SubscribeForm,
   AuthForm, PasswordToggle, PasswordMeter, SignaturePad, PhotoUpload, FileDrop, Wizard, useValidation, InlineEdit, MentionInput, MoneyInput, PhoneInput,
-  Rating, type RatingHandle, InspectPins, PhotoOrder, AdBooking, BoostPicker, type InspectPin, type InspectPinsHandle, type OrderedPhoto, type PhotoOrderHandle, type AdBookingValue, type AdBookingHandle, type BoostPickerHandle,
+  Form, Rating, type RatingHandle, InspectPins, PhotoOrder, AdBooking, BoostPicker, type InspectPin, type InspectPinsHandle, type OrderedPhoto, type PhotoOrderHandle, type AdBookingValue, type AdBookingHandle, type BoostPickerHandle,
   type InlineEditHandle, type MentionInputHandle, type MoneyInputHandle, type PhoneInputHandle,
   type MultiSelectHandle, type ComboboxHandle, type SignaturePadHandle, type WizardHandle, type PasswordMeterHandle, type DateRangeValue, type AuthMode,
 } from '@gecko-ui-kit/vue';
@@ -48,6 +48,7 @@ export const uses = [
   <DateRange modelValue={{ start: '2026-12-04', end: null }} onUpdate:modelValue={(r: DateRangeValue) => r.count} min={new Date()} disabled={['2026-12-24']} onInvalid={(reason) => reason === 'blocked'} />,
   <TimePicker modelValue={time.value} onUpdate:modelValue={(x: string | null) => (time.value = x)} look="slots" min="09:00" disabled={['12:00']} hour12 />,
   <SubscribeForm icon="mail" words={{ button: 'Join' }} onSubmit={async (email, sub) => { sub.setError(''); return email; }} />,
+  <Form action="/api/bookings" method="post" schema={{ '~standard': { validate: (v: unknown) => ({ value: v }) } }} checks={{ email: (v) => !v && 'Email?' }} submit={async (values) => values} onSuccess={(r) => r} onReady={(f) => f.setErrors({ email: 'Taken' })} reset validateOn="input" />,
   <AuthForm mode={mode.value} onUpdate:mode={(m: AuthMode) => (mode.value = m)} fields={{ confirm: true, forgot: true }} onSubmit={(vals, m) => vals.email + m} onForgot={(email) => email} />,
   <PasswordToggle modelValue={pw.value} onUpdate:modelValue={(x: string) => (pw.value = x)} shown={false} onUpdate:shown={(s: boolean) => s} name="password" autocomplete="current-password" onToggle={(s) => !s} />,
   <PasswordMeter modelValue={pw.value} onUpdate:modelValue={(x: string) => (pw.value = x)} reveal min={10} id="pw" placeholder="Password" onChange={(s, p) => s.valid && p.score} />,

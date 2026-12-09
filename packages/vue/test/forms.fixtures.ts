@@ -25,7 +25,39 @@ const SIG = { v: 1, ratio: 0.33, strokes: [[[100, 150, 3, 0], [300, 120, 3, 40],
 
 const setField = (el: HTMLInputElement | HTMLTextAreaElement, v: string) => { el.value = v; el.setSelectionRange(v.length, v.length); el.dispatchEvent(new Event('input', { bubbles: true })); };
 
+const bookingSchema = { '~standard': { validate: (v: any) => (Number(v.days) > 14 ? { issues: [{ path: ['days'], message: '14 days at most' }] } : { value: v }) } };
+
 export default [
+  {
+    name: 'Form · checks, server errors, one send',
+    template: `<Form action="/api/bookings" method="post" class="fx-form" :schema="schema" :submit="send" @success="(r) => log('done', r.id)">
+      <label class="gk-field"><span>Name</span><input class="gk-input" name="name" required minlength="2"></label>
+      <label class="gk-field"><span>Email</span><input class="gk-input" name="email" type="email" required></label>
+      <label class="gk-field"><span>Days</span><input class="gk-input" name="days" type="number" min="1" max="30" value="3"></label>
+      <button class="gk-btn gk-btn--primary">Book</button>
+    </Form>`,
+    setup: (t: { log: Tools['log'] }) => {
+      let n = 0;
+      return { schema: bookingSchema, send: async (v: any) => { n += 1; t.log('send', v.name, v.days); await new Promise((r) => setTimeout(r, 120)); return n === 1 ? { errors: { email: 'Already booked' } } : { id: 'BK-1' }; } };
+    },
+    async check(root, t) {
+      const form = t.$<HTMLFormElement>('form.fx-form');
+      if (!form || !form.classList.contains('gk-form')) return 'form() did not wire the <form>';
+      const go = t.$<HTMLButtonElement>('form.fx-form button')!;
+      await t.click(go); await t.sleep(80);
+      if (t.$$('.gk-field__err').length !== 2 || t.logged.some((x) => x[0] === 'send')) return 'an empty form was sent or messages missing';
+      await t.type('[name="name"]', 'Pim'); await t.type('[name="email"]', 'pim@example.com');
+      const days = t.$<HTMLInputElement>('[name="days"]')!; days.value = '20'; days.dispatchEvent(new Event('input', { bubbles: true }));
+      await t.click(go); await t.sleep(80);
+      if (t.$('[id$="days-err"]')?.textContent !== '14 days at most') return 'schema message missing';
+      days.value = '5'; days.dispatchEvent(new Event('input', { bubbles: true })); await t.sleep(40);
+      go.click(); go.click(); go.click(); await t.sleep(400);
+      if (t.logged.filter((x) => x[0] === 'send').length !== 1) return 'three presses sent more than once';
+      if (t.$('[id$="email-err"]')?.textContent !== 'Already booked') return 'the server error is not under the email field';
+      await t.click(go); await t.sleep(400);
+      if (last(t)?.[0] !== 'done' || last(t)?.[1] !== 'BK-1') return '@success not called';
+    },
+  },
   /* ---------------- Rating ---------------- */
   {
     name: 'Rating · v-model',

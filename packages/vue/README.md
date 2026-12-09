@@ -613,6 +613,21 @@ A password field with a show / hide eye inside it (drawn by Vue, so it renders f
 - `v-model` (or `default-value`): the text; `v-model:shown` (or `default-shown`) and `@toggle(shown)`: the eye; `words: { show, hide }`
 - Every other attribute goes on the `<input>`; ref: `input`, `focus()`
 
+### Form
+A real `<form>` around your slot, wired by `form()`: checks (HTML attributes, `checks`, a Zod / Valibot schema),
+errors under each field, busy button, one send at a time.
+```vue
+<Form action="/api/bookings" method="post" :schema="Booking"
+  :submit="(values) => $fetch('/api/bookings', { method: 'POST', body: values })"
+  @success="(b) => navigateTo(`/booked/${b.id}`)" reset>
+  <label class="gk-field"><span>Email</span><input class="gk-input" name="email" type="email" required></label>
+  <button class="gk-btn gk-btn--primary">Book now</button>
+</Form>
+```
+- Props: every option of `form()` (`schema`, `checks`, `submit`, `csrf`, `parse`, `reset`, `validate-on`, `words`);
+  events `@success`, `@error`, `@invalid`, `@ready(handle)`. They change in place; messages on screen stay.
+- In a Nuxt server route, `checkValues()` from components runs the same checks.
+
 ### AuthForm
 One card for signing in and creating an account, with checks, a strength meter and a busy button.
 ```vue

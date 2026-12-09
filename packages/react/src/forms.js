@@ -11,7 +11,7 @@ import { createPortal } from 'react-dom';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
 import { localized } from '@gecko-ui-kit/motion';
-import { h, cx, mounted, same, useLatest, useControllable, useIsoLayoutEffect } from './core.js';
+import { h, cx, mounted, enhancer, same, useLatest, useControllable, useIsoLayoutEffect } from './core.js';
 import { useHandleRef } from './internal.js';
 import { ymd, dayProps, withDefault, inPlace, changes, covers } from './update.js';
 
@@ -509,4 +509,18 @@ export const BoostPicker = mounted('BoostPicker', withDefault(C.boostPicker), {
     if (Object.keys(ch).length) bp.update(ch);
     return true;
   },
+});
+
+/* ---------- Form ---------- */
+const FORM_OPTIONS = ['schema', 'checks', 'submit', 'onSuccess', 'onError', 'onInvalid', 'csrf', 'parse', 'reset', 'validateOn', 'words', 'onReady'];
+/**
+ * <Form action="/api/bookings" method="post" schema={Booking} submit={(values) => book(values)} onSuccess={…}>…fields…</Form>
+ * A real <form> around your fields, wired by form() from components: checks (HTML attributes, checks, schema), errors
+ * under each field, busy button, one send at a time. submit may be a Next.js server action that returns
+ * { errors, message }. Options change in place (errors on screen stay). ref → the <form>; onReady(handle) → the handle.
+ */
+export const Form = enhancer('Form', (el, o) => { const f = C.form(el, o); o.onReady?.(f); return f; }, {
+  tag: 'form',
+  options: FORM_OPTIONS,
+  update(f, next) { f?.set(next); return true; },
 });

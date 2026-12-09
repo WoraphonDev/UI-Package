@@ -69,6 +69,23 @@ export default {
 
   alert: { close: '关闭' },
 
+  form: {
+    required: '请填写此项。',
+    choose: '请选择一项。',
+    check: '请勾选此项。',
+    email: '请输入邮箱地址，例如 name@example.com。',
+    url: '请输入以 https:// 开头的网址。',
+    number: '请输入数字。',
+    minLength: (n) => `至少 ${n} 个字符。`,
+    maxLength: (n) => `不超过 ${n} 个字符。`,
+    min: (n) => `请输入 ${n} 或更大的值。`,
+    max: (n) => `请输入 ${n} 或更小的值。`,
+    step: '请输入符合步长的值。',
+    pattern: '请检查格式。',
+    invalid: (n) => (n === 1 ? '请检查标出的字段。' : `请检查标出的 ${n} 个字段。`),
+    failed: '出错了，请重试。',
+    offline: '您似乎已离线，请检查网络后重试。',
+  },
   authForm: {
     signIn: '登录', signUp: '注册账号', modes: '登录或注册账号',
     name: '姓名', email: '邮箱', password: '密码', confirm: '确认密码',

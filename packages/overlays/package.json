@@ -46,7 +46,7 @@
   "dependencies": {
     "@gecko-ui-kit/icons": "^0.6.0",
     "@gecko-ui-kit/motion": "^0.13.0",
-    "@gecko-ui-kit/components": "^0.34.0"
+    "@gecko-ui-kit/components": "^0.35.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"

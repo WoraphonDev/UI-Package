@@ -66,6 +66,8 @@ export { gauge } from './src/gauge.js';
 export { passwordMeter, passwordToggle } from './src/password.js';
 /** Sign in / create account card: sliding switch, fields that grow in for sign-up, strength meter, rolling submit label, checks + shake, busy spinner. See src/authform.js. */
 export { authForm } from './src/authform.js';
+/** Form: wires a <form> you wrote: checks fields (HTML attributes, your checks, a Zod/Standard Schema), errors under each field, busy button, no double send, your function or fetch. checkValues() runs the same checks on a server. See src/form.js. */
+export { form, checkValues, issuesToErrors } from './src/form.js';
 /** spinner({ size, tone, speed, track, label, stack, words, decorative }) — orbit loader HTML: a comet with a glowing head circles a ring (pure CSS, breathes under reduced motion). See src/spinner.js. */
 export { spinner } from './src/spinner.js';
 /** Calendar heatmap: busy days as shaded squares (weeks × weekdays), a gliding hover card, grid keys, set() re-shades in a ripple. See src/heatmap.js. */

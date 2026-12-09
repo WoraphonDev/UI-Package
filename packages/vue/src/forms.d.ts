@@ -1092,3 +1092,15 @@ export interface BoostPickerProps extends ModelProps<string | number | null> {
 export const BoostPicker: GeckoComponent<BoostPickerProps>;
 
 export {};
+
+/* ---------------- Form ---------------- */
+import type { FormOptions, FormHandle } from '@gecko-ui-kit/components';
+export interface FormProps<V = Record<string, any>, R = any> extends FormOptions<V, R> {
+  /** Called once wired, with the handle: setErrors(), validate(), submit(), values()… */
+  onReady?: (form: FormHandle<V>) => void;
+  action?: string;
+  method?: string;
+  as?: string;
+}
+/** <Form :schema="Booking" :submit="book" @success="done">…</Form> */
+export const Form: GeckoComponent<FormProps, { default?: () => VNodeChild }>;

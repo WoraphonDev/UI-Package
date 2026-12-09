@@ -181,6 +181,34 @@ modal({ title: esc(user.name), body: html`<p>${review.text}</p>` })
   and the `title`, `sub`, `body`, `foot` of `modal()`, `drawer()` and `confirm()`; in the shell, a page head's `sub`,
   `eyebrow` and `actions`. Pass user text to them through `esc()` or `html`.
 
+## Forms: `form()` (check and send)
+Wire a `<form>` you wrote in plain HTML (booking, new listing, ID check). It checks every field, puts each message
+under its field, makes the button busy and sends only once however often people press it. Without JS the same form
+still works: the browser checks it and posts it to `action`.
+```js
+import { form, checkValues } from '@gecko-ui-kit/components'
+import { z } from 'zod'                                   // or Valibot, ArkType… (anything with Standard Schema)
+
+const Booking = z.object({ name: z.string().min(2), email: z.string().email(), days: z.number().max(30) })
+
+form('#book', {
+  schema: Booking,                                        // after the HTML attributes (required, type="email", min…)
+  checks: { confirm: (v, all) => v !== all.email && 'Emails do not match' },
+  submit: async (values, { signal }) => api.book(values), // or 'fetch': posts to the form's action
+  onSuccess: (booking) => location.assign(`/booked/${booking.id}`),
+  csrf: { name: '_csrf', value: token },                  // hidden field + X-CSRF-Token header
+})
+```
+- `submit` returns anything for success, `{ errors: { email: 'Taken' }, message }` to show the server's errors, or
+  throws (`error.field = 'email'` marks a field). Without `submit`, the browser posts the form once it checks out.
+- Values: one key per `name`; a lone checkbox is true/false, number inputs are numbers, several fields with one name
+  are a list. `parse(formData)` builds them yourself.
+- On the server, `checkValues(values, { schema, checks })` runs the same checks → `{ ok, value, errors }`; answer
+  `{ errors }` and `form()` puts them under the fields.
+- `validateOn: 'blur'` (default: after leaving a field you changed), `'input'` or `'submit'`. Messages in
+  Thai / Chinese / Russian come with `setLocale()`; `words` changes any of them.
+- Handle: `values()`, `validate()`, `setErrors(map, message)`, `clear()`, `submit()`, `set(options)`, `busy`, `destroy()`.
+
 ## SEO: meta tags and JSON-LD
 The `<head>` tags that search engines and chat apps (LINE, Facebook, WhatsApp, X) read, and structured data so a
 search result can show a price and stars. Write them on the server when you can:

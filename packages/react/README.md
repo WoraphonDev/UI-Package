@@ -603,6 +603,21 @@ A password field with a show / hide eye inside it (drawn by React, so it renders
 - `shown` / `defaultShown`, `onToggle(shown)`, `words: { show, hide }`
 - Every other prop goes on the `<input>`; ref is the `<input>`
 
+### Form
+A real `<form>` around your fields, wired by `form()`: checks (HTML attributes, `checks`, a Zod / Valibot schema),
+errors under each field, busy button, one send at a time. A Next.js server action can be the `submit`.
+```tsx
+<Form action="/api/bookings" method="post" schema={Booking}
+  submit={(values) => bookAction(values)}            // return { errors, message } to show the server's errors
+  onSuccess={(b) => router.push(`/booked/${b.id}`)} reset>
+  <label className="gk-field"><span>Email</span><input className="gk-input" name="email" type="email" required /></label>
+  <button className="gk-btn gk-btn--primary">Book now</button>
+</Form>
+```
+- Every option of `form()`: `schema`, `checks`, `submit` (a function or `'fetch'`), `onSuccess`, `onError`, `onInvalid`,
+  `csrf`, `parse`, `reset`, `validateOn`, `words`. They change in place; messages on screen stay.
+- ref → the `<form>`; `onReady(handle)` → `setErrors`, `validate`, `submit`, `values`. On the server, `checkValues()`.
+
 ### AuthForm
 One card for signing in and creating an account, with checks, a strength meter and a busy button.
 ```tsx

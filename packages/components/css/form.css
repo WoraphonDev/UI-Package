@@ -1,0 +1,19 @@
+/* @gecko-ui-kit/components/css/form.css · needs core (load it first) */
+/* ---------- form(): errors under fields, the box at the top, the busy button ---------- */
+.gk-form__err { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--gk-r-field); background: var(--gk-bad-soft); color: var(--gk-bad); font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); line-height: 1.5; }
+.gk-form__err[hidden] { display: none; }
+.gk-field__err { color: var(--gk-bad); font-weight: var(--gk-w-semibold); }
+.gk-form :is(.gk-input, input, select, textarea)[aria-invalid="true"] { border-color: var(--gk-bad); }
+.gk-form :is(.gk-input, input, select, textarea)[aria-invalid="true"]:focus-visible { outline: none; box-shadow: 0 0 0 4px var(--gk-bad-soft); }
+.gk-form fieldset.gk-is-bad > legend, .gk-form .gk-is-bad > legend { color: var(--gk-bad); }
+.gk-form.gk-is-busy :is(button, input[type="submit"])[aria-disabled="true"] { cursor: progress; }
+.gk-form .gk-is-busy { position: relative; color: transparent !important; pointer-events: none; }
+.gk-form .gk-is-busy > * { visibility: hidden; }
+.gk-form .gk-is-busy::after { content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--gk-spin, var(--gk-ink)) 28%, transparent); border-top-color: var(--gk-spin, var(--gk-ink)); animation: gk-spin .7s linear infinite; }
+.gk-form .gk-btn--primary.gk-is-busy { --gk-spin: var(--gk-accent-ink); }
+.gk-form .gk-btn--dark.gk-is-busy { --gk-spin: var(--gk-bg); }
+@media (prefers-reduced-motion: reduce) { .gk-form .gk-is-busy::after { animation-duration: 1.8s; } }
+/* native ticks inside a wired form follow the theme (a real checkbox / radio, so it posts with the form) */
+.gk-form :is(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; margin: 0; accent-color: var(--gk-accent); cursor: pointer; flex: none; }
+.gk-form .gk-form__tick { display: flex; align-items: flex-start; gap: 10px; color: var(--gk-ink-2); font-size: var(--gk-fs-sm); line-height: 1.5; cursor: pointer; }
+.gk-form .gk-form__tick input { margin-top: 1px; }
