@@ -87,9 +87,9 @@ const MEASURE = () => {
     ...kids(body?.parentElement, body).map((el) => ['page header', el]),
     ...kids(body).map((el, i) => [`card ${i + 1} "${el.querySelector('h2')?.textContent.trim() || name(el)}"`, el]),
   ];
-  // text that changes every moment while a demo runs on a timer (upload speed, sizes, time left, percent): its size
-  // depends on how fast the machine is, so it is counted but not measured
-  const LIVE = '.gk-upq__htext, .gk-upq__sub, .gk-upq__meta, .gk-upq__pct';
+  // text and bars that change every moment while a demo runs on a timer (upload speed, sizes, time left, percent,
+  // the progress bars' fill): their size depends on how fast the machine is, so it is counted but not measured
+  const LIVE = '.gk-upq__htext, .gk-upq__sub, .gk-upq__meta, .gk-upq__pct, .gk-upq__total > i, .gk-upq__bar > i';
   return parts.map(([label, el], pi) => {
     el.setAttribute('data-layout-part', pi);
     const o = el.getBoundingClientRect();
