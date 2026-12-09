@@ -129,6 +129,8 @@ export function ring(circle: SVGCircleElement | Element, f: number, options?: { 
 export function steps(root: Element, now: number, prev: number): GSAPTimeline;
 /** Slide a .gk-switch knob on or off. */
 export function switchKnob(btn: Element, on: boolean, animate?: boolean): unknown;
+/** True when el sits in right-to-left text (dir="rtl" on it or a parent). */
+export function isRtl(el: Element | null | undefined): boolean;
 
 /* ---------- drag ---------- */
 

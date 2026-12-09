@@ -12,6 +12,7 @@
    - with theme, puts the saved light / dark choice on <html> before the first paint (no flash);
    - with csp, works under a strict Content-Security-Policy (style-src without 'unsafe-inline'): Gecko writes its
      inline sizes and colours as data-gk-css attributes, and a small script in <head> applies them from the first paint;
+   - with fonts, Plus Jakarta Sans and Anuphan come from your own site (Astro's Fonts API, with <GeckoFonts />);
    - while you run astro dev, adds a "Gecko" app to Astro's dev toolbar (when @gecko-ui-kit/devtools is installed):
      the pieces on the page with their options, accessibility checks, and motion controls.
    Runs in Node (astro.config); nothing here touches a browser. The browser part is ./client.js. */
@@ -42,15 +43,22 @@ const LANGS = ['th', 'zh', 'ru'];
  *   theme: false,       // true or { storageKey: 'gecko' }: saved light / dark on <html> before the first paint
  *   csp: false,         // true: strict Content-Security-Policy mode (style-src without 'unsafe-inline')
  *   devtools: true,     // astro dev: a "Gecko" app in Astro's dev toolbar, if @gecko-ui-kit/devtools is installed
+ *   fonts: false,       // true: Plus Jakarta Sans + Anuphan from your own site (Astro's Fonts API); add <GeckoFonts />
  * })
  */
 export default function gecko(options = {}) {
-  const o = { css: true, page: false, hydrate: true, bind: true, locales: [], theme: false, csp: false, devtools: true, ...options };
+  const o = { css: true, page: false, hydrate: true, bind: true, locales: [], theme: false, csp: false, devtools: true, fonts: false, ...options };
   return {
     name: '@gecko-ui-kit/astro',
     hooks: {
-      'astro:config:setup': ({ config, command, injectScript, addDevToolbarApp, logger }) => {
+      'astro:config:setup': async ({ config, command, injectScript, addDevToolbarApp, updateConfig, logger }) => {
         const has = installed(config.root);
+        // the fonts, downloaded by Astro at build time and served from the site (<GeckoFonts /> puts them in <head>)
+        if (o.fonts) {
+          const { fontProviders } = await import('astro/config');
+          if (!fontProviders) logger.warn('fonts: this Astro has no Fonts API (Astro 6 or newer needed)');
+          else updateConfig({ fonts: [...(config.fonts || []), ...geckoFonts(fontProviders)] });
+        }
         // the panel of @gecko-ui-kit/devtools in Astro's dev toolbar, only while you run astro dev
         if (o.devtools && command === 'dev' && addDevToolbarApp && has('@gecko-ui-kit/devtools')) {
           addDevToolbarApp({ id: 'gecko-ui-kit', name: 'Gecko', icon: ICON, entrypoint: fileURLToPath(new URL('./toolbar.js', import.meta.url)) });
@@ -85,6 +93,12 @@ export default function gecko(options = {}) {
     },
   };
 }
+
+/** Astro's Fonts API entries for Gecko's two fonts (--gk-font-latin, --gk-font-thai). */
+export const geckoFonts = (fontProviders) => [
+  { provider: fontProviders.google(), name: 'Plus Jakarta Sans', cssVariable: '--gk-font-latin', weights: [400, 500, 600, 700, 800], subsets: ['latin', 'latin-ext'], fallbacks: ['sans-serif'] },
+  { provider: fontProviders.google(), name: 'Anuphan', cssVariable: '--gk-font-thai', weights: [400, 500, 600, 700], subsets: ['thai'], fallbacks: ['sans-serif'] },
+];
 
 const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 0 7 2.6 7 6.2 0 2.4-1.4 4-3.3 4.8L17 21l-5-3-5 3 1.3-7C6.4 13.2 5 11.6 5 9.2 5 5.6 8 3 12 3z"/><circle cx="9.5" cy="9" r="1"/><circle cx="14.5" cy="9" r="1"/></svg>';
 

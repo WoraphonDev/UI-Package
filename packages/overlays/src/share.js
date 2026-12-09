@@ -7,7 +7,7 @@
    Arrow keys move between the targets; Esc closes. With reduced motion it just appears. */
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
-import { esc, writeClipboard } from '@gecko-ui-kit/components';
+import { esc, raw, writeClipboard } from '@gecko-ui-kit/components';
 import { popover } from '../index.js';
 import { announcer } from './layers.js';
 
@@ -147,7 +147,7 @@ export const shareButton = (el, opts = {}) => {
   const openPanel = () => {
     if (layer && !layer.closing) return layer;
     const d = data();
-    layer = popover(el, panelHTML(d), {
+    layer = popover(el, raw(panelHTML(d)), {
       align: o.align, label: W().title, className: 'gk-pop--share', bind: false,
       onMount: (pop, close) => {
         const ts = [...pop.querySelectorAll('.gk-share__t, .gk-share__copy')];

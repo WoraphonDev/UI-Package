@@ -67,7 +67,7 @@
 
 /* quotes */
 .gk-prose :where(blockquote) {
-  padding: .2em 0 .2em 1.1em; border-inline-start: 3px solid var(--gk-accent-line); color: var(--gk-ink);
+  padding-block: .2em; padding-inline: 1.1em 0; border-inline-start: 3px solid var(--gk-accent-line); color: var(--gk-ink);
 }
 .gk-prose :where(blockquote > * + *) { margin-top: .6em; }
 .gk-prose :where(blockquote cite, figcaption) { display: block; color: var(--gk-muted); font-size: .875em; font-style: normal; }

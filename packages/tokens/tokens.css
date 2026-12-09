@@ -1,11 +1,26 @@
 /* @gecko-ui-kit/tokens — design tokens as CSS variables.
    Rebrand by overriding these in your own :root (e.g. --gk-accent, --gk-font). */
+
+/* Stand-ins while the real fonts load: fonts already on the device, sized to take the same room as Plus Jakarta
+   Sans and Anuphan (measured), so the text does not jump when the real font arrives. Nothing is downloaded. */
+@font-face {
+  font-family: "Gecko Sans Fallback"; src: local("Arial"), local("Helvetica"), local("Roboto");
+  size-adjust: 105.1%; ascent-override: 99.9%; descent-override: 21.1%; line-gap-override: 0%;
+  /* only the letters Plus Jakarta Sans has (Google's latin + latin-ext); arrows, Cyrillic, ⌘… keep the device's font */
+  unicode-range: U+0000-024F, U+0259, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+1E00-1EFF, U+2000-206F, U+20A0-20C0,
+    U+2113, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Gecko Thai Fallback"; src: local("Tahoma"), local("Leelawadee UI"), local("Thonburi");
+  size-adjust: 95.2%; ascent-override: 108.1%; descent-override: 28.5%; line-gap-override: 0%;
+  unicode-range: U+0E01-0E5B, U+200C-200D, U+25CC;   /* Thai only, like Anuphan's thai subset */
+}
 @layer gecko {
 :root {
   /* type */
   /* Latin from Plus Jakarta Sans, Thai from Anuphan (Jakarta has no Thai letters, so the browser takes them from the
      next font). Load both: see the README. */
-  --gk-font: "Plus Jakarta Sans", "Anuphan", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --gk-font: "Plus Jakarta Sans", "Anuphan", "Gecko Sans Fallback", "Gecko Thai Fallback", system-ui, -apple-system, "Segoe UI", sans-serif;
   --gk-fs-xs: 11.5px; --gk-fs-sm: 12.5px; --gk-fs: 14px; --gk-fs-md: 16px; --gk-fs-lg: 19px; --gk-fs-xl: 26px; --gk-fs-2xl: 40px;
   /* surfaces + ink */
   --gk-bg: #f3f4f6; --gk-bg-2: #eceef2; --gk-card: #ffffff; --gk-card-2: #f7f8fa; --gk-line: #e4e7ec; --gk-line-2: #d5d9e0;

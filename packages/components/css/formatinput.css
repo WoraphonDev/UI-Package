@@ -2,16 +2,16 @@
 @layer gecko {
 /* ---------- money and phone fields (moneyInput / phoneInput) ---------- */
 .gk-money, .gk-phone { position: relative; display: flex; align-items: center; width: 100%; }
-.gk-money__sign, .gk-phone__prefix { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--gk-muted); font-weight: var(--gk-w-strong); pointer-events: none; }
-.gk-money__input { padding-left: calc(12px + var(--gk-money-pad, 1.3em)); font-variant-numeric: tabular-nums; text-align: right; }
-.gk-money--after .gk-money__sign { left: auto; right: 12px; }
-.gk-money--after .gk-money__input { padding-left: 12px; padding-right: calc(12px + var(--gk-money-pad, 1.3em)); }
+.gk-money__sign, .gk-phone__prefix { position: absolute; inset-inline-start: 12px; top: 50%; translate: 0 -50%; color: var(--gk-muted); font-weight: var(--gk-w-strong); pointer-events: none; }
+.gk-money__input { padding-inline-start: calc(12px + var(--gk-money-pad, 1.3em)); font-variant-numeric: tabular-nums; text-align: end; }
+.gk-money--after .gk-money__sign { inset-inline-start: auto; inset-inline-end: 12px; }
+.gk-money--after .gk-money__input { padding-inline-start: 12px; padding-inline-end: calc(12px + var(--gk-money-pad, 1.3em)); }
 .gk-money__input:focus, .gk-phone__input:focus { border-color: var(--gk-accent); box-shadow: 0 0 0 3px var(--gk-accent-soft); }
 .gk-money:focus-within .gk-money__sign { color: var(--gk-accent); }
-.gk-phone__prefix + .gk-phone__input { padding-left: 54px; }
-.gk-phone__prefix { padding-right: 10px; border-right: 1px solid var(--gk-line-2); line-height: 1.1; }
-.gk-phone__input { padding-right: 38px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.gk-phone__ok { position: absolute; right: 11px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--gk-good); color: #fff; opacity: 0; transform: scale(.3); transition: opacity .2s, transform .2s; pointer-events: none; }
+.gk-phone__prefix + .gk-phone__input { padding-inline-start: 54px; }
+.gk-phone__prefix { padding-inline-end: 10px; border-inline-end: 1px solid var(--gk-line-2); line-height: 1.1; }
+.gk-phone__input { padding-inline-end: 38px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.gk-phone__ok { position: absolute; inset-inline-end: 11px; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: var(--gk-good); color: #fff; opacity: 0; transform: scale(.3); transition: opacity .2s, transform .2s; pointer-events: none; }
 .gk-phone__ok svg { width: 12px; height: 12px; stroke-width: 3; }
 .gk-phone.gk-is-full .gk-phone__ok { opacity: 1; transform: none; }
 .gk-money--sm .gk-input, .gk-phone--sm .gk-input { height: 34px; font-size: 13px; }

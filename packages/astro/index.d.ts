@@ -18,7 +18,12 @@ export interface GeckoAstroOptions {
   /** astro dev: a "Gecko" app in Astro's dev toolbar (pieces, accessibility checks, motion), when
    *  @gecko-ui-kit/devtools is installed. Default true. */
   devtools?: boolean;
+  /** Plus Jakarta Sans and Anuphan downloaded at build time and served from your site (Astro 6 Fonts API).
+   *  Also put <GeckoFonts /> from '@gecko-ui-kit/astro/GeckoFonts.astro' in <head>. Default false. */
+  fonts?: boolean;
 }
+/** Astro's Fonts API entries for Gecko's two fonts (cssVariable --gk-font-latin and --gk-font-thai). */
+export function geckoFonts(fontProviders: { google(): unknown }): Array<Record<string, unknown>>;
 /** The Astro integration: integrations: [gecko({ locales: ['th'] })]. */
 export default function gecko(options?: GeckoAstroOptions): {
   name: string;

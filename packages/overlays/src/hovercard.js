@@ -66,7 +66,7 @@ export const hoverCard = (targets, opts = {}) => {
   const rise = () => { if (!RM()) g.fromTo(rows(), { y: 6, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, stagger: 0.04, ease: 'power3.out', clearProps: 'transform,opacity' }); };
   const fill = (content) => {
     const box = card.querySelector('.gk-hcard__in');
-    if (content instanceof Node) { box.innerHTML = ''; box.append(content); } else box.innerHTML = content ?? '';
+    if (content instanceof Node) { box.innerHTML = ''; box.append(content); } else box.innerHTML = htmlIn(content);
     card.classList.remove('gk-is-loading');
   };
 

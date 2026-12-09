@@ -17,7 +17,7 @@
 import { defineComponent, ref, shallowRef, watch, toValue, toRaw, isRef, onMounted, onUpdated, onBeforeUnmount, Teleport, useId } from 'vue';
 import * as O from '@gecko-ui-kit/overlays';
 import { g, RM, D } from '@gecko-ui-kit/motion';
-import { esc } from '@gecko-ui-kit/components';
+import { esc, raw } from '@gecko-ui-kit/components';
 import { icon } from '@gecko-ui-kit/icons';
 import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault, wired, valueOr, handleProxy, toEl, outerOf } from './core.js';
 
@@ -151,8 +151,8 @@ function openConfirm({ title = 'Are you sure?', body = '', ok = 'Confirm', cance
   O.bindEscape();
   const promise = new Promise((res) => {
     layer = O.modal({
-      title: esc(title), size: 'sm', anchor: toEl(anchor), body: body ? `<p class="gk-muted">${esc(body)}</p>` : '',
-      foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
+      title: raw(esc(title)), size: 'sm', anchor: toEl(anchor), body: body ? raw(`<p class="gk-muted">${esc(body)}</p>`) : '',
+      foot: raw(`<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`),
       onMount: (el, close) => {
         el.setAttribute('aria-label', String(title));
         el.querySelector('[data-ok]').addEventListener('click', () => { answered = true; res(true); close(); });
@@ -421,7 +421,7 @@ export const Tooltip = defineComponent({
  * The vanilla toast, callable from anywhere in the browser (event handlers, onMounted, after a fetch); no
  * plugin or provider needed. The text is shown as plain text (safe for your data). tone: '' | 'good' | 'warn' | 'bad'.
  */
-export const toast = (text, opts = {}) => O.toast(esc(text == null ? '' : String(text)), { ...opts, ...(opts.undoneText != null ? { undoneText: esc(String(opts.undoneText)) } : null) });
+export const toast = (text, opts = {}) => O.toast(raw(esc(text == null ? '' : String(text))), { ...opts, ...(opts.undoneText != null ? { undoneText: raw(esc(String(opts.undoneText))) } : null) });
 
 /* ---------------- cookie banner ---------------- */
 const COOKIE_OPTS = ['categories', 'storageKey', 'version', 'show', 'position', 'mount', 'policy', 'words'];

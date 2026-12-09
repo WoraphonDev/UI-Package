@@ -11,7 +11,7 @@
 .gk-cr__slide { flex: none; width: var(--gk-cr-w, 100%); min-width: 0; }
 .gk-cr__slide img { display: block; max-width: 100%; -webkit-user-drag: none; }
 .gk-cr__arrow { position: absolute; z-index: 2; top: calc(50% - 20px); width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--gk-card) 88%, transparent); color: var(--gk-ink); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-1); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); transition: opacity .2s, background-color .15s; }
-.gk-cr__arrow--prev { left: 10px; } .gk-cr__arrow--next { right: 10px; }
+.gk-cr__arrow--prev { inset-inline-start: 10px; } .gk-cr__arrow--next { inset-inline-end: 10px; }
 .gk-cr__arrow svg { width: 18px !important; height: 18px !important; }
 .gk-cr__arrow:hover:not(:disabled) { background: var(--gk-card); }
 .gk-cr__arrow:disabled { opacity: 0; pointer-events: none; }

@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/devtools",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "A Gecko panel for while you build: the pieces on the page and their options, accessibility checks (names, alt, labels, contrast) and motion controls. In Astro it joins the dev toolbar.",
   "keywords": [
     "devtools",
@@ -32,7 +32,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@gecko-ui-kit/motion": "^0.15.0"
+    "@gecko-ui-kit/motion": "^0.16.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"

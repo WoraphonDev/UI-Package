@@ -20,5 +20,5 @@
 .gk-rt__word { display: inline-block; min-width: 4em; overflow: hidden; font-size: calc(max(13px, var(--gk-rt-size) * .55)); font-weight: var(--gk-w-semibold); color: var(--gk-ink-2); white-space: nowrap; }
 .gk-rt__word > span { display: inline-block; }
 .gk-rt__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
-.gk-rt__burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gk-rt-on); }
+.gk-rt__burst i { position: absolute; inset-inline-start: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gk-rt-on); }
 }

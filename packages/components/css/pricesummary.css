@@ -36,7 +36,7 @@
 .gk-ps__cform.gk-is-busy { opacity: .6; pointer-events: none; }
 .gk-ps__cmsg { display: block; margin-top: 4px; color: var(--gk-bad); font-size: 12px; }
 .gk-ps__cmsg:empty { display: none; }
-.gk-ps__applied { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 6px 0 10px; border-radius: var(--gk-r-chip); background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); font-size: 12.5px; }
+.gk-ps__applied { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding-block: 0; padding-inline: 10px 6px; border-radius: var(--gk-r-chip); background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); font-size: 12.5px; }
 .gk-ps__applied > svg { width: 15px; height: 15px; }
 .gk-ps__applied b { font-weight: var(--gk-w-bold); }
 .gk-ps__uncoupon { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }

@@ -20,6 +20,21 @@ set `--gk-font` to your own font.
 ```html
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
 ```
+Until they arrive, the text shows in **Gecko Sans Fallback** and **Gecko Thai Fallback**: Arial / Helvetica / Roboto
+and Tahoma / Leelawadee UI / Thonburi already on the device, sized (`size-adjust`, `ascent-override`…) to take the
+same room as Jakarta and Anuphan. So the page does not jump when the real fonts come in, and nothing extra downloads.
+
+Faster still, with the font files on your own site:
+- **Astro:** `gecko({ fonts: true })` plus `<GeckoFonts />` in `<head>` (see `@gecko-ui-kit/astro`). Astro downloads both
+  fonts at build time and serves them from your site, preloaded, with its own matching fallbacks.
+- **Next.js:** `next/font/google` does the same. Give `--gk-font` its variables:
+  ```tsx
+  import { Plus_Jakarta_Sans, Anuphan } from 'next/font/google'
+  const jakarta = Plus_Jakarta_Sans({ subsets: ['latin'], variable: '--font-jakarta' })
+  const anuphan = Anuphan({ subsets: ['thai'], variable: '--font-anuphan' })
+  // <html className={`${jakarta.variable} ${anuphan.variable}`}>, and in globals.css:
+  // :root { --gk-font: var(--font-jakarta), var(--font-anuphan), system-ui, sans-serif; }
+  ```
 
 Dark mode: set `data-theme="dark"` on `<html>` (`@gecko-ui-kit/motion` → `theme('dark', button)` does it with a circle reveal).
 

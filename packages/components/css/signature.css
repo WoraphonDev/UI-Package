@@ -9,12 +9,12 @@
 .gk-sig__pad { z-index: 2; touch-action: none; cursor: crosshair; }
 .gk-sig__fx { z-index: 3; pointer-events: none; }
 .gk-sig.gk-is-readonly .gk-sig__pad { cursor: default; }
-.gk-sig__guide { position: absolute; left: 7%; right: 7%; bottom: 26%; z-index: 1; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; color: var(--gk-faint); }
+.gk-sig__guide { position: absolute; inset-inline-start: 7%; inset-inline-end: 7%; bottom: 26%; z-index: 1; display: flex; align-items: flex-end; gap: 8px; pointer-events: none; color: var(--gk-faint); }
 .gk-sig__guide i { flex: 1; border-bottom: 1.5px dashed var(--gk-line-2); margin-bottom: 4px; }
 .gk-sig__x { font-size: 20px; line-height: 1; font-weight: var(--gk-w-light); }
 .gk-sig__hint { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); font-size: 13px; font-weight: var(--gk-w-semibold); white-space: nowrap; transition: opacity .3s, transform .3s; }
 .gk-sig.gk-is-signed .gk-sig__hint { opacity: 0; transform: translate(-50%, -6px); }
-.gk-sig__tools { position: absolute; top: 8px; right: 8px; z-index: 4; display: flex; gap: 4px; transition: opacity .2s; }
+.gk-sig__tools { position: absolute; top: 8px; inset-inline-end: 8px; z-index: 4; display: flex; gap: 4px; transition: opacity .2s; }
 .gk-sig__tool { width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 10px; background: color-mix(in srgb, var(--gk-card) 80%, transparent); color: var(--gk-muted); cursor: pointer; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); transition: background .15s, color .15s, opacity .2s; }
 .gk-sig__tool:hover:not(:disabled) { background: var(--gk-bg-2); color: var(--gk-ink); }
 .gk-sig__tool:disabled { opacity: 0; pointer-events: none; }

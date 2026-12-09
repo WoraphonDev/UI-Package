@@ -175,7 +175,7 @@ export function tour(steps, opts = {}) {
     const stepText = fmt(W.stepOf, pos + 1, total);
     R.stepEl.textContent = stepText;
     R.titleEl.textContent = s.title || ''; R.titleEl.hidden = !s.title;
-    if (s.html instanceof Node) R.textEl.replaceChildren(s.html); else if (s.html != null) R.textEl.innerHTML = s.html; else R.textEl.textContent = s.text || '';
+    if (s.html instanceof Node) R.textEl.replaceChildren(s.html); else if (s.html != null) R.textEl.innerHTML = htmlIn(s.html); else R.textEl.textContent = s.text || '';
     if (s.title) { R.card.setAttribute('aria-labelledby', `${id}-t`); R.card.removeAttribute('aria-label'); }
     else { R.card.removeAttribute('aria-labelledby'); R.card.setAttribute('aria-label', W.label); }
     if (R.dots.children.length !== total) R.dots.innerHTML = '<i></i>'.repeat(total);

@@ -188,5 +188,5 @@ export { img, imgSrc, imgSet, imgPreload, setImageLoader, getImageLoader, loader
 /** Formatters that follow setLocale(): format.money / number / percent / date / time / range / relative / duration / bytes / list (Thai: พ.ศ. years). See src/format.js. */
 export { format } from './src/format.js';
 /** Safe HTML from user data: html`<b>${name}</b>` escapes every value; raw(markup) marks your own HTML. See src/safe.js. */
-export { html, raw, isSafeHtml } from './src/safe.js';
+export { html, raw, isSafeHtml, strictHtml, isStrictHtml, htmlIn } from './src/safe.js';
 export { email, EMAIL_THEME } from './src/email.js';

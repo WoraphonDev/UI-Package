@@ -21,7 +21,7 @@
 .gk-rvs__sf svg { color: var(--gk-rvs-star); fill: var(--gk-rvs-star); }
 .gk-rvs__total { font-size: 13px; color: var(--gk-muted); font-weight: var(--gk-w-semibold); }
 .gk-rvs__bars { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.gk-rvs__bar { display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 3px 8px; border: 0; border-radius: var(--gk-r-sm); background: none; color: var(--gk-ink-2); font: var(--gk-w-semibold) 13px/1 var(--gk-font); text-align: left; transition: background .2s, opacity .25s, color .2s; -webkit-tap-highlight-color: transparent; }
+.gk-rvs__bar { display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 3px 8px; border: 0; border-radius: var(--gk-r-sm); background: none; color: var(--gk-ink-2); font: var(--gk-w-semibold) 13px/1 var(--gk-font); text-align: start; transition: background .2s, opacity .25s, color .2s; -webkit-tap-highlight-color: transparent; }
 button.gk-rvs__bar { cursor: pointer; }
 button.gk-rvs__bar:not(.gk-is-on):hover:not(:disabled) { background: var(--gk-bg-2); color: var(--gk-ink); }
 button.gk-rvs__bar:focus-visible { outline: 2px solid var(--gk-rvs-on); outline-offset: 0; }
@@ -30,7 +30,7 @@ button.gk-rvs__bar:disabled { cursor: default; }
 .gk-rvs__k svg { width: 12px; height: 12px; color: var(--gk-rvs-star); fill: var(--gk-rvs-star); }
 .gk-rvs__track { position: relative; display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--gk-ink) 8%, transparent); overflow: hidden; }
 .gk-rvs__track > i { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-rvs-bar); transform-origin: 0 50%; transition: background .25s; }
-.gk-rvs__n { text-align: right; color: var(--gk-muted); font-size: 12.5px; }
+.gk-rvs__n { text-align: end; color: var(--gk-muted); font-size: 12.5px; }
 .gk-rvs__bar.gk-is-empty .gk-rvs__n { color: var(--gk-faint); }
 .gk-rvs.gk-has-filter .gk-rvs__bar:not(.gk-is-on) { opacity: .42; }
 button.gk-rvs__bar.gk-is-on, .gk-rvs__bar.gk-is-on { background: color-mix(in srgb, var(--gk-rvs-on) 10%, transparent); color: var(--gk-rvs-on); }

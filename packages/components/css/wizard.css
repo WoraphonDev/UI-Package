@@ -5,7 +5,7 @@
 .gk-wz__steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
 .gk-wz__step { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
 .gk-wz__step:last-child { flex: none; }
-.gk-wz__sbtn { display: flex; align-items: center; gap: 10px; min-width: 0; margin: -4px; padding: 4px 8px 4px 4px; border: 0; border-radius: var(--gk-r-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s; -webkit-tap-highlight-color: transparent; }
+.gk-wz__sbtn { display: flex; align-items: center; gap: 10px; min-width: 0; margin: -4px; padding-block: 4px; padding-inline: 4px 8px; border: 0; border-radius: var(--gk-r-sm); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; transition: background .15s; -webkit-tap-highlight-color: transparent; }
 .gk-wz__sbtn:hover:not([aria-disabled="true"]) { background: var(--gk-bg-2); }
 .gk-wz__sbtn:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
 .gk-wz__sbtn[aria-disabled="true"] { cursor: default; }
@@ -63,7 +63,7 @@
   .gk-wz__step:not(.gk-is-now) .gk-wz__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .gk-wz__lbl small { display: none; }
   .gk-wz__line { margin: 0 6px; }
-  .gk-wz__sbtn { padding-right: 4px; }
+  .gk-wz__sbtn { padding-inline-end: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .gk-wz__spin { animation-duration: 1.6s; }

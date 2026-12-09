@@ -10,7 +10,7 @@
 .gk-swc--warn { --gk-swc-c: var(--gk-warn); --gk-swc-ink: #1b1405; }
 .gk-swc.gk-is-disabled { opacity: .5; }
 /* the fill that follows the handle: soft while you drag, solid once confirmed */
-.gk-swc__fill { position: absolute; left: 0; top: 0; bottom: 0; width: var(--gk-swc-h); border-radius: inherit; background: color-mix(in srgb, var(--gk-swc-c) 16%, transparent); pointer-events: none; z-index: 0; }
+.gk-swc__fill { position: absolute; inset-inline-start: 0; top: 0; bottom: 0; width: var(--gk-swc-h); border-radius: inherit; background: color-mix(in srgb, var(--gk-swc-c) 16%, transparent); pointer-events: none; z-index: 0; }
 .gk-swc__fill::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--gk-swc-c); opacity: 0; transition: opacity .35s ease; }
 .gk-swc.gk-is-done .gk-swc__fill::after { opacity: 1; }
 .gk-swc__label, .gk-swc__done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 calc(var(--gk-swc-h) - 2px); pointer-events: none; z-index: 1;

@@ -14,7 +14,7 @@
 .gk-ip__bg { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; }
 .gk-ip__bg > svg, .gk-ip__bg > img { width: 100%; height: 100%; display: block; }
 .gk-ip__layer { position: absolute; inset: 0; }
-.gk-ip__pin, .gk-ip__ring { position: absolute; left: clamp(calc(var(--gk-ip-pin) / 2), var(--x, 50%), calc(100% - var(--gk-ip-pin) / 2)); top: clamp(calc(var(--gk-ip-pin) / 2), var(--y, 50%), calc(100% - var(--gk-ip-pin) / 2)); width: var(--gk-ip-pin); height: var(--gk-ip-pin); margin: calc(var(--gk-ip-pin) / -2) 0 0 calc(var(--gk-ip-pin) / -2); border-radius: 50%; }
+.gk-ip__pin, .gk-ip__ring { position: absolute; inset-inline-start: clamp(calc(var(--gk-ip-pin) / 2), var(--x, 50%), calc(100% - var(--gk-ip-pin) / 2)); top: clamp(calc(var(--gk-ip-pin) / 2), var(--y, 50%), calc(100% - var(--gk-ip-pin) / 2)); width: var(--gk-ip-pin); height: var(--gk-ip-pin); margin: calc(var(--gk-ip-pin) / -2) 0 0 calc(var(--gk-ip-pin) / -2); border-radius: 50%; }
 .gk-ip__pin { --c: var(--gk-accent); z-index: 2; display: grid; place-items: center; padding: 0; border: 2px solid #fff; background: var(--c); color: #fff; font-size: 12px; font-weight: var(--gk-w-heavy); box-shadow: 0 3px 10px -2px rgba(16, 18, 24, .45), 0 0 0 0 transparent; cursor: grab; touch-action: none; transition: box-shadow .25s var(--gk-ease), opacity .2s, filter .2s; }
 .gk-ip__pin::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; }
 .gk-ip__pin:hover, .gk-ip__pin.gk-is-hl { box-shadow: 0 3px 10px -2px rgba(16, 18, 24, .45), 0 0 0 5px color-mix(in srgb, var(--c) 35%, transparent); }
@@ -29,10 +29,10 @@
 .gk-ip__num > span { grid-area: 1 / 1; display: block; text-align: center; }
 .gk-ip__panel { --c: var(--gk-accent); position: relative; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: var(--gk-r); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-2); }
 .gk-ip__panel[hidden] { display: none; }
-.gk-ip__panel::before { content: ''; position: absolute; top: -7px; left: clamp(16px, var(--ax, 50%), calc(100% - 16px)); width: 12px; height: 12px; margin-left: -6px; background: inherit; border: 1px solid var(--gk-line); border-right: 0; border-bottom: 0; transform: rotate(45deg); transition: left .3s var(--gk-ease); }
+.gk-ip__panel::before { content: ''; position: absolute; top: -7px; inset-inline-start: clamp(16px, var(--ax, 50%), calc(100% - 16px)); width: 12px; height: 12px; margin-inline-start: -6px; background: inherit; border: 1px solid var(--gk-line); border-inline-end: 0; border-bottom: 0; transform: rotate(45deg); transition: left .3s var(--gk-ease); }
 .gk-ip__ptop { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .gk-ip__ptop b { font-size: 13.5px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.gk-ip__x { margin-left: auto; width: 30px; height: 30px; border: 0; }
+.gk-ip__x { margin-inline-start: auto; width: 30px; height: 30px; border: 0; }
 .gk-ip__x svg { width: 15px; height: 15px; }
 .gk-ip__badge { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--c); color: #fff; font-size: 11.5px; font-weight: var(--gk-w-heavy); }
 .gk-ip__kinds { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -48,21 +48,21 @@ p.gk-ip__rnote { margin: 0; color: var(--gk-ink-2); font-size: 13px; line-height
 .gk-ip__field { display: block; }
 .gk-ip__note { height: auto; min-height: 60px; padding: 9px 12px; line-height: 1.45; resize: vertical; }
 .gk-ip__pfoot { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.gk-ip__acts { margin-left: auto; display: flex; gap: 6px; }
+.gk-ip__acts { margin-inline-start: auto; display: flex; gap: 6px; }
 .gk-ip__pfoot .gk-btn svg { width: 15px; height: 15px; }
 .gk-ip__pfoot .gk-btn.gk-is-busy { opacity: .6; pointer-events: none; }
 .gk-ip__del { color: var(--gk-bad); }
 .gk-ip__photo { position: relative; flex: none; display: block; width: 52px; height: 52px; }
 .gk-ip__photo img { width: 100%; height: 100%; object-fit: cover; border-radius: 10px; border: 1px solid var(--gk-line); display: block; }
 .gk-ip__panel > .gk-ip__photo { width: 96px; height: 72px; }
-.gk-ip__unphoto { position: absolute; top: -7px; right: -7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--gk-card); background: var(--gk-ink); color: var(--gk-bg); padding: 0; }
+.gk-ip__unphoto { position: absolute; top: -7px; inset-inline-end: -7px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 2px solid var(--gk-card); background: var(--gk-ink); color: var(--gk-bg); padding: 0; }
 .gk-ip__unphoto svg { width: 11px; height: 11px; }
 .gk-ip__side { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .gk-ip__lhead { display: flex; align-items: center; gap: 8px; font-size: 13px; }
 .gk-ip__count { display: inline-grid; place-items: center; min-width: 22px; height: 20px; padding: 0 6px; border-radius: var(--gk-r-badge); background: var(--gk-bg-2); color: var(--gk-ink-2); font-size: 11.5px; font-weight: var(--gk-w-bold); }
 .gk-ip__list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .gk-ip__list > li { overflow: hidden; }
-.gk-ip__item { --c: var(--gk-accent); width: 100%; display: flex; align-items: center; gap: 10px; margin: 2px 0; padding: 7px 9px; border-radius: 12px; border: 1px solid transparent; background: none; color: var(--gk-ink); text-align: left; transition: background .2s, border-color .2s; }
+.gk-ip__item { --c: var(--gk-accent); width: 100%; display: flex; align-items: center; gap: 10px; margin: 2px 0; padding: 7px 9px; border-radius: 12px; border: 1px solid transparent; background: none; color: var(--gk-ink); text-align: start; transition: background .2s, border-color .2s; }
 .gk-ip__item:hover { background: var(--gk-card-2); }
 .gk-ip__item.gk-is-sel { background: color-mix(in srgb, var(--c) 10%, var(--gk-card)); border-color: color-mix(in srgb, var(--c) 35%, transparent); }
 .gk-ip__item:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 1px; }

@@ -10,7 +10,7 @@ export { flash, tick, pop, shake, wiggle } from './src/feedback.js';
 export { count, countAll } from './src/count.js';
 export { magnetic, lift } from './src/hover.js';
 export { indicator, trackIndicator, indicatorTiming } from './src/indicator.js';
-export { meter, growX, growY, bars, ring, steps, switchKnob } from './src/charts.js';
+export { meter, growX, growY, bars, ring, steps, switchKnob, isRtl } from './src/charts.js';
 export { landFrom, drag, sortable } from './src/drag.js';
 export { theme, toggleTheme, getTheme, restoreTheme } from './src/theme.js';
 export { swap, swapTiming } from './src/swap.js';

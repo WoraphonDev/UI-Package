@@ -36,7 +36,10 @@ export const steps = (root, now, prev) => {
   if (prev !== now) { const dots = $$('.gk-steps__dot', root); const d = dots[Math.min(now, dots.length - 1)]; d && tl.add(g.fromTo(d, { scale: 0.5 }, { scale: 1, duration: D(0.6), ease: 'back.out(3)', clearProps: 'transform' }), 0); }
   return tl;
 };
+/** True when el sits in right-to-left text (dir="rtl" on it or a parent). */
+export const isRtl = (el) => !!el && typeof getComputedStyle === 'function' && getComputedStyle(el).direction === 'rtl';
 export const switchKnob = (btn, on, animate = true) => {
-  const i = btn.querySelector('i'); const x = on ? (btn.offsetWidth ? btn.offsetWidth - i.offsetWidth - 6 : 18) : 0;
+  const i = btn.querySelector('i'); const end = btn.offsetWidth ? btn.offsetWidth - i.offsetWidth - 6 : 18;
+  const x = on ? (isRtl(btn) ? -end : end) : 0;   // right-to-left pages: the knob goes left
   animate ? g.to(i, { x, duration: D(0.45), ease: 'back.out(2.2)' }) : g.set(i, { x });
 };

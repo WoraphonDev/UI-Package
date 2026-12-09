@@ -2,6 +2,29 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.50.0 — 2026-12-10
+**Right-to-left pages, a strict mode for HTML options, and fonts that do not jump.** Not on npm yet.
+- **Right-to-left** (`dir="rtl"`, for Arabic or Hebrew): the CSS of `@gecko-ui-kit/components` 0.38.0, `overlays`
+  0.16.0, `shell` 0.11.0, `motion` 0.16.0 and the page styles of `tokens` 0.8.0 use logical properties
+  (`margin-inline-start`, `inset-inline-end`, `text-align: start`, `border-start-start-radius`…). Left-to-right pages
+  look exactly as before (checked with the layout check). Things centred with `left: 50%` stay as they were. The switch
+  knob slides the other way in RTL; `isRtl(el)` is new in motion. The old `[dir="rtl"]` patches in subscribe and
+  radio cards are gone (one stays, for the label's zoom origin).
+- **`strictHtml()`** in `@gecko-ui-kit/components` 0.38.0 (with `isStrictHtml()` and `htmlIn()`): once it is on, a
+  plain string given to `toast()`, `popover()`, a tour step's `html`, a hover card, or the `title`, `sub`, `body`,
+  `foot`, `head` of `modal()`, `drawer()` and `confirm()` shows as text. Markup goes in only through `html```
+  or `raw()`. Off by default, so nothing changes until you turn it on. Gecko's own menus, dropdowns, confirm buttons,
+  filter bar, report and share dialogs mark their markup with `raw()` (overlays 0.16.0, shell 0.11.0, react / vue
+  0.16.1), so they keep working in strict mode. The overlay types take `Html` (a string or `html```).
+- **Fonts:**
+  - `@gecko-ui-kit/tokens` 0.8.0 adds two stand-in fonts, "Gecko Sans Fallback" and "Gecko Thai Fallback". They are
+    Arial / Tahoma already on the device, sized to take the same room as Plus Jakarta Sans and Anuphan (measured), so
+    the text no longer jumps when the real font arrives. Nothing extra downloads.
+  - `@gecko-ui-kit/astro` 0.3.0: `gecko({ fonts: true })` with `<GeckoFonts />` in `<head>` uses Astro's Fonts API.
+    Both fonts download at build time and are served from your own site, preloaded, with no Google request when
+    people visit. It works under strict CSP. The tokens README shows the same with `next/font` for Next.js.
+- `testing` / `devtools` 0.1.1 and `create-app` 0.1.1 follow the new versions (`check:testing` has a strict-HTML test).
+
 ## 0.49.1 — 2026-12-10
 **Grey text easier to read (WCAG AA, 4.5:1).** Not on npm yet.
 - `@gecko-ui-kit/tokens` 0.7.1: `--gk-muted` and `--gk-faint` reach 4.5:1 on every Gecko background. Light:

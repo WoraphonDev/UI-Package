@@ -26,7 +26,7 @@
 .gk-lbd__chg.gk-is-up { color: var(--gk-good-text, var(--gk-good)); background: var(--gk-good-soft); }
 .gk-lbd__chg.gk-is-down { color: var(--gk-muted); background: var(--gk-bg-2); }
 .gk-lbd__chg.gk-is-new { color: var(--gk-accent); background: var(--gk-accent-soft); }
-.gk-lbd__val { grid-area: val; min-width: 3ch; text-align: right; font-size: var(--gk-fs); font-weight: var(--gk-w-bold); color: var(--gk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk-lbd__val { grid-area: val; min-width: 3ch; text-align: end; font-size: var(--gk-fs); font-weight: var(--gk-w-bold); color: var(--gk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gk-lbd__bar { grid-area: bar; height: 6px; border-radius: var(--gk-r-full); background: color-mix(in srgb, var(--gk-ink) 7%, transparent); overflow: hidden; }
 .gk-lbd__bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--gk-lbd-c); }
 @media (max-width: 420px) { .gk-lbd__row { gap: 8px; padding: 8px; } .gk-lbd__body { column-gap: 8px; } .gk-lbd__name, .gk-lbd__val { font-size: var(--gk-fs-sm); } }

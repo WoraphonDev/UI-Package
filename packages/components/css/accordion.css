@@ -11,7 +11,7 @@
 .gk-acc__item { overflow: clip; }
 .gk-acc__item[hidden] { display: none; }
 .gk-acc__h { margin: 0; font: inherit; }
-.gk-acc__btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px var(--gk-acc-pad); border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: inherit; transition: background-color .15s; }
+.gk-acc__btn { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px var(--gk-acc-pad); border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; border-radius: inherit; transition: background-color .15s; }
 .gk-acc--lines > .gk-acc__item:first-child .gk-acc__btn { border-radius: var(--gk-r-lg) var(--gk-r-lg) 0 0; }
 .gk-acc--lines > .gk-acc__item:last-child:not(.gk-is-open) .gk-acc__btn { border-radius: 0 0 var(--gk-r-lg) var(--gk-r-lg); }
 .gk-acc--lines > .gk-acc__item:only-child:not(.gk-is-open) .gk-acc__btn { border-radius: var(--gk-r-lg); }
@@ -29,7 +29,7 @@
 .gk-acc__item.gk-is-open > .gk-acc__h .gk-acc__mk { color: var(--gk-accent); background: var(--gk-accent-soft); }
 .gk-acc__panel { overflow: clip; }
 .gk-acc__body { padding: 0 var(--gk-acc-pad) 16px; font-size: 13.5px; line-height: 1.6; color: var(--gk-ink-2); }
-.gk-acc__item:has(.gk-acc__lead) .gk-acc__body { padding-left: calc(var(--gk-acc-pad) + 46px); }
+.gk-acc__item:has(.gk-acc__lead) .gk-acc__body { padding-inline-start: calc(var(--gk-acc-pad) + 46px); }
 .gk-acc__body > :first-child { margin-top: 0; }
 .gk-acc__body > :last-child { margin-bottom: 0; }
 .gk-acc__body p { margin: 0 0 10px; }

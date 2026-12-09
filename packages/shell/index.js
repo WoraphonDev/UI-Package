@@ -215,7 +215,7 @@ export function createShell(cfg) {
 
   function shortcuts() {
     const keys = [['⌘ K or /', W.search], ['[', W.toggleRail], ['?', W.thisList], ['Esc', W.close], ...(opt.keys || []).map((k) => [k.key, k.label])];
-    O.modal({ title: esc(W.shortcuts), size: 'sm', words: { close: W.close }, body: keysHTML(keys),
+    O.modal({ title: C.raw(esc(W.shortcuts)), size: 'sm', words: { close: W.close }, body: C.raw(keysHTML(keys)),
       onMount: (el) => M.slide(el.querySelectorAll('dt, dd'), { y: 6, stagger: 0.015 }) });
   }
 

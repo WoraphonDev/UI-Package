@@ -4,7 +4,7 @@
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
 import { g, D, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
-import { bindAll, animateBits, empty, esc, enhance } from '@gecko-ui-kit/components';
+import { bindAll, animateBits, empty, esc, enhance, htmlIn, raw } from '@gecko-ui-kit/components';
 
 import { stack, lockScroll, host, trapTab } from './src/layers.js';
 
@@ -31,7 +31,7 @@ export function popover(anchor, html, { align = 'start', className = '', label =
   host().appendChild(el);
   const layer = { kind: 'pop', el, anchor, close: () => close() };
   const content = typeof html === 'function' ? html(() => close()) : html;
-  if (content instanceof Node) el.append(content); else el.innerHTML = content ?? '';
+  if (content instanceof Node) el.append(content); else el.innerHTML = htmlIn(content);
   const a = anchor.getBoundingClientRect(), r = el.getBoundingClientRect();
   let left = align === 'end' ? a.right - r.width : align === 'center' ? a.left + a.width / 2 - r.width / 2 : a.left;
   left = Math.max(8, Math.min(left, innerWidth - r.width - 8));
@@ -55,7 +55,7 @@ export function popover(anchor, html, { align = 'start', className = '', label =
 /* ---------------- menu ---------------- */
 /** menu(anchor, [{ label:'Section' }, { icon, label, kbd, run }, '-', …], { align }) */
 export function menu(anchor, items, opts = {}) {
-  return popover(anchor, () => `<div class="gk-menu">${items.map((it, i) => it === '-' ? '<hr>' : it.label && !it.run ? `<div class="gk-menu__label">${esc(it.label)}</div>` : `<button type="button" class="gk-menu__item${it.danger ? ' gk-is-danger' : ''}" data-i="${i}">${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span>${it.kbd ? `<kbd>${it.kbd}</kbd>` : ''}</button>`).join('')}</div>`,
+  return popover(anchor, () => raw(`<div class="gk-menu">${items.map((it, i) => it === '-' ? '<hr>' : it.label && !it.run ? `<div class="gk-menu__label">${esc(it.label)}</div>` : `<button type="button" class="gk-menu__item${it.danger ? ' gk-is-danger' : ''}" data-i="${i}">${it.icon ? icon(it.icon) : ''}<span>${esc(it.label)}</span>${it.kbd ? `<kbd>${it.kbd}</kbd>` : ''}</button>`).join('')}</div>`),
     { ...opts, className: 'gk-pop--menu ' + (opts.className || ''), onMount: (el, close) => {
       M.slide(el.querySelectorAll('.gk-menu__item'), { x: -6, y: 0, stagger: 0.025, delay: 0.04 });
       el.addEventListener('click', (e) => { const b = e.target.closest('.gk-menu__item'); if (!b) return; close(); setTimeout(() => items[+b.dataset.i].run?.(anchor), 120); });
@@ -124,7 +124,7 @@ export function dropdown(sel, { size = '' } = {}) {
   const open = () => {
     if (sel.disabled || (layer && !layer.closing)) return;
     const w = btn.offsetWidth;
-    layer = popover(btn, `<div class="gk-dd__list" role="listbox" aria-label="${esc(label())}"><div class="gk-dd__in"${styleAttr(`min-width:${Math.max(120, w - 14)}px`)}><span class="gk-dd__sel"></span>${rowsHTML()}</div></div>`, {
+    layer = popover(btn, raw(`<div class="gk-dd__list" role="listbox" aria-label="${esc(label())}"><div class="gk-dd__in"${styleAttr(`min-width:${Math.max(120, w - 14)}px`)}><span class="gk-dd__sel"></span>${rowsHTML()}</div></div>`), {
       className: 'gk-pop--dd', label: label(),
       onMount: (el, close) => {
         const list = el.querySelector('.gk-dd__list'), ind = el.querySelector('.gk-dd__sel');
@@ -213,7 +213,7 @@ export function modal({ title, sub = '', body = '', foot = '', anchor, size = ''
   return scrimLayer('modal', (el, layer) => {
     layer.onClose = onClose;
     el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
-    el.innerHTML = `<div class="gk-modal__head"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? MODAL.close)}">${icon('close')}</button></div><div class="gk-modal__body">${body}</div>${foot ? `<div class="gk-modal__foot">${foot}</div>` : ''}`;
+    el.innerHTML = `<div class="gk-modal__head"><div><h3>${htmlIn(title)}</h3>${sub ? `<p>${htmlIn(sub)}</p>` : ''}</div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? MODAL.close)}">${icon('close')}</button></div><div class="gk-modal__body">${htmlIn(body)}</div>${foot ? `<div class="gk-modal__foot">${htmlIn(foot)}</div>` : ''}`;
     el.setAttribute('aria-label', el.querySelector('h3').textContent.trim());   // the words, not the markup ("O&#39;Neil" reads O'Neil)
     M.fadeIn(layer.scrim);
     if (isMobile()) g.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: D(0.55), ease: 'expo.out', clearProps: 'transform' });
@@ -228,8 +228,8 @@ export function modal({ title, sub = '', body = '', foot = '', anchor, size = ''
 /** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → Promise<boolean>. title and body are HTML; ok and cancel are text. */
 export const confirm = ({ title = CONFIRM.title, body = '', ok = CONFIRM.ok, cancel = CONFIRM.cancel, danger = false, anchor } = {}) => new Promise((res) => {
   let answered = false;
-  modal({ title, size: 'sm', anchor, body: body ? `<p class="gk-muted">${body}</p>` : '',
-    foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
+  modal({ title, size: 'sm', anchor, body: body ? raw(`<p class="gk-muted">${htmlIn(body)}</p>`) : '',
+    foot: raw(`<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`),
     onMount: (el, close) => el.querySelector('[data-ok]').addEventListener('click', () => { answered = true; res(true); close(); }),
     onClose: () => { if (!answered) res(false); } });
 });
@@ -242,7 +242,7 @@ export function drawer({ title, sub = '', head = '', body = '', foot = '', side 
     layer.onClose = onClose;
     const off = () => (isMobile() ? { yPercent: 100 } : { xPercent: side === 'left' ? -104 : 104 });
     el.className = `gk-drawer gk-drawer--${side}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.tabIndex = -1;
-    el.innerHTML = `<div class="gk-drawer__head"><div class="gk-drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? DRAWER.close)}">${icon('close')}</button></div><div class="gk-drawer__body">${body}</div>${foot ? `<div class="gk-drawer__foot">${foot}</div>` : ''}`;
+    el.innerHTML = `<div class="gk-drawer__head"><div class="gk-drawer__title">${htmlIn(head)}<div><h3>${htmlIn(title)}</h3>${sub ? `<p>${htmlIn(sub)}</p>` : ''}</div></div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? DRAWER.close)}">${icon('close')}</button></div><div class="gk-drawer__body">${htmlIn(body)}</div>${foot ? `<div class="gk-drawer__foot">${htmlIn(foot)}</div>` : ''}`;
     el.setAttribute('aria-label', el.querySelector('h3').textContent.trim());
     M.fadeIn(layer.scrim);
     g.fromTo(el, off(), { xPercent: 0, yPercent: 0, duration: D(0.6), ease: 'expo.out', clearProps: 'transform' });
@@ -263,7 +263,7 @@ export function closeTop() { const l = stack[stack.length - 1]; if (l) { l.close
 export function toast(text, { undo, warn = false, tone = warn ? 'warn' : '', icon: ic, duration = 4200, undoLabel = TOAST.undo, undoneText = TOAST.undone } = {}) {
   let box = document.querySelector('.gk-toasts'); if (!box) { box = document.createElement('div'); box.className = 'gk-toasts'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = `gk-toast ${tone ? 'gk-is-' + tone : ''}`; el.setAttribute('role', 'status');
-  el.innerHTML = `${icon(ic || (tone === 'warn' ? 'alert' : 'check'))}<span>${text}</span>${undo ? `<button type="button" class="gk-toast__undo">${esc(undoLabel)}</button>` : ''}`;
+  el.innerHTML = `${icon(ic || (tone === 'warn' ? 'alert' : 'check'))}<span>${htmlIn(text)}</span>${undo ? `<button type="button" class="gk-toast__undo">${esc(undoLabel)}</button>` : ''}`;
   box.appendChild(el);
   g.fromTo(el, { y: 30, opacity: 0, scale: 0.94 }, { y: 0, opacity: 1, scale: 1, duration: D(0.5), ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
   const close = () => { if (el.__c) return; el.__c = true; RM() ? el.remove() : g.to(el, { y: 16, opacity: 0, duration: 0.25, ease: 'power2.in', onComplete: () => el.remove() }); };

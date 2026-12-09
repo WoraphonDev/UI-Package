@@ -25,7 +25,7 @@
 .gk-al__act--primary { background: var(--gk-al-c); border-color: transparent; color: var(--gk-al-on); }
 .gk-al__act--primary:hover { background: color-mix(in oklab, var(--gk-al-c) 88%, var(--gk-ink)); }
 .gk-al__act[aria-busy="true"] { opacity: .6; cursor: progress; }
-.gk-al__x { grid-column: 3; grid-row: 1; width: 30px; height: 30px; margin: 0 -4px 0 0; border: 0; border-radius: 9px; display: grid; place-items: center; background: none; color: var(--gk-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.gk-al__x { grid-column: 3; grid-row: 1; width: 30px; height: 30px; margin-block: 0; margin-inline: 0 -4px; border: 0; border-radius: 9px; display: grid; place-items: center; background: none; color: var(--gk-muted); cursor: pointer; transition: background-color .15s, color .15s; }
 .gk-al__x:hover { background: color-mix(in oklab, var(--gk-al-c) 14%, transparent); color: var(--gk-ink); }
 .gk-al__x svg.gk-ico { width: 16px; height: 16px; }
 .gk-al__x:focus-visible, .gk-al__act:focus-visible { outline: 2px solid var(--gk-al-c); outline-offset: 2px; }
@@ -53,13 +53,13 @@
 .gk-al--banner .gk-al__ic svg.gk-ico { width: 14px; height: 14px; }
 .gk-al--banner .gk-al__txt { padding-top: 0; }
 .gk-al--banner .gk-al__title { display: inline; font-size: 13px; }
-.gk-al--banner .gk-al__title + .gk-al__body { margin: 0 0 0 4px; }
+.gk-al--banner .gk-al__title + .gk-al__body { margin-block: 0; margin-inline: 4px 0; }
 .gk-al--banner .gk-al__body, .gk-al--banner .gk-al__body p { display: inline; }
 .gk-al--banner .gk-al__acts { margin: 0; gap: 6px; }
 .gk-al--banner .gk-al__act { height: 28px; padding: 0 10px; }
-.gk-al--banner .gk-al__x { position: absolute; right: 10px; top: 50%; margin: -15px 0 0; }
+.gk-al--banner .gk-al__x { position: absolute; inset-inline-end: 10px; top: 50%; margin: -15px 0 0; }
 .gk-al--banner .gk-al__ghost { padding-top: 0; }
-@media (max-width: 560px) { .gk-al--banner .gk-al__box { justify-content: flex-start; padding: 9px 48px 9px 14px; } }
+@media (max-width: 560px) { .gk-al--banner .gk-al__box { justify-content: flex-start; padding-block: 9px; padding-inline: 14px 48px; } }
 .gk-al--still .gk-al__box, .gk-al--still .gk-al__ic, .gk-al--still .gk-al__title { transition: none; }
 @media (prefers-reduced-motion: reduce) { .gk-al__box, .gk-al__ic, .gk-al__title { transition: none; } }
 }

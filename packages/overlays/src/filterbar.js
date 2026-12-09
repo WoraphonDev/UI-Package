@@ -9,7 +9,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, rangeSlider, dateRange } from '@gecko-ui-kit/components';
+import { esc, raw, rangeSlider, dateRange } from '@gecko-ui-kit/components';
 import { popover, drawer, config } from '../index.js';
 
 const DAY = 864e5;
@@ -386,8 +386,8 @@ export const filterBar = (el, opts = {}) => {
     closeLayer();
     const made = [];
     layer = drawer({
-      title: esc(title), body: '<div class="gk-fbar-all"></div>',
-      foot: `<button type="button" class="gk-btn gk-btn--ghost" data-fb-clear>${esc(W.clearAll)}</button>${showBtn(' gk-fbar__show--wide')}`,
+      title: raw(esc(title)), body: raw('<div class="gk-fbar-all"></div>'),
+      foot: raw(`<button type="button" class="gk-btn gk-btn--ghost" data-fb-clear>${esc(W.clearAll)}</button>${showBtn(' gk-fbar__show--wide')}`),
       onMount: (sheet, close) => {
         sheet.classList.add('gk-drawer--fbar');
         const all = sheet.querySelector('.gk-fbar-all');

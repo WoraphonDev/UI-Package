@@ -3523,6 +3523,13 @@ export function html(strings: TemplateStringsArray, ...values: unknown[]): SafeH
 export function raw(html: string | SafeHtml | null | undefined): SafeHtml;
 /** True for a value made by html`` or raw(). */
 export function isSafeHtml(value: unknown): value is SafeHtml;
+/** From now on a plain string given to an overlay option that takes HTML (modal, drawer, toast, popover, tour step,
+ *  hover card) shows as text; markup goes in only through html`` or raw(). Off by default. */
+export function strictHtml(on?: boolean): void;
+/** True while strictHtml() is on. */
+export function isStrictHtml(): boolean;
+/** An HTML option's value → the HTML to put in (escaped while strictHtml() is on, unless html`` / raw()). */
+export function htmlIn(value: Html | null | undefined | false | number): string;
 
 // ---- format: money, numbers, dates, ranges, "3 days ago", durations, sizes, lists; follow setLocale() ----
 /** A date: a Date, milliseconds, 'YYYY-MM-DD' (a day, never shifts with time zones) or an ISO string. */

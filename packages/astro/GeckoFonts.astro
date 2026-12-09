@@ -1,0 +1,18 @@
+---
+/* Gecko's fonts served from your own site (Astro's Fonts API): put <GeckoFonts /> in <head> and turn on
+   gecko({ fonts: true }) in astro.config. Astro downloads Plus Jakarta Sans (Latin) and Anuphan (Thai) at build time,
+   preloads the Latin one, and makes matching fallbacks so the text does not jump. */
+import { Font } from 'astro:assets';
+interface Props {
+  /** Preload the Thai font too (a Thai site). Default false: only the Latin one is preloaded. */
+  thai?: boolean;
+}
+const { thai = false } = Astro.props;
+---
+<Font cssVariable="--gk-font-latin" preload />
+<Font cssVariable="--gk-font-thai" preload={thai} />
+<style is:global>
+  @layer gecko {
+    :root:root { --gk-font: var(--gk-font-latin), var(--gk-font-thai), "Gecko Sans Fallback", "Gecko Thai Fallback", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  }
+</style>

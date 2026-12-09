@@ -20,7 +20,7 @@
 .gk-tg--icon .gk-tg__btn { padding: 0; width: calc(var(--gk-tg-h) - 6px); }
 .gk-tg--block.gk-tg--icon .gk-tg__btn { width: auto; }
 /* thin dividers between buttons; hidden next to a pressed one */
-.gk-tg__btn + .gk-tg__btn::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--gk-line); transition: opacity .2s; }
+.gk-tg__btn + .gk-tg__btn::before { content: ''; position: absolute; inset-inline-start: 0; top: 25%; bottom: 25%; width: 1px; background: var(--gk-line); transition: opacity .2s; }
 .gk-tg__btn[aria-pressed="true"]::before, .gk-tg__btn[aria-pressed="true"] + .gk-tg__btn::before { opacity: 0; }
 .gk-tg__btn:hover:not(:disabled):not([aria-pressed="true"]) { color: var(--gk-ink); background: var(--gk-card-2); }
 .gk-tg__btn[aria-pressed="true"] { color: var(--gk-tg-c); }
@@ -37,8 +37,8 @@
 .gk-tg--multi .gk-tg__btn { z-index: auto; isolation: isolate; }
 .gk-tg--multi .gk-tg__btn[aria-pressed="true"] .gk-tg__fill { opacity: 1; transform: none; }
 /* pressed neighbours join into one band */
-.gk-tg--multi .gk-tg__btn.gk-is-jl .gk-tg__fill { left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset -1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
-.gk-tg--multi .gk-tg__btn.gk-is-jr .gk-tg__fill { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
+.gk-tg--multi .gk-tg__btn.gk-is-jl .gk-tg__fill { inset-inline-start: -1px; border-start-start-radius: 0; border-end-start-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset -1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
+.gk-tg--multi .gk-tg__btn.gk-is-jr .gk-tg__fill { inset-inline-end: -1px; border-start-end-radius: 0; border-end-end-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
 .gk-tg--multi .gk-tg__btn.gk-is-jl.gk-is-jr .gk-tg__fill { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .gk-tg--multi .gk-tg__fill, .gk-tg__btn { transition: none; } }
 }

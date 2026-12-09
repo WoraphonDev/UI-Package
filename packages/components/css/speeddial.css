@@ -4,8 +4,8 @@
    The list is placed above (or below, --gk-down) the round button, so the dial only takes the button's room.
    --gk-sd-c: the main colour; --gk-sd-x / --gk-sd-y: the gap to the screen corner with fixed: true. */
 .gk-sdial { --gk-sd-c: var(--gk-accent); --gk-sd-x: 20px; --gk-sd-y: 20px; position: relative; display: inline-grid; width: max-content; }
-.gk-sdial--fixed { position: fixed; right: calc(var(--gk-sd-x) + var(--gk-safe-r, 0px)); bottom: calc(var(--gk-sd-y) + var(--gk-safe-b, 0px)); z-index: 40; }
-.gk-sdial--fixed.gk-sdial--left { right: auto; left: calc(var(--gk-sd-x) + var(--gk-safe-l, 0px)); }
+.gk-sdial--fixed { position: fixed; inset-inline-end: calc(var(--gk-sd-x) + var(--gk-safe-r, 0px)); bottom: calc(var(--gk-sd-y) + var(--gk-safe-b, 0px)); z-index: 40; }
+.gk-sdial--fixed.gk-sdial--left { inset-inline-end: auto; inset-inline-start: calc(var(--gk-sd-x) + var(--gk-safe-l, 0px)); }
 .gk-sdial--fixed.gk-sdial--down { bottom: auto; top: calc(var(--gk-sd-y) + var(--gk-safe-t, 0px)); }
 .gk-sdial__fab { display: grid; place-items: center; width: 58px; height: 58px; padding: 0; border: 0; border-radius: 50%; background: var(--gk-sd-c); color: var(--gk-accent-ink);
   box-shadow: 0 12px 26px -10px color-mix(in srgb, var(--gk-sd-c) 75%, transparent), var(--gk-shadow-1); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color .2s, scale .15s; }
@@ -14,10 +14,10 @@
 .gk-sdial__fab:focus-visible { outline: 2px solid var(--gk-ink); outline-offset: 3px; border-radius: 50%; }
 .gk-sdial__plus { display: grid; place-items: center; }
 .gk-sdial__plus svg { width: 26px; height: 26px; stroke-width: 2.4; }
-.gk-sdial__list { position: absolute; right: 6px; bottom: calc(100% + 14px); display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.gk-sdial__list { position: absolute; inset-inline-end: 6px; bottom: calc(100% + 14px); display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; margin: 0; padding: 0; list-style: none; }
 .gk-sdial__list[hidden] { display: none; }
 .gk-sdial--down .gk-sdial__list { bottom: auto; top: calc(100% + 14px); flex-direction: column; }
-.gk-sdial--left .gk-sdial__list { right: auto; left: 6px; align-items: flex-start; }
+.gk-sdial--left .gk-sdial__list { inset-inline-end: auto; inset-inline-start: 6px; align-items: flex-start; }
 .gk-sdial__list li { display: flex; }
 .gk-sdial__act { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: var(--gk-ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .gk-sdial--left .gk-sdial__act { flex-direction: row-reverse; }

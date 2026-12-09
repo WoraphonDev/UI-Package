@@ -40,12 +40,12 @@
 .gk-ads__dot { fill: var(--gk-card); stroke: var(--gk-ads-c); stroke-width: 2.5; opacity: 0; transition: opacity .15s; }
 .gk-ads__cdot { fill: var(--gk-ads-c2); stroke: var(--gk-card); stroke-width: 2; opacity: 0; transition: opacity .15s; }
 .gk-ads__chart.gk-is-hover .gk-ads__guide, .gk-ads__chart.gk-is-hover .gk-ads__dot, .gk-ads__chart.gk-is-hover .gk-ads__cdot { opacity: 1; }
-.gk-ads__tip { position: absolute; left: 0; top: 0; z-index: 2; display: grid; gap: 2px; padding: 7px 10px; min-width: 120px; border-radius: var(--gk-r-sm); background: var(--gk-ink); color: var(--gk-bg); font-size: 12px; font-weight: var(--gk-w-bold); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: var(--gk-shadow-2); pointer-events: none; opacity: 0; transition: opacity .15s; }
+.gk-ads__tip { position: absolute; inset-inline-start: 0; top: 0; z-index: 2; display: grid; gap: 2px; padding: 7px 10px; min-width: 120px; border-radius: var(--gk-r-sm); background: var(--gk-ink); color: var(--gk-bg); font-size: 12px; font-weight: var(--gk-w-bold); font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: var(--gk-shadow-2); pointer-events: none; opacity: 0; transition: opacity .15s; }
 .gk-ads__chart.gk-is-hover .gk-ads__tip { opacity: 1; }
 .gk-ads__tip b { font-size: 11px; opacity: .7; font-weight: var(--gk-w-semibold); }
 .gk-ads__tip span { display: flex; align-items: center; gap: 6px; }
 .gk-ads__tip small { font-weight: var(--gk-w-medium); opacity: .7; font-size: 11px; }
-.gk-ads__tipctr { padding-left: 14px; }
+.gk-ads__tipctr { padding-inline-start: 14px; }
 .gk-ads__ki, .gk-ads__kc { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--gk-ads-c); }
 .gk-ads__kc { background: var(--gk-ads-c2); }
 .gk-ads__kc.gk-is-line { height: 3px; border-radius: 2px; }

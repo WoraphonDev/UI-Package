@@ -3,7 +3,7 @@
 /* ---------- like & bookmark (likeBtn, likeButton) ----------
    --gk-lk-c: the "on" colour (heart rose, star amber, bookmark accent); --gk-lk-c2: the second burst colour;
    --gk-lk-s: icon size. The burst parts (.gk-lk__ring, .gk-lk__bits i) rest invisible and are moved by GSAP. */
-.gk-lk { --gk-lk-c: var(--gk-hue-rose); --gk-lk-c2: var(--gk-hue-amber); --gk-lk-s: 20px; position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px;
+.gk-lk { --gk-lk-c: var(--gk-hue-rose); --gk-lk-c2: var(--gk-hue-amber); --gk-lk-s: 20px; position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding-block: 0; padding-inline: 12px 16px;
   border: 1px solid var(--gk-line-2); border-radius: var(--gk-r-full); background: var(--gk-card); color: var(--gk-ink-2); font: inherit; font-size: var(--gk-fs); font-weight: var(--gk-w-strong); white-space: nowrap;
   cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .25s, background-color .25s, color .25s; }
 .gk-lk:hover { background: var(--gk-card-2); }
@@ -11,8 +11,8 @@
 .gk-lk[aria-pressed="true"] { color: var(--gk-ink); border-color: color-mix(in srgb, var(--gk-lk-c) 50%, var(--gk-line-2)); background: color-mix(in srgb, var(--gk-lk-c) 9%, var(--gk-card)); }
 .gk-lk--star { --gk-lk-c: var(--gk-hue-amber); --gk-lk-c2: var(--gk-hue-rose); }
 .gk-lk--bookmark { --gk-lk-c: var(--gk-accent); }
-.gk-lk--sm { --gk-lk-s: 16px; height: 32px; padding: 0 12px 0 9px; gap: 6px; font-size: var(--gk-fs-sm); }
-.gk-lk--lg { --gk-lk-s: 24px; height: 48px; padding: 0 20px 0 15px; gap: 10px; font-size: var(--gk-fs-md); }
+.gk-lk--sm { --gk-lk-s: 16px; height: 32px; padding-block: 0; padding-inline: 9px 12px; gap: 6px; font-size: var(--gk-fs-sm); }
+.gk-lk--lg { --gk-lk-s: 24px; height: 48px; padding-block: 0; padding-inline: 15px 20px; gap: 10px; font-size: var(--gk-fs-md); }
 .gk-lk--icon { width: 44px; height: 44px; padding: 0; justify-content: center; }
 .gk-lk--icon.gk-lk--sm { width: 34px; height: 34px; padding: 0; }
 .gk-lk--icon.gk-lk--lg { width: 52px; height: 52px; padding: 0; }

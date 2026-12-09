@@ -42,6 +42,20 @@ export default defineConfig({
 | `locales` | `[]` | `['th', 'zh', 'ru']`: Gecko's words for these languages. Each page uses the words of its `<html lang>`. A page downloads only its own language's words. |
 | `csp` | `false` | `true` when your site has a strict Content-Security-Policy (Astro's `security.csp`): Gecko writes no `style="…"` attributes, and a small script in `<head>` applies its sizes and colours (Astro hashes it). |
 | `theme` | `false` | `true` or `{ storageKey: 'shop' }`: puts the light or dark choice saved by `toggleTheme()` on `<html>` before the page paints, and keeps it when the page changes. |
+| `fonts` | `false` | `true`: Plus Jakarta Sans and Anuphan are downloaded when you build and served from your own site (Astro 6 Fonts API), with no Google request when people visit. Also put `<GeckoFonts />` in `<head>` (below). |
+| `devtools` | `true` | While `astro dev` runs: a "Gecko" app in Astro's dev toolbar, when `@gecko-ui-kit/devtools` is installed. |
+
+### Fonts from your own site
+```astro
+---
+import GeckoFonts from '@gecko-ui-kit/astro/GeckoFonts.astro';
+---
+<head>
+  <GeckoFonts />          <!-- <GeckoFonts thai /> also preloads the Thai font on a Thai site -->
+</head>
+```
+It preloads the Latin font and points `--gk-font` at both fonts. Until they arrive, the text uses size-matched
+stand-ins, so it does not jump.
 
 ## Use the pieces
 

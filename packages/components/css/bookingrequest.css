@@ -26,7 +26,7 @@
 .gk-breq__money dt { font-size: 11px; color: var(--gk-muted); }
 .gk-breq__money dd { margin: 0; font-size: 13.5px; font-weight: var(--gk-w-bold); color: var(--gk-ink); font-variant-numeric: tabular-nums; }
 .gk-breq__earn dd { color: var(--gk-good-text, var(--gk-good)); }
-.gk-breq__msg { margin: 0; padding: 2px 0 2px 12px; border-left: 3px solid var(--gk-line-2); font-size: 13px; line-height: 1.5; color: var(--gk-ink-2); }
+.gk-breq__msg { margin: 0; padding-block: 2px; padding-inline: 12px 0; border-inline-start: 3px solid var(--gk-line-2); font-size: 13px; line-height: 1.5; color: var(--gk-ink-2); }
 .gk-breq__due { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .gk-breq__duetext { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: var(--gk-w-semibold); color: var(--gk-ink-2); font-variant-numeric: tabular-nums; }
 .gk-breq__duetext svg { width: 14px; height: 14px; color: var(--gk-muted); }
@@ -35,7 +35,7 @@
 .gk-breq__due.gk-is-warn .gk-breq__bar i { background: var(--gk-warn); }
 .gk-breq__due.gk-is-warn .gk-breq__duetext, .gk-breq__due.gk-is-warn .gk-breq__duetext svg { color: var(--gk-warn-text, var(--gk-warn)); }
 .gk-breq__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.gk-breq__acts[data-mode="main"] .gk-breq__yes { margin-left: auto; min-width: 120px; }
+.gk-breq__acts[data-mode="main"] .gk-breq__yes { margin-inline-start: auto; min-width: 120px; }
 .gk-breq__why { width: 100%; margin: 0; font-size: 12.5px; font-weight: var(--gk-w-semibold); color: var(--gk-ink-2); }
 .gk-breq__reasons { width: 100%; }
 .gk-chip[aria-checked="true"] { background: var(--gk-selected, var(--gk-ink)); color: var(--gk-selected-ink, var(--gk-card)); border-color: var(--gk-selected, var(--gk-ink)); }

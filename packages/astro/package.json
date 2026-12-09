@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/astro",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Gecko UI Kit in Astro: one integration line for the CSS, islands that wake up after every page change, and an Astro component per piece.",
   "keywords": [
     "astro-integration",
@@ -37,19 +37,21 @@
     "./toolbar": {
       "types": "./toolbar.d.ts",
       "default": "./toolbar.js"
-    }
+    },
+    "./GeckoFonts.astro": "./GeckoFonts.astro"
   },
   "types": "./index.d.ts",
   "files": [
     "*.js",
     "*.d.ts",
+    "*.astro",
     "components/",
     "README.md"
   ],
   "dependencies": {
-    "@gecko-ui-kit/components": "^0.37.0",
-    "@gecko-ui-kit/motion": "^0.15.0",
-    "@gecko-ui-kit/tokens": "^0.7.0"
+    "@gecko-ui-kit/components": "^0.38.0",
+    "@gecko-ui-kit/motion": "^0.16.0",
+    "@gecko-ui-kit/tokens": "^0.8.0"
   },
   "peerDependencies": {
     "astro": ">=6.0.0",

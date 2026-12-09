@@ -9,7 +9,7 @@
   overflow-x: auto; overflow-y: hidden; margin: -4px; padding: 4px; scrollbar-width: thin; }
 .gk-hmap__body { display: grid; grid-template-columns: var(--gk-hm-lab) max-content; grid-template-rows: 16px auto; row-gap: 4px; width: max-content; }
 .gk-hmap__months { grid-column: 2; position: relative; height: 16px; }
-.gk-hmap__months span { position: absolute; top: 0; left: calc(var(--gk-c) * (var(--gk-hm-s, 14px) + var(--gk-hm-gap))); line-height: 16px; white-space: nowrap; }
+.gk-hmap__months span { position: absolute; top: 0; inset-inline-start: calc(var(--gk-c) * (var(--gk-hm-s, 14px) + var(--gk-hm-gap))); line-height: 16px; white-space: nowrap; }
 .gk-hmap__days { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, var(--gk-hm-s, 14px)); row-gap: var(--gk-hm-gap); }
 .gk-hmap__days span { line-height: var(--gk-hm-s, 14px); white-space: nowrap; overflow: visible; }
 .gk-hmap__grid { grid-column: 2; grid-row: 2; display: grid; row-gap: var(--gk-hm-gap); outline: none; }
@@ -25,7 +25,7 @@
 .gk-hmap__legend { display: inline-flex; align-items: center; gap: 3px; }
 .gk-hmap__legend span { margin: 0 4px; }
 .gk-hmap__legend i { width: 11px; height: 11px; border-radius: 3px; background: color-mix(in srgb, var(--gk-hm-c) var(--gk-p, 0%), var(--gk-hm-empty)); }
-.gk-hmap__tip { position: absolute; left: 0; top: 0; z-index: 3; padding: 6px 10px; border-radius: var(--gk-r-xs); background: var(--gk-ink); color: var(--gk-card); box-shadow: var(--gk-shadow-2);
+.gk-hmap__tip { position: absolute; inset-inline-start: 0; top: 0; z-index: 3; padding: 6px 10px; border-radius: var(--gk-r-xs); background: var(--gk-ink); color: var(--gk-card); box-shadow: var(--gk-shadow-2);
   font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); line-height: 1.35; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
 @container hmap (max-width: 440px) { .gk-hmap__scroll { --gk-hm-gap: 2px; --gk-hm-min: 8px; --gk-hm-lab: 26px; } }
 }

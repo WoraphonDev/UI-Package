@@ -4,7 +4,7 @@
    Each series sets --gk-c (its colour). Axis text uses --gk-fs-xs. */
 .gk-lc { position: relative; display: grid; gap: 12px; min-width: 0; font-size: var(--gk-fs-sm); }
 .gk-lc__legend { display: flex; flex-wrap: wrap; gap: 6px; }
-.gk-lc__key { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding: 0 11px 0 9px; border-radius: var(--gk-r-full); border: 1px solid var(--gk-line); background: var(--gk-card); color: var(--gk-ink-2); font: inherit; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+.gk-lc__key { display: inline-flex; align-items: center; gap: 7px; height: 28px; padding-block: 0; padding-inline: 9px 11px; border-radius: var(--gk-r-full); border: 1px solid var(--gk-line); background: var(--gk-card); color: var(--gk-ink-2); font: inherit; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
 .gk-lc__key i { width: 10px; height: 10px; border-radius: 3px; background: var(--gk-c); flex: none; transition: background .2s, box-shadow .2s; }
 .gk-lc__key:hover { border-color: var(--gk-line-2); }
 .gk-lc__key[aria-pressed="false"] { color: var(--gk-faint); background: transparent; border-style: dashed; }
@@ -29,7 +29,7 @@
 .gk-lc__s.gk-is-dim .gk-lc__dot { opacity: .3; }
 .gk-lc__cross { stroke: var(--gk-ink); stroke-opacity: .3; stroke-width: 1; stroke-dasharray: 3 3; opacity: 0; pointer-events: none; vector-effect: non-scaling-stroke; }
 .gk-lc__hd { fill: var(--gk-c); stroke: var(--gk-card); stroke-width: 2.5; pointer-events: none; vector-effect: non-scaling-stroke; }
-.gk-lc__tip { position: absolute; left: 0; top: 0; z-index: 2; display: grid; gap: 1px; min-width: 132px; max-width: min(240px, 80%); padding: 9px 11px; border-radius: var(--gk-r-sm); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-2); font-size: var(--gk-fs-sm); line-height: 1.6; pointer-events: none; opacity: 0; visibility: hidden; }
+.gk-lc__tip { position: absolute; inset-inline-start: 0; top: 0; z-index: 2; display: grid; gap: 1px; min-width: 132px; max-width: min(240px, 80%); padding: 9px 11px; border-radius: var(--gk-r-sm); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-2); font-size: var(--gk-fs-sm); line-height: 1.6; pointer-events: none; opacity: 0; visibility: hidden; }
 .gk-lc__tl { font-weight: var(--gk-w-bold); color: var(--gk-ink); margin-bottom: 3px; }
 .gk-lc__tr { display: flex; align-items: center; gap: 8px; color: var(--gk-ink-2); }
 .gk-lc__tr i { width: 8px; height: 8px; border-radius: 50%; background: var(--gk-c); flex: none; }

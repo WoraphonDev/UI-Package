@@ -21,7 +21,7 @@
 .gk-qty__add[hidden], .gk-qty__ctl[hidden] { display: none; }
 /* the face that is on its way out lies on top and lets clicks through */
 .gk-qty:not(.gk-is-open) .gk-qty__ctl, .gk-qty.gk-is-open .gk-qty__add { position: absolute; inset: 0; justify-content: center; pointer-events: none; }
-.gk-qty__add { gap: 7px; padding: 0 16px 0 13px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: inherit; transition: background-color .15s; }
+.gk-qty__add { gap: 7px; padding-block: 0; padding-inline: 13px 16px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: inherit; transition: background-color .15s; }
 .gk-qty__add:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
 .gk-qty__add svg { width: 16px; height: 16px; }
 .gk-qty__ctl { gap: 2px; padding: 3px; }

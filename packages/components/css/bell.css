@@ -3,8 +3,8 @@
 /* ---------- notification bell (bellBtn, bellSwitch) ----------
    --gk-nb-c: the "on" colour. --gk-nb-bg: the circle behind the bell; the slash's halo uses it too, so the slash
    cuts a clean gap through the bell. */
-.gk-nbell { --gk-nb-c: var(--gk-accent); --gk-nb-bg: color-mix(in srgb, var(--gk-ink) 7%, var(--gk-card)); display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px;
-  border: 1px solid var(--gk-line-2); border-radius: var(--gk-r-full); background: var(--gk-card); color: var(--gk-ink); font: inherit; text-align: left;
+.gk-nbell { --gk-nb-c: var(--gk-accent); --gk-nb-bg: color-mix(in srgb, var(--gk-ink) 7%, var(--gk-card)); display: inline-flex; align-items: center; gap: 12px; padding-block: 6px; padding-inline: 6px 18px;
+  border: 1px solid var(--gk-line-2); border-radius: var(--gk-r-full); background: var(--gk-card); color: var(--gk-ink); font: inherit; text-align: start;
   cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .25s, background-color .25s; }
 .gk-nbell:hover { background: var(--gk-card-2); }
 .gk-nbell[aria-checked="true"] { border-color: color-mix(in srgb, var(--gk-nb-c) 50%, var(--gk-line-2)); }

@@ -10,7 +10,7 @@
 .gk-pgn__roll > span { grid-area: 1 / 1; white-space: nowrap; }
 .gk-pgn__size { display: inline-flex; align-items: center; gap: 8px; color: var(--gk-muted); font-size: 13px; font-weight: var(--gk-w-label); white-space: nowrap; }
 .gk-pgn__sel { display: block; width: 84px; }
-.gk-pgn__bar { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+.gk-pgn__bar { display: flex; align-items: center; gap: 6px; margin-inline-start: auto; min-width: 0; }
 .gk-pgn--bare .gk-pgn__bar, .gk-pgn.gk-is-compact .gk-pgn__bar { margin: 0 auto; }
 .gk-pgn__arrow, .gk-pgn__num { min-width: var(--gk-pgn-size); height: var(--gk-pgn-size); border-radius: 10px; display: inline-grid; place-items: center; font-weight: var(--gk-w-strong); font-variant-numeric: tabular-nums; color: var(--gk-ink-2); transition: background .15s, color .2s .05s; }
 .gk-pgn__num { padding: 0 6px; }

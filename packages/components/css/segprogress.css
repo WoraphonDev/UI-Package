@@ -32,7 +32,7 @@
 .gk-sgp--jump .gk-sgp__bar { padding: 10px 0; margin: -10px 0; }
 .gk-sgp__hits { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--gk-sgp-n), minmax(0, 1fr)); gap: var(--gk-sgp-gap); }
 .gk-sgp__hit { position: relative; min-width: 0; padding: 0; border: 0; border-radius: var(--gk-r-xs); background: transparent; cursor: pointer; }
-.gk-sgp__hit::after { content: ""; position: absolute; left: -2px; right: -2px; top: 50%; height: calc(var(--gk-sgp-h) + 8px); transform: translateY(-50%); border-radius: var(--gk-r-pill); background: color-mix(in srgb, var(--gk-sgp-c) 14%, transparent); opacity: 0; transition: opacity var(--gk-dur-1); }
+.gk-sgp__hit::after { content: ""; position: absolute; inset-inline-start: -2px; inset-inline-end: -2px; top: 50%; height: calc(var(--gk-sgp-h) + 8px); transform: translateY(-50%); border-radius: var(--gk-r-pill); background: color-mix(in srgb, var(--gk-sgp-c) 14%, transparent); opacity: 0; transition: opacity var(--gk-dur-1); }
 .gk-sgp__hit:hover::after { opacity: 1; }
 .gk-sgp__hit:active::after { opacity: 1; background: color-mix(in srgb, var(--gk-sgp-c) 26%, transparent); }
 .gk-sgp__hit:focus-visible { outline: 2px solid var(--gk-focus, var(--gk-accent)); outline-offset: 0; }

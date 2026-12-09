@@ -11,7 +11,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, spinner } from '@gecko-ui-kit/components';
+import { esc, raw, spinner } from '@gecko-ui-kit/components';
 import { modal } from '../index.js';
 
 const MB = 1024 * 1024;
@@ -309,7 +309,7 @@ export const reportDialog = (opts = {}) => {
   };
 
   layer = modal({
-    title: esc(W.title), sub: W.sub ? esc(W.sub) : '', body, foot, anchor: o.anchor, words: { close: W.close },
+    title: raw(esc(W.title)), sub: W.sub ? raw(esc(W.sub)) : '', body: raw(body), foot: raw(foot), anchor: o.anchor, words: { close: W.close },
     onMount: run,
     onClose: () => { layer?.el?.__rptCleanup?.(); if (!sent && !layer?.el?.hasAttribute('data-busy')) resolve(null); },
   });

@@ -183,6 +183,19 @@ modal({ title: esc(user.name), body: html`<p>${review.text}</p>` })
   `empty()`, `field()`, the `body` of `swipeItem()`, an `attrs` string; in overlays, `toast(text)`, `popover(html)`
   and the `title`, `sub`, `body`, `foot` of `modal()`, `drawer()` and `confirm()`; in the shell, a page head's `sub`,
   `eyebrow` and `actions`. Pass user text to them through `esc()` or `html`.
+- **Strict mode for the overlays:** `strictHtml()` once at start, and a plain string given to `toast()`, `popover()`, a
+  tour step's `html`, a hover card's content, or the `title`, `sub`, `body`, `foot`, `head` of `modal()`, `drawer()` and
+  `confirm()` shows as text. It can never turn into markup, even if you forget `esc()`. Markup goes in only through
+  `html` or `raw()`:
+  ```js
+  import { strictHtml, html, raw } from '@gecko-ui-kit/components'
+  strictHtml()
+  toast(review.author)                                   // text, whatever the user typed
+  modal({ title: user.name, body: html`<p>${review.text}</p>${raw(meter(0.6))}` })
+  ```
+  Gecko's own overlays (menus, dropdowns, confirm buttons, the filter bar, report and share dialogs) keep working.
+  The builders (`card()`, `btn()`…) still return plain strings, so wrap them in `raw()` before handing them to an
+  overlay in strict mode. React and Vue already pass text as text.
 
 ## Forms: `form()` (check and send)
 Wire a `<form>` you wrote in plain HTML (booking, new listing, ID check). It checks every field, puts each message

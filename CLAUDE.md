@@ -51,6 +51,11 @@ tandem/        the original demo app (reference only, not a package)
     `hydrate()` can load each piece as its own small file.
 - **Strict CSP:** never write `style="…"` into HTML in a package (`check:packages` fails); use `styleAttr(css)` from
   motion (it becomes `data-gk-css` when `strictCsp()` is on), or set styles from JS (`el.style.setProperty`).
+- **Right-to-left:** write CSS with logical properties (`margin-inline-start`, `padding-inline`, `inset-inline-end`,
+  `text-align: start`, `border-start-start-radius`), never `left` / `right` / `margin-left`…, except `left: 50%` for
+  centring. A sideways motion that must mirror checks `isRtl(el)` from motion.
+- **Strict HTML:** Gecko's own markup handed to an overlay (`modal`, `drawer`, `popover`, `toast`…) goes through `raw()`
+  from components, so it still works when an app turns on `strictHtml()`; user text goes through `esc()` / `html```.
 - **Every new piece also gets** (on top of the React / Vue parts below):
   - its type in the package's `index.d.ts` (`check:packages` fails on an export with no type; `npm run check:types`
     type-checks `scripts/types/sample.ts`);

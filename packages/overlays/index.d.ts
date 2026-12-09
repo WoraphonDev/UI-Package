@@ -1,11 +1,14 @@
 /* Types for @gecko-ui-kit/overlays (hand-written; checked by npm run check:types).
    Every overlay goes into one layer host and is tracked in `stack`, so Esc / closeTop() closes the newest one. */
 import type { IconName } from '@gecko-ui-kit/icons';
+import type { Html } from '@gecko-ui-kit/components';
 
 /** An element or a selector (the first match is used). */
 export type Target = string | Element | null | undefined;
 /** HTML string, or an element that is moved inside. */
-export type Content = string | Node;
+/** HTML (a string, or html`` / raw() from components), or an element that is moved inside. With strictHtml() on, a
+ *  plain string shows as text. */
+export type Content = Html | Node;
 type Fn = (...args: any[]) => any;
 
 /** One open overlay in `stack`. */
@@ -72,10 +75,11 @@ export function dropdowns(root?: ParentNode, options?: { size?: '' | 'sm' }): Dr
 /* ---------- modal / drawer / confirm ---------- */
 
 export interface ModalOptions {
-  title?: string;
-  sub?: string;
-  body?: string;
-  foot?: string;
+  /** HTML (text with strictHtml() on); html`` escapes user text in it. */
+  title?: Html;
+  sub?: Html;
+  body?: Html;
+  foot?: Html;
   /** It zooms out of this element. */
   anchor?: Element;
   size?: '' | 'sm' | 'lg';
@@ -85,12 +89,12 @@ export interface ModalOptions {
 }
 /** A dialog that zooms out of the anchor; a bottom sheet on phones. */
 export function modal(options?: ModalOptions): Layer;
-export interface ConfirmOptions { title?: string; body?: string; ok?: string; cancel?: string; danger?: boolean; anchor?: Element }
+export interface ConfirmOptions { title?: Html; body?: Html; ok?: string; cancel?: string; danger?: boolean; anchor?: Element }
 /** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → true when confirmed. */
 export function confirm(options?: ConfirmOptions): Promise<boolean>;
 export interface DrawerOptions extends Omit<ModalOptions, 'anchor' | 'size'> {
   /** Extra HTML in the head, under the title. */
-  head?: string;
+  head?: Html;
   side?: 'right' | 'left';
 }
 /** A panel that slides in from the side; a bottom sheet on phones. */
@@ -110,7 +114,7 @@ export interface ToastOptions {
   undoneText?: string;
 }
 /** toast('Saved', { undo, tone, icon, duration }) → close() */
-export function toast(text: string, options?: ToastOptions): () => void;
+export function toast(text: Html, options?: ToastOptions): () => void;
 /** Call once: any element with data-tip="Text" shows a tooltip. */
 export function initTips(options?: { selector?: string }): void;
 

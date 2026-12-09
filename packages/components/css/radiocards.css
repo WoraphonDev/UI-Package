@@ -37,10 +37,9 @@
 .gk-rcard__price { flex: none; font-size: var(--gk-fs); font-weight: var(--gk-w-bold); color: var(--gk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gk-rcards--grid .gk-rcard { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; }
 .gk-rcards--grid .gk-rcard__icon { align-self: flex-start; }
-.gk-rcards--grid .gk-rcard__mark { position: absolute; top: 14px; right: 14px; }
-.gk-rcards--grid .gk-rcard:not(.gk-rcard--icon) .gk-rcard__text { padding-right: 30px; }
+.gk-rcards--grid .gk-rcard__mark { position: absolute; top: 14px; inset-inline-end: 14px; }
+.gk-rcards--grid .gk-rcard:not(.gk-rcard--icon) .gk-rcard__text { padding-inline-end: 30px; }
 .gk-rcards--grid .gk-rcard__price { margin-top: auto; font-size: var(--gk-fs-md); }
-[dir="rtl"] .gk-rcards--grid .gk-rcard__mark { right: auto; left: 14px; }
 .gk-rcards--still .gk-rcard, .gk-rcards--still .gk-rcard__mark, .gk-rcards--still .gk-rcard__mark::before, .gk-rcards--still .gk-rcard__mark svg, .gk-rcards--still .gk-rcard__icon { transition: none; }
 .gk-rcards--still .gk-rcard:active { transform: none; }
 @media (prefers-reduced-motion: reduce) {

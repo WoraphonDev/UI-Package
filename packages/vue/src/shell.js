@@ -14,7 +14,7 @@ import { defineComponent, ref, reactive, computed, watch, nextTick, provide, inj
 import * as M from '@gecko-ui-kit/motion';
 import { g, D, RM, $$, localized } from '@gecko-ui-kit/motion';
 import * as O from '@gecko-ui-kit/overlays';
-import { esc } from '@gecko-ui-kit/components';
+import { esc, raw } from '@gecko-ui-kit/components';
 import { h, ANY, Icon, iconNode, useModel, modelProps } from './core.js';
 import { Avatar } from './basics.js';
 
@@ -628,8 +628,8 @@ export const AppShell = defineComponent({
       const list = [['⌘ K or /', w.search], ['[', w.toggleRail], ['?', w.thisList], ['Esc', w.close], ...(k || []).map((x) => [x.key, x.label])];
       O.bindEscape();
       O.modal({
-        title: esc(w.shortcuts), size: 'sm',
-        body: `<dl class="gk-keys">${list.map(([kk, v]) => `<dt>${String(kk).split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,
+        title: raw(esc(w.shortcuts)), size: 'sm',
+        body: raw(`<dl class="gk-keys">${list.map(([kk, v]) => `<dt>${String(kk).split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${esc(x)}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`),
         onMount: (el) => M.slide(el.querySelectorAll('dt, dd'), { y: 6, stagger: 0.015 }),
       });
     };
