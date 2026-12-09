@@ -3,6 +3,7 @@
    See kit.js for the page definition format. */
 import { M, C, O, icon, esc, people, lorem, q } from '../../kit.js';
 import { lit, tlFmt, tlDay, puArt, tabsOf, watch, pressed, labelOf, say, loadTone } from './shared.js';
+import { image } from './image.js';
 
 const pLit = (p) => `{ name: ${q(p.name)}, ini: ${q(p.ini)}, tone: ${q(p.tone)} }`;
 
@@ -708,6 +709,7 @@ const baCard = (theme, th) => `<div class="cp-ba-card" data-theme="${theme}" ine
   + `<div class="cp-ba-card__btns">${C.btn(th ? 'ส่งข้อความ' : 'Message', { size: 'sm', icon: 'chat' })}${C.btn(th ? 'ดูโปรไฟล์' : 'View profile', { size: 'sm', variant: 'primary' })}</div></div></div>`;
 
 export default {
+  image,
   /* ======================================================================= data › tag */
   tag: {
     title: 'Tag',

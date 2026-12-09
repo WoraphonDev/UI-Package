@@ -10,6 +10,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from './core.js';
+import { imgSrc } from './img.js';
 import { likeBtn, likeButton } from './like.js';
 import { takeOver, own } from './util.js';
 
@@ -65,7 +66,7 @@ export const sellerBadge = (opts = {}) => {
   const W = W_(o), card = o.layout === 'card';
   const lvl = o.level ? (W.levels[o.level] ?? String(o.level)) : '';
   const avatar = o.photo
-    ? `<img class="gk-slr__img" src="${esc(o.photo)}" alt="" loading="lazy" decoding="async">`
+    ? `<img class="gk-slr__img" ${imgSrc(o.photo, { widths: [48, 96, 160], sizes: card ? '80px' : '44px' })} alt="" loading="lazy" decoding="async">`
     : av({ name: o.name, ini: o.initials || undefined, tone: o.tone }, card ? 'lg' : '').replace(/ title="[^"]*"/, '');
   const tick = o.verified ? `<span class="gk-slr__ok" tabindex="0" role="img" aria-label="${esc(W.verified)}: ${esc(W.verifiedHint)}" data-hint="${esc(W.verifiedHint)}">${SEAL}<span class="gk-slr__oktx" aria-hidden="true">${esc(W.verified)}</span></span>` : '';
   const name = o.href ? `<a class="gk-slr__name" href="${esc(o.href)}">${esc(o.name)}</a>` : `<b class="gk-slr__name">${esc(o.name)}</b>`;

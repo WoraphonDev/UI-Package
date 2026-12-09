@@ -1,6 +1,7 @@
 /* Getting started pages. Each key is a sub-page id from nav.js. See kit.js for the definition format. */
 import { M, C, O, icon, esc, people, codeBlock } from '../kit.js';
 import { server } from './start-server.js';
+import { seo } from './start-seo.js';
 import th from '../../packages/components/locales/th.js';
 import zh from '../../packages/components/locales/zh.js';
 import ru from '../../packages/components/locales/ru.js';
@@ -141,6 +142,7 @@ const applyTheme = (stage, c) => {
 
 export default {
   server,
+  seo,
   /* ================= Introduction ================= */
   intro: {
     title: 'Introduction',
@@ -378,9 +380,9 @@ npm run dev` },
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.5/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.13/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.32/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.13/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.6/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.33/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.14/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.7/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.5/page.css">
 
@@ -392,9 +394,9 @@ npm run dev` },
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.5/index.js",
       "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.13/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.32/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.13/index.js",
-      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.6/index.js"
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.33/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.14/index.js",
+      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.7/index.js"
     }
   }
   </script>

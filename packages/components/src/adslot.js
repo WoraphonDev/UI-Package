@@ -12,6 +12,7 @@
 import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
+import { imgSrc } from './img.js';
 import { sig, takeOver, own } from './util.js';
 
 const WORDS = localized('adSlot', { ad: 'Ad', sponsored: 'Sponsored', loading: 'Loading ad', advertise: 'Advertise here', advertiseSub: 'Your brand in front of people ready to rent' });
@@ -87,7 +88,7 @@ export const adSlot = (el, opts = {}) => {
       const inner = `<span class="gk-ad__house-ic">${icon('sparkle')}</span><b>${esc(c.text || W.advertise)}</b>${(c.sub ?? W.advertiseSub) ? `<small>${esc(c.sub ?? W.advertiseSub)}</small>` : ''}`;
       return c.href ? `<a class="gk-ad__house" ${linkAttrs(c.href)}>${inner}</a>` : `<div class="gk-ad__house">${inner}</div>`;
     }
-    const img = c.image ? `<img src="${esc(c.image)}" alt="${esc(c.alt ?? c.title ?? '')}" decoding="async">` : '';
+    const img = c.image ? `<img ${imgSrc(c.image, { sizes: c.sizes || '(max-width: 760px) 100vw, 760px' })} alt="${esc(c.alt ?? c.title ?? '')}" decoding="async">` : '';
     const body = kind === 'infeed'
       ? `<span class="gk-ad__media">${img}</span><span class="gk-ad__body">${c.brand ? `<small>${esc(c.brand)}</small>` : ''}${c.title ? `<b>${esc(c.title)}</b>` : ''}${c.text ? `<span>${esc(c.text)}</span>` : ''}${c.cta ? `<span class="gk-ad__cta">${esc(c.cta)}${icon('arrowR')}</span>` : ''}</span>`
       : img || `<span class="gk-ad__text">${c.title ? `<b>${esc(c.title)}</b>` : ''}${c.text ? `<span>${esc(c.text)}</span>` : ''}</span>`;

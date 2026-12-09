@@ -11,6 +11,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
+import { imgSrc } from './img.js';
 import { clamp, given, uid, speak, takeOver, own } from './util.js';
 
 const KINDS = [
@@ -78,7 +79,7 @@ export const inspectPins = (el, opts = {}) => {
 
   /* ---------- drawing ---------- */
   const build = () => {
-    const bg = o.image ? `<img class="gk-ip__img" src="${esc(o.image)}" alt="${esc(o.alt ?? '')}" draggable="false">` : `<div class="gk-ip__bg">${typeof o.backdrop === 'string' ? o.backdrop : ''}</div>`;
+    const bg = o.image ? `<img class="gk-ip__img" ${imgSrc(o.image, { sizes: '(max-width: 760px) 100vw, 760px' })} alt="${esc(o.alt ?? '')}" draggable="false">` : `<div class="gk-ip__bg">${typeof o.backdrop === 'string' ? o.backdrop : ''}</div>`;
     el.innerHTML = `<div class="gk-ip${o.readOnly ? ' gk-ip--ro' : ''}${o.list ? '' : ' gk-ip--nolist'}"><div class="gk-ip__wrap"><div class="gk-ip__main">`
       + `<div class="gk-ip__pic${o.image ? '' : ' gk-ip__pic--box'}" tabindex="0" role="group" aria-label="${esc(W.label)}"${o.readOnly ? '' : ` aria-describedby="${hid}"`}${o.image ? '' : ` style="aspect-ratio:${esc(String(o.ratio))}"`}>${bg}<div class="gk-ip__layer"></div></div>`
       + `<div class="gk-ip__panel" hidden></div></div>`

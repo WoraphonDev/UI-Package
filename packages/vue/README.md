@@ -93,6 +93,37 @@ setLocale('th', th, thOverlays, thShell)   // also sets <html lang="th">; dates 
 - A component's own `words` prop still wins. `addWords({ shell: { more: '…' } })` changes a few; `getLocale()` reads it.
 - Components already on screen keep their words until they draw again; switch before the app renders.
 
+## Images: `<Img>` and an image loader
+```vue
+<script setup>
+import { Img, setImageLoader, loaders } from '@gecko-ui-kit/vue'
+setImageLoader(loaders.cloudflare())       // once, e.g. in a Nuxt plugin (listing cards, seller badges… use it too)
+</script>
+
+<Img src="/photos/cb500x.jpg" alt="Honda CB500X" :width="800" :height="600" sizes="(max-width: 640px) 100vw, 400px" priority />
+```
+The same props as `img()` from components. Already using `@nuxt/image`? Keep it for your own photos; set the loader
+anyway so the kit's cards use your image service.
+
+## SEO: page metadata and JSON-LD (Nuxt)
+```vue
+<script setup>
+import { toNuxtHead } from '@gecko-ui-kit/vue'
+import { schema } from '@gecko-ui-kit/components'
+const { data: item } = await useFetch(`/api/items/${useRoute().params.id}`)
+useHead(() => toNuxtHead({
+  title: item.value.title, siteName: 'My Shop', description: item.value.summary,
+  image: { src: item.value.photos[0], width: 1200, height: 630 },
+  canonical: `https://example.com/rent/${item.value.id}`,
+  jsonld: [schema.product({ ...item.value, currency: 'THB' }), schema.breadcrumbs([['Home', 'https://example.com/'], [item.value.title]])],
+}))
+</script>
+```
+- `toNuxtHead(meta)` gives `{ title, meta, link, script }` for `useHead()`, from the same meta as `metaTags()` in
+  `@gecko-ui-kit/components` (title, siteName, description, image, canonical, alternates, noindex, jsonld…).
+- `<JsonLd :data="schema.product(item)" />` writes the structured data inside a page instead; safe for text typed by
+  users. Stars are added only with a rating and a review count.
+
 ## Fit it into an app that already has its own look
 
 - **Nothing clashes.** Every class Gecko draws starts with `gk-` (`gk-btn`, `gk-card`, `gk-is-open`) and every CSS

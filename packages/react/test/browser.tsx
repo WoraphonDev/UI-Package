@@ -92,7 +92,9 @@ async function checkAll(names?: string[]) {
     for (let waited = 0; left.length && waited < 1500; waited += 100) { await sleep(100); left = visibleOutside(false); }
     left = visibleOutside(true);
     if (left.length) report('left on screen after unmount: ' + [...new Set(left)].slice(0, 5).join(' '));
-    if (sec.childElementCount) report('section not empty after unmount');
+    // React 19 writes <link rel="preload"> for a high-priority image into the server HTML (in a real page it lands in
+    // <head>, here in the section) and leaves it there on purpose: that one is React's, not the component's
+    if ([...sec.children].some((c) => !c.matches('link[rel="preload"]'))) report('section not empty after unmount');
     sec.classList.remove('gk-is-on');
   }
   current = '(page)';

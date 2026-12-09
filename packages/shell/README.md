@@ -100,6 +100,31 @@ app.on('error', (error, route) => report(error))
   `/app/index.html`.
 - Without a `404` page an unknown address opens the start page, as before.
 
+### Title, description and sharing tags per page
+```js
+import { schema } from '@gecko-ui-kit/components'
+
+createShell({
+  brand: { name: 'My Shop' },                 // titles end with " · My Shop" (or titleSuffix)
+  meta: { description: 'Rent from people near you', image: '/share.jpg' },   // site defaults
+  pages: {
+    'rent/:id': {
+      head: (sub, app, r) => ({ title: bikes[r.params.id].name }),
+      meta: (r) => ({                          // an object, or a function of the route
+        description: bikes[r.params.id].summary,
+        image: bikes[r.params.id].photos[0],
+        canonical: 'https://example.com' + r.path,
+        jsonld: schema.product({ ...bikes[r.params.id], currency: 'THB' }),
+      }),
+    },
+  },
+})
+```
+On every page change the shell writes `<title>`, the description, the Open Graph / X tags and the JSON-LD into
+`<head>` with `setMeta()` from `@gecko-ui-kit/components` (it changes only its own tags and puts the app's back).
+Search engines that run JavaScript read them; for the best results, also write them on the server with
+`metaTags()` (see the components README, "SEO: meta tags and JSON-LD"). Without `meta` only the title changes.
+
 ## Phone apps (PWA, Capacitor)
 The frame works as a phone app made from the web page: a PWA (added to the home screen) or the same site wrapped by
 Capacitor for the App Store and Play Store. To run edge to edge under the notch and home bar, add `viewport-fit=cover`:

@@ -20,6 +20,7 @@ const WORDS = localized('listingGrid', {
 /**
  * const feed = listingGrid(el, {
  *   items: [],                  // listings already on hand (they count as page 1); each one is listingCard() options
+ *   priority: 0,                // the first n cards load their photo at once (the ones seen without scrolling)
  *   load: (page) => Promise<items[]>,   // the next page (1, 2, 3…; 2 first when items were given). [] = the end
  *   auto: true,                 // load when the end comes near (false = a "Load more" button)
  *   margin: '400px',            // how near the end before loading
@@ -61,7 +62,7 @@ export const listingGrid = (el, opts = {}) => {
   let items = [], cards = [], ads = [], page = 0, adCount = 0, loading = false, done = !o.load, failed = false, io = null, ticket = 0;
 
   const say = (t) => speak(sr, t);
-  const cardHTML = (it, i) => (o.render ? o.render(it, i) : listingCard({ layout: row ? 'row' : 'grid', ...o.card, ...it }));
+  const cardHTML = (it, i) => (o.render ? o.render(it, i) : listingCard({ layout: row ? 'row' : 'grid', ...o.card, ...(i < (+o.priority || 0) ? { priority: true } : null), ...it }));
   /** Is there an ad after the n-th card (1-based)? */
   const adAfter = (n) => {
     const first = Math.max(1, Math.round(+o.adFirst) || 1), every = Math.max(0, Math.round(+o.adEvery) || 0);

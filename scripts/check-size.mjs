@@ -31,6 +31,8 @@ const APPS = [
   ['components: listing grid', "import { listingGrid } from '@gecko-ui-kit/components'; listingGrid(document.body, {});", 20_000],
   ['components: bindAll (wires every control)', "import { bindAll } from '@gecko-ui-kit/components'; bindAll(document);", 34_000],
   ['components: hydrate() (before any piece loads)', "import { hydrate } from '@gecko-ui-kit/components'; hydrate(document);", 6_000, { split: true }],
+  ['components: img() + a loader', "import { img, setImageLoader, loaders } from '@gecko-ui-kit/components'; setImageLoader(loaders.cloudflare()); console.log(img({ src: '/a.jpg', width: 400 }));", 2_500],
+  ['components: metaTags + schema', "import { metaTags, setMeta, schema } from '@gecko-ui-kit/components'; setMeta({}); console.log(metaTags({ jsonld: schema.product({}) }));", 4_000],
   ['motion: one helper', "import { rise } from '@gecko-ui-kit/motion'; rise('.x');", 1_500],
   ['icons: icon()', "import { icon } from '@gecko-ui-kit/icons'; console.log(icon('star'));", 6_000],
   ['overlays: toast', "import { toast } from '@gecko-ui-kit/overlays'; toast('Saved');", 40_000],

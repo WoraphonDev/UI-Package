@@ -2,7 +2,7 @@
 /* Markup pieces from @gecko-ui-kit/components as React components: they draw the same HTML as the
    vanilla builders (btn(), tag(), card()…), so the same CSS styles them. Progress bits (Meter, Ring, Steps,
    Bars) animate with the motion helpers from @gecko-ui-kit/motion when they appear and when the value changes. */
-import { forwardRef, useRef, useState } from 'react';
+import { forwardRef, useRef, useState, version as REACT_VERSION } from 'react';
 import * as M from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
 import { h, cx, iconNode, useMotion, useControllable, useIsoLayoutEffect } from './core.js';
@@ -302,5 +302,28 @@ export const Textarea = forwardRef(function Textarea({ autoGrow = false, size, c
     style: maxLines ? { resize: 'none', ...style } : style,
     onInput: (e) => { onInput?.(e); fit(); },
     className: cx('gk-input', size && 'gk-input--' + size, className),
+  });
+});
+
+/* ---------- image ---------- */
+// React 19 knows fetchPriority; React 18 only passes the lowercase attribute through without a warning
+const FETCH_PRIORITY = /^18\./.test(REACT_VERSION || '') ? 'fetchpriority' : 'fetchPriority';
+/**
+ * <Img src="/bikes/cb500x.jpg" alt="Honda CB500X" width={800} height={600} sizes="(max-width: 640px) 100vw, 400px" priority />
+ * Same markup as img({ src, alt, width, height, ratio, sizes, widths, priority, placeholder, fit, quality, loader }):
+ * keeps its space, loads lazily, and with setImageLoader(loaders.cloudflare()) gets a srcset.
+ */
+export const Img = forwardRef(function Img({ src, alt = '', width, height, ratio, sizes, widths, priority = false, placeholder, fit, quality, loader, className, style, ...rest }, ref) {
+  const w = +width || 0, hh = +height || 0;
+  const offer = widths || (w ? [w, w * 2, ...C.IMG_WIDTHS.filter((x) => x > w && x < w * 2)].sort((a, b) => a - b) : undefined);
+  const v = C.imgSet(src, { widths: offer, sizes: sizes || (w ? `(max-width: ${w}px) 100vw, ${w}px` : ''), quality, ...(loader !== undefined ? { loader } : null) });
+  const st = { ...style };
+  if (has(ratio)) st.aspectRatio = String(ratio);
+  if (has(fit)) st.objectFit = fit;
+  if (has(placeholder)) st.background = /^(data:|https?:|\/)/.test(placeholder) ? `center/cover no-repeat url("${String(placeholder).replace(/["\\]/g, '')}")` : placeholder;
+  return h('img', {
+    ref, ...rest, className: cx('gk-img', className), src: v.src, ...(v.srcset ? { srcSet: v.srcset, sizes: v.sizes || undefined } : null),
+    alt, width: w || undefined, height: hh || undefined, style: Object.keys(st).length ? st : undefined,
+    ...(priority ? { loading: 'eager', [FETCH_PRIORITY]: 'high' } : { loading: 'lazy', decoding: 'async' }),
   });
 });

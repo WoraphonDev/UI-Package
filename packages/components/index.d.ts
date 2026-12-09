@@ -274,7 +274,11 @@ export interface ListingCardOptions {
   id?: string;
   href?: string;
   title?: string;
-  photos?: Array<string | { src: string; alt?: string }>;
+  photos?: Array<string | { src: string; alt?: string; width?: number; height?: number; widths?: number[] }>;
+  /** The first card(s) at the top of a page: the first photo loads at once. */
+  priority?: boolean;
+  /** How wide the photo shows (with setImageLoader the browser picks the file). */
+  sizes?: string;
   price?: number | string;
   unit?: string;
   rating?: number | null;
@@ -2603,6 +2607,8 @@ export function adSlot(el: Target, options?: AdSlotOptions): AdSlotHandle | null
 export interface ListingGridOptions {
   /** listings already on hand (they count as page 1); each one is listingCard() options */
   items?: any[];
+  /** the first n cards load their photo at once (the ones seen without scrolling) */
+  priority?: number;
   /** the next page (1, 2, 3…; 2 first when items were given). [] = the end */
   load?: Fn;
   /** load when the end comes near (false = a "Load more" button) */
@@ -3258,3 +3264,157 @@ export interface Islands {
 }
 /** Bring HTML drawn on a server to life: build every [data-gk] piece inside root. */
 export function hydrate(root?: ParentNode, options?: HydrateOptions): Islands;
+
+/* ---------- images (src/img.js) ---------- */
+/** Turns an image address into one the image service resizes: ({ src, width, quality }) → URL. */
+export type ImageLoader = (args: { src: string; width: number; quality?: number }) => string;
+export interface ImgSetOptions {
+  /** The files to offer (default IMG_WIDTHS). */
+  widths?: number[];
+  /** How wide the image shows, e.g. '(max-width: 640px) 100vw, 400px'. */
+  sizes?: string;
+  quality?: number;
+  /** Per image; default: the one from setImageLoader(). null turns it off. */
+  loader?: ImageLoader | null;
+  /** Leave out widths above this. */
+  max?: number;
+}
+export interface ImgOptions extends Omit<ImgSetOptions, 'max'> {
+  src: string;
+  /** '' marks a decorative image. */
+  alt?: string;
+  /** The file's size in pixels: keeps its space before it loads. */
+  width?: number | string;
+  height?: number | string;
+  /** '4/3' when width and height come from CSS. */
+  ratio?: string | number;
+  /** The page's main photo: load at once, high priority. */
+  priority?: boolean;
+  /** A colour or a tiny picture (data: URL) shown until the photo arrives. */
+  placeholder?: string;
+  fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+  cls?: string;
+  attrs?: string;
+}
+/** Widths offered when none are given. */
+export const IMG_WIDTHS: number[];
+/** One image CDN for every image of the kit (listing cards, seller badge, lightbox…). null turns it off. */
+export function setImageLoader(loader: ImageLoader | null): void;
+export function getImageLoader(): ImageLoader | null;
+/** Ready-made loaders. */
+export const loaders: {
+  /** Cloudflare Image Resizing: /cdn-cgi/image/width=…,format=auto/<src>. */
+  cloudflare(options?: { zone?: string; fit?: string; format?: string }): ImageLoader;
+  /** imgix (w, q, auto=format). */
+  imgix(options?: { domain?: string }): ImageLoader;
+  /** Any service that reads the width (and quality) from query parameters. */
+  query(options?: { width?: string; quality?: string; extra?: Record<string, string | number> }): ImageLoader;
+};
+/** '<img class="gk-img" …>': keeps its space, loads lazily, srcset with a loader. */
+export function img(options: ImgOptions | string): string;
+/** 'src="…" srcset="…" sizes="…"' for your own <img> (only src without a loader). */
+export function imgSrc(src: string, options?: ImgSetOptions): string;
+/** The plain values, for setting them from JS. */
+export function imgSet(src: string, options?: ImgSetOptions): { src: string; srcset: string; sizes: string };
+/** <link rel="preload"> for the page's main photo, for <head>. */
+export function imgPreload(options: ImgOptions | string): string;
+
+/* ---------- SEO (src/seo.js) ---------- */
+
+/** A schema.org object for JSON-LD (what schema.* returns, or your own). */
+export type JsonLdData = Record<string, unknown>;
+export interface MetaImage { src: string; width?: number; height?: number; alt?: string }
+export interface Meta {
+  /** The page's own title; <title> adds titleSuffix (default ' · ' + siteName). */
+  title?: string;
+  siteName?: string;
+  titleSuffix?: string;
+  description?: string;
+  /** The one address of this page (also og:url unless url is given). */
+  canonical?: string;
+  url?: string;
+  type?: 'website' | 'product' | 'article' | (string & {});
+  /** The picture shown when the link is shared. */
+  image?: string | MetaImage;
+  robots?: string;
+  /** Keep the page out of search results (robots: noindex, nofollow). */
+  noindex?: boolean;
+  /** The same page in other languages: { th: url, en: url, 'x-default': url }. */
+  alternates?: Record<string, string>;
+  /** og:locale, e.g. 'th-TH'; default: getLocale() when setLocale() was called. */
+  locale?: string;
+  twitter?: { site?: string; card?: 'summary' | 'summary_large_image' };
+  jsonld?: JsonLdData | JsonLdData[];
+}
+export interface MetaTag { tag: 'title' | 'meta' | 'link' | 'script'; key: string; attrs?: Record<string, string>; text?: string }
+/** The <head> tags as HTML, for a server (Astro: <Fragment set:html={metaTags(meta)} />). */
+export function metaTags(meta: Meta): string;
+/** The same tags as a list (to build them your own way). */
+export function metaList(meta: Meta): MetaTag[];
+/** Update document.title and the head tags in the browser; changes only its own tags. */
+export function setMeta(meta: Meta): void;
+/** One <script type="application/ld+json">, safe for text typed by users. */
+export function jsonLd(data: JsonLdData): string;
+export interface ProductSchemaOptions {
+  name?: string;
+  /** listingCard() style: title, photos, href, id. */
+  title?: string;
+  photos?: Array<string | { src: string; alt?: string }>;
+  image?: string | string[];
+  href?: string;
+  url?: string;
+  id?: string | number;
+  sku?: string;
+  description?: string;
+  brand?: string | Record<string, unknown>;
+  category?: string;
+  price?: number | string | null;
+  /** ISO 4217, e.g. 'THB'. */
+  currency?: string;
+  /** hour · day · night · week · month · year, or a UN/CEFACT code like 'DAY'. */
+  unit?: string;
+  /** 'InStock' (default with a price), 'OutOfStock', 'PreOrder'… or a full schema.org URL. */
+  availability?: string;
+  priceValidUntil?: string;
+  seller?: string | Record<string, unknown>;
+  /** Stars and how many reviews; both are needed for aggregateRating. */
+  rating?: number | null;
+  reviews?: number;
+  reviewCount?: number;
+  reviewList?: ReviewSchemaOptions | ReviewSchemaOptions[];
+  /** Another schema.org type than Product, e.g. 'Car' or 'Vehicle'. */
+  type?: string;
+  [key: string]: unknown;
+}
+export interface ReviewSchemaOptions {
+  author?: string | Record<string, unknown>;
+  rating?: number;
+  best?: number;
+  body?: string;
+  text?: string;
+  title?: string;
+  name?: string;
+  date?: string | Date;
+  item?: string | JsonLdData;
+}
+export interface OrganizationSchemaOptions {
+  name: string;
+  url?: string;
+  logo?: string;
+  description?: string;
+  sameAs?: string[];
+  phone?: string;
+  telephone?: string;
+  email?: string;
+  address?: string | { street?: string; city?: string; region?: string; postcode?: string; country?: string };
+  /** e.g. 'LocalBusiness'. */
+  type?: string;
+}
+export const schema: {
+  product(options: ProductSchemaOptions): JsonLdData;
+  breadcrumbs(items: Array<[string, string?] | { name?: string; label?: string; url?: string; href?: string }>): JsonLdData;
+  review(options: ReviewSchemaOptions): JsonLdData;
+  faq(items: Array<[string, string] | { q?: string; a?: string; question?: string; answer?: string }>): JsonLdData;
+  organization(options: OrganizationSchemaOptions): JsonLdData;
+  website(options: { name: string; url: string; search?: string; lang?: string }): JsonLdData;
+};

@@ -13,5 +13,8 @@ export * from './src/motion.js';
 export * from './src/effects.js';
 export * from './src/overlays.js';
 export * from './src/shell.js';
+export * from './src/seo.js';
 /* one switch for every built-in text: setLocale('th', th, …) — see the README, "Thai / other languages" */
 export { setLocale, getLocale, addWords } from '@gecko-ui-kit/motion';
+/** one image CDN for every photo: setImageLoader(loaders.cloudflare()) — see the README, "Images" */
+export { setImageLoader, loaders } from '@gecko-ui-kit/components';

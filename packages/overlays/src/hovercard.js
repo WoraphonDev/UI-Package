@@ -8,7 +8,7 @@
    just appears and goes. */
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '@gecko-ui-kit/components';
+import { esc, imgSrc } from '@gecko-ui-kit/components';
 import { stack, host, clamp } from './layers.js';
 
 let uid = 0;
@@ -19,7 +19,7 @@ let uid = 0;
  */
 export const hoverCardHTML = ({ title = '', sub = '', image = '', initials = '', tone = 'indigo', body = '', meta = [], cover = '' } = {}) =>
   `${cover ? `<div class="gk-hcard__cover" style="background-image:url('${esc(cover)}')"></div>` : ''}<div class="gk-hcard__head">`
-  + (image ? `<img class="gk-hcard__img" src="${esc(image)}" alt="">` : `<span class="gk-av gk-av--lg gk-av--${esc(tone)}">${esc(initials || title.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>`)
+  + (image ? `<img class="gk-hcard__img" ${imgSrc(image, { widths: [64, 128, 256], sizes: '64px' })} alt="">` : `<span class="gk-av gk-av--lg gk-av--${esc(tone)}">${esc(initials || title.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>`)
   + `<span class="gk-hcard__who"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`
   + (body ? `<p class="gk-hcard__body">${esc(body)}</p>` : '')
   + (meta.length ? `<dl class="gk-hcard__meta">${meta.map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '');

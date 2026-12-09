@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react';
 import {
-  Button, IconButton, Spinner, Tag, Badge, Avatar, AvatarGroup, Cell, Card, CardHead, Kpi, Empty, Table,
-  Meter, Ring, Steps, Bars, Field, Input, Textarea,
+  Button, IconButton, Spinner, Img, Tag, Badge, Avatar, AvatarGroup, Cell, Card, CardHead, Kpi, Empty, Table,
+  Meter, Ring, Steps, Bars, Field, Input, Textarea, JsonLd, toNextMetadata,
 } from '@gecko-ui-kit/react';
+import { schema } from '@gecko-ui-kit/components';
 import type { Fixture } from './fixture';
 
 type Log = (...a: unknown[]) => void;
@@ -94,6 +95,21 @@ export default [
       if (!a.matches('.gk-orb.gk-orb--accent[role="status"]') || a.querySelector('.gk-orb__sr')?.textContent !== 'Loading…' || !a.querySelector('.gk-orb__dial > .gk-orb__spin')) return 'default markup differs from spinner()';
       if (!b.matches('.gk-orb--good.gk-orb--stack') || b.style.fontSize !== '36px' || b.style.getPropertyValue('--gk-orb-speed') !== '2s' || b.querySelector('.gk-orb__label')?.textContent !== 'Loading bookings…') return 'options not applied';
       if (c.getAttribute('aria-hidden') !== 'true' || c.hasAttribute('role') || c.querySelector('.gk-orb__sr') || !c.matches('.gk-orb--bare.gk-orb--current')) return 'decorative / track wrong';
+    },
+  },
+  {
+    name: 'Img',
+    render: () => <>
+      <Img src="/playground/assets/gecko-ui-kit-demo.jpg" alt="Honda" width={400} height={300} />
+      <Img src="/playground/assets/gecko-ui-kit-demo.jpg?b" alt="" width={400} height={300} priority placeholder="#e5e7eb" ratio="4/3" fit="cover" className="extra"
+        loader={({ src, width }) => `${src}&w=${width}`} />
+    </>,
+    check: (root, t) => {
+      const [a, b] = t.$$('img.gk-img') as HTMLImageElement[];
+      if (!a || a.getAttribute('src') !== '/playground/assets/gecko-ui-kit-demo.jpg' || a.alt !== 'Honda' || a.getAttribute('width') !== '400' || a.getAttribute('loading') !== 'lazy' || a.hasAttribute('srcset')) return 'plain image differs from img()';
+      if (!b.matches('.gk-img.extra') || b.getAttribute('loading') !== 'eager' || b.getAttribute('fetchpriority') !== 'high') return 'priority not applied';
+      if (!b.getAttribute('srcset')?.includes('/playground/assets/gecko-ui-kit-demo.jpg?b&w=800 800w') || b.getAttribute('sizes') !== '(max-width: 400px) 100vw, 400px') return 'loader srcset wrong: ' + b.getAttribute('srcset') + ' | ' + b.getAttribute('sizes');
+      if (b.style.aspectRatio.replace(/\s/g, '') !== '4/3' || b.style.objectFit !== 'cover' || !b.style.background) return 'ratio / fit / placeholder not applied';
     },
   },
   {
@@ -202,6 +218,22 @@ export default [
       if (ta.offsetHeight <= h0) return 'textarea did not grow';
       await t.type(ta, '\n4\n5\n6\n7');
       if (ta.style.overflowY !== 'auto') return 'textarea did not stop growing at 4 lines';
+    },
+  },
+  {
+    name: 'JsonLd · product + breadcrumbs, safe text',
+    render: () => <JsonLd data={[
+      schema.product({ title: 'Honda </script><b>x</b>', photos: ['/a.jpg'], price: 650, currency: 'THB', unit: 'day', rating: 4.8, reviews: 12 }),
+      schema.breadcrumbs([['Home', '/'], ['Bikes']]),
+    ]} />,
+    check: (root) => {
+      const s = [...root.querySelectorAll('script[type="application/ld+json"]')];
+      if (s.length !== 2) return `expected 2 scripts, got ${s.length}`;
+      if (root.querySelector('b')) return 'the name broke out of the script';
+      const p = JSON.parse(s[0].textContent || '{}');
+      if (p.name !== 'Honda </script><b>x</b>' || p.offers?.priceCurrency !== 'THB' || p.aggregateRating?.reviewCount !== 12) return 'product JSON-LD is wrong';
+      const m = toNextMetadata({ title: 'CB500X', siteName: 'Shop', noindex: true, image: '/a.jpg' });
+      if (m.title !== 'CB500X · Shop' || typeof m.robots !== 'object' || m.openGraph?.images?.[0]?.url !== '/a.jpg') return 'toNextMetadata is wrong';
     },
   },
 ] satisfies Fixture[];

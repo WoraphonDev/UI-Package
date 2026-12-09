@@ -2,6 +2,28 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.43.0 — 2026-12-09
+**Photos and search engines: `img()` with an image loader, meta tags and JSON-LD.** Nothing to change in your code.
+Not on npm yet.
+- `@gecko-ui-kit/components` 0.33.0:
+  - `img({ src, alt, width, height, sizes, priority, placeholder })`: keeps its space so the page does not jump,
+    loads lazily, and the page's main photo loads at once with high priority. `setImageLoader(loaders.cloudflare())`
+    (also `loaders.imgix`, `loaders.query`, or your own `({ src, width, quality }) => url`) gives every image a
+    srcset, so phones download small files. `imgSrc`, `imgSet`, `imgPreload` for your own markup and `<head>`.
+  - Listing cards and feed, seller badge, booking request, ad slot, compare tray and inspection pins use the same
+    loader (without one nothing changes). `listingCard({ priority, sizes })`, `listingGrid({ priority: 2 })`, photos
+    as `{ src, alt, width, height }`.
+  - `metaTags(meta)` writes title, description, canonical, robots, Open Graph, Twitter and hreflang tags on a server;
+    `setMeta(meta)` updates `<head>` in the browser; `jsonLd()` and `schema.product / breadcrumbs / review / faq /
+    organization / website` for Google's rich results. A product's rating is only written when there is one.
+  - Playground: Data display → Image, Getting started → SEO & sharing.
+- `@gecko-ui-kit/overlays` 0.14.0: hover cards and the lightbox use the image loader.
+- `@gecko-ui-kit/shell` 0.7.0: `meta` in the config (site defaults) and per page (`meta: (route, app) => ({ … })`);
+  the shell updates `<head>` on every page change. Without `meta`, only the title changes, as before.
+- `@gecko-ui-kit/react` 0.13.0, `@gecko-ui-kit/vue` 0.13.0: `<Img>`, `setImageLoader` and `loaders`; `<JsonLd>`;
+  `toNextMetadata(meta)` for Next.js (also from the new `@gecko-ui-kit/react/server`, usable in server code) and
+  `toNuxtHead(meta)` for Nuxt's `useHead`.
+
 ## 0.42.0 — 2026-12-09
 **For Astro and other server-drawn sites: real URLs, hydrate(), types, and Thai / Chinese / Russian in one call.**
 Nothing to change in your code. Not on npm yet.

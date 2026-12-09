@@ -158,4 +158,24 @@ const stopLocale: () => void = onLocale((lang) => console.log(lang)); stopLocale
 // @ts-expect-error: a dictionary is piece → words, not a string
 setLocale('th', 'th');
 
-export { intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };
+// SEO: head tags on the server, in the browser, and per shell page
+import { metaTags, setMeta, jsonLd, schema, type Meta } from '@gecko-ui-kit/components';
+const product = schema.product({ title: 'Honda CB500X', photos: ['/a.jpg'], price: 650, currency: 'THB', unit: 'day', rating: 4.8, reviews: 12 });
+const meta: Meta = { title: 'Honda CB500X', siteName: 'Shop', image: { src: '/a.jpg', width: 1200, height: 630 }, noindex: false, jsonld: [product, schema.breadcrumbs([['Home', '/'], ['Bikes']])] };
+const headHtml: string = metaTags(meta) + jsonLd(schema.faq([['Helmet?', 'Yes']]));
+setMeta({ ...meta, alternates: { th: '/th/rent/7', 'x-default': '/rent/7' } });
+createShell({ meta: { description: 'Rent nearby' }, pages: { 'rent/:id': { meta: (r) => ({ canonical: 'https://ex.com' + r.path, jsonld: product }) } } });
+// @ts-expect-error: the sharing picture is a string or { src }, not a number
+setMeta({ image: 42 });
+
+// images: one loader for every photo of the kit
+import { img, imgSet, imgPreload, setImageLoader, loaders, listingGrid as feedOf } from '@gecko-ui-kit/components';
+setImageLoader(loaders.cloudflare({ zone: 'https://img.example.com' }));
+setImageLoader(({ src, width, quality }) => `${src}?w=${width}&q=${quality ?? 75}`);
+const photo: string = img({ src: '/a.jpg', alt: '', width: 800, height: 600, priority: true, placeholder: '#eee' }) + imgPreload('/a.jpg');
+const files: string = imgSet('/a.jpg', { widths: [400, 800] }).srcset;
+feedOf('#feed', { priority: 2, card: { sizes: '400px' } });
+// @ts-expect-error: fit takes a CSS object-fit word
+img({ src: '/a.jpg', fit: 'stretch' });
+
+export { photo, files, headHtml, intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };

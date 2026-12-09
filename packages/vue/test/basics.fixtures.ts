@@ -73,6 +73,19 @@ export default [
     },
   },
   {
+    name: 'Img',
+    template: `<Img src="/playground/assets/gecko-ui-kit-demo.jpg" alt="Honda" :width="400" :height="300" />`
+      + `<Img src="/playground/assets/gecko-ui-kit-demo.jpg?b" alt="" :width="400" :height="300" priority placeholder="#e5e7eb" ratio="4/3" fit="cover" class="extra" :loader="cdn" />`,
+    setup: () => ({ cdn: ({ src, width }: { src: string; width: number }) => `${src}&w=${width}` }),
+    check(root, t) {
+      const [a, b] = t.$$('img.gk-img') as HTMLImageElement[];
+      if (!a || a.getAttribute('src') !== '/playground/assets/gecko-ui-kit-demo.jpg' || a.alt !== 'Honda' || a.getAttribute('width') !== '400' || a.getAttribute('loading') !== 'lazy' || a.hasAttribute('srcset')) return 'plain image differs from img()';
+      if (!b.matches('.gk-img.extra') || b.getAttribute('loading') !== 'eager' || b.getAttribute('fetchpriority') !== 'high') return 'priority not applied';
+      if (!b.getAttribute('srcset')?.includes('/playground/assets/gecko-ui-kit-demo.jpg?b&w=800 800w') || b.getAttribute('sizes') !== '(max-width: 400px) 100vw, 400px') return 'loader srcset wrong';
+      if (b.style.aspectRatio.replace(/\s/g, '') !== '4/3' || b.style.objectFit !== 'cover' || !b.style.background) return 'ratio / fit / placeholder not applied';
+    },
+  },
+  {
     name: 'Tag & Badge',
     template: `<Tag tone="good">Paid</Tag><Tag :dot="false">Draft</Tag><Tag tone="warn" icon="clock">Late</Tag><Badge tone="accent">3</Badge><Badge>12</Badge>`,
     check(root, t) {

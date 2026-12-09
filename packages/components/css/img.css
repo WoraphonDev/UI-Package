@@ -1,0 +1,3 @@
+/* @gecko-ui-kit/components/css/img.css · needs core (load it first) */
+/* img(): scales down with its box and keeps its shape (width/height attributes give the ratio before it loads). */
+.gk-img { display: block; max-width: 100%; height: auto; }

@@ -266,3 +266,28 @@ export interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 export const Textarea: React.ForwardRefExoticComponent<TextareaProps & React.RefAttributes<HTMLTextAreaElement>>;
 
 export {};
+
+export interface ImgProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'width' | 'height' | 'placeholder' | 'src'> {
+  src: string;
+  /** '' marks a decorative image. */
+  alt?: string;
+  /** The file's size in pixels: keeps its space before it loads. */
+  width?: number | string;
+  height?: number | string;
+  /** '4/3' when width and height come from CSS. */
+  ratio?: string | number;
+  /** How wide it shows, e.g. '(max-width: 640px) 100vw, 400px'. */
+  sizes?: string;
+  /** The files to offer when an image loader is set. */
+  widths?: number[];
+  /** The page's main photo: load at once, high priority. */
+  priority?: boolean;
+  /** A colour or a tiny picture (data: URL) shown until the photo arrives. */
+  placeholder?: string;
+  fit?: 'cover' | 'contain' | 'fill' | 'none' | 'scale-down';
+  quality?: number;
+  /** Per image; default: the one from setImageLoader(). null turns it off. */
+  loader?: ((args: { src: string; width: number; quality?: number }) => string) | null;
+}
+/** <Img src="/a.jpg" alt="" width={800} height={600} priority /> — img(): keeps its space, lazy, srcset with a loader. */
+export const Img: React.ForwardRefExoticComponent<ImgProps & React.RefAttributes<HTMLImageElement>>;

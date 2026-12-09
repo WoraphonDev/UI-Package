@@ -1,7 +1,7 @@
 /* Types: never run, only type-checked (npm run check:vue). One line per component with its main props. */
 import { ref, h } from 'vue';
 import {
-  Button, Spinner, IconButton, Tag, Badge, Avatar, AvatarGroup, Cell, CardHead, Card, Kpi, Empty, Table,
+  Button, Spinner, Img, IconButton, Tag, Badge, Avatar, AvatarGroup, Cell, CardHead, Card, Kpi, Empty, Table,
   Meter, Ring, Steps, Bars, Field, Input, Textarea, type TableColumn,
 } from '@gecko-ui-kit/vue';
 
@@ -13,6 +13,7 @@ const columns: TableColumn<Booking>[] = [{ key: 'bike', title: 'Bike' }, { key: 
 export const uses = [
   <Button variant="primary" icon="check" busy busyText="Saving…">Save</Button>,
   <Spinner size="1.2em" tone="current" decorative />,
+  <Img src="/a.jpg" alt="" width={400} height={300} priority sizes="100vw" />,
   <IconButton icon="bell" label="Notifications" size="sm" onClick={(e: MouseEvent) => e.preventDefault()} />,
   <IconButton icon="heart" label="Favourite" pressed={fav.value} onUpdate:pressed={(v: boolean) => (fav.value = v)} onChange={(on, e) => e.preventDefault()} />,
   <Tag tone="good" dot={false} icon="clock">Paid</Tag>,

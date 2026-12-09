@@ -2,6 +2,7 @@
    createShell(config) builds the whole app frame: sidebar, topbar, page header, router, mobile tab bar. */
 import type { IconName } from '@gecko-ui-kit/icons';
 import type { MenuItem, PaletteGroup } from '@gecko-ui-kit/overlays';
+import type { Meta } from '@gecko-ui-kit/components';
 
 /** Where the router is now. */
 export interface Route {
@@ -40,6 +41,8 @@ export interface Page {
   headMount?: (el: HTMLElement, sub: string, app: Shell, route: Route) => void;
   /** Badge numbers on the tabs, by tab id. */
   counts?: () => Record<string, number>;
+  /** <head> tags for this page (description, sharing picture, canonical, JSON-LD), added to the config's meta. */
+  meta?: Meta | ((route: Route, app: Shell) => Meta);
 }
 /** The page shown when a page's body or mount throws. */
 export interface ErrorPage {
@@ -126,6 +129,8 @@ export interface ShellConfig {
   words?: ShellWords;
   /** After the page title in document.title (default ' · ' + brand name). */
   titleSuffix?: string;
+  /** Site defaults for <head> on every page; with this or a page's meta the shell calls setMeta() on each change. */
+  meta?: Meta | ((route: Route, app: Shell) => Meta);
   /** Extra lines in the shortcuts dialog (you bind the keys). */
   keys?: Array<{ key: string; label: string; run?: () => void }>;
   /** More groups in the search palette. */

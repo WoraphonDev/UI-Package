@@ -179,3 +179,7 @@ export { backToTop } from './src/backtotop.js';
 export { glowBtn, glow } from './src/glow.js';
 /** Bring HTML drawn on a server to life: island(name, opts) writes a placeholder, hydrate(root) builds each piece in the browser, fetching its code only when the page has it. See src/hydrate.js. */
 export { hydrate, island, HYDRATE_NAMES } from './src/hydrate.js';
+/** SEO and sharing: metaTags(meta) writes the <head> tags on a server, setMeta(meta) updates them in the browser, jsonLd(data) and schema.product / breadcrumbs / review / faq / organization / website give structured data. See src/seo.js. */
+export { metaTags, metaList, setMeta, jsonLd, schema } from './src/seo.js';
+/** Image: img({ src, alt, width, height, sizes, priority, placeholder }) keeps its space, loads lazily, and with setImageLoader(loaders.cloudflare()) gives every photo of the kit a srcset. See src/img.js. */
+export { img, imgSrc, imgSet, imgPreload, setImageLoader, getImageLoader, loaders, IMG_WIDTHS } from './src/img.js';

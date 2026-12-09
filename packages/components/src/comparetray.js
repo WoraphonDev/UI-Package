@@ -11,6 +11,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
+import { imgSrc } from './img.js';
 import { liveLine, takeOver, own } from './util.js';
 
 const WORDS = localized('compareTray', {
@@ -64,7 +65,7 @@ export const compareTray = (el, opts = {}) => {
   const find = (id) => items.findIndex((x) => idOf(x) === String(id));
 
   const slotHTML = (it, i) => it
-    ? `<li class="gk-cmpt__slot gk-is-full" data-id="${esc(idOf(it))}"><span class="gk-cmpt__pic">${it.image ? `<img src="${esc(it.image)}" alt="">` : icon('image')}</span>`
+    ? `<li class="gk-cmpt__slot gk-is-full" data-id="${esc(idOf(it))}"><span class="gk-cmpt__pic">${it.image ? `<img ${imgSrc(it.image, { widths: [64, 128], sizes: '64px' })} alt="">` : icon('image')}</span>`
       + `<span class="gk-cmpt__txt"><b>${esc(it.title || '')}</b>${it.sub ? `<small>${esc(it.sub)}</small>` : ''}</span>`
       + `<button type="button" class="gk-cmpt__x" aria-label="${esc(W.remove(it.title || ''))}">${icon('close')}</button></li>`
     : `<li class="gk-cmpt__slot gk-is-empty"><span class="gk-cmpt__pic" aria-hidden="true"><span>${i + 1}</span></span><span class="gk-cmpt__txt gk-cmpt__ph">${esc(W.empty(i + 1))}</span></li>`;

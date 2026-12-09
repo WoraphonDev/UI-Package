@@ -13,6 +13,7 @@
 import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
+import { imgSrc } from './img.js';
 import { likeBtn, likeButton } from './like.js';
 import { clamp, money } from './util.js';
 
@@ -45,7 +46,9 @@ const badgeOf = (b, W) => {
 /**
  * listingCard({
  *   id, href,                     // href: the whole card links there (none = the title is a button; use onOpen)
- *   title, photos: [url | { src, alt }],
+ *   title, photos: [url | { src, alt, width, height }],   // width/height: the file's size (keeps the shape before it loads)
+ *   priority: false,              // the first card(s) at the top of a page: first photo loads at once (Google's LCP)
+ *   sizes,                        // how wide the photo shows; with setImageLoader() the browser picks the file that fits
  *   price, unit: 'day',           // unit: a key of words.units or any word
  *   rating, reviews,              // 4.86, 128 (no rating = no stars; 0 reviews and no rating = "New")
  *   location, distance,           // 'Nimman, Chiang Mai', 2.4 (km, shown through words.distance) or a text
@@ -72,7 +75,8 @@ export const listingCard = (opts = {}) => {
   const n = Math.max(0, +opts.reviews || 0);
   const dist = opts.distance == null || opts.distance === '' ? '' : typeof opts.distance === 'number' ? W.distance(opts.distance) : String(opts.distance);
   const slide = (p, i) => {
-    const img = `<img src="${esc(p.src)}" alt="${esc(p.alt ?? (i ? '' : title))}" loading="lazy" decoding="async" draggable="false">`;
+    const img = `<img ${imgSrc(p.src, { widths: p.widths, max: layout === 'row' ? 640 : 1280, sizes: opts.sizes || (layout === 'row' ? '240px' : '(max-width: 640px) 100vw, 400px') })} alt="${esc(p.alt ?? (i ? '' : title))}"`
+      + `${+p.width ? ` width="${+p.width}"` : ''}${+p.height ? ` height="${+p.height}"` : ''}${opts.priority && !i ? ' fetchpriority="high"' : ' loading="lazy" decoding="async"'} draggable="false">`;
     return href
       ? `<a class="gk-lst__slide" href="${esc(href)}" tabindex="-1" aria-hidden="true" draggable="false">${img}</a>`
       : `<span class="gk-lst__slide" aria-hidden="true">${img}</span>`;

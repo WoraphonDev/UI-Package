@@ -473,3 +473,30 @@ export const Textarea = defineComponent({
   },
 });
 const NO_RESIZE = { resize: 'none' };
+
+/* ---------------- image ---------------- */
+/**
+ * <Img src="/bikes/cb500x.jpg" alt="Honda CB500X" :width="800" :height="600" sizes="(max-width: 640px) 100vw, 400px" priority />
+ * Same markup as img({ src, alt, width, height, ratio, sizes, widths, priority, placeholder, fit, quality, loader }):
+ * keeps its space, loads lazily, and with setImageLoader(loaders.cloudflare()) gets a srcset.
+ */
+export const Img = defineComponent({
+  name: 'Img',
+  props: { src: { type: String, default: '' }, alt: { type: String, default: '' }, width: ANY, height: ANY, ratio: ANY, sizes: String, widths: Array, priority: B, placeholder: String, fit: String, quality: ANY, loader: ANY },
+  setup(props) {
+    return () => {
+      const w = +props.width || 0, hh = +props.height || 0;
+      const offer = props.widths || (w ? [w, w * 2, ...C.IMG_WIDTHS.filter((x) => x > w && x < w * 2)].sort((a, b) => a - b) : undefined);
+      const v = C.imgSet(props.src, { widths: offer, sizes: props.sizes || (w ? `(max-width: ${w}px) 100vw, ${w}px` : ''), quality: props.quality, ...(props.loader !== undefined ? { loader: props.loader } : null) });
+      const st = {};
+      if (has(props.ratio)) st.aspectRatio = String(props.ratio);
+      if (has(props.fit)) st.objectFit = props.fit;
+      if (has(props.placeholder)) st.background = /^(data:|https?:|\/)/.test(props.placeholder) ? `center/cover no-repeat url("${props.placeholder.replace(/["\\]/g, '')}")` : props.placeholder;
+      return h('img', {
+        class: 'gk-img', src: v.src, ...(v.srcset ? { srcset: v.srcset, sizes: v.sizes || undefined } : null),
+        alt: props.alt, width: w || undefined, height: hh || undefined, style: Object.keys(st).length ? st : undefined,
+        ...(props.priority ? { loading: 'eager', fetchpriority: 'high' } : { loading: 'lazy', decoding: 'async' }),
+      });
+    };
+  },
+});

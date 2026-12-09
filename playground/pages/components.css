@@ -1035,3 +1035,15 @@
 .cp-svs-row small { font-size: 12px; color: var(--gk-muted); }
 .cp-ofr { width: min(420px, 100%); }
 .cp-sbd { width: min(480px, 100%); }
+
+/* Data display → Image */
+.im-demo { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 20px; align-items: start; width: 100%; }
+.im-demo__fig { margin: 0; width: 100%; }
+.im-demo__fig .gk-img { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--gk-r); }
+.im-demo__side { display: grid; gap: 10px; font-size: 13px; }
+.im-demo__h { font-weight: var(--gk-w-bold); color: var(--gk-muted); text-transform: uppercase; letter-spacing: .04em; font-size: 11px; }
+.im-demo__files { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px; }
+.im-demo__files code { font-size: 12px; padding: 2px 6px; border-radius: 6px; background: var(--gk-bg-2); }
+.im-demo__who { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.im-demo__who li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--gk-r-sm); background: var(--gk-bg-2); }
+@media (max-width: 760px) { .im-demo { grid-template-columns: minmax(0, 1fr); } }

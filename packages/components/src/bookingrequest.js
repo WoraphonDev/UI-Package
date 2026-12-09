@@ -12,6 +12,7 @@ import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from './core.js';
+import { imgSrc } from './img.js';
 import { formatRange } from './daterange.js';
 import { TICK, runBusy } from './busybtn.js';
 import { liveLine, money, takeOver, own } from './util.js';
@@ -105,7 +106,7 @@ export const bookingRequest = (el, opts = {}) => {
       + `<header class="gk-breq__who">${av({ name: r.name || '?', tone: r.tone || 'indigo', ini: r.ini })}`
       + `<div class="gk-breq__name"><b>${esc(r.name || '')}</b>${meta ? `<small>${meta}</small>` : ''}</div>`
       + `<span class="gk-tag gk-tag--accent gk-breq__new"><i></i>${esc(W.new)}</span></header>`
-      + `<div class="gk-breq__what">${l.image ? `<img class="gk-breq__img" src="${esc(l.image)}" alt="" loading="lazy">` : `<span class="gk-breq__img gk-breq__img--none">${icon('box')}</span>`}`
+      + `<div class="gk-breq__what">${l.image ? `<img class="gk-breq__img" ${imgSrc(l.image, { widths: [64, 128], sizes: '56px' })} alt="" loading="lazy">` : `<span class="gk-breq__img gk-breq__img--none">${icon('box')}</span>`}`
       + `<div class="gk-breq__wt"><b>${esc(l.title || '')}</b>${dt ? `<span>${icon('calendar')}${esc(dt)}</span>` : ''}</div>`
       + `<dl class="gk-breq__money">${o.total != null ? `<div><dt>${esc(W.total)}</dt><dd>${esc(fmt(o.total))}</dd></div>` : ''}`
       + `${o.earn != null ? `<div class="gk-breq__earn"><dt>${esc(W.earn)}</dt><dd>${esc(fmt(o.earn))}</dd></div>` : ''}</dl></div>`

@@ -19,6 +19,8 @@
      pages: { 'rent/:id': { head, body, mount } } // a key with :name parts (or a final *) matches many paths;
                                                   // every head / body / mount also gets the route last: { page, sub, params, query, path }
      pages: { 404: {…}, error: { body: (error, app) => html } }   // an unknown path, and a page whose body or mount throws
+     meta: { description, image, jsonld… }    // site defaults for <head>; a page's own meta: object | (route, app) => object
+                                              // adds to them on every page change (see setMeta in @gecko-ui-kit/components)
      redirects: { 'old/:id': 'rent/:id' },
      beforeEach: (to, from) => isSignedIn() || 'login',   // false stays put, a path goes there instead (may return a Promise)
    app.go('rent/cb500x?from=today') · app.href('rent/cb500x') · app.route() · app.on('route' | 'error', fn)
@@ -27,6 +29,7 @@ import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
 import { g, D, RM, $$, esc, localized } from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
+import { setMeta } from '@gecko-ui-kit/components';
 import * as O from '@gecko-ui-kit/overlays';
 import { createRouter, isPattern } from './src/router.js';
 
@@ -316,7 +319,13 @@ export function createShell(cfg) {
     C.bindAll(body); C.animateBits(body);
     if (mountOf(body, r, pg) !== 'custom') M.rise(body.querySelectorAll(':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, :scope > [data-rise]'), { stagger: 0.05 });
   }
-  const setTitle = (r) => { document.title = `${headOf(r).title}${opt.titleSuffix ?? (brand.name ? ' · ' + brand.name : '')}`; };
+  // <title>, and the description / sharing / JSON-LD tags when the config or the page has meta (see setMeta in components)
+  const metaOf = (m, r) => (typeof m === 'function' ? m(r, api) : m) || null;
+  const setTitle = (r) => {
+    const site = metaOf(opt.meta, r), own = metaOf(pageOf(r)?.meta, r);
+    if (!site && !own) { document.title = `${headOf(r).title}${opt.titleSuffix ?? (brand.name ? ' · ' + brand.name : '')}`; return; }
+    setMeta({ siteName: brand.name, ...(opt.titleSuffix != null ? { titleSuffix: opt.titleSuffix } : {}), ...site, title: headOf(r).title, ...own });
+  };
   function render(r, first = false, scroll = 0) {
     view.innerHTML = pageHTML(r); const el = view.firstElementChild;
     mountHead(el, r); mountBody(el, r); setTitle(r);

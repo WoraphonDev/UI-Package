@@ -83,6 +83,63 @@ addWords({ carousel: { next: 'ต่อไป' } })   // change a few words your
 - Pieces already on screen keep their words: build them again after a switch (`onLocale(fn)` tells you when).
 - On a server, call it once at start; every request shares the dictionary.
 
+## Images: `img()` and an image loader
+Photos are most of a marketplace page. `img()` writes an `<img>` that keeps its space (width + height, so the page
+does not jump), waits until it is near the screen, and, with an image loader, offers the browser a list of sizes so a
+phone downloads a 480 px file instead of the 2000 px original.
+```js
+import { img, imgPreload, setImageLoader, loaders } from '@gecko-ui-kit/components'
+
+// once, when the app starts: every photo of the kit goes through your image service
+setImageLoader(loaders.cloudflare())                 // or loaders.imgix({ domain }), loaders.query({ … }), or ({ src, width, quality }) => url
+
+box.innerHTML = img({
+  src: '/photos/cb500x.jpg', alt: 'Honda CB500X',
+  width: 800, height: 600,                           // the file's size: keeps the shape before it loads
+  sizes: '(max-width: 640px) 100vw, 400px',          // how wide it shows; the browser picks the file
+  priority: true,                                    // the page's main photo: load at once (leave out for the rest)
+  placeholder: '#eceff3',                            // or a tiny blurred copy as a data: URL
+})
+head.insertAdjacentHTML('beforeend', imgPreload({ src: '/photos/cb500x.jpg', width: 800 }))   // main photo, in <head>
+```
+- Listing cards and the feed, seller badges, booking requests, ad slots, the compare tray, hover cards and the lightbox
+  use the same loader. Without one, every image stays exactly as before.
+- `listingCard({ priority: true, sizes })`, `listingGrid({ priority: 2 })` (the first 2 cards), photos as
+  `{ src, alt, width, height }`.
+- `imgSrc(src, { widths, sizes })` gives `src srcset sizes` for your own `<img>`; `imgSet()` the plain values for JS.
+- Runs on a server too (no `window`).
+
+## SEO: meta tags and JSON-LD
+The `<head>` tags that search engines and chat apps (LINE, Facebook, WhatsApp, X) read, and structured data so a
+search result can show a price and stars. Write them on the server when you can:
+```astro
+---
+// Astro: src/pages/rent/[id].astro
+import { metaTags, schema } from '@gecko-ui-kit/components'
+const item = await getItem(Astro.params.id)
+const head = metaTags({
+  title: item.title, siteName: 'My Shop',            // <title>Honda CB500X · My Shop</title>
+  description: item.summary,
+  image: { src: item.photos[0], width: 1200, height: 630, alt: item.title },
+  canonical: new URL(Astro.url.pathname, 'https://example.com').href,
+  alternates: { th: 'https://example.com/th/rent/7', en: 'https://example.com/rent/7' },
+  jsonld: [
+    schema.product({ ...item, currency: 'THB' }),     // listingCard() options work: title, photos, price, unit, rating, reviews, href
+    schema.breadcrumbs([['Home', 'https://example.com/'], ['Bikes', 'https://example.com/rent'], [item.title]]),
+  ],
+})
+---
+<head><Fragment set:html={head} /></head>
+```
+- In the browser (a page that changes without loading): `setMeta(meta)` updates the same tags. It changes only its
+  own tags and puts back the app's when a later page leaves them out. `@gecko-ui-kit/shell` calls it for you (`meta`).
+- `noindex: true` keeps a page out of search results (sign-in, checkout, drafts).
+- `schema.product`, `breadcrumbs`, `review`, `faq`, `organization`, `website` give plain objects; empty fields are left
+  out, `offers` only with a price, `aggregateRating` only with a rating and a review count (search engines reject
+  made-up stars). `jsonLd(data)` writes one `<script>`; it is safe for text typed by users.
+- `og:locale` follows `setLocale()`. React: `<JsonLd data={…} />` and `toNextMetadata(meta)`; Vue: `<JsonLd>` and
+  `toNuxtHead(meta)`.
+
 ## Names that are the same everywhere
 Every piece is made the same way: `const x = piece(el, options)` returns a handle, or `null` when `el` is not found.
 - `x.el`: the piece's own element. (Some older pieces also call it `x.root`; both work.)

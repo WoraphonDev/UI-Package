@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/shell",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "App shell: sidebar with rail and flyout, topbar, page header with tabs, hash router, mobile tabbar.",
   "keywords": [
     "vanilla-js",
@@ -45,8 +45,8 @@
   "dependencies": {
     "@gecko-ui-kit/icons": "^0.5.0",
     "@gecko-ui-kit/motion": "^0.13.0",
-    "@gecko-ui-kit/components": "^0.32.0",
-    "@gecko-ui-kit/overlays": "^0.13.0"
+    "@gecko-ui-kit/components": "^0.33.0",
+    "@gecko-ui-kit/overlays": "^0.14.0"
   },
   "peerDependencies": {
     "gsap": "^3.12.0"

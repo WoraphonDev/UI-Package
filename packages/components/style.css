@@ -3,6 +3,7 @@
    (same name as the piece's file in src/; the README lists each piece's file and what it needs).
    Bundlers (Vite, Astro, Next.js, Nuxt) join these @imports into one file at build time. */
 @import "./css/core.css";
+@import "./css/img.css";
 @import "./css/grid.css";
 @import "./css/otp.css";
 @import "./css/timeline.css";

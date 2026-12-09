@@ -12,8 +12,9 @@ import * as motion from './motion.js';
 import * as effects from './effects.js';
 import * as overlays from './overlays.js';
 import * as shell from './shell.js';
+import * as seo from './seo.js';
 
-const groups = [core, basics, controls, forms, data, actions, charts, text, motion, effects, overlays, shell];
+const groups = [core, basics, controls, forms, data, actions, charts, text, motion, effects, overlays, shell, seo];
 const isComponent = (v) => !!v && typeof v === 'object' && (typeof v.setup === 'function' || typeof v.render === 'function') && typeof v.name === 'string';
 
 /** Every component of the package by name: { Button, Rating, Modal, … }. */

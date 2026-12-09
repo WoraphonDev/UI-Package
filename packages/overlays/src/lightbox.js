@@ -5,7 +5,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '@gecko-ui-kit/components';
+import { esc, imgSet } from '@gecko-ui-kit/components';
 import { stack, host, lockScroll as lock } from './layers.js';
 
 const GAP = 24;
@@ -98,7 +98,7 @@ export function lightbox(items, opts = {}) {
       S.nw = S.img.naturalWidth || S.it.w || 1200; S.nh = S.img.naturalHeight || S.it.h || 900;
       S.ok = true; S.fig.classList.add('gk-is-ready'); fit(S); setT(S); res(S);
     };
-    if (!S.img.getAttribute('src')) { S.img.addEventListener('load', done, { once: true }); S.img.addEventListener('error', done, { once: true }); S.img.src = S.it.src; }
+    if (!S.img.getAttribute('src')) { S.img.addEventListener('load', done, { once: true }); S.img.addEventListener('error', done, { once: true }); const v = imgSet(S.it.src, { sizes: '100vw' }); if (v.srcset) { S.img.sizes = v.sizes; S.img.srcset = v.srcset; } S.img.src = v.src; }
     if (S.img.complete && S.img.naturalWidth) done();
   });
   const around = () => [index - 1, index, index + 1].forEach((i) => { if (i >= 0 && i < n) load(i); });
