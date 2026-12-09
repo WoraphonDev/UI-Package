@@ -2,9 +2,9 @@
    "Sent", or it shakes and comes back as it was when the job fails. Used inside the marketplace pieces
    (book bar, booking request, saved search, offer, slot bid). Not exported on its own. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
-const { g, RM } = M;
 export const TICK = '<svg class="gk-mkb__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1"/></svg>';
 
 /** Change what a button says, with a short slide when animate is on. html is trusted markup. */

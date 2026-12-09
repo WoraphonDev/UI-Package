@@ -1,0 +1,35 @@
+/* @gecko-ui-kit/components/css/glow.css · needs core (load it first) */
+/* ---------------- Glow button (src/glow.js) ----------------
+   Add .gk-btn--glow (a bright streak travels round the edge; a halo that leans towards the streak shows on
+   hover / focus) or .gk-btn--glow-soft (the whole edge is a slow band of colours with a faint halo) to any
+   .gk-btn. Knobs: --gk-glow-c, --gk-glow-c2 (colours), --gk-glow-speed (one lap), --gk-glow-w (edge width),
+   --gk-glow-halo (0 → 1, the halo's strength). Stops moving with reduced motion or .gk-is-still. */
+@property --gk-glow-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --gk-glow-halo { syntax: '<number>'; inherits: true; initial-value: 0; }
+.gk-btn--glow, .gk-btn--glow-soft { --gk-glow-c: var(--gk-accent); --gk-glow-c2: var(--gk-hue-rose); --gk-glow-w: 1.5px; --gk-glow-speed: 3s; --gk-glow-halo: 0;
+  position: relative; animation: gk-glow-turn var(--gk-glow-speed) linear var(--gk-glow-delay, 0s) infinite;
+  transition: background .2s, border-color .2s, color .2s, --gk-glow-halo .35s;
+  box-shadow: 0 0 22px -6px color-mix(in srgb, var(--gk-glow-h1, var(--gk-glow-c)) min(100%, calc((var(--gk-glow-halo) + var(--gk-glow-boost, 0)) * 100%)), transparent);
+  box-shadow: calc(sin(var(--gk-glow-a) - 24deg) * 7px) calc(cos(var(--gk-glow-a) - 24deg) * -7px) 22px -5px color-mix(in srgb, var(--gk-glow-h2, var(--gk-glow-c2)) min(100%, calc((var(--gk-glow-halo) + var(--gk-glow-boost, 0)) * 80%)), transparent),
+    0 0 18px -6px color-mix(in srgb, var(--gk-glow-h1, var(--gk-glow-c)) min(100%, calc((var(--gk-glow-halo) + var(--gk-glow-boost, 0)) * 100%)), transparent); }
+.gk-btn--glow-soft { --gk-glow-speed: 6s; --gk-glow-halo: .35; }
+/* on a filled button the streak takes the text colour, so it shows against the fill; the halo keeps the fill's colour */
+.gk-btn--glow:is(.gk-btn--primary, .gk-btn--danger) { --gk-glow-c: color-mix(in srgb, #fff 75%, var(--gk-accent)); --gk-glow-c2: #fff; --gk-glow-h1: var(--gk-accent); --gk-glow-h2: var(--gk-hue-rose); }
+.gk-btn--glow.gk-btn--danger { --gk-glow-c: #fff; --gk-glow-c2: #fff; --gk-glow-h1: var(--gk-bad); --gk-glow-h2: var(--gk-bad); }
+.gk-btn--glow:hover, .gk-btn--glow:focus-visible { --gk-glow-halo: .8; }
+.gk-btn--glow-soft:hover, .gk-btn--glow-soft:focus-visible { --gk-glow-halo: .7; }
+.gk-btn--glow::before, .gk-btn--glow-soft::before { content: ""; position: absolute; inset: -1px; padding: var(--gk-glow-w); border-radius: inherit; pointer-events: none;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.gk-btn--glow::before { background: conic-gradient(from var(--gk-glow-a), transparent 0 40%, color-mix(in srgb, var(--gk-glow-c) 30%, transparent) 58%, var(--gk-glow-c) 80%, var(--gk-glow-c2) 93%, transparent 97.5%); }
+.gk-btn--glow-soft::before { background: conic-gradient(from var(--gk-glow-a), var(--gk-glow-c), var(--gk-glow-c2), var(--gk-hue-amber, #e39a14), var(--gk-glow-c)); opacity: .85; }
+.gk-btn--glow.gk-is-aimed, .gk-btn--glow-soft.gk-is-aimed { animation: none; }
+@keyframes gk-glow-turn { to { --gk-glow-a: 360deg; } }
+/* still: the edge stays lit all round (the streak would just sit in one spot) */
+.gk-btn--glow.gk-is-still, .gk-btn--glow-soft.gk-is-still { animation: none; }
+.gk-btn--glow.gk-is-still::before { background: conic-gradient(from 200deg, var(--gk-glow-c), var(--gk-glow-c2), var(--gk-glow-c)); }
+.gk-btn--glow.gk-btn--primary.gk-is-still::before { background: conic-gradient(from 200deg, var(--gk-hue-rose), var(--gk-hue-amber), var(--gk-hue-rose)); }
+@media (prefers-reduced-motion: reduce) {
+  .gk-btn--glow, .gk-btn--glow-soft { animation: none; }
+  .gk-btn--glow::before { background: conic-gradient(from 200deg, var(--gk-glow-c), var(--gk-glow-c2), var(--gk-glow-c)); }
+  .gk-btn--glow.gk-btn--primary::before { background: conic-gradient(from 200deg, var(--gk-hue-rose), var(--gk-hue-amber), var(--gk-hue-rose)); }
+}

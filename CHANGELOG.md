@@ -2,6 +2,21 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.41.0 — 2026-12-09
+**Apps ship only the pieces they use.** Nothing to change in your code; `style.css` still loads everything. Not on npm yet.
+- `@gecko-ui-kit/components` 0.31.0:
+  - JS: an app that imports one piece no longer ships the whole package. One `card` is now 4 kB gzipped (was 52 kB),
+    `carousel` 7 kB (was 54 kB). The button binders (like, copy, follow…) now run from `bindAll()` and are no longer
+    set up when the file loads. New `runEnhancers(root)` runs them plus the plugged-in enhancers.
+  - CSS: split into `css/<piece>.css` (88 files, named like the piece), and `style.css` now `@import`s them in the
+    same order. Load `css/core.css` and the pieces a page uses (e.g. 4.8 kB + 1–3 kB per piece instead of 71 kB).
+    The first line of each file says what else it needs. Generic checkbox states moved to core. The timeline has its
+    own `css/timeline.css`.
+- `@gecko-ui-kit/overlays` 0.12.5, `@gecko-ui-kit/shell` 0.5.1, `@gecko-ui-kit/react` 0.11.1, `@gecko-ui-kit/vue`
+  0.11.1: same import fix (shell alone: 67 → 42 kB gzipped); ask for components 0.31.
+- New check `npm run check:size` (also on GitHub): builds tiny sample apps and fails if one piece gets heavy again.
+  `check:packages` also catches `const { … } = M;` and out-of-date CSS `needs` lines; `npm run css:needs` fixes those.
+
 ## 0.40.0 — 2026-12-08
 **The same names everywhere.** Old names keep working, so nothing to change in your code. On npm.
 - `@gecko-ui-kit/components` 0.30.0:

@@ -1,0 +1,50 @@
+/* @gecko-ui-kit/components/css/subscribe.css · needs core, spinner (load those first) */
+/* ---------- email subscribe (subscribeForm) ----------
+   Floating label inside the field, a drawn tick when the address looks right, a busy spinner in the
+   button, then .gk-subscribe__done laid over the row (it grows out of the button). */
+.gk-subscribe { container: subscribe / inline-size; display: grid; gap: 8px; width: min(440px, 100%); min-width: 0; }
+.gk-subscribe__stage { position: relative; }
+.gk-subscribe__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.gk-subscribe__box { position: relative; flex: 1 1 210px; min-width: 0; }
+.gk-subscribe--stack .gk-subscribe__box { flex-basis: 100%; }
+.gk-subscribe .gk-subscribe__input { height: 52px; padding: 20px 40px 4px 14px; font-size: var(--gk-fs-md); }
+.gk-subscribe--icon .gk-subscribe__input { padding-left: 42px; }
+.gk-subscribe__label { position: absolute; top: 16px; left: 15px; max-width: calc(100% - 56px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--gk-fs-md); color: var(--gk-muted); pointer-events: none; transform-origin: left top; transition: transform .22s cubic-bezier(.3, 1.3, .5, 1), color .2s; }
+.gk-subscribe--icon .gk-subscribe__label { left: 43px; }
+.gk-subscribe__input:focus + .gk-subscribe__label, .gk-subscribe__input:not(:placeholder-shown) + .gk-subscribe__label { transform: translateY(-9px) scale(.76); font-weight: var(--gk-w-semibold); }
+.gk-subscribe__input:focus + .gk-subscribe__label { color: var(--gk-accent); }
+.gk-subscribe__ic { position: absolute; top: 0; bottom: 0; left: 14px; display: grid; place-items: center; color: var(--gk-muted); pointer-events: none; }
+.gk-subscribe__ic svg { width: 18px; height: 18px; }
+.gk-subscribe__ok { position: absolute; top: 16px; right: 14px; width: 20px; height: 20px; fill: none; stroke: var(--gk-good); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 16; stroke-dashoffset: 16; transition: stroke-dashoffset .3s ease-out; pointer-events: none; }
+.gk-subscribe.gk-is-valid:not(.gk-is-bad) .gk-subscribe__ok { stroke-dashoffset: 0; }
+.gk-subscribe.gk-is-bad .gk-subscribe__input { border-color: var(--gk-bad); }
+.gk-subscribe.gk-is-bad .gk-subscribe__input:focus { box-shadow: 0 0 0 4px var(--gk-bad-soft); }
+.gk-subscribe.gk-is-bad .gk-subscribe__label { color: var(--gk-bad); }
+.gk-subscribe .gk-subscribe__go { position: relative; flex: 0 0 auto; height: 52px; padding: 0 22px; border-radius: 11px; font-size: var(--gk-fs); }
+.gk-subscribe--stack .gk-subscribe__go { flex-basis: 100%; }
+@container subscribe (max-width: 360px) { .gk-subscribe__box, .gk-subscribe .gk-subscribe__go { flex-basis: 100%; } }   /* narrow: the button goes full width under the field */
+.gk-subscribe__go-text { transition: opacity .2s; }
+.gk-subscribe__spin { position: absolute; inset: 0; display: none; place-items: center; }
+.gk-subscribe.gk-is-busy .gk-subscribe__go { cursor: progress; }
+.gk-subscribe.gk-is-busy .gk-subscribe__go-text { opacity: 0; }
+.gk-subscribe.gk-is-busy .gk-subscribe__spin { display: grid; }
+.gk-subscribe.gk-is-busy .gk-subscribe__input { cursor: progress; }
+.gk-subscribe__done { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px; border-radius: 11px;
+  background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gk-good) 35%, transparent); font-size: var(--gk-fs-md); font-weight: var(--gk-w-bold); outline: none; }
+.gk-subscribe__done[hidden] { display: none; }
+.gk-subscribe__done:focus-visible { outline: 2px solid var(--gk-good); outline-offset: 3px; }
+.gk-subscribe__tick { flex: none; width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gk-subscribe__tick circle { stroke-dasharray: 63; }
+.gk-subscribe__tick path { stroke-dasharray: 14; stroke-width: 2.4; }
+.gk-subscribe__done-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-subscribe__hint { min-height: 1.45em; margin: 0; font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-subscribe__hint.gk-is-bad { color: var(--gk-bad); font-weight: var(--gk-w-semibold); }
+.gk-subscribe__hint.gk-is-good { color: var(--gk-good); font-weight: var(--gk-w-semibold); }
+.gk-subscribe__sr { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[dir="rtl"] .gk-subscribe .gk-subscribe__input { padding: 20px 14px 4px 40px; }
+[dir="rtl"] .gk-subscribe__label { left: auto; right: 15px; transform-origin: right top; }
+[dir="rtl"] .gk-subscribe__ok { right: auto; left: 14px; }
+.gk-subscribe--still .gk-subscribe__label, .gk-subscribe--still .gk-subscribe__ok { transition: none; }
+@media (prefers-reduced-motion: reduce) { .gk-subscribe__label, .gk-subscribe__ok, .gk-subscribe__go-text { transition: none; } }

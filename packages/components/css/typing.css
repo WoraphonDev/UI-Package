@@ -1,0 +1,21 @@
+/* @gecko-ui-kit/components/css/typing.css · needs core (load it first) */
+/* ---------- typing indicator (typing) ----------
+   --gk-typing-c: the dots · --gk-typing-bg: the bubble · --gk-typing-dot: dot size · --gk-typing-speed: one bounce round. */
+.gk-typing { --gk-typing-c: var(--gk-muted); --gk-typing-bg: var(--gk-card-2); --gk-typing-dot: 7px; --gk-typing-speed: 1.2s; display: flex; align-items: center; gap: 10px; min-width: 0; }
+.gk-typing[hidden] { display: none; }
+.gk-typing--accent { --gk-typing-c: var(--gk-accent); }
+.gk-typing--ink { --gk-typing-c: var(--gk-ink); }
+.gk-typing--sm { --gk-typing-dot: 5px; gap: 8px; }
+.gk-typing--lg { --gk-typing-dot: 9px; }
+.gk-typing__bubble { display: inline-flex; align-items: center; gap: calc(var(--gk-typing-dot) * .7); flex: none; padding: calc(var(--gk-typing-dot) * 1.55) calc(var(--gk-typing-dot) * 1.9);
+  border-radius: calc(var(--gk-typing-dot) * 3) calc(var(--gk-typing-dot) * 3) calc(var(--gk-typing-dot) * 3) calc(var(--gk-typing-dot) * .9);
+  background: var(--gk-typing-bg); box-shadow: inset 0 0 0 1px var(--gk-line); transform-origin: 0 100%; }
+.gk-typing--bare .gk-typing__bubble { padding: calc(var(--gk-typing-dot) * .6) 0; border-radius: 0; background: none; box-shadow: none; }
+.gk-typing__bubble i { width: var(--gk-typing-dot); height: var(--gk-typing-dot); border-radius: 50%; background: var(--gk-typing-c); opacity: .45; animation: gk-typing-hop var(--gk-typing-speed) ease-in-out infinite; }
+.gk-typing__bubble i:nth-child(2) { animation-delay: calc(var(--gk-typing-speed) * .13); }
+.gk-typing__bubble i:nth-child(3) { animation-delay: calc(var(--gk-typing-speed) * .26); }
+.gk-typing__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); color: var(--gk-muted); }
+@keyframes gk-typing-hop { 0%, 55%, 100% { transform: none; opacity: .45; } 25% { transform: translateY(calc(var(--gk-typing-dot) * -.85)); opacity: 1; } }
+@keyframes gk-typing-fade { 0%, 55%, 100% { opacity: .3; } 25% { opacity: 1; } }
+.gk-typing--still .gk-typing__bubble i { animation-name: gk-typing-fade; animation-duration: calc(var(--gk-typing-speed) * 1.6); }
+@media (prefers-reduced-motion: reduce) { .gk-typing__bubble i { animation-name: gk-typing-fade; animation-duration: calc(var(--gk-typing-speed) * 1.6); } }

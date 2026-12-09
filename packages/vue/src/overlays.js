@@ -16,12 +16,11 @@
    even next to AppShell's or createShell()'s own keys. */
 import { defineComponent, ref, shallowRef, watch, toValue, toRaw, isRef, onMounted, onUpdated, onBeforeUnmount, Teleport, useId } from 'vue';
 import * as O from '@gecko-ui-kit/overlays';
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D } from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { icon } from '@gecko-ui-kit/icons';
 import { h, B, ANY, anyProps, cx, same, snap, useClient, useModel, hasContent, enhancer, mounted, withDefault, wired, valueOr, handleProxy, toEl, outerOf } from './core.js';
 
-const { g, RM, D } = M;
 
 /* ---------------- shared helpers ---------------- */
 /** An empty element Vue teleports into while it is off the page; display: contents keeps it out of the layout. */

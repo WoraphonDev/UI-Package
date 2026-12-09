@@ -13,11 +13,11 @@
 import { createContext, forwardRef, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, Fragment } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
+import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
 import * as O from '@gecko-ui-kit/overlays';
 import { esc } from '@gecko-ui-kit/components';
 import { h, cx, Icon, iconNode, stop, useLatest, useIsoLayoutEffect } from './core.js';
 
-const { g, D, RM, $$ } = M;
 
 const WORDS = {
   sidebar: 'Sidebar', main: 'Main', collapse: 'Collapse sidebar', expand: 'Expand sidebar', collapseTip: 'Collapse  [', expandTip: 'Expand  [',

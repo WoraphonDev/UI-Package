@@ -8,11 +8,11 @@
    language. Screen readers hear each price as plain text and a short “Showing yearly prices”
    when the period changes. With reduced motion the new prices simply appear. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Billing period',                                  // the switch's name for screen readers
   showing: (period) => `Showing ${period.toLowerCase()} prices`,   // announced after a change

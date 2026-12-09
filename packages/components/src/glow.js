@@ -7,10 +7,9 @@
    glow(el) is the optional extra: when the pointer comes near, the streak swings round to face it, as if the
    button had noticed you, and glides on again when the pointer leaves; pulse() flashes the halo once (on press
    by default). glowBtn() writes the button. Nothing here reads the page until glow() is called. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$, fine } from '@gecko-ui-kit/motion';
 import { btn } from '../index.js';
 
-const { g, RM, $$, fine } = M;
 const HEAD = 25;   // the bright head of the streak sits this many degrees behind --gk-glow-a (see the CSS gradient)
 
 /**

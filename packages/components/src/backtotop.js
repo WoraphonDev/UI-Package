@@ -7,10 +7,9 @@
    It sits fixed in a corner of the window, or, with target, in a corner of that scrolling box (the button is
    put right after the box and kept over its corner). The ring follows the scroll directly, so it also works
    with reduced motion; the springs and the glide do not run then (the page jumps). */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { label: 'Back to top' };
 const SIZES = { sm: 40, '': 48, lg: 56 };
 const UP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg>';

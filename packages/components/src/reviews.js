@@ -5,11 +5,11 @@
    sub-scores (cleanliness, accuracy…) sit under it as small meters. update() glides everything to new numbers.
    With reduced motion it all just shows. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Review summary',
   reviews: (n, text) => `${text} ${n === 1 ? 'review' : 'reviews'}`,

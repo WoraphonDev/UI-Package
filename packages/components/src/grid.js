@@ -3,10 +3,10 @@
    Rows glide to their new place when the list is sorted or filtered (FLIP), new rows
    slide in, deleted rows fold away, and a saved cell gives a small flash. */
 import * as M from '@gecko-ui-kit/motion';
-import { icon, esc, chk, empty, btn, enhancers } from '../index.js';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { icon, esc, chk, empty, btn, runEnhancers } from '../index.js';
 import { uid } from './util.js';
 
-const { g, RM, $$ } = M;
 
 const TYPES = { text: 1, number: 1, select: 1, bool: 1, date: 1 };
 const cmp = (a, b) => (a == null || a === '' ? 1 : b == null || b === '' ? -1 : typeof a === 'number' && typeof b === 'number' ? a - b : String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: 'base' }));
@@ -59,7 +59,7 @@ export const grid = (el, opts = {}) => {
     <div class="gk-gd__foot"><span class="gk-gd__count"></span><span class="gk-gd__pager"></span></div>`;
   const $ = (s) => el.querySelector(s);
   const tbody = $('tbody'), selBar = $('.gk-gd__sel');
-  enhancers.forEach((fn) => fn(el)); // filter <select>s become the animated dropdown when @gecko-ui-kit/overlays is loaded
+  runEnhancers(el); // filter <select>s become the animated dropdown when @gecko-ui-kit/overlays is loaded
 
   /* ---------- what is shown ---------- */
   const view = () => {
@@ -148,7 +148,7 @@ export const grid = (el, opts = {}) => {
       : `<input class="gk-input gk-input--sm gk-gd__input" type="${c.type === 'number' ? 'number' : c.type === 'date' ? 'date' : 'text'}" value="${esc(seed ?? v)}" aria-label="${esc(c.label)}"${c.min != null ? ` min="${c.min}"` : ''}${c.max != null ? ` max="${c.max}"` : ''}${c.step != null ? ` step="${c.step}"` : ''}>`;
     const inp = td.querySelector('.gk-gd__input');
     // a select cell becomes the animated dropdown when @gecko-ui-kit/overlays is loaded (else it stays the browser's own)
-    if (c.type === 'select') enhancers.forEach((fn) => fn(td));
+    if (c.type === 'select') runEnhancers(td);
     const dd = inp.__dd, face = dd ? dd.button : inp;
     editing = { td, c, r, inp };
     face.focus();

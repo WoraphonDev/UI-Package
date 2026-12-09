@@ -9,10 +9,10 @@
    aria-pressed. followBtn() writes the HTML, followButton() wires one up, bindAll(root) wires every .gk-fol
    inside root. With reduced motion the words and icons swap at once and the count does not roll. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { money } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   follow: 'Follow', following: 'Following', unfollow: 'Unfollow',
   name: (who) => `Follow ${who}`, count: (n) => `${n} followers`,

@@ -12,11 +12,11 @@
    it springs back after a moment. Screen readers hear the label, the progress in % and the result.
    With reduced motion the handle follows your finger but jumps back instead of springing, and nothing wobbles. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, speak } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Slide to confirm', busy: 'Confirming…', done: 'Confirmed', failed: "Couldn't confirm. Try again",
   hint: 'Drag the handle to the end. With a keyboard, hold Space or press the right arrow until it reaches the end.',

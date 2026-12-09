@@ -2,12 +2,11 @@
    down when it goes down, and only the digits that change. Hold a button and it keeps counting,
    faster and faster. At the limit the number gives a small elastic nudge instead of moving.
    Click (or start typing on) the number to type a value straight in. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { label: 'Amount', less: 'Decrease', more: 'Increase', min: (n) => `The least is ${n}`, max: (n) => `The most is ${n}` };
 const STRIP = Array.from({ length: 20 }, (_, i) => `<i>${i % 10}</i>`).join('');
 

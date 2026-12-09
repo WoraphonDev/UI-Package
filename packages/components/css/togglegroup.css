@@ -1,0 +1,42 @@
+/* @gecko-ui-kit/components/css/togglegroup.css · needs core (load it first) */
+/* ---------------- toggle group — see src/togglegroup.js ----------------
+   Joined buttons in one bordered bar. One at a time: .gk-tg__thumb slides to the pressed button.
+   Multiple (.gk-tg--multi): each pressed button has its own tint (.gk-tg__fill); pressed neighbours join
+   (.gk-is-jl / .gk-is-jr). --gk-tg-c: the pressed colour. */
+.gk-tg { --gk-tg-c: var(--gk-accent); --gk-tg-h: 38px; --gk-tg-r: max(4px, calc(var(--gk-r-btn) - 3px)); position: relative; display: inline-flex; align-items: stretch; max-width: 100%; padding: 3px; gap: 0;
+  border-radius: var(--gk-r-btn); background: var(--gk-card); border: 1px solid var(--gk-line-2); vertical-align: middle; isolation: isolate; }
+.gk-tg--sm { --gk-tg-h: 32px; }
+.gk-tg--lg { --gk-tg-h: 46px; }
+.gk-tg--block { display: flex; width: 100%; }
+.gk-tg.gk-is-disabled { opacity: .5; pointer-events: none; }
+.gk-tg__thumb { position: absolute; inset: 0; z-index: 0; background: color-mix(in srgb, var(--gk-tg-c) 14%, var(--gk-card)); opacity: 0; pointer-events: none; }
+.gk-tg__btn { position: relative; z-index: 1; flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: calc(var(--gk-tg-h) - 6px); height: calc(var(--gk-tg-h) - 8px); padding: 0 12px;
+  border: 0; border-radius: var(--gk-tg-r); background: transparent; color: var(--gk-muted); font: inherit; font-size: 13px; font-weight: var(--gk-w-strong); white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; transition: color .2s, background-color .2s; }
+.gk-tg--sm .gk-tg__btn { padding: 0 10px; font-size: 12.5px; }
+.gk-tg--lg .gk-tg__btn { padding: 0 16px; font-size: 14px; }
+.gk-tg--block .gk-tg__btn { flex: 1 1 0; min-width: 0; padding-inline: 4px; }
+.gk-tg--icon .gk-tg__btn { padding: 0; width: calc(var(--gk-tg-h) - 6px); }
+.gk-tg--block.gk-tg--icon .gk-tg__btn { width: auto; }
+/* thin dividers between buttons; hidden next to a pressed one */
+.gk-tg__btn + .gk-tg__btn::before { content: ''; position: absolute; left: 0; top: 25%; bottom: 25%; width: 1px; background: var(--gk-line); transition: opacity .2s; }
+.gk-tg__btn[aria-pressed="true"]::before, .gk-tg__btn[aria-pressed="true"] + .gk-tg__btn::before { opacity: 0; }
+.gk-tg__btn:hover:not(:disabled):not([aria-pressed="true"]) { color: var(--gk-ink); background: var(--gk-card-2); }
+.gk-tg__btn[aria-pressed="true"] { color: var(--gk-tg-c); }
+.gk-tg__btn:disabled { opacity: .4; cursor: not-allowed; }
+.gk-tg__btn:focus-visible { outline: 2px solid var(--gk-tg-c); outline-offset: -2px; z-index: 2; }
+.gk-tg__btn svg { width: 16px; height: 16px; flex: none; }
+.gk-tg--lg .gk-tg__btn svg { width: 18px; height: 18px; }
+.gk-tg__label { position: relative; overflow: hidden; text-overflow: ellipsis; }
+.gk-tg__btn > svg { position: relative; }
+.gk-tg__fill { display: none; }
+.gk-tg--multi .gk-tg__fill { display: block; position: absolute; inset: 0; z-index: -1; border-radius: var(--gk-tg-r); background: color-mix(in srgb, var(--gk-tg-c) 14%, var(--gk-card));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gk-tg-c) 30%, transparent); opacity: 0; transform: scale(.6);
+  transition: left .25s ease, right .25s ease, border-radius .25s ease; }
+.gk-tg--multi .gk-tg__btn { z-index: auto; isolation: isolate; }
+.gk-tg--multi .gk-tg__btn[aria-pressed="true"] .gk-tg__fill { opacity: 1; transform: none; }
+/* pressed neighbours join into one band */
+.gk-tg--multi .gk-tg__btn.gk-is-jl .gk-tg__fill { left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset -1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
+.gk-tg--multi .gk-tg__btn.gk-is-jr .gk-tg__fill { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
+.gk-tg--multi .gk-tg__btn.gk-is-jl.gk-is-jr .gk-tg__fill { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .gk-tg--multi .gk-tg__fill, .gk-tg__btn { transition: none; } }

@@ -9,11 +9,11 @@
    The ring is a role="progressbar"; changes are announced politely. Reduced motion: no confetti or
    springing, the ring and number just show the new value. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, ring } from '../index.js';
 import { fill, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Your profile', pct: '{p}% complete', next: '{label}: +{p}%', gain: '+{p}%',
   done: 'Done', todo: 'To do', complete: 'Profile complete', allDone: 'Everything is filled in',

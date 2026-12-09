@@ -1,0 +1,43 @@
+/* @gecko-ui-kit/components/css/pricesummary.css · needs core (load it first) */
+/* ---------------- price summary ---------------- */
+.gk-ps { display: flex; flex-direction: column; min-width: 0; font-variant-numeric: tabular-nums; }
+.gk-ps__head { padding-bottom: 10px; font-size: 14.5px; }
+.gk-ps__head[hidden], .gk-ps__save[hidden], .gk-ps__dep[hidden], .gk-ps__coupon[hidden] { display: none; }
+.gk-ps__lines { list-style: none; margin: 0; padding: 0; }
+.gk-ps__line { overflow: hidden; }
+.gk-ps__row { display: flex; align-items: center; gap: 10px; padding: 7px 0; min-height: 36px; }
+.gk-ps__lab { flex: 1; min-width: 0; display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; row-gap: 1px; color: var(--gk-ink-2); font-size: 13.5px; }
+.gk-ps__name { display: inline-block; min-width: 0; overflow-wrap: anywhere; }
+.gk-ps__detail { display: inline-block; color: var(--gk-muted); font-size: 12px; }
+.gk-ps__detail[hidden] { display: none; }
+.gk-ps__amt { flex: none; color: var(--gk-ink); font-size: 13.5px; font-weight: var(--gk-w-semibold); white-space: nowrap; }
+.gk-ps__line--base .gk-ps__lab { color: var(--gk-ink); }
+.gk-ps__line--discount .gk-ps__amt, .gk-ps__line--discount .gk-ps__detail { color: var(--gk-good); }
+.gk-ps__line--discount .gk-ps__detail { padding: 1px 6px; border-radius: 6px; background: var(--gk-good-soft); font-weight: var(--gk-w-bold); font-size: 11.5px; }
+.gk-ps__line--deposit .gk-ps__detail { color: var(--gk-accent); }
+.gk-ps__tick { width: 20px; height: 20px; border-radius: max(0px, calc(var(--gk-r-check) - 2px)); }
+.gk-ps__tick svg { width: 13px; height: 13px; }
+.gk-ps__line.gk-is-off .gk-ps__name { color: var(--gk-muted); }
+.gk-ps__line.gk-is-off .gk-ps__amt { color: var(--gk-faint); font-weight: var(--gk-w-medium); }
+.gk-ps__total { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; padding-top: 12px; border-top: 1px dashed var(--gk-line-2); }
+.gk-ps__tlabel { font-size: 14.5px; font-weight: var(--gk-w-bold); }
+.gk-ps__tamt { display: inline-block; font-size: 21px; font-weight: var(--gk-w-heavy); letter-spacing: -.01em; white-space: nowrap; transform-origin: 100% 50%; }
+.gk-ps__save { display: flex; justify-content: flex-end; overflow: hidden; padding-top: 8px; }
+.gk-ps__save .gk-tag { transform-origin: 100% 50%; }
+.gk-ps__dep { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: var(--gk-card-2); border: 1px solid var(--gk-line); overflow: hidden; }
+.gk-ps__dlabel { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; line-height: 1.3; }
+.gk-ps__dlabel b { font-size: 13px; font-weight: var(--gk-w-semibold); }
+.gk-ps__dlabel small { color: var(--gk-muted); font-size: 11.5px; }
+.gk-ps__damt { font-size: 14px; font-weight: var(--gk-w-bold); white-space: nowrap; }
+.gk-ps__coupon { margin-top: 12px; }
+.gk-ps__cform { display: flex; gap: 8px; }
+.gk-ps__cform .gk-input { flex: 1; min-width: 0; }
+.gk-ps__cform.gk-is-busy { opacity: .6; pointer-events: none; }
+.gk-ps__cmsg { display: block; margin-top: 4px; color: var(--gk-bad); font-size: 12px; }
+.gk-ps__cmsg:empty { display: none; }
+.gk-ps__applied { display: inline-flex; align-items: center; gap: 7px; height: 32px; padding: 0 6px 0 10px; border-radius: var(--gk-r-chip); background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); font-size: 12.5px; }
+.gk-ps__applied > svg { width: 15px; height: 15px; }
+.gk-ps__applied b { font-weight: var(--gk-w-bold); }
+.gk-ps__uncoupon { display: grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: inherit; }
+.gk-ps__uncoupon:hover { background: color-mix(in srgb, var(--gk-good) 15%, transparent); }
+.gk-ps__uncoupon svg { width: 13px; height: 13px; }

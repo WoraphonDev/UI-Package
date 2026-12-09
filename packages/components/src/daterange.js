@@ -5,11 +5,11 @@
    the tag turns red and the day gives a shake. Months slide in from the side they come from.
    Arrow keys move day by day, Page Up / Page Down month by month. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const fmt = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 const todayN = () => toN(new Date());
 

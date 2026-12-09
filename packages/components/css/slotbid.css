@@ -1,0 +1,43 @@
+/* @gecko-ui-kit/components/css/slotbid.css · needs core, busybtn (load those first) */
+/* ---------------- slot bid (src/slotbid.js) ---------------- */
+.gk-sbid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-card); box-shadow: var(--gk-shadow-1); min-width: 0; }
+.gk-sbid [hidden] { display: none !important; }
+.gk-sbid__head { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; }
+.gk-sbid__head b { font-size: 15px; color: var(--gk-ink); }
+.gk-sbid__head small { font-size: 12.5px; color: var(--gk-muted); }
+.gk-sbid__cols, .gk-sbid__row { display: grid; grid-template-columns: 42px minmax(0, 1fr) auto 92px; align-items: center; gap: 8px; }
+.gk-sbid__cols { padding: 0 10px; font-size: 11px; font-weight: var(--gk-w-semibold); color: var(--gk-faint); }
+.gk-sbid__cols span:nth-child(3), .gk-sbid__cols span:nth-child(4) { text-align: right; }
+.gk-sbid__ladder { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.gk-sbid__row { position: relative; height: 38px; padding: 0 10px; border-radius: 10px; background: var(--gk-bg-2); font-size: 13px; color: var(--gk-ink-2); font-variant-numeric: tabular-nums; }
+.gk-sbid__rank { font-weight: var(--gk-w-bold); color: var(--gk-muted); }
+.gk-sbid__who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gk-muted); }
+.gk-sbid__amt { text-align: right; font-weight: var(--gk-w-semibold); color: var(--gk-ink-2); }
+.gk-sbid__views { text-align: right; font-size: 12px; color: var(--gk-muted); }
+.gk-sbid__me { z-index: 1; background: var(--gk-accent); color: var(--gk-accent-ink); box-shadow: 0 8px 18px -10px var(--gk-accent); }
+.gk-sbid__me .gk-sbid__rank, .gk-sbid__me .gk-sbid__who, .gk-sbid__me .gk-sbid__amt, .gk-sbid__me .gk-sbid__views { color: inherit; }
+.gk-sbid__me .gk-sbid__views { opacity: .85; }
+.gk-sbid__row.gk-is-out:not(.gk-sbid__me) { opacity: .55; }
+.gk-sbid__me.gk-is-out { background: var(--gk-card); color: var(--gk-ink); outline: 1.5px dashed var(--gk-line-2); outline-offset: -1.5px; box-shadow: none; }
+.gk-sbid__cut { display: flex; align-items: center; gap: 8px; margin: 2px 0; font-size: 11px; font-weight: var(--gk-w-semibold); color: var(--gk-faint); }
+.gk-sbid__cut::before, .gk-sbid__cut::after { content: ""; flex: 1; height: 0; border-top: 1.5px dashed var(--gk-line-2); }
+.gk-sbid__ctl { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding-top: 4px; }
+.gk-sbid__lab { font-size: 12px; font-weight: var(--gk-w-semibold); color: var(--gk-muted); }
+.gk-sbid__amtrow { display: flex; align-items: center; gap: 10px; }
+.gk-sbid__num { flex: 1; min-width: 0; height: 48px; text-align: center; border-radius: var(--gk-r-field); border: 1.5px solid var(--gk-line-2); background: var(--gk-card); color: var(--gk-ink); font: inherit; font-size: 22px; font-weight: var(--gk-w-heavy); font-variant-numeric: tabular-nums; outline: none; transition: border-color .2s, box-shadow .2s; }
+.gk-sbid__num:focus { border-color: var(--gk-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gk-accent) 22%, transparent); }
+.gk-sbid__slide { width: 100%; }
+.gk-sbid__say { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 13px; color: var(--gk-muted); }
+.gk-sbid__where { display: inline-block; font-size: 15px; color: var(--gk-accent); }
+.gk-sbid.gk-is-out .gk-sbid__where { color: var(--gk-bad-text, var(--gk-bad)); }
+.gk-sbid__next { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; min-height: 32px; font-size: 12.5px; color: var(--gk-ink-2); }
+.gk-sbid__next.gk-is-top span { color: var(--gk-good-text, var(--gk-good)); font-weight: var(--gk-w-semibold); }
+.gk-sbid__sum { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 10px 12px; padding-top: 10px; border-top: 1px solid var(--gk-line); }
+.gk-sbid__days, .gk-sbid__tot { display: grid; gap: 4px; font-size: 12px; color: var(--gk-muted); }
+.gk-sbid__days { min-width: 0; }
+.gk-sbid__days .gk-seg { max-width: 100%; overflow-x: auto; scrollbar-width: none; }   /* many day choices on a narrow card: it scrolls, the card does not */
+.gk-sbid__days b { font-size: 14px; color: var(--gk-ink); }
+.gk-sbid__tot { text-align: right; justify-items: end; margin-left: auto; }
+.gk-sbid__tot b { font-size: 20px; font-weight: var(--gk-w-heavy); color: var(--gk-ink); font-variant-numeric: tabular-nums; }
+.gk-sbid__go { height: 46px; }
+@media (max-width: 420px) { .gk-sbid__cols, .gk-sbid__row { grid-template-columns: 34px minmax(0, 1fr) auto 74px; gap: 6px; } .gk-sbid__days .gk-seg button { padding: 0 9px; } }

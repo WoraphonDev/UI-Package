@@ -10,10 +10,10 @@
    name is the time left in words, updated once a minute, and a polite message when it turns warn, ends or runs
    late. With reduced motion the ring jumps instead of sweeping and the overtime pulse is off. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
 import { esc, ring } from '../index.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const { g, RM, D, $$ } = M;
 const H = 36e5, MIN = 6e4, S = 1e3, DAY = 864e5;
 const SIZES = { sm: [72, 6], md: [120, 9], lg: [168, 12] };
 

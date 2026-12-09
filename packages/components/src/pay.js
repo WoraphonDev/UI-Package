@@ -8,11 +8,11 @@
    has aria-busy while it works. It never takes the focus away: while busy it is aria-disabled and ignores
    presses instead of being disabled. Under reduced motion the faces simply swap and nothing slides. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again',
   sayBusy: 'Processing payment…', sayDone: 'Payment complete', sayFail: (error) => 'Payment failed. Try again.',

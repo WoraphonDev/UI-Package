@@ -1,0 +1,23 @@
+/* @gecko-ui-kit/components/css/virtuallist.css · needs core (load it first) */
+/* ---------- virtual list (virtualList) ----------
+   --gk-vl-h: viewport height (set by the height option; otherwise the list fills its parent)
+   --gk-vl-row: row height when rows are fixed. Rows are flex rows; style what render() returns. */
+.gk-vl { position: relative; display: flex; flex-direction: column; height: var(--gk-vl-h, 100%); min-height: 0; min-width: 0; }
+.gk-vl__vp { position: relative; flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; outline: none; border-radius: inherit; }
+.gk-vl__vp:focus-visible { box-shadow: inset 0 0 0 2px var(--gk-accent); }
+.gk-vl--select .gk-vl__vp:focus-visible { box-shadow: none; }
+.gk-vl__sizer { position: relative; width: 100%; contain: layout style; }
+.gk-vl__row { position: absolute; top: 0; left: 0; right: 0; box-sizing: border-box; display: flex; align-items: center; gap: 12px; height: var(--gk-vl-row, auto); padding: 0 14px; color: var(--gk-ink-2); translate: 0 var(--gk-vl-rise, 0px); transition: background .15s; }
+.gk-vl--auto .gk-vl__row { padding-block: 10px; }
+.gk-vl__row:hover { background: color-mix(in srgb, var(--gk-ink) 4%, transparent); }
+.gk-vl--select .gk-vl__row { cursor: pointer; -webkit-user-select: none; user-select: none; }
+.gk-vl__row.gk-is-sel { color: var(--gk-ink); }
+.gk-vl__row.gk-is-sel::before { content: ""; position: absolute; left: 4px; top: 50%; width: 3px; height: min(24px, 60%); translate: 0 -50%; border-radius: 3px; background: var(--gk-accent); }
+.gk-vl__hl { position: absolute; top: 0; left: 4px; right: 4px; height: 0; border-radius: var(--gk-r-xs); background: var(--gk-accent-soft); opacity: 0; pointer-events: none; }
+.gk-vl__vp:focus-visible .gk-vl__hl { box-shadow: inset 0 0 0 2px var(--gk-accent); }
+.gk-vl__empty { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 8px; padding: 24px; text-align: center; color: var(--gk-muted); font-size: var(--gk-fs-sm); pointer-events: none; }
+.gk-vl__empty[hidden] { display: none; }
+.gk-vl__empty span { width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; background: var(--gk-bg-2); color: var(--gk-ink-2); }
+.gk-vl__empty svg { width: 20px; height: 20px; }
+.gk-vl__empty b { color: var(--gk-ink); font-weight: var(--gk-w-strong); }
+@media (prefers-reduced-motion: reduce) { .gk-vl__row { transition: none; } }

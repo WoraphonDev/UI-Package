@@ -1,0 +1,27 @@
+/* @gecko-ui-kit/components/css/timepicker.css · needs core (load it first) */
+/* ---------- time picker (timePicker) ----------
+   Wheel: --gk-tp-item (38px row) · --gk-tp-rows (5). Slots: --gk-tp-slot (76px, the narrowest a slot gets). */
+.gk-tp--wheel { --gk-tp-item: 38px; --gk-tp-rows: 5; position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 2px; height: calc(var(--gk-tp-item) * var(--gk-tp-rows)); padding: 0 10px; border-radius: var(--gk-r-lg); border: 1px solid var(--gk-line); background: var(--gk-card); user-select: none; -webkit-user-select: none; }
+.gk-tp__band { position: absolute; left: 8px; right: 8px; top: 50%; z-index: 0; height: var(--gk-tp-item); transform: translateY(-50%); border-radius: 10px; background: var(--gk-bg-2); pointer-events: none; transition: box-shadow .2s; }
+.gk-tp--wheel:has(.gk-tp__col:focus-visible) .gk-tp__band { box-shadow: 0 0 0 2px var(--gk-accent); }
+.gk-tp__col { position: relative; z-index: 1; width: 62px; height: 100%; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none; cursor: grab; perspective: 420px; -webkit-mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); mask-image: linear-gradient(transparent, #000 28%, #000 72%, transparent); }
+.gk-tp__col::-webkit-scrollbar { display: none; }
+.gk-tp__col.gk-is-drag { scroll-snap-type: none; cursor: grabbing; }
+.gk-tp__col--p { width: 54px; }
+.gk-tp__track { padding: calc(var(--gk-tp-item) * (var(--gk-tp-rows) - 1) / 2) 0; transform-style: preserve-3d; }
+.gk-tp__item { height: var(--gk-tp-item); display: grid; place-items: center; scroll-snap-align: center; font-size: 20px; font-weight: var(--gk-w-semibold); font-variant-numeric: tabular-nums; color: var(--gk-muted); backface-visibility: hidden; transition: color .15s; }
+.gk-tp__col--p .gk-tp__item { font-size: 15px; }
+.gk-tp__item.gk-is-mid { color: var(--gk-ink); font-weight: var(--gk-w-bold); }
+.gk-tp__item.gk-is-off { color: var(--gk-faint); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.gk-tp__sep { position: relative; z-index: 1; margin-top: -3px; font-size: 20px; font-weight: var(--gk-w-bold); color: var(--gk-ink); }
+.gk-tp--slots { width: 100%; }
+.gk-tp__slots { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(var(--gk-tp-slot, 76px), 1fr)); gap: 6px; }
+.gk-tp__group { grid-column: 1 / -1; padding: 10px 2px 0; font-size: 11px; font-weight: var(--gk-w-bold); letter-spacing: .04em; text-transform: uppercase; color: var(--gk-faint); }
+.gk-tp__mark + .gk-tp__group { padding-top: 0; }
+.gk-tp__slot { position: relative; z-index: 1; height: 38px; padding: 0 6px; border-radius: 10px; border: 1px solid var(--gk-line-2); background: transparent; color: var(--gk-ink); font: var(--gk-w-semibold) 13.5px/1 var(--gk-font); font-variant-numeric: tabular-nums; white-space: nowrap; cursor: pointer; transition: color .2s, border-color .2s, background-color .2s; }
+.gk-tp__slot:hover:not(:disabled):not(.gk-is-on) { border-color: var(--gk-accent-line); background: var(--gk-accent-soft); }
+.gk-tp__slot.gk-is-on { border-color: transparent; color: var(--gk-accent-ink); }
+.gk-tp__slot:disabled { border-style: dashed; color: var(--gk-faint); text-decoration: line-through; cursor: not-allowed; }
+.gk-tp__slot:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.gk-tp__mark { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 10px; background: var(--gk-accent); box-shadow: 0 4px 14px color-mix(in srgb, var(--gk-accent) 35%, transparent); pointer-events: none; opacity: 0; }
+.gk-tp__empty { margin: 8px 0 0; font-size: 13px; color: var(--gk-muted); }

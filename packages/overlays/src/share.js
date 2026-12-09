@@ -6,11 +6,11 @@
    shareBtn() writes the button, shareButton() wires one, bindShares(root) wires every [data-share] inside root.
    Arrow keys move between the targets; Esc closes. With reduced motion it just appears. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc, writeClipboard } from '@gecko-ui-kit/components';
 import { popover } from '../index.js';
 import { announcer } from './layers.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   share: 'Share', title: 'Share',
   line: 'LINE', facebook: 'Facebook', x: 'X', email: 'Email',

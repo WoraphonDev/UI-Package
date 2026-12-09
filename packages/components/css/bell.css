@@ -1,0 +1,23 @@
+/* @gecko-ui-kit/components/css/bell.css · needs core (load it first) */
+/* ---------- notification bell (bellBtn, bellSwitch) ----------
+   --gk-nb-c: the "on" colour. --gk-nb-bg: the circle behind the bell; the slash's halo uses it too, so the slash
+   cuts a clean gap through the bell. */
+.gk-nbell { --gk-nb-c: var(--gk-accent); --gk-nb-bg: color-mix(in srgb, var(--gk-ink) 7%, var(--gk-card)); display: inline-flex; align-items: center; gap: 12px; padding: 6px 18px 6px 6px;
+  border: 1px solid var(--gk-line-2); border-radius: var(--gk-r-full); background: var(--gk-card); color: var(--gk-ink); font: inherit; text-align: left;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .25s, background-color .25s; }
+.gk-nbell:hover { background: var(--gk-card-2); }
+.gk-nbell[aria-checked="true"] { border-color: color-mix(in srgb, var(--gk-nb-c) 50%, var(--gk-line-2)); }
+.gk-nbell__icon { --gk-nb-ink: var(--gk-muted); display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--gk-nb-bg); color: var(--gk-nb-ink); transition: background-color .25s, color .25s; }
+.gk-nbell[aria-checked="true"] .gk-nbell__icon { --gk-nb-bg: var(--gk-nb-c); --gk-nb-ink: var(--gk-accent-ink); }
+.gk-nbell svg { display: block; width: 22px; height: 22px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.gk-nbell__halo { stroke: var(--gk-nb-bg); stroke-width: 5; transition: stroke .25s; }
+.gk-nbell__waves path { opacity: 0; stroke-width: 1.6; }
+.gk-nbell__text { display: grid; min-width: 0; line-height: 1.3; }
+.gk-nbell__label { font-size: var(--gk-fs); font-weight: var(--gk-w-strong); }
+.gk-nbell__state { display: block; overflow: hidden; font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-nbell__state span { display: inline-block; }
+.gk-nbell[aria-checked="true"] .gk-nbell__state { color: var(--gk-nb-c); }
+.gk-nbell--icon { padding: 0; border: 0; background: none; border-radius: 50%; }
+.gk-nbell--icon:hover { background: none; }
+.gk-nbell--icon .gk-nbell__icon { width: 44px; height: 44px; }
+@media (prefers-reduced-motion: reduce) { .gk-nbell, .gk-nbell * { transition: none !important; } }

@@ -7,12 +7,12 @@
    Full ARIA menu keyboard: ↑ ↓ Home End (wrapping), → opens a submenu, ← closes it, type-ahead,
    Enter / Space run, Esc closes the top submenu first. Focus goes back where it came from. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
 import { closeAll } from '../index.js';
 import { stack, host, clamp } from './layers.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { label: 'Actions' };
 const SUB_DELAY = 110;   // ms the pointer rests on a row before its submenu opens (or another one closes)
 const AIM_WAIT = 320;    // ms we wait while the pointer is heading for an open submenu

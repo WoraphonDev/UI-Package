@@ -8,11 +8,10 @@
    Keyboard: the ARIA grid pattern with one day in the Tab order — ↑ ↓ a day, ← → a week,
    Home / End the start or end of that week, Ctrl + Home / End the first or last day,
    Page Up / Page Down a month, Enter or Space picks the day. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { clamp, uid, DAY, toN, dayParts as parts, toColor as colorOf, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 /* days are counted from 1970 (toN: 'YYYY-MM-DD' or a Date → a day; dates only, the time of day is ignored) */
 /** Days since 1970 → a local Date at midnight (what the callbacks hand back). */
 const toDate = (n) => { const p = parts(n); return new Date(p.y, p.m, p.d); };

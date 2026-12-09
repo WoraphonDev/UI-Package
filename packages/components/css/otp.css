@@ -1,0 +1,24 @@
+/* @gecko-ui-kit/components/css/otp.css · needs core (load it first) */
+/* ---------------- code field (otp()) ---------------- */
+.gk-otp { position: relative; display: inline-flex; align-items: center; gap: 8px; }
+.gk-otp__box { width: 46px; height: 54px; padding: 0; border-radius: 13px; border: 1.5px solid var(--gk-line-2); background: var(--gk-card); color: var(--gk-ink);
+  font: var(--gk-w-bold) 22px/1 var(--gk-font); text-align: center; caret-color: var(--gk-accent); font-variant-numeric: tabular-nums;
+  transition: border-color .2s, box-shadow .25s, background .3s, color .3s; }
+.gk-otp__box:hover { border-color: color-mix(in srgb, var(--gk-accent) 40%, var(--gk-line-2)); }
+.gk-otp__box:focus { outline: none; border-color: var(--gk-accent); box-shadow: 0 0 0 4px var(--gk-accent-soft); }
+.gk-otp__box.gk-is-filled { border-color: color-mix(in srgb, var(--gk-accent) 55%, var(--gk-line-2)); background: color-mix(in srgb, var(--gk-accent-soft) 45%, var(--gk-card)); }
+.gk-otp__box[type="password"] { font-size: 26px; letter-spacing: 0; }
+.gk-otp__box::selection { background: transparent; }
+.gk-otp__box:disabled { opacity: 1; }
+.gk-otp__dash { width: 12px; height: 2.5px; border-radius: 2px; background: var(--gk-line-2); flex: none; }
+.gk-otp.gk-is-bad .gk-otp__box { border-color: var(--gk-bad); background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); }
+.gk-otp.gk-is-good .gk-otp__box { border-color: var(--gk-good); background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); box-shadow: none; }
+.gk-otp.gk-is-done .gk-otp__dash { opacity: 0; transition: opacity .2s; }
+.gk-otp__done { position: absolute; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--gk-good); color: #fff; box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--gk-good) 70%, transparent); opacity: 0; pointer-events: none; }
+.gk-otp__done svg { width: 28px; height: 28px; }
+.gk-otp__done path { stroke-dasharray: 22; }
+@media (max-width: 420px) {
+  .gk-otp { gap: 6px; }
+  .gk-otp__box { width: 40px; height: 48px; font-size: 19px; border-radius: var(--gk-r-field); }
+}

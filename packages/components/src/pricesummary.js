@@ -6,11 +6,11 @@
    Extras can be ticked on and off inside the summary (toggleExtras), and an optional coupon field asks your
    coupon(code) function for a discount. Money is written by format(n). With reduced motion amounts just change. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { given, r2, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Price details', unit: 'day', units: 'days',
   base: (rate, n, unit) => `${rate} × ${n} ${unit}`,

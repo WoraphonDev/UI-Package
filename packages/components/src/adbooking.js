@@ -8,11 +8,11 @@
    may return a promise: the button waits, then shows a tick (or shakes and says it failed).
    On a narrow box the map sits above the calendar and everything stacks. With reduced motion things just change. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const fmtD = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 const AREAS = ['top', 'side', 'feed', 'bottom'];
 

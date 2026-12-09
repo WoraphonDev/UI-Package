@@ -9,11 +9,11 @@
    left" over a bar that fills, and optional buttons (Pause / Resume, Extend). update() changes it all in
    place: numbers count from where they were and the chart morphs. With reduced motion it just shows. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, spinner } from '../index.js';
 import { speak, uid, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Ad performance',
   impressions: 'Impressions',

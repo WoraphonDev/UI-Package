@@ -9,11 +9,11 @@
    read the ticking digits. The time is worked out from the clock, so a phone that sleeps comes back right.
    With reduced motion the digits and words simply swap and the line steps once a second. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { speak } from './util.js';
 
-const { g, RM, D, $$ } = M;
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 const WORDS = {
   label: 'Resend code', wait: 'Resend in {time}', busy: 'Sending…', time: clock,

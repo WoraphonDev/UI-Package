@@ -6,11 +6,11 @@
    On a phone, hold a card for a moment to pick it up; a plain swipe still scrolls the board.
    Keyboard: Space picks a focused card up, the arrow keys move it, Space drops it, Escape puts it back. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, tag } from '../index.js';
 import { clamp, uid, flipMove, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   empty: 'Nothing here yet',
   add: 'Add card',

@@ -9,11 +9,10 @@
    staying put on the left. Keyboard: Tab to a bar, arrows move it a day, Shift + arrows change its end.
    On a phone a sideways drag on a bar moves it, an up-and-down swipe still scrolls the page.
    With reduced motion bars and arrows jump to their new place. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { clamp, given, uid, DAY, toN, toS, dayParts, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 /** 'YYYY-MM-DD' (or a Date) → whole days since 1970 (UTC, so time zones never shift a bar); NaN when it is no date. */
 const dn = (v) => toN(v) ?? NaN;
 const ds = toS;

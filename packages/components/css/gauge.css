@@ -1,0 +1,25 @@
+/* @gecko-ui-kit/components/css/gauge.css · needs core (load it first) */
+/* ---------- goal gauge (gauge) ----------
+   The filled arc and each zone set --gk-c. --gk-gge-size is the dial's full width. */
+.gk-gge { position: relative; display: grid; justify-items: center; min-width: 0; }
+.gk-gge__dial { position: relative; display: grid; justify-items: center; gap: 4px; width: min(100%, var(--gk-gge-size)); }
+.gk-gge__svg { display: block; width: 100%; height: auto; overflow: visible; }
+.gk-gge__track, .gk-gge__zone, .gk-gge__fill { fill: none; stroke-width: 16; }
+.gk-gge__track { stroke: var(--gk-bg-2); }
+.gk-gge__zone { stroke: var(--gk-c); stroke-opacity: .2; }
+.gk-gge__fill { stroke: var(--gk-c, var(--gk-accent)); transition: stroke .3s; }
+.gk-gge__goal { stroke: var(--gk-ink); stroke-width: 2.5; stroke-linecap: round; }
+.gk-gge.gk-is-reached .gk-gge__goal { stroke: var(--gk-good); }
+.gk-gge__needle path { fill: var(--gk-ink); }
+.gk-gge__hub { fill: var(--gk-ink); stroke: var(--gk-card); stroke-width: 3; }
+.gk-gge__pin { fill: var(--gk-card); }
+.gk-gge__end { font-family: inherit; font-size: 9.5px; font-weight: var(--gk-w-medium); fill: var(--gk-muted); font-variant-numeric: tabular-nums; }
+.gk-gge__read { display: grid; justify-items: center; gap: 1px; text-align: center; min-width: 0; max-width: 100%; }
+.gk-gge__num { font-size: 30px; font-weight: var(--gk-w-heavy); letter-spacing: -.02em; line-height: 1.1; color: var(--gk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk-gge__label { font-size: var(--gk-fs-sm); color: var(--gk-ink-2); }
+.gk-gge__target { font-size: var(--gk-fs-xs); font-weight: var(--gk-w-semibold); color: var(--gk-muted); }
+.gk-gge.gk-is-reached .gk-gge__target { color: var(--gk-good); }
+/* no needle: the number sits inside the arc */
+.gk-gge--inside .gk-gge__read { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); width: 58%; }
+.gk-gge--inside .gk-gge__num { font-size: 26px; }
+@media (prefers-reduced-motion: reduce) { .gk-gge__fill { transition: none; } }

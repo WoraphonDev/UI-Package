@@ -9,12 +9,11 @@
    Sizes: leaderboard 728×90 (a 320×100 mobile banner when the space is narrow), rectangle 300×250, skyscraper
    300×600, billboard 970×250 (fluid when narrow), infeed (a card the size of the listing cards beside it), or
    { w, h }. With reduced motion there is no shimmer sweep and the ad simply appears. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { sig, takeOver, own } from './util.js';
 
-const { g, RM, D, $$ } = M;
 const WORDS = { ad: 'Ad', sponsored: 'Sponsored', loading: 'Loading ad', advertise: 'Advertise here', advertiseSub: 'Your brand in front of people ready to rent' };
 const SIZES = {
   leaderboard: [728, 90], 'mobile-banner': [320, 100], rectangle: [300, 250], skyscraper: [300, 600], billboard: [970, 250],

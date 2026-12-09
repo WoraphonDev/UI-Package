@@ -8,11 +8,11 @@
    Keyboard: the picture is focusable, Enter drops a pin in the middle, arrow keys move the selected pin
    (Shift = further), Delete removes it, Escape closes the panel. With reduced motion pins just appear. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, given, uid, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const KINDS = [
   { id: 'scratch', label: 'Scratch', color: 'var(--gk-hue-amber)' },
   { id: 'dent', label: 'Dent', color: 'var(--gk-hue-rose)' },

@@ -1,0 +1,26 @@
+/* @gecko-ui-kit/components/css/resend.css · needs core (load it first) */
+/* ---------------- Resend countdown (src/resend.js) ----------------
+   Builds on .gk-btn. The three faces (ready / waiting / sending) sit on top of each other in one grid cell,
+   so the button keeps one width while the words change. The line under the words drains while it waits. */
+.gk-resend { position: relative; display: inline-grid; grid-template-areas: "f"; place-items: center; overflow: hidden; }
+.gk-resend.gk-btn--block { display: grid; }
+.gk-resend > .gk-resend__face { grid-area: f; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.gk-resend__wait { gap: .3em; }
+.gk-resend__icon { display: inline-grid; }
+.gk-resend__icon svg { width: 15px; height: 15px; }
+.gk-resend__time { display: inline-flex; font-variant-numeric: tabular-nums; }
+.gk-resend__ch { display: inline-grid; overflow: hidden; }
+.gk-resend__ch > span { grid-area: 1 / 1; }
+.gk-resend__bar { position: absolute; left: 12px; right: 12px; bottom: 5px; height: 2px; border-radius: 2px; background: currentColor; opacity: .45; transform-origin: 0 50%; pointer-events: none; }
+.gk-resend__spin { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: .62 1; animation: gk-spin .8s linear infinite; }
+.gk-resend[aria-disabled="true"] { cursor: default; }
+.gk-resend.gk-is-counting:not(.gk-resend--link) { background: var(--gk-card-2); border-color: var(--gk-line); color: var(--gk-muted); box-shadow: none; }
+.gk-resend.gk-btn--ghost.gk-is-counting { background: transparent; border-color: transparent; }
+.gk-resend.gk-is-counting .gk-resend__time { color: var(--gk-ink-2); font-weight: var(--gk-w-strong); }
+/* variant 'link': plain accent text, the size of the sentence around it */
+.gk-resend--link { height: auto; min-height: 28px; padding: 3px 0 7px; border: 0; border-radius: 6px; background: none; box-shadow: none; color: var(--gk-accent); }
+.gk-resend--link:hover { background: none; }
+.gk-resend--link:hover .gk-resend__label { text-decoration: underline; text-underline-offset: 3px; }
+.gk-resend--link .gk-resend__bar { left: 0; right: 0; bottom: 2px; }
+.gk-resend--link.gk-is-counting, .gk-resend--link.gk-is-busy { color: var(--gk-muted); }
+@media (prefers-reduced-motion: reduce) { .gk-resend__spin { animation-duration: 2.4s; } }

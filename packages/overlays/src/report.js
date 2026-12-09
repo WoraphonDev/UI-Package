@@ -9,11 +9,11 @@
    { reason, details, files?, email? } or null when closed without sending. reportButton() puts a
    "Report listing" link or button on the page that opens it. On phones the modal is a bottom sheet. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, spinner } from '@gecko-ui-kit/components';
 import { modal } from '../index.js';
 
-const { g, RM, $$ } = M;
 const MB = 1024 * 1024;
 const REASONS = ['scam', 'photos', 'price', 'prohibited', 'spam', 'other'];
 const WORDS = {

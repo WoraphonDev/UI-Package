@@ -5,16 +5,12 @@
    and gives the focus back to the button. Opened from the keyboard, the focus moves to the nearest action;
    the arrow keys walk along the actions and back to the button. The button has aria-expanded and
    aria-controls; the closed list is hidden, so nobody tabs into actions they cannot see. */
-import * as M from '@gecko-ui-kit/motion';
-import { icon } from '@gecko-ui-kit/icons';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
+import { ico } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { label: 'Create new', actions: 'Actions' };
 let uid = 0;
-/** An icon name → its SVG; a string that starts with '<' is used as it is (trusted SVG markup). swipe.js uses it too. */
-export const ico = (v) => (!v ? '' : String(v).trim().startsWith('<') ? v : icon(v));
-
 /**
  * const dial = speedDial(el, {
  *   actions: [{ id: 'photo', label: 'Photo', icon: 'image' }, …],   // icon: an icon name or an <svg> string

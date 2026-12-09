@@ -10,12 +10,12 @@
    While it shows (and is fixed), the page gets --gk-bookbar-h on <html> with its height, so the app can pad the
    bottom of the page by that much. With reduced motion it appears and goes without moving. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, formatRange } from '../index.js';
 import { face, runBusy } from './busybtn.js';
 import { liveLine, money, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Booking',
   per: (unit) => `/ ${unit}`,

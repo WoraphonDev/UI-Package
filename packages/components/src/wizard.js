@@ -9,11 +9,11 @@
    Each panel is a labelled region; on every step change focus moves to the new heading and a live
    region says “Step 2 of 4: Delivery”. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Progress',
   next: 'Next', back: 'Back', finish: 'Finish',

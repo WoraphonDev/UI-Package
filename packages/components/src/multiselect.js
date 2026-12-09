@@ -5,11 +5,11 @@
    rest of the list dims and trying for more gives a small shake. Works fully from the keyboard:
    arrows, Enter, Escape, and Left/Right to walk along the chips. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
 import { fold, uid, HUES, flipMove, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   placeholder: 'Choose…',
   more: 'Add more…',

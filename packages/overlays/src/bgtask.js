@@ -12,11 +12,11 @@
    Screen readers hear when it starts, every quarter of the way (not more than every few seconds), and when it is
    done or fails. With reduced motion nothing slides or spins: the bar and ring just show where it is. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
 import { host, announcer } from './layers.js';
 
-const { g, RM, D } = M;
 const WORDS = {
   region: 'Background tasks',
   working: 'Working…',

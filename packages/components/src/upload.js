@@ -5,12 +5,12 @@
    the others slide out of the way. Too big, wrong type or too many: the box shakes and says why.
    You bring the upload function; without one the files are just kept, ready for a form. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { MB, uid, speak, flipMove, clamp, takeOver, own } from './util.js';
 import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Photos',
   title: 'Drop photos here',

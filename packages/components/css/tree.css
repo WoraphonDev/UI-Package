@@ -1,0 +1,43 @@
+/* @gecko-ui-kit/components/css/tree.css · needs core (load it first) */
+/* ---------- tree view (tree) ----------
+   --gk-tv-indent: step per level · --gk-tv-row: row height */
+.gk-tv { --gk-tv-indent: 18px; --gk-tv-row: 32px; position: relative; font-size: 13.5px; -webkit-user-select: none; user-select: none; }
+.gk-tv__pill { position: absolute; inset: 0; background: var(--gk-accent-soft); opacity: 0; pointer-events: none; }
+.gk-tv__list, .gk-tv__group { list-style: none; margin: 0; padding: 0; }
+.gk-tv__list { position: relative; }
+.gk-tv__group { position: relative; overflow: hidden; }
+.gk-tv__item { outline: none; }
+.gk-tv__row { display: flex; align-items: center; gap: 6px; height: var(--gk-tv-row); margin-left: calc(var(--gk-d) * var(--gk-tv-indent)); padding: 0 10px 0 4px; border-radius: 9px; color: var(--gk-ink-2); cursor: pointer; transition: background .15s, color .15s; }
+.gk-tv__row:hover { background: color-mix(in srgb, var(--gk-ink) 5%, transparent); }
+.gk-tv__item.gk-is-sel > .gk-tv__row { color: var(--gk-ink); font-weight: var(--gk-w-semibold); }
+.gk-tv:not(.gk-tv--multi) .gk-tv__item.gk-is-sel > .gk-tv__row:hover { background: transparent; }
+.gk-tv--multi .gk-tv__item.gk-is-sel > .gk-tv__row { background: var(--gk-accent-soft); }
+.gk-tv__item:focus-visible > .gk-tv__row { box-shadow: inset 0 0 0 2px var(--gk-accent); }
+.gk-tv__item[aria-disabled="true"] > .gk-tv__row { color: var(--gk-faint); cursor: default; }
+.gk-tv__item[aria-disabled="true"] > .gk-tv__row .gk-tv__ic, .gk-tv__item[aria-disabled="true"] > .gk-tv__row .gk-tv__ck { opacity: .5; }
+.gk-tv__tw { width: 18px; height: 18px; display: grid; place-items: center; flex: none; color: var(--gk-muted); border-radius: 6px; transition: background .15s, color .15s; }
+.gk-tv__tw svg { width: 14px; height: 14px; stroke-width: 2.2; }
+.gk-tv__tw:not(:empty):hover { background: color-mix(in srgb, var(--gk-ink) 9%, transparent); color: var(--gk-ink); }
+.gk-tv__ic { width: 18px; height: 18px; display: grid; place-items: center; flex: none; color: var(--gk-muted); }
+.gk-tv__ic[hidden] { display: none; }
+.gk-tv__ic svg { width: 17px; height: 17px; }
+.gk-tv__item[aria-expanded] > .gk-tv__row .gk-tv__ic { color: var(--gk-accent); }
+.gk-tv__item.gk-is-sel > .gk-tv__row .gk-tv__ic { color: var(--gk-accent); }
+.gk-tv__lb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-tv__bd { flex: none; font-size: 11px; font-weight: var(--gk-w-strong); line-height: 18px; color: var(--gk-muted); background: var(--gk-bg-2); border-radius: 99px; padding: 0 7px; }
+.gk-tv__ck { width: 18px; height: 18px; border-radius: 6px; }
+.gk-tv__ck svg { width: 12px; height: 12px; }
+.gk-tv__ck[aria-checked="mixed"]::after { width: 8px; }
+.gk-tv__hit { background: color-mix(in oklab, var(--gk-warn) 32%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.gk-tv--lines .gk-tv__group::before { content: ""; position: absolute; top: 2px; bottom: 6px; left: calc(var(--gk-d) * var(--gk-tv-indent) + 13px); width: 1px; background: var(--gk-line); pointer-events: none; }
+.gk-tv--lines .gk-tv__item:has(> .gk-tv__row:hover) > .gk-tv__group::before { background: var(--gk-line-2); }
+.gk-tv__status { display: flex; align-items: center; gap: 8px; height: var(--gk-tv-row); margin-left: calc(var(--gk-d) * var(--gk-tv-indent) + 28px); color: var(--gk-muted); font-size: 12.5px; }
+.gk-tv--check .gk-tv__status { margin-left: calc(var(--gk-d) * var(--gk-tv-indent) + 52px); }
+.gk-tv__status svg { width: 15px; height: 15px; color: var(--gk-bad); flex: none; }
+.gk-tv__retry { font: inherit; font-weight: var(--gk-w-strong); color: var(--gk-accent); background: none; border: 0; padding: 2px 6px; border-radius: 6px; cursor: pointer; }
+.gk-tv__retry:hover { background: var(--gk-accent-soft); }
+.gk-tv__retry:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 1px; }
+.gk-tv__spin { width: 14px; height: 14px; flex: none; border-radius: 50%; border: 2px solid var(--gk-line-2); border-top-color: var(--gk-accent); animation: gk-spin .7s linear infinite; }
+.gk-tv__row.gk-is-new { animation: gk-tv-new 1.4s ease-out; }
+@keyframes gk-tv-new { 0%, 35% { background: color-mix(in srgb, var(--gk-accent) 22%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .gk-tv__spin { animation-duration: 1.6s; } .gk-tv__row.gk-is-new { animation: none; } }

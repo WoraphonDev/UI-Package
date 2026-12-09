@@ -7,10 +7,10 @@
    are new to the list slide in with a “New” mark and rows that leave fade away where they stood.
    The list's height follows. A polite live region sums up what changed (“Malee moved up to 1st”). */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc, av } from '../index.js';
 import { clamp, money, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`; };
 const WORDS = {
   label: 'Leaderboard',

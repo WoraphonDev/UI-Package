@@ -4,11 +4,11 @@
    One or several slides in view (by container width), a peek of the next one, an optional
    "focus" look where the slides beside the current one shrink back. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, speak } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Carousel', prev: 'Previous slide', next: 'Next slide', slide: (i, n) => `${i} of ${n}`,
   goTo: (i) => `Go to slide ${i}`, pause: 'Pause', play: 'Play',

@@ -5,11 +5,10 @@
    and the row it sat in closes up so a chat does not keep an empty gap. The dots bounce with CSS,
    so they keep going while the page is busy. Screen readers hear the same text once from a polite
    role="status". With reduced motion the dots only fade in turn and show / hide is a soft fade. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   anon: 'Typing…',                                  // no name given
   one: (name) => `${name} is typing…`,

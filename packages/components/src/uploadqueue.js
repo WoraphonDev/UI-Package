@@ -11,11 +11,11 @@
    Screen readers hear when a file is done or fails and when everything is finished, not every percent.
    With reduced motion rows appear and fold without movement. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, formatBytes, speak, takeOver, own } from './util.js';
 
-const { g, RM, D, $$ } = M;
 /** ms → "40 s" / "2 min" / "1 h 5 min", in the words given */
 const fmtLeft = (ms, W) => {
   const s = Math.max(1, Math.round(ms / 1000));

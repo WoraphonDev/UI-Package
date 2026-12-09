@@ -7,12 +7,11 @@
    The newest event's mark wears a soft halo. Times read “5 min ago” and keep themselves up to date
    (Intl.RelativeTimeFormat, any language), or write your own with format(). New events are read
    out politely. With reduced motion everything is simply there, with no movement. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from '../index.js';
 import { speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Activity',
   now: 'Just now',

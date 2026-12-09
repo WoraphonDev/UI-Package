@@ -1,8 +1,8 @@
 /* Small helpers the components share, so each one is written once. Internal: import them from './util.js' inside
    src/; they are not part of the package's public exports (formatBytes is, through usagebar.js). */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM } from '@gecko-ui-kit/motion';
+import { icon } from '@gecko-ui-kit/icons';
 
-const { g, RM } = M;
 
 /* ---------- numbers ---------- */
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -134,3 +134,7 @@ export const own = (el, api) => {
   el.__gkPiece = api;
   return api;
 };
+
+/* ---------- icons ---------- */
+/** An icon name → its SVG; a string that starts with '<' is used as it is (trusted SVG markup); '' for nothing. Speed dial and swipe actions. */
+export const ico = (v) => (!v ? '' : String(v).trim().startsWith('<') ? v : icon(v));

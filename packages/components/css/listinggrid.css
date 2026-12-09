@@ -1,0 +1,28 @@
+/* @gecko-ui-kit/components/css/listinggrid.css · needs core, like, shimmer, listing, adslot (load those first) */
+/* ---------- listing grid (listingGrid) ----------
+   --gk-lgrid-min: the smallest card width (from the min option); --gk-lgrid-gap: the space between cards. */
+.gk-lgrid { --gk-lgrid-gap: 16px; min-width: 0; }
+.gk-lgrid__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--gk-lgrid-min, 240px), 100%), 1fr)); gap: var(--gk-lgrid-gap); }
+.gk-lgrid--row .gk-lgrid__list { grid-template-columns: minmax(0, 1fr); }
+.gk-lgrid__cell { display: flex; flex-direction: column; min-width: 0; }
+.gk-lgrid__cell > .gk-lst, .gk-lgrid__cell > .gk-ad { flex: 1; }
+.gk-lgrid--row .gk-ad--infeed .gk-ad__box { min-height: 150px; }
+.gk-lgrid--row .gk-ad--infeed :is(.gk-ad__link, .gk-ad__ph) { flex-direction: row; }
+.gk-lgrid--row .gk-ad--infeed :is(.gk-ad__media, .gk-ad__ph-media) { flex: 0 0 min(40%, 240px); aspect-ratio: auto; }
+.gk-lgrid--row .gk-ad--infeed .gk-ad__ph { padding: 0; }
+.gk-lgrid--row .gk-ad--infeed .gk-ad__ph-line { margin-top: 16px; }
+.gk-lgrid__sk { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid var(--gk-line); border-radius: var(--gk-r-card); background: var(--gk-card); }
+.gk-lgrid__sk-media { display: block; aspect-ratio: var(--gk-lst-ratio, 4/3); }
+.gk-lgrid__sk-body { display: flex; flex-direction: column; gap: 9px; padding: 14px; }
+.gk-lgrid__sk-body > span { display: block; height: 12px; border-radius: 99px; width: 78%; }
+.gk-lgrid__sk-body > span:nth-child(2) { width: 52%; height: 10px; }
+.gk-lgrid__sk-body > span:nth-child(3) { width: 34%; height: 14px; margin-top: 6px; }
+.gk-lgrid--row .gk-lgrid__sk { flex-direction: row; min-height: 150px; }
+.gk-lgrid--row .gk-lgrid__sk-media { flex: 0 0 min(40%, 240px); aspect-ratio: auto; }
+.gk-lgrid--row .gk-lgrid__sk-body { flex: 1; }
+.gk-lgrid__foot { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-top: 20px; text-align: center; }
+.gk-lgrid__foot:has(> .gk-lgrid__msg[hidden]):has(> .gk-lgrid__more[hidden]) { margin-top: 0; }
+.gk-lgrid__msg { margin: 0; font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-lgrid__msg.gk-is-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: var(--gk-bad); }
+.gk-lgrid__msg[hidden], .gk-lgrid__more[hidden] { display: none; }
+.gk-lgrid__end { display: block; height: 1px; }

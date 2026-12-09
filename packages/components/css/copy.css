@@ -1,0 +1,37 @@
+/* @gecko-ui-kit/components/css/copy.css · needs core (load it first) */
+/* ---------- copy button (copyBtn / copyField / copyButton) ----------
+   --gk-copy-c: the colour once copied (default --gk-good). */
+.gk-copy { --gk-copy-c: var(--gk-good); position: relative; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+/* its own look, unless copyButton() was put on one of your .gk-btn buttons (that keeps the button's look) */
+.gk-copy:where(:not(.gk-btn)) { height: 34px; padding: 0 12px 0 10px; border: 1px solid var(--gk-line-2); border-radius: var(--gk-r-btn);
+  background: var(--gk-card); color: var(--gk-ink-2); font: inherit; font-size: 13px; font-weight: var(--gk-w-strong); cursor: pointer;
+  transition: background-color .2s, border-color .2s, color .2s; }
+.gk-copy:where(:not(.gk-btn)):hover { background: var(--gk-card-2); }
+.gk-copy:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.gk-copy--sm { height: 30px; padding: 0 10px 0 8px; font-size: 12.5px; }
+.gk-copy--ghost { border-color: transparent; background: none; }
+.gk-copy--ghost:hover { background: var(--gk-card-2); }
+.gk-copy--primary { background: var(--gk-accent); border-color: transparent; color: var(--gk-accent-ink); }
+.gk-copy--primary:hover { background: var(--gk-accent-2); }
+.gk-copy--icon { width: 34px; padding: 0; justify-content: center; }
+.gk-copy--icon.gk-copy--sm { width: 30px; }
+.gk-copy.gk-is-done { color: var(--gk-copy-c); border-color: color-mix(in srgb, var(--gk-copy-c) 40%, transparent); background: color-mix(in srgb, var(--gk-copy-c) 10%, var(--gk-card)); }
+.gk-copy--primary.gk-is-done { color: #fff; background: var(--gk-copy-c); border-color: transparent; }
+.gk-copy.gk-is-failed { color: var(--gk-bad); border-color: color-mix(in srgb, var(--gk-bad) 40%, transparent); }
+.gk-copy__icon { position: relative; display: grid; width: 16px; height: 16px; flex: none; }
+.gk-copy__icon > span { grid-area: 1 / 1; display: grid; place-items: center; transition: transform .35s cubic-bezier(.34, 1.56, .64, 1), opacity .2s; }
+.gk-copy__icon svg { width: 16px; height: 16px; }
+.gk-copy__b svg { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.gk-copy__b path { stroke-dasharray: 1 2; stroke-dashoffset: 1; transition: stroke-dashoffset .35s .08s ease-out; }
+.gk-copy__b { opacity: 0; }
+.gk-copy.gk-is-done .gk-copy__a { transform: scale(.3) rotate(-40deg); opacity: 0; }
+.gk-copy.gk-is-done .gk-copy__b { opacity: 1; }
+.gk-copy.gk-is-done .gk-copy__b path { stroke-dashoffset: 0; }
+.gk-copy__label { position: relative; display: inline-grid; overflow: hidden; }
+.gk-copy__label > span { grid-area: 1 / 1; white-space: nowrap; }
+.gk-copy__old { justify-self: start; }
+.gk-copyfield { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 4px 4px 4px 12px; border-radius: var(--gk-r-field); background: var(--gk-card-2); border: 1px solid var(--gk-line); }
+.gk-copyfield__text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gk-ink); font-weight: var(--gk-w-semibold); font-size: 14px; }
+.gk-copyfield--mono .gk-copyfield__text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; letter-spacing: .02em; }
+.gk-copyfield .gk-copy { flex: none; }
+@media (prefers-reduced-motion: reduce) { .gk-copy, .gk-copy__icon > span, .gk-copy__b path { transition: none; } }

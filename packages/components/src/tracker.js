@@ -8,11 +8,10 @@
    works inside cards and side panels too), or you fix the direction. For screen readers it is an
    ordered list: the current stage has aria-current="step", every stage says whether it is done,
    and a move to a new stage is announced. With reduced motion the stages just change. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { fill, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Progress', done: 'Done', now: 'Current', todo: 'Not yet', warn: 'Late', bad: 'Problem',
   expected: 'Expected by {time}', moved: 'Now: {label}',

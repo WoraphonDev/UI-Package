@@ -4,11 +4,10 @@
    seconds beat; at zero it settles on its "ended" look and calls onEnd. Leading zero units can hide (no "0 days").
    Screen readers get a role="timer" whose name is the time left, updated once a minute so it never chatters.
    With reduced motion the digits just change. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { d: 'days', h: 'hours', m: 'minutes', s: 'seconds', label: 'Time left', ended: 'Time is up' };
 const SHORT = { d: 'd', h: 'h', m: 'm', s: 's' };
 const SPAN = { d: 864e5, h: 36e5, m: 6e4, s: 1e3 };

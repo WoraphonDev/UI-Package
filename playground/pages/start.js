@@ -220,6 +220,11 @@ import './my-styles.css'               // your own styles and brand last` },
 <link rel="stylesheet" href="my-styles.css">` },
           ])}
           <p>Want only the variables without the reset? Use <code>@gecko-ui-kit/tokens/tokens.css</code> instead of <code>style.css</code>.</p>
+          <p><b>A site many people visit?</b> Ship only what a page uses. Import pieces by name (<code>import { card } from '@gecko-ui-kit/components'</code>) and your bundler leaves the rest out. For the components CSS, swap <code>style.css</code> for <code>css/core.css</code> plus one file per piece, named like the piece. The first line of each file says what else it needs, for example <code>listinggrid.css</code> needs <code>like</code>, <code>shimmer</code>, <code>listing</code> and <code>adslot</code>.</p>
+          ${codeBlock([{ label: 'JS (bundler)', lang: 'js', code: `import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/components/css/core.css'      // buttons, inputs, cards… (always)
+import '@gecko-ui-kit/components/css/carousel.css'  // then each piece you use
+import '@gecko-ui-kit/components/css/rating.css'` }])}
           <p><b>Already have your own styles?</b> Every class Gecko draws starts with <code>gk-</code> and every variable with <code>--gk-</code>, and the reset only touches Gecko's own elements, so your <code>.btn</code>, <code>.card</code> or <code>--accent</code> stay as they are. Want Gecko to set the page font and background too? Also load <code>@gecko-ui-kit/tokens/page.css</code>. To match your look, set the variables in your own CSS:</p>
           ${codeBlock([{ label: 'my-styles.css', lang: 'css', code: `:root {
   --gk-font: 'Prompt', system-ui, sans-serif;
@@ -291,7 +296,7 @@ npm run dev` },
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.5/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.30/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.31/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.12/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.5/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
@@ -305,7 +310,7 @@ npm run dev` },
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
       "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.30/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.31/index.js",
       "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.12/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.5/index.js"
     }

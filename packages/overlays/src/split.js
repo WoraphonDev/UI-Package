@@ -7,12 +7,11 @@
    the current one has a tick. Keyboard: Enter / Space / ↓ on the ▾ opens the menu on its first item (↑ on its
    last), ↑ ↓ Home End move, Esc or Tab closes it and the focus comes back to the ▾. With reduced motion the
    text just swaps. splitBtn() writes the HTML; splitButton() wires one (or builds it inside an empty element). */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
 import { menu } from '../index.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { more: 'More actions', group: '' };
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m7 10 5 5 5-5"/></svg>';
 let uid = 0;

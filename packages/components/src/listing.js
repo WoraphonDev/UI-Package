@@ -10,13 +10,12 @@
    - Layouts: 'grid' (photo on top) and 'row' (photo on the left, for lists).
    The card lifts a little under a mouse. With reduced motion photos jump instead of gliding and nothing lifts.
    listingCard() writes the HTML; bindListing() wires one card; bindAll(root) wires every .gk-lst inside root. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { likeBtn, likeButton } from './like.js';
 import { clamp, money } from './util.js';
 
-const { g, RM, D, $$ } = M;
 const WORDS = {
   save: 'Save', prev: 'Previous photo', next: 'Next photo', photos: 'Photos',
   photo: (i, n) => `Photo ${i} of ${n}`,

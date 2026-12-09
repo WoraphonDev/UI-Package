@@ -1,0 +1,31 @@
+/* @gecko-ui-kit/components/css/pagination.css · needs core (load it first) */
+/* ---------- pagination (pagination) ----------
+   --gk-pgn-size: button size (36px; 32px when .gk-is-compact). The current page sits on a stretchy pill (.gk-pgn__pill). */
+.gk-pgn { --gk-pgn-size: 36px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; font-size: 13.5px; color: var(--gk-ink-2); }
+.gk-pgn.gk-is-compact { --gk-pgn-size: 32px; justify-content: center; gap: 8px 12px; }
+.gk-pgn--bare { justify-content: center; }
+.gk-pgn__info { margin: 0; color: var(--gk-muted); font-size: 13px; font-weight: var(--gk-w-label); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk-pgn__roll { display: inline-grid; overflow: hidden; vertical-align: bottom; }
+.gk-pgn__roll > span { grid-area: 1 / 1; white-space: nowrap; }
+.gk-pgn__size { display: inline-flex; align-items: center; gap: 8px; color: var(--gk-muted); font-size: 13px; font-weight: var(--gk-w-label); white-space: nowrap; }
+.gk-pgn__sel { display: block; width: 84px; }
+.gk-pgn__bar { display: flex; align-items: center; gap: 6px; margin-left: auto; min-width: 0; }
+.gk-pgn--bare .gk-pgn__bar, .gk-pgn.gk-is-compact .gk-pgn__bar { margin: 0 auto; }
+.gk-pgn__arrow, .gk-pgn__num { min-width: var(--gk-pgn-size); height: var(--gk-pgn-size); border-radius: 10px; display: inline-grid; place-items: center; font-weight: var(--gk-w-strong); font-variant-numeric: tabular-nums; color: var(--gk-ink-2); transition: background .15s, color .2s .05s; }
+.gk-pgn__num { padding: 0 6px; }
+.gk-pgn__arrow { flex: none; color: var(--gk-ink); border: 1px solid var(--gk-line-2); background: var(--gk-card); }
+.gk-pgn__arrow svg { width: 16px; height: 16px; }
+.gk-pgn__arrow:hover:not([aria-disabled="true"]) { background: var(--gk-card-2); }
+.gk-pgn__num:hover:not([aria-current]) { background: color-mix(in srgb, var(--gk-ink) 6%, transparent); color: var(--gk-ink); }
+.gk-pgn__arrow[aria-disabled="true"] { opacity: .4; cursor: default; }
+.gk-pgn__arrow:focus-visible, .gk-pgn__num:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.gk-pgn__num[aria-current="page"] { color: var(--gk-selected-ink, var(--gk-accent-ink)); cursor: default; }
+.gk-pgn__nums { position: relative; min-width: 0; }
+.gk-pgn__pill { position: absolute; inset: 0; background: var(--gk-selected, var(--gk-accent)); box-shadow: 0 6px 14px -8px var(--gk-selected, var(--gk-accent)); opacity: 0; pointer-events: none; }
+.gk-pgn__list { position: relative; display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.gk-pgn__item { display: flex; }
+.gk-pgn__gap { min-width: calc(var(--gk-pgn-size) * .72); height: var(--gk-pgn-size); align-items: center; justify-content: center; color: var(--gk-faint); font-weight: var(--gk-w-bold); -webkit-user-select: none; user-select: none; }
+.gk-pgn__ghosts { position: absolute; inset: 0; pointer-events: none; }
+.gk-pgn__ghosts .gk-pgn__item { position: absolute; }
+.gk-pgn__of { padding: 0 8px; font-weight: var(--gk-w-strong); color: var(--gk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .gk-pgn__arrow, .gk-pgn__num { transition: none; } }

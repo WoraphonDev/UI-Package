@@ -15,10 +15,10 @@
 */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
+import { g, D, RM, $$, esc } from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
 import * as O from '@gecko-ui-kit/overlays';
 
-const { g, D, RM, $$, esc } = M;
 
 /* ---------------- small helpers (no shell state) ---------------- */
 /** '#/page' or '#/page/sub' */

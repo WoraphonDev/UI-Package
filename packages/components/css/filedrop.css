@@ -1,0 +1,81 @@
+/* @gecko-ui-kit/components/css/filedrop.css · needs core (load it first) */
+/* ---------- file drop zone (fileDrop) ----------
+   Zone height: --gk-fd-zone-h (160px; 56px when compact). */
+.gk-fd { position: relative; width: 100%; }
+.gk-fd__input { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gk-fd__zone { position: relative; width: 100%; min-height: var(--gk-fd-zone-h, 160px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 18px 16px; border: 1.5px dashed var(--gk-line-2); border-radius: var(--gk-r-lg); background: var(--gk-card); color: var(--gk-muted); font: inherit; text-align: center; cursor: pointer; transition: border-color .2s, background-color .2s, box-shadow .25s, color .2s; }
+.gk-fd__zone:hover { border-color: color-mix(in srgb, var(--gk-accent) 55%, var(--gk-line-2)); background: color-mix(in srgb, var(--gk-accent-soft) 45%, var(--gk-card)); }
+.gk-fd__zone:focus-visible { outline: none; border-style: solid; border-color: var(--gk-accent); box-shadow: 0 0 0 4px var(--gk-accent-soft); }
+.gk-fd.gk-is-page .gk-fd__zone { border-color: var(--gk-accent); background: color-mix(in srgb, var(--gk-accent-soft) 55%, var(--gk-card)); }
+.gk-fd.gk-is-over .gk-fd__zone { border-style: solid; border-color: var(--gk-accent); background: var(--gk-accent-soft); color: var(--gk-accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--gk-accent) 16%, transparent), 0 14px 34px -14px var(--gk-accent); }
+.gk-fd__ico { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--gk-bg-2); color: var(--gk-accent); transition: background-color .2s, color .2s; }
+.gk-fd__ico svg { width: 22px !important; height: 22px !important; }
+.gk-fd.gk-is-over .gk-fd__ico, .gk-fd.gk-is-page .gk-fd__ico { background: var(--gk-accent); color: var(--gk-accent-ink); }
+.gk-fd__txt { display: grid; gap: 3px; }
+.gk-fd__title { font-size: 14px; font-weight: var(--gk-w-bold); color: var(--gk-ink); }
+.gk-fd__browse { font-size: 13px; }
+.gk-fd__hint { margin-top: 3px; font-size: 12px; color: var(--gk-faint); }
+.gk-fd__words { display: grid; }
+.gk-fd__words > * { grid-area: 1 / 1; }
+.gk-fd__txt { transition: opacity .2s; }
+.gk-fd__drop { align-self: center; font-size: 14px; font-weight: var(--gk-w-bold); color: var(--gk-accent); opacity: 0; transition: opacity .2s; }
+.gk-fd.gk-is-over .gk-fd__txt { opacity: 0; }
+.gk-fd.gk-is-over .gk-fd__drop { opacity: 1; }
+.gk-fd--compact .gk-fd__zone { --gk-fd-zone-h: 56px; flex-direction: row; justify-content: flex-start; gap: 12px; padding: 8px 14px 8px 10px; border-radius: var(--gk-r); text-align: left; }
+.gk-fd--compact .gk-fd__ico { width: 36px; height: 36px; border-radius: 10px; }
+.gk-fd--compact .gk-fd__ico svg { width: 18px !important; height: 18px !important; }
+.gk-fd--compact .gk-fd__title { font-size: 13.5px; }
+.gk-fd--compact .gk-fd__hint { margin-top: 0; }
+
+.gk-fd__list { list-style: none; margin: 0; padding: 0; }
+.gk-fd__row { margin-top: 8px; }
+.gk-fd--compact .gk-fd__row { margin-top: 6px; }
+.gk-fd__card { display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 10px; border-radius: var(--gk-r); border: 1px solid var(--gk-line); background: var(--gk-card); transition: border-color .2s, background-color .2s; }
+.gk-fd--compact .gk-fd__card { gap: 10px; padding: 7px 8px; }
+.gk-fd__row.gk-is-error .gk-fd__card { border-color: color-mix(in srgb, var(--gk-bad) 40%, var(--gk-line)); background: color-mix(in srgb, var(--gk-bad-soft) 55%, var(--gk-card)); }
+.gk-fd__thumb { position: relative; width: 40px; height: 40px; flex: none; display: grid; place-items: center; overflow: hidden; border-radius: 10px; background: var(--gk-bg-2); color: var(--gk-muted); }
+.gk-fd--compact .gk-fd__thumb { width: 32px; height: 32px; border-radius: 8px; }
+.gk-fd__thumb svg { width: 19px !important; height: 19px !important; }
+.gk-fd__thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gk-fd__thumb--image { color: var(--gk-accent); }
+.gk-fd__thumb--pdf { background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); }
+.gk-fd__thumb--sheet { background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); }
+.gk-fd__thumb--archive { background: var(--gk-warn-soft); color: var(--gk-warn-text, var(--gk-warn)); }
+.gk-fd__thumb--media, .gk-fd__thumb--image:not(:has(img)) { background: var(--gk-accent-soft); color: var(--gk-accent); }
+.gk-fd__ext { position: absolute; left: 50%; bottom: 3px; transform: translateX(-50%); padding: 0 3px; border-radius: 3px; background: var(--gk-muted); color: var(--gk-card); font-size: 7.5px; font-weight: var(--gk-w-black); line-height: 1.35; letter-spacing: .03em; }
+.gk-fd__thumb--pdf .gk-fd__ext { background: var(--gk-bad); }
+.gk-fd__thumb--sheet .gk-fd__ext { background: var(--gk-good); }
+.gk-fd__thumb--archive .gk-fd__ext { background: var(--gk-warn); }
+.gk-fd__thumb--media .gk-fd__ext, .gk-fd__thumb--image .gk-fd__ext { background: var(--gk-accent); color: var(--gk-accent-ink); }
+.gk-fd__thumb:has(.gk-fd__ext) svg { margin-top: -7px; }
+.gk-fd--compact .gk-fd__ext { display: none; }
+.gk-fd--compact .gk-fd__thumb svg { margin-top: 0; }
+.gk-fd__meta { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.gk-fd__name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13.5px; font-weight: var(--gk-w-semibold); color: var(--gk-ink); }
+.gk-fd__sub { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 12px; color: var(--gk-muted); font-variant-numeric: tabular-nums; }
+.gk-fd__state:empty { display: none; }
+.gk-fd__state::before { content: "·"; margin-right: 8px; color: var(--gk-faint); }
+.gk-fd__row.gk-is-done .gk-fd__state { color: var(--gk-good); }
+.gk-fd__row.gk-is-error .gk-fd__state { color: var(--gk-bad); font-weight: var(--gk-w-semibold); }
+.gk-fd__bar { position: relative; display: block; height: 4px; margin-top: 3px; overflow: hidden; border-radius: 99px; background: var(--gk-bg-2); transition: opacity .3s .5s; }
+.gk-fd__bar i { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-accent); transform: scaleX(0); transform-origin: 0 50%; }
+.gk-fd__row.gk-is-done .gk-fd__bar { opacity: 0; }
+.gk-fd__row.gk-is-done .gk-fd__bar i { background: var(--gk-good); }
+.gk-fd__row.gk-is-error .gk-fd__bar i { background: var(--gk-bad); }
+.gk-fd--local .gk-fd__bar, .gk-fd__row.gk-is-rejected .gk-fd__bar { display: none; }
+.gk-fd__acts { display: flex; align-items: center; gap: 2px; flex: none; }
+.gk-fd__ok { width: 24px; height: 24px; display: none; place-items: center; border-radius: 50%; background: var(--gk-good); color: #fff; margin-right: 4px; }
+.gk-fd__ok svg { width: 14px !important; height: 14px !important; stroke-width: 2.6; }
+.gk-fd:not(.gk-fd--local) .gk-fd__row.gk-is-done .gk-fd__ok { display: grid; }
+.gk-fd__btn { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 9px; display: none; place-items: center; background: transparent; color: var(--gk-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.gk-fd__btn svg { width: 16px !important; height: 16px !important; }
+.gk-fd__btn:hover { background: var(--gk-bg-2); color: var(--gk-ink); }
+.gk-fd__btn:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 1px; }
+.gk-fd__remove:hover, .gk-fd__cancel:hover { background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); }
+.gk-fd__retry:hover { background: var(--gk-accent-soft); color: var(--gk-accent); }
+.gk-fd__row.gk-is-uploading .gk-fd__cancel { display: grid; }
+.gk-fd__row.gk-is-queued .gk-fd__remove, .gk-fd__row.gk-is-done .gk-fd__remove, .gk-fd__row.gk-is-error .gk-fd__remove { display: grid; }
+.gk-fd__row.gk-is-error:not(.gk-is-rejected) .gk-fd__retry { display: grid; }
+.gk-fd__row.gk-is-gone { pointer-events: none; }
+@media (max-width: 480px) { .gk-fd__zone { padding: 16px 12px; } .gk-fd__card { gap: 10px; } }
+@media (prefers-reduced-motion: reduce) { .gk-fd__zone, .gk-fd__bar, .gk-fd__ico, .gk-fd__txt, .gk-fd__drop { transition: none; } }

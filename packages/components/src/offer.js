@@ -10,12 +10,12 @@
      setStatus() moves it along when the owner answers.
    Numbers roll; with reduced motion they just change and the marker jumps. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { TICK, runBusy } from './busybtn.js';
 import { clamp, uid, liveLine, money, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Make an offer',
   asking: 'Asking',

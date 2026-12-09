@@ -1,0 +1,81 @@
+/* @gecko-ui-kit/components/css/grid.css · needs core (load it first) */
+/* ---------------- data grid (grid()) ---------------- */
+.gk-gd { display: flex; flex-direction: column; min-width: 0; }
+.gk-gd__bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--gk-line); }
+.gk-gd__search { min-width: 180px; }
+.gk-gd__grow { flex: 1; }
+.gk-gd__bar .gk-dd, .gk-gd__filter { width: auto; min-width: 150px; }
+.gk-gd__sel { display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: var(--gk-accent-soft); border-bottom: 1px solid var(--gk-accent-line); font-size: 13px; font-weight: var(--gk-w-strong); color: var(--gk-ink); }
+.gk-gd__sel[hidden] { display: none; }
+.gk-gd__clearsel { margin-left: auto; font-size: 12.5px; font-weight: var(--gk-w-strong); color: var(--gk-accent); padding: 4px 6px; border-radius: 8px; }
+.gk-gd__clearsel:hover { background: var(--gk-card); }
+.gk-gd__table td { white-space: nowrap; }
+.gk-gd__table td.gk-gd__wrap { white-space: normal; min-width: 9em; }
+.gk-gd__table th { position: sticky; top: 0; z-index: 1; }
+.gk-gd__sort { display: inline-flex; align-items: center; gap: 4px; font: inherit; color: inherit; padding: 2px 4px; margin: -2px -4px; border-radius: 6px; transition: color .2s, background .2s; }
+.gk-gd__sort:hover { color: var(--gk-ink); background: var(--gk-card-2); }
+.gk-gd__arrow { display: inline-grid; opacity: 0; transition: opacity .2s, transform .35s cubic-bezier(.34, 1.56, .64, 1); }
+.gk-gd__arrow svg { width: 13px; height: 13px; }
+.gk-gd__sort:hover .gk-gd__arrow { opacity: .45; }
+th[aria-sort="ascending"] .gk-gd__sort, th[aria-sort="descending"] .gk-gd__sort { color: var(--gk-ink); }
+th[aria-sort="ascending"] .gk-gd__arrow { opacity: 1; transform: rotate(180deg); }
+th[aria-sort="descending"] .gk-gd__arrow { opacity: 1; transform: rotate(0deg); }
+th.gk-r .gk-gd__sort { flex-direction: row-reverse; }
+.gk-gd__ck { width: 44px; padding-right: 0 !important; }
+.gk-gd__ck .gk-check { width: 20px; height: 20px; border-radius: 6px; }
+.gk-gd__ck .gk-check svg { width: 13px; height: 13px; }
+.gk-gd__act { width: 52px; text-align: right; }
+.gk-gd__rm { color: var(--gk-faint); opacity: 0; transition: opacity .2s, color .2s, background .2s; }
+.gk-gd tr:hover .gk-gd__rm, .gk-gd__rm:focus-visible { opacity: 1; }
+.gk-gd__rm:hover { color: var(--gk-bad-text, var(--gk-bad)); background: var(--gk-bad-soft); }
+.gk-gd tbody tr.gk-is-sel { background: color-mix(in srgb, var(--gk-accent-soft) 70%, transparent); }
+.gk-gd tbody tr.gk-is-new { animation: gk-gd-new 1.4s var(--gk-ease); }
+@keyframes gk-gd-new { from { background: var(--gk-accent-soft); } }
+/* editable cells */
+.gk-gd__ed { position: relative; cursor: text; outline: none; }
+.gk-gd__ed::after { content: ""; position: absolute; inset: 3px 6px; border-radius: 9px; box-shadow: inset 0 0 0 1px transparent; transition: box-shadow .2s, background .2s; pointer-events: none; }
+.gk-gd__ed:hover::after { box-shadow: inset 0 0 0 1px var(--gk-line-2); }
+.gk-gd__ed:focus-visible::after { box-shadow: inset 0 0 0 2px var(--gk-accent); background: color-mix(in srgb, var(--gk-accent-soft) 45%, transparent); }
+.gk-gd__ed.gk-is-saved::after { animation: gk-gd-saved .9s var(--gk-ease); }
+@keyframes gk-gd-saved { from { background: var(--gk-good-soft); box-shadow: inset 0 0 0 1px var(--gk-good); } }
+.gk-gd__ed.gk-is-editing { padding-top: 5px; padding-bottom: 5px; }
+.gk-gd__ed.gk-is-editing::after { display: none; }
+.gk-gd__input { min-width: 90px; height: 32px; padding: 0 10px; margin: 0 -11px; width: calc(100% + 22px); }
+.gk-gd__ed .gk-dd { min-width: 90px; height: 32px; margin: 0 -11px; width: calc(100% + 22px); }   /* select cell as the Gecko dropdown */
+.gk-gd__ed.gk-r .gk-gd__input { text-align: right; }
+.gk-gd__ed.gk-is-bad .gk-gd__input { border-color: var(--gk-bad); box-shadow: 0 0 0 4px var(--gk-bad-soft); }
+.gk-gd__blank { color: var(--gk-faint); }
+.gk-gd__none td { padding: 0; }
+.gk-gd__none:hover { background: none !important; }
+/* footer + pager */
+.gk-gd__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 16px; border-top: 1px solid var(--gk-line); font-size: 12.5px; color: var(--gk-muted); }
+.gk-gd__count b { color: var(--gk-ink); font-weight: var(--gk-w-bold); }
+.gk-gd__muted { color: var(--gk-faint); }
+.gk-gd__pager { display: flex; align-items: center; gap: 2px; }
+.gk-gd__pager .gk-iconbtn { width: 30px; height: 30px; }
+.gk-gd__pager .gk-iconbtn:disabled { opacity: .35; pointer-events: none; }
+.gk-gd__pg { min-width: 30px; height: 30px; padding: 0 6px; border-radius: 9px; font-weight: var(--gk-w-strong); font-size: 12.5px; color: var(--gk-ink-2); font-variant-numeric: tabular-nums; transition: background .2s, color .2s, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.gk-gd__pg:hover { background: var(--gk-card-2); }
+.gk-gd__pg:active { transform: scale(.92); }
+.gk-gd__pg[aria-current="page"] { background: var(--gk-ink); color: var(--gk-card); }
+.gk-gd__gap { padding: 0 4px; color: var(--gk-faint); }
+/* density + stripes */
+.gk-gd--compact .gk-table td { padding-top: 7px; padding-bottom: 7px; }
+.gk-gd--compact .gk-table th { padding-top: 8px; padding-bottom: 8px; }
+.gk-gd--compact .gk-gd__ed.gk-is-editing { padding-top: 2px; padding-bottom: 2px; }
+.gk-gd--stripes tbody tr:nth-child(even) { background: var(--gk-card-2); }
+@media (max-width: 640px) {
+  .gk-gd__bar { padding: 12px; }
+  .gk-gd__search { max-width: none; flex-basis: 100%; }
+  .gk-gd__grow { display: none; }
+  .gk-gd__bar .gk-dd, .gk-gd__filter { flex: 1; min-width: 0; }
+  .gk-gd__foot { padding: 10px 12px; }
+  .gk-gd__rm { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-gd tbody tr.gk-is-new, .gk-gd__ed.gk-is-saved::after { animation: none; }
+}
+.gk-gd__err { position: absolute; left: 6px; top: calc(100% - 4px); z-index: 3; padding: 4px 8px; border-radius: 8px; background: var(--gk-bad); color: var(--gk-bad-ink, #fff); font-size: 11.5px; font-weight: var(--gk-w-strong); white-space: nowrap; box-shadow: var(--gk-shadow-2); pointer-events: none; animation: gk-gd-err .3s var(--gk-ease); }
+.gk-gd__ed.gk-r .gk-gd__err { left: auto; right: 6px; }
+@keyframes gk-gd-err { from { opacity: 0; transform: translateY(-4px); } }
+.gk-gd tbody tr:last-child:not(:first-child) .gk-gd__err { top: auto; bottom: calc(100% - 4px); }

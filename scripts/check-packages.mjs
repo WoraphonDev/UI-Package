@@ -10,12 +10,15 @@
   - every .js file parses (node --check)
   - CDN links in the playground pin the current x.y of each package
   - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
+  - no `const { a, b } = M;` on a namespace import (bundlers then keep the whole package; import { a, b } instead)
+  - the split components CSS is complete and every piece file says what it needs (scripts/css-pieces.mjs)
   Exits with 1 and a list of problems if anything is wrong.
 */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { check as checkCssPieces } from './css-pieces.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
@@ -56,7 +59,13 @@ for (const [dir, pj] of Object.entries(pkgs)) {
   if (!pj.repository?.url) bad(where, 'repository is missing');
   if (pj.private) bad(where, 'is marked private, npm will refuse it');
   const targets = (v) => (typeof v === 'string' ? [v] : Object.values(v || {}).flatMap(targets));
-  for (const [k, v] of Object.entries(pj.exports || {})) for (const t of targets(v)) if (!existsSync(join(base, t))) bad(where, `exports "${k}" points at ${t}, which does not exist`);
+  for (const [k, v] of Object.entries(pj.exports || {})) for (const t of targets(v)) {
+    // "./css/*": "./css/*" — the folder before the * must exist and hold at least one file
+    const ok = t.includes('*') ? existsSync(join(base, dirname(t))) && readdirSync(join(base, dirname(t))).length > 0 : existsSync(join(base, t));
+    if (!ok) bad(where, `exports "${k}" points at ${t}, which does not exist`);
+    const top = t.replace(/^\.\//, '').split('/')[0];
+    if (t.includes('/') && t.split('/').length > 2 && pj.files && !pj.files.some((f) => f.replace(/\/$/, '') === top)) bad(where, `exports "${k}" points into ${top}/, which "files" leaves out of the npm package`);
+  }
   if (pj.types && !existsSync(join(base, pj.types))) bad(where, `types points at ${pj.types}, which does not exist`);
 
   const deps = { ...pj.dependencies, ...pj.peerDependencies };
@@ -74,6 +83,10 @@ for (const [dir, pj] of Object.entries(pkgs)) {
       const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
       if (!(name in deps)) bad(rel, `imports ${spec}, but ${name} is not in its package.json dependencies`);
       if (name === 'gsap' && spec !== 'gsap' && !spec.endsWith('.js')) bad(rel, `imports ${spec}: GSAP sub-paths need ".js" (e.g. gsap/Flip.js)`);
+    }
+    for (const [, ns] of src.matchAll(/^import \* as (\w+) from '[^']+';$/gm)) {
+      const m = new RegExp(`^const \\{[^}]*\\} = ${ns};`, 'm').exec(src);
+      if (m) bad(rel, `"${m[0]}" makes bundlers keep all of that package; write import { … } from it instead`);
     }
     try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
     catch (e) { bad(rel, `does not parse:\n    ${String(e.stderr).trim().split('\n').slice(0, 4).join('\n    ')}`); }
@@ -97,6 +110,9 @@ for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts',
   const n = readFileSync(f, 'utf8').split('@tandem/').length - 1;
   if (n) bad(relative(ROOT, f), `still says @tandem/ ${n} time(s); the packages are ${scope}/*`);
 }
+
+/* The components CSS split into css/<piece>.css: complete, and each first line says what the piece needs. */
+for (const p of checkCssPieces()) problems.push(p);
 
 if (problems.length) {
   console.error(`✗ ${problems.length} problem(s):\n`);

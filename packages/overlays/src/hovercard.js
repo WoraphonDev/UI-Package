@@ -7,10 +7,10 @@
    (aria-describedby). On touch screens names behave as normal links unless touch: true. With reduced motion it
    just appears and goes. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { stack, host, clamp } from './layers.js';
 
-const { g, RM, $$ } = M;
 let uid = 0;
 
 /**

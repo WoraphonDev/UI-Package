@@ -34,6 +34,14 @@ tandem/        the original demo app (reference only, not a package)
 - No build step. Packages ship plain ES modules + CSS exactly as written.
 - The playground loads packages straight from `packages/` through an import map in
   `playground/index.html`, and GSAP from the jsdelivr CDN.
+- **Apps ship only what they use** (the owner's Marketplace will have many visitors):
+  - JS: import from a package by name (`import { g, RM } from '@gecko-ui-kit/motion'`), never `import * as M` followed
+    by `const { … } = M;`. Nothing may run when a file loads (no top-level `enhance(…)` in components): a bundler then
+    keeps everything.
+  - Components CSS lives in `packages/components/css/<piece>.css`, named like `src/<piece>.js`. `style.css` only
+    `@import`s them, in order. A new piece's CSS goes in its own file plus an `@import` line in `style.css`; shared
+    builder styles go in `css/core.css`. Then run `npm run css:needs`, which rewrites each file's first line
+    ("needs core, like…", worked out from the code by `scripts/css-pieces.mjs`).
 
 ## Run the playground
 `npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open
@@ -60,7 +68,10 @@ The same set as React, for Vue 3 / Nuxt, so **every new piece also gets its Vue 
   `test/<group>.fixtures.ts`, a section to `packages/vue/README.md`, and run `npm run check:vue -- <Name>`.
 
 ## Checks (CI)
-`npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope)
+`npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope,
+no `const { a } = M;` on a namespace import, split components CSS complete with correct `needs` lines)
++ `check:size` (esbuild builds tiny sample apps, e.g. one `card`, and fails when one goes over its gzipped budget in
+`scripts/check-size.mjs`; raise a budget only when a piece really needs it, and say why in the commit)
 + `check:react` (every React fixture: server render, hydrate in StrictMode, check, unmount; desktop + phone)
 + `check:vue` (every Vue fixture: types, server render, hydrate, check, unmount, mount again, unmount; desktop + phone)
 + `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
@@ -69,7 +80,7 @@ sideways scroll, or a control that does not change its code)
 moved or changed size by more than 2px; pictures go to `.layout-report/`). A change meant to move things passes with a
 commit-message line `Layout-OK: foundations/icons pickers/seg` (or `all`); before committing use
 `LAYOUT_OK="foundations/icons" npm test`. Never add Layout-OK for a page you have not looked at.
-GitHub Actions runs all five on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
+GitHub Actions runs all six on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
 layout job compares with the commit before the push and uploads the pictures when it fails).
 Speed: React, Vue and layout check 2 pages side by side on a laptop (the owner's has 8 GB, more makes it struggle) and
 4 on GitHub (`CHECK_WORKERS`). `npm test` runs the steps one after another (about 7 minutes); keep it that way.

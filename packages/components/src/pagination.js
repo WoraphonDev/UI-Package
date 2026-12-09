@@ -6,11 +6,11 @@
    ones that leave slide out the other way. The info line and “Page 3 of 24” roll up or down.
    At narrow widths it turns compact on its own (fewer numbers, smaller buttons). */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const fmt = (n) => Number(n).toLocaleString('en-US');
 const WORDS = {
   label: 'Pagination', prev: 'Previous page', next: 'Next page', perPage: 'Per page', none: 'No results',

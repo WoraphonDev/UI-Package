@@ -1,0 +1,30 @@
+/* @gecko-ui-kit/components/css/breadcrumbs.css · needs core (load it first) */
+/* ---------- breadcrumbs (breadcrumbs) ----------
+   --gk-bc-max: the longest a label gets before it is cut off with “…” (the whole text shows on hover). */
+.gk-bc { --gk-bc-max: 200px; min-width: 0; font-size: 13.5px; }
+.gk-bc--sm { --gk-bc-max: 160px; font-size: 12.5px; }
+.gk-bc--lg { --gk-bc-max: 240px; font-size: 15px; }
+.gk-bc__list { position: relative; display: flex; align-items: center; flex-wrap: nowrap; list-style: none; margin: -3px; padding: 3px; overflow: hidden; }
+.gk-bc.gk-is-open .gk-bc__list { flex-wrap: wrap; row-gap: 2px; }
+.gk-bc__item { display: flex; align-items: center; flex: none; min-width: 0; white-space: nowrap; }
+.gk-bc__item[hidden] { display: none; }
+.gk-bc__item.gk-is-last { flex: 0 1 auto; min-width: min(7.5em, 100%); }
+.gk-bc__item.gk-is-out { position: absolute; pointer-events: none; }
+.gk-bc__sep { display: none; align-items: center; justify-content: center; flex: none; min-width: 20px; padding: 0 1px; color: var(--gk-faint); font-weight: var(--gk-w-medium); }
+.gk-bc__item:not([hidden]):not(.gk-is-out) ~ .gk-bc__item .gk-bc__sep { display: inline-flex; }
+.gk-bc__sep svg { width: 14px; height: 14px; }
+.gk-bc--slash .gk-bc__sep { font-size: 1.1em; }
+.gk-bc--dot .gk-bc__sep i { display: block; width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.gk-bc__crumb { display: inline-flex; align-items: center; gap: 6px; min-width: 0; max-width: 100%; height: 28px; padding: 0 7px; border-radius: 8px; color: var(--gk-muted); font-weight: var(--gk-w-label); text-decoration: none; transition: background .15s, color .15s; }
+.gk-bc--sm .gk-bc__crumb { height: 24px; padding: 0 6px; gap: 5px; }
+.gk-bc--lg .gk-bc__crumb { height: 34px; padding: 0 9px; }
+.gk-bc__crumb svg { width: 15px; height: 15px; flex: none; }
+.gk-bc--lg .gk-bc__crumb svg { width: 17px; height: 17px; }
+a.gk-bc__crumb:hover, button.gk-bc__crumb:hover { color: var(--gk-ink); background: color-mix(in srgb, var(--gk-ink) 6%, transparent); }
+.gk-bc__crumb:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 0; }
+.gk-bc__lb { min-width: 0; max-width: var(--gk-bc-max); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-bc__cur { color: var(--gk-ink); font-weight: var(--gk-w-strong); }
+.gk-bc__cur:focus:not(:focus-visible) { outline: none; }
+.gk-bc__dots { padding: 0 6px; }
+.gk-bc__dots svg { width: 16px; height: 16px; }
+@media (prefers-reduced-motion: reduce) { .gk-bc__crumb { transition: none; } }

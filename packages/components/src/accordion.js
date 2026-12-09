@@ -4,11 +4,11 @@
    where it was on screen instead of jumping up. Closed panels use hidden="until-found", so the
    browser's find-in-page can still open them. filter(text) hides what doesn't match and marks hits. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { uid } from './util.js';
 
-const { g, RM, $$ } = M;
 const HID = typeof document !== 'undefined' && 'onbeforematch' in document.body ? 'until-found' : true;
 
 /**

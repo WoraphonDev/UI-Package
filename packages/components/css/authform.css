@@ -1,0 +1,36 @@
+/* @gecko-ui-kit/components/css/authform.css · needs core, password (load those first) */
+/* ---------- sign in / create account (authForm) ---------- */
+.gk-auth { width: min(380px, 100%); padding: 20px; border-radius: var(--gk-r-xl); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-2); }
+.gk-auth__switch.gk-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; margin-bottom: 18px; }
+.gk-auth__switch button { justify-content: center; height: 36px; padding: 0 8px; font-size: var(--gk-fs-sm); }
+.gk-auth__switch button:disabled { cursor: default; }
+.gk-auth__grow { display: flow-root; }
+.gk-auth__grow[hidden] { display: none; }
+.gk-auth .gk-field { margin-bottom: 14px; }
+.gk-auth .gk-field > label { color: var(--gk-ink-2); }
+.gk-auth .gk-input { height: 44px; font-size: var(--gk-fs); font-weight: var(--gk-w-medium); }
+.gk-auth .gk-input[aria-invalid="true"] { border-color: var(--gk-bad); }
+.gk-auth .gk-input[aria-invalid="true"]:focus { box-shadow: 0 0 0 4px var(--gk-bad-soft); }
+.gk-auth .gk-input:read-only { cursor: progress; }
+.gk-auth__err { color: var(--gk-bad); font-weight: var(--gk-w-semibold); }
+.gk-auth__meter > .gk-pwm { margin: -6px 0 14px; }
+.gk-auth__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin: -2px 0 16px; font-size: var(--gk-fs-sm); }
+.gk-auth__check { display: inline-flex; align-items: center; gap: 9px; color: var(--gk-ink-2); font-weight: var(--gk-w-semibold); cursor: pointer; }
+.gk-auth__check .gk-check { width: 20px; height: 20px; border-radius: 6px; }
+.gk-auth__check .gk-check svg { width: 13px; height: 13px; }
+.gk-auth__forgot { color: var(--gk-accent); font-weight: var(--gk-w-strong); text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.gk-auth__forgot:hover { text-decoration-color: currentColor; }
+.gk-auth__go { position: relative; overflow: hidden; }
+.gk-auth__roll { display: inline-grid; overflow: hidden; padding: 2px 0; transition: opacity .2s; }
+.gk-auth__roll > span { grid-area: 1 / 1; white-space: nowrap; }
+.gk-auth__spin { display: none; position: absolute; inset: 0; margin: auto; width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, currentColor 30%, transparent); border-top-color: currentColor; animation: gk-spin .7s linear infinite; }
+.gk-auth.gk-is-busy .gk-auth__go { cursor: progress; }
+.gk-auth.gk-is-busy .gk-auth__roll { opacity: 0; }
+.gk-auth.gk-is-busy .gk-auth__spin { display: block; }
+.gk-auth--still .gk-auth__spin { animation-duration: 1.8s; }
+.gk-auth__msg { min-height: 1.45em; margin: 12px 0 0; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); color: var(--gk-muted); text-align: center; }
+.gk-auth__msg:empty { margin-top: 0; min-height: 0; }
+.gk-auth__msg.gk-is-bad { color: var(--gk-bad); }
+.gk-auth__msg.gk-is-good { color: var(--gk-good); }
+@media (prefers-reduced-motion: reduce) { .gk-auth__spin { animation-duration: 1.8s; } .gk-auth__roll, .gk-auth__forgot { transition: none; } }
+@media (max-width: 400px) { .gk-auth { padding: 16px; } }

@@ -9,12 +9,12 @@
    anywhere by this file: call your mailing list in onSubmit. With reduced motion the message
    simply appears and nothing shakes. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { spinner } from './spinner.js';
 import { EMAIL, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Email address', button: 'Subscribe', hint: 'One email a month. No spam.',
   missing: 'Enter your email first.', bad: 'That email looks incomplete.',

@@ -6,11 +6,11 @@
    tick pops in at the end once the number is complete. Both are real <input>s with inputmode for the phone's
    number pad; onChange gets the clean value (a number, or the digits). With reduced motion nothing shakes or pops. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 
 /* put the caret after the same number of "kept" characters it was after before tidying */
 const keepCaret = (inp, kept, isKept) => {

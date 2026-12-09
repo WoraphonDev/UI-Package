@@ -4,9 +4,9 @@
    plays the answer: 'good' turns the boxes green in a wave, then gathers them into a tick;
    'bad' shakes them red and clears them for another try. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
-const { g, D, RM, $$ } = M;
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>';
 
 /** otp({ length: 6, split: false, mask: false, letters: false, label: 'Verification code', name }) → HTML */

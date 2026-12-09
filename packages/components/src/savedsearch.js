@@ -9,12 +9,12 @@
      "Save search".
    Escape or Cancel closes the panel without saving. With reduced motion it opens and closes without the stretch. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, seg, bindSeg } from '../index.js';
 import { runBusy } from './busybtn.js';
 import { liveLine, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   save: 'Save search',
   on: (freq) => `Alert on · ${freq}`,

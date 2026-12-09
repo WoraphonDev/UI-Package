@@ -1,0 +1,22 @@
+/* @gecko-ui-kit/components/css/mention.css · needs core (load it first) */
+/* ---------- mention input (mentionInput) ----------
+   The textarea sits over a copy of its text in which the names are marks: the marks give the tinted pills. */
+.gk-mention { --gk-mention-c: var(--gk-accent); position: relative; width: 100%; }
+.gk-mention__box { position: relative; }
+.gk-mention__back, .gk-mention__input { font: inherit; font-size: 14px; line-height: 1.55; padding: 10px 12px; letter-spacing: normal; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4; }
+.gk-mention__back { position: absolute; inset: 0; overflow: hidden; border: 1px solid transparent; border-radius: var(--gk-r-field); color: transparent; pointer-events: none; }
+.gk-mention textarea.gk-mention__input { position: relative; display: block; width: 100%; min-height: 0; height: auto; background: transparent; resize: none; overflow-y: hidden; }
+.gk-mention__box { background: var(--gk-card); border-radius: var(--gk-r-field); }
+.gk-mention__input:focus { border-color: var(--gk-mention-c); box-shadow: 0 0 0 3px var(--gk-accent-soft); }
+.gk-mention__tag { color: transparent; background: color-mix(in srgb, var(--gk-mention-c) 16%, transparent); border-radius: 5px; box-decoration-break: clone; -webkit-box-decoration-break: clone; padding: 1px 0; }
+.gk-mention__caret { display: inline-block; width: 0; }
+.gk-mention__list { position: absolute; z-index: 30; min-width: 220px; max-width: min(320px, 100%); max-height: 260px; overflow-y: auto; margin: 0; padding: 5px; list-style: none;
+  background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-pop); box-shadow: var(--gk-shadow-2); overscroll-behavior: contain; }
+.gk-mention__list[hidden] { display: none; }
+.gk-mention__item { display: flex; align-items: center; gap: 10px; padding: 7px 9px; border-radius: 9px; cursor: pointer; transition: background-color .15s; }
+.gk-mention__item[aria-selected="true"] { background: var(--gk-accent-soft); }
+.gk-mention__item > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.gk-mention__item b { font-size: 13.5px; color: var(--gk-ink); font-weight: var(--gk-w-strong); }
+.gk-mention__item small { font-size: 12px; color: var(--gk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-mention__none { padding: 9px 10px; font-size: 13px; color: var(--gk-muted); }
+@media (prefers-reduced-motion: reduce) { .gk-mention__item { transition: none; } }

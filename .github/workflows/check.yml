@@ -30,6 +30,20 @@ jobs:
       - name: Show what npm would pack
         run: npm pack --dry-run --workspaces
 
+  size:
+    name: Download size (one piece stays small)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Build sample apps and measure them
+        run: npm run check:size
+
   react:
     name: React components (desktop + phone)
     runs-on: ubuntu-latest

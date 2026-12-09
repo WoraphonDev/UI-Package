@@ -1,0 +1,27 @@
+/* @gecko-ui-kit/components/css/pay.css · needs core (load it first) */
+/* ---------- pay button (payBtn, payButton) ----------
+   Builds on .gk-btn (variant / size / block). The faces sit on top of each other in one grid cell, so the
+   button is as wide as the longest. --gk-pay-card: the card's colour; is-done / is-failed tint the button. */
+.gk-pay { --gk-pay-card: var(--gk-accent); position: relative; display: inline-grid; place-items: center; min-width: 190px; overflow: hidden; isolation: isolate; transition: background-color .3s, color .3s, box-shadow .3s; }
+.gk-pay.gk-btn--primary { --gk-pay-card: var(--gk-accent-ink); }
+.gk-pay.gk-btn--block { display: grid; }
+.gk-pay[aria-busy="true"] { cursor: progress; }
+.gk-pay__face { grid-area: 1 / 1; display: inline-flex; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.gk-pay__face:not(.gk-pay__idle) { opacity: 0; visibility: hidden; }
+.gk-pay__face svg { flex: none; }
+.gk-pay__dots { display: inline-flex; gap: 3px; align-self: flex-end; margin: 0 0 .5em 1px; }
+.gk-pay__dots i { width: 4px; height: 4px; border-radius: 50%; background: currentColor; animation: gk-pay-dot .9s ease-in-out infinite; }
+.gk-pay__dots i:nth-child(2) { animation-delay: .15s; }
+.gk-pay__dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes gk-pay-dot { 0%, 100% { opacity: .3; transform: none; } 40% { opacity: 1; transform: translateY(-3px); } }
+.gk-pay.gk-is-still .gk-pay__dots i { animation: none; opacity: .7; }
+.gk-pay__tick { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.gk-pay__slot { position: absolute; left: 50%; top: 22%; bottom: 22%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: color-mix(in srgb, currentColor 35%, transparent); opacity: 0; visibility: hidden; pointer-events: none; }
+.gk-pay__slot i { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-pay-card); box-shadow: 0 0 12px 2px var(--gk-pay-card); opacity: 0; }
+.gk-pay__card { position: absolute; left: 50%; top: 50%; width: 30px; height: 20px; margin: -10px 0 0 -15px; border-radius: 4px; background: var(--gk-pay-card); opacity: 0; visibility: hidden; pointer-events: none;
+  box-shadow: 0 4px 10px -4px color-mix(in srgb, #000 50%, transparent); }
+.gk-pay__card::before { content: ""; position: absolute; left: 0; right: 0; top: 4px; height: 4px; background: color-mix(in srgb, #000 32%, transparent); }
+.gk-pay__card::after { content: ""; position: absolute; left: 4px; bottom: 4px; width: 7px; height: 5px; border-radius: 1.5px; background: color-mix(in srgb, var(--gk-pay-card) 35%, #fff); }
+.gk-pay.gk-is-done, .gk-pay.gk-is-done:hover { background: color-mix(in srgb, var(--gk-good) 84%, var(--gk-ink)); color: var(--gk-bg); border-color: transparent; box-shadow: 0 8px 20px -10px var(--gk-good); }
+.gk-pay.gk-is-failed, .gk-pay.gk-is-failed:hover { background: color-mix(in srgb, var(--gk-bad) 84%, var(--gk-ink)); color: var(--gk-bg); border-color: transparent; box-shadow: 0 8px 20px -10px var(--gk-bad); }
+@media (prefers-reduced-motion: reduce) { .gk-pay { transition: none; } .gk-pay__dots i { animation: none; opacity: .7; } }

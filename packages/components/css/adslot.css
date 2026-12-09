@@ -1,0 +1,58 @@
+/* @gecko-ui-kit/components/css/adslot.css · needs core, shimmer (load those first) */
+/* ---------- ad slot (adSlot) ----------
+   The frame keeps its size from the start (--gk-ad-w + --gk-ad-r); a leaderboard becomes a 320×100 banner and a
+   billboard goes fluid when the space is narrow. --gk-ad-min: the smallest height of an infeed card (260px). */
+.gk-ad { container-type: inline-size; display: block; width: 100%; min-width: 0; }
+.gk-ad[hidden] { display: none; }
+.gk-ad__box { position: relative; width: min(var(--gk-ad-w, 300px), 100%); aspect-ratio: var(--gk-ad-r, 300/250); margin-inline: auto; overflow: hidden;
+  border: 1px solid var(--gk-line); border-radius: var(--gk-r); background: var(--gk-card-2); }
+.gk-ad--leaderboard .gk-ad__box { --gk-ad-w: 728px; --gk-ad-r: 728/90; }
+.gk-ad--mobile-banner .gk-ad__box { --gk-ad-w: 320px; --gk-ad-r: 320/100; }
+.gk-ad--rectangle .gk-ad__box { --gk-ad-w: 300px; --gk-ad-r: 300/250; }
+.gk-ad--skyscraper .gk-ad__box { --gk-ad-w: 300px; --gk-ad-r: 300/600; }
+.gk-ad--billboard .gk-ad__box { --gk-ad-w: 970px; --gk-ad-r: 970/250; }
+.gk-ad--custom .gk-ad__box { --gk-ad-r: var(--gk-ad-cr); }
+@container (max-width: 727.98px) { .gk-ad--leaderboard .gk-ad__box { --gk-ad-w: 320px; --gk-ad-r: 320/100; } }
+@container (max-width: 599.98px) { .gk-ad--billboard .gk-ad__box { --gk-ad-w: 100%; --gk-ad-r: 6/5; } }
+.gk-ad__ph { position: absolute; inset: 0; }
+.gk-ad__cr { position: absolute; inset: 0; }
+.gk-ad__tag { position: absolute; z-index: 2; top: 6px; left: 6px; display: inline-flex; align-items: center; height: 18px; padding: 0 7px; border-radius: 6px;
+  background: color-mix(in srgb, var(--gk-card) 90%, transparent); color: var(--gk-ink-2); font-size: 10.5px; font-weight: var(--gk-w-strong); letter-spacing: .02em;
+  box-shadow: 0 0 0 1px var(--gk-line); pointer-events: none; }
+.gk-ad__link, .gk-ad__html { position: absolute; inset: 0; display: block; color: inherit; text-decoration: none; }
+.gk-ad__link > img, .gk-ad__html img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.gk-ad__text { display: flex; flex-direction: column; justify-content: center; gap: 2px; height: 100%; padding: 10px 16px; }
+.gk-ad__text b { font-size: var(--gk-fs-md); color: var(--gk-ink); }
+.gk-ad__text span { font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-ad__house { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 12px 16px;
+  text-align: center; color: var(--gk-ink-2); text-decoration: none; background: var(--gk-card); border: 1.5px dashed var(--gk-line-2); border-radius: inherit; transition: border-color .25s, background-color .25s; }
+a.gk-ad__house:hover { border-color: var(--gk-accent); background: color-mix(in srgb, var(--gk-accent) 5%, var(--gk-card)); }
+.gk-ad__house b { font-size: var(--gk-fs); color: var(--gk-ink); }
+.gk-ad__house small { font-size: var(--gk-fs-xs); color: var(--gk-muted); }
+.gk-ad__house-ic { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--gk-accent-soft); color: var(--gk-accent); }
+.gk-ad__house-ic svg { width: 18px; height: 18px; }
+:is(.gk-ad--leaderboard, .gk-ad--mobile-banner, .gk-ad--billboard) .gk-ad__house { flex-direction: row; gap: 10px; text-align: left; }
+:is(.gk-ad--leaderboard, .gk-ad--mobile-banner) .gk-ad__house small { display: none; }
+.gk-ad.gk-is-house .gk-ad__box { border-color: transparent; }
+/* infeed: a card the size of the listing cards around it */
+.gk-ad--infeed { height: 100%; }
+.gk-ad--infeed .gk-ad__box { display: flex; flex-direction: column; width: 100%; height: 100%; min-height: var(--gk-ad-min, 260px); aspect-ratio: auto;
+  border-radius: var(--gk-r-card); background: var(--gk-card); box-shadow: var(--gk-shadow-1); }
+.gk-ad--infeed .gk-ad__ph { display: flex; flex-direction: column; gap: 10px; padding-bottom: 14px; background: var(--gk-card); animation: none; }
+.gk-ad__ph-media { display: block; aspect-ratio: var(--gk-lst-ratio, 4/3); }
+.gk-ad__ph-line { display: block; height: 12px; margin: 0 14px; border-radius: 99px; width: 70%; }
+.gk-ad__ph-line--s { width: 45%; height: 10px; }
+.gk-ad--infeed .gk-ad__cr { position: relative; inset: auto; flex: 1; display: flex; flex-direction: column; }
+.gk-ad--infeed .gk-ad__link, .gk-ad--infeed .gk-ad__html { position: relative; inset: auto; flex: 1; display: flex; flex-direction: column; }
+.gk-ad--infeed .gk-ad__house { position: relative; inset: auto; flex: 1; }
+.gk-ad__media { display: block; flex: none; aspect-ratio: var(--gk-lst-ratio, 4/3); background: var(--gk-bg-2); overflow: hidden; }
+.gk-ad__media img { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .5s var(--gk-ease, ease); }
+@media (hover: hover) { .gk-ad__link:hover .gk-ad__media img { scale: 1.03; } }
+.gk-ad__body { display: flex; flex-direction: column; gap: 3px; flex: 1; padding: 12px 14px 14px; }
+.gk-ad__body small { font-size: var(--gk-fs-xs); color: var(--gk-muted); font-weight: var(--gk-w-strong); }
+.gk-ad__body b { font-size: 15px; line-height: 1.35; color: var(--gk-ink); }
+.gk-ad__body > span:not(.gk-ad__cta) { font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-ad__cta { display: inline-flex; align-items: center; gap: 4px; margin-top: auto; padding-top: 6px; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-strong); color: var(--gk-accent); }
+.gk-ad__cta svg { width: 14px; height: 14px; transition: translate .25s; }
+.gk-ad__link:hover .gk-ad__cta svg { translate: 3px 0; }
+.gk-ad__link:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: -2px; border-radius: inherit; }

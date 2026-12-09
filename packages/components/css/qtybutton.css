@@ -1,0 +1,42 @@
+/* @gecko-ui-kit/components/css/qtybutton.css · needs core (load it first) */
+/* ---------------- quantity button (Add → − 1 +) — see src/qtybutton.js ----------------
+   One box that is either the "Add" button or the − number + row; while it changes, the face going away lies on
+   top (position: absolute) and the box eases between the two widths.
+   --gk-qty-h: the height. Variants: --primary (default, accent), --dark, --soft (outlined). */
+.gk-qty { --gk-qty-h: 38px; --gk-qty-fs: 13.5px; position: relative; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
+  height: var(--gk-qty-h); border-radius: var(--gk-r-btn); overflow: hidden; isolation: isolate; white-space: nowrap; font-size: var(--gk-qty-fs); font-weight: var(--gk-w-strong);
+  background: var(--gk-accent); color: var(--gk-accent-ink); box-shadow: 0 6px 16px -8px var(--gk-accent); -webkit-tap-highlight-color: transparent; transition: background-color .2s, box-shadow .2s; }
+.gk-qty--dark { background: var(--gk-ink); color: var(--gk-bg); box-shadow: none; }
+.gk-qty--soft { background: var(--gk-card); color: var(--gk-ink); border: 1px solid var(--gk-line-2); box-shadow: none; }
+.gk-qty--soft.gk-is-open { border-color: var(--gk-accent-line, var(--gk-accent)); }
+.gk-qty--soft .gk-qty__btn { color: var(--gk-accent); }
+.gk-qty--sm { --gk-qty-h: 32px; --gk-qty-fs: 12.5px; border-radius: max(0px, calc(var(--gk-r-btn) - 2px)); }
+.gk-qty--lg { --gk-qty-h: 46px; --gk-qty-fs: 15px; border-radius: calc(var(--gk-r-btn) + 2px); }
+.gk-qty--block { display: flex; width: 100%; }
+.gk-qty.gk-is-disabled { opacity: .5; }
+.gk-qty__add, .gk-qty__ctl { flex: none; display: inline-flex; align-items: center; height: 100%; }
+.gk-qty--block .gk-qty__add, .gk-qty--block .gk-qty__ctl { flex: 1 1 auto; justify-content: center; }
+.gk-qty--block .gk-qty__ctl { justify-content: space-between; }
+.gk-qty__add[hidden], .gk-qty__ctl[hidden] { display: none; }
+/* the face that is on its way out lies on top and lets clicks through */
+.gk-qty:not(.gk-is-open) .gk-qty__ctl, .gk-qty.gk-is-open .gk-qty__add { position: absolute; inset: 0; justify-content: center; pointer-events: none; }
+.gk-qty__add { gap: 7px; padding: 0 16px 0 13px; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; border-radius: inherit; transition: background-color .15s; }
+.gk-qty__add:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+.gk-qty__add svg { width: 16px; height: 16px; }
+.gk-qty__ctl { gap: 2px; padding: 3px; }
+.gk-qty__btn { flex: none; display: grid; place-items: center; width: calc(var(--gk-qty-h) - 8px); height: 100%; padding: 0; border: 0; border-radius: max(4px, calc(var(--gk-r-btn) - 3px));
+  background: transparent; color: inherit; cursor: pointer; touch-action: manipulation; transition: background-color .15s, opacity .2s; }
+.gk-qty__btn:hover:not(:disabled):not([aria-disabled="true"]) { background: color-mix(in srgb, currentColor 15%, transparent); }
+.gk-qty__btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.gk-qty__ico { display: grid; place-items: center; }
+.gk-qty__ico > span { grid-area: 1 / 1; display: grid; place-items: center; transition: opacity .2s, transform .3s cubic-bezier(.34, 1.56, .64, 1); }
+.gk-qty__ico svg { width: 16px; height: 16px; }
+.gk-qty--lg .gk-qty__ico svg, .gk-qty--lg .gk-qty__add svg { width: 18px; height: 18px; }
+.gk-qty__bin { opacity: 0; transform: scale(.4) rotate(-30deg); }
+.gk-qty.gk-is-last .gk-qty__bin { opacity: 1; transform: none; }
+.gk-qty.gk-is-last .gk-qty__minus { opacity: 0; transform: scale(.4) rotate(30deg); }
+.gk-qty__num { min-width: 2.4em; padding: 0 2px; text-align: center; font-size: 1.1em; font-weight: var(--gk-w-bold); font-variant-numeric: tabular-nums; line-height: 1.2; }
+.gk-qty__add:focus-visible, .gk-qty__btn:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.gk-qty--soft .gk-qty__add:focus-visible, .gk-qty--soft .gk-qty__btn:focus-visible { outline-color: var(--gk-accent); }
+.gk-qty:has(:focus-visible) { box-shadow: 0 0 0 3px var(--gk-accent-soft); }
+@media (prefers-reduced-motion: reduce) { .gk-qty__ico > span { transition: none; } }

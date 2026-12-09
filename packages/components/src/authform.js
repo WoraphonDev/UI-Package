@@ -8,12 +8,12 @@
    button shows a spinner until it settles, and a rejection shows its message (on a field too,
    if the error names one). Nothing is sent anywhere by this file: call your own auth in onSubmit. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { passwordMeter, passwordToggle } from './password.js';
 import { EMAIL, uid, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   signIn: 'Sign in', signUp: 'Create account', modes: 'Sign in or create an account',
   name: 'Full name', email: 'Email', password: 'Password', confirm: 'Confirm password',

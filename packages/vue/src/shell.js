@@ -12,12 +12,12 @@
    An item's address is item.href, else `${base}/${id}`; a sub-page's is `${itemHref}/${subId}` (or its own href). */
 import { defineComponent, ref, reactive, computed, watch, nextTick, provide, inject, onMounted, onUpdated, onBeforeUnmount, Teleport } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
+import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
 import * as O from '@gecko-ui-kit/overlays';
 import { esc } from '@gecko-ui-kit/components';
 import { h, ANY, Icon, iconNode, useModel, modelProps } from './core.js';
 import { Avatar } from './basics.js';
 
-const { g, D, RM, $$ } = M;
 
 /* Every text the shell shows (English); words: { … } changes the ones you pass. Same keys and defaults as WORDS in
    @gecko-ui-kit/react (src/shell.js) and createShell() in @gecko-ui-kit/shell: keep the three maps alike. */

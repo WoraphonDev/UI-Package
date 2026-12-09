@@ -12,9 +12,9 @@
    focus into it and gives it back when a choice is made. Esc closes the settings part. With reduced
    motion it appears and goes at once. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc, sw, bindSwitches } from '@gecko-ui-kit/components';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Cookie choices',
   title: 'We use cookies',

@@ -4,11 +4,11 @@
    and a "2 new" pill waits at the top instead. Rows can carry buttons (Accept / Decline) that show
    their own progress and then turn into a short result ("Accepted"), and rows can be dismissed. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, bindTabs } from '../index.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Notifications', all: 'All', unread: 'Unread', markAll: 'Mark all as read',
   today: 'Today', yesterday: 'Yesterday', earlier: 'Earlier', now: 'Just now',

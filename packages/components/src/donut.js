@@ -6,11 +6,10 @@
    of drawing again from zero: slices that stay change size, new ones grow out of their neighbour and
    ones that are gone shrink away. Gaps between slices keep parallel sides. Screen readers get each
    slice as an option ("Coffee: $2,480, 43%"), the data as a hidden table and the picked slice read out. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { r2, decimals, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
 const TAU = Math.PI * 2;
 const WORDS = {

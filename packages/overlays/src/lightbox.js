@@ -3,11 +3,11 @@
    Swipe or use the arrows between images; double-tap, pinch or Ctrl/⌘ + wheel to zoom and drag to
    look around; drag down to close. The thumbnail of the image on screen is left empty meanwhile. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
 import { stack, host, lockScroll as lock } from './layers.js';
 
-const { g, RM } = M;
 const GAP = 24;
 const WORDS = {
   label: 'Image viewer', close: 'Close', prev: 'Previous image', next: 'Next image', zoomIn: 'Zoom in', zoomOut: 'Zoom out',

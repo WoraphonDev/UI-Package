@@ -8,11 +8,11 @@
    the field and shows why; at `max` the counter pulses. With reduced motion the tags just appear and
    go, and the messages still show. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { fold, speak, flipMove, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Tags',
   placeholder: 'Add a tag…',

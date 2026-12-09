@@ -4,10 +4,9 @@
    the page is busy with scripts, and needs no JavaScript once it is on the page). Size it with
    font-size: the ring is 1em across. With reduced motion (the OS setting, or reduceMotion(true)
    before you build it) the comet stops turning and the ring breathes slowly instead. */
-import * as M from '@gecko-ui-kit/motion';
+import { RM } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 
-const { RM } = M;
 const WORDS = { loading: 'Loading…' };
 const TONES = ['accent', 'ink', 'muted', 'good', 'warn', 'bad', 'current'];
 const len = (v) => (typeof v === 'number' ? `${v}px` : String(v).replace(/[^\w.%()+\-*/ ]/g, ''));

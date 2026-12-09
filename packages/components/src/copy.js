@@ -6,11 +6,11 @@
    Screen readers hear "Copied" from a polite status (the button's own name does not change under them).
    With reduced motion the icon and word just swap. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { speak } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1"/></svg>';
 const face = () => `<span class="gk-copy__icon" aria-hidden="true"><span class="gk-copy__a">${icon('copy')}</span><span class="gk-copy__b">${TICK}</span></span>`;

@@ -13,13 +13,12 @@
 import { Fragment, forwardRef, useCallback, useEffect, useId, useImperativeHandle, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as O from '@gecko-ui-kit/overlays';
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D } from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { h, cx, same, useLatest, useControllable, useIsoLayoutEffect, enhancer, mounted } from './core.js';
 import { deref, liveOptions, useHandleRef, useMarkup, splitAttrs, openTeller, openChangeMount } from './internal.js';
 import { withDefault, viaUpdate } from './update.js';
 
-const { g, RM, D } = M;
 
 /* ---------- shared helpers ---------- */
 /** false on the server and in the first browser render (hydration), true after mount. */

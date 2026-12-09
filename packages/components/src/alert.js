@@ -5,11 +5,11 @@
    away smoothly and empties the element; show() grows it back. shake() nudges it to say "look here".
    With reduced motion it changes at once. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { close: 'Close' };
 const TONES = ['info', 'good', 'warn', 'bad'];
 const LOOKS = ['soft', 'outline', 'solid', 'banner'];

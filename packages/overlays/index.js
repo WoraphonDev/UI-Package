@@ -3,11 +3,11 @@
    so Esc / closeTop() always closes the newest one. */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
+import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
 import { bindAll, animateBits, empty, esc, enhance } from '@gecko-ui-kit/components';
 
 import { stack, lockScroll, host, trapTab } from './src/layers.js';
 
-const { g, D, RM, $$ } = M;
 export { stack };
 export const config = { mobile: 760 };
 const isMobile = () => innerWidth <= config.mobile;

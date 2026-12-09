@@ -6,11 +6,11 @@
    group. When everything is ticked the bar turns green and glows once (or throws confetti if you ask).
    With reduced motion everything just changes. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { given, uid, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Checklist', add: 'Add an item', addButton: 'Add', remove: 'Delete', edit: 'Change the words', move: 'Drag to move',
   done: (n) => `Done (${n})`, allDone: 'All done', progress: (done, total) => `${done} of ${total} done`,

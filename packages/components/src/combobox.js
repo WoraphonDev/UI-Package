@@ -6,11 +6,11 @@
    it searches, older requests cancelled, and a “Try again” row when it fails. With `allowCustom`,
    Enter keeps what was typed. ARIA 1.2 combobox with a listbox popup. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { fold, uid, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   placeholder: 'Search…',
   empty: 'No matches',

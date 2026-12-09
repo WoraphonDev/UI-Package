@@ -1,0 +1,40 @@
+/* @gecko-ui-kit/components/css/inlineedit.css · needs core (load it first) */
+/* ---------- inline edit (inlineEdit) ----------
+   The text keeps the font of where you put it (a heading stays a heading). --gk-inline-c: the underline. */
+.gk-inline { --gk-inline-c: var(--gk-accent); position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; min-width: 0; }
+.gk-inline--multi { display: flex; width: 100%; }
+.gk-inline__view { display: inline-flex; align-items: center; gap: 8px; max-width: 100%; margin: 0; padding: 0; border: 0; border-radius: 6px; background: none; color: inherit; font: inherit; text-align: left; cursor: text;
+  transition: background-color .2s, box-shadow .2s; -webkit-tap-highlight-color: transparent; }
+.gk-inline--multi .gk-inline__view { align-items: flex-start; width: 100%; }
+.gk-inline__view:hover { background: var(--gk-card-2); box-shadow: 0 0 0 5px var(--gk-card-2); }
+.gk-inline__view:focus-visible { outline: 2px solid var(--gk-inline-c); outline-offset: 5px; }
+.gk-inline__text { min-width: 0; overflow-wrap: anywhere; border-radius: 4px; white-space: pre-wrap; }
+.gk-inline__view.gk-is-empty .gk-inline__text { color: var(--gk-faint); font-style: italic; }
+.gk-inline__pen { display: grid; flex: none; color: var(--gk-muted); opacity: 0; transform: translateX(-4px); transition: opacity .2s, transform .25s; }
+.gk-inline__pen svg { width: 14px; height: 14px; }
+.gk-inline__view:hover .gk-inline__pen, .gk-inline__view:focus-visible .gk-inline__pen { opacity: 1; transform: none; }
+@media (hover: none) { .gk-inline__pen { opacity: .7; transform: none; } }
+.gk-inline__edit { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; min-width: 0; }
+.gk-inline--multi .gk-inline__edit { display: flex; align-items: flex-start; width: 100%; }
+.gk-inline__edit[hidden], .gk-inline__view[hidden] { display: none; }
+.gk-inline__box { position: relative; display: inline-grid; min-width: 6ch; max-width: 100%; }
+.gk-inline--multi .gk-inline__box { flex: 1; display: grid; }
+.gk-inline__sizer, .gk-inline__input { grid-area: 1 / 1; font: inherit; letter-spacing: inherit; padding: 3px 0; }
+.gk-inline__sizer { visibility: hidden; white-space: pre; overflow: hidden; padding-right: 2px; }
+.gk-inline--multi .gk-inline__sizer { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gk-inline__input { width: 100%; min-width: 0; margin: 0; border: 0; border-radius: 0; background: none; color: inherit; outline: none; resize: none; overflow: hidden; }
+.gk-inline__input::placeholder { color: var(--gk-faint); }
+.gk-inline__line { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; border-radius: 2px; background: var(--gk-inline-c); transform-origin: 0 50%; pointer-events: none; }
+.gk-inline__btn { display: grid; place-items: center; flex: none; width: 28px; height: 28px; padding: 0; border: 1px solid var(--gk-line-2); border-radius: 8px; background: var(--gk-card); color: var(--gk-ink-2); cursor: pointer; transition: background-color .2s; }
+.gk-inline__btn svg { width: 15px; height: 15px; }
+.gk-inline__btn:hover { background: var(--gk-card-2); }
+.gk-inline__ok { background: var(--gk-inline-c); border-color: transparent; color: var(--gk-accent-ink); }
+.gk-inline__ok:hover { background: var(--gk-accent-2); }
+.gk-inline.gk-is-busy .gk-inline__ok svg { opacity: 0; }
+.gk-inline.gk-is-busy .gk-inline__ok::after { content: ''; position: absolute; width: 13px; height: 13px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: gk-spin .7s linear infinite; }
+.gk-inline__ok { position: relative; }
+.gk-inline__msg { font-size: var(--gk-fs-xs); font-weight: var(--gk-w-semibold); line-height: 1.4; color: var(--gk-muted); }
+.gk-inline__msg:empty { display: none; }
+.gk-inline__msg.gk-is-good { color: var(--gk-good); margin-top: 2px; }
+.gk-inline__msg.gk-is-bad { color: var(--gk-bad); margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) { .gk-inline__pen, .gk-inline__view { transition: none; } .gk-inline.gk-is-busy .gk-inline__ok::after { animation-duration: 2s; } }

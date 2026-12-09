@@ -6,11 +6,11 @@
    many get a row that says why, the zone shakes and a screen reader hears it. Removed rows fold
    away. You bring the upload function; without one the files are only listed, ready for a form. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, uid, formatBytes, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const UP = 'upload';
 const WORDS = {
   label: 'Files',

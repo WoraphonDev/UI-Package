@@ -10,12 +10,12 @@
    The value is [{ id, url, name }] in order, [0] is the cover. Photos still uploading (or failed) are on
    screen but not in the value yet. With reduced motion everything just jumps to its new place. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { MB, uid, speak, flipMove, clamp, takeOver, own } from './util.js';
 import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
-const { g, RM, D, $$ } = M;
 const WORDS = {
   label: 'Photos',
   add: 'Add photos',

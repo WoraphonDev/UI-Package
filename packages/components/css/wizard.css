@@ -1,0 +1,70 @@
+/* @gecko-ui-kit/components/css/wizard.css · needs core (load it first) */
+/* ---------- wizard (wizard) ---------- */
+.gk-wz { position: relative; display: flex; flex-direction: column; gap: 20px; min-width: 0; color: var(--gk-ink); container: wz / inline-size; }
+.gk-wz__steps { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.gk-wz__step { display: flex; align-items: center; flex: 1 1 0; min-width: 0; }
+.gk-wz__step:last-child { flex: none; }
+.gk-wz__sbtn { display: flex; align-items: center; gap: 10px; min-width: 0; margin: -4px; padding: 4px 8px 4px 4px; border: 0; border-radius: var(--gk-r-sm); background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: background .15s; -webkit-tap-highlight-color: transparent; }
+.gk-wz__sbtn:hover:not([aria-disabled="true"]) { background: var(--gk-bg-2); }
+.gk-wz__sbtn:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.gk-wz__sbtn[aria-disabled="true"] { cursor: default; }
+.gk-wz__step.gk-is-locked .gk-wz__sbtn { cursor: not-allowed; }
+.gk-wz__dot { position: relative; flex: none; width: 30px; height: 30px; display: grid; place-items: center; border: 2px solid var(--gk-line-2); border-radius: 50%; background: var(--gk-card); color: var(--gk-muted); font: var(--gk-w-bold) 12.5px/1 var(--gk-font); transition: background .25s, border-color .25s, color .25s, box-shadow .25s; }
+.gk-wz__num { transition: opacity .2s; }
+.gk-wz__ck { position: absolute; inset: 0; margin: auto; width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.gk-wz__step.gk-is-done .gk-wz__dot { background: var(--gk-accent); border-color: var(--gk-accent); color: var(--gk-accent-ink); }
+.gk-wz__step.gk-is-done .gk-wz__num { opacity: 0; }
+.gk-wz__step.gk-is-done .gk-wz__ck { stroke-dashoffset: 0; }
+.gk-wz__step.gk-is-now .gk-wz__dot { border-color: var(--gk-accent); color: var(--gk-accent); box-shadow: 0 0 0 5px var(--gk-accent-soft); }
+.gk-wz__step.gk-is-now.gk-is-done .gk-wz__dot { color: var(--gk-accent-ink); }
+.gk-wz__lbl { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gk-wz__lbl b { overflow: hidden; color: var(--gk-ink-2); font-size: 13px; font-weight: var(--gk-w-bold); white-space: nowrap; text-overflow: ellipsis; }
+.gk-wz__lbl small { overflow: hidden; color: var(--gk-muted); font-size: 11.5px; font-weight: var(--gk-w-label); white-space: nowrap; text-overflow: ellipsis; }
+.gk-wz__step.gk-is-now .gk-wz__lbl b { color: var(--gk-ink); }
+.gk-wz__step.gk-is-locked .gk-wz__lbl b { color: var(--gk-muted); }
+.gk-wz__line { position: relative; flex: 1; min-width: 12px; height: 3px; margin: 0 12px; overflow: hidden; border-radius: 3px; background: var(--gk-line); }
+.gk-wz__line i { position: absolute; inset: 0; background: var(--gk-accent); transform: scaleX(0); transform-origin: 0 50%; }
+/* header: one bar */
+.gk-wz__bar { display: grid; gap: 9px; }
+.gk-wz__meta { display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.gk-wz__count { flex: none; color: var(--gk-accent); font-size: 12px; font-weight: var(--gk-w-heavy); }
+.gk-wz__name { min-width: 0; overflow: hidden; font-size: 13.5px; font-weight: var(--gk-w-bold); white-space: nowrap; text-overflow: ellipsis; }
+.gk-wz__track { position: relative; height: 6px; overflow: hidden; border-radius: 999px; background: var(--gk-line); }
+.gk-wz__fill { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-accent); transform: scaleX(0); transform-origin: 0 50%; }
+/* panels */
+.gk-wz__vp { position: relative; }
+.gk-wz__vp.gk-is-moving { overflow: hidden; overflow: clip; }
+.gk-wz__panel[hidden], .gk-wz__foot[hidden] { display: none; }
+.gk-wz__panel.gk-is-leaving { position: absolute; inset: 0 0 auto; pointer-events: none; }
+.gk-wz__h { margin: 0 0 14px; font-size: var(--gk-fs-md); font-weight: var(--gk-w-heavy); line-height: 1.3; border-radius: 4px; }
+.gk-wz__h:focus { outline: none; }
+.gk-wz__h:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 3px; }
+.gk-wz__sub { margin: -8px 0 16px; color: var(--gk-muted); font-size: 13px; }
+.gk-wz__err { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; padding: 9px 12px; border-radius: var(--gk-r-sm); background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); font-size: 12.5px; font-weight: var(--gk-w-strong); }
+.gk-wz__err:empty { display: none; }
+.gk-wz__err svg { flex: none; width: 16px; height: 16px; }
+.gk-wz__fin { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 0 6px; text-align: center; }
+.gk-wz__fin .gk-wz__h { margin: 10px 0 4px; }
+.gk-wz__fin .gk-wz__sub { margin: 0; max-width: 40ch; }
+.gk-wz__tick { width: 68px; height: 68px; border-radius: 50%; background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); }
+.gk-wz__tick-c, .gk-wz__tick-p { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.gk-wz__tick-c { transform: rotate(-90deg); transform-origin: 50% 50%; transform-box: fill-box; }
+/* buttons */
+.gk-wz__foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.gk-wz__back:disabled { visibility: hidden; }
+.gk-wz__next { min-width: 112px; }
+.gk-wz__ni { display: contents; }
+.gk-wz__spin { display: none; flex: none; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, currentColor 35%, transparent); border-top-color: currentColor; border-radius: 50%; animation: gk-spin .7s linear infinite; }
+.gk-wz__next.gk-is-busy { cursor: progress; }
+.gk-wz__next.gk-is-busy .gk-wz__spin { display: block; }
+.gk-wz__next.gk-is-busy .gk-wz__ni { display: none; }
+@container wz (max-width: 520px) {
+  .gk-wz__step:not(.gk-is-now) .gk-wz__lbl { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .gk-wz__lbl small { display: none; }
+  .gk-wz__line { margin: 0 6px; }
+  .gk-wz__sbtn { padding-right: 4px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gk-wz__spin { animation-duration: 1.6s; }
+  .gk-wz__dot, .gk-wz__num, .gk-wz__sbtn { transition: none; }
+}

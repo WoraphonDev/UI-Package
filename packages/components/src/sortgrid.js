@@ -2,8 +2,8 @@
    message under the grid, dropping files from the desktop onto it, and dragging tiles to a new place
    (mouse at once, touch after a long press). Internal: import them from './sortgrid.js' inside src/. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM } from '@gecko-ui-kit/motion';
 
-const { g, RM } = M;
 
 /** Does a file match an accept string like 'image/*,.heic'? */
 export const accepts = (file, accept) => {

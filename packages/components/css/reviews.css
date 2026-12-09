@@ -1,0 +1,43 @@
+/* @gecko-ui-kit/components/css/reviews.css · needs core (load it first) */
+/* ---------------- review summary (reviews.js) ----------------
+   The big average with stars filled to the fraction, five bars (buttons that filter) and small meters for sub-scores.
+   Side by side from 520px (container query on .gk-rvs). Colours: --gk-rvs-star, --gk-rvs-bar, --gk-rvs-on. */
+.gk-rvs { --gk-rvs-star: var(--gk-hue-amber); --gk-rvs-bar: var(--gk-hue-amber); --gk-rvs-on: var(--gk-accent); position: relative; container-type: inline-size; width: 100%; color: var(--gk-ink); font-variant-numeric: tabular-nums; }
+.gk-rvs__in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px 28px; align-items: center; }
+@container (min-width: 520px) {
+  .gk-rvs__in { grid-template-columns: auto minmax(0, 1fr); }
+  .gk-rvs__score { flex-direction: column; align-items: flex-start; }
+  .gk-rvs__aspects { grid-column: 1 / -1; }
+}
+.gk-rvs__score { display: flex; align-items: center; gap: 4px 14px; }
+.gk-rvs__avg { font-size: 52px; line-height: 1; font-weight: var(--gk-w-heavy); letter-spacing: -.04em; }
+.gk-rvs__right { display: flex; flex-direction: column; gap: 6px; }
+.gk-rvs__stars { display: inline-flex; gap: 3px; }
+.gk-rvs__s { --gk-f: 0; position: relative; display: block; width: 20px; height: 20px; }
+.gk-rvs__s svg { display: block; width: 100%; height: 100%; }
+.gk-rvs__s > svg { color: var(--gk-line-2); fill: color-mix(in oklab, var(--gk-line-2) 45%, transparent); }
+.gk-rvs__sf { position: absolute; inset: 0; clip-path: inset(0 calc((1 - var(--gk-f)) * 100%) 0 0); }
+.gk-rvs__sf svg { color: var(--gk-rvs-star); fill: var(--gk-rvs-star); }
+.gk-rvs__total { font-size: 13px; color: var(--gk-muted); font-weight: var(--gk-w-semibold); }
+.gk-rvs__bars { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.gk-rvs__bar { display: grid; grid-template-columns: 34px minmax(0, 1fr) 44px; align-items: center; gap: 10px; width: 100%; min-height: 30px; padding: 3px 8px; border: 0; border-radius: var(--gk-r-sm); background: none; color: var(--gk-ink-2); font: var(--gk-w-semibold) 13px/1 var(--gk-font); text-align: left; transition: background .2s, opacity .25s, color .2s; -webkit-tap-highlight-color: transparent; }
+button.gk-rvs__bar { cursor: pointer; }
+button.gk-rvs__bar:not(.gk-is-on):hover:not(:disabled) { background: var(--gk-bg-2); color: var(--gk-ink); }
+button.gk-rvs__bar:focus-visible { outline: 2px solid var(--gk-rvs-on); outline-offset: 0; }
+button.gk-rvs__bar:disabled { cursor: default; }
+.gk-rvs__k { display: inline-flex; align-items: center; gap: 3px; }
+.gk-rvs__k svg { width: 12px; height: 12px; color: var(--gk-rvs-star); fill: var(--gk-rvs-star); }
+.gk-rvs__track { position: relative; display: block; height: 8px; border-radius: 99px; background: color-mix(in srgb, var(--gk-ink) 8%, transparent); overflow: hidden; }
+.gk-rvs__track > i { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-rvs-bar); transform-origin: 0 50%; transition: background .25s; }
+.gk-rvs__n { text-align: right; color: var(--gk-muted); font-size: 12.5px; }
+.gk-rvs__bar.gk-is-empty .gk-rvs__n { color: var(--gk-faint); }
+.gk-rvs.gk-has-filter .gk-rvs__bar:not(.gk-is-on) { opacity: .42; }
+button.gk-rvs__bar.gk-is-on, .gk-rvs__bar.gk-is-on { background: color-mix(in srgb, var(--gk-rvs-on) 10%, transparent); color: var(--gk-rvs-on); }
+.gk-rvs__bar.gk-is-on .gk-rvs__track > i { background: var(--gk-rvs-on); }
+.gk-rvs__bar.gk-is-on .gk-rvs__n { color: var(--gk-rvs-on); font-weight: var(--gk-w-bold); }
+.gk-rvs__aspects { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px 22px; padding-top: 14px; border-top: 1px solid var(--gk-line); }
+.gk-rvs__asp { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 6px 8px; }
+.gk-rvs__al { font-size: 12.5px; color: var(--gk-ink-2); font-weight: var(--gk-w-semibold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-rvs__as { font-size: 13px; font-weight: var(--gk-w-bold); }
+.gk-rvs__meter { grid-column: 1 / -1; position: relative; display: block; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--gk-ink) 8%, transparent); overflow: hidden; }
+.gk-rvs__meter > i { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-ink-2); transform-origin: 0 50%; }

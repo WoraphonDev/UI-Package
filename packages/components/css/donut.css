@@ -1,0 +1,27 @@
+/* @gecko-ui-kit/components/css/donut.css · needs core (load it first) */
+/* ---------- donut chart (donut) ----------
+   Each slice and legend key sets --gk-c (its colour). --gk-dnt-size is the ring's full size. */
+.gk-dnt { position: relative; min-width: 0; font-size: var(--gk-fs-sm); }
+.gk-dnt__body { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 16px 24px; }
+.gk-dnt--bottom .gk-dnt__body { flex-direction: column; align-items: stretch; }
+.gk-dnt__ring { position: relative; flex: none; width: min(100%, var(--gk-dnt-size)); aspect-ratio: 1; container-type: inline-size; margin: 0 auto; }
+.gk-dnt__svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.gk-dnt__track { fill: none; stroke: var(--gk-bg-2); pointer-events: none; }
+.gk-dnt__slice { fill: var(--gk-c); cursor: pointer; outline: none; transition: opacity .2s; -webkit-tap-highlight-color: transparent; }
+.gk-dnt.gk-is-active .gk-dnt__slice:not(.gk-is-on) { opacity: .32; }
+.gk-dnt__slice:focus-visible { stroke: var(--gk-ink); stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+.gk-dnt__mid { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: 1px; text-align: center; pointer-events: none; }
+.gk-dnt__val { max-width: 100%; font-size: 22px; font-size: clamp(14px, 11.5cqi, 30px); font-weight: var(--gk-w-heavy); letter-spacing: -.02em; line-height: 1.15; color: var(--gk-ink); font-variant-numeric: tabular-nums; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-dnt__lab { max-width: 100%; font-size: var(--gk-fs-xs); color: var(--gk-muted); line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.gk-dnt__legend { display: grid; gap: 2px; flex: 1 1 200px; min-width: 0; max-width: 340px; margin: 0; padding: 0; list-style: none; }
+.gk-dnt--bottom .gk-dnt__legend { max-width: none; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 2px 8px; }
+.gk-dnt__key { display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px; width: 100%; min-height: 34px; padding: 6px 9px; border: 0; border-radius: var(--gk-r-sm); background: none; color: var(--gk-ink-2); font: inherit; font-size: var(--gk-fs-sm); text-align: left; cursor: pointer; transition: opacity .2s, background .2s, color .2s; }
+.gk-dnt__key i { width: 10px; height: 10px; border-radius: 3px; background: var(--gk-c); }
+.gk-dnt__kl { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gk-dnt__kv { color: var(--gk-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk-dnt__key em { min-width: 3.2em; font-style: normal; font-weight: var(--gk-w-bold); color: var(--gk-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.gk-dnt__key:hover, .gk-dnt__key.gk-is-on { background: var(--gk-bg-2); color: var(--gk-ink); }
+.gk-dnt__key[aria-pressed="true"] { background: var(--gk-accent-soft); color: var(--gk-ink); }
+.gk-dnt.gk-is-active .gk-dnt__key:not(.gk-is-on) { opacity: .5; }
+.gk-dnt__key:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) { .gk-dnt__slice, .gk-dnt__key { transition: none; } }

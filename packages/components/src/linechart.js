@@ -8,10 +8,10 @@
    A missing value (null) leaves a gap. Screen readers get a summary, the full data as a hidden table,
    and each point read out as the crosshair moves. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { clamp, r2, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const NS = 'http://www.w3.org/2000/svg';
 const WORDS = {
   label: 'Chart',

@@ -1,0 +1,30 @@
+/* @gecko-ui-kit/components/css/activity.css · needs core (load it first) */
+/* ---------- activity timeline (activity) ----------
+   --gk-act-mark: size of the round marks · --gk-act-gap: space between events · --gk-act-bg: the surface it sits on
+   (the marks cut a gap in the line with it) · --gk-act-line: colour of the line. */
+.gk-act { --gk-act-mark: 30px; --gk-act-gap: 18px; --gk-act-bg: var(--gk-card); --gk-act-line: var(--gk-line-2); position: relative; }
+.gk-act__list { position: relative; display: grid; margin: 0; padding: 0; list-style: none; }
+.gk-act__row { position: relative; display: grid; grid-template-columns: var(--gk-act-mark) minmax(0, 1fr); column-gap: 12px; padding-bottom: var(--gk-act-gap); }
+.gk-act__row:last-child { padding-bottom: 0; }
+.gk-act__row.gk-is-leaving { overflow: hidden; pointer-events: none; }
+.gk-act__rail { position: relative; display: flex; justify-content: center; align-items: flex-start; }
+.gk-act__seg { position: absolute; z-index: 0; left: calc(50% - 1px); top: calc(var(--gk-act-mark) / 2); bottom: calc(var(--gk-act-mark) / -2); width: 2px; border-radius: 1px; background: var(--gk-act-line); transform-origin: 50% 0; }
+.gk-act__row:last-child .gk-act__seg, .gk-act__row.gk-is-leaving .gk-act__seg { display: none; }
+.gk-act__mark { position: relative; z-index: 1; width: var(--gk-act-mark); height: var(--gk-act-mark); flex: none; border-radius: 50%; display: grid; place-items: center; color: var(--gk-c);
+  background: color-mix(in oklab, var(--gk-c) 15%, var(--gk-act-bg)); box-shadow: 0 0 0 3px var(--gk-act-bg); transition: box-shadow .45s var(--gk-ease); }
+.gk-act__mark svg { width: 15px !important; height: 15px !important; }
+.gk-act__mark--dot { width: 12px; height: 12px; margin-top: calc((var(--gk-act-mark) - 12px) / 2); background: var(--gk-act-bg); box-shadow: inset 0 0 0 2.5px var(--gk-c), 0 0 0 3px var(--gk-act-bg); }
+.gk-act__mark--av { --gk-c: var(--gk-accent); background: none; }
+.gk-act__mark--av .gk-av { width: var(--gk-act-mark); height: var(--gk-act-mark); font-size: 10.5px; }
+.gk-act--latest .gk-is-latest .gk-act__mark { box-shadow: 0 0 0 3px var(--gk-act-bg), 0 0 0 6px color-mix(in oklab, var(--gk-c) 30%, transparent); }
+.gk-act--latest .gk-is-latest .gk-act__mark--dot { background: var(--gk-c); box-shadow: 0 0 0 3px var(--gk-act-bg), 0 0 0 6px color-mix(in oklab, var(--gk-c) 30%, transparent); }
+.gk-act__tone--accent { --gk-c: var(--gk-accent); } .gk-act__tone--good { --gk-c: var(--gk-good); } .gk-act__tone--warn { --gk-c: var(--gk-warn); } .gk-act__tone--bad { --gk-c: var(--gk-bad); } .gk-act__tone--plain { --gk-c: var(--gk-muted); }
+.gk-act__tone--indigo { --gk-c: var(--gk-hue-indigo); } .gk-act__tone--teal { --gk-c: var(--gk-hue-teal); } .gk-act__tone--rose { --gk-c: var(--gk-hue-rose); } .gk-act__tone--amber { --gk-c: var(--gk-hue-amber); }
+.gk-act__tone--violet { --gk-c: var(--gk-hue-violet); } .gk-act__tone--green { --gk-c: var(--gk-hue-green); } .gk-act__tone--slate { --gk-c: var(--gk-hue-slate); } .gk-act__tone--sky { --gk-c: var(--gk-hue-sky); }
+.gk-act__body { min-width: 0; padding-top: calc((var(--gk-act-mark) - 20px) / 2); }
+.gk-act__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 2px 12px; }
+.gk-act__text { flex: 1 1 150px; min-width: 0; margin: 0; font-size: var(--gk-fs); line-height: 20px; color: var(--gk-ink-2); overflow-wrap: anywhere; }
+.gk-act__text b { font-weight: var(--gk-w-bold); color: var(--gk-ink); }
+.gk-act__time { flex: none; font-size: var(--gk-fs-xs); font-weight: var(--gk-w-semibold); line-height: 20px; color: var(--gk-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk-act__detail { margin: 2px 0 0; font-size: var(--gk-fs-sm); line-height: 1.45; color: var(--gk-muted); overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .gk-act__mark { transition: none; } }

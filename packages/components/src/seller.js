@@ -7,11 +7,11 @@
    first comes into view the verified tick draws itself, the level tag pops and the numbers count up, once.
    With reduced motion everything is simply there. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, likeBtn, likeButton } from '../index.js';
 import { takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   verified: 'Verified',
   verifiedHint: 'Identity and phone number checked',

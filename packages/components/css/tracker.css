@@ -1,0 +1,43 @@
+/* @gecko-ui-kit/components/css/tracker.css · needs core (load it first) */
+/* ---------- Status tracker (tracker.js) ---------- */
+.gk-trk { position: relative; --gk-trk-dot: 24px; --gk-trk-c: var(--gk-accent); }
+.gk-trk--sm { --gk-trk-dot: 18px; }
+.gk-trk.gk-is-warn { --gk-trk-c: var(--gk-warn); } .gk-trk.gk-is-bad { --gk-trk-c: var(--gk-bad); }
+.gk-trk__rail { position: absolute; left: 0; top: 0; border-radius: 3px; background: var(--gk-line); overflow: hidden; pointer-events: none; }
+.gk-trk__fill { position: absolute; inset: 0; background: var(--gk-accent); border-radius: inherit; transform-origin: 0 0; }
+.gk-trk__list { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+.gk-trk__stage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 9px; padding: 0 6px; min-width: 0; text-align: center; }
+.gk-trk__dot { position: relative; z-index: 1; flex: none; display: grid; place-items: center; width: var(--gk-trk-dot); height: var(--gk-trk-dot); border-radius: 50%; background: var(--gk-card); border: 2px solid var(--gk-line-2); color: var(--gk-accent-ink); transition: background var(--gk-dur-2), border-color var(--gk-dur-2), box-shadow var(--gk-dur-2); }
+.gk-trk__tick { display: grid; place-items: center; width: 100%; height: 100%; }
+.gk-trk__tick svg { width: 62%; height: 62%; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transition: opacity var(--gk-dur-1); }
+.gk-trk__stage.gk-is-done .gk-trk__dot { background: var(--gk-accent); border-color: var(--gk-accent); }
+.gk-trk__stage.gk-is-done .gk-trk__tick svg { opacity: 1; }
+.gk-trk__stage.gk-is-now .gk-trk__dot { border-color: var(--gk-trk-c); box-shadow: 0 0 0 4px color-mix(in srgb, var(--gk-trk-c) 16%, transparent); }
+.gk-trk__stage.gk-is-warn.gk-is-done .gk-trk__dot { background: var(--gk-warn); border-color: var(--gk-warn); color: #fff; }
+.gk-trk__stage.gk-is-bad.gk-is-done .gk-trk__dot { background: var(--gk-bad); border-color: var(--gk-bad); color: var(--gk-bad-ink, #fff); }
+html[data-theme="dark"] .gk-trk__stage.gk-is-warn.gk-is-done .gk-trk__dot { color: #1a1206; }
+.gk-trk__stage.gk-is-warn:not(.gk-is-done) .gk-trk__dot { border-color: var(--gk-warn); }
+.gk-trk__stage.gk-is-bad:not(.gk-is-done) .gk-trk__dot { border-color: var(--gk-bad); }
+/* the travelling dot: sits in the current stage's ring and breathes */
+.gk-trk__mover { position: absolute; left: 0; top: 0; z-index: 2; width: calc(var(--gk-trk-dot) * .42); height: calc(var(--gk-trk-dot) * .42); border-radius: 50%; background: var(--gk-trk-c); pointer-events: none; transition: opacity var(--gk-dur-2), background var(--gk-dur-2); }
+.gk-trk__mover::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--gk-trk-c); opacity: .45; animation: gk-trk-breathe 1.8s var(--gk-ease-in-out) infinite; }
+.gk-trk.gk-is-finished .gk-trk__mover { opacity: 0; }
+@keyframes gk-trk-breathe { 0% { transform: scale(1); opacity: .5; } 70%, 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gk-trk__mover::after { animation: none; opacity: 0; } }
+.gk-trk__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.gk-trk__label { font-size: 13.5px; font-weight: var(--gk-w-strong); color: var(--gk-muted); line-height: 1.3; transition: color var(--gk-dur-2); }
+.gk-trk__stage.gk-is-done .gk-trk__label, .gk-trk__stage.gk-is-now .gk-trk__label { color: var(--gk-ink); }
+.gk-trk__time { font-size: 12px; color: var(--gk-ink-2); font-variant-numeric: tabular-nums; }
+.gk-trk__stage:not(.gk-is-done):not(.gk-is-now) .gk-trk__time { color: var(--gk-muted); }
+.gk-trk__sub, .gk-trk__exp { font-size: 12px; color: var(--gk-muted); line-height: 1.35; }
+.gk-trk__exp[hidden] { display: none; }
+.gk-trk__note { align-self: center; margin-top: 3px; padding: 2px 8px; border-radius: var(--gk-r-tag); font-size: 11.5px; font-weight: var(--gk-w-semibold); line-height: 1.4; background: var(--gk-bg-2); color: var(--gk-ink-2); }
+.gk-trk__stage.gk-is-warn .gk-trk__note { background: var(--gk-warn-soft); color: var(--gk-warn-text, var(--gk-warn)); }
+.gk-trk__stage.gk-is-bad .gk-trk__note { background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); }
+.gk-trk--sm .gk-trk__label { font-size: 12.5px; }
+/* standing up: dots down the left, words beside them */
+.gk-trk--v .gk-trk__list { grid-auto-flow: row; grid-auto-rows: auto; }
+.gk-trk--v .gk-trk__stage { flex-direction: row; align-items: flex-start; text-align: left; gap: 12px; padding: 0 0 20px; }
+.gk-trk--v .gk-trk__stage:last-child { padding-bottom: 0; }
+.gk-trk--v .gk-trk__text { padding-top: calc((var(--gk-trk-dot) - 18px) / 2); }
+.gk-trk--v .gk-trk__note { align-self: flex-start; }

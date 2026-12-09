@@ -5,11 +5,11 @@
    A branch can load its children the first time it opens. filter(text) keeps the matches and the
    branches that lead to them. Full keyboard support (the ARIA tree pattern) with type-to-jump. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { label: 'Tree', loading: 'Loading…', empty: 'Empty', error: 'Couldn’t load this', retry: 'Try again', loaded: (n) => `${n} items loaded` };
 let uid = 0;
 

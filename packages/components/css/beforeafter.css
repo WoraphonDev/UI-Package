@@ -1,0 +1,22 @@
+/* @gecko-ui-kit/components/css/beforeafter.css · needs core (load it first) */
+/* ---------- before / after (beforeAfter) ----------
+   --gk-ba-line: the divider and knob colour · --gk-ba-knob: knob size · --gk-ba-pos: where the divider is (set by JS). */
+.gk-ba { --gk-ba-pos: 50%; --gk-ba-line: var(--gk-card); --gk-ba-knob: 44px; position: relative; overflow: hidden; isolation: isolate; border-radius: var(--gk-r-lg); background: var(--gk-card-2);
+  cursor: ew-resize; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.gk-ba__pane { position: absolute; inset: 0; overflow: hidden; }
+.gk-ba--auto .gk-ba__after { position: relative; }
+.gk-ba__pane > img, .gk-ba__pane > video, .gk-ba__pane > picture, .gk-ba__pane > picture img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+.gk-ba__before { z-index: 1; clip-path: inset(0 calc(100% - var(--gk-ba-pos)) 0 0); }
+.gk-ba__tag { position: absolute; z-index: 2; top: 12px; padding: 4px 10px; border-radius: var(--gk-r-full); background: rgba(14, 16, 22, .68); color: #fff; backdrop-filter: blur(6px);
+  font-size: var(--gk-fs-xs); font-weight: var(--gk-w-bold); letter-spacing: .02em; pointer-events: none; transition: opacity .25s, transform .35s var(--gk-ease); }
+.gk-ba__tag--before { left: 12px; }
+.gk-ba__tag--after { right: 12px; }
+.gk-ba__tag--before.gk-is-away { opacity: 0; transform: translateX(-8px); }
+.gk-ba__tag--after.gk-is-away { opacity: 0; transform: translateX(8px); }
+.gk-ba__handle { position: absolute; z-index: 3; top: 0; bottom: 0; left: var(--gk-ba-pos); width: 3px; margin-left: -1.5px; background: var(--gk-ba-line); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gk-ink) 14%, transparent), 0 0 10px rgba(0, 0, 0, .3); outline: none; }
+.gk-ba__knob { position: absolute; top: 50%; left: 50%; display: flex; align-items: center; justify-content: center; width: var(--gk-ba-knob); height: var(--gk-ba-knob); margin: calc(var(--gk-ba-knob) / -2);
+  border-radius: 50%; background: var(--gk-ba-line); color: var(--gk-ink); box-shadow: 0 0 0 1px color-mix(in srgb, var(--gk-ink) 14%, transparent), 0 6px 16px -4px rgba(0, 0, 0, .4); transition: box-shadow .2s; }
+.gk-ba__knob svg { width: 15px !important; height: 15px !important; margin: 0 -2px; stroke-width: 2.4; }
+.gk-ba__handle:focus-visible .gk-ba__knob { box-shadow: 0 0 0 3px var(--gk-accent), 0 6px 16px -4px rgba(0, 0, 0, .4); }
+.gk-ba.gk-is-drag { cursor: grabbing; }
+@media (prefers-reduced-motion: reduce) { .gk-ba__tag { transition: none; } }

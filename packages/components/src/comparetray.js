@@ -8,11 +8,11 @@
    On a narrow screen only the photos show. Screen readers hear what went in or out and how many there are.
    With reduced motion nothing flies: places simply fill. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { liveLine, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   label: 'Compare listings',
   title: 'Compare',

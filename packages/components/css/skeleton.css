@@ -1,0 +1,45 @@
+/* @gecko-ui-kit/components/css/skeleton.css · needs core (load it first) */
+/* ---------- skeleton (skeleton) ----------
+   --gk-sk-base: block colour · --gk-sk-hi: the sweeping light · --gk-sk-speed: one sweep · --gk-sk-gap: space between rows
+   --gk-sk-card: smallest card width (look: 'card'). The light is one fixed gradient for the whole screen,
+   so it runs across every block at once (where background-attachment: fixed is ignored, each block sweeps on its own). */
+.gk-sk { --gk-sk-base: color-mix(in oklab, var(--gk-ink) 8%, transparent); --gk-sk-hi: color-mix(in oklab, var(--gk-card) 72%, transparent); --gk-sk-speed: 2s; --gk-sk-gap: 14px; --gk-sk-card: 180px; position: relative; min-width: 0; }
+[data-theme="dark"] .gk-sk { --gk-sk-base: color-mix(in oklab, var(--gk-ink) 9%, transparent); --gk-sk-hi: color-mix(in oklab, var(--gk-ink) 8%, transparent); }
+.gk-sk.gk-is-moving { overflow: clip; }
+.gk-sk .gk-sk__real[hidden], .gk-sk .gk-sk__ph[hidden] { display: none; }
+.gk-sk__ph { display: flex; flex-direction: column; gap: var(--gk-sk-gap); pointer-events: none; -webkit-user-select: none; user-select: none; }
+.gk-sk__ph.gk-is-over { position: absolute; inset: 0; overflow: hidden; }
+.gk-sk__b { display: block; flex: none; width: var(--gk-w, 100%); height: 10px; border-radius: 6px; background-color: var(--gk-sk-base); }
+/* the sweep: off with reduced motion or shimmer: false (.gk-sk--still) — then the blocks stay still, no pulse */
+@media (prefers-reduced-motion: no-preference) {
+  .gk-sk:not(.gk-sk--still) .gk-sk__b { background-image: linear-gradient(90deg, transparent 15%, var(--gk-sk-hi) 50%, transparent 85%); background-size: 45vw 100%; background-repeat: no-repeat; background-attachment: fixed; animation: gk-sk-sweep var(--gk-sk-speed) linear infinite; }
+}
+@keyframes gk-sk-sweep { from { background-position: -45vw 0; } to { background-position: 145vw 0; } }
+.gk-sk__b--line { border-radius: 99px; }
+.gk-sk__b--strong { height: 12px; }
+.gk-sk__b--head { height: 8px; }
+.gk-sk__b--title { height: 20px; border-radius: 8px; }
+.gk-sk__b--circle { width: 36px; height: 36px; border-radius: 50%; }
+.gk-sk__b--circle.gk-sk__b--sm { width: 26px; height: 26px; }
+.gk-sk__b--thumb { width: 44px; height: 44px; border-radius: var(--gk-r-sm); }
+.gk-sk__b--pill { width: 58px; height: 22px; border-radius: 99px; }
+.gk-sk__b--media { width: 100%; height: auto; aspect-ratio: 16 / 10; border-radius: var(--gk-r-sm); }
+.gk-sk__lines { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 9px; }
+.gk-sk__row { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.gk-sk__cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--gk-sk-card)), 1fr)); gap: var(--gk-sk-gap); }
+.gk-sk__card { display: flex; flex-direction: column; gap: 12px; padding: 12px; border: 1px solid var(--gk-line); border-radius: var(--gk-r); background: var(--gk-card); }
+.gk-sk__card .gk-sk__lines { flex: none; }
+.gk-sk__by { display: flex; align-items: center; gap: 10px; }
+.gk-sk__by > .gk-sk__b--line { flex: 1; max-width: var(--gk-w); }
+.gk-sk__head { display: flex; flex-direction: column; gap: 14px; margin-bottom: 4px; }
+.gk-sk__para { display: flex; flex-direction: column; gap: 10px; }
+.gk-sk--table .gk-sk__ph { gap: 0; }
+.gk-sk__tr { display: grid; align-items: center; gap: 16px; min-height: 52px; padding: 0 4px; border-bottom: 1px solid var(--gk-line); }
+.gk-sk__tr--head { min-height: 38px; }
+.gk-sk__tr:last-child { border-bottom: 0; }
+.gk-sk__cell { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.gk-sk__cell > .gk-sk__b--line { flex: 1; max-width: var(--gk-w); }
+.gk-sk--custom .gk-sk__ph { position: absolute; inset: 0; display: block; overflow: hidden; }
+.gk-sk--custom .gk-sk__ph > .gk-sk__b { position: absolute; }
+.gk-sk--custom.gk-is-loading [data-sk] { visibility: hidden; }
+@media (max-width: 420px) { .gk-sk__row > .gk-sk__b--pill { display: none; } }

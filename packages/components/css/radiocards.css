@@ -1,0 +1,48 @@
+/* @gecko-ui-kit/components/css/radiocards.css · needs core (load it first) */
+/* ---------- radio cards (radioCards) ----------
+   Real radios inside a <fieldset>. .gk-rcards--list: one card per row, mark on the left;
+   .gk-rcards--grid: cards side by side (--gk-rc-min = narrowest card), mark in the top corner.
+   --gk-rc-c: the picked colour (accent). */
+.gk-rcards { --gk-rc-c: var(--gk-accent); min-width: 0; margin: 0; padding: 0; border: 0; color: var(--gk-ink); }
+.gk-rcards__legend { margin: 0 0 10px; padding: 0; font-size: var(--gk-fs-md); font-weight: var(--gk-w-bold); color: var(--gk-ink); }
+.gk-rcards__list { display: grid; gap: 8px; }
+.gk-rcards--grid .gk-rcards__list { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gk-rc-min, 160px)), 1fr)); gap: 10px; }
+.gk-rcard { position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px 16px; border-radius: var(--gk-r); background: var(--gk-card);
+  box-shadow: inset 0 0 0 1px var(--gk-line-2); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: box-shadow .25s, background-color .25s, transform .3s cubic-bezier(.3, 1.5, .5, 1); }
+.gk-rcard:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gk-rc-c) 40%, var(--gk-line-2)); }
+.gk-rcard:active { transform: scale(.985); }
+.gk-rcard:has(.gk-rcard__input:checked) { box-shadow: inset 0 0 0 2px var(--gk-rc-c); background: color-mix(in srgb, var(--gk-rc-c) 7%, var(--gk-card)); }
+.gk-rcard:has(.gk-rcard__input:focus-visible) { outline: 2px solid var(--gk-rc-c); outline-offset: 3px; }
+.gk-rcard:has(.gk-rcard__input:disabled) { opacity: .5; cursor: not-allowed; }
+.gk-rcard:has(.gk-rcard__input:disabled):active { transform: none; }
+.gk-rcard__input { position: absolute; top: 50%; left: 50%; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.gk-rcard__mark { position: relative; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--gk-line-2); transition: box-shadow .25s; }
+.gk-rcard__mark::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--gk-rc-c); transform: scale(0);
+  transition: transform .42s cubic-bezier(.3, 1.8, .5, 1); }
+.gk-rcard__mark svg { position: relative; width: 14px; height: 14px; fill: none; stroke: var(--gk-accent-ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 13; stroke-dashoffset: 13; transition: stroke-dashoffset .28s ease-out; }
+.gk-rcard__input:checked + .gk-rcard__mark { box-shadow: inset 0 0 0 2px var(--gk-rc-c); }
+.gk-rcard__input:checked + .gk-rcard__mark::before { transform: scale(1); }
+.gk-rcard__input:checked + .gk-rcard__mark svg { stroke-dashoffset: 0; transition-delay: .12s; }
+.gk-rcard__icon { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: var(--gk-r-sm); background: var(--gk-bg-2); color: var(--gk-ink-2); transition: background-color .25s, color .25s; }
+.gk-rcard__icon svg { width: 19px; height: 19px; }
+.gk-rcard:has(.gk-rcard__input:checked) .gk-rcard__icon { background: color-mix(in srgb, var(--gk-rc-c) 14%, var(--gk-card)); color: var(--gk-rc-c); }
+.gk-rcard__text { flex: 1; display: grid; align-content: start; gap: 2px; min-width: 0; }
+.gk-rcard__title { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; font-size: var(--gk-fs); font-weight: var(--gk-w-strong); color: var(--gk-ink); line-height: 1.35; }
+.gk-rcard__badge { display: inline-block; padding: 1px 7px; border-radius: var(--gk-r-full); background: var(--gk-accent-soft); color: var(--gk-accent); font-size: var(--gk-fs-xs); font-weight: var(--gk-w-bold); line-height: 1.5; white-space: nowrap; }
+.gk-rcard__desc { font-size: var(--gk-fs-sm); color: var(--gk-muted); line-height: 1.4; }
+.gk-rcard__price { flex: none; font-size: var(--gk-fs); font-weight: var(--gk-w-bold); color: var(--gk-ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gk-rcards--grid .gk-rcard { flex-direction: column; align-items: stretch; gap: 10px; padding: 16px; }
+.gk-rcards--grid .gk-rcard__icon { align-self: flex-start; }
+.gk-rcards--grid .gk-rcard__mark { position: absolute; top: 14px; right: 14px; }
+.gk-rcards--grid .gk-rcard:not(.gk-rcard--icon) .gk-rcard__text { padding-right: 30px; }
+.gk-rcards--grid .gk-rcard__price { margin-top: auto; font-size: var(--gk-fs-md); }
+[dir="rtl"] .gk-rcards--grid .gk-rcard__mark { right: auto; left: 14px; }
+.gk-rcards--still .gk-rcard, .gk-rcards--still .gk-rcard__mark, .gk-rcards--still .gk-rcard__mark::before, .gk-rcards--still .gk-rcard__mark svg, .gk-rcards--still .gk-rcard__icon { transition: none; }
+.gk-rcards--still .gk-rcard:active { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .gk-rcard, .gk-rcard__mark, .gk-rcard__mark::before, .gk-rcard__mark svg, .gk-rcard__icon { transition: none; }
+  .gk-rcard:active { transform: none; }
+}

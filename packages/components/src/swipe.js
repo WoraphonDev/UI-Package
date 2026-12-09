@@ -5,12 +5,10 @@
    riding with your finger; let go there and it runs straight away. An action can remove the row
    (it slides off and the gap closes), and ctx.undo() brings it back. Rows scroll up and down as
    usual: only a sideways move picks one up. Arrow keys open a focused row, Escape shuts it. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
-import { clamp } from './util.js';
-import { ico } from './speeddial.js';
+import { clamp, ico } from './util.js';
 
-const { g, RM, $$ } = M;
 const TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);
 
 const actBtn = (a) => `<button type="button" class="gk-swp__act gk-swp__act--${TONES.has(a.tone) ? a.tone : 'neutral'}" data-act="${esc(a.id)}"${a.remove ? ' data-remove' : ''} tabindex="-1"><span class="gk-swp__in">${ico(a.icon)}<span class="gk-swp__lb">${esc(a.label ?? a.id)}</span></span></button>`;

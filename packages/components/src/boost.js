@@ -8,12 +8,12 @@
      "Promoted" tag with a little shine, and two bars show the extra views to expect ("≈ 3× more views").
    With reduced motion the rim jumps, the bars and the tag simply appear. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { listingCard, bindListing } from './listing.js';
 import { DAY, r2, sig, uid, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   plans: 'Promotion packages', days: (n) => (n === 1 ? '1 day' : `${n} days`), perDay: (p) => `${p} / day`,
   starts: 'Starts', ends: 'Ends', total: 'Total',

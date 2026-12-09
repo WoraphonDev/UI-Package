@@ -1,0 +1,39 @@
+/* @gecko-ui-kit/components/css/like.css · needs core (load it first) */
+/* ---------- like & bookmark (likeBtn, likeButton) ----------
+   --gk-lk-c: the "on" colour (heart rose, star amber, bookmark accent); --gk-lk-c2: the second burst colour;
+   --gk-lk-s: icon size. The burst parts (.gk-lk__ring, .gk-lk__bits i) rest invisible and are moved by GSAP. */
+.gk-lk { --gk-lk-c: var(--gk-hue-rose); --gk-lk-c2: var(--gk-hue-amber); --gk-lk-s: 20px; position: relative; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px 0 12px;
+  border: 1px solid var(--gk-line-2); border-radius: var(--gk-r-full); background: var(--gk-card); color: var(--gk-ink-2); font: inherit; font-size: var(--gk-fs); font-weight: var(--gk-w-strong); white-space: nowrap;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; transition: border-color .25s, background-color .25s, color .25s; }
+.gk-lk:hover { background: var(--gk-card-2); }
+.gk-lk:active { scale: .96; }
+.gk-lk[aria-pressed="true"] { color: var(--gk-ink); border-color: color-mix(in srgb, var(--gk-lk-c) 50%, var(--gk-line-2)); background: color-mix(in srgb, var(--gk-lk-c) 9%, var(--gk-card)); }
+.gk-lk--star { --gk-lk-c: var(--gk-hue-amber); --gk-lk-c2: var(--gk-hue-rose); }
+.gk-lk--bookmark { --gk-lk-c: var(--gk-accent); }
+.gk-lk--sm { --gk-lk-s: 16px; height: 32px; padding: 0 12px 0 9px; gap: 6px; font-size: var(--gk-fs-sm); }
+.gk-lk--lg { --gk-lk-s: 24px; height: 48px; padding: 0 20px 0 15px; gap: 10px; font-size: var(--gk-fs-md); }
+.gk-lk--icon { width: 44px; height: 44px; padding: 0; justify-content: center; }
+.gk-lk--icon.gk-lk--sm { width: 34px; height: 34px; padding: 0; }
+.gk-lk--icon.gk-lk--lg { width: 52px; height: 52px; padding: 0; }
+.gk-lk__icon { position: relative; display: grid; place-items: center; flex: none; width: var(--gk-lk-s); height: var(--gk-lk-s); }
+.gk-lk__glyph { position: relative; display: block; width: var(--gk-lk-s); height: var(--gk-lk-s); }
+.gk-lk__bits { position: absolute; inset: 0; pointer-events: none; }
+.gk-lk__line, .gk-lk__solid { position: absolute; inset: 0; display: block; }
+.gk-lk__glyph svg { display: block; width: 100%; height: 100%; overflow: visible; stroke-width: 1.8; stroke-linejoin: round; }
+.gk-lk__line svg { fill: none; stroke: currentColor; transition: stroke .2s; }
+.gk-lk__solid { opacity: 0; transition: opacity .15s; }
+.gk-lk__solid svg { fill: var(--gk-lk-c); stroke: var(--gk-lk-c); }
+.gk-lk[aria-pressed="true"] .gk-lk__line svg { stroke: var(--gk-lk-c); }
+.gk-lk[aria-pressed="true"] .gk-lk__solid { opacity: 1; }
+.gk-lk--bookmark .gk-lk__solid { opacity: 1; transition: none; clip-path: inset(0 0 100% 0); }
+.gk-lk--bookmark[aria-pressed="true"] .gk-lk__solid { clip-path: inset(0); }
+.gk-lk__ring { position: absolute; left: 50%; top: 50%; width: calc(var(--gk-lk-s) + 16px); height: calc(var(--gk-lk-s) + 16px); translate: -50% -50%; box-sizing: border-box;
+  border: 0 solid var(--gk-lk-c); border-radius: 50%; opacity: 0; pointer-events: none; }
+.gk-lk__bits i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: var(--gk-lk-c); opacity: 0; pointer-events: none; }
+.gk-lk__bits i:nth-child(even) { width: 4px; height: 4px; margin: -2px; background: var(--gk-lk-c2); }
+.gk-lk--bookmark .gk-lk__bits i, .gk-lk--bookmark .gk-lk__bits i:nth-child(even) { top: 12%; width: 2px; height: 7px; margin: -3.5px -1px; border-radius: 1px; background: var(--gk-lk-c); }
+.gk-lk__label { display: inline-block; }
+.gk-lk__count { display: inline-block; min-width: 2ch; overflow: hidden; font-variant-numeric: tabular-nums; color: var(--gk-muted); transition: color .25s; }
+.gk-lk[aria-pressed="true"] .gk-lk__count { color: var(--gk-ink-2); }
+.gk-lk__num { display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .gk-lk, .gk-lk * { transition: none !important; } .gk-lk:active { scale: none; } }

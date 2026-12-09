@@ -1,0 +1,37 @@
+/* @gecko-ui-kit/components/css/kanban.css · needs core (load it first) */
+/* ---------- kanban board (kanban) ----------
+   Column width: --gk-kb-col (280px). A column's colour: --gk-kb-c (set from columns[].color). */
+.gk-kb { display: flex; gap: 12px; align-items: stretch; height: 100%; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 2px 10px; scroll-padding: 0 2px; scrollbar-width: thin; }
+.gk-kb__col { --gk-kb-c: var(--gk-muted); position: relative; flex: 0 0 var(--gk-kb-col, 280px); display: flex; flex-direction: column; min-height: 0; border-radius: var(--gk-r-lg); background: var(--gk-bg-2); border: 1px solid transparent; transition: background .2s, border-color .2s; }
+.gk-kb__head { display: flex; align-items: center; gap: 8px; padding: 12px 14px 8px; }
+.gk-kb__head h3 { margin: 0; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-bold); }
+.gk-kb__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gk-kb-c); flex: none; }
+.gk-kb__count { margin-left: auto; min-width: 22px; padding: 1px 7px; border-radius: 99px; background: var(--gk-card); color: var(--gk-muted); font-size: 11.5px; font-weight: var(--gk-w-bold); text-align: center; font-variant-numeric: tabular-nums; }
+.gk-kb__col.gk-is-full .gk-kb__count { background: var(--gk-warn-soft); color: var(--gk-warn-text, var(--gk-warn)); }
+.gk-kb__col.gk-is-over .gk-kb__count { background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); }
+.gk-kb__list { flex: 1; min-height: 64px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 4px 10px 10px; }
+.gk-kb__list:not(:has(> .gk-kb__card:not(.gk-is-src), > .gk-kb__ph))::before { content: attr(data-empty); display: grid; place-items: center; min-height: 64px; border: 1.5px dashed var(--gk-line-2); border-radius: var(--gk-r); color: var(--gk-faint); font-size: 12.5px; }
+.gk-kb__card { position: relative; flex: none; display: grid; gap: 6px; padding: 11px 12px; border-radius: var(--gk-r); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-1); color: var(--gk-ink); cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; transition: box-shadow .2s, border-color .2s; }
+.gk-kb__card.gk-has-c::before { content: ''; position: absolute; left: -1px; top: 10px; bottom: 10px; width: 3px; border-radius: 0 3px 3px 0; background: var(--gk-kb-c); }
+.gk-kb__card:hover { border-color: var(--gk-line-2); }
+.gk-kb__card:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 2px; }
+.gk-kb__card.gk-is-src { display: none; }
+.gk-kb__card.gk-is-ghost { position: fixed; z-index: 1200; margin: 0; pointer-events: none; cursor: grabbing; box-shadow: var(--gk-shadow-3); border-color: var(--gk-accent-line); will-change: left, top, transform; }
+.gk-kb__card.gk-is-grabbed { z-index: 2; box-shadow: var(--gk-shadow-3); border-color: var(--gk-accent); }
+.gk-kb__ph { flex: none; border-radius: var(--gk-r); border: 2px dashed var(--gk-accent-line); background: color-mix(in srgb, var(--gk-accent) 6%, transparent); }
+.gk-kb.gk-is-dragging .gk-kb__col.gk-is-over-t { border-color: var(--gk-accent-line); background: color-mix(in srgb, var(--gk-accent) 5%, var(--gk-bg-2)); }
+.gk-kb.gk-is-dragging .gk-kb__col.gk-is-no { border-color: color-mix(in srgb, var(--gk-bad) 45%, transparent); background: color-mix(in srgb, var(--gk-bad) 7%, var(--gk-bg-2)); cursor: no-drop; }
+.gk-kb__tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.gk-kb__tags .gk-tag { font-size: 11px; }
+.gk-kb__title { font-size: 13.5px; font-weight: var(--gk-w-semibold); line-height: 1.35; }
+.gk-kb__text { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--gk-muted); }
+.gk-kb__meta { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--gk-muted); }
+.gk-kb__add { display: flex; align-items: center; gap: 6px; margin: 0 10px 10px; padding: 8px 10px; border: 0; border-radius: var(--gk-r-sm); background: none; color: var(--gk-muted); font: var(--gk-w-semibold) 12.5px/1 var(--gk-font); cursor: pointer; transition: background .15s, color .15s; }
+.gk-kb__add:hover { background: var(--gk-card); color: var(--gk-ink); }
+.gk-kb__add svg { width: 15px; height: 15px; }
+.gk-kb__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0; }
+@media (max-width: 640px) {
+  .gk-kb { scroll-snap-type: x mandatory; padding-left: 2px; }
+  .gk-kb.gk-is-dragging { scroll-snap-type: none; }
+  .gk-kb__col { flex-basis: min(var(--gk-kb-col, 280px), 82vw); scroll-snap-align: start; }
+}

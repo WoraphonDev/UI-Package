@@ -13,6 +13,29 @@ animateBits(el)                                                    // meters, ri
 
 Don't want the builders? Copy the HTML from the playground — the CSS works on plain markup.
 
+## Ship only what a page uses
+JS: import pieces by name. Bundlers (Vite, Astro, Next.js, Nuxt) then leave out every piece you don't use: one
+`card` is about 4 kB gzipped, not the whole package. `bindAll(root)` wires every kind of control, so it brings the
+button binders (like, copy, follow, quantity…) along with it, about 26 kB.
+
+CSS: `style.css` is every piece at once (about 71 kB gzipped). For a lighter page, load `css/core.css` (buttons,
+inputs, tabs, cards, chips, table, segmented, switch, checkbox, meters, empty state), then one file per piece you
+use. Each file is named like the piece's file in `src/` (`carousel()` → `css/carousel.css`, `listingGrid()` →
+`css/listinggrid.css`). The first line of each file says what else it needs. Load those first, in the order given:
+```js
+import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/components/css/core.css'
+// listinggrid.css: "needs core, like, shimmer, listing, adslot"
+import '@gecko-ui-kit/components/css/like.css'
+import '@gecko-ui-kit/components/css/shimmer.css'
+import '@gecko-ui-kit/components/css/listing.css'
+import '@gecko-ui-kit/components/css/adslot.css'
+import '@gecko-ui-kit/components/css/listinggrid.css'
+```
+Pieces that need more than core: listingGrid (like, shimmer, listing, adslot), boostPicker (like, listing),
+listingCard (like), adSlot (shimmer), authForm (password), chat (typing), subscribeForm and adStats (spinner),
+bookBar, bookingRequest, offerBox, savedSearch and slotBid (busybtn).
+
 ## Names that are the same everywhere
 Every piece is made the same way: `const x = piece(el, options)` returns a handle, or `null` when `el` is not found.
 - `x.el`: the piece's own element. (Some older pieces also call it `x.root`; both work.)

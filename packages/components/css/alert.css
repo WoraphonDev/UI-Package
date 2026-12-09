@@ -1,0 +1,63 @@
+/* @gecko-ui-kit/components/css/alert.css · needs core (load it first) */
+/* ---------- alert / banner (alert) ----------
+   Tone colours: --gk-al-c (main), --gk-al-soft (background of soft / banner), --gk-al-on (text on solid).
+   .gk-al is the part whose height animates; .gk-al__box is what you see. */
+.gk-al { --gk-al-c: var(--gk-accent); --gk-al-soft: var(--gk-accent-soft); --gk-al-on: var(--gk-accent-ink); position: relative; min-width: 0; }
+.gk-al--good { --gk-al-c: var(--gk-good); --gk-al-soft: var(--gk-good-soft); --gk-al-on: #fff; }
+.gk-al--warn { --gk-al-c: var(--gk-warn); --gk-al-soft: var(--gk-warn-soft); --gk-al-on: #1c1407; }
+.gk-al--bad { --gk-al-c: var(--gk-bad); --gk-al-soft: var(--gk-bad-soft); --gk-al-on: #fff; }
+[data-theme="dark"] .gk-al--good, [data-theme="dark"] .gk-al--bad { --gk-al-on: var(--gk-bg); }
+.gk-al.gk-is-moving { overflow: clip; }
+.gk-al [hidden] { display: none !important; }
+.gk-al__box { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; column-gap: 12px; padding: 13px 14px 13px 14px; border-radius: var(--gk-r); border: 1px solid color-mix(in oklab, var(--gk-al-c) 24%, transparent); background: var(--gk-al-soft); color: var(--gk-ink-2); font-size: 13.5px; line-height: 1.5; transition: background-color .35s, border-color .35s, color .35s, box-shadow .35s; }
+.gk-al__ic { grid-column: 1; grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in oklab, var(--gk-al-c) 16%, transparent); color: var(--gk-al-c); transition: background-color .35s, color .35s; }
+.gk-al__ic svg.gk-ico { width: 17px; height: 17px; stroke-width: 2; }
+.gk-al__txt { grid-column: 2; min-width: 0; padding-top: 4px; overflow-wrap: anywhere; }
+.gk-al__title { display: block; font-size: 14px; font-weight: var(--gk-w-bold); line-height: 1.4; color: var(--gk-ink); transition: color .35s; }
+.gk-al__body { color: inherit; }
+.gk-al__title + .gk-al__body { margin-top: 2px; }
+.gk-al__body p { margin: 0; }
+.gk-al__body p + p { margin-top: 6px; }
+.gk-al__body a { color: inherit; font-weight: var(--gk-w-strong); text-decoration: underline; text-underline-offset: 2px; }
+.gk-al__acts { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gk-al__act { background: color-mix(in oklab, var(--gk-card) 75%, transparent); }
+.gk-al__act--primary { background: var(--gk-al-c); border-color: transparent; color: var(--gk-al-on); }
+.gk-al__act--primary:hover { background: color-mix(in oklab, var(--gk-al-c) 88%, var(--gk-ink)); }
+.gk-al__act[aria-busy="true"] { opacity: .6; cursor: progress; }
+.gk-al__x { grid-column: 3; grid-row: 1; width: 30px; height: 30px; margin: 0 -4px 0 0; border: 0; border-radius: 9px; display: grid; place-items: center; background: none; color: var(--gk-muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.gk-al__x:hover { background: color-mix(in oklab, var(--gk-al-c) 14%, transparent); color: var(--gk-ink); }
+.gk-al__x svg.gk-ico { width: 16px; height: 16px; }
+.gk-al__x:focus-visible, .gk-al__act:focus-visible { outline: 2px solid var(--gk-al-c); outline-offset: 2px; }
+.gk-al--noicon .gk-al__box { grid-template-columns: minmax(0, 1fr) auto; }
+.gk-al--noicon .gk-al__txt, .gk-al--noicon .gk-al__acts { grid-column: 1; }
+.gk-al--noicon .gk-al__x { grid-column: 2; }
+.gk-al--noicon .gk-al__txt { padding-top: 0; }
+.gk-al .gk-al__box > .gk-al__ghost { position: absolute; grid-column: auto; grid-row: auto; margin: 0; pointer-events: none; }
+/* outline: a card with a coloured edge */
+.gk-al--outline .gk-al__box { background: var(--gk-card); border-color: color-mix(in oklab, var(--gk-al-c) 45%, var(--gk-line)); box-shadow: inset 3px 0 0 var(--gk-al-c), var(--gk-shadow-1); }
+.gk-al--outline .gk-al__act { background: var(--gk-card); }
+.gk-al--outline .gk-al__act--primary { background: var(--gk-al-c); }
+/* solid: filled with the tone colour */
+.gk-al--solid .gk-al__box { background: var(--gk-al-c); border-color: transparent; color: var(--gk-al-on); }
+.gk-al--solid .gk-al__title { color: var(--gk-al-on); }
+.gk-al--solid .gk-al__ic { background: color-mix(in oklab, var(--gk-al-on) 18%, transparent); color: var(--gk-al-on); }
+.gk-al--solid .gk-al__x { color: var(--gk-al-on); }
+.gk-al--solid .gk-al__x:hover { background: color-mix(in oklab, var(--gk-al-on) 16%, transparent); color: var(--gk-al-on); }
+.gk-al--solid .gk-al__act { background: color-mix(in oklab, var(--gk-al-on) 14%, transparent); border-color: color-mix(in oklab, var(--gk-al-on) 30%, transparent); color: var(--gk-al-on); }
+.gk-al--solid .gk-al__act--primary { background: var(--gk-al-on); border-color: transparent; color: var(--gk-al-c); }
+.gk-al--solid .gk-al__x:focus-visible, .gk-al--solid .gk-al__act:focus-visible { outline-color: var(--gk-al-on); }
+/* banner: a full-width bar, text on one line when it fits */
+.gk-al--banner .gk-al__box { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px 12px; padding: 9px 52px; border-width: 0 0 1px; border-radius: 0; font-size: 13px; }
+.gk-al--banner .gk-al__ic { width: 24px; height: 24px; }
+.gk-al--banner .gk-al__ic svg.gk-ico { width: 14px; height: 14px; }
+.gk-al--banner .gk-al__txt { padding-top: 0; }
+.gk-al--banner .gk-al__title { display: inline; font-size: 13px; }
+.gk-al--banner .gk-al__title + .gk-al__body { margin: 0 0 0 4px; }
+.gk-al--banner .gk-al__body, .gk-al--banner .gk-al__body p { display: inline; }
+.gk-al--banner .gk-al__acts { margin: 0; gap: 6px; }
+.gk-al--banner .gk-al__act { height: 28px; padding: 0 10px; }
+.gk-al--banner .gk-al__x { position: absolute; right: 10px; top: 50%; margin: -15px 0 0; }
+.gk-al--banner .gk-al__ghost { padding-top: 0; }
+@media (max-width: 560px) { .gk-al--banner .gk-al__box { justify-content: flex-start; padding: 9px 48px 9px 14px; } }
+.gk-al--still .gk-al__box, .gk-al--still .gk-al__ic, .gk-al--still .gk-al__title { transition: none; }
+@media (prefers-reduced-motion: reduce) { .gk-al__box, .gk-al__ic, .gk-al__title { transition: none; } }

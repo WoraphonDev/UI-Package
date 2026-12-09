@@ -7,10 +7,10 @@
    the track light up as they come inside the range and fade as they leave it, and grow up from the
    track when it first shows. With reduced motion everything jumps straight to its place. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { min: 'Minimum', max: 'Maximum', to: 'to', range: (a, b) => `${a} – ${b}` };
 let seq = 0;
 

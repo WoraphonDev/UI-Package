@@ -9,12 +9,12 @@
    - The days and the total (daily bid × days) roll to their new numbers; "Place bid" waits for onSubmit.
    An equal bid goes below the one already there. With reduced motion the rows jump to their places. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, seg, bindSeg, bindRanges } from '../index.js';
 import { runBusy } from './busybtn.js';
 import { liveLine, money, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = {
   title: 'Bid for a top spot',
   place: 'Place',

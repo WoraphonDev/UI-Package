@@ -1,0 +1,36 @@
+/* @gecko-ui-kit/components/css/pricing.css · needs core (load it first) */
+/* ---------- pricing toggle (pricingToggle) ----------
+   The period switch is a .gk-seg (stretchy thumb). Plans sit in a grid (--gk-pr-min = narrowest card).
+   .gk-is-featured rings a plan in the accent colour. Prices use the odometer (.gk-odo) from motion.css. */
+.gk-pricing { --gk-pr-min: 210px; container: pricing / inline-size; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 18px; min-width: 0; width: 100%; color: var(--gk-ink); }
+.gk-pricing__switch.gk-seg { display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; max-width: 100%; }
+.gk-pricing__switch button { justify-content: center; height: 36px; padding: 0 16px; font-size: var(--gk-fs-sm); }
+.gk-pricing__save { padding: 1px 7px; border-radius: var(--gk-r-full); background: var(--gk-good-soft); color: var(--gk-good-text, var(--gk-good)); font-size: var(--gk-fs-xs); font-weight: var(--gk-w-bold); white-space: nowrap; }
+.gk-pricing__plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--gk-pr-min)), 1fr)); gap: 12px; width: 100%; }
+.gk-pricing__plan { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding: 18px; border-radius: var(--gk-r-lg); background: var(--gk-card); box-shadow: inset 0 0 0 1px var(--gk-line); }
+.gk-pricing__plan.gk-is-featured { box-shadow: inset 0 0 0 2px var(--gk-accent), var(--gk-shadow-2); }
+.gk-pricing__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.gk-pricing__name { margin: 0; font-size: var(--gk-fs-md); font-weight: var(--gk-w-bold); color: var(--gk-ink); }
+.gk-pricing__tag { padding: 2px 8px; border-radius: var(--gk-r-full); background: var(--gk-accent); color: var(--gk-accent-ink); font-size: var(--gk-fs-xs); font-weight: var(--gk-w-bold); white-space: nowrap; }
+.gk-pricing__desc { margin: 0; font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-pricing__price { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 6px; margin: 10px 0 0; line-height: 1.1; }
+.gk-pricing__amount { font-size: 40px; font-weight: var(--gk-w-black); letter-spacing: -.02em; font-variant-numeric: tabular-nums; color: var(--gk-ink); }
+.gk-pricing__amount.gk-odo { --gk-odo-lh: 1.1; }
+.gk-pricing__per { font-size: var(--gk-fs); font-weight: var(--gk-w-semibold); color: var(--gk-muted); }
+.gk-pricing__per:empty { display: none; }
+.gk-pricing__was { order: -1; align-self: center; font-size: var(--gk-fs-md); font-weight: var(--gk-w-semibold); color: var(--gk-muted); text-decoration-thickness: 1.5px; }
+.gk-pricing__was[hidden] { display: none; }
+.gk-pricing__note { min-height: 1.45em; margin: 2px 0 0; font-size: var(--gk-fs-sm); color: var(--gk-muted); }
+.gk-pricing__features { display: grid; gap: 8px; margin: 12px 0 0; padding: 12px 0 0; border-top: 1px solid var(--gk-line); list-style: none; font-size: var(--gk-fs-sm); color: var(--gk-ink-2); }
+.gk-pricing__features li { display: flex; align-items: flex-start; gap: 8px; }
+.gk-pricing__features svg { flex: none; width: 15px; height: 15px; margin-top: 1px; color: var(--gk-good); }
+.gk-pricing__go { margin-top: auto; }
+.gk-pricing__plan > :has(+ .gk-pricing__go) { margin-bottom: 14px; }
+.gk-pricing__switch button > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+@container pricing (max-width: 460px) {   /* narrow: each badge goes under its label so the switch fits */
+  .gk-pricing__switch.gk-seg { width: 100%; border-radius: var(--gk-r); }
+  .gk-pricing__switch button { flex-direction: column; gap: 3px; height: auto; min-height: 36px; padding: 6px 8px; border-radius: calc(var(--gk-r) - 3px); line-height: 1.2; white-space: normal; text-align: center; }
+  .gk-pricing__switch button > span:first-child { overflow: visible; }
+  .gk-pricing__amount { font-size: 36px; }
+}
+.gk-pricing__sr { margin: 0; }

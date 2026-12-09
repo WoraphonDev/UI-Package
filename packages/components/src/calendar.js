@@ -10,11 +10,11 @@
    Home / End to the start or end of the week, Page Up / Page Down month by month, Enter picks a day,
    and Alt + arrow keys move a focused event. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { clamp, uid, DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 /** Days since 1970 → a local Date at midnight (what the callbacks hand back). */
 const toDate = (n) => { const p = dayParts(n); return new Date(p.y, p.m, p.d); };
 const fmt = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));

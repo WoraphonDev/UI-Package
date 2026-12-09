@@ -4,8 +4,8 @@
    animateBits(root) to play meters, rings, steps and count-ups. */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
+import { $$ } from '@gecko-ui-kit/motion';
 
-const { $$ } = M;
 export const esc = M.esc;
 const attrs = (a) => (a ? ' ' + a : '');
 
@@ -121,8 +121,15 @@ export const bindSwatches = (root) => $$(root.matches?.('.gk-swatch') ? [root] :
 /** Extra binders other packages plug in (e.g. @gecko-ui-kit/overlays upgrades <select> into an animated dropdown). */
 export const enhancers = [];
 export const enhance = (fn) => { if (!enhancers.includes(fn)) enhancers.push(fn); };
+/** Run the kit's own button binders (copy, like, bell, listing, seller, quantity, toggle group, follow, resend), then the plugged-in enhancers.
+   Called from bindAll() rather than registered when the file loads, so an app that never calls bindAll() does not ship them. */
+export const runEnhancers = (root) => {
+  _bindCopies(root); _bindLikes(root); _bindBells(root); _bindListings(root); _bindSellers(root);
+  _bindQtys(root); _bindToggleGroups(root); _bindFollows(root); _bindResends(root);
+  enhancers.forEach((fn) => fn(root));
+};
 /** Wire everything inside root. handlers: { seg, tabs, chips, sw, chk, otp } */
-export const bindAll = (root, h = {}) => { bindSeg(root, h.seg); bindTabs(root, h.tabs); bindChips(root, h.chips); bindSwitches(root, h.sw); bindChecks(root, h.chk); _bindOtp(root, h.otp); bindRanges(root); bindSwatches(root); M.lift(root); M.magnetic(root); enhancers.forEach((fn) => fn(root)); };
+export const bindAll = (root, h = {}) => { bindSeg(root, h.seg); bindTabs(root, h.tabs); bindChips(root, h.chips); bindSwitches(root, h.sw); bindChecks(root, h.chk); _bindOtp(root, h.otp); bindRanges(root); bindSwatches(root); M.lift(root); M.magnetic(root); runEnhancers(root); };
 
 export { icon };
 /** Data grid: search, filter, sort, pages and edit-in-place. See src/grid.js. */
@@ -302,18 +309,9 @@ export { glowBtn, glow } from './src/glow.js';
 import { bindLikes as _bindLikes } from './src/like.js';
 import { bindBells as _bindBells } from './src/bell.js';
 import { bindCopies as _bindCopies } from './src/copy.js';
-enhance(_bindCopies);
-enhance(_bindLikes);
-enhance(_bindBells);
 import { bindListings as _bindListings } from './src/listing.js';
 import { bindSellers as _bindSellers } from './src/seller.js';
-enhance(_bindListings);
-enhance(_bindSellers);
 import { bindQtys as _bindQtys } from './src/qtybutton.js';
 import { bindToggleGroups as _bindToggleGroups } from './src/togglegroup.js';
 import { bindFollows as _bindFollows } from './src/follow.js';
 import { bindResends as _bindResends } from './src/resend.js';
-enhance(_bindQtys);
-enhance(_bindToggleGroups);
-enhance(_bindFollows);
-enhance(_bindResends);

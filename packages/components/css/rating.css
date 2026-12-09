@@ -1,0 +1,22 @@
+/* @gecko-ui-kit/components/css/rating.css · needs core (load it first) */
+/* ---------- rating (rating) ----------
+   Size: .gk-rt--sm / .gk-rt--lg or --gk-rt-size (24px). Colours: --gk-rt-on (filled), --gk-rt-off (empty). */
+.gk-rt { --gk-rt-size: 24px; --gk-rt-on: var(--gk-hue-amber); --gk-rt-off: var(--gk-line-2); --gk-rt-gap: 3px; display: inline-flex; align-items: center; gap: 10px; color: var(--gk-ink); vertical-align: middle; }
+.gk-rt--heart { --gk-rt-on: var(--gk-hue-rose); }
+.gk-rt--sm { --gk-rt-size: 17px; --gk-rt-gap: 2px; gap: 7px; }
+.gk-rt--lg { --gk-rt-size: 34px; --gk-rt-gap: 5px; gap: 14px; }
+.gk-rt__stars { display: inline-flex; gap: var(--gk-rt-gap); border-radius: 8px; outline: none; touch-action: none; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.gk-rt.gk-is-ro .gk-rt__stars, .gk-rt.gk-is-disabled .gk-rt__stars { cursor: default; touch-action: auto; }
+.gk-rt.gk-is-disabled { opacity: .5; }
+.gk-rt__stars:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: 3px; }
+.gk-rt__s { --gk-f: 0; position: relative; display: block; width: var(--gk-rt-size); height: var(--gk-rt-size); flex: none; }
+.gk-rt__s svg { display: block; width: 100% !important; height: 100% !important; }
+.gk-rt__s > svg { color: var(--gk-rt-off); fill: color-mix(in oklab, var(--gk-rt-off) 45%, transparent); }
+.gk-rt__f { position: absolute; inset: 0; color: var(--gk-rt-on); clip-path: inset(-20% calc((1 - var(--gk-f)) * 100%) -20% -20%); pointer-events: none; }
+.gk-rt__f svg { fill: currentColor; }
+.gk-rt.gk-is-hover .gk-rt__f { color: color-mix(in oklab, var(--gk-rt-on) 78%, var(--gk-card)); }
+.gk-rt__num { min-width: 1.6em; font-size: calc(var(--gk-rt-size) * .62); font-weight: var(--gk-w-heavy); font-variant-numeric: tabular-nums; }
+.gk-rt__word { display: inline-block; min-width: 4em; overflow: hidden; font-size: calc(max(13px, var(--gk-rt-size) * .55)); font-weight: var(--gk-w-semibold); color: var(--gk-ink-2); white-space: nowrap; }
+.gk-rt__word > span { display: inline-block; }
+.gk-rt__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.gk-rt__burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gk-rt-on); }

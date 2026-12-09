@@ -4,11 +4,10 @@
    rise into their place with a stagger, and the box grows or shrinks from the skeleton's height to
    the real height, so nothing below it jumps. loading(true) puts the placeholders back over the
    content at the same height. With reduced motion the sweep stops and everything swaps at once. */
-import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { esc } from '../index.js';
 import { clamp, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 const WORDS = { loading: 'Loading…', loaded: 'Loaded' };
 const LOOKS = ['list', 'card', 'text', 'table', 'custom'];
 const REPLACED = /^(IMG|VIDEO|CANVAS|SVG|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME|PICTURE|OBJECT)$/i;

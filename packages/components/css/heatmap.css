@@ -1,0 +1,29 @@
+/* @gecko-ui-kit/components/css/heatmap.css · needs core (load it first) */
+/* ---------- calendar heatmap (heatmap) ----------
+   --gk-hm-c: the colour (set by tone); each square mixes --gk-p of it into --gk-hm-empty.
+   Squares shrink to fit the width between --gk-hm-min and --gk-hm-max; below --gk-hm-min the weeks scroll sideways. */
+.gk-hmap { --gk-hm-c: var(--gk-accent); --gk-hm-gap: 3px; --gk-hm-min: 9px; --gk-hm-max: 16px; --gk-hm-lab: 30px; --gk-hm-empty: color-mix(in srgb, var(--gk-ink) 7%, var(--gk-card));
+  container: hmap / inline-size; position: relative; display: grid; gap: 10px; width: 100%; min-width: 0; font-size: var(--gk-fs-xs); color: var(--gk-muted); }
+.gk-hmap__scroll { --gk-hm-s: clamp(var(--gk-hm-min), (100cqi - var(--gk-hm-lab) - 8px - (var(--gk-hm-weeks, 26) - 1) * var(--gk-hm-gap)) / var(--gk-hm-weeks, 26), var(--gk-hm-max));
+  overflow-x: auto; overflow-y: hidden; margin: -4px; padding: 4px; scrollbar-width: thin; }
+.gk-hmap__body { display: grid; grid-template-columns: var(--gk-hm-lab) max-content; grid-template-rows: 16px auto; row-gap: 4px; width: max-content; }
+.gk-hmap__months { grid-column: 2; position: relative; height: 16px; }
+.gk-hmap__months span { position: absolute; top: 0; left: calc(var(--gk-c) * (var(--gk-hm-s, 14px) + var(--gk-hm-gap))); line-height: 16px; white-space: nowrap; }
+.gk-hmap__days { grid-column: 1; grid-row: 2; display: grid; grid-template-rows: repeat(7, var(--gk-hm-s, 14px)); row-gap: var(--gk-hm-gap); }
+.gk-hmap__days span { line-height: var(--gk-hm-s, 14px); white-space: nowrap; overflow: visible; }
+.gk-hmap__grid { grid-column: 2; grid-row: 2; display: grid; row-gap: var(--gk-hm-gap); outline: none; }
+.gk-hmap__row { display: flex; gap: var(--gk-hm-gap); }
+.gk-hmap__cell { flex: none; width: var(--gk-hm-s, 14px); height: var(--gk-hm-s, 14px); border-radius: max(2px, calc(var(--gk-hm-s, 14px) * .22));
+  background: color-mix(in srgb, var(--gk-hm-c) var(--gk-p, 0%), var(--gk-hm-empty)); outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gk-hmap__cell.gk-is-none { background: transparent; box-shadow: inset 0 0 0 1px var(--gk-line-2); }
+.gk-hmap__cell.gk-is-pad { visibility: hidden; pointer-events: none; }
+.gk-hmap__cell:hover { box-shadow: 0 0 0 1.5px var(--gk-ink-2); }
+.gk-hmap__cell.gk-is-sel { box-shadow: 0 0 0 2px var(--gk-card), 0 0 0 3.5px var(--gk-ink); }
+.gk-hmap__cell:focus-visible { box-shadow: 0 0 0 2px var(--gk-card), 0 0 0 4px var(--gk-accent); }
+.gk-hmap__foot { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
+.gk-hmap__legend { display: inline-flex; align-items: center; gap: 3px; }
+.gk-hmap__legend span { margin: 0 4px; }
+.gk-hmap__legend i { width: 11px; height: 11px; border-radius: 3px; background: color-mix(in srgb, var(--gk-hm-c) var(--gk-p, 0%), var(--gk-hm-empty)); }
+.gk-hmap__tip { position: absolute; left: 0; top: 0; z-index: 3; padding: 6px 10px; border-radius: var(--gk-r-xs); background: var(--gk-ink); color: var(--gk-card); box-shadow: var(--gk-shadow-2);
+  font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); line-height: 1.35; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
+@container hmap (max-width: 440px) { .gk-hmap__scroll { --gk-hm-gap: 2px; --gk-hm-min: 8px; --gk-hm-lab: 26px; } }

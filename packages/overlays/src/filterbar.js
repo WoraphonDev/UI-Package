@@ -7,11 +7,11 @@
    ONE bottom sheet with every filter stacked and the "Show … results" button always in reach at the bottom.
    Keyboard: panels take focus, arrows move in lists, Enter picks, Esc closes. With reduced motion it just changes. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, rangeSlider, dateRange } from '@gecko-ui-kit/components';
 import { popover, drawer, config } from '../index.js';
 
-const { g, RM, $$ } = M;
 const DAY = 864e5;
 let uid = 0;
 const WORDS = {

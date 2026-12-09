@@ -8,11 +8,11 @@
    Arrow keys move a focused bar, Shift + arrows change its length.
    A row's icon is an icon name ('bike') or SVG markup you trust: markup is put in as it is, never escaped. */
 import * as M from '@gecko-ui-kit/motion';
+import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon, ICONS } from '@gecko-ui-kit/icons';
 import { esc } from '../index.js';
 import { DAY, clamp, speak, takeOver, own } from './util.js';
 
-const { g, RM, $$ } = M;
 /** A date or date-time → days since 1970 as a number (10:00 = .4167). Clock times are taken as
  *  written; a string with Z or an offset (or a Date) is turned into this device's local time. */
 const dn = (v) => {
