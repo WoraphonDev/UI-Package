@@ -176,6 +176,27 @@ app.setPage('home', { head: () => ({ title: 'Home' }), body: () => '<p>v2</p>' }
 // @ts-expect-error: the url is a string or a URL
 renderShell({}, 42);
 
+// pages that load: lazy code, load() data, prefetch, view transitions, lifecycle events
+import { renderShellAsync, type LoadContext } from '@gecko-ui-kit/shell';
+const lazyApp: Shell = createShell({
+  prefetch: 'visible', prefetchTime: 20000, viewTransitions: true, skeleton: (r) => `<p>${r.path}</p>`,
+  pages: {
+    fleet: async () => ({ default: { head: () => ({ title: 'Fleet' }), body: () => '<p>lazy</p>' } }),
+    'rent/:id': {
+      load: async (r: Route, ctx: LoadContext) => (await fetch('/api/' + r.params.id, { signal: ctx.signal })).json() as Promise<{ name: string }>,
+      head: (s, a, r) => ({ title: r.data?.name ?? '…' }),
+      body: (s, a, r) => (r.loadError ? 'x' : `<img data-gk-transition="photo" alt="">`),
+      skeleton: () => '<div class="gk-sk"></div>',
+    },
+  },
+});
+lazyApp.on('before-leave', (next, cur) => next.path + cur.path);
+lazyApp.on('after-enter', (r) => r.data);
+const pf: Promise<void> = lazyApp.prefetch('rent/7', { data: false });
+renderShellAsync({ pages: {} }, '/app/rent/7').then((d) => d.status === 500);
+// @ts-expect-error: prefetch is one of the named modes
+createShell({ prefetch: 'always' });
+
 // images: one loader for every photo of the kit
 import { img, imgSet, imgPreload, setImageLoader, loaders, listingGrid as feedOf } from '@gecko-ui-kit/components';
 setImageLoader(loaders.cloudflare({ zone: 'https://img.example.com' }));

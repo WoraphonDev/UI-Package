@@ -24,3 +24,10 @@
   .ly-minis { grid-template-columns: 1fr; }
   .ly-page .gk-phead h1 { font-size: 30px; }
 }
+
+/* Faster pages: what the demo fetched, newest first */
+.ly-log { list-style: none; margin: 12px 0 0; padding: 10px 14px; height: 130px; overflow: auto; border-radius: 14px; background: var(--gk-card); border: 1px solid var(--gk-line); font-size: 13px; display: flex; flex-direction: column; gap: 4px; }
+.ly-log:empty::before { content: 'Point at a card in the demo…'; color: var(--gk-muted); }
+.ly-log li { display: flex; gap: 10px; min-width: 0; }
+.ly-log time { flex: none; width: 46px; color: var(--gk-muted); font-variant-numeric: tabular-nums; }
+.ly-log span { min-width: 0; overflow-wrap: anywhere; }

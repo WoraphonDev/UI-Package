@@ -37,7 +37,8 @@ import { setMeta } from '@gecko-ui-kit/components';
 import * as O from '@gecko-ui-kit/overlays';
 import { isPattern } from './src/router.js';
 import { frame, countOf } from './src/frame.js';
-export { renderShell } from './src/render.js';
+import { pageFor, needsWait, dataCache, loadData } from './src/pages.js';
+export { renderShell, renderShellAsync } from './src/render.js';
 
 
 /* ---------------- small helpers (no shell state) ---------------- */
@@ -53,7 +54,11 @@ export function createShell(cfg) {
   const { opt, W, ALL, ORDER, SUBS, HOME, TAB, HISTORY, BASE, router, clean, link, href, fullPath, pageOf, itemOf, brand, user, T } = F;
   const KEY = (k) => `${opt.storageKey}:${k}`;
   if (opt.storageKey === 'gecko') carryOldKeys(KEY);
-  const listeners = { route: [], error: [] };
+  const listeners = { route: [], error: [], 'before-leave': [], 'after-enter': [] };
+  /** Tell app.on() listeners, and the page as a DOM event on the mount element: gk:before-leave, gk:after-enter. */
+  const emit = (ev, ...args) => { listeners[ev]?.forEach((f) => f(...args)); mountEl?.dispatchEvent(new CustomEvent(`gk:${ev}`, { detail: args })); };
+  const cache = dataCache(opt.prefetchTime ?? 30000);   // data a prefetch fetched, used once by the next visit
+  let loadCtl = null, bar = null, persistBox = null, seen = null;
   O.config.mobile = opt.mobile;
   const isMobile = () => innerWidth <= opt.mobile;
 
@@ -222,7 +227,7 @@ export function createShell(cfg) {
   }
   /** Run the page's mount; when it throws, put the error page in its body. */
   function mountOf(body, r, pg = pageOf(r)) {
-    if (!pg?.mount) return undefined;
+    if (!pg?.mount || r.waiting || r.loadError) return undefined;
     try { return pg.mount(body, r.sub, api, r); } catch (err) { body.innerHTML = failed(err, r); return 'custom'; }
   }
   /** Wire the page header; quiet: no entrance (a frame the server drew, or a hot-reloaded page). */
@@ -233,18 +238,21 @@ export function createShell(cfg) {
     const line = rootEl.querySelector('.gk-tabs__line');
     if (line) { const cur = () => rootEl.querySelector('.gk-tabs [aria-current="page"]'); M.indicator(line, cur(), { animate: false, radius: 2, line: true }); rootEl.__untrack?.(); rootEl.__untrack = M.trackIndicator(line, cur, { radius: 2, line: true }); }
     C.bindAll(rootEl.querySelector('.gk-phead'));
-    pg?.headMount?.(rootEl.querySelector('.gk-phead'), r.sub, api, r);
+    if (!r.waiting && !r.loadError) pg?.headMount?.(rootEl.querySelector('.gk-phead'), r.sub, api, r);
   }
   function mountBody(rootEl, r, quiet = false) {
     const body = rootEl.querySelector('.page__body'); const pg = pageOf(r);
     C.bindAll(body); C.animateBits(body);
     if (mountOf(body, r, pg) !== 'custom' && !quiet) M.rise(body.querySelectorAll(':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, :scope > [data-rise]'), { stagger: 0.05 });
+    body.querySelector('[data-gk-retry]')?.addEventListener('click', retry);
+    watchLinks(body);
+    if (!r.waiting) emit('after-enter', r);
   }
   // <title>, and the description / sharing / JSON-LD tags when the config or the page has meta (see setMeta in components)
   const setTitle = (r) => { const m = F.metaFor(r); if (m) setMeta(m); else document.title = F.plainTitle(r); };
   /** adopt: the page's HTML is already in (drawn by renderShell on the server), only wire it. */
   function render(r, first = false, scroll = 0, { quiet = false, adopt = false } = {}) {
-    if (!adopt) view.innerHTML = pageHTML(r);
+    if (!adopt) { const kept = keepPersist(view); view.innerHTML = pageHTML(r); putPersist(kept); }
     const el = view.firstElementChild;
     mountHead(el, r, quiet); mountBody(el, r, quiet); setTitle(r);
     if (!first) window.scrollTo({ top: scroll });
@@ -261,11 +269,11 @@ export function createShell(cfg) {
     let acts = el.querySelector('.gk-phead__actions');
     if (head.actions && !acts) { acts = document.createElement('div'); acts.className = 'gk-phead__actions'; el.querySelector('.gk-phead').appendChild(acts); }
     if (acts && acts.innerHTML !== (head.actions || '')) { if (head.actions) { acts.innerHTML = head.actions; C.bindAll(acts); M.slide(acts.children, { y: 6 }); } else acts.remove(); }
-    pg?.headMount?.(el.querySelector('.gk-phead'), r.sub, api, r);
+    if (!r.loadError) pg?.headMount?.(el.querySelector('.gk-phead'), r.sub, api, r);
     el.querySelectorAll('.gk-tabs a').forEach((a) => (a.getAttribute('href') === href(r.page, r.sub) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     const line = el.querySelector('.gk-tabs__line'); line && M.indicator(line, el.querySelector('.gk-tabs [aria-current="page"]'), { radius: 2, line: true });
     const body = el.querySelector('.page__body');
-    M.swap(body, dir, () => { body.innerHTML = bodyOf(r, pg); mountBody(el, r); if (scroll != null) window.scrollTo({ top: scroll }); });
+    M.swap(body, dir, () => { const kept = keepPersist(body); body.innerHTML = bodyOf(r, pg); putPersist(kept); mountBody(el, r); if (scroll != null) window.scrollTo({ top: scroll }); });
     setTitle(r); if (scroll == null) window.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
   }
   /** Swap to route `next` (the address bar already shows it). scroll: where to land (back / forward), else the top. */
@@ -279,8 +287,16 @@ export function createShell(cfg) {
     if (next.page !== prev.page) renderSide(true); else markSub();
     const cr = document.querySelector('.gk-crumbs'); cr.innerHTML = crumbs(); M.slide(cr.children, { x: -6, y: 0, stagger: 0.02 });
     updateTabbar();
+    emit('before-leave', next, prev);
+    // View Transitions: elements marked data-gk-transition="name" on both pages (a card's photo → the detail page's
+    // photo) grow from one place to the other; the rest cross-fades. Only where the browser has it and motion is on.
+    if (useViewTransition()) {
+      nameTransitions(true);
+      const vt = document.startViewTransition(() => { render(next, false, scroll ?? 0, { quiet: true }); nameTransitions(true); });
+      vt.finished.finally(() => nameTransitions(false));
+    }
     // same section and same kind of page (another sub-page, or rent/a → rent/b): keep the header, swap the body
-    if (next.page === prev.page && (next.key === prev.key || (!isPattern(next.key) && !isPattern(prev.key) && !next.notFound && !prev.notFound))) renderSub(next, dir, scroll);
+    else if (next.page === prev.page && (next.key === prev.key || (!isPattern(next.key) && !isPattern(prev.key) && !next.notFound && !prev.notFound))) renderSub(next, dir, scroll);
     else M.swap(view, dir, () => render(next, false, scroll ?? 0));
     listeners.route.forEach((f) => f(route, prev));
   }
@@ -305,8 +321,110 @@ export function createShell(cfg) {
     if (mine !== token) return;
     if (!next) { history.replaceState(history.state, '', link(fullPath(prev))); return; }   // the guard said no: put the address back
     if (fullPath(next) !== clean(want)) history.replaceState(history.state, '', link(fullPath(next)));
-    show(next, scroll);
+    const ready = await prepare(next, mine);   // a page's code (lazy) and data (load): the page on screen stays meanwhile
+    if (!ready || mine !== token) return;
+    show(ready, scroll);
   }
+  /* ---------------- pages that load, prefetch, transitions ---------------- */
+  const saveData = () => !!navigator.connection?.saveData;
+  /** The data for route r: what a prefetch fetched (used once, while fresh), else load() now. */
+  function dataFor(pg, r, signal) {
+    if (typeof pg?.load !== 'function') return Promise.resolve(undefined);
+    const kept = cache.get(fullPath(r));
+    if (kept) { cache.drop(fullPath(r)); return kept; }
+    return loadData(pg, r, { signal, app: api, prefetch: false });
+  }
+  /** Get route r ready: its page's code and its data (r.data, or r.loadError). null when a newer navigation won. */
+  async function prepare(r, mine) {
+    if (!needsWait(opt.pages, r)) return r;
+    loadCtl?.abort();
+    const ctl = loadCtl = new AbortController();
+    bar ||= O.loadingBar({ mount: document.body, label: W.loading });
+    bar.start(); view.setAttribute('aria-busy', 'true');
+    let failedNow = false;
+    try { const pg = await pageFor(opt.pages, r); r.data = await dataFor(pg, r, ctl.signal); }
+    catch (err) {
+      if (mine !== token) return null;   // left for another page while this one loaded
+      failedNow = true; r.loadError = err; listeners.error.forEach((f) => f(err, r));
+    } finally {
+      if (loadCtl === ctl) { loadCtl = null; view.removeAttribute('aria-busy'); }
+      failedNow ? bar.fail() : bar.done();
+    }
+    return mine === token ? r : null;
+  }
+  /** The "Try again" button of a page that could not load. */
+  async function retry() {
+    const mine = ++token, r = router.resolve(fullPath(route));
+    const ready = await prepare(r, mine);
+    if (!ready || mine !== token) return;
+    route = ready; render(ready, false, scrollY);
+  }
+  /** Fetch a page's code, and its data unless { data: false }, before anyone opens it. */
+  function prefetch(to, { data = true } = {}) {
+    const p = clean(to);
+    if (p === current()) return Promise.resolve();
+    const r = router.resolve(router.redirect(p) ?? p);
+    if (!needsWait(opt.pages, r)) return Promise.resolve();
+    return pageFor(opt.pages, r).then((pg) => {
+      if (!data || saveData() || typeof pg?.load !== 'function' || cache.get(fullPath(r))) return;
+      cache.put(fullPath(r), loadData(pg, r, { signal: new AbortController().signal, app: api, prefetch: true }));
+    }).catch(() => {});
+  }
+  /** The path a link inside this app goes to, or null (another site, a new tab, a download, a jump on this page). */
+  function linkPath(a) {
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.getAttribute('rel')?.includes('external')) return null;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin) return null;
+    if (!HISTORY) return u.hash.startsWith('#/') && u.pathname === location.pathname ? clean(u.hash) : null;
+    if (!(BASE === '/' || u.pathname === BASE || u.pathname.startsWith(BASE + '/'))) return null;
+    if (u.hash && u.pathname === location.pathname && u.search === location.search) return u.hash.startsWith('#/') ? clean(u.hash) : null;
+    return clean(u.pathname + u.search);
+  }
+  const PREFETCH = opt.prefetch ?? 'hover';
+  let hoverT = 0;
+  /** Point at a link (or focus it, or touch it): fetch that page's code and data a moment before the click. */
+  function onIntent(e) {
+    const a = e.target.closest?.('a[href]'); if (!a || saveData()) return;
+    clearTimeout(hoverT);
+    const go = () => { if (Date.now() - (a.__gkPf || 0) < (opt.prefetchTime ?? 30000)) return; const p = linkPath(a); if (p == null) return; a.__gkPf = Date.now(); prefetch(p); };
+    if (e.type === 'pointerover') hoverT = setTimeout(go, 65); else go();
+  }
+  /** prefetch: 'visible': links that come into view are fetched too. */
+  function watchLinks(scope) {
+    if (PREFETCH !== 'visible' || typeof IntersectionObserver === 'undefined') return;
+    seen ||= new IntersectionObserver((list) => list.forEach((x) => { if (x.isIntersecting) { seen.unobserve(x.target); onIntent({ type: 'visible', target: x.target }); } }), { rootMargin: '120px' });
+    scope.querySelectorAll('a[href]').forEach((a) => seen.observe(a));
+  }
+  const useViewTransition = () => typeof document.startViewTransition === 'function' && !RM() && (opt.viewTransitions === true || !!view.querySelector('[data-gk-transition]'));
+  /** Give every data-gk-transition element its view-transition-name (the first of a name wins); off: take them away. */
+  function nameTransitions(on) {
+    const used = new Set();
+    view.querySelectorAll('[data-gk-transition]').forEach((el) => {
+      const n = el.dataset.gkTransition;
+      if (!on || used.has(n) || !/^[a-z_][\w-]*$/i.test(n)) { el.style.viewTransitionName = ''; return; }
+      used.add(n); el.style.viewTransitionName = n;
+    });
+  }
+  /* data-gk-persist="player": that element lives on from page to page (a playing video, a chat) when the next page has
+     a data-gk-persist="player" spot too. moveBefore keeps its state where the browser has it. */
+  const move = (parent, el, before = null) => (parent.moveBefore ? parent.moveBefore(el, before) : parent.insertBefore(el, before));
+  function keepPersist(scope) {
+    const kept = new Map();
+    scope.querySelectorAll('[data-gk-persist]').forEach((el) => {
+      if (!persistBox) { persistBox = document.createElement('div'); persistBox.hidden = true; persistBox.className = 'gk-persist'; }
+      if (!persistBox.isConnected) mountEl.append(persistBox);
+      move(persistBox, el); kept.set(el.dataset.gkPersist, el);
+    });
+    return kept;
+  }
+  function putPersist(kept) {
+    kept.forEach((el, name) => {
+      const spot = view.querySelector(`[data-gk-persist="${CSS.escape(name)}"]`);
+      if (spot) { move(spot.parentNode, el, spot); spot.remove(); }
+    });
+    persistBox?.replaceChildren();
+  }
+
   /** Go to a path: app.go('rent/cb500x'), app.go('#/rent'), app.go('/app/rent?x=1'). */
   function go(to, { replace = false } = {}) {
     const p = clean(to);
@@ -341,6 +459,7 @@ export function createShell(cfg) {
     const was = pageOf(route);
     F.setPage(id, page);
     const next = router.resolve(fullPath(route));   // a new pattern key may now match this path
+    next.data = route.data;                         // the data load() gave stays
     if (next.key === route.key && pageOf(next) === was && was !== page) return;
     route = next;
     const y = scrollY; [...view.children].forEach((c) => c.__untrack?.());
@@ -387,12 +506,13 @@ export function createShell(cfg) {
 
   /* ---------------- public API ---------------- */
   const api = {
-    route: () => route, go, href: link, refresh, refreshCounts, setPage, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
+    route: () => route, go, href: link, prefetch, refresh, refreshCounts, setPage, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); return () => (listeners[ev] = listeners[ev].filter((f) => f !== fn)); },
     el: { get root() { return mountEl; }, get side() { return side; }, get view() { return view; }, get top() { return mountEl.querySelector('.gk-top'); } },
     /** Take the shell away: window listeners, observers, timers and the markup go; mount it again with createShell. */
     destroy() {
       off.abort(); stopPill?.(); magnet?.destroy(); burgerApi?.destroy();
+      loadCtl?.abort(); bar?.destroy(); bar = null; seen?.disconnect(); clearTimeout(hoverT); persistBox?.remove();
       flyTimer?.kill(); railTl?.kill(); flyout?.remove(); flyout = null;
       [...view.children].forEach((c) => c.__untrack?.());
       g.killTweensOf([mountEl, ...mountEl.querySelectorAll('*')]);
@@ -454,8 +574,26 @@ export function createShell(cfg) {
   const burgerApi = bindTopbar();
   bindTabbar();
   O.initTips(); const magnet = M.magnetic(top);
-  render(route, true, 0, { quiet: adopt, adopt });
+  if (!needsWait(opt.pages, route)) render(route, true, 0, { quiet: adopt, adopt });
+  else {
+    // the first page waits for its code or data. A frame renderShellAsync drew keeps its markup and brought the data
+    // along (<script data-gk-data>); otherwise the page shows grey blocks (its skeleton) until it is ready.
+    const first = route, mine = ++token;
+    const sent = adopt ? view.querySelector('script[data-gk-data]') : null;
+    if (sent) { try { first.data = JSON.parse(sent.textContent); } catch { /* bad JSON: load it again */ } sent.remove(); }
+    if (!sent) { first.waiting = true; render(first, true, 0, { quiet: adopt }); delete first.waiting; }
+    const job = sent ? pageFor(opt.pages, first).then(() => first, (err) => { first.loadError = err; return first; }) : prepare(first, mine);
+    job.then((r) => {
+      if (!r || route !== first || mine !== token) return;
+      render(r, true, 0, { quiet: true, adopt: !!sent && !r.loadError });   // the header already came in over the grey blocks
+      if (!sent) M.rise(view.querySelectorAll('.page__body > *'), { stagger: 0.05 });
+    });
+  }
   requestAnimationFrame(() => updateTabbar(!adopt));
+  if (PREFETCH && PREFETCH !== 'none') {
+    for (const ev of ['pointerover', 'focusin', 'touchstart']) mountEl.addEventListener(ev, onIntent, { passive: true, signal: off.signal });
+    if (PREFETCH === 'load') (window.requestIdleCallback || setTimeout)(() => ALL.forEach((n) => prefetch(href(n.id), { data: false })));
+  }
   if (opt.intro && !adopt) intro();
   if (HISTORY) {
     addEventListener('popstate', (e) => onRoute(e.state?.gkScroll ?? 0), on);
@@ -467,7 +605,7 @@ export function createShell(cfg) {
     if (ok === false) ok = '';
     if (typeof ok !== 'string') return;
     const p = clean(ok), next = router.resolve(router.redirect(p) ?? p);
-    if (fullPath(next) !== current()) { history.replaceState(history.state, '', link(fullPath(next))); show(next); }
+    if (fullPath(next) !== current()) { history.replaceState(history.state, '', link(fullPath(next))); prepare(next, ++token).then((r) => r && show(r)); }
   });
   if (opt.shortcuts) addEventListener('keydown', onKey, on);
 

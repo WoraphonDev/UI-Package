@@ -2752,6 +2752,16 @@ function NewBookingKey() {
   or `null` outside `AppShell`.
 - `palette()` opens search, `shortcuts()` the keyboard list, `intro()` plays the opening again. Call them from events.
 
+### Faster pages in Next.js
+
+The vanilla shell's lazy pages, `load()`, prefetch and photo transitions (see the shell README) are built into
+Next.js, so `AppShell` leaves them to it:
+- **Code on demand:** every `app/…/page.tsx` is already its own file; `next/dynamic` for heavy parts.
+- **Data first:** fetch in a server component, show `loading.tsx` while it comes, `error.tsx` with a retry button.
+- **Prefetch:** pass Next's `Link` as `link` to `AppShell`; it fetches pages as their links come into view.
+- **Photo grows into the next page:** wrap both photos in React's `` <ViewTransition name={`bike-${id}`}> `` (with
+  `experimental: { viewTransition: true }` in `next.config`).
+
 ### shellBootScript
 
 A tiny script for `<head>` that puts the saved theme and the rail (collapsed sidebar) on `<html>` before the first

@@ -40,6 +40,6 @@ export const SECTIONS = [
     ['tooltip', 'Tooltip'], ['popover', 'Popover & menu'], ['contextmenu', 'Context menu'], ['modal', 'Modal'], ['drawer', 'Drawer'], ['toast', 'Toast'], ['cookie', 'Cookie banner'], ['loadbar', 'Loading bar'], ['palette', 'Command palette'], ['tour', 'Product tour'], ['lightbox', 'Lightbox'], ['hovercard', 'Hover card'],
   ] },
   { group: 'Build', id: 'layout', label: 'Layout', icon: 'sidebar', blurb: 'Sidebar, navbar, app shell', subs: [
-    ['sidebar', 'Sidebar'], ['rail', 'Rail & flyout'], ['topbar', 'Navbar / Topbar'], ['phead', 'Page header'], ['tabbar', 'Mobile tabbar'], ['shell', 'Full app shell'],
+    ['sidebar', 'Sidebar'], ['rail', 'Rail & flyout'], ['topbar', 'Navbar / Topbar'], ['phead', 'Page header'], ['tabbar', 'Mobile tabbar'], ['shell', 'Full app shell'], ['fast', 'Faster pages'],
   ] },
 ];

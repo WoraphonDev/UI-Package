@@ -546,4 +546,91 @@ const shell = {
   ],
 };
 
-export default { sidebar, rail, topbar, phead, tabbar, shell };
+/* ---------------- Faster pages: the Trips demo (./demo/fast.html) ---------------- */
+const fastSrc = (c) => {
+  const q = new URLSearchParams();
+  if (c.prefetch !== 'hover') q.set('prefetch', c.prefetch);
+  if (c.delay !== 900) q.set('delay', c.delay);
+  if (!c.grow) q.set('vt', '0');
+  if (c.fail) q.set('fail', '1');
+  const s = q.toString();
+  return './demo/fast.html' + (s ? '?' + s : '');
+};
+/** the demo reports what it fetched; each line goes under it, newest first, with the time since the demo opened */
+const fastLog = (stage) => {
+  const list = stage.querySelector('.ly-log'), f = stage.querySelector('iframe');
+  if (!list || !f) return;
+  list.innerHTML = '';
+  const t0 = performance.now();
+  const hook = () => { try { f.contentWindow.demo = f.contentWindow.demo || {}; f.contentWindow.demo.onLog = (text) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<time>${((performance.now() - t0) / 1000).toFixed(1)} s</time><span>${esc(text)}</span>`;
+    list.prepend(li); while (list.children.length > 30) list.lastChild.remove();
+  }; } catch {} };
+  f.addEventListener('load', hook); hook();
+};
+const fastCode = (c) => {
+  const grow = (id) => (c.grow ? ` data-gk-transition="place-${id}"` : '');
+  return `${SHELL_IMPORT};
+
+const app = createShell({
+  prefetch: ${c.prefetch === 'off' ? 'false' : `'${c.prefetch}'`},${c.prefetch === 'hover' ? '                 // point at a link: its page is fetched before the click' : c.prefetch === 'visible' ? '               // links fetch their page as they come into view' : '                    // nothing is fetched ahead'}
+  pages: {
+    places: {
+      head: () => ({ title: 'Places' }),
+      body: () => places.map((p) => \`<a href="#/place/\${p.id}">
+        <img${grow('${p.id}')} src="\${p.photo}" alt="">\${p.name}</a>\`).join(''),
+    },
+    'place/:id': {
+      // runs first; the page on screen stays (thin loading bar) until the data is here.
+      // The demo's server answers in ${c.delay} ms.
+      load: async (route, { signal }) =>
+        (await fetch(\`/api/places/\${route.params.id}\`, { signal })).json(),
+      head: (sub, app, r) => ({ title: r.data.name, sub: r.data.where }),
+      body: (sub, app, r) => \`<img${grow('${r.params.id}')} src="\${r.data.photo}" alt="">
+        <p>\${r.data.about}</p>\`,
+    },
+    saved: () => import('./pages/saved.js'),   // its own small file, fetched the first time it is needed
+  },
+});${c.fail ? `
+
+// a load that fails shows "This page could not load" with a Try again button; hear about it here
+app.on('error', (err, route) => report(err, route.path));` : ''}
+app.on('after-enter', (route) => analytics.page(route.path));`;
+};
+const fast = {
+  title: 'Faster pages',
+  lead: 'A big app does not need to send every page at the start, and a page that needs data should get it before it shows. The shell fetches a page\'s code the first time it is needed, runs its <code>load()</code> first, fetches both ahead when you point at a link, and lets a photo grow from a card into the next page.',
+  examples: [
+    {
+      title: 'Point, click, grow',
+      desc: 'Point at a card and wait a moment, then click it: the data was fetched while you pointed, so the page opens at once. The log under the demo shows each step. Open <b>Saved</b> to see a page whose code arrives on its own.',
+      stage: { height: 640, pad: true, center: false },
+      controls: [
+        { type: 'seg', key: 'prefetch', label: 'Prefetch', options: [['hover', 'On hover'], ['visible', 'In view'], ['off', 'Off']], value: 'hover' },
+        { type: 'range', key: 'delay', label: 'Server answers in', min: 0, max: 3000, step: 100, value: 900, unit: ' ms' },
+        { type: 'switch', key: 'grow', label: 'Photo grows into the page', value: true },
+        { type: 'switch', key: 'fail', label: 'Server fails', value: false },
+        { type: 'button', key: 'open', label: 'Open in a new tab', icon: 'external', run: (stage, c) => window.open(fastSrc(c), '_blank', 'noopener') },
+      ],
+      html: (c) => `<iframe src="${esc(fastSrc(c))}" title="Faster pages demo" style="height:450px"></iframe><ol class="ly-log" aria-label="What the demo fetched" aria-live="polite"></ol>`,
+      mount: (stage) => fastLog(stage),
+      // the slider moves in small steps: load the demo again once it rests
+      update: (stage, c) => { clearTimeout(stage.__fastT); stage.__fastT = setTimeout(() => { const f = stage.querySelector('iframe'); if (f) { f.src = fastSrc(c); fastLog(stage); } }, 250); },
+      code: (c) => [{ label: 'JS', lang: 'js', code: fastCode(c) }],
+    },
+  ],
+  api: [
+    ['pages.x = () => import(\'./x.js\')', 'The page\'s code is fetched the first time it is needed (its default export is the page). Bundlers make it its own small file.'],
+    ['load(route, { signal, app, prefetch })', 'Runs before the page shows; its answer is <code>route.data</code> for <code>head</code>, <code>body</code>, <code>mount</code> and <code>meta</code>. The page on screen stays, with a thin loading bar. Leaving first aborts <code>signal</code>. A throw shows "This page could not load" with <b>Try again</b>.'],
+    ['skeleton(sub, app, route) · config.skeleton(route)', 'What shows while the page the app <em>opens</em> on is loading (default: grey blocks).'],
+    ['prefetch: \'hover\' | \'visible\' | \'load\' | false', 'Fetch a page\'s code and data before the click: when a link is pointed at, focused or touched (default), when it comes into view, or every nav page\'s code once the app is idle. Kept 30 s (<code>prefetchTime</code>). Off when the browser asks to save data.'],
+    ['app.prefetch(path, { data })', 'Fetch a page ahead yourself.'],
+    ['data-gk-transition="name"', 'The same name on two pages (a card\'s photo and the detail photo): it grows from one to the other with View Transitions, where the browser has them and motion is on. Use one name per item (<code>place-7</code>). <code>viewTransitions: true</code> uses them for every page change.'],
+    ['data-gk-persist="name"', 'An element (a video, a chat) that lives on to the next page, into the spot with the same name.'],
+    ['app.on(\'before-leave\' | \'after-enter\', fn)', 'Just before the swap <code>(next, current)</code>, and once the new page is in <code>(route)</code>. Also DOM events <code>gk:before-leave</code> / <code>gk:after-enter</code> on the mount element.'],
+    ['renderShellAsync(config, url)', 'On a server: waits for the code and <code>load()</code>, draws the page with its data and puts the data in the HTML, so the browser does not fetch it again.'],
+  ],
+};
+
+export default { sidebar, rail, topbar, phead, tabbar, shell, fast };

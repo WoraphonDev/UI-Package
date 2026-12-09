@@ -2,6 +2,27 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.46.0 — 2026-12-09
+**Faster pages in the app shell: code on demand, data first, prefetch on hover, a photo that grows into the next
+page.** Nothing to change in your code: pages written as before work as before. Not on npm yet.
+- `@gecko-ui-kit/shell` 0.9.0:
+  - A page may be `() => import('./pages/x.js')`: its code is fetched the first time it is needed.
+  - `load(route, { signal, app, prefetch })` on a page runs before it shows; the answer is `route.data`. The page on
+    screen stays with a thin loading bar; leaving first cancels it (`signal`); a failure shows "This page could not
+    load" with Try again. A page the app opens on shows grey blocks (or its `skeleton()`) until it is ready.
+  - `prefetch: 'hover'` (default): pointing at a link fetches its page's code and data before the click; also
+    `'visible'`, `'load'`, `false`, and `app.prefetch(path)`. Off when the browser asks to save data.
+  - `data-gk-transition="name"` on a card's photo and the detail page's photo: it grows from one to the other with
+    View Transitions (where the browser has them and motion is on). `data-gk-persist="name"` keeps a video or chat
+    alive across pages.
+  - `app.on('before-leave' | 'after-enter')`, also DOM events `gk:before-leave` / `gk:after-enter`.
+  - `renderShellAsync(config, url)` on a server waits for the code and `load()`, and hands the data to the browser
+    in the HTML so it is not fetched again.
+  - New words `loadFailed`, `loadFailedHint`, `retry`, `loading` in Thai, Chinese and Russian.
+- `@gecko-ui-kit/react` 0.15.1, `@gecko-ui-kit/vue` 0.15.1: the same new words in their maps; their READMEs show how
+  Next.js / Nuxt give the same speed-ups with their own router.
+- Playground: Layout → Faster pages (a small Trips app with a log of what it fetched).
+
 ## 0.45.0 — 2026-12-09
 **One way to do forms: `form()` checks, shows errors under each field, and sends once.** Nothing to change in your
 code. Not on npm yet.

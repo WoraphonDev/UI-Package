@@ -117,3 +117,17 @@ html.gk-is-rail .gk-side__me { justify-content: center; background: none; paddin
   .gk-tabbar a, .gk-tabbar button { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 0; color: var(--gk-muted); font-size: 10.5px; font-weight: var(--gk-w-strong); }
   .gk-tabbar a[aria-current] { color: var(--gk-accent); }
 }
+
+/* ---------- pages that load (lazy code, load()) ---------- */
+/* grey blocks while a page that opens first is not ready (a page's own skeleton() replaces them) */
+.gk-page-skel { display: grid; gap: 14px; }
+.gk-page-skel > span { display: block; height: 120px; border-radius: var(--gk-r-card, 16px); background: color-mix(in oklab, var(--gk-ink) 7%, transparent); animation: gk-page-skel 1.6s ease-in-out infinite; }
+.gk-page-skel > span:first-child { height: 72px; }
+.gk-page-skel > span:last-child { height: 220px; }
+@keyframes gk-page-skel { 50% { opacity: .55; } }
+@media (prefers-reduced-motion: reduce) { .gk-page-skel > span { animation: none; } }
+/* the page on screen while the next one loads: a little quieter, still usable */
+.gk-view[aria-busy="true"] > .page { opacity: .72; transition: opacity .2s .15s; }
+@media (prefers-reduced-motion: reduce) { .gk-view[aria-busy="true"] > .page { transition: none; } }
+/* View Transitions (data-gk-transition): a short, calm cross-fade for the rest of the page */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }

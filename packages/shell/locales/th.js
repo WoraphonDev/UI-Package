@@ -9,5 +9,6 @@ export default {
     theme: 'สลับธีม', themeTip: 'ธีม', bell: 'การแจ้งเตือน', primary: 'สร้างใหม่', tabs: 'แท็บ', more: 'เพิ่มเติม', sections: 'หมวด',
     shortcuts: 'แป้นลัด', replay: 'ดูแนะนำอีกครั้ง', searchPages: 'ค้นหาหน้า…', goTo: 'ไปที่', toggleRail: 'ย่อ / ขยายแถบข้าง',
     thisList: 'รายการนี้', close: 'ปิด', empty: 'ยังไม่มีอะไรที่นี่', emptyHint: 'เพิ่มหน้าสำหรับเส้นทางนี้',
+    loadFailed: 'เปิดหน้านี้ไม่ได้', loadFailedHint: 'ตรวจการเชื่อมต่อแล้วลองใหม่', retry: 'ลองใหม่', loading: 'กำลังโหลดหน้า',
   },
 };

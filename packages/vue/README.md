@@ -2956,6 +2956,18 @@ const shell = useShell();
 - A reactive object: `route` (`{ page, sub }`) and `path` follow the current path.
 - `navigate(href)`, `palette()`, `shortcuts()`, `intro()`, `setRail(rail)`, `isRail()`.
 
+### Faster pages in Nuxt
+
+The vanilla shell's lazy pages, `load()`, prefetch and photo transitions (see the shell README) are built into Nuxt,
+so `AppShell` leaves them to it:
+- **Code on demand:** every `pages/…vue` is already its own file; `defineAsyncComponent` or the `Lazy` prefix for
+  heavy parts.
+- **Data first:** `useFetch` / `useAsyncData` in the page (they run on the server and pass the data along);
+  `<NuxtLoadingIndicator />` for the thin bar, `error.vue` with a retry button.
+- **Prefetch:** `<NuxtLink>` (pass it as `link`) fetches pages as their links come into view.
+- **Photo grows into the next page:** `experimental: { viewTransition: true }` in `nuxt.config`, and the same
+  `view-transition-name: bike-7` (one name per item) on both photos.
+
 ### shellBootScript
 
 A small script for the page `<head>` that puts the saved theme and rail on `<html>` before the first paint, so

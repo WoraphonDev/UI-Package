@@ -25,6 +25,7 @@ const WORDS = localized('shell', {
   theme: 'Switch theme', themeTip: 'Theme', bell: 'Notifications', primary: 'New', tabs: 'Tabs', more: 'More', sections: 'Sections',
   shortcuts: 'Keyboard shortcuts', replay: 'Replay intro', searchPages: 'Search pages…', goTo: 'Go to', toggleRail: 'Collapse / expand sidebar',
   thisList: 'This list', close: 'Close', empty: 'Nothing here yet', emptyHint: 'Add a page for this route.',   // empty / emptyHint: only the vanilla shell draws them
+  loadFailed: 'This page could not load', loadFailedHint: 'Check the connection and try again.', retry: 'Try again', loading: 'Loading page',   // only the vanilla shell (lazy pages, load())
 });
 const wordsOf = (w) => (w ? { ...WORDS, ...w } : WORDS);
 

@@ -171,6 +171,59 @@ Astro.response.status = status;               // 404 for an unknown address
   get an `app` whose `route()` and `href()` work and whose `app.server` is `true`; keep `window` out of them.
 - When a page's `body` throws on the server, the `error` page is drawn and the browser draws that page again.
 
+## Faster pages: code on demand, data first, prefetch, transitions
+Big apps do not need to send every page's code at the start, and a page that needs data should get it before it
+shows, not flash an empty page. All of this is optional: pages written as plain objects work exactly as before.
+
+```js
+const app = createShell({
+  router: 'history', base: '/app',
+  prefetch: 'hover',                            // 'hover' (default) · 'visible' · 'load' · false
+  pages: {
+    today,                                      // a plain page: drawn at once, as always
+    fleet: () => import('./pages/fleet.js'),    // its code is fetched the first time it is needed (default export)
+    'rent/:id': {
+      // runs before the page shows; the page on screen stays, with a thin loading bar, until it is ready
+      load: async (route, { signal }) => (await fetch(`/api/bikes/${route.params.id}`, { signal })).json(),
+      head: (sub, app, r) => ({ title: r.data.name }),
+      body: (sub, app, r) => `<img data-gk-transition="bike-${r.params.id}" src="${r.data.photo}" alt="">…`,
+      skeleton: () => '<div class="gk-sk">…</div>',   // only when the app OPENS on this page (default: grey blocks)
+    },
+  },
+});
+```
+- **Lazy code.** A page may be a function that imports its file. Bundlers (Vite, esbuild, webpack) then make that
+  page a separate small file, fetched once, the first time it is needed.
+- **`load(route, { signal, app, prefetch })`.** The data lands in `route.data` for `head`, `body`, `mount` and
+  `meta`. Leaving for another page before it is ready aborts `signal` (pass it to `fetch`), and only the last
+  page asked for shows. If `load` (or the page's code) fails, the body says "This page could not load" with a
+  **Try again** button, and `app.on('error')` hears about it. The words are in `words` / the locales (`loadFailed`,
+  `loadFailedHint`, `retry`, `loading`).
+- **Prefetch.** With `'hover'`, pointing at a link (or focusing or touching it) fetches that page's code and its
+  `load()` data, so the click is instant. The data is kept 30 s (`prefetchTime`) and used once. `'visible'`
+  also fetches links that scroll into view; `'load'` fetches every nav page's code once the app is idle. Nothing
+  is fetched ahead when the visitor's browser asks to save data. Call `app.prefetch('rent/7')` yourself for
+  anything else.
+- **Photo grows into the next page.** Mark the same thing on both pages with `data-gk-transition="name"` (a card's
+  photo and the detail page's big photo), one name per item: `bike-7` on that bike's card and on its page. Where the browser has View Transitions (Chrome, Edge, Safari 18) and
+  motion is on, the photo grows from one place to the other and the rest fades. Elsewhere the usual slide plays.
+  `viewTransitions: true` uses them for every page change.
+- **Keep something alive across pages.** `data-gk-persist="player"` on a video or a chat: when the next page has an
+  element with the same `data-gk-persist="player"` (an empty spot), the same element moves there and keeps playing.
+- **Lifecycle.** `app.on('before-leave', (next, current) => …)` just before the swap, and
+  `app.on('after-enter', (route) => …)` once the new page is in and wired. Both are also DOM events on the mount
+  element: `gk:before-leave`, `gk:after-enter` (`event.detail` holds the same arguments).
+- **Back and forward** land where the page was scrolled before.
+
+### On the server
+`renderShell` (above) does not wait: a page with lazy code or `load()` is drawn as its skeleton, and the browser
+loads it. `await renderShellAsync(config, url)` waits instead. It fetches the code, runs `load()` (with
+`ctx.server === true`), draws the page with the data, and puts the data in the HTML, so the browser takes the page
+over without fetching again. When `load()` throws, `status` is 500 and the browser tries again.
+```astro
+const { html, head, status, redirect } = await renderShellAsync(config, Astro.url);
+```
+
 ## Hot reload of one page (Vite)
 `app.setPage(id, page)` puts a new version of a page in. When it is the page on screen, it draws again in place
 (the same scroll, no page swap); otherwise the new version shows the next time you open it. A new pattern key

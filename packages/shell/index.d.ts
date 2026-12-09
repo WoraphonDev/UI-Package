@@ -19,6 +19,20 @@ export interface Route {
   path: string;
   /** true when no page matched (the 404 page shows). */
   notFound: boolean;
+  /** What the page's load() gave (undefined when it has none). */
+  data?: any;
+  /** Why the page's code or load() failed (its body shows the "could not load" message with Try again). */
+  loadError?: unknown;
+}
+/** What a page's load() gets besides the route. */
+export interface LoadContext {
+  /** Aborted when the visitor leaves for another page before this one is ready. Pass it to fetch(). */
+  signal: AbortSignal;
+  app: Shell;
+  /** true when a pointed-at link is being fetched ahead (the data is kept for 30 s, used by the next visit). */
+  prefetch: boolean;
+  /** true inside renderShellAsync (on a server). */
+  server?: boolean;
 }
 
 export interface PageHead {
@@ -43,7 +57,14 @@ export interface Page {
   counts?: () => Record<string, number>;
   /** <head> tags for this page (description, sharing picture, canonical, JSON-LD), added to the config's meta. */
   meta?: Meta | ((route: Route, app: Shell) => Meta);
+  /** Fetch the page's data first; head / body / mount find it in route.data. The page on screen stays (with a loading
+      bar) until it is ready; a throw shows "could not load" with Try again. */
+  load?: (route: Route, ctx: LoadContext) => unknown | Promise<unknown>;
+  /** HTML shown while the page's code or data loads when the app opens on it (default: grey blocks). */
+  skeleton?: (sub: string, app: Shell, route: Route) => string;
 }
+/** A page whose code is fetched the first time it is needed: () => import('./pages/rent.js') (its default export). */
+export type LazyPage = () => Promise<Page | { default: Page }>;
 /** The page shown when a page's body or mount throws. */
 export interface ErrorPage {
   head?: (sub: string, app: Shell, route: Route) => PageHead;
@@ -51,7 +72,7 @@ export interface ErrorPage {
 }
 
 /** Pages by key. The 'error' page's body gets the error first: { error: { body: (error: unknown) => html } }. */
-export type Pages = { [key: string]: Page } & { error?: ErrorPage };
+export type Pages = { [key: string]: Page | LazyPage } & { error?: ErrorPage };
 
 export interface NavItem {
   id: string;
@@ -95,6 +116,7 @@ export interface ShellWords {
   theme?: string; themeTip?: string; bell?: string; primary?: string; tabs?: string; more?: string; sections?: string;
   shortcuts?: string; replay?: string; searchPages?: string; goTo?: string; toggleRail?: string;
   thisList?: string; close?: string; empty?: string; emptyHint?: string;
+  loadFailed?: string; loadFailedHint?: string; retry?: string; loading?: string;
 }
 
 export interface ShellConfig {
@@ -145,6 +167,16 @@ export interface ShellConfig {
   redirects?: Record<string, string>;
   /** Runs before every move: true goes on, false stays put, a path goes there instead (may return a Promise). */
   beforeEach?: ((to: Route, from: Route | null) => boolean | string | void | Promise<boolean | string | void>) | null;
+  /** Fetch a page's code and data before the click: 'hover' (pointing at, focusing or touching a link; the default),
+      'visible' (links that scroll into view too), 'load' (every nav page's code once the app is idle), false = never. */
+  prefetch?: 'hover' | 'visible' | 'load' | false;
+  /** How long (ms) prefetched data stays usable (30000). */
+  prefetchTime?: number;
+  /** Page changes use the browser's View Transitions (where it has them, and motion is on): true = always;
+      default: only when the page has elements marked data-gk-transition="name" (they grow from one page to the next). */
+  viewTransitions?: boolean;
+  /** HTML shown while a page that the app opens on is loading (a page's own skeleton wins). */
+  skeleton?: (route: Route) => string;
 }
 
 export interface Shell {
@@ -168,9 +200,15 @@ export interface Shell {
   shortcuts(): void;
   /** Open the search palette. */
   palette(): void;
-  /** Listen: 'route' (route, previous) or 'error' (error, route). Returns off(). */
+  /** Listen: 'route' (route, previous), 'error' (error, route), 'before-leave' (next, current: just before the swap),
+      'after-enter' (route: the new page is in and wired). Returns off(). The last two are also DOM events on the
+      mount element: gk:before-leave, gk:after-enter (event.detail = the same arguments). */
   on(event: 'route', fn: (route: Route, prev: Route | null) => void): () => void;
   on(event: 'error', fn: (error: unknown, route: Route) => void): () => void;
+  on(event: 'before-leave', fn: (next: Route, current: Route) => void): () => void;
+  on(event: 'after-enter', fn: (route: Route) => void): () => void;
+  /** Fetch a page's code (and its load() data unless data: false) ahead, e.g. when a card comes into view. */
+  prefetch(path: string, options?: { data?: boolean }): Promise<void>;
   readonly el: { readonly root: HTMLElement; readonly side: HTMLElement; readonly view: HTMLElement; readonly top: HTMLElement | null };
   /** Take the shell away (listeners, timers and markup); mount it again with createShell. */
   destroy(): void;
@@ -188,8 +226,8 @@ export interface ShellRender {
   html: string;
   /** <title> and the meta tags (config meta + the page's), for <head>. */
   head: string;
-  /** 200, or 404 when no page matched. */
-  status: 200 | 404;
+  /** 200, 404 when no page matched, 500 when the page's load() failed (renderShellAsync). */
+  status: 200 | 404 | 500;
   /** The address to send a 301 to when the path was an old one (config redirects), else null. */
   redirect: string | null;
   route: Route;
@@ -197,6 +235,9 @@ export interface ShellRender {
 /** Draw the shell for one address on a server (Node, Astro): no window or document needed. url: a path ('/app/rent/x?y=1')
     or a full URL (Astro.url). beforeEach, mount() and the saved rail / theme are left to the browser. */
 export function renderShell(config: ShellConfig, url: string | URL): ShellRender;
+/** renderShell for pages that load: fetches the page's code, runs its load() (ctx.server is true), draws the page with
+    that data and puts the data in the HTML, so the browser takes it over without fetching again. */
+export function renderShellAsync(config: ShellConfig, url: string | URL): Promise<ShellRender>;
 
 /** Build the app frame from one config object. */
 export function createShell(config: ShellConfig): Shell;

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Trips · Gecko UI Kit faster pages demo</title>
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../packages/tokens/style.css">
+  <link rel="stylesheet" href="../../packages/tokens/page.css">
+  <link rel="stylesheet" href="../../packages/motion/motion.css">
+  <link rel="stylesheet" href="../../packages/components/style.css">
+  <link rel="stylesheet" href="../../packages/overlays/style.css">
+  <link rel="stylesheet" href="../../packages/shell/style.css">
+  <link rel="stylesheet" href="./fast.css">
+  <script>
+    /* URL options (the playground's Layout → Faster pages sets them): ?prefetch=hover|visible|off ?delay=900 ?vt=0 ?fail=1
+       The theme follows the playground's. */
+    (function () {
+      var root = document.documentElement, t = null;
+      try { if (window.parent !== window) t = parent.document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light'; } catch (e) {}
+      try { localStorage.removeItem('gecko-fast-demo:theme'); } catch (e) {}
+      if (t) root.dataset.theme = t;
+    })();
+  </script>
+  <!-- Packages load straight from ../../packages; GSAP from the CDN. In a real project `npm install` replaces this map. -->
+  <script type="importmap">
+  {
+    "imports": {
+      "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
+      "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
+      "@gecko-ui-kit/icons": "../../packages/icons/index.js",
+      "@gecko-ui-kit/motion": "../../packages/motion/index.js",
+      "@gecko-ui-kit/components": "../../packages/components/index.js",
+      "@gecko-ui-kit/overlays": "../../packages/overlays/index.js",
+      "@gecko-ui-kit/shell": "../../packages/shell/index.js"
+    }
+  }
+  </script>
+</head>
+<body>
+  <div id="app"></div>
+  <script type="module" src="./fast.js"></script>
+</body>
+</html>

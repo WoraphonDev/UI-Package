@@ -9,5 +9,6 @@ export default {
     theme: '切换主题', themeTip: '主题', bell: '通知', primary: '新建', tabs: '标签页', more: '更多', sections: '分区',
     shortcuts: '键盘快捷键', replay: '重新播放引导', searchPages: '搜索页面…', goTo: '前往', toggleRail: '收起 / 展开侧边栏',
     thisList: '当前列表', close: '关闭', empty: '暂无内容', emptyHint: '请为此路由添加页面。',
+    loadFailed: '此页面无法加载', loadFailedHint: '请检查网络后重试。', retry: '重试', loading: '正在加载页面',
   },
 };
