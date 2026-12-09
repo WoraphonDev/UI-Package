@@ -21,7 +21,7 @@
   "license": "MIT",
   "sideEffects": false,
   "bin": {
-    "create-app": "./index.js"
+    "create-app": "index.js"
   },
   "exports": {
     ".": {

@@ -2,6 +2,11 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## On npm — 2026-12-10
+Everything from 0.41.0 to 0.50.0 is now on npm: tokens 0.8.0, icons 0.6.1, motion 0.16.0, components 0.38.0,
+overlays 0.16.0, shell 0.11.0, react 0.16.1, vue 0.16.1, and for the first time astro 0.3.0, testing 0.1.1,
+devtools 0.1.1 and create-app 0.1.1 (`npm create @gecko-ui-kit/app` works from here).
+
 ## Docs site in Thai and English — 2026-12-10
 - Every guide is now in Thai too (Vue, plain JavaScript, colours, motion, fonts, small pages, safe HTML, strict CSP,
   right-to-left, testing, dev panel), so the whole site reads in both languages.
