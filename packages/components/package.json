@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/components",
-  "version": "0.37.0",
+  "version": "0.37.1",
   "description": "Buttons, like & bookmark, notification bell, pay button, speed dial, radio cards, pricing toggle, email subscribe, activity timeline, before / after, typing indicator, inputs, password strength, sign in / sign up, combobox, tags input, range slider, file drop, segmented, switch, tabs, pagination, breadcrumbs, tags, avatars, cards, tables, data grid, virtual list, tree view, calendar, heatmap, leaderboard, line, donut and gauge charts, code field, sliders, colour swatches, meters, rings, steps, wizard, skeleton, spinner, alerts.",
   "keywords": [
     "vanilla-js",

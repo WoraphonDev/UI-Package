@@ -2,6 +2,16 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.49.1 — 2026-12-10
+**Grey text easier to read (WCAG AA, 4.5:1).** Not on npm yet.
+- `@gecko-ui-kit/tokens` 0.7.1: `--gk-muted` and `--gk-faint` reach 4.5:1 on every Gecko background. Light:
+  `--gk-muted` #5d6371, `--gk-faint` #6a707e (were 4.4:1 and 3.0:1). Dark: `--gk-muted` #a3a8b3, `--gk-faint` #858a96.
+  Faint text (sidebar group titles, weekends, times, row numbers) is a little darker in light mode and a little
+  lighter in dark mode.
+- `@gecko-ui-kit/components` 0.37.1: avatar initials are their colour mixed with the text colour (amber was 2.4:1).
+  The email colours follow the new grey.
+- `@gecko-ui-kit/motion` 0.15.1: fallback greys in motion.css follow the tokens.
+
 ## 0.49.0 — 2026-12-09
 **Strict CSP, tests, a project starter and a dev panel.** Not on npm yet.
 - **Strict Content-Security-Policy** (`style-src` without `'unsafe-inline'`):

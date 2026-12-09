@@ -25,7 +25,7 @@ import { esc } from './core.js';
 
 /** The kit's light theme, as plain colours (mail apps cannot read CSS variables). */
 export const EMAIL_THEME = {
-  accent: '#5b4cf0', accentInk: '#ffffff', ink: '#14161c', ink2: '#3b404c', muted: '#686e7c',
+  accent: '#5b4cf0', accentInk: '#ffffff', ink: '#14161c', ink2: '#3b404c', muted: '#5d6371',
   line: '#e4e7ec', bg: '#f3f4f6', card: '#ffffff', soft: '#f7f8fa', good: '#0f9f6e', radius: 14,
   font: "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Sukhumvit Set', 'Leelawadee UI', 'Noto Sans Thai', 'Helvetica Neue', Arial, sans-serif",
 };

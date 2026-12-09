@@ -40,10 +40,10 @@
     "node": ">=20"
   },
   "geckoVersions": {
-    "@gecko-ui-kit/tokens": "^0.7.0",
+    "@gecko-ui-kit/tokens": "^0.7.1",
     "@gecko-ui-kit/icons": "^0.6.1",
-    "@gecko-ui-kit/motion": "^0.15.0",
-    "@gecko-ui-kit/components": "^0.37.0",
+    "@gecko-ui-kit/motion": "^0.15.1",
+    "@gecko-ui-kit/components": "^0.37.1",
     "@gecko-ui-kit/overlays": "^0.15.1",
     "@gecko-ui-kit/shell": "^0.10.1",
     "@gecko-ui-kit/react": "^0.16.0",

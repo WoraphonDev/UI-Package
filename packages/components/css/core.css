@@ -189,7 +189,7 @@ select.gk-input { -webkit-appearance: none; appearance: none; padding-right: 36p
 .gk-cell__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
 .gk-cell__text b { font-weight: var(--gk-w-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gk-cell__text small { color: var(--gk-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gk-av { position: relative; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11.5px; font-weight: var(--gk-w-heavy); flex: none; color: var(--gk-c, var(--gk-accent)); background: color-mix(in oklab, var(--gk-c, var(--gk-accent)) 16%, var(--gk-card)); }
+.gk-av { position: relative; width: 34px; height: 34px; border-radius: 50%; display: inline-grid; place-items: center; font-size: 11.5px; font-weight: var(--gk-w-heavy); flex: none; color: color-mix(in oklab, var(--gk-c, var(--gk-accent)) 60%, var(--gk-ink)); background: color-mix(in oklab, var(--gk-c, var(--gk-accent)) 16%, var(--gk-card)); }
 .gk-av--sm { width: 26px; height: 26px; font-size: 9.5px; }
 .gk-av--lg { width: 56px; height: 56px; font-size: 17px; }
 .gk-av--indigo { --gk-c: var(--gk-hue-indigo); } .gk-av--teal { --gk-c: var(--gk-hue-teal); } .gk-av--rose { --gk-c: var(--gk-hue-rose); } .gk-av--amber { --gk-c: var(--gk-hue-amber); }

@@ -37,7 +37,7 @@
 .pg-code .pg-copy:hover { background: #23262f; }
 .pg-code__pre { margin: 0; padding: 14px 16px 18px; overflow-x: auto; font: 12.5px/1.65 ui-monospace, "SF Mono", Menlo, monospace; tab-size: 2; }
 .pg-code__pre code { font: inherit; }
-.gk-hl-kw { color: #c792ea; } .gk-hl-str { color: #c3e88d; } .gk-hl-num { color: #f78c6c; } .gk-hl-com { color: #6b7280; font-style: italic; }
+.gk-hl-kw { color: #c792ea; } .gk-hl-str { color: #c3e88d; } .gk-hl-num { color: #f78c6c; } .gk-hl-com { color: #9098a6; font-style: italic; }
 .gk-hl-fn { color: #82aaff; } .gk-hl-tag { color: #f07178; } .gk-hl-attr { color: #ffcb6b; }
 
 /* prose + api */
