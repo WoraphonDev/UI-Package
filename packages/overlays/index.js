@@ -207,12 +207,14 @@ const closer = (layer, el, out) => () => {
   g.to(el, { ...out(), onComplete: done });
 };
 
-/** modal({ title, sub, body, foot, anchor, size: 'sm'|'lg', words: { close }, onMount(el, close), onClose }) — zooms out of the anchor; bottom sheet on mobile */
+/** modal({ title, sub, body, foot, anchor, size: 'sm'|'lg', words: { close }, onMount(el, close), onClose }) — zooms out of the anchor; bottom sheet on mobile.
+    title, sub, body and foot are HTML: put user text through esc() or html`` from @gecko-ui-kit/components. */
 export function modal({ title, sub = '', body = '', foot = '', anchor, size = '', words = {}, onMount, onClose } = {}) {
   return scrimLayer('modal', (el, layer) => {
     layer.onClose = onClose;
-    el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
+    el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
     el.innerHTML = `<div class="gk-modal__head"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? MODAL.close)}">${icon('close')}</button></div><div class="gk-modal__body">${body}</div>${foot ? `<div class="gk-modal__foot">${foot}</div>` : ''}`;
+    el.setAttribute('aria-label', el.querySelector('h3').textContent.trim());   // the words, not the markup ("O&#39;Neil" reads O'Neil)
     M.fadeIn(layer.scrim);
     if (isMobile()) g.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: D(0.55), ease: 'expo.out', clearProps: 'transform' });
     else M.zoomFrom(el, anchor);
@@ -223,7 +225,7 @@ export function modal({ title, sub = '', body = '', foot = '', anchor, size = ''
   });
 }
 
-/** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → Promise<boolean> */
+/** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → Promise<boolean>. title and body are HTML; ok and cancel are text. */
 export const confirm = ({ title = CONFIRM.title, body = '', ok = CONFIRM.ok, cancel = CONFIRM.cancel, danger = false, anchor } = {}) => new Promise((res) => {
   let answered = false;
   modal({ title, size: 'sm', anchor, body: body ? `<p class="gk-muted">${body}</p>` : '',
@@ -232,14 +234,16 @@ export const confirm = ({ title = CONFIRM.title, body = '', ok = CONFIRM.ok, can
     onClose: () => { if (!answered) res(false); } });
 });
 
-/** drawer({ title, sub, head, body, foot, side: 'right'|'left', words: { close }, onMount(el, close), onClose }) — slides in; bottom sheet on mobile */
+/** drawer({ title, sub, head, body, foot, side: 'right'|'left', words: { close }, onMount(el, close), onClose }) — slides in; bottom sheet on mobile.
+    title, sub, head, body and foot are HTML: put user text through esc() or html``. */
 export function drawer({ title, sub = '', head = '', body = '', foot = '', side = 'right', words = {}, onMount, onClose } = {}) {
   closeAll('drawer');
   return scrimLayer('drawer', (el, layer) => {
     layer.onClose = onClose;
     const off = () => (isMobile() ? { yPercent: 100 } : { xPercent: side === 'left' ? -104 : 104 });
-    el.className = `gk-drawer gk-drawer--${side}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title); el.tabIndex = -1;
+    el.className = `gk-drawer gk-drawer--${side}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.tabIndex = -1;
     el.innerHTML = `<div class="gk-drawer__head"><div class="gk-drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? DRAWER.close)}">${icon('close')}</button></div><div class="gk-drawer__body">${body}</div>${foot ? `<div class="gk-drawer__foot">${foot}</div>` : ''}`;
+    el.setAttribute('aria-label', el.querySelector('h3').textContent.trim());
     M.fadeIn(layer.scrim);
     g.fromTo(el, off(), { xPercent: 0, yPercent: 0, duration: D(0.6), ease: 'expo.out', clearProps: 'transform' });
     const kids = el.querySelectorAll('.gk-drawer__body > *');
@@ -255,7 +259,7 @@ export function closeAll(kind) { [...stack].reverse().forEach((l) => (!kind || l
 export function closeTop() { const l = stack[stack.length - 1]; if (l) { l.close(); return true; } return false; }
 
 /* ---------------- toast ---------------- */
-/** toast('Saved', { undo: () => {}, tone: 'warn', icon: 'check', duration: 4200, undoLabel: 'Undo' }) → close() */
+/** toast('Saved', { undo: () => {}, tone: 'warn', icon: 'check', duration: 4200, undoLabel: 'Undo' }) → close(). text is HTML (esc() or html`` user text). */
 export function toast(text, { undo, warn = false, tone = warn ? 'warn' : '', icon: ic, duration = 4200, undoLabel = TOAST.undo, undoneText = TOAST.undone } = {}) {
   let box = document.querySelector('.gk-toasts'); if (!box) { box = document.createElement('div'); box.className = 'gk-toasts'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = `gk-toast ${tone ? 'gk-is-' + tone : ''}`; el.setAttribute('role', 'status');

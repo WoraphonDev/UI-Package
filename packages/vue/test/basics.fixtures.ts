@@ -86,6 +86,19 @@ export default [
     },
   },
   {
+    name: 'IconSprite',
+    template: `<IconSprite :names="['pin', 'star']" />`
+      + `<svg class="gk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#gk-i-pin" /></svg>`,
+    check(root, t) {
+      const sprite = t.$$<SVGSVGElement>('svg[aria-hidden="true"]')[0];
+      const ids = [...sprite.querySelectorAll('symbol')].map((s) => s.id);
+      if (ids.join() !== 'gk-i-pin,gk-i-star,gk-i-sparkle') return 'symbols differ from iconSprite(): ' + ids.join();
+      if (!sprite.querySelector('#gk-i-pin path') || sprite.getBoundingClientRect().width !== 0) return 'sprite should hold the paths and take no space';
+      const use = t.$<SVGUseElement>('svg.gk-ico use');
+      if (!use || !(use.getBBox().width > 0)) return '<use href="#gk-i-pin"> draws nothing';
+    },
+  },
+  {
     name: 'Tag & Badge',
     template: `<Tag tone="good">Paid</Tag><Tag :dot="false">Draft</Tag><Tag tone="warn" icon="clock">Late</Tag><Badge tone="accent">3</Badge><Badge>12</Badge>`,
     check(root, t) {

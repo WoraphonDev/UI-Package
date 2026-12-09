@@ -3,6 +3,7 @@
    See kit.js for the page definition format. */
 import { M, C, O, icon, esc, q } from '../../kit.js';
 import { lit, obj, tabsOf } from './shared.js';
+import { bookingEmail } from './email.js';
 
 /* ======================= Marketplace & ads (0.35.0) ======================= */
 
@@ -2071,4 +2072,5 @@ adStats(document.querySelector('#camp'), {
     ],
     notes: '<p>The numbers are a description list; each change says “up 12% vs previous period” to screen readers, not just an arrow. The chart is one tab stop with a summary as its name; the arrow keys read each day aloud. The campaign bar is a <code>progressbar</code> with “Day 4 of 7, 3 days left” as its text. Cost per click is the one number where going down is green. With reduced motion the numbers and the chart are simply there.</p>',
   },
+  email: bookingEmail,
 };

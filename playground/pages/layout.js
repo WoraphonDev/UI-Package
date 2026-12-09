@@ -538,6 +538,8 @@ const shell = {
     ['redirects · beforeEach(to, from)', '<code>{ \'old/:id\': \'rent/:id\' }</code>. The guard returns <code>false</code> to stay, or a path to go there instead (e.g. <code>\'login\'</code>). It may return a Promise.'],
     ['app.route() / app.go(path) / app.href(path)', 'Current <code>{ page, sub, params, query, path }</code>; go to <code>\'rota/week\'</code> (or <code>\'#/rota/week\'</code>); the link for a path in either mode. Moving down the menu slides forward, up slides back.'],
     ['app.refresh({ swap }) / app.refreshCounts()', 'Re-render the page body (animated with <code>swap: true</code>); update counts and tab badges.'],
+    ['app.setPage(id, page)', 'Hot reload: put a new version of a page in; the page on screen draws again in place, same scroll. Vite: <code>import.meta.hot.accept(\'./pages/rent.js\', (m) =&gt; app.setPage(\'rent\', m.default))</code>.'],
+    ['renderShell(config, url)', 'The same frame drawn on a server (Node, Astro), no <code>window</code> needed: <code>{ html, head, status, redirect, route }</code>. <code>createShell</code> finds that HTML in <code>mount</code> and takes it over: no redraw, no intro.'],
     ['app.on(\'route\' | \'error\', fn) → off()', 'Run something after every page change, or when a page throws.'],
     ['app.intro(true) / app.shortcuts() / app.palette()', 'Replay the opening animation; open the shortcuts list; open search.'],
     ['app.el.root / side / view / top', 'The main elements, if you need them.'],

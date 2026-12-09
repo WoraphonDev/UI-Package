@@ -174,7 +174,29 @@ export interface Shell {
   readonly el: { readonly root: HTMLElement; readonly side: HTMLElement; readonly view: HTMLElement; readonly top: HTMLElement | null };
   /** Take the shell away (listeners, timers and markup); mount it again with createShell. */
   destroy(): void;
+  /** Put a new version of a page in (hot reload). When it is the page on screen it draws again in place, same scroll.
+      Vite: import.meta.hot.accept('./pages/rent.js', (m) => app.setPage('rent', m.default)). */
+  setPage(id: string, page: Page): void;
+  /** true in the app that renderShell gives pages on a server (no DOM there: only route() and href() do something). */
+  readonly server?: boolean;
 }
+
+/** What renderShell gives back. */
+export interface ShellRender {
+  /** The mount element with the whole frame inside: <div id="app" class="gk-t-app" data-gk-shell="server" …>…</div>.
+      createShell finds it in the browser and takes it over (no redraw, no intro). */
+  html: string;
+  /** <title> and the meta tags (config meta + the page's), for <head>. */
+  head: string;
+  /** 200, or 404 when no page matched. */
+  status: 200 | 404;
+  /** The address to send a 301 to when the path was an old one (config redirects), else null. */
+  redirect: string | null;
+  route: Route;
+}
+/** Draw the shell for one address on a server (Node, Astro): no window or document needed. url: a path ('/app/rent/x?y=1')
+    or a full URL (Astro.url). beforeEach, mount() and the saved rail / theme are left to the browser. */
+export function renderShell(config: ShellConfig, url: string | URL): ShellRender;
 
 /** Build the app frame from one config object. */
 export function createShell(config: ShellConfig): Shell;

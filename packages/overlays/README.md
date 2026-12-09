@@ -15,6 +15,11 @@ palette({ search: (q) => [{ label: 'Pages', items: [{ title: 'Home', icon: 'home
 ```
 TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
 
+**HTML, not text:** `toast(text)`, `popover(html)` and the `title`, `sub`, `body`, `foot` of `modal()`, `drawer()` and `confirm()`
+are written as HTML. Put names, messages and other user text through `esc()` or `html` from `@gecko-ui-kit/components`:
+`` modal({ title: esc(user.name), body: html`<p>${review.text}</p>` }) ``. Labels of menus, the palette, tips and the other
+pieces are text (escaped for you).
+
 ## Thai / other languages
 One call switches the built-in words of every piece (buttons, hints, screen reader text) and the date and number
 format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`), one per package:

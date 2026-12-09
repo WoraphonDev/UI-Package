@@ -291,3 +291,10 @@ export interface ImgProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>
 }
 /** <Img src="/a.jpg" alt="" width={800} height={600} priority /> — img(): keeps its space, lazy, srcset with a loader. */
 export const Img: React.ForwardRefExoticComponent<ImgProps & React.RefAttributes<HTMLImageElement>>;
+
+export interface IconSpriteProps {
+  /** Only these icons (smaller); leave out for every icon, including ones added with register(). */
+  names?: readonly string[];
+}
+/** <IconSprite names={['search', 'pin']} /> once in the page: the shared icons for setIconMode('sprite') (from @gecko-ui-kit/icons). */
+export function IconSprite(props: IconSpriteProps): React.ReactElement;

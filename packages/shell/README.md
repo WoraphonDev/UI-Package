@@ -125,6 +125,63 @@ On every page change the shell writes `<title>`, the description, the Open Graph
 Search engines that run JavaScript read them; for the best results, also write them on the server with
 `metaTags()` (see the components README, "SEO: meta tags and JSON-LD"). Without `meta` only the title changes.
 
+## Drawn on the server (Astro, any Node server)
+`renderShell(config, url)` draws the same frame as HTML for one address, with no `window` or `document`: the sidebar
+with the current item marked, the topbar, the page header and the page's `body`, and the phone tab bar. It uses the
+same router (`router: 'history'` + `base`, `:params`, query, `redirects`, the `404` page) and the same `meta`.
+People and search engines get a whole page before any JavaScript runs. In the browser, `createShell(config)` finds
+that HTML in `mount` and takes it over: it wires the buttons and links, runs the page's `mount()`, and plays no
+intro and draws nothing again, so nothing flashes.
+
+```astro
+---
+// src/pages/app/[...path].astro (one file for every address under /app)
+import { renderShell } from '@gecko-ui-kit/shell/server';   // the server part alone (or from '@gecko-ui-kit/shell')
+import { config } from '../../app/config.js';   // the same object the browser passes to createShell
+
+const { html, head, status, redirect } = renderShell(config, Astro.url);
+if (redirect) return Astro.redirect(redirect, 301);
+Astro.response.status = status;               // 404 for an unknown address
+---
+<html lang="th">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <Fragment set:html={head} />
+    <link rel="stylesheet" href="/gecko.css" />
+  </head>
+  <body>
+    <Fragment set:html={html} />
+    <script>
+      import { createShell } from '@gecko-ui-kit/shell';
+      import { config } from '../../app/config.js';
+      createShell(config);
+    </script>
+  </body>
+</html>
+```
+- `html` is the mount element itself (`<div id="app" class="gk-t-app" data-gk-shell="server" …>`), taken from
+  `mount: '#app'`; `head` is `<title>` and the meta tags; `status` is 200 or 404; `redirect` is the new address when
+  the path matched `redirects`, else `null`; `route` is the route.
+- The browser takes the frame over only when its own route is the same as the server's (`data-gk-path`). If not
+  (a `beforeEach` sent it elsewhere, or hash mode: browsers never send the `#/…` part), it draws the frame itself, as
+  without a server.
+- Not run on the server: `beforeEach` (check sign-in on the server yourself), `mount()` / `headMount()` (they run in
+  the browser), and the saved rail and theme (put back when `createShell` runs). A page's `head`, `body` and `meta`
+  get an `app` whose `route()` and `href()` work and whose `app.server` is `true`; keep `window` out of them.
+- When a page's `body` throws on the server, the `error` page is drawn and the browser draws that page again.
+
+## Hot reload of one page (Vite)
+`app.setPage(id, page)` puts a new version of a page in. When it is the page on screen, it draws again in place
+(the same scroll, no page swap); otherwise the new version shows the next time you open it. A new pattern key
+(`'rent/:id'`) is learned by the router.
+```js
+// main.js
+import rent from './pages/rent.js';
+const app = createShell({ …, pages: { rent } });
+if (import.meta.hot) import.meta.hot.accept('./pages/rent.js', (m) => app.setPage('rent', m.default));
+```
+
 ## Phone apps (PWA, Capacitor)
 The frame works as a phone app made from the web page: a PWA (added to the home screen) or the same site wrapped by
 Capacitor for the App Store and Play Store. To run edge to edge under the notch and home bar, add `viewport-fit=cover`:

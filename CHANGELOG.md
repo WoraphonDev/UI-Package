@@ -2,6 +2,28 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.44.0 — 2026-12-09
+**Small things a real app needs: shell drawn on the server, formatters, safe HTML, booking emails, article text, icon
+sprite, hot reload.** Nothing to change in your code. Not on npm yet.
+- `@gecko-ui-kit/shell` 0.8.0:
+  - `renderShell(config, url)` (also from `@gecko-ui-kit/shell/server`, about 10 kB) draws the whole frame and the
+    page for one address on a server (Astro, Node) → `{ html, head, status, redirect, route }`. `createShell` takes the
+    server's frame over without redrawing or animating it.
+  - `app.setPage(id, page)` swaps one page in place, keeping the scroll (Vite hot reload).
+- `@gecko-ui-kit/components` 0.34.0:
+  - `format.money / number / percent / date / time / range / relative / duration / bytes / list`, following
+    `setLocale()` (Thai shows Buddhist years; `calendar: 'gregory'` turns it off). Same text on server and browser.
+  - `` html`<b>${name}</b>` `` escapes every value (`raw()` to opt out). Options that take HTML on purpose are now
+    marked as HTML in the types and docs; a few spots that missed escaping now escape.
+  - `email({ brand, preheader, title, intro, blocks, footer, theme })` → `{ html, text }`: a booking email for Gmail,
+    Outlook and phones (tables + inline styles). Texts escaped, `javascript:` links dropped.
+- `@gecko-ui-kit/icons` 0.6.0: `setIconMode('sprite', { url })` and `iconSprite(names)`: each icon drawn once and
+  referenced with `<use>` (best with a cached sprite file; after gzip inline is about as small).
+- `@gecko-ui-kit/tokens` 0.6.0: `prose.css` → `gk-prose` for long text (FAQ, terms, Markdown), with roomier Thai lines.
+- `@gecko-ui-kit/overlays` 0.14.1: modal and drawer read their name from the title's text; hover card cover URLs are safe.
+- `@gecko-ui-kit/react` 0.14.0, `@gecko-ui-kit/vue` 0.14.0: `<IconSprite>`, `format`; `email` (React: from `/server`).
+- Playground: Foundations → Article text, Numbers & dates, Icons (sprite); Marketplace & ads → Booking email.
+
 ## 0.43.0 — 2026-12-09
 **Photos and search engines: `img()` with an image loader, meta tags and JSON-LD.** Nothing to change in your code.
 Not on npm yet.

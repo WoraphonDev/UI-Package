@@ -5,6 +5,7 @@
 import { forwardRef, useRef, useState, version as REACT_VERSION } from 'react';
 import * as M from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
+import { iconSprite } from '@gecko-ui-kit/icons';
 import { h, cx, iconNode, useMotion, useControllable, useIsoLayoutEffect } from './core.js';
 import { assignRef } from './internal.js';
 
@@ -327,3 +328,19 @@ export const Img = forwardRef(function Img({ src, alt = '', width, height, ratio
     ...(priority ? { loading: 'eager', [FETCH_PRIORITY]: 'high' } : { loading: 'lazy', decoding: 'async' }),
   });
 });
+
+/* ---------- icon sprite ---------- */
+const SPRITE_STYLE = { position: 'absolute', width: 0, height: 0, overflow: 'hidden' };
+/** The <symbol>s of iconSprite(names), without the outer <svg>. */
+const spriteSymbols = (names) => { const s = iconSprite(names); return s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>')); };
+/**
+ * <IconSprite names={['search', 'pin']} /> once near the top of the page: each icon once, as a hidden <symbol>.
+ * With setIconMode('sprite') from @gecko-ui-kit/icons, the icons the vanilla pieces draw point at it (<use href="#gk-i-pin"/>).
+ * Leave names out for every icon.
+ */
+export function IconSprite({ names }) {
+  return h('svg', {
+    xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true', focusable: 'false', style: SPRITE_STYLE,
+    dangerouslySetInnerHTML: { __html: spriteSymbols(names) },
+  });
+}

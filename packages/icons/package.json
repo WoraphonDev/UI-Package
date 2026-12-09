@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/icons",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Stroke icon set as inline SVG strings.",
   "keywords": [
     "vanilla-js",

@@ -47,6 +47,29 @@ Rebrand: override variables after the import.
   banner, loading bar and fixed speed dial keep clear of them. Set them yourself when your app already pads for the
   notch (`--gk-safe-t: 0px`) or a native plugin gives the sizes.
 
+## Article text: `gk-prose`
+For long text you do not build piece by piece: blog posts, help pages, terms, a listing's description, HTML from a CMS
+or Markdown. Load `prose.css` and put `gk-prose` on the box around it:
+```js
+import '@gecko-ui-kit/tokens/prose.css'
+```
+```html
+<article class="gk-prose">            <!-- or gk-prose gk-prose--sm / gk-prose--lg -->
+  <h2>Before you ride</h2>
+  <p>Bring your <a href="/license">driving licence</a> …</p>
+  <ul><li>…</li></ul>
+</article>
+```
+- Styles the plain tags inside: headings, paragraphs, lists, links, quotes, inline code and code blocks, tables (they
+  scroll sideways inside themselves on phones, never the page), images, figures and `<hr>`. Light and dark follow the
+  `--gk-` colours.
+- Thai: with `<html lang="th">` (or `lang="th"` on the article or a paragraph) lines get more height (1.9) for the
+  vowel and tone marks; English uses 1.75.
+- Lines stop at about 68 characters, easy to read. Sizes: `gk-prose--sm` (14px), default (16px), `gk-prose--lg` (18px).
+- Change it with variables: `--gk-prose-fs`, `--gk-prose-lh`, `--gk-prose-lh-th`, `--gk-prose-measure` (`none` for
+  full width), `--gk-prose-gap`, `--gk-prose-mono`. The rules use `:where()`, so any class of your own wins.
+- Only text you trust or have cleaned belongs inside as HTML: `gk-prose` styles HTML, it does not make it safe.
+
 ## Motion, focus and breakpoints
 - Speeds: `--gk-dur-1` .15s (hover, colour, press), `--gk-dur-2` .25s (toggles, tabs, tooltips), `--gk-dur-3` .4s
   (menus, cards, panels), `--gk-dur-4` .6s (page changes, big reveals).

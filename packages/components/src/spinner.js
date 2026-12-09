@@ -33,5 +33,5 @@ export const spinner = (opts = {}) => {
   const cls = ['gk-orb', `gk-orb--${tone}`, o.track === false ? 'gk-orb--bare' : '', o.stack && o.label ? 'gk-orb--stack' : '', RM() ? 'gk-orb--still' : '', o.cls].filter(Boolean).join(' ');
   const text = o.label ? `<span class="gk-orb__label">${esc(o.label)}</span>` : o.decorative ? '' : `<span class="gk-orb__sr">${esc(W.loading)}</span>`;
   const role = o.decorative ? ' aria-hidden="true"' : ' role="status"';
-  return `<span class="${esc(cls)}"${role}${style ? ` style="${style}"` : ''}><span class="gk-orb__dial" aria-hidden="true"><span class="gk-orb__spin"></span></span>${text}</span>`;
+  return `<span class="${esc(cls)}"${role}${style ? ` style="${esc(style)}"` : ''}><span class="gk-orb__dial" aria-hidden="true"><span class="gk-orb__spin"></span></span>${text}</span>`;
 };

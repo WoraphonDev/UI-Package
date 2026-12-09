@@ -6,6 +6,7 @@ import * as kit from './kit.js';
 import { SECTIONS } from './nav.js';
 import start from './pages/start.js';
 import foundations from './pages/foundations.js';
+import foundationsFormat from './pages/foundations-format.js';
 import motion from './pages/motion.js';
 import buttons from './pages/components/buttons.js';
 import forms from './pages/components/forms.js';
@@ -16,7 +17,7 @@ import market from './pages/components/market.js';
 import overlays from './pages/overlays.js';
 import layout from './pages/layout.js';
 
-const DEFS = { start, foundations, motion, buttons, forms, pickers, data, progress, market, overlays, layout };
+const DEFS = { start, foundations: { ...foundations, ...foundationsFormat }, motion, buttons, forms, pickers, data, progress, market, overlays, layout };
 
 const groups = [];
 for (const s of SECTIONS) {

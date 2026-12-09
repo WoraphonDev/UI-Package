@@ -5,8 +5,8 @@ export const SECTIONS = [
   { group: 'Learn', id: 'start', label: 'Getting started', icon: 'zap', blurb: 'What it is, install, React & Next.js, Vue & Nuxt, Astro & server pages, SEO & sharing, theming', subs: [
     ['intro', 'Introduction'], ['install', 'Install'], ['react', 'React & Next.js'], ['vue', 'Vue & Nuxt'], ['server', 'Astro & server pages'], ['seo', 'SEO & sharing'], ['theming', 'Theme & brand'],
   ] },
-  { group: 'Design', id: 'foundations', label: 'Foundations', icon: 'droplet', blurb: 'Colours, type, space, shadows, icons, motion & easing, states & focus, breakpoints, contrast', subs: [
-    ['colors', 'Colours'], ['type', 'Typography'], ['spacing', 'Spacing & radius'], ['shadows', 'Shadows'], ['icons', 'Icons'], ['motion', 'Motion & easing'], ['states', 'States & focus'], ['layout', 'Breakpoints & grid'], ['contrast', 'Contrast checker'],
+  { group: 'Design', id: 'foundations', label: 'Foundations', icon: 'droplet', blurb: 'Colours, type, article text, space, shadows, icons, motion & easing, states & focus, breakpoints, contrast, numbers & dates', subs: [
+    ['colors', 'Colours'], ['type', 'Typography'], ['prose', 'Article text'], ['spacing', 'Spacing & radius'], ['shadows', 'Shadows'], ['icons', 'Icons'], ['motion', 'Motion & easing'], ['states', 'States & focus'], ['layout', 'Breakpoints & grid'], ['contrast', 'Contrast checker'], ['format', 'Numbers & dates'],
   ] },
   { group: 'Animate', id: 'motion', label: 'Motion', icon: 'sparkle', blurb: 'Every animation helper: text effects, scroll reveal, hover, feedback…', subs: [
     ['indicator', 'Stretchy indicator'], ['swap', 'Page transition'], ['text', 'Text reveal'], ['typewriter', 'Typewriter'], ['rotator', 'Word rotator'], ['shine', 'Shine text'], ['highlight', 'Highlighter'], ['reveal', 'Scroll reveal'],
@@ -32,9 +32,9 @@ export const SECTIONS = [
     ['meter', 'Meter'], ['ring', 'Ring'], ['steps', 'Steps'], ['wizard', 'Wizard'], ['skeleton', 'Skeleton'], ['spinner', 'Spinner'], ['typing', 'Typing indicator'], ['alert', 'Alert & banner'],
     ['tracker', 'Status tracker'], ['segbar', 'Segmented progress'], ['completeness', 'Profile completeness'], ['goal', 'Goal & budget bar'], ['bgtask', 'Background task'], ['uploadq', 'Upload queue'], ['usage', 'Usage bar'], ['timeleft', 'Time left'],
   ] },
-  { group: 'Components', id: 'market', label: 'Marketplace & ads', icon: 'store', blurb: 'Listing cards and feed, filters, saved search, compare tray, reviews, seller badge, share, report, photos, price summary, book bar, make an offer, booking request, inspection pins, ad slots, boost, ad booking, slot bid, ad stats', subs: [
+  { group: 'Components', id: 'market', label: 'Marketplace & ads', icon: 'store', blurb: 'Listing cards and feed, filters, saved search, compare tray, reviews, seller badge, share, report, photos, price summary, book bar, make an offer, booking request, booking email, inspection pins, ad slots, boost, ad booking, slot bid, ad stats', subs: [
     ['listing', 'Listing card'], ['feed', 'Listings with ads'], ['filters', 'Filter bar'], ['savedsearch', 'Saved search'], ['comparetray', 'Compare tray'], ['reviews', 'Review summary'], ['seller', 'Seller badge'], ['share', 'Share button'], ['report', 'Report listing'], ['photos', 'Photo order'],
-    ['price', 'Price summary'], ['bookbar', 'Book bar'], ['offer', 'Make an offer'], ['request', 'Booking request'], ['inspect', 'Inspection pins'], ['adslot', 'Ad slot'], ['boost', 'Boost a listing'], ['adbook', 'Ad booking'], ['slotbid', 'Slot bid'], ['adstats', 'Ad stats'],
+    ['price', 'Price summary'], ['bookbar', 'Book bar'], ['offer', 'Make an offer'], ['request', 'Booking request'], ['email', 'Booking email'], ['inspect', 'Inspection pins'], ['adslot', 'Ad slot'], ['boost', 'Boost a listing'], ['adbook', 'Ad booking'], ['slotbid', 'Slot bid'], ['adstats', 'Ad stats'],
   ] },
   { group: 'Build', id: 'overlays', label: 'Overlays', icon: 'window', blurb: 'Things that pop up', subs: [
     ['tooltip', 'Tooltip'], ['popover', 'Popover & menu'], ['contextmenu', 'Context menu'], ['modal', 'Modal'], ['drawer', 'Drawer'], ['toast', 'Toast'], ['cookie', 'Cookie banner'], ['loadbar', 'Loading bar'], ['palette', 'Command palette'], ['tour', 'Product tour'], ['lightbox', 'Lightbox'], ['hovercard', 'Hover card'],

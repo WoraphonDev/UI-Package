@@ -32,10 +32,15 @@ const APPS = [
   ['components: bindAll (wires every control)', "import { bindAll } from '@gecko-ui-kit/components'; bindAll(document);", 34_000],
   ['components: hydrate() (before any piece loads)', "import { hydrate } from '@gecko-ui-kit/components'; hydrate(document);", 6_000, { split: true }],
   ['components: img() + a loader', "import { img, setImageLoader, loaders } from '@gecko-ui-kit/components'; setImageLoader(loaders.cloudflare()); console.log(img({ src: '/a.jpg', width: 400 }));", 2_500],
+  ['components: email()', "import { email } from '@gecko-ui-kit/components'; console.log(email({ title: 'Hi', blocks: [{ rows: [['a', 'b']] }, { button: { label: 'Go', href: 'https://x.y' } }] }).html);", 3_000],
+  ['components: format', "import { format } from '@gecko-ui-kit/components'; console.log(format.money(1), format.date(0), format.relative(0), format.duration(1), format.list([]));", 2_000],
+  ['components: html``', "import { html, raw } from '@gecko-ui-kit/components'; console.log(String(html`<b>${location.hash}</b>${raw('<i></i>')}`));", 1_000],
   ['components: metaTags + schema', "import { metaTags, setMeta, schema } from '@gecko-ui-kit/components'; setMeta({}); console.log(metaTags({ jsonld: schema.product({}) }));", 4_000],
   ['motion: one helper', "import { rise } from '@gecko-ui-kit/motion'; rise('.x');", 1_500],
   ['icons: icon()', "import { icon } from '@gecko-ui-kit/icons'; console.log(icon('star'));", 6_000],
+  ['icons: sprite of 6', "import { iconSprite, setIconMode, icon } from '@gecko-ui-kit/icons'; setIconMode('sprite'); console.log(iconSprite(['star','heart','pin','search','check','close']), icon('star'));", 6_000],
   ['overlays: toast', "import { toast } from '@gecko-ui-kit/overlays'; toast('Saved');", 40_000],
+  ['shell/server: renderShell', "import { renderShell } from '@gecko-ui-kit/shell/server'; console.log(renderShell({ pages: { home: { title: 'Home' } } }, '/').html);", 14_000],
   ['shell: createShell', "import { createShell } from '@gecko-ui-kit/shell'; createShell({});", 52_000],
 ];
 /** Split CSS: core.css, and any one piece file. */

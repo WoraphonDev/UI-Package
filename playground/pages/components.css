@@ -1047,3 +1047,6 @@
 .im-demo__who { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .im-demo__who li { display: flex; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: var(--gk-r-sm); background: var(--gk-bg-2); }
 @media (max-width: 760px) { .im-demo { grid-template-columns: minmax(0, 1fr); } }
+
+/* Marketplace → Booking email: the email in a frame, as a mail app shows it */
+.em-demo { display: block; width: 100%; min-height: 300px; border: 0; border-radius: var(--gk-r-md, 12px); background: #f3f4f6; }

@@ -28,6 +28,23 @@ export const PATHS: Record<string, string>;
 export const ICONS: string[];
 /** Add or replace an icon: register('rocket', '<path d="…"/>'). */
 export function register(name: string, paths: string): void;
+/** How icon() draws: 'inline' (default, each icon carries its paths) or 'sprite' (a <use> pointing at iconSprite()). */
+export type IconMode = 'inline' | 'sprite';
+export interface IconModeOptions {
+  /** Sprite mode only: point at a sprite file on the same site ('/icons.svg', made by saving iconSprite()) instead of
+      a sprite inside the page. The browser downloads it once and keeps it for every page. */
+  url?: string;
+}
+/** Switch icon() between inline SVG (default) and sprite mode. In sprite mode put iconSprite() once in the page
+    (or save it as a file and pass { url }). */
+export function setIconMode(mode: IconMode, options?: IconModeOptions): void;
+/** The current mode set by setIconMode() ('inline' by default). */
+export function getIconMode(): IconMode;
+/** The id of an icon's <symbol> in the sprite: iconId('search') → 'gk-i-search' (unknown names → 'gk-i-sparkle'). */
+export function iconId(name: IconName): string;
+/** One hidden <svg> with each icon once as a <symbol>; put it once near the top of <body>.
+    names: only these icons (smaller); leave out for every icon, including ones added with register(). */
+export function iconSprite(names?: readonly IconName[]): string;
 /** Inline SVG string: icon('check'), icon('bell', 'big', { size: 20 }). Unknown names fall back to 'sparkle'. */
 export function icon(name: IconName, cls?: string, options?: IconOptions): string;
 export default icon;

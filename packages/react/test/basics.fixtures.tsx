@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  Button, IconButton, Spinner, Img, Tag, Badge, Avatar, AvatarGroup, Cell, Card, CardHead, Kpi, Empty, Table,
+  Button, IconButton, Spinner, Img, IconSprite, Tag, Badge, Avatar, AvatarGroup, Cell, Card, CardHead, Kpi, Empty, Table,
   Meter, Ring, Steps, Bars, Field, Input, Textarea, JsonLd, toNextMetadata,
 } from '@gecko-ui-kit/react';
 import { schema } from '@gecko-ui-kit/components';
@@ -110,6 +110,21 @@ export default [
       if (!b.matches('.gk-img.extra') || b.getAttribute('loading') !== 'eager' || b.getAttribute('fetchpriority') !== 'high') return 'priority not applied';
       if (!b.getAttribute('srcset')?.includes('/playground/assets/gecko-ui-kit-demo.jpg?b&w=800 800w') || b.getAttribute('sizes') !== '(max-width: 400px) 100vw, 400px') return 'loader srcset wrong: ' + b.getAttribute('srcset') + ' | ' + b.getAttribute('sizes');
       if (b.style.aspectRatio.replace(/\s/g, '') !== '4/3' || b.style.objectFit !== 'cover' || !b.style.background) return 'ratio / fit / placeholder not applied';
+    },
+  },
+  {
+    name: 'IconSprite',
+    render: () => <>
+      <IconSprite names={['pin', 'star']} />
+      <svg className="gk-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><use href="#gk-i-pin" /></svg>
+    </>,
+    check: (root, t) => {
+      const sprite = t.$$<SVGSVGElement>('svg[aria-hidden="true"]')[0];
+      const ids = [...sprite.querySelectorAll('symbol')].map((s) => s.id);
+      if (ids.join() !== 'gk-i-pin,gk-i-star,gk-i-sparkle') return 'symbols differ from iconSprite(): ' + ids.join();
+      if (!sprite.querySelector('#gk-i-pin path') || sprite.getBoundingClientRect().width !== 0) return 'sprite should hold the paths and take no space';
+      const use = t.$<SVGUseElement>('svg.gk-ico use');
+      if (!use || !(use.getBBox().width > 0)) return '<use href="#gk-i-pin"> draws nothing';
     },
   },
   {

@@ -4,6 +4,7 @@
 import { defineComponent, ref, computed, watch, onMounted, onUpdated, onBeforeUnmount, withDirectives, vModelText, normalizeClass } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
+import { iconSprite } from '@gecko-ui-kit/icons';
 import { h, B, ANY, iconNode, useMotion, useModel, modelProps, slotOr, hasContent } from './core.js';
 
 const has = (x) => x != null && x !== false && x !== '';
@@ -498,5 +499,25 @@ export const Img = defineComponent({
         ...(props.priority ? { loading: 'eager', fetchpriority: 'high' } : { loading: 'lazy', decoding: 'async' }),
       });
     };
+  },
+});
+
+/* ---------- icon sprite ---------- */
+const SPRITE_STYLE = { position: 'absolute', width: 0, height: 0, overflow: 'hidden' };
+/** The <symbol>s of iconSprite(names), without the outer <svg>. */
+const spriteSymbols = (names) => { const s = iconSprite(names); return s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>')); };
+/**
+ * <IconSprite :names="['search', 'pin']" /> once near the top of the page: each icon once, as a hidden <symbol>.
+ * With setIconMode('sprite') from @gecko-ui-kit/icons, the icons the vanilla pieces draw point at it (<use href="#gk-i-pin"/>).
+ * Leave names out for every icon.
+ */
+export const IconSprite = defineComponent({
+  name: 'IconSprite',
+  props: { names: Array },
+  setup(props) {
+    return () => h('svg', {
+      xmlns: 'http://www.w3.org/2000/svg', 'aria-hidden': 'true', focusable: 'false', style: SPRITE_STYLE,
+      innerHTML: spriteSymbols(props.names),
+    });
   },
 });

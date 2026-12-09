@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/tokens",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Design tokens (colours, type, radius, weights, shadows) as --gk- CSS variables, light and dark, plus a reset scoped to Gecko pieces.",
   "keywords": [
     "vanilla-js",
@@ -25,6 +25,7 @@
     "./tokens.css": "./tokens.css",
     "./base.css": "./base.css",
     "./page.css": "./page.css",
+    "./prose.css": "./prose.css",
     "./style.css": "./style.css"
   },
   "files": [

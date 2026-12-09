@@ -93,6 +93,20 @@ setLocale('th', th, thOverlays, thShell)   // also sets <html lang="th">; dates 
 - A component's own `words` prop still wins. `addWords({ shell: { more: '…' } })` changes a few; `getLocale()` reads it.
 - Components already on screen keep their words until they draw again; switch before the app renders.
 
+## Numbers & dates: `format`
+The same formatters as `@gecko-ui-kit/components`, following `setLocale()` (Thai: พ.ศ. years). They run on the server
+and in the browser alike, so Vue pages hydrate without a mismatch:
+```js
+import { format } from '@gecko-ui-kit/vue'
+
+format.money(1290, { currency: 'THB' })   // "฿1,290.00"
+format.date('2026-12-09')               // "9 ธ.ค. 2569" after setLocale('th')
+format.relative(review.at)              // "3 days ago"
+format.range(start, end)                // "9–12 ธ.ค. 2569"
+```
+Text you put in Vue components is escaped by Vue; for HTML strings you build yourself, use `html` from
+`@gecko-ui-kit/components` (see its README, "Safe HTML").
+
 ## Images: `<Img>` and an image loader
 ```vue
 <script setup>
@@ -104,6 +118,29 @@ setImageLoader(loaders.cloudflare())       // once, e.g. in a Nuxt plugin (listi
 ```
 The same props as `img()` from components. Already using `@nuxt/image`? Keep it for your own photos; set the loader
 anyway so the kit's cards use your image service.
+
+## Icon sprite: `<IconSprite>`
+Pages with many icons can draw each icon once and point at it. Turn sprite mode on (icons package) and put
+`<IconSprite>` once near the top of the page:
+```vue
+<script setup>
+import { setIconMode } from '@gecko-ui-kit/icons'
+import { IconSprite } from '@gecko-ui-kit/vue'
+setIconMode('sprite')                      // once, e.g. in a Nuxt plugin (server and browser)
+</script>
+
+<IconSprite :names="['pin', 'chevL', 'chevR', 'heart']" />   <!-- in app.vue; leave names out for every icon -->
+```
+The icons the kit's built pieces draw (listing cards, menus…) then become `<use href="#gk-i-pin"/>`. The `<Icon>`
+component keeps drawing inline. Measured numbers and the sprite-file option are in the icons README.
+
+## Emails
+`email()` builds a booking email for Gmail, Outlook and phones (see the components README, "Emails"). Call it in a Nuxt
+server route (`server/api/…`):
+```js
+import { email } from '@gecko-ui-kit/vue'
+const { html, text } = email({ title: 'Booking confirmed', blocks: [/* … */] })
+```
 
 ## SEO: page metadata and JSON-LD (Nuxt)
 ```vue

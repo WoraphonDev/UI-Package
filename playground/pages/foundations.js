@@ -1,5 +1,5 @@
 /* Foundations pages. Each key is a sub-page id from nav.js. See kit.js for the definition format. */
-import { ICONS } from '@gecko-ui-kit/icons';
+import { ICONS, iconSprite, setIconMode, getIconMode } from '@gecko-ui-kit/icons';
 import { M, C, O, icon, esc } from '../kit.js';
 
 /* ---------------- shared helpers ---------------- */
@@ -112,7 +112,50 @@ const applyBox = (stage, c) => {
 const HOVER = { '--gk-shadow-1': '--gk-shadow-2', '--gk-shadow-2': '--gk-shadow-3', '--gk-shadow-3': '--gk-shadow-3' };
 const SHADOWS = [['--gk-shadow-1', 'Resting', 'Cards and inputs sitting on the page.'], ['--gk-shadow-2', 'Raised', 'Hover states, popovers and menus.'], ['--gk-shadow-3', 'Floating', 'Modals, drawers and toasts above everything.']];
 
+/* ---------------- article text ---------------- */
+const PROSE = {
+  en: `<h2>Before you pick up the bike</h2>
+<p>Most trips start the same way: a quick check of the papers, a walk around the bike, and a few minutes to learn the controls. It takes about <strong>ten minutes</strong>, and it saves you trouble on the road.</p>
+<h3>What to bring</h3>
+<ul>
+  <li>A driving licence that covers the bike you booked</li>
+  <li>The card you paid with, for the deposit</li>
+  <li>Your booking code, like <code>BK-2048</code></li>
+</ul>
+<blockquote><p>Take photos of every scratch before you leave. Ten seconds now can save a long talk later.</p><cite>Shop tip</cite></blockquote>
+<h3>Prices at a glance</h3>
+<table><thead><tr><th>Bike</th><th>Per day</th><th>Deposit</th></tr></thead>
+<tbody><tr><td>Scooter 125</td><td>250</td><td>2,000</td></tr><tr><td>Touring 500</td><td>900</td><td>10,000</td></tr></tbody></table>
+<hr>
+<p>Questions? Read the <a href="#help">help pages</a> or message the shop from your booking.</p>`,
+  th: `<h2>ก่อนรับรถ</h2>
+<p>ทุกทริปเริ่มแบบเดียวกัน: ตรวจเอกสาร เดินดูรอบคัน และใช้เวลาสักครู่ทำความรู้จักปุ่มต่าง ๆ ใช้เวลาประมาณ <strong>สิบนาที</strong> แต่ช่วยให้เดินทางได้สบายใจขึ้นมาก</p>
+<h3>สิ่งที่ต้องเตรียม</h3>
+<ul>
+  <li>ใบขับขี่ที่ตรงกับประเภทรถที่จอง</li>
+  <li>บัตรที่ใช้ชำระเงิน สำหรับค่ามัดจำ</li>
+  <li>รหัสการจอง เช่น <code>BK-2048</code></li>
+</ul>
+<blockquote><p>ถ่ายรูปรอยขีดข่วนทุกจุดก่อนออกเดินทาง สิบวินาทีตอนนี้ช่วยประหยัดเวลาคุยกันทีหลังได้เยอะ</p><cite>เคล็ดลับจากร้าน</cite></blockquote>
+<h3>ราคาโดยสรุป</h3>
+<table><thead><tr><th>รถ</th><th>ต่อวัน</th><th>มัดจำ</th></tr></thead>
+<tbody><tr><td>สกูตเตอร์ 125</td><td>250</td><td>2,000</td></tr><tr><td>ทัวร์ริ่ง 500</td><td>900</td><td>10,000</td></tr></tbody></table>
+<hr>
+<p>มีคำถาม? อ่าน<a href="#help">หน้าช่วยเหลือ</a> หรือส่งข้อความหาร้านจากหน้าการจองของคุณ</p>`,
+};
+const proseClass = (c) => `gk-prose${c.size === 'md' ? '' : ' gk-prose--' + c.size}`;
+
 /* ---------------- icons ---------------- */
+/** The sprite demo: 24 rows with the same 4 icons, drawn inline or pointing at a sprite. */
+const SPRITE_ICONS = ['pin', 'star', 'heart', 'calendar'];
+const spriteRows = (mode) => {
+  const was = getIconMode();
+  setIconMode(mode); // only while building this string; the rest of the playground stays inline
+  const rows = Array.from({ length: 24 }, (_, i) => `<li class="fd-sprow">${icon('pin')}<span>Place ${i + 1}</span>${icon('star')}${icon('heart')}${icon('calendar')}</li>`).join('');
+  setIconMode(was);
+  return `<ul class="fd-sprows">${rows}</ul>`;
+};
+const kB = (s) => (new Blob([s]).size / 1024).toFixed(1) + ' kB';
 const applyIcons = (stage, c) => {
   const grid = stage.querySelector('.fd-icons'); if (!grid) return;
   grid.style.setProperty('--fd-size', `${c.size}px`);
@@ -651,6 +694,49 @@ lift(document)   // every [data-lift] rises on hover (mouse and trackpad only)
     ],
   },
 
+  /* ================= Article text ================= */
+  prose: {
+    title: 'Article text',
+    lead: 'For long text you do not build piece by piece: help pages, terms, a listing\'s description, HTML from a CMS or Markdown. Put <code>gk-prose</code> on the box around it, and the plain tags inside get calm, readable spacing.',
+    examples: [
+      {
+        title: 'An article',
+        desc: 'Headings, paragraphs, lists, links, a quote, code, a table and a divider. Thai text gets taller lines for its vowel and tone marks. Lines stop at about 68 characters.',
+        stage: { height: 520, center: false, dots: false },
+        controls: [
+          { type: 'seg', key: 'size', label: 'Size', options: [['sm', 'Small'], ['md', 'Normal'], ['lg', 'Large']], value: 'md' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['en', 'English'], ['th', 'ไทย']], value: 'en' },
+          { type: 'seg', key: 'width', label: 'Line length', options: [['68ch', 'Easy to read'], ['none', 'Full width']], value: '68ch' },
+        ],
+        html: (c) => `<div class="fd-prose"><article class="${proseClass(c)}" lang="${c.lang}"${c.width === 'none' ? ' style="--gk-prose-measure:none"' : ''}>${PROSE[c.lang]}</article></div>`,
+        mount: (stage) => { M.rise(stage.querySelectorAll('.gk-prose > *'), { stagger: 0.03, y: 10 }); },
+        code: (c) => [
+          { label: 'HTML', lang: 'html', code: `<article class="${proseClass(c)}" lang="${c.lang}">
+  <h2>${c.lang === 'th' ? 'ก่อนรับรถ' : 'Before you pick up the bike'}</h2>
+  <p>${c.lang === 'th' ? 'ทุกทริปเริ่มแบบเดียวกัน …' : 'Most trips start the same way …'}</p>
+  <ul><li>…</li></ul>
+  <blockquote><p>…</p><cite>…</cite></blockquote>
+  <table>…</table>
+</article>` },
+          { label: 'JS', lang: 'js', code: `import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/tokens/prose.css'   // only pages with long text need it
+
+// HTML from your CMS or Markdown: clean it first, gk-prose only styles it
+article.innerHTML = cleanHtml` },
+          { label: 'CSS', lang: 'css', code: c.width === 'none' ? `/* full width: no line limit */
+.gk-prose { --gk-prose-measure: none; }` : `/* lines stop at about 68 characters (the default) */
+.gk-prose { --gk-prose-measure: 68ch; }` },
+        ],
+      },
+    ],
+    api: [
+      ['.gk-prose', 'Styles the plain tags inside: <code>h1</code>–<code>h6</code>, <code>p</code>, lists, links, <code>blockquote</code>, <code>code</code> / <code>pre</code>, tables (they scroll inside themselves on phones), images, <code>figure</code>, <code>hr</code>.'],
+      ['.gk-prose--sm / .gk-prose--lg', 'Smaller (14px) or larger (18px) text. The default is 16px.'],
+      ['lang="th"', 'On <code>&lt;html&gt;</code>, the article or a paragraph: taller lines (1.9 instead of 1.75) so Thai marks above and below have room.'],
+      ['--gk-prose-measure', 'Longest line (<code>68ch</code>); <code>none</code> for full width. Also <code>--gk-prose-fs</code>, <code>--gk-prose-lh</code>, <code>--gk-prose-lh-th</code>, <code>--gk-prose-gap</code>, <code>--gk-prose-mono</code>.'],
+    ],
+  },
+
   /* ================= Icons ================= */
   icons: {
     title: 'Icons',
@@ -702,11 +788,57 @@ register('rocket', '<path d="M5 19l4-4M14 4c4 0 6 2 6 6l-7 7-6-6z"/>')` },
 .danger { color: var(--gk-bad); }` },
         ],
       },
+      {
+        title: 'Inline or sprite',
+        desc: 'Inline (the default) puts every icon\'s drawing into the page each time. Sprite mode writes each icon once and points at it, so a page with many repeated icons has less HTML.',
+        stage: { height: 360, center: false },
+        controls: [
+          { type: 'seg', key: 'mode', label: 'Mode', options: [['inline', 'Inline'], ['sprite', 'Sprite']], value: 'inline' },
+          { type: 'seg', key: 'set', label: 'Sprite holds', options: [['used', 'Icons used'], ['all', 'Every icon']], value: 'used' },
+        ],
+        html: (c) => {
+          const sprite = c.mode === 'sprite' ? iconSprite(c.set === 'all' ? undefined : SPRITE_ICONS) : '';
+          const page = sprite + spriteRows(c.mode);
+          const other = c.mode === 'sprite' ? spriteRows('inline') : iconSprite(c.set === 'all' ? undefined : SPRITE_ICONS) + spriteRows('sprite');
+          return `<div class="fd-sprite">
+            <p class="fd-sprite__sum"><b>${kB(page)}</b> of HTML for these 24 rows <small>(${c.mode === 'sprite' ? 'inline' : 'sprite'} would be ${kB(other)})</small></p>
+            ${page}
+          </div>`;
+        },
+        code: (c) => c.mode === 'inline' ? [
+          { label: 'JS', lang: 'js', code: `import { icon } from '@gecko-ui-kit/icons'
+
+// inline (the default): every icon carries its own drawing
+row.innerHTML = icon('pin') + '<span>Place 1</span>' + icon('star')
+
+// to switch to a sprite: setIconMode('sprite') and put iconSprite(${c.set === 'all' ? '' : JSON.stringify(SPRITE_ICONS).replace(/"/g, "'").replace(/,/g, ', ')}) in the page once` },
+          { label: 'HTML', lang: 'html', code: `<svg class="gk-ico" viewBox="0 0 24 24" …><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/></svg>` },
+        ] : [
+          { label: 'JS', lang: 'js', code: `import { icon, iconSprite, setIconMode } from '@gecko-ui-kit/icons'
+
+setIconMode('sprite')   // once, before drawing (on the server too)
+// each icon once, at the top of <body>
+document.body.insertAdjacentHTML('afterbegin', iconSprite(${c.set === 'all' ? '' : JSON.stringify(SPRITE_ICONS).replace(/"/g, "'").replace(/,/g, ', ')}))
+
+row.innerHTML = icon('pin') + '<span>Place 1</span>' + icon('star')` },
+          { label: 'HTML', lang: 'html', code: `<!-- once in the page -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden">
+  <symbol id="gk-i-pin" viewBox="0 0 24 24">…</symbol>${c.set === 'all' ? `
+  … one <symbol> for every icon (${ICONS.length})` : `
+  <symbol id="gk-i-star" viewBox="0 0 24 24">…</symbol> …`}
+</svg>
+
+<!-- each icon -->
+<svg class="gk-ico" viewBox="0 0 24 24" …><use href="#gk-i-pin"/></svg>` },
+        ],
+      },
     ],
     api: [
       ['icon(name, cls, { stroke })', 'Returns the SVG as a string. <code>cls</code> adds a class; <code>stroke</code> sets the line width (default <code>1.7</code>). Unknown names show the sparkle icon.'],
       ['ICONS', 'An array with every icon name.'],
       ['register(name, paths)', 'Add a new icon or replace one. <code>paths</code> is the SVG inside, like <code>\'&lt;path d="…"/&gt;\'</code>.'],
+      ['setIconMode(mode, { url })', '<code>\'inline\'</code> (default) or <code>\'sprite\'</code>: every later <code>icon()</code> points at the sprite with <code>&lt;use href="#gk-i-name"/&gt;</code>. With <code>url</code> it points at a sprite file on the same site instead (<code>/icons.svg#gk-i-name</code>), cached once for every page.'],
+      ['iconSprite(names)', 'One hidden SVG with each icon once. Put it once at the top of <code>&lt;body&gt;</code>, or save it as the sprite file. Leave <code>names</code> out for every icon.'],
     ],
   },
   /* ================= Motion & easing ================= */

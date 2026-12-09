@@ -18,4 +18,7 @@ export * from './src/seo.js';
 export { setLocale, getLocale, addWords } from '@gecko-ui-kit/motion';
 /** one image CDN for every photo: setImageLoader(loaders.cloudflare()) — see the README, "Images" */
 export { setImageLoader, loaders } from '@gecko-ui-kit/components';
+/** money, numbers, dates, "3 days ago"… that follow setLocale(): format.money(1290), format.date(d) — see the README, "Numbers & dates" */
+export { format } from '@gecko-ui-kit/components';
+export { email, EMAIL_THEME } from '@gecko-ui-kit/components';   // booking emails, on the server (README "Emails")
 export * from './src/plugin.js';

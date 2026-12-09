@@ -109,6 +109,78 @@ head.insertAdjacentHTML('beforeend', imgPreload({ src: '/photos/cb500x.jpg', wid
 - `imgSrc(src, { widths, sizes })` gives `src srcset sizes` for your own `<img>`; `imgSet()` the plain values for JS.
 - Runs on a server too (no `window`).
 
+## Emails: `email()`
+A whole email (booking confirmed, reminder, receipt) as one HTML string that looks right in Gmail, Outlook, Apple Mail and
+phone mail apps: tables and inline styles, a 600 px column, a button Outlook can draw. Every text is escaped. Run it on
+your server where you send the mail, and send both parts.
+```js
+import { email } from '@gecko-ui-kit/components'
+
+const { html, text } = email({
+  brand: { name: 'Example Rentals', logo: 'https://example.com/logo.png', href: 'https://example.com' },
+  preheader: 'Your bike is booked for 12–15 Dec',      // the grey line after the subject
+  title: 'Booking confirmed',
+  intro: `Hi ${guest.name}, your booking is confirmed.`,
+  blocks: [
+    { image: { src: 'https://example.com/photos/cb500x.jpg', alt: 'Honda CB500X', width: 1200, height: 630 } },
+    { rows: [['Pick up', 'Fri 12 Dec, 10:00'], ['Return', 'Mon 15 Dec, 10:00']] },
+    { total: ['Total paid', '฿1,950'] },
+    { button: { label: 'View booking', href: 'https://example.com/b/123' } },
+    { note: 'Bring your driving licence.' },
+  ],
+  footer: 'Example Rentals · 12 Nimman Rd, Chiang Mai',
+  lang: 'th',
+  theme: { accent: '#0f9f6e' },                        // plain colours: mail apps cannot read CSS variables
+})
+await mailer.send({ to, subject: 'Booking confirmed', html, text })
+```
+Other blocks: `'a paragraph'`, `{ heading }`, `{ divider: true }`, `{ html, text }` (your own markup, not escaped).
+Pictures and links must be full `https://` addresses; `javascript:` links are dropped.
+
+## Numbers & dates: `format`
+One set of formatters for the whole app. They follow `setLocale()`, so your own text matches the kit's pieces;
+before `setLocale()` they use English (the same on a server and in the browser). Thai writes Buddhist years (พ.ศ.).
+```js
+import { format } from '@gecko-ui-kit/components'
+
+format.money(1290)                              // "฿1,290.00" in Thai · "1,290" in English (give a currency)
+format.money(1290, { currency: 'THB', decimals: 0 })
+format.number(1234567, { compact: true })       // "1.2M"
+format.percent(0.256)                           // "26%"
+format.date('2026-12-09')                       // "9 ธ.ค. 2569" · "Dec 9, 2026"
+format.date('2026-12-09', { calendar: 'gregory', style: 'long' })   // Thai with 2026
+format.date(order.at, { time: true })           // date and time
+format.time(order.at)                           // "14:30"
+format.range('2026-12-09', '2026-12-12')        // "9–12 ธ.ค. 2569"
+format.relative(msg.at)                         // "3 วันที่ผ่านมา" · "3 days ago" · "in 2 hours"
+format.duration(150 * 60e3)                     // "2 hours, 30 minutes"
+format.bytes(1536)                              // "1.5 kB" · "1,5 кБ"
+format.list(['Helmet', 'Rain coat', 'Lock'])    // "Helmet, Rain coat, and Lock"
+```
+- Every function takes `{ locale }` to change the language for one call.
+- `'YYYY-MM-DD'` is a day: it never moves a day because of the time zone. Times use the browser's zone, or `{ timeZone }`.
+- Intl objects are made once per language and options, so long lists stay fast.
+
+## Safe HTML: `html` and `raw()`
+Names, messages and reviews come from users. Put them into HTML through `html`, which escapes every value:
+```js
+import { html, raw, esc } from '@gecko-ui-kit/components'
+import { icon } from '@gecko-ui-kit/icons'
+
+el.innerHTML = html`<p><b>${user.name}</b> ${raw(icon('star'))}</p>`
+card({ title: html`Bookings for ${user.name}`, body: html`<ul>${items.map((t) => html`<li>${t}</li>`)}</ul>` })
+modal({ title: esc(user.name), body: html`<p>${review.text}</p>` })
+```
+- `${value}` is escaped; `raw(markup)` and nested `html` go in as they are. Arrays join; `null`, `undefined` and `false` write nothing.
+- Never put user text in `raw()`.
+- **Text options** are escaped by the kit: labels, names, titles and texts of the pieces you build on an element
+  (`listingCard`, `chat`, `notifications`, `reviewSummary`, `kanban`, `tracker`…), and `tag()`, `cell()`, `tabs()`,
+  `chips()`, `seg()`, `select()`, `input()`, `steps()`. Their `html` / `titleHtml` options take your own HTML.
+- **HTML options** are written as they are: `btn(label)`, `card({ title, sub, right, body })`, `chead()`, `kpi()`,
+  `empty()`, `field()`, the `body` of `swipeItem()`, an `attrs` string; in overlays, `toast(text)`, `popover(html)`
+  and the `title`, `sub`, `body`, `foot` of `modal()`, `drawer()` and `confirm()`; in the shell, a page head's `sub`,
+  `eyebrow` and `actions`. Pass user text to them through `esc()` or `html`.
+
 ## SEO: meta tags and JSON-LD
 The `<head>` tags that search engines and chat apps (LINE, Facebook, WhatsApp, X) read, and structured data so a
 search result can show a price and stars. Write them on the server when you can:

@@ -46,8 +46,8 @@ export interface BtnOptions {
   type?: 'button' | 'submit' | 'reset';
   attrs?: Attrs;
 }
-/** btn('Save', { variant: 'primary', size: 'sm', icon: 'check' }) */
-export function btn(label: string, options?: BtnOptions): string;
+/** btn('Save', { variant: 'primary', size: 'sm', icon: 'check' }). label is HTML: pass user text through esc() or html``. */
+export function btn(label: Html, options?: BtnOptions): string;
 /** A round icon button; label is its aria-label. */
 export function iconBtn(icon: IconName, label: string, options?: { size?: '' | 'sm' | 'lg'; cls?: string; attrs?: Attrs }): string;
 /** tag('Active', 'good'|'warn'|'bad'|'accent'|'plain', dot = true) */
@@ -61,12 +61,14 @@ export function initials(name?: string): string;
 export function avs(people: Person[], max?: number): string;
 /** Avatar + name + a small line. */
 export function cell(person: Person | null | undefined, sub?: string): string;
-export interface CardOptions { title?: string; sub?: string; right?: string; body?: string; flush?: boolean; lift?: boolean; cls?: string }
+/** title, sub, right and body are HTML: pass user text through esc() or html``. */
+export interface CardOptions { title?: Html; sub?: Html; right?: Html; body?: Html; flush?: boolean; lift?: boolean; cls?: string }
 /** card({ title, sub, right, body, flush, lift }) */
 export function card(options?: CardOptions): string;
-/** A card head: title, sub and something on the right. */
-export function chead(title: string, sub?: string, right?: string): string;
-export function kpi(label: string, value: string | number, sub?: string, cls?: string): string;
+/** A card head: title, sub and something on the right (all HTML). */
+export function chead(title: Html, sub?: Html, right?: Html): string;
+/** A figure with a label (all HTML). */
+export function kpi(label: Html, value: Html | number, sub?: Html, cls?: string): string;
 /** A number that counts up when animateBits / countAll runs: num(1234, '฿', '', 0) */
 export function num(value: number, pre?: string, suf?: string, decimals?: number): string;
 /** One option of seg(), tabs() or chips(): [id, label, icon?, count?] or a plain id. */
@@ -83,14 +85,14 @@ export function meter(f: number, tone?: '' | 'good' | 'warn' | 'bad'): string;
 export function ring(f: number, size?: number, stroke?: number, label?: string): string;
 /** Numbered steps; `now` is the current one (0-based). */
 export function steps(labels: string[], now: number): string;
-/** An empty state: icon, title, text and an action (HTML). */
-export function empty(icon: IconName, title: string, body?: string, action?: string): string;
+/** An empty state: icon, title, text and an action (title, body and action are HTML). */
+export function empty(icon: IconName, title: Html, body?: Html, action?: Html): string;
 /** tabs([['a','Overview'], ['b','Activity', 3]], 'a') — bindTabs makes the line follow. */
 export function tabs(items: Array<[id: string, label: string, count?: number]>, value: string, options?: { name?: string }): string;
 /** Chips you press; multi: several at once (value is then an array). */
 export function chips(items: Choice[], value: string | string[], options?: { name?: string; multi?: boolean }): string;
-/** A label around a control, with a hint under it. */
-export function field(label: string, control: string, hint?: string): string;
+/** A label around a control, with a hint under it (all HTML). */
+export function field(label: Html, control: Html, hint?: Html): string;
 export function input(options?: { value?: string | number; placeholder?: string; type?: string; a?: Attrs }): string;
 export function select(options: Array<string | [id: string, label: string]>, value?: string, attrs?: Attrs): string;
 /** Slider with a filled track (bindRanges keeps the fill in step). */
@@ -3319,6 +3321,39 @@ export function imgSet(src: string, options?: ImgSetOptions): { src: string; src
 /** <link rel="preload"> for the page's main photo, for <head>. */
 export function imgPreload(options: ImgOptions | string): string;
 
+// ---- email (booking confirmed, receipt…: tables + inline styles for Gmail, Outlook, phone mail apps) ----
+export interface EmailTheme {
+  accent?: string; accentInk?: string; ink?: string; ink2?: string; muted?: string;
+  line?: string; bg?: string; card?: string; soft?: string; good?: string; radius?: number; font?: string;
+}
+/** One part of the email body. Texts are escaped; `{ html }` is your own markup, written as it is. */
+export type EmailBlock =
+  | string | null | false | undefined
+  | { text: string }
+  | { heading: string }
+  | { note: string }
+  | { divider: true }
+  | { rows: Array<[string, string | number]> }
+  | { total: [string, string | number] }
+  | { button: { label: string; href: string; color?: string; block?: boolean } }
+  | { image: { src: string; alt?: string; width?: number; height?: number } }
+  | { html: string; text?: string };
+export interface EmailOptions {
+  brand?: { name?: string; logo?: string; logoHeight?: number; href?: string };
+  /** The grey line mail apps show after the subject. */
+  preheader?: string;
+  title?: string;
+  intro?: string;
+  blocks?: EmailBlock[];
+  footer?: string;
+  lang?: string;
+  dir?: 'ltr' | 'rtl';
+  theme?: EmailTheme;
+}
+/** The whole email: send `html` and `text` together (multipart). Runs on a server. */
+export function email(options?: EmailOptions): { html: string; text: string };
+export const EMAIL_THEME: Required<EmailTheme>;
+
 /* ---------- SEO (src/seo.js) ---------- */
 
 /** A schema.org object for JSON-LD (what schema.* returns, or your own). */
@@ -3417,4 +3452,54 @@ export const schema: {
   faq(items: Array<[string, string] | { q?: string; a?: string; question?: string; answer?: string }>): JsonLdData;
   organization(options: OrganizationSchemaOptions): JsonLdData;
   website(options: { name: string; url: string; search?: string; lang?: string }): JsonLdData;
+};
+
+// ---- safe HTML: html`` escapes every ${value}; raw() marks your own markup ----
+/** Markup made by html`` or raw(). String(x) or `${x}` gives the HTML, so it goes anywhere a string of HTML goes. */
+export interface SafeHtml { readonly html: string; toString(): string }
+/** An option that is written as HTML: a string of your own markup, or html`` / raw(). Put user text through esc() or html``. */
+export type Html = string | SafeHtml;
+/** html`<b>${user.name}</b>`: every ${value} is escaped, except raw() and nested html``. Arrays join; null, undefined and false write nothing. */
+export function html(strings: TemplateStringsArray, ...values: unknown[]): SafeHtml;
+/** Marks a string as HTML you trust (your own markup, an icon). Never wrap user text in raw(). */
+export function raw(html: string | SafeHtml | null | undefined): SafeHtml;
+/** True for a value made by html`` or raw(). */
+export function isSafeHtml(value: unknown): value is SafeHtml;
+
+// ---- format: money, numbers, dates, ranges, "3 days ago", durations, sizes, lists; follow setLocale() ----
+/** A date: a Date, milliseconds, 'YYYY-MM-DD' (a day, never shifts with time zones) or an ISO string. */
+export type DateLike = Date | number | string;
+export interface FormatBase {
+  /** Override the language for this call ('th-TH', 'en-GB'…); default: setLocale(), then 'en'. */
+  locale?: string;
+}
+export interface FormatDateOptions extends FormatBase {
+  style?: 'short' | 'medium' | 'long' | 'full';
+  /** Add the time: true ('short') or 'short' | 'medium'. Ignored for a 'YYYY-MM-DD' day. */
+  time?: boolean | 'short' | 'medium';
+  /** 'gregory' writes 2026 instead of the Buddhist year 2569 in Thai. */
+  calendar?: string;
+  timeZone?: string;
+}
+export const format: {
+  /** Money: currency 'THB', 'USD'… (Thai: THB by default; other languages: a plain number unless you give one). */
+  money(n: number, options?: FormatBase & { currency?: string | null; decimals?: number; compact?: boolean; display?: 'symbol' | 'narrowSymbol' | 'code' | 'name' }): string;
+  /** 1234.5 → "1,234.5"; compact: "1.2K". */
+  number(n: number, options?: FormatBase & { decimals?: number; compact?: boolean }): string;
+  /** A fraction as a percent: 0.256 → "26%". */
+  percent(n: number, options?: FormatBase & { decimals?: number }): string;
+  /** "9 ธ.ค. 2569", "Dec 9, 2026". */
+  date(d: DateLike, options?: FormatDateOptions): string;
+  /** "14:30", "2:30 PM". */
+  time(d: DateLike, options?: FormatBase & { seconds?: boolean; timeZone?: string }): string;
+  /** "9–12 ธ.ค. 2569": shared parts written once. */
+  range(start: DateLike, end?: DateLike | null, options?: FormatDateOptions): string;
+  /** "3 days ago", "in 2 hours", "yesterday". now: the moment to count from (default Date.now()). */
+  relative(d: DateLike, options?: FormatBase & { now?: DateLike; numeric?: 'auto' | 'always'; style?: 'long' | 'short' | 'narrow' }): string;
+  /** ms or { days, hours, minutes, seconds } → "2 hours, 30 minutes". largest: how many units (default 2). */
+  duration(v: number | { days?: number; hours?: number; minutes?: number; seconds?: number }, options?: FormatBase & { style?: 'long' | 'short' | 'narrow'; largest?: number; zero?: 'day' | 'hour' | 'minute' | 'second' }): string;
+  /** A file size, 1024 to a kilobyte: 1536 → "1.5 kB". */
+  bytes(n: number, options?: FormatBase & { style?: 'long' | 'short' | 'narrow' }): string;
+  /** ['a', 'b', 'c'] → "a, b, and c". type 'disjunction' → "a, b, or c". */
+  list(items: Array<string | number>, options?: FormatBase & { type?: 'conjunction' | 'disjunction' | 'unit'; style?: 'long' | 'short' | 'narrow' }): string;
 };

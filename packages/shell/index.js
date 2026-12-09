@@ -24,74 +24,42 @@
      redirects: { 'old/:id': 'rent/:id' },
      beforeEach: (to, from) => isSignedIn() || 'login',   // false stays put, a path goes there instead (may return a Promise)
    app.go('rent/cb500x?from=today') · app.href('rent/cb500x') · app.route() · app.on('route' | 'error', fn)
+   app.setPage('rent', page)   // put a new version of a page in (hot reload); the page on screen draws again, same scroll
+
+   Drawn on a server: renderShell(config, url) (src/render.js) gives the same frame as HTML; createShell then finds it
+   in mount (data-gk-shell="server") and takes it over: no redraw, no intro, the page's mount() still runs.
 */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
-import { g, D, RM, $$, esc, localized } from '@gecko-ui-kit/motion';
+import { g, D, RM, $$, esc } from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
 import { setMeta } from '@gecko-ui-kit/components';
 import * as O from '@gecko-ui-kit/overlays';
-import { createRouter, isPattern } from './src/router.js';
+import { isPattern } from './src/router.js';
+import { frame, countOf } from './src/frame.js';
+export { renderShell } from './src/render.js';
 
 
 /* ---------------- small helpers (no shell state) ---------------- */
-/** A nav item's badge number (count may be a number or a function). */
-const countOf = (n) => (typeof n.count === 'function' ? n.count() : n.count) ?? 0;
 /** before 0.2.1 the default prefix was "tandem": carry saved choices (rail, theme) over once */
 const carryOldKeys = (KEY) => { try { for (const k of ['pinned', 'theme']) { const old = localStorage.getItem(`tandem:${k}`); if (old !== null && localStorage.getItem(KEY(k)) === null) localStorage.setItem(KEY(k), old); } } catch {} };
 /** The list in the keyboard-shortcuts dialog: [['⌘ K or /', 'Search'], …] → <dl> */
 const keysHTML = (keys) => `<dl class="gk-keys">${keys.map(([k, v]) => `<dt>${k.split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${x}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
-/** Every text the shell shows (English). createShell({ words: { search: 'ค้นหา', more: 'เพิ่มเติม' } }) changes the ones you pass.
-    Same keys as WORDS in @gecko-ui-kit/react (src/shell.js): keep the two maps alike. */
-const WORDS = localized('shell', {
-  sidebar: 'Sidebar', main: 'Main', collapse: 'Collapse sidebar', expand: 'Expand sidebar', collapseTip: 'Collapse  [', expandTip: 'Expand  [',
-  account: 'account', open: 'Open', menu: 'Open menu', breadcrumb: 'Breadcrumb', search: 'Search', searchPlaceholder: 'Search…', searchKey: '⌘K',
-  theme: 'Switch theme', themeTip: 'Theme', bell: 'Notifications', primary: 'New', tabs: 'Tabs', more: 'More', sections: 'Sections',
-  shortcuts: 'Keyboard shortcuts', replay: 'Replay intro', searchPages: 'Search pages…', goTo: 'Go to', toggleRail: 'Collapse / expand sidebar',
-  thisList: 'This list', close: 'Close', empty: 'Nothing here yet', emptyHint: 'Add a page for this route.',
-});
 
 export function createShell(cfg) {
-  const opt = {
-    mount: '#app', home: null, tabs: true, intro: true, shortcuts: true, storageKey: 'gecko',
-    railBreakpoint: 1280, mobile: 760, crumbsRoot: '', end: [], pages: {}, top: {}, user: null, tabbar: null,
-    router: 'hash', base: '', redirects: {}, beforeEach: null,
-    ...cfg,
-  };
-  const W = { ...WORDS, ...opt.words };
-  const NAV = opt.nav || [];
-  const END = opt.end || [];
-  const ALL = [...NAV.flatMap((n) => n.items), ...END];
-  const ORDER = ALL.map((i) => i.id);
-  const SUBS = Object.fromEntries(ALL.filter((i) => i.subs?.length).map((i) => [i.id, i.subs]));
-  const HOME = opt.home || ORDER[0];
-  const TAB = opt.tabbar || ORDER.slice(0, 4);
+  let route, laterGuard = null, subsShut = false, bellCount = 0;
+  // the HTML builders (src/frame.js, shared with renderShell): they read the live state through these getters
+  const F = frame(cfg, { get route() { return route; }, get subsShut() { return subsShut; }, rail: () => isRail(), get bell() { return bellCount; }, get api() { return api; }, failed: (err, r) => failed(err, r) });
+  const { opt, W, ALL, ORDER, SUBS, HOME, TAB, HISTORY, BASE, router, clean, link, href, fullPath, pageOf, itemOf, brand, user, T } = F;
   const KEY = (k) => `${opt.storageKey}:${k}`;
   if (opt.storageKey === 'gecko') carryOldKeys(KEY);
   const listeners = { route: [], error: [] };
   O.config.mobile = opt.mobile;
   const isMobile = () => innerWidth <= opt.mobile;
 
-  /* ---------------- router ---------------- */
-  const HISTORY = opt.router === 'history';
-  const BASE = HISTORY ? '/' + String(opt.base || '').replace(/^\/+|\/+$/g, '') : '';
-  const router = createRouter({ order: ORDER, subs: SUBS, home: HOME, pages: opt.pages, redirects: opt.redirects });
-  /** A path ('rent/cb500x?x=1', '/rent', '#/rent', or a full address in this app) → 'rent/cb500x?x=1'. */
-  const clean = (to) => {
-    let t = String(to ?? '');
-    if (HISTORY && /^https?:/.test(t)) { const u = new URL(t); t = u.pathname + u.search; }
-    if (HISTORY && BASE !== '/' && (t === BASE || t.startsWith(BASE + '/') || t.startsWith(BASE + '?'))) t = t.slice(BASE.length);
-    return t.replace(/^[#/]+/, '');
-  };
-  /** The link for a path: '#/rent/cb500x' (hash) or '/app/rent/cb500x' (history). */
-  const link = (to) => { const p = clean(to); return HISTORY ? (BASE === '/' ? '/' : BASE + '/') + p : `#/${p}`; };
-  /** A nav page or sub-page's link. */
-  const href = (page, sub) => link(`${page}${sub ? '/' + sub : ''}`);
   /** The path in the address bar now. */
   const current = () => clean(HISTORY ? location.pathname + location.search : location.hash);
-  const fullPath = (r) => r.path + (String(r.query) ? '?' + r.query : '');
   /** The first page: redirects, then the guard when it answers at once (a Promise is checked after the first draw). */
-  let route, laterGuard = null;
   {
     const start = current(), moved = router.redirect(start);
     route = router.resolve(moved ?? start);
@@ -102,8 +70,6 @@ export function createShell(cfg) {
     if (fullPath(route) !== start) history.replaceState(history.state, '', link(fullPath(route)));
   }
   const rank = (r) => ORDER.indexOf(r.page) * 100 + (SUBS[r.page]?.findIndex(([id]) => id === r.sub) ?? 0);
-  const pageOf = (r) => (isPattern(r.key) || r.notFound ? opt.pages[r.key] : opt.pages[`${r.page}/${r.sub}`] ?? opt.pages[r.page] ?? opt.fallback?.(r));
-  const itemOf = (id) => ALL.find((n) => n.id === id);
 
   /* ---------------- rail state ---------------- */
   const root = document.documentElement;
@@ -111,27 +77,10 @@ export function createShell(cfg) {
   try { const p = localStorage.getItem(KEY('pinned')); if (p === '0' || (p === null && innerWidth < opt.railBreakpoint)) root.classList.add('gk-is-rail'); } catch {}
 
   /* ---------------- sidebar ---------------- */
-  const navItem = (n) => {
-    const on = n.id === route.page, c = countOf(n), subs = SUBS[n.id], open = on && subs && !isRail();
-    const exp = open ? ` aria-expanded="${!subsShut}" aria-controls="gk-snav-subs-${n.id}"` : '';
-    return `<div class="gk-snav__wrap"><a class="gk-snav__item" data-id="${n.id}" href="${href(n.id)}" ${on ? 'aria-current="page"' : ''}${exp} aria-label="${esc(n.label)}">${icon(n.icon)}<span class="gk-snav__label">${esc(n.label)}</span>${c > 0 ? `<span class="gk-snav__count">${c}</span>` : ''}${subs && !c ? icon('chevR', 'gk-snav__chev') : ''}</a>${open ? `<div class="gk-snav__subs" id="gk-snav-subs-${n.id}"${subsShut ? ' hidden' : ''}>${subs.map(([id, l]) => `<a href="${href(n.id, id)}" ${id === route.sub ? 'aria-current="page"' : ''}>${esc(l)}</a>`).join('')}</div>` : ''}</div>`;
-  };
-  const brand = opt.brand || { name: 'App' };
-  const user = opt.user;
-  const sideHTML = () => `
-    <div class="gk-side__head">
-      <a class="gk-brand" href="${brand.href || href(HOME)}" aria-label="${esc(brand.name)}"><span class="gk-mark">${brand.html ?? icon(brand.icon || 'logo')}</span><span class="gk-brand__text"><b>${esc(brand.name)}</b>${brand.sub ? `<small>${esc(brand.sub)}</small>` : ''}</span></a>
-      <button type="button" class="gk-collapse" aria-label="${esc(W.collapse)}" data-tip="${esc(W.collapseTip)}">${icon('panel')}</button>
-    </div>
-    <nav class="gk-snav" aria-label="${esc(W.main)}"><span class="gk-snav__pill"></span>
-      ${NAV.map((grp) => `<div class="gk-snav__group">${grp.label ? `<span class="gk-side__group">${esc(grp.label)}</span>` : ''}${grp.items.map(navItem).join('')}</div>`).join('')}
-      ${END.length ? `<div class="gk-snav__group gk-snav__group--end">${END.map(navItem).join('')}</div>` : ''}
-    </nav>
-    ${user ? `<div class="gk-side__foot"><button type="button" class="gk-side__me" aria-label="${esc(user.name)} — ${esc(W.account)}">${C.av(user, '', user.online ?? true)}<span class="gk-cell__text"><b>${esc(user.name)}</b>${user.role ? `<small>${esc(user.role)}</small>` : ''}</span>${icon('sort')}</button></div>` : ''}`;
-
-  let side, snav, pill, view, flyout = null, flyTimer = null, railTl = null, subsShut = false;
+  const { sideHTML, crumbs, topHTML, headOf, showTabs, bodyOf, pageHTML, tabbarHTML } = F;
+  let side, snav, pill, view, flyout = null, flyTimer = null, railTl = null;
   const activeItem = () => snav?.querySelector(`.gk-snav__item[data-id="${route.page}"]`);
-  function renderSide(animatePill = true) {
+  function renderSide(animatePill = true, quiet = false) {
     const tmp = document.createElement('div'); tmp.innerHTML = sideHTML();
     const newNav = tmp.querySelector('.gk-snav'); newNav.querySelector('.gk-snav__pill').replaceWith(pill);
     snav.replaceChildren(...newNav.childNodes);
@@ -140,7 +89,7 @@ export function createShell(cfg) {
     const me = side.querySelector('.gk-side__me'); if (me) { me.toggleAttribute('data-tip', isRail()); if (isRail()) me.dataset.tip = user.name; }
     $$('.gk-collapse, .gk-side__me', side).forEach((x) => (isRail() ? (x.dataset.tipSide = 'right') : delete x.dataset.tipSide));
     const subs = side.querySelector('.gk-snav__subs');
-    if (subs && !subs.hidden && !RM()) {
+    if (subs && !subs.hidden && !RM() && !quiet) {
       g.fromTo(subs, { height: 0, opacity: 0 }, { height: 'auto', opacity: 1, duration: 0.45, ease: 'power3.out', clearProps: 'height,opacity' });
       g.fromTo(subs.children, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.35, ease: 'power3.out', stagger: 0.03, delay: 0.06, clearProps: 'transform,opacity' });
     }
@@ -243,22 +192,7 @@ export function createShell(cfg) {
   }
 
   /* ---------------- topbar ---------------- */
-  const T = opt.top;
-  const crumbs = () => {
-    const it = itemOf(route.page); const s = SUBS[route.page]?.find(([id]) => id === route.sub)?.[1];
-    const here = isPattern(route.key) || !it ? headOf(route).title : '';   // a detail page (rent/:id) or the 404 page
-    return `${opt.crumbsRoot ? `<span>${esc(opt.crumbsRoot)}</span>${icon('chevR')}` : ''}${it ? `<a href="${href(route.page)}">${esc(it.label)}</a>` : ''}${s ? `${icon('chevR')}<b>${esc(s)}</b>` : ''}${here ? `${it ? icon('chevR') : ''}<b>${esc(here)}</b>` : ''}`;
-  };
-  let bellCount = T.bell?.count ?? 0;
-  const topHTML = () => `<div class="gk-top__in">
-      <button type="button" class="gk-iconbtn gk-top__menu" aria-label="${esc(W.menu)}">${M.burgerIcon()}</button>
-      <nav class="gk-crumbs" aria-label="${esc(W.breadcrumb)}">${crumbs()}</nav>
-      ${T.search !== false ? `<button type="button" class="gk-search" aria-label="${esc(W.search)}">${icon('search')}<span>${esc(T.search?.placeholder || W.searchPlaceholder)}</span><kbd>${esc(W.searchKey)}</kbd></button>` : ''}
-      ${T.html || ''}
-      ${T.theme !== false ? `<button type="button" class="gk-iconbtn gk-top__theme" aria-label="${esc(W.theme)}" data-tip="${esc(W.themeTip)}">${icon('moon', 'gk-i-moon')}${icon('sun', 'gk-i-sun')}</button>` : ''}
-      ${T.bell ? `<button type="button" class="gk-iconbtn gk-top__bell" aria-label="${esc(W.bell)}" data-tip="${esc(W.bell)}">${icon('bell')}<span class="gk-bell__n" ${bellCount ? '' : 'hidden'}>${bellCount}</span></button>` : ''}
-      ${T.primary ? `<button type="button" class="gk-btn gk-btn--primary gk-top__new gk-magnetic" data-tip="${esc(T.primary.tip || '')}">${icon(T.primary.icon || 'plus')}<span>${esc(T.primary.label || W.primary)}</span></button>` : ''}
-    </div>`;
+  bellCount = T.bell?.count ?? 0;
   function setBell(n) {
     const b = document.querySelector('.gk-top__bell'); if (!b) return; const badge = b.querySelector('.gk-bell__n');
     const more = n > bellCount; bellCount = n; badge.textContent = n; badge.hidden = n === 0;
@@ -281,13 +215,6 @@ export function createShell(cfg) {
   }
 
   /* ---------------- pages ---------------- */
-  const headOf = (r) => pageOf(r)?.head?.(r.sub, api, r) ?? { title: itemOf(r.page)?.label ?? r.page, sub: '' };
-  const showTabs = (r) => SUBS[r.page] && r.sub && (itemOf(r.page)?.tabs ?? opt.tabs);
-  /** The page's body HTML; when it throws, the error page (pages.error) if there is one. */
-  const bodyOf = (r, pg = pageOf(r)) => {
-    if (!pg) return '';
-    try { return pg.body(r.sub, api, r); } catch (err) { return failed(err, r); }
-  };
   function failed(err, r) {
     listeners.error.forEach((f) => f(err, r));
     if (!opt.pages.error) throw err;
@@ -298,37 +225,28 @@ export function createShell(cfg) {
     if (!pg?.mount) return undefined;
     try { return pg.mount(body, r.sub, api, r); } catch (err) { body.innerHTML = failed(err, r); return 'custom'; }
   }
-  function pageHTML(r) {
-    const pg = pageOf(r), head = headOf(r);
-    return `<div class="page page--${r.page}" data-page="${r.page}">
-      <header class="gk-phead"><div class="gk-phead__text">${head.eyebrow ? `<span class="gk-phead__eyebrow">${head.eyebrow}</span>` : ''}<h1 data-text="${esc(head.title)}">${esc(head.title)}</h1>${head.sub ? `<p>${head.sub}</p>` : ''}</div>${head.actions ? `<div class="gk-phead__actions">${head.actions}</div>` : ''}</header>
-      ${showTabs(r) ? `<nav class="gk-tabs" aria-label="${esc(W.sections)}"><span class="gk-tabs__line"></span>${SUBS[r.page].map(([id, l]) => { const c = pg?.counts?.()[id]; return `<a href="${href(r.page, id)}" ${id === r.sub ? 'aria-current="page"' : ''}>${esc(l)}${c ? `<span class="gk-badge">${c}</span>` : ''}</a>`; }).join('')}</nav>` : ''}
-      <div class="page__body">${pg ? bodyOf(r, pg) : C.empty('sparkle', esc(W.empty), esc(W.emptyHint))}</div></div>`;
-  }
-  function mountHead(rootEl, r) {
+  /** Wire the page header; quiet: no entrance (a frame the server drew, or a hot-reloaded page). */
+  function mountHead(rootEl, r, quiet = false) {
     const pg = pageOf(r);
-    M.title(rootEl.querySelector('.gk-phead h1'));
-    M.slide(rootEl.querySelectorAll('.gk-phead__eyebrow, .gk-phead p, .gk-phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
+    if (!quiet) M.title(rootEl.querySelector('.gk-phead h1'));
+    if (!quiet) M.slide(rootEl.querySelectorAll('.gk-phead__eyebrow, .gk-phead p, .gk-phead__actions > *'), { y: 10, stagger: 0.05, delay: 0.12 });
     const line = rootEl.querySelector('.gk-tabs__line');
     if (line) { const cur = () => rootEl.querySelector('.gk-tabs [aria-current="page"]'); M.indicator(line, cur(), { animate: false, radius: 2, line: true }); rootEl.__untrack?.(); rootEl.__untrack = M.trackIndicator(line, cur, { radius: 2, line: true }); }
     C.bindAll(rootEl.querySelector('.gk-phead'));
     pg?.headMount?.(rootEl.querySelector('.gk-phead'), r.sub, api, r);
   }
-  function mountBody(rootEl, r) {
+  function mountBody(rootEl, r, quiet = false) {
     const body = rootEl.querySelector('.page__body'); const pg = pageOf(r);
     C.bindAll(body); C.animateBits(body);
-    if (mountOf(body, r, pg) !== 'custom') M.rise(body.querySelectorAll(':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, :scope > [data-rise]'), { stagger: 0.05 });
+    if (mountOf(body, r, pg) !== 'custom' && !quiet) M.rise(body.querySelectorAll(':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, :scope > [data-rise]'), { stagger: 0.05 });
   }
   // <title>, and the description / sharing / JSON-LD tags when the config or the page has meta (see setMeta in components)
-  const metaOf = (m, r) => (typeof m === 'function' ? m(r, api) : m) || null;
-  const setTitle = (r) => {
-    const site = metaOf(opt.meta, r), own = metaOf(pageOf(r)?.meta, r);
-    if (!site && !own) { document.title = `${headOf(r).title}${opt.titleSuffix ?? (brand.name ? ' · ' + brand.name : '')}`; return; }
-    setMeta({ siteName: brand.name, ...(opt.titleSuffix != null ? { titleSuffix: opt.titleSuffix } : {}), ...site, title: headOf(r).title, ...own });
-  };
-  function render(r, first = false, scroll = 0) {
-    view.innerHTML = pageHTML(r); const el = view.firstElementChild;
-    mountHead(el, r); mountBody(el, r); setTitle(r);
+  const setTitle = (r) => { const m = F.metaFor(r); if (m) setMeta(m); else document.title = F.plainTitle(r); };
+  /** adopt: the page's HTML is already in (drawn by renderShell on the server), only wire it. */
+  function render(r, first = false, scroll = 0, { quiet = false, adopt = false } = {}) {
+    if (!adopt) view.innerHTML = pageHTML(r);
+    const el = view.firstElementChild;
+    mountHead(el, r, quiet); mountBody(el, r, quiet); setTitle(r);
     if (!first) window.scrollTo({ top: scroll });
   }
   /* sub-page change in the same section: keep the header, re-title, swap only the body */
@@ -417,6 +335,18 @@ export function createShell(cfg) {
     const run = () => { body.innerHTML = bodyOf(route, pg); mountBody(el, route); };
     return swap ? M.swap(body, dir, run) : run();
   }
+  /** Hot reload: put a new version of a page in; when it is the page on screen, draw it again in place (same scroll,
+      no page swap). With Vite: import.meta.hot.accept('./pages/rent.js', (m) => app.setPage('rent', m.default)). */
+  function setPage(id, page) {
+    const was = pageOf(route);
+    F.setPage(id, page);
+    const next = router.resolve(fullPath(route));   // a new pattern key may now match this path
+    if (next.key === route.key && pageOf(next) === was && was !== page) return;
+    route = next;
+    const y = scrollY; [...view.children].forEach((c) => c.__untrack?.());
+    mountEl.querySelector('.gk-crumbs').innerHTML = crumbs();
+    render(route, false, y, { quiet: true });
+  }
   /** Re-read nav counts and tab badges; numbers that change flash. */
   function refreshCounts() {
     $$('.gk-snav__item', snav).forEach((a) => {
@@ -433,11 +363,10 @@ export function createShell(cfg) {
   }
 
   /* ---------------- mobile tab bar ---------------- */
-  const tabbarHTML = () => `<span class="gk-tabbar__line"></span>${TAB.map((id) => { const it = itemOf(id); return `<a href="${href(id)}" data-id="${id}" ${route.page === id ? 'aria-current="page"' : ''}>${icon(it.icon)}<small>${esc(it.label)}</small></a>`; }).join('')}${ALL.length > TAB.length ? `<button type="button" data-more>${icon('menu')}<small>${esc(W.more)}</small></button>` : ''}`;
-  function updateTabbar() {
+  function updateTabbar(animate = true) {
     const tb = document.querySelector('.gk-tabbar'); if (!tb) return;
     tb.querySelectorAll('a').forEach((a) => (a.dataset.id === route.page ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
-    M.indicator(tb.querySelector('.gk-tabbar__line'), tb.querySelector('a[aria-current]') || tb.querySelector('[data-more]'), { radius: 14 });
+    M.indicator(tb.querySelector('.gk-tabbar__line'), tb.querySelector('a[aria-current]') || tb.querySelector('[data-more]'), { radius: 14, animate });
   }
 
   /* ---------------- intro ---------------- */
@@ -458,7 +387,7 @@ export function createShell(cfg) {
 
   /* ---------------- public API ---------------- */
   const api = {
-    route: () => route, go, href: link, refresh, refreshCounts, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
+    route: () => route, go, href: link, refresh, refreshCounts, setPage, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); return () => (listeners[ev] = listeners[ev].filter((f) => f !== fn)); },
     el: { get root() { return mountEl; }, get side() { return side; }, get view() { return view; }, get top() { return mountEl.querySelector('.gk-top'); } },
     /** Take the shell away: window listeners, observers, timers and the markup go; mount it again with createShell. */
@@ -477,7 +406,7 @@ export function createShell(cfg) {
   /** Sidebar: the pill that follows the current page, collapse button, account menu, the scrim behind the phone
       drawer. Returns the pill tracker's stop(). */
   function bindSidebar() {
-    bindSide(); renderSide(false); const stop = M.trackIndicator(pill, activeItem, { radius: 14 });
+    bindSide(); renderSide(false, adopt); const stop = M.trackIndicator(pill, activeItem, { radius: 14 });
     side.querySelector('.gk-collapse').addEventListener('click', (e) => { M.pop(e.currentTarget); setRail(!isRail()); });
     side.querySelector('.gk-side__me')?.addEventListener('click', (e) => O.menu(e.currentTarget, [{ label: user.name }, ...(user.menu || []), ...(user.menu?.length ? ['-'] : []), { icon: 'help', label: W.shortcuts, kbd: '?', run: shortcuts }, { icon: 'refresh', label: W.replay, run: () => intro(true) }]));
     mountEl.querySelector('.gk-side__scrim').addEventListener('click', () => setSideOpen(false));
@@ -513,8 +442,11 @@ export function createShell(cfg) {
   /* ---------------- boot ---------------- */
   const mountEl = typeof opt.mount === 'string' ? document.querySelector(opt.mount) : opt.mount;
   M.restoreTheme(KEY('theme'));
+  // a frame renderShell drew on the server for this same path: keep its markup and wire it (no redraw, no intro)
+  const adopt = mountEl.dataset.gkShell === 'server' && mountEl.dataset.gkPath === fullPath(route) && !!mountEl.querySelector(':scope > .gk-side .gk-snav__pill') && !!mountEl.querySelector(':scope > .gk-t-main > .gk-view > .page');
+  delete mountEl.dataset.gkShell; delete mountEl.dataset.gkPath;
   mountEl.classList.add('gk-t-app');
-  mountEl.innerHTML = `<aside class="gk-side" id="gk-side" aria-label="${esc(W.sidebar)}">${sideHTML()}</aside><div class="gk-t-main"><header class="gk-top">${topHTML()}</header><main class="gk-view" tabindex="-1"></main></div><nav class="gk-tabbar" aria-label="${esc(W.tabs)}">${tabbarHTML()}</nav><div class="gk-side__scrim"></div>`;
+  if (!adopt) mountEl.innerHTML = F.frameHTML();
   side = mountEl.querySelector('.gk-side'); snav = side.querySelector('.gk-snav'); pill = snav.querySelector('.gk-snav__pill'); view = mountEl.querySelector('.gk-view');
   const top = mountEl.querySelector('.gk-top');
   const off = new AbortController(), on = { signal: off.signal };   // for the listeners on window, removed by destroy()
@@ -522,9 +454,9 @@ export function createShell(cfg) {
   const burgerApi = bindTopbar();
   bindTabbar();
   O.initTips(); const magnet = M.magnetic(top);
-  render(route, true);
-  requestAnimationFrame(updateTabbar);
-  if (opt.intro) intro();
+  render(route, true, 0, { quiet: adopt, adopt });
+  requestAnimationFrame(() => updateTabbar(!adopt));
+  if (opt.intro && !adopt) intro();
   if (HISTORY) {
     addEventListener('popstate', (e) => onRoute(e.state?.gkScroll ?? 0), on);
     document.addEventListener('click', onClick, on);

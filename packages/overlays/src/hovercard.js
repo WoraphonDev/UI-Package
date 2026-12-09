@@ -18,7 +18,7 @@ let uid = 0;
  * A ready card body: an avatar (picture or initials), a name and a line under it, some text and label / value rows.
  */
 export const hoverCardHTML = ({ title = '', sub = '', image = '', initials = '', tone = 'indigo', body = '', meta = [], cover = '' } = {}) =>
-  `${cover ? `<div class="gk-hcard__cover" style="background-image:url('${esc(cover)}')"></div>` : ''}<div class="gk-hcard__head">`
+  `${cover ? `<div class="gk-hcard__cover" style="background-image:url(&quot;${esc(String(cover).replace(/["'\\()\s]/g, encodeURIComponent))}&quot;)"></div>` : ''}<div class="gk-hcard__head">`
   + (image ? `<img class="gk-hcard__img" ${imgSrc(image, { widths: [64, 128, 256], sizes: '64px' })} alt="">` : `<span class="gk-av gk-av--lg gk-av--${esc(tone)}">${esc(initials || title.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase())}</span>`)
   + `<span class="gk-hcard__who"><b>${esc(title)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</span></div>`
   + (body ? `<p class="gk-hcard__body">${esc(body)}</p>` : '')

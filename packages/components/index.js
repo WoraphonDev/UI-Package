@@ -183,3 +183,8 @@ export { hydrate, island, HYDRATE_NAMES } from './src/hydrate.js';
 export { metaTags, metaList, setMeta, jsonLd, schema } from './src/seo.js';
 /** Image: img({ src, alt, width, height, sizes, priority, placeholder }) keeps its space, loads lazily, and with setImageLoader(loaders.cloudflare()) gives every photo of the kit a srcset. See src/img.js. */
 export { img, imgSrc, imgSet, imgPreload, setImageLoader, getImageLoader, loaders, IMG_WIDTHS } from './src/img.js';
+/** Formatters that follow setLocale(): format.money / number / percent / date / time / range / relative / duration / bytes / list (Thai: พ.ศ. years). See src/format.js. */
+export { format } from './src/format.js';
+/** Safe HTML from user data: html`<b>${name}</b>` escapes every value; raw(markup) marks your own HTML. See src/safe.js. */
+export { html, raw, isSafeHtml } from './src/safe.js';
+export { email, EMAIL_THEME } from './src/email.js';

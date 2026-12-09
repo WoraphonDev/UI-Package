@@ -1,7 +1,7 @@
 /* A TypeScript app using every vanilla package, type-checked by npm run check:types (tsc, strict, never run).
    It goes through node_modules/@gecko-ui-kit/*, so the package.json "types" fields are checked too.
    Lines under @ts-expect-error must stay errors: they show the types catch real mistakes. */
-import { icon, ICONS, register, type IconName } from '@gecko-ui-kit/icons';
+import { icon, ICONS, register, type IconName, iconSprite, setIconMode, getIconMode, iconId, type IconMode } from '@gecko-ui-kit/icons';
 import defaultIcon from '@gecko-ui-kit/icons';
 import {
   g, RM, D, $$, rise, title, count, tilt, marquee, confetti, odometer, holdConfirm, theme, swap, indicator,
@@ -168,6 +168,14 @@ createShell({ meta: { description: 'Rent nearby' }, pages: { 'rent/:id': { meta:
 // @ts-expect-error: the sharing picture is a string or { src }, not a number
 setMeta({ image: 42 });
 
+// shell drawn on a server, then taken over; hot reload of one page
+import { renderShell, type ShellRender } from '@gecko-ui-kit/shell';
+const drawn: ShellRender = renderShell({ router: 'history', base: '/app', pages: { home: { body: (s, a) => String(a.server) } } }, new URL('https://ex.com/app/rent/7'));
+const drawnHtml: string = drawn.html + drawn.head + (drawn.redirect ?? '') + drawn.status + drawn.route.key;
+app.setPage('home', { head: () => ({ title: 'Home' }), body: () => '<p>v2</p>' });
+// @ts-expect-error: the url is a string or a URL
+renderShell({}, 42);
+
 // images: one loader for every photo of the kit
 import { img, imgSet, imgPreload, setImageLoader, loaders, listingGrid as feedOf } from '@gecko-ui-kit/components';
 setImageLoader(loaders.cloudflare({ zone: 'https://img.example.com' }));
@@ -178,4 +186,31 @@ feedOf('#feed', { priority: 2, card: { sizes: '400px' } });
 // @ts-expect-error: fit takes a CSS object-fit word
 img({ src: '/a.jpg', fit: 'stretch' });
 
-export { photo, files, headHtml, intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };
+/* icon sprite */
+setIconMode('sprite', { url: '/icons.svg' });
+const iconMode: IconMode = getIconMode();
+const sprite: string = iconSprite(['search', 'heart']) + iconSprite() + iconId('search');
+setIconMode('inline');
+// @ts-expect-error: mode is 'inline' or 'sprite'
+setIconMode('symbols');
+
+// emails: one object → html + text
+import { email, EMAIL_THEME } from '@gecko-ui-kit/components';
+const mail: { html: string; text: string } = email({
+  title: 'Booking confirmed', lang: 'th', theme: { accent: EMAIL_THEME.good },
+  blocks: ['Hi', { rows: [['Bike', 'CB500X'], ['Days', 3]] }, { total: ['Total', '฿1,950'] }, { button: { label: 'View', href: 'https://x.y' } }, { divider: true }],
+});
+// @ts-expect-error: a button needs an href
+email({ blocks: [{ button: { label: 'View' } }] });
+
+// format + safe HTML
+import { format, html as safeHtml, raw, isSafeHtml, card as cardOf, type Html } from '@gecko-ui-kit/components';
+const when: string = format.date('2026-12-09', { calendar: 'gregory', style: 'long' }) + format.relative(Date.now(), { now: '2026-12-01' })
+  + format.money(1290, { currency: 'THB', decimals: 0 }) + format.duration({ hours: 2, minutes: 30 }, { style: 'short' }) + format.range('2026-12-09', '2026-12-12')
+  + format.list(['a', 'b'], { type: 'disjunction' }) + format.percent(0.25) + format.bytes(10) + format.time(new Date(), { seconds: true }) + format.number(3, { compact: true });
+const safe: Html = safeHtml`<b>${'<i>'}</b>${raw('<hr>')}${[1, 2].map((n) => safeHtml`<li>${n}</li>`)}`;
+const safeCard: string = cardOf({ title: safe, body: 'plain <p>' }) + String(isSafeHtml(safe));
+// @ts-expect-error: format.date takes a style it knows
+format.date('2026-12-09', { style: 'huge' });
+
+export { drawnHtml, when, safeCard, mail, iconMode, sprite, photo, files, headHtml, intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };
