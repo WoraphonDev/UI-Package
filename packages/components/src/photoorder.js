@@ -10,13 +10,13 @@
    The value is [{ id, url, name }] in order, [0] is the cover. Photos still uploading (or failed) are on
    screen but not in the value yet. With reduced motion everything just jumps to its new place. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { MB, uid, speak, flipMove, clamp, takeOver, own } from './util.js';
 import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
-const WORDS = {
+const WORDS = localized('photoOrder', {
   label: 'Photos',
   add: 'Add photos',
   empty: 'Add photos. The first one is the cover.',
@@ -44,7 +44,7 @@ const WORDS = {
   grabbed: (name) => `${name} picked up. Arrow keys move it, Enter puts it down, Escape cancels.`,
   dropped: (name, i, n) => `${name} put down at ${i} of ${n}`,
   cancelled: 'Move cancelled',
-};
+});
 const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 3.6 2.5 5.1 5.6.8-4 3.9.9 5.6-5-2.6-5 2.6.9-5.6-4-3.9 5.6-.8z"/></svg>';
 
 /**

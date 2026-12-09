@@ -5,12 +5,12 @@
    rest of the list dims and trying for more gives a small shake. Works fully from the keyboard:
    arrows, Enter, Escape, and Left/Right to walk along the chips. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, av } from '../index.js';
+import { esc, av } from './core.js';
 import { fold, uid, HUES, flipMove, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('multiSelect', {
   placeholder: 'Choose…',
   more: 'Add more…',
   empty: 'No matches',
@@ -21,7 +21,7 @@ const WORDS = {
   removed: (l) => `${l} removed`,
   max: (n) => `You can choose up to ${n}`,
   count: (n) => `${n} selected`,
-};
+});
 
 /** Options can be strings or objects; make them all objects. */
 const normal = (list) => (list || []).map((x) => (typeof x === 'object' && x ? { ...x, value: String(x.value ?? x.label), label: String(x.label ?? x.value) } : { value: String(x), label: String(x) }));

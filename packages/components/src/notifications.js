@@ -4,12 +4,12 @@
    and a "2 new" pill waits at the top instead. Rows can carry buttons (Accept / Decline) that show
    their own progress and then turn into a short result ("Accepted"), and rows can be dismissed. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, av, bindTabs } from '../index.js';
+import { esc, av, bindTabs } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('notifications', {
   title: 'Notifications', all: 'All', unread: 'Unread', markAll: 'Mark all as read',
   today: 'Today', yesterday: 'Yesterday', earlier: 'Earlier', now: 'Just now',
   empty: 'No notifications', emptyBody: 'New ones will show up here.',
@@ -17,7 +17,7 @@ const WORDS = {
   newer: (n) => `${n} new`, dismiss: 'Dismiss', unreadMark: 'Unread',
   fresh: (t) => `New notification: ${t}`, allRead: 'All marked as read', dismissed: 'Dismissed',
   failed: 'That didn’t work. Please try again.',
-};
+});
 const ORDER = ['today', 'yesterday', 'earlier', 'all'];
 const TONES = ['accent', 'good', 'warn', 'bad', 'plain', 'indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
 
@@ -52,7 +52,7 @@ export const notifications = (el, opts = {}) => {
   if (!el) return null;
   takeOver(el);
   const o = { items: [], group: true, filter: 'all', header: true, tabs: true, markAll: true, dismissible: true, height: 420, plain: false,
-    locale: undefined, when: null, emptyIcon: 'bell', onOpen: null, onAction: null, onDismiss: null, onChange: null, ...opts };
+    locale: getLocale(), when: null, emptyIcon: 'bell', onOpen: null, onAction: null, onDismiss: null, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const calls = [];

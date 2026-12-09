@@ -9,12 +9,13 @@
    left" over a bar that fills, and optional buttons (Pause / Resume, Extend). update() changes it all in
    place: numbers count from where they were and the chart morphs. With reduced motion it just shows. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, spinner } from '../index.js';
+import { esc } from './core.js';
+import { spinner } from './spinner.js';
 import { speak, uid, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('adStats', {
   title: 'Ad performance',
   impressions: 'Impressions',
   clicks: 'Clicks',
@@ -34,7 +35,7 @@ const WORDS = {
   keys: 'Use the left and right arrow keys to read each day.',
   point: (date, imp, clk, ctr) => `${date}: ${imp} impressions, ${clk} clicks, ${ctr} click rate`,
   summary: (n, imp, clk) => `${n} days. ${imp} impressions and ${clk} clicks in total.`,
-};
+});
 const ICONS = { pause: 'pause', resume: 'play', extend: 'calendar' };
 
 /* dates: a Date, 'YYYY-MM-DD' (read as a local day) or ms → a day number */

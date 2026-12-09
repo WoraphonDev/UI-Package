@@ -2,6 +2,31 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.42.0 — 2026-12-09
+**For Astro and other server-drawn sites: real URLs, hydrate(), types, and Thai / Chinese / Russian in one call.**
+Nothing to change in your code. Not on npm yet.
+- `@gecko-ui-kit/shell` 0.6.0: the router can use real addresses. `createShell({ router: 'history', base: '/app' })`
+  gives `/app/rent/77?from=list` instead of `#/rent/77`. Pages can have `:params` and a trailing `*`
+  (`'rent/:id'`, `'docs/*'`), the query is read for you, and there are `pages['404']` and `pages.error`,
+  `redirects`, an async `beforeEach` guard, `app.href()`, `app.on('route' | 'error')`. Links inside the app open
+  without reloading, and Back puts the scroll back. Hash mode (the default) works as before.
+- `@gecko-ui-kit/components` 0.32.0:
+  - `island(name, opts)` writes a placeholder on the server, `hydrate(root)` brings it to life in the browser and
+    fetches each piece's code only when the page has it (first file 3.5 kB gzipped). `data-gk-when`: load, idle,
+    visible, `media:(…)`, like Astro's `client:*`. Playground: Getting started → Astro & server pages.
+  - The small builders live in `src/core.js` and `bindAll` in `src/bindall.js` (index.js still exports them all), so
+    bundlers can split each piece into its own file.
+  - Month headings capitalise only the first letter (Russian showed "Г." for "г.").
+- `@gecko-ui-kit/motion` 0.13.0: `setLocale('th', th, overlaysTh, shellTh)` switches every built-in text of the kit at
+  once, and dates and numbers follow (th-TH, zh-CN, ru-RU). Also `getLocale()`, `addWords()`, `wordsFor()`,
+  `onLocale()`. Dictionaries: `@gecko-ui-kit/{components,overlays,shell}/locales/{th,zh,ru}.js`. Words passed to a
+  piece still win. Apps that never call `setLocale` see no change.
+- `@gecko-ui-kit/react` 0.12.0, `@gecko-ui-kit/vue` 0.12.0: re-export `setLocale`, `getLocale`, `addWords`; their own
+  words follow the dictionary too.
+- Types: `@gecko-ui-kit/icons` 0.5.0, motion, components, overlays and shell ship `index.d.ts`, so TypeScript and
+  editors suggest every option. New check `npm run check:types` (also on GitHub); `check:packages` fails when an
+  export has no type or when `hydrate()` does not know a piece.
+
 ## 0.41.0 — 2026-12-09
 **Apps ship only the pieces they use.** Nothing to change in your code; `style.css` still loads everything. Not on npm yet.
 - `@gecko-ui-kit/components` 0.31.0:

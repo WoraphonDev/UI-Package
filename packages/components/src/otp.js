@@ -5,7 +5,7 @@
    'bad' shakes them red and clears them for another try. */
 import * as M from '@gecko-ui-kit/motion';
 import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>';
 

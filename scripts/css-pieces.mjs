@@ -24,6 +24,10 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** Imports that draw nothing of their own: bindall.js wires the content you put in (its CSS is yours to load), and
+    these helpers only return text, so importing them does not need that piece's CSS. */
+const NOT_FOLLOWED = ['bindall'];
+const TEXT_ONLY = ['formatRange', 'esc', 'clamp', 'money', 'liveLine', 'takeOver', 'own', 'ico'];
 const PKG = join(ROOT, 'packages', 'components');
 /** CSS a piece needs that its JS cannot show. */
 const EXTRA = { adslot: ['shimmer'] };
@@ -52,7 +56,11 @@ export function pieces() {
   const jsDeps = (f, seen = new Set()) => {
     if (seen.has(f)) return seen; seen.add(f);
     const p = join(srcDir, `${f}.js`);
-    if (existsSync(p)) for (const m of readFileSync(p, 'utf8').matchAll(/from '\.\/(\w+)\.js'/g)) jsDeps(m[1], seen);
+    if (existsSync(p)) for (const m of readFileSync(p, 'utf8').matchAll(/import \{([^}]*)\} from '\.\/(\w+)\.js'/g)) {
+      const names = m[1].split(',').map((x) => x.trim().split(/\s+as\s+/)[0]).filter(Boolean);
+      if (NOT_FOLLOWED.includes(m[2]) || names.every((n) => TEXT_ONLY.includes(n))) continue;
+      jsDeps(m[2], seen);
+    }
     return seen;
   };
   const needs = {};

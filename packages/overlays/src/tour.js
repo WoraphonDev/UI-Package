@@ -8,11 +8,11 @@
    page are skipped; a step without a target shows the bubble in the middle (a welcome step).
    ← → move, Esc ends, Tab stays inside the bubble, focus goes back where it was when the tour ends.
    With reduced motion everything jumps into place. */
-import { g, RM } from '@gecko-ui-kit/motion';
+import { g, RM, localized } from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { stack, host, clamp, wrapTab } from './layers.js';
 
-const WORDS = { label: 'Product tour', next: 'Next', back: 'Back', skip: 'Skip', done: 'Done', stepOf: 'Step {n} of {total}' };
+const WORDS = localized('tour', { label: 'Product tour', next: 'Next', back: 'Back', skip: 'Skip', done: 'Done', stepOf: 'Step {n} of {total}' });
 const GAP = 12;    // px between the spotlight and the bubble (the arrow sits in it)
 const EDGE = 10;   // px the bubble keeps from the edges of the window
 const SIDES = ['bottom', 'top', 'right', 'left'];

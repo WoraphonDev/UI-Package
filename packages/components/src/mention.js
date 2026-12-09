@@ -5,11 +5,11 @@
    list or a function (query) → list (or a promise of one), so it can ask your server. onChange gets the text and
    who is mentioned in it. It is a real <textarea> (role="combobox" with a listbox), so it works with screen
    readers, autofill and spell check. With reduced motion the list just appears. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc, av } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc, av } from './core.js';
 import { clamp, uid, takeOver, own } from './util.js';
 
-const WORDS = { none: 'No one found', label: 'Message' };
+const WORDS = localized('mentionInput', { none: 'No one found', label: 'Message' });
 
 /**
  * const m = mentionInput(el, {

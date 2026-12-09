@@ -9,6 +9,7 @@
 import { defineComponent, ref, computed, watch, onMounted, onUpdated, onBeforeUnmount, nextTick, useId, normalizeClass } from 'vue';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
+import { localized } from '@gecko-ui-kit/motion';
 import { h, B, ANY, anyProps, iconNode, Icon, mounted, wired, useMotion, inPlace, changedKeys, same, snap, modelProps, handleProxy, toEl } from './core.js';
 
 const TONES = { accent: 'var(--gk-accent)', good: 'var(--gk-good)', warn: 'var(--gk-warn)', bad: 'var(--gk-bad)' };
@@ -20,7 +21,7 @@ const isThenable = (r) => !!r && typeof r.then === 'function';
 const onFail = (r, fn) => { if (isThenable(r)) Promise.resolve(r).catch(() => Promise.resolve().then(fn)); };
 
 /* ------------------------------------------------------------------ LikeButton */
-const LK_WORDS = { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` };
+const LK_WORDS = localized('likeButton', { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` });
 const LK_KINDS = ['heart', 'star', 'bookmark'];
 const lkPath = {};   // the outline of each kind, read from likeBtn() so it never drifts from the vanilla one
 const lkShape = (kind) => (lkPath[kind] ??= /<path d="([^"]+)"/.exec(C.likeBtn({ kind, iconOnly: true }))?.[1] ?? '');
@@ -132,7 +133,7 @@ export const LikeButton = defineComponent({
 });
 
 /* ------------------------------------------------------------------ BellSwitch */
-const NB_WORDS = { label: 'Notifications', on: 'On', off: 'Off' };
+const NB_WORDS = localized('bellSwitch', { label: 'Notifications', on: 'On', off: 'Off' });
 const nbSvg = {};   // the bell drawing from bellBtn(), on and off (library geometry, no app data)
 const bellSvg = (on) => (nbSvg[on] ??= /<svg[\s\S]*<\/svg>/.exec(C.bellBtn({ on, iconOnly: true }))?.[0] ?? '');
 
@@ -214,7 +215,7 @@ export const BellSwitch = defineComponent({
 export const BellButton = BellSwitch;
 
 /* ------------------------------------------------------------------ PayButton */
-const PAY_WORDS = { label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again' };
+const PAY_WORDS = localized('payButton', { label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again' });
 const PAY_STATES = ['gk-is-busy', 'gk-is-done', 'gk-is-failed'];
 
 /**
@@ -315,7 +316,7 @@ export const Typing = mounted('Typing', C.typing, {
 });
 
 /* ------------------------------------------------------------------ CopyButton */
-const CP_WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
+const CP_WORDS = localized('copyButton', { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' });
 const cpFace = () => h('span', { class: 'gk-copy__icon', 'aria-hidden': 'true' }, [
   h('span', { class: 'gk-copy__a' }, [h(Icon, { name: 'copy' })]),
   h('span', { class: 'gk-copy__b' }, [h('svg', { viewBox: '0 0 24 24', 'aria-hidden': 'true', focusable: 'false' }, [h('path', { d: 'm5 12.5 4.5 4.5L19 7.5', pathLength: 1 })])]),

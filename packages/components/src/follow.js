@@ -9,14 +9,14 @@
    aria-pressed. followBtn() writes the HTML, followButton() wires one up, bindAll(root) wires every .gk-fol
    inside root. With reduced motion the words and icons swap at once and the count does not roll. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { money } from './util.js';
 
-const WORDS = {
+const WORDS = localized('followButton', {
   follow: 'Follow', following: 'Following', unfollow: 'Unfollow',
   name: (who) => `Follow ${who}`, count: (n) => `${n} followers`,
-};
+});
 /* words travel with the markup (data-words), so bindAll() and server-rendered HTML keep them; a function
    word is kept as a template with {n} where its one argument goes */
 const packWords = (w) => (w ? esc(JSON.stringify(Object.fromEntries(Object.entries(w).map(([k, v]) => [k, typeof v === 'function' ? { t: String(v('{n}')) } : v])))) : '');

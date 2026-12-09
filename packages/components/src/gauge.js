@@ -5,17 +5,17 @@
    track, and the filled arc takes the colour of the zone it has reached. An optional goal tick marks the
    target; once the value reaches it the line under the number says so. Past the maximum the arc stays
    full and the number keeps counting. It is a role="meter" with the value read out as text. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { clamp, r2, decimals, money, toColor as colorOf, speak, takeOver, own } from './util.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const WORDS = {
+const WORDS = localized('gauge', {
   label: 'Gauge',
   goal: (goal) => `Goal ${goal}`,
   reached: 'Goal reached',
   valuetext: (value, goal, zone) => `${value}${zone ? ` (${zone})` : ''}${goal ? `, goal ${goal}` : ''}`,
-};
+});
 const toColor = (t) => colorOf(t, 'var(--gk-accent)');
 
 const num = (v, d = 0) => (Number.isFinite(+v) ? +v : d);

@@ -6,12 +6,12 @@
    the cells slide in from the side when you switch. It is a real <table> with column and row headers, so screen
    readers read "Pro, Helmet: Included". With reduced motion the band jumps and nothing draws or slides. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, seg } from '../index.js';
+import { esc, seg } from './core.js';
 import { takeOver, own } from './util.js';
 
-const WORDS = { yes: 'Included', no: 'Not included', choose: 'Choose', chosen: 'Chosen', recommended: 'Popular', plans: 'Plans' };
+const WORDS = localized('compareTable', { yes: 'Included', no: 'Not included', choose: 'Choose', chosen: 'Chosen', recommended: 'Popular', plans: 'Plans' });
 const TICK = '<svg class="gk-cmp__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1"/></svg>';
 
 /**

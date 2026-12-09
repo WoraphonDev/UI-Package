@@ -1,8 +1,9 @@
 /* @gecko-ui-kit/shell — a full app frame from one config object.
    Sidebar (stretchy pill, sub-menu accordion, collapse to rail with FLIP, hover flyout),
    topbar (breadcrumbs, search → palette, theme reveal, bell, primary action),
-   page header (split-letter title, tabs with a stretchy underline), hash router with
-   direction-aware page swaps, mobile tab bar, keyboard shortcuts, intro animation.
+   page header (split-letter title, tabs with a stretchy underline), a router (#/hash or real URLs,
+   :params, query, 404, redirects, a guard) with direction-aware page swaps, mobile tab bar, keyboard
+   shortcuts, intro animation.
 
    const app = createShell({
      mount: '#app',
@@ -12,17 +13,25 @@
      pages: { home: { head: (sub) => ({ title: 'Home', sub: 'Hello' }), body: (sub) => '<div class="gk-card">…</div>', mount: (el, sub, app) => {} } },
      words: { search: 'ค้นหา', more: 'เพิ่มเติม' },   // optional: any text the shell shows (see WORDS)
    });
+
+   Routing (all optional; without them it works as before, on #/page/sub):
+     router: 'history', base: '/app',            // real URLs (/app/rent/cb500x); the server must send this page for every /app/… path
+     pages: { 'rent/:id': { head, body, mount } } // a key with :name parts (or a final *) matches many paths;
+                                                  // every head / body / mount also gets the route last: { page, sub, params, query, path }
+     pages: { 404: {…}, error: { body: (error, app) => html } }   // an unknown path, and a page whose body or mount throws
+     redirects: { 'old/:id': 'rent/:id' },
+     beforeEach: (to, from) => isSignedIn() || 'login',   // false stays put, a path goes there instead (may return a Promise)
+   app.go('rent/cb500x?from=today') · app.href('rent/cb500x') · app.route() · app.on('route' | 'error', fn)
 */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
-import { g, D, RM, $$, esc } from '@gecko-ui-kit/motion';
+import { g, D, RM, $$, esc, localized } from '@gecko-ui-kit/motion';
 import * as C from '@gecko-ui-kit/components';
 import * as O from '@gecko-ui-kit/overlays';
+import { createRouter, isPattern } from './src/router.js';
 
 
 /* ---------------- small helpers (no shell state) ---------------- */
-/** '#/page' or '#/page/sub' */
-const href = (page, sub) => `#/${page}${sub ? '/' + sub : ''}`;
 /** A nav item's badge number (count may be a number or a function). */
 const countOf = (n) => (typeof n.count === 'function' ? n.count() : n.count) ?? 0;
 /** before 0.2.1 the default prefix was "tandem": carry saved choices (rail, theme) over once */
@@ -31,18 +40,19 @@ const carryOldKeys = (KEY) => { try { for (const k of ['pinned', 'theme']) { con
 const keysHTML = (keys) => `<dl class="gk-keys">${keys.map(([k, v]) => `<dt>${k.split(' ').map((x) => (x === 'or' || x === 'then' ? `<em>${x}</em>` : `<kbd>${x}</kbd>`)).join(' ')}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
 /** Every text the shell shows (English). createShell({ words: { search: 'ค้นหา', more: 'เพิ่มเติม' } }) changes the ones you pass.
     Same keys as WORDS in @gecko-ui-kit/react (src/shell.js): keep the two maps alike. */
-const WORDS = {
+const WORDS = localized('shell', {
   sidebar: 'Sidebar', main: 'Main', collapse: 'Collapse sidebar', expand: 'Expand sidebar', collapseTip: 'Collapse  [', expandTip: 'Expand  [',
   account: 'account', open: 'Open', menu: 'Open menu', breadcrumb: 'Breadcrumb', search: 'Search', searchPlaceholder: 'Search…', searchKey: '⌘K',
   theme: 'Switch theme', themeTip: 'Theme', bell: 'Notifications', primary: 'New', tabs: 'Tabs', more: 'More', sections: 'Sections',
   shortcuts: 'Keyboard shortcuts', replay: 'Replay intro', searchPages: 'Search pages…', goTo: 'Go to', toggleRail: 'Collapse / expand sidebar',
   thisList: 'This list', close: 'Close', empty: 'Nothing here yet', emptyHint: 'Add a page for this route.',
-};
+});
 
 export function createShell(cfg) {
   const opt = {
     mount: '#app', home: null, tabs: true, intro: true, shortcuts: true, storageKey: 'gecko',
     railBreakpoint: 1280, mobile: 760, crumbsRoot: '', end: [], pages: {}, top: {}, user: null, tabbar: null,
+    router: 'hash', base: '', redirects: {}, beforeEach: null,
     ...cfg,
   };
   const W = { ...WORDS, ...opt.words };
@@ -55,21 +65,41 @@ export function createShell(cfg) {
   const TAB = opt.tabbar || ORDER.slice(0, 4);
   const KEY = (k) => `${opt.storageKey}:${k}`;
   if (opt.storageKey === 'gecko') carryOldKeys(KEY);
-  const listeners = { route: [] };
+  const listeners = { route: [], error: [] };
   O.config.mobile = opt.mobile;
   const isMobile = () => innerWidth <= opt.mobile;
 
   /* ---------------- router ---------------- */
-  const parse = (h = location.hash) => {
-    const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean);
-    const page = ORDER.includes(parts[0]) ? parts[0] : HOME;
-    const subs = SUBS[page]; let sub = '';
-    if (subs) sub = subs.some(([id]) => id === parts[1]) ? parts[1] : subs[0][0];
-    return { page, sub };
+  const HISTORY = opt.router === 'history';
+  const BASE = HISTORY ? '/' + String(opt.base || '').replace(/^\/+|\/+$/g, '') : '';
+  const router = createRouter({ order: ORDER, subs: SUBS, home: HOME, pages: opt.pages, redirects: opt.redirects });
+  /** A path ('rent/cb500x?x=1', '/rent', '#/rent', or a full address in this app) → 'rent/cb500x?x=1'. */
+  const clean = (to) => {
+    let t = String(to ?? '');
+    if (HISTORY && /^https?:/.test(t)) { const u = new URL(t); t = u.pathname + u.search; }
+    if (HISTORY && BASE !== '/' && (t === BASE || t.startsWith(BASE + '/') || t.startsWith(BASE + '?'))) t = t.slice(BASE.length);
+    return t.replace(/^[#/]+/, '');
   };
-  let route = parse();
+  /** The link for a path: '#/rent/cb500x' (hash) or '/app/rent/cb500x' (history). */
+  const link = (to) => { const p = clean(to); return HISTORY ? (BASE === '/' ? '/' : BASE + '/') + p : `#/${p}`; };
+  /** A nav page or sub-page's link. */
+  const href = (page, sub) => link(`${page}${sub ? '/' + sub : ''}`);
+  /** The path in the address bar now. */
+  const current = () => clean(HISTORY ? location.pathname + location.search : location.hash);
+  const fullPath = (r) => r.path + (String(r.query) ? '?' + r.query : '');
+  /** The first page: redirects, then the guard when it answers at once (a Promise is checked after the first draw). */
+  let route, laterGuard = null;
+  {
+    const start = current(), moved = router.redirect(start);
+    route = router.resolve(moved ?? start);
+    const ok = opt.beforeEach?.(route, null);
+    if (ok && typeof ok.then === 'function') laterGuard = ok;
+    else if (ok === false) route = router.resolve('');
+    else if (typeof ok === 'string') route = router.resolve(router.redirect(clean(ok)) ?? clean(ok));
+    if (fullPath(route) !== start) history.replaceState(history.state, '', link(fullPath(route)));
+  }
   const rank = (r) => ORDER.indexOf(r.page) * 100 + (SUBS[r.page]?.findIndex(([id]) => id === r.sub) ?? 0);
-  const pageOf = (r) => opt.pages[`${r.page}/${r.sub}`] ?? opt.pages[r.page] ?? opt.fallback?.(r);
+  const pageOf = (r) => (isPattern(r.key) || r.notFound ? opt.pages[r.key] : opt.pages[`${r.page}/${r.sub}`] ?? opt.pages[r.page] ?? opt.fallback?.(r));
   const itemOf = (id) => ALL.find((n) => n.id === id);
 
   /* ---------------- rail state ---------------- */
@@ -213,7 +243,8 @@ export function createShell(cfg) {
   const T = opt.top;
   const crumbs = () => {
     const it = itemOf(route.page); const s = SUBS[route.page]?.find(([id]) => id === route.sub)?.[1];
-    return `${opt.crumbsRoot ? `<span>${esc(opt.crumbsRoot)}</span>${icon('chevR')}` : ''}<a href="${href(route.page)}">${esc(it.label)}</a>${s ? `${icon('chevR')}<b>${esc(s)}</b>` : ''}`;
+    const here = isPattern(route.key) || !it ? headOf(route).title : '';   // a detail page (rent/:id) or the 404 page
+    return `${opt.crumbsRoot ? `<span>${esc(opt.crumbsRoot)}</span>${icon('chevR')}` : ''}${it ? `<a href="${href(route.page)}">${esc(it.label)}</a>` : ''}${s ? `${icon('chevR')}<b>${esc(s)}</b>` : ''}${here ? `${it ? icon('chevR') : ''}<b>${esc(here)}</b>` : ''}`;
   };
   let bellCount = T.bell?.count ?? 0;
   const topHTML = () => `<div class="gk-top__in">
@@ -247,14 +278,29 @@ export function createShell(cfg) {
   }
 
   /* ---------------- pages ---------------- */
-  const headOf = (r) => pageOf(r)?.head?.(r.sub, api) ?? { title: itemOf(r.page)?.label ?? r.page, sub: '' };
-  const showTabs = (r) => SUBS[r.page] && (itemOf(r.page).tabs ?? opt.tabs);
+  const headOf = (r) => pageOf(r)?.head?.(r.sub, api, r) ?? { title: itemOf(r.page)?.label ?? r.page, sub: '' };
+  const showTabs = (r) => SUBS[r.page] && r.sub && (itemOf(r.page)?.tabs ?? opt.tabs);
+  /** The page's body HTML; when it throws, the error page (pages.error) if there is one. */
+  const bodyOf = (r, pg = pageOf(r)) => {
+    if (!pg) return '';
+    try { return pg.body(r.sub, api, r); } catch (err) { return failed(err, r); }
+  };
+  function failed(err, r) {
+    listeners.error.forEach((f) => f(err, r));
+    if (!opt.pages.error) throw err;
+    return opt.pages.error.body(err, api, r);
+  }
+  /** Run the page's mount; when it throws, put the error page in its body. */
+  function mountOf(body, r, pg = pageOf(r)) {
+    if (!pg?.mount) return undefined;
+    try { return pg.mount(body, r.sub, api, r); } catch (err) { body.innerHTML = failed(err, r); return 'custom'; }
+  }
   function pageHTML(r) {
     const pg = pageOf(r), head = headOf(r);
     return `<div class="page page--${r.page}" data-page="${r.page}">
       <header class="gk-phead"><div class="gk-phead__text">${head.eyebrow ? `<span class="gk-phead__eyebrow">${head.eyebrow}</span>` : ''}<h1 data-text="${esc(head.title)}">${esc(head.title)}</h1>${head.sub ? `<p>${head.sub}</p>` : ''}</div>${head.actions ? `<div class="gk-phead__actions">${head.actions}</div>` : ''}</header>
       ${showTabs(r) ? `<nav class="gk-tabs" aria-label="${esc(W.sections)}"><span class="gk-tabs__line"></span>${SUBS[r.page].map(([id, l]) => { const c = pg?.counts?.()[id]; return `<a href="${href(r.page, id)}" ${id === r.sub ? 'aria-current="page"' : ''}>${esc(l)}${c ? `<span class="gk-badge">${c}</span>` : ''}</a>`; }).join('')}</nav>` : ''}
-      <div class="page__body">${pg ? pg.body(r.sub, api) : C.empty('sparkle', esc(W.empty), esc(W.emptyHint))}</div></div>`;
+      <div class="page__body">${pg ? bodyOf(r, pg) : C.empty('sparkle', esc(W.empty), esc(W.emptyHint))}</div></div>`;
   }
   function mountHead(rootEl, r) {
     const pg = pageOf(r);
@@ -263,21 +309,21 @@ export function createShell(cfg) {
     const line = rootEl.querySelector('.gk-tabs__line');
     if (line) { const cur = () => rootEl.querySelector('.gk-tabs [aria-current="page"]'); M.indicator(line, cur(), { animate: false, radius: 2, line: true }); rootEl.__untrack?.(); rootEl.__untrack = M.trackIndicator(line, cur, { radius: 2, line: true }); }
     C.bindAll(rootEl.querySelector('.gk-phead'));
-    pg?.headMount?.(rootEl.querySelector('.gk-phead'), r.sub, api);
+    pg?.headMount?.(rootEl.querySelector('.gk-phead'), r.sub, api, r);
   }
   function mountBody(rootEl, r) {
     const body = rootEl.querySelector('.page__body'); const pg = pageOf(r);
     C.bindAll(body); C.animateBits(body);
-    if (!pg?.mount || pg.mount(body, r.sub, api) !== 'custom') M.rise(body.querySelectorAll(':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, :scope > [data-rise]'), { stagger: 0.05 });
+    if (mountOf(body, r, pg) !== 'custom') M.rise(body.querySelectorAll(':scope > .gk-card, :scope > .gk-grid > .gk-card, :scope > .gk-kpis > .gk-kpi, :scope > .gk-stack > .gk-card, :scope > [data-rise]'), { stagger: 0.05 });
   }
   const setTitle = (r) => { document.title = `${headOf(r).title}${opt.titleSuffix ?? (brand.name ? ' · ' + brand.name : '')}`; };
-  function render(r, first = false) {
+  function render(r, first = false, scroll = 0) {
     view.innerHTML = pageHTML(r); const el = view.firstElementChild;
     mountHead(el, r); mountBody(el, r); setTitle(r);
-    if (!first) window.scrollTo({ top: 0 });
+    if (!first) window.scrollTo({ top: scroll });
   }
   /* sub-page change in the same section: keep the header, re-title, swap only the body */
-  function renderSub(r, dir) {
+  function renderSub(r, dir, scroll = null) {
     const el = view.firstElementChild; const pg = pageOf(r); const head = headOf(r);
     const h1 = el.querySelector('.gk-phead h1');
     if (h1.dataset.text !== head.title) M.retitle(h1, head.title);
@@ -288,32 +334,78 @@ export function createShell(cfg) {
     let acts = el.querySelector('.gk-phead__actions');
     if (head.actions && !acts) { acts = document.createElement('div'); acts.className = 'gk-phead__actions'; el.querySelector('.gk-phead').appendChild(acts); }
     if (acts && acts.innerHTML !== (head.actions || '')) { if (head.actions) { acts.innerHTML = head.actions; C.bindAll(acts); M.slide(acts.children, { y: 6 }); } else acts.remove(); }
-    pg?.headMount?.(el.querySelector('.gk-phead'), r.sub, api);
+    pg?.headMount?.(el.querySelector('.gk-phead'), r.sub, api, r);
     el.querySelectorAll('.gk-tabs a').forEach((a) => (a.getAttribute('href') === href(r.page, r.sub) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     const line = el.querySelector('.gk-tabs__line'); line && M.indicator(line, el.querySelector('.gk-tabs [aria-current="page"]'), { radius: 2, line: true });
     const body = el.querySelector('.page__body');
-    M.swap(body, dir, () => { body.innerHTML = pg ? pg.body(r.sub, api) : ''; mountBody(el, r); });
-    setTitle(r); window.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
+    M.swap(body, dir, () => { body.innerHTML = bodyOf(r, pg); mountBody(el, r); if (scroll != null) window.scrollTo({ top: scroll }); });
+    setTitle(r); if (scroll == null) window.scrollTo({ top: 0, behavior: RM() ? 'auto' : 'smooth' });
   }
-  function onHash() {
-    const next = parse(); const prev = route;
+  /** Swap to route `next` (the address bar already shows it). scroll: where to land (back / forward), else the top. */
+  function show(next, scroll = null) {
+    const prev = route;
     setSideOpen(false);
-    if (next.page === prev.page && next.sub === prev.sub) return;
+    if (fullPath(next) === fullPath(prev) && next.key === prev.key) return;
     const dir = rank(next) >= rank(prev) ? 1 : -1;
     if (next.page !== prev.page) subsShut = false;
     route = next; closeFly(); O.closeAll('pop'); O.closeAll('tour');
     if (next.page !== prev.page) renderSide(true); else markSub();
     const cr = document.querySelector('.gk-crumbs'); cr.innerHTML = crumbs(); M.slide(cr.children, { x: -6, y: 0, stagger: 0.02 });
     updateTabbar();
-    if (next.page === prev.page) renderSub(next, dir);
-    else M.swap(view, dir, () => render(next));
+    // same section and same kind of page (another sub-page, or rent/a → rent/b): keep the header, swap the body
+    if (next.page === prev.page && (next.key === prev.key || (!isPattern(next.key) && !isPattern(prev.key) && !next.notFound && !prev.notFound))) renderSub(next, dir, scroll);
+    else M.swap(view, dir, () => render(next, false, scroll ?? 0));
     listeners.route.forEach((f) => f(route, prev));
   }
-  function go(h) { if (location.hash === h) return; location.hash = h; }
+  /** Where the address bar wants to go after redirects and the guard: a route, or null to stay. */
+  async function decide(path, prev) {
+    const moved = router.redirect(path);
+    let next = router.resolve(moved ?? path), hops = 0;
+    while (opt.beforeEach && hops++ < 5) {
+      let ok = opt.beforeEach(next, prev);
+      if (ok && typeof ok.then === 'function') ok = await ok;
+      if (ok === false) return null;
+      if (typeof ok !== 'string') break;
+      const p = clean(ok); next = router.resolve(router.redirect(p) ?? p);
+    }
+    return next;
+  }
+  let token = 0;   // a newer navigation wins over a slower guard
+  /** The address bar changed (a link, back / forward, go()): run redirects and the guard, then show the page. */
+  async function onRoute(scroll = null) {
+    const mine = ++token, prev = route, want = current();
+    const next = await decide(want, prev);
+    if (mine !== token) return;
+    if (!next) { history.replaceState(history.state, '', link(fullPath(prev))); return; }   // the guard said no: put the address back
+    if (fullPath(next) !== clean(want)) history.replaceState(history.state, '', link(fullPath(next)));
+    show(next, scroll);
+  }
+  /** Go to a path: app.go('rent/cb500x'), app.go('#/rent'), app.go('/app/rent?x=1'). */
+  function go(to, { replace = false } = {}) {
+    const p = clean(to);
+    if (p === current()) return;
+    if (!HISTORY) { if (replace) { history.replaceState(history.state, '', link(p)); onRoute(); } else location.hash = link(p); return; }
+    history.replaceState({ ...history.state, gkScroll: scrollY }, '');   // remember where this page was scrolled, for back
+    history[replace ? 'replaceState' : 'pushState']({}, '', link(p));
+    onRoute();
+  }
+  /** History mode: a click on a link inside this app changes the page without loading a new one. */
+  function onClick(e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest?.('a[href]');
+    if (!a || (a.target && a.target !== '_self') || a.hasAttribute('download') || a.getAttribute('rel')?.includes('external')) return;
+    const u = new URL(a.href, location.href);
+    if (u.origin !== location.origin || !(BASE === '/' || u.pathname === BASE || u.pathname.startsWith(BASE + '/'))) return;
+    if (u.hash && u.pathname === location.pathname && u.search === location.search) {
+      if (u.hash.startsWith('#/')) { e.preventDefault(); go(u.hash); }   // an old #/page link still works
+      return;                                                            // else a jump on this page
+    }
+    e.preventDefault(); go(u.pathname + u.search);
+  }
   /** Re-render the current page body (e.g. after data changed). { swap: true } animates it. */
   function refresh({ swap = false, dir = 1 } = {}) {
     const el = view.firstElementChild; const body = el.querySelector('.page__body'); const pg = pageOf(route);
-    const run = () => { body.innerHTML = pg.body(route.sub, api); mountBody(el, route); };
+    const run = () => { body.innerHTML = bodyOf(route, pg); mountBody(el, route); };
     return swap ? M.swap(body, dir, run) : run();
   }
   /** Re-read nav counts and tab badges; numbers that change flash. */
@@ -357,7 +449,7 @@ export function createShell(cfg) {
 
   /* ---------------- public API ---------------- */
   const api = {
-    route: () => route, go, refresh, refreshCounts, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
+    route: () => route, go, href: link, refresh, refreshCounts, setRail, isRail, setBell, intro, shortcuts, palette: openPalette,
     on: (ev, fn) => { (listeners[ev] ||= []).push(fn); return () => (listeners[ev] = listeners[ev].filter((f) => f !== fn)); },
     el: { get root() { return mountEl; }, get side() { return side; }, get view() { return view; }, get top() { return mountEl.querySelector('.gk-top'); } },
     /** Take the shell away: window listeners, observers, timers and the markup go; mount it again with createShell. */
@@ -424,7 +516,18 @@ export function createShell(cfg) {
   render(route, true);
   requestAnimationFrame(updateTabbar);
   if (opt.intro) intro();
-  addEventListener('hashchange', onHash, on);
+  if (HISTORY) {
+    addEventListener('popstate', (e) => onRoute(e.state?.gkScroll ?? 0), on);
+    document.addEventListener('click', onClick, on);
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  } else addEventListener('hashchange', () => onRoute(), on);
+  // a guard that answered with a Promise: wait for it, then move if it says so
+  laterGuard?.then((ok) => {
+    if (ok === false) ok = '';
+    if (typeof ok !== 'string') return;
+    const p = clean(ok), next = router.resolve(router.redirect(p) ?? p);
+    if (fullPath(next) !== current()) { history.replaceState(history.state, '', link(fullPath(next))); show(next); }
+  });
   if (opt.shortcuts) addEventListener('keydown', onKey, on);
 
   return api;

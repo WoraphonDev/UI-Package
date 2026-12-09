@@ -7,12 +7,12 @@
    are new to the list slide in with a “New” mark and rows that leave fade away where they stood.
    The list's height follows. A polite live region sums up what changed (“Malee moved up to 1st”). */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc, av } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc, av } from './core.js';
 import { clamp, money, speak, takeOver, own } from './util.js';
 
 const ord = (n) => { const s = ['th', 'st', 'nd', 'rd'], v = n % 100; return `${n}${s[(v - 20) % 10] || s[v] || s[0]}`; };
-const WORDS = {
+const WORDS = localized('leaderboard', {
   label: 'Leaderboard',
   place: (n) => ord(n),                       // “1st”, used in the announcements
   rank: (n) => `${ord(n)} place:`,            // read before each row (hidden)
@@ -22,7 +22,7 @@ const WORDS = {
   joined: (label, place) => `${label} joined at ${place}`,
   dropped: (label) => `${label} dropped off the list`,
   more: (n) => `${n} more ${n === 1 ? 'change' : 'changes'}`,
-};
+});
 const decs = (v) => Math.min(4, (String(v).split('.')[1] || '').length);   // up to 4 (util's decimals() stops at 2): 4.125 counts to 4.125
 
 /**

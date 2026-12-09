@@ -6,12 +6,12 @@
    move between the cards and pick them, Tab enters and leaves the group, forms send the value, and
    screen readers hear “radio button, 2 of 3, checked”. With reduced motion the mark simply
    appears and the cards do not bounce. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { takeOver, own } from './util.js';
 
-const WORDS = { group: 'Options' };   // the group's name for screen readers when there is no label
+const WORDS = localized('radioCards', { group: 'Options' });   // the group's name for screen readers when there is no label
 let uid = 0;
 
 /**

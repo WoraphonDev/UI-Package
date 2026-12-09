@@ -6,13 +6,13 @@
    many get a row that says why, the zone shakes and a screen reader hears it. Removed rows fold
    away. You bring the upload function; without one the files are only listed, ready for a form. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, uid, formatBytes, speak, takeOver, own } from './util.js';
 
 const UP = 'upload';
-const WORDS = {
+const WORDS = localized('fileDrop', {
   label: 'Files',
   title: 'Drop files here',
   browse: 'or click to browse',
@@ -38,7 +38,7 @@ const WORDS = {
   uploaded: (name) => `${name} uploaded`,
   problem: (name, why) => `${name}: ${why}`,
   size: formatBytes,   // 2400000 → "2.3 MB"
-};
+});
 const ICONS = { image: 'image', pdf: 'file', sheet: 'table', archive: 'box', media: 'play', doc: 'file' };
 
 /** Does a file match an accept string like '.pdf,image/*'? */

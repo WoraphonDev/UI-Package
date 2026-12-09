@@ -5,15 +5,15 @@
    the tag turns red and the day gives a shake. Months slide in from the side they come from.
    Arrow keys move day by day, Page Up / Page Down month by month. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
-import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak, takeOver, own } from './util.js';
+import { esc } from './core.js';
+import { DAY, toN, toS, dayParts, monthOf, monthTitle, addMonths, daysIn, speak, takeOver, own } from './util.js';
 
 const fmt = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 const todayN = () => toN(new Date());
 
-const WORDS = {
+const WORDS = localized('dateRange', {
   prev: 'Previous month', next: 'Next month',
   count: (n, unit) => `${n} ${unit === 'nights' ? (n === 1 ? 'night' : 'nights') : n === 1 ? 'day' : 'days'}`,
   pickEnd: 'Now pick the end date.',
@@ -22,13 +22,13 @@ const WORDS = {
   tooShort: (text) => `At least ${text}`,
   tooLong: (text) => `At most ${text}`,
   off: 'not available', today: 'today',
-};
+});
 
 /**
  * formatRange({ start, end }, { locale: 'en-GB', count: 'days', words }) → '4–7 Dec 2026 · 4 days'
  * A short label for a field or a button that shows the picked range.
  */
-export const formatRange = (v, { locale = 'en-GB', count = 'days', words = {}, withCount = true } = {}) => {
+export const formatRange = (v, { locale = getLocale() ?? 'en-GB', count = 'days', words = {}, withCount = true } = {}) => {
   const W = { ...WORDS, ...words }, s = toN(v?.start), e = toN(v?.end);
   if (s == null) return '';
   const opt = { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' };
@@ -60,7 +60,7 @@ export const dateRange = (el, opts = {}) => {
   if (!el) return null;
   takeOver(el);
   const W = { ...WORDS, ...opts.words };
-  const o = { mode: 'range', months: 1, locale: 'en-GB', weekStart: 1, count: 'days', minDays: 1, maxDays: 0, blockSpan: true, presets: [], ...opts };
+  const o = { mode: 'range', months: 1, locale: getLocale() ?? 'en-GB', weekStart: 1, count: 'days', minDays: 1, maxDays: 0, blockSpan: true, presets: [], ...opts };
   const single = o.mode === 'single';
   const min = toN(o.min), max = toN(o.max), today = todayN();
 
@@ -110,7 +110,7 @@ export const dateRange = (el, opts = {}) => {
       const label = `${fmt(day, o.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${day === today ? `, ${W.today}` : ''}${off ? `, ${W.off}` : ''}`;
       cells += `<button type="button" class="gk-rp__d${edge}${day === today ? ' gk-is-today' : ''}${off ? ' gk-is-off' : ''}" data-n="${day}" tabindex="-1" aria-label="${esc(label)}"${off ? ' aria-disabled="true"' : ''}><span class="gk-rp__bg"></span><span class="gk-rp__n">${dayParts(day).d}</span></button>`;
     }
-    return `<div class="gk-rp__month" data-k="${k}"><div class="gk-rp__title" aria-live="polite">${esc(fmt(first, o.locale, { month: 'long', year: 'numeric' }))}</div><div class="gk-rp__wk" aria-hidden="true">${wk.map((w) => `<span>${esc(w)}</span>`).join('')}</div><div class="gk-rp__grid">${cells}</div></div>`;
+    return `<div class="gk-rp__month" data-k="${k}"><div class="gk-rp__title" aria-live="polite">${esc(monthTitle(first, o.locale))}</div><div class="gk-rp__wk" aria-hidden="true">${wk.map((w) => `<span>${esc(w)}</span>`).join('')}</div><div class="gk-rp__grid">${cells}</div></div>`;
   };
 
   const render = (dir = 0) => {

@@ -8,6 +8,7 @@
 import { defineComponent, ref, shallowRef, reactive, watch, onMounted, onBeforeUnmount, useId, mergeProps, getCurrentInstance, Teleport } from 'vue';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
+import { localized } from '@gecko-ui-kit/motion';
 import { h, mounted, inPlace, valueOr, withDefault, anyProps, B, ANY, same, snap, useModel, modelProps, handleProxy, dayText } from './core.js';
 
 /* ---------- helpers ---------- */
@@ -217,7 +218,7 @@ export const AuthForm = mounted('AuthForm', withDefault(C.authForm, 'mode', 'def
   }),
 });
 
-const EYE_WORDS = { show: 'Show password', hide: 'Hide password' };
+const EYE_WORDS = localized('passwordMeter', { show: 'Show password', hide: 'Hide password' });
 /** The eye with the slash (the same drawing as passwordToggle()). */
 const eye = () => h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' }, [
   h('path', { d: 'M2.5 12C4.7 8.1 8 6.2 12 6.2s7.3 1.9 9.5 5.8c-2.2 3.9-5.5 5.8-9.5 5.8S4.7 15.9 2.5 12z' }), h('circle', { cx: 12, cy: 12, r: 2.9 }),

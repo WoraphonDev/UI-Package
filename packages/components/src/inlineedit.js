@@ -5,12 +5,12 @@
    glows softly and "Saved" flashes. If validate() or onSave() says no, the field shakes, the reason slides in under
    it and you stay in the field. The field grows with what you type. With reduced motion nothing slides or glows. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { takeOver, own } from './util.js';
 
-const WORDS = { edit: 'Edit', save: 'Save', cancel: 'Cancel', saved: 'Saved', empty: 'Click to add', failed: "Couldn't save" };
+const WORDS = localized('inlineEdit', { edit: 'Edit', save: 'Save', cancel: 'Cancel', saved: 'Saved', empty: 'Click to add', failed: "Couldn't save" });
 
 /**
  * const ed = inlineEdit(el, {

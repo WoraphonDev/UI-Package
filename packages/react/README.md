@@ -72,6 +72,23 @@ export function BookingFilters() {
 
 Works the same in Vite, Remix or any React 18+ app: just import the CSS in your entry file.
 
+## Thai / other languages
+One call switches the built-in words of every component (buttons, hints, screen reader text) and the date and number
+format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`):
+```js
+// app/gecko-locale.js: import it at the top of app/layout.js
+import { setLocale } from '@gecko-ui-kit/react'
+import th from '@gecko-ui-kit/components/locales/th.js'          // or zh.js, ru.js
+import thOverlays from '@gecko-ui-kit/overlays/locales/th.js'
+import thShell from '@gecko-ui-kit/shell/locales/th.js'
+
+setLocale('th', th, thOverlays, thShell)   // also sets <html lang="th">; dates use th-TH (zh-CN, ru-RU)
+```
+- Call it once, where both the server and the browser run it (a module imported by `app/layout.js`), so the server HTML and the
+  browser agree. Every request shares it; for one language per visitor, pass `words` instead.
+- A component's own `words` prop still wins. `addWords({ shell: { more: '…' } })` changes a few; `getLocale()` reads it.
+- Components already on screen keep their words until they draw again; switch before the app renders.
+
 ## Fit it into an app that already has its own look
 
 - **Nothing clashes.** Every class Gecko draws starts with `gk-` (`gk-btn`, `gk-card`, `gk-is-open`) and every CSS

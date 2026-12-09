@@ -8,6 +8,7 @@
 import { forwardRef, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
+import { localized } from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, useControllable, useIsoLayoutEffect, useLatest } from './core.js';
 import { assignRef, plainText, openTeller } from './internal.js';
 import { Button } from './basics.js';
@@ -559,7 +560,7 @@ export const LiquidTabs = keyed('LiquidTabs', LiquidInner, (p) => [p.labels !== 
 
 /* ---------- burger ---------- */
 
-const BURGER_WORDS = { open: 'Open menu', close: 'Close menu' };
+const BURGER_WORDS = localized('burger', { open: 'Open menu', close: 'Close menu' });
 /**
  * <Burger open={menuOpen} onToggle={setMenuOpen} controls="main-menu" />
  * Same as burger(button, open): three lines that turn into an ✕ and back. React owns `open` (or defaultOpen);

@@ -8,9 +8,9 @@
    Keyboard: the picture is focusable, Enter drops a pin in the middle, arrow keys move the selected pin
    (Shift = further), Delete removes it, Escape closes the panel. With reduced motion pins just appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, given, uid, speak, takeOver, own } from './util.js';
 
 const KINDS = [
@@ -19,7 +19,7 @@ const KINDS = [
   { id: 'crack', label: 'Crack', color: 'var(--gk-hue-violet)' },
   { id: 'missing', label: 'Missing part', color: 'var(--gk-hue-sky)' },
 ];
-const WORDS = {
+const WORDS = localized('inspectPins', {
   label: 'Inspection picture',
   hint: 'Click or tap the picture to mark a spot. Enter adds a mark in the middle, arrow keys move the selected mark, Delete removes it.',
   mark: (n) => `Mark ${n}`, marks: 'Marks', empty: 'No marks yet. Tap the picture where you see damage.', emptyRead: 'No marks.',
@@ -29,7 +29,7 @@ const WORDS = {
   stages: { pickup: 'Pickup', return: 'Return' },
   added: (n, kind) => `Mark ${n} added: ${kind}.`, removed: (n) => `Mark ${n} deleted.`, moved: (n) => `Mark ${n} moved.`,
   full: 'No more marks can be added.',
-};
+});
 const CAM = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h3l1.6-2.2A1.5 1.5 0 0 1 9.8 5h4.4a1.5 1.5 0 0 1 1.2.8L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 const r1 = (v) => Math.round(clamp(v, 0, 100) * 10) / 10;

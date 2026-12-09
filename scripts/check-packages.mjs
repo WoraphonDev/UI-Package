@@ -12,6 +12,8 @@
   - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
   - no `const { a, b } = M;` on a namespace import (bundlers then keep the whole package; import { a, b } instead)
   - the split components CSS is complete and every piece file says what it needs (scripts/css-pieces.mjs)
+  - hydrate() can build every components piece by name (scripts/check-hydrate.mjs)
+  - a package with types declares every export of its index.js in its .d.ts, and nothing more
   Exits with 1 and a list of problems if anything is wrong.
 */
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
@@ -19,6 +21,8 @@ import { join, dirname, resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { check as checkCssPieces } from './css-pieces.mjs';
+import { check as checkHydrate } from './check-hydrate.mjs';
+import { runtimeExports, declaredExports } from './lib/exports.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
@@ -93,6 +97,27 @@ for (const [dir, pj] of Object.entries(pkgs)) {
   }
 }
 
+/* Types: a package with "types" ships them (exports "." has a types condition, "files" packs them), and its .d.ts
+   declares every value its index.js exports and nothing it does not (names read from the text, see lib/exports.mjs). */
+const UNTYPED = new Set([
+  // names a .d.ts may leave out on purpose (none at the moment)
+]);
+for (const [dir, pj] of Object.entries(pkgs)) {
+  if (!pj.types) continue;
+  const where = `packages/${dir}`, base = join(ROOT, 'packages', dir);
+  const dot = pj.exports?.['.'];
+  if (typeof dot !== 'object' || dot.types !== pj.types) bad(where, `exports "." should be { "types": "${pj.types}", "default": … } so TypeScript finds the types through exports`);
+  const packed = (pj.files || []).some((f) => f === pj.types.replace(/^\.\//, '') || f === '*.d.ts' || f === pj.types.replace(/^\.\//, '').split('/')[0] + '/');
+  if (pj.files && !packed) bad(where, `"files" leaves ${pj.types} out of the npm package (add "*.d.ts")`);
+  const entry = join(base, typeof dot === 'object' ? dot.default || dot.import : dot || 'index.js');
+  if (!existsSync(entry) || !existsSync(join(base, pj.types))) continue;
+  const values = runtimeExports(entry).names, declared = declaredExports(join(base, pj.types)).names;
+  const missing = [...values].filter((n) => !declared.has(n) && !UNTYPED.has(n));
+  const stale = [...declared].filter((n) => !values.has(n));
+  if (missing.length) bad(where, `${pj.types} has no declaration for ${missing.length} export(s) of the code: ${missing.join(', ')}`);
+  if (stale.length) bad(where, `${pj.types} declares ${stale.join(', ')}, which the code does not export (renamed or removed?)`);
+}
+
 /* CDN links in the docs pin a version (…/@scope/motion@0.8/…): it must still match the package's x.y. */
 for (const f of walk(join(ROOT, 'playground'), new Set(['node_modules'])).filter((f) => /\.(js|html|md)$/.test(f))) {
   const re = new RegExp(`cdn\\.jsdelivr\\.net/npm/${scope}/([a-z-]+)@(\\d+\\.\\d+)(?:\\.\\d+)?/`, 'g');
@@ -113,6 +138,7 @@ for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts',
 
 /* The components CSS split into css/<piece>.css: complete, and each first line says what the piece needs. */
 for (const p of checkCssPieces()) problems.push(p);
+for (const p of checkHydrate()) problems.push(p);
 
 if (problems.length) {
   console.error(`✗ ${problems.length} problem(s):\n`);

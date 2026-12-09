@@ -7,16 +7,16 @@
    handle squeezes a little while held, and the “Before” / “After” tags step aside when the divider
    comes close. With hint: true it sweeps once to each side when it first scrolls into view, so
    people see it can move. With reduced motion the divider jumps and there is no sweep. */
-import { g, RM, $$, fine } from '@gecko-ui-kit/motion';
+import { g, RM, $$, fine, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp } from './util.js';
 
-const WORDS = {
+const WORDS = localized('beforeAfter', {
   before: 'Before', after: 'After',
   label: 'Before and after divider',              // the slider's name
   value: (n) => `${n}% before`,                   // read out as it moves
-};
+});
 
 /**
  * const ba = beforeAfter(el, {

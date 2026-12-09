@@ -10,10 +10,10 @@
    Home / End to the start or end of the week, Page Up / Page Down month by month, Enter picks a day,
    and Alt + arrow keys move a focused event. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
-import { clamp, uid, DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, speak, takeOver, own } from './util.js';
+import { esc } from './core.js';
+import { clamp, uid, DAY, toN, toS, dayParts, monthOf, monthTitle, addMonths, daysIn, speak, takeOver, own } from './util.js';
 
 /** Days since 1970 → a local Date at midnight (what the callbacks hand back). */
 const toDate = (n) => { const p = dayParts(n); return new Date(p.y, p.m, p.d); };
@@ -25,7 +25,7 @@ const like = (orig, n) => {
 };
 const TONES = ['accent', 'good', 'warn', 'bad', 'indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
 
-const WORDS = {
+const WORDS = localized('calendar', {
   label: 'Calendar',
   prev: 'Previous month', next: 'Next month', today: 'Today',
   todayMark: 'today',
@@ -35,7 +35,7 @@ const WORDS = {
   close: 'Close',
   moveHint: 'Alt + arrow keys move it to another day',
   moved: (title, day) => `Moved ${title} to ${day}`,
-};
+});
 
 /**
  * const cal = calendar(el, {
@@ -63,7 +63,7 @@ export const calendar = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { month: null, events: [], weekStart: 1, locale: 'en', today: new Date(), maxPerDay: 3, selectable: true, draggable: false, size: '', value: null, label: '', words: null, onMonth: null, onDay: null, onEvent: null, onMove: null, ...opts };
+  const o = { month: null, events: [], weekStart: 1, locale: getLocale() ?? 'en', today: new Date(), maxPerDay: 3, selectable: true, draggable: false, size: '', value: null, label: '', words: null, onMonth: null, onDay: null, onEvent: null, onMove: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const max = Math.max(1, Math.round(+o.maxPerDay || 3));
   const today = toN(o.today) ?? toN(new Date());
@@ -225,7 +225,7 @@ export const calendar = (el, opts = {}) => {
   };
   const popDate = (n) => { const d = dateOf(n); if (d && !RM()) g.fromTo(d, { scale: 0.78 }, { scale: 1, duration: 0.45, ease: 'back.out(3)', clearProps: 'transform' }); };
   const setTitle = (dir) => {
-    const text = fmt(view, o.locale, { month: 'long', year: 'numeric' });
+    const text = monthTitle(view, o.locale);
     const old = titleEl.querySelector('span:not(.gk-is-old)');
     if (old && old.textContent === text) return;
     const s = document.createElement('span'); s.textContent = text;
@@ -284,7 +284,7 @@ export const calendar = (el, opts = {}) => {
     const d = dir ?? (first > view ? 1 : -1);
     view = first; closeMore(false);
     render(d, focus);
-    say(fmt(view, o.locale, { month: 'long', year: 'numeric' }));
+    say(monthTitle(view, o.locale));
     o.onMonth?.(toDate(view), api);
   };
   const paintSel = () => {

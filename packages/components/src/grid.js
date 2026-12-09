@@ -4,7 +4,8 @@
    slide in, deleted rows fold away, and a saved cell gives a small flash. */
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { icon, esc, chk, empty, btn, runEnhancers } from '../index.js';
+import { icon, esc, chk, empty, btn } from './core.js';
+import { runEnhancers } from './bindall.js';
 import { uid } from './util.js';
 
 

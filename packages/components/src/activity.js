@@ -7,17 +7,17 @@
    The newest event's mark wears a soft halo. Times read “5 min ago” and keep themselves up to date
    (Intl.RelativeTimeFormat, any language), or write your own with format(). New events are read
    out politely. With reduced motion everything is simply there, with no movement. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, av } from '../index.js';
+import { esc, av } from './core.js';
 import { speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('activity', {
   label: 'Activity',
   now: 'Just now',
   added: (text) => `New: ${text}`,   // read out after add()
   more: (n) => `and ${n} more`,      // when add() brings several at once
-};
+});
 const TONES = ['accent', 'good', 'warn', 'bad', 'plain', 'indigo', 'teal', 'rose', 'amber', 'violet', 'green', 'slate', 'sky'];
 
 /**
@@ -48,7 +48,7 @@ export const activity = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { items: [], marks: 'auto', latest: true, max: 0, intro: 'view', locale: undefined, format: null, refresh: 30, label: '', words: null, ...opts };
+  const o = { items: [], marks: 'auto', latest: true, max: 0, intro: 'view', locale: getLocale(), format: null, refresh: 30, label: '', words: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const max = +o.max > 0 ? Math.round(+o.max) : Infinity;
   let seq = 0, list = [], dead = false, io = null, timer = 0;

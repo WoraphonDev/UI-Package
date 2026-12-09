@@ -8,14 +8,14 @@
    works inside cards and side panels too), or you fix the direction. For screen readers it is an
    ordered list: the current stage has aria-current="step", every stage says whether it is done,
    and a move to a new stage is announced. With reduced motion the stages just change. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { fill, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('tracker', {
   label: 'Progress', done: 'Done', now: 'Current', todo: 'Not yet', warn: 'Late', bad: 'Problem',
   expected: 'Expected by {time}', moved: 'Now: {label}',
-};
+});
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
 const BANG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 6.5v7M12 17.5h.01"/></svg>';
 

@@ -8,16 +8,16 @@
    qtyBtn() writes the HTML, qtyButton() wires one up, bindAll(root) wires every .gk-qty inside root.
    With reduced motion the faces swap and the number changes without rolling. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { money, speak } from './util.js';
 
-const WORDS = {
+const WORDS = localized('qtyButton', {
   add: 'Add', less: 'Remove one', more: 'Add one', remove: 'Remove', label: 'Quantity',
   addItem: (item) => `Add ${item}`, itemLabel: (item) => `${item}, quantity`,
   count: (n) => `${n} in cart`, removed: 'Removed', max: (n) => `The most is ${n}`,
-};
+});
 const VARIANTS = ['primary', 'dark', 'soft'];
 const SIZES = ['sm', 'lg'];
 /* words travel with the markup (data-words), so bindAll() and server-rendered HTML keep them; a function

@@ -7,16 +7,16 @@
    line) and the send button lifts when there is something to send. typing(names) shows the bouncing dots.
    The list is a role="log", so screen readers hear new messages. With reduced motion nothing pops or slides. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, av } from '../index.js';
+import { esc, av } from './core.js';
 import { typing as typingDots } from './typing.js';
 import { uid, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('chat', {
   log: 'Messages', placeholder: 'Write a message…', send: 'Send', newer: 'New messages',
   sending: 'Sending…', sent: 'Sent', read: 'Read', failed: 'Not sent', retry: 'Retry', you: 'You',
-};
+});
 const TICK = '<svg viewBox="0 0 26 24" aria-hidden="true" focusable="false"><path class="gk-chat__t1" d="m2 12.5 4.5 4.5L16 7.5" pathLength="1"/><path class="gk-chat__t2" d="m10 15.5 1.5 1.5L21 7.5" pathLength="1"/></svg>';
 
 /**

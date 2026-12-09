@@ -8,15 +8,15 @@
    may return a promise: the button waits, then shows a tick (or shakes and says it failed).
    On a narrow box the map sits above the calendar and everything stacks. With reduced motion things just change. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { DAY, toN, toS, dayParts, monthOf, addMonths, daysIn, takeOver, own } from './util.js';
 
 const fmtD = (n, locale, opt) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...opt }).format(new Date(n * DAY));
 const AREAS = ['top', 'side', 'feed', 'bottom'];
 
-const WORDS = {
+const WORDS = localized('adBooking', {
   label: 'Book an ad',
   map: 'Where it shows',
   dates: 'When it runs',
@@ -41,7 +41,7 @@ const WORDS = {
   booking: 'Booking…',
   booked: 'Booked',
   failed: "Couldn't book. Try again.",
-};
+});
 
 /** Booked days in any of the accepted shapes → Map(day → how many are sold). */
 const toCounts = (b) => {
@@ -74,7 +74,7 @@ export const adBooking = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  let o = { placements: [], value: null, booked: null, capacity: 1, minDays: 1, maxDays: 0, min: null, max: null, locale: 'en-GB', weekStart: 1, format: null, words: null, onChange: null, onBook: null, ...opts };
+  let o = { placements: [], value: null, booked: null, capacity: 1, minDays: 1, maxDays: 0, min: null, max: null, locale: getLocale() ?? 'en-GB', weekStart: 1, format: null, words: null, onChange: null, onBook: null, ...opts };
   let W = { ...WORDS, ...o.words };
   const money = (n) => (o.format ? String(o.format(n)) : Number(n).toLocaleString());
   const today = toN(new Date());

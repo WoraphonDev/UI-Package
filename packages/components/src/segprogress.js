@@ -8,12 +8,12 @@
    For screen readers the bars are one role="progressbar" whose text says "Step 2 of 4"; it is
    updated when the step changes, not on every frame. With reduced motion the bars still fill over
    time (that is the information), but nothing rolls or springs. */
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, fill, takeOver, own } from './util.js';
 
-const WORDS = { step: 'Step {n} of {total}', label: 'Progress', steps: 'Steps', goTo: 'Go to step {n}', pause: 'Pause', play: 'Play' };
+const WORDS = localized('segProgress', { step: 'Step {n} of {total}', label: 'Progress', steps: 'Steps', goTo: 'Go to step {n}', pause: 'Pause', play: 'Play' });
 
 /**
  * const sp = segProgress(el, {

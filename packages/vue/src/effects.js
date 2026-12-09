@@ -9,6 +9,7 @@ import {
   onMounted, onUpdated, onBeforeUnmount, normalizeClass, normalizeStyle, Fragment,
 } from 'vue';
 import * as M from '@gecko-ui-kit/motion';
+import { localized } from '@gecko-ui-kit/motion';
 import { h, B, ANY, anyProps, iconNode, Icon, useModel, modelProps, toEl, textOf } from './core.js';
 import { Button } from './basics.js';
 
@@ -650,7 +651,7 @@ export const LiquidTabs = keyed('LiquidTabs', LiquidInner, (a) => [at(a, 'labels
 
 /* ------------------------------------------------------------------ burger */
 
-const BURGER_WORDS = { open: 'Open menu', close: 'Close menu' };
+const BURGER_WORDS = localized('burger', { open: 'Open menu', close: 'Close menu' });
 /**
  * <Burger v-model:open="menuOpen" controls="main-menu" />
  * Same as burger(button, open): three lines that turn into an ✕ and back. Vue owns `open` (v-model:open, or

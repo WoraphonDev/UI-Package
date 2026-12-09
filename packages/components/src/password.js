@@ -7,17 +7,17 @@
    passwordToggle() is the show / hide eye on its own: the slash is drawn across the eye while the
    letters are visible. passwordMeter(…, { reveal: true }) adds it for you. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 
-const WORDS = {
+const WORDS = localized('passwordMeter', {
   empty: 'Type a password', tooWeak: 'Too weak', weak: 'Weak', okay: 'Okay', strong: 'Strong',
   strength: (level) => `Password strength: ${level}`,
   needs: 'Your password needs:',
   length: (n) => `${n} or more characters`, case: 'Upper and lower case letters', number: 'At least one number', symbol: 'At least one symbol, like ! or #',
   met: 'done', unmet: 'not yet',
   show: 'Show password', hide: 'Hide password',
-};
+});
 const LEVELS = ['tooWeak', 'weak', 'okay', 'strong'];
 const EYE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
   + '<path d="M2.5 12C4.7 8.1 8 6.2 12 6.2s7.3 1.9 9.5 5.8c-2.2 3.9-5.5 5.8-9.5 5.8S4.7 15.9 2.5 12z"/><circle cx="12" cy="12" r="2.9"/>'

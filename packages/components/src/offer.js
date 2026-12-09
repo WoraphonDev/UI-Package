@@ -10,13 +10,13 @@
      setStatus() moves it along when the owner answers.
    Numbers roll; with reduced motion they just change and the marker jumps. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { TICK, runBusy } from './busybtn.js';
 import { clamp, uid, liveLine, money, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('offerBox', {
   title: 'Make an offer',
   asking: 'Asking',
   per: (unit) => `/ ${unit}`,
@@ -48,7 +48,7 @@ const WORDS = {
   declined: 'Offer declined',
   declinedSub: 'The owner kept the asking price.',
   failed: 'That did not go through. Try again.',
-};
+});
 const ZONE_AT = { great: 0.97, good: 0.88 };   // share of the asking price
 const BAR_LO = 0.6, BAR_HI = 1.05;            // the bar runs from 60 % to 105 % of asking
 
@@ -77,7 +77,7 @@ export const offerBox = (el, opts = {}) => {
   if (!el) return null;
   takeOver(el);
   let o = { asking: 0, unit: 'day', units: 1, value: undefined, min: null, strict: true, step: 10, chips: [5, 10, 15], message: true,
-    status: 'draft', counter: null, format: null, locale: undefined, words: null, onChange: null, onSend: null, onAccept: null, onAgain: null, ...opts };
+    status: 'draft', counter: null, format: null, locale: getLocale(), words: null, onChange: null, onSend: null, onAccept: null, onAgain: null, ...opts };
   let W = { ...WORDS, ...o.words, units: { ...WORDS.units, ...o.words?.units }, zones: { ...WORDS.zones, ...o.words?.zones } };
   let fmt = money(o);
   const round = (n) => Math.max(0, Math.round(n));

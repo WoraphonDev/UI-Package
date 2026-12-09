@@ -8,18 +8,18 @@
      "Promoted" tag with a little shine, and two bars show the extra views to expect ("≈ 3× more views").
    With reduced motion the rim jumps, the bars and the tag simply appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { listingCard, bindListing } from './listing.js';
 import { DAY, r2, sig, uid, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('boostPicker', {
   plans: 'Promotion packages', days: (n) => (n === 1 ? '1 day' : `${n} days`), perDay: (p) => `${p} / day`,
   starts: 'Starts', ends: 'Ends', total: 'Total',
   buy: (p) => `Boost for ${p}`, pick: 'Pick a package', busy: 'Processing…', done: 'Boosted', failed: 'That did not go through. Try again.',
   preview: 'Preview', reach: (n) => `≈ ${n}× more views`, now: 'Now', boosted: 'Boosted',
-};
+});
 const toDate = (v) => { const d = v instanceof Date ? new Date(v) : v != null && v !== '' ? new Date(typeof v === 'string' && v.length === 10 ? `${v}T00:00` : v) : new Date(); return Number.isNaN(+d) ? new Date() : d; };
 const TICK = '<svg class="gk-bo__done-tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 
@@ -42,7 +42,7 @@ export const boostPicker = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { plans: [], value: null, listing: null, start: null, format: null, locale: undefined, formatDate: null, words: null, onChange: null, onBuy: null, ...opts };
+  const o = { plans: [], value: null, listing: null, start: null, format: null, locale: getLocale(), formatDate: null, words: null, onChange: null, onBuy: null, ...opts };
   let W = { ...WORDS, ...o.words };
   const ac = new AbortController();
   const fmt = (n) => (o.format ? String(o.format(n)) : Number(n).toLocaleString());

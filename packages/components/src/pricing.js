@@ -8,17 +8,17 @@
    language. Screen readers hear each price as plain text and a short “Showing yearly prices”
    when the period changes. With reduced motion the new prices simply appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('pricingToggle', {
   label: 'Billing period',                                  // the switch's name for screen readers
   showing: (period) => `Showing ${period.toLowerCase()} prices`,   // announced after a change
   was: 'Was',                                              // read before the crossed-out price
   features: (plan) => `${plan} includes`,                  // the feature list's name for screen readers
-};
+});
 const PERIODS = [{ id: 'month', label: 'Monthly', per: '/mo' }, { id: 'year', label: 'Yearly', per: '/mo', badge: 'Save 20%' }];
 let uid = 0;
 
@@ -52,7 +52,7 @@ export const pricingToggle = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { periods: PERIODS, plans: [], value: '', format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }, locale: undefined,
+  const o = { periods: PERIODS, plans: [], value: '', format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }, locale: getLocale(),
     motion: 'roll', strike: true, words: null, onChange: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const periods = o.periods.length ? o.periods : PERIODS;

@@ -4,6 +4,8 @@ Every animation helper, built on GSAP 3 (peer dependency). All of them respect
 `prefers-reduced-motion`. The one-shot helpers (`rise`, `reveal`, `count`, `ring`, `bars`, `steps`, `flash`, `pop`…)
 return the GSAP tween or timeline (an empty timeline when there is nothing to play), so you can always chain on them.
 
+TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
+
 ```bash
 npm install gsap @gecko-ui-kit/motion
 ```

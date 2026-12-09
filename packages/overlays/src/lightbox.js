@@ -3,16 +3,16 @@
    Swipe or use the arrows between images; double-tap, pinch or Ctrl/⌘ + wheel to zoom and drag to
    look around; drag down to close. The thumbnail of the image on screen is left empty meanwhile. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM } from '@gecko-ui-kit/motion';
+import { g, RM, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
 import { stack, host, lockScroll as lock } from './layers.js';
 
 const GAP = 24;
-const WORDS = {
+const WORDS = localized('lightbox', {
   label: 'Image viewer', close: 'Close', prev: 'Previous image', next: 'Next image', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
   count: (i, n) => `${i} / ${n}`, image: (i, n, cap) => `Image ${i} of ${n}${cap ? `: ${cap}` : ''}`,
-};
+});
 
 /**
  * const lb = lightbox(items, {

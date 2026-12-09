@@ -8,11 +8,11 @@
    back and shakes. bellBtn() writes the HTML; bellSwitch() wires one up; bindAll(root) wires every
    .gk-nbell inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { toColor, uid } from './util.js';
 
-const WORDS = { label: 'Notifications', on: 'On', off: 'Off' };
+const WORDS = localized('bellSwitch', { label: 'Notifications', on: 'On', off: 'Off' });
 
 const SVG = (on) => '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
   + '<g class="gk-nbell__waves"><path d="M3.6 6.2a8.6 8.6 0 0 0-1 4.3"/><path d="M20.4 6.2a8.6 8.6 0 0 1 1 4.3"/></g>'

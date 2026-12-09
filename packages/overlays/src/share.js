@@ -6,16 +6,16 @@
    shareBtn() writes the button, shareButton() wires one, bindShares(root) wires every [data-share] inside root.
    Arrow keys move between the targets; Esc closes. With reduced motion it just appears. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { esc, writeClipboard } from '@gecko-ui-kit/components';
 import { popover } from '../index.js';
 import { announcer } from './layers.js';
 
-const WORDS = {
+const WORDS = localized('shareButton', {
   share: 'Share', title: 'Share',
   line: 'LINE', facebook: 'Facebook', x: 'X', email: 'Email',
   copy: 'Copy link', copied: 'Copied', failed: "Couldn't copy", announce: 'Link copied',
-};
+});
 const svg = (body, fill = false) => `<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="${fill ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
 /* simple original glyphs: a speech bubble, an "f" in a circle, an X in a square, an envelope, a chain link */
 export const SHARE_GLYPHS = {

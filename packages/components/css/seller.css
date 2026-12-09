@@ -1,4 +1,4 @@
-/* @gecko-ui-kit/components/css/seller.css · needs core (load it first) */
+/* @gecko-ui-kit/components/css/seller.css · needs core, like (load those first) */
 /* ---------------- seller badge (sellerBadge / bindSeller) ---------------- */
 .gk-slr { --gk-slr-c: var(--gk-accent); --gk-slr-lvl: var(--gk-hue-amber); position: relative; min-width: 0; color: var(--gk-ink); }
 .gk-slr--row { display: flex; align-items: center; gap: 11px; }

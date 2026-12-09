@@ -3,7 +3,7 @@
 .gk-cal { --gk-cal-head: 32px; --gk-cal-lane: 23px; --gk-cal-more: 20px; --gk-cal-max: 3; position: relative; min-width: 0; color: var(--gk-ink); font-variant-numeric: tabular-nums; container: cal / inline-size; }
 .gk-cal__top { display: flex; align-items: center; gap: 6px; margin-bottom: 12px; }
 .gk-cal__title { position: relative; flex: 1; min-width: 0; height: 30px; overflow: hidden; font-weight: var(--gk-w-heavy); font-size: var(--gk-fs-md); }
-.gk-cal__title > span { display: block; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-transform: capitalize; }
+.gk-cal__title > span { display: block; line-height: 30px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gk-cal__title > span.gk-is-old { position: absolute; inset: 0; }
 .gk-cal__top .gk-btn { margin-right: 4px; }
 .gk-cal__grid { border: 1px solid var(--gk-line); border-radius: var(--gk-r-lg); background: var(--gk-card); overflow: hidden; overflow: clip; }

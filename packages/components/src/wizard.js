@@ -9,12 +9,12 @@
    Each panel is a labelled region; on every step change focus moves to the new heading and a live
    region says “Step 2 of 4: Delivery”. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('wizard', {
   label: 'Progress',
   next: 'Next', back: 'Back', finish: 'Finish',
   step: (i, n) => `Step ${i} of ${n}`,
@@ -23,7 +23,7 @@ const WORDS = {
   completed: 'completed', locked: 'not available yet',
   busy: 'Checking…',
   invalid: 'Please check this step.',
-};
+});
 let uid = 0;
 const FIELDS = 'input:not([type="hidden"]):not([type="button"]):not([type="submit"]), select, textarea';
 

@@ -12,12 +12,12 @@
    Screen readers hear when it starts, every quarter of the way (not more than every few seconds), and when it is
    done or fails. With reduced motion nothing slides or spins: the bar and ring just show where it is. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D } from '@gecko-ui-kit/motion';
+import { g, RM, D, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from '@gecko-ui-kit/components';
 import { host, announcer } from './layers.js';
 
-const WORDS = {
+const WORDS = localized('bgTask', {
   region: 'Background tasks',
   working: 'Working…',
   cancel: 'Cancel',
@@ -36,7 +36,7 @@ const WORDS = {
   sayAt: (title, pct) => `${title}: ${pct}%`,
   sayDone: (title) => `${title}: done`,
   sayFailed: (title, why) => `${title} failed${why ? `: ${why}` : ''}`,
-};
+});
 const TICK = '<svg class="gk-bgt__tick" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1"/></svg>';
 const RING_R = 9, RING_LEN = 2 * Math.PI * RING_R;
 const RING = `<svg class="gk-bgt__ring" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="${RING_R}" class="gk-bgt__rbg"/>`

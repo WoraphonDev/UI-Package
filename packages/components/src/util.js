@@ -68,6 +68,11 @@ export const toS = (n) => (n == null ? null : new Date(n * DAY).toISOString().sl
 /** Day number → { y, m (0–11), d, w (0 = Sunday) }. */
 export const dayParts = (n) => { const d = new Date(n * DAY); return { y: d.getUTCFullYear(), m: d.getUTCMonth(), d: d.getUTCDate(), w: d.getUTCDay() }; };
 export const monthOf = (n) => { const p = dayParts(n); return Date.UTC(p.y, p.m, 1) / DAY; };
+/** "December 2026" in the given locale, first letter up only (CSS capitalize would also turn Russian "г." into "Г."). */
+export const monthTitle = (n, locale) => {
+  const t = new Intl.DateTimeFormat(locale, { timeZone: 'UTC', month: 'long', year: 'numeric' }).format(new Date(n * DAY));
+  return t.charAt(0).toLocaleUpperCase(locale) + t.slice(1);
+};
 export const addMonths = (first, k) => { const p = dayParts(first); return Date.UTC(p.y, p.m + k, 1) / DAY; };
 export const daysIn = (first) => { const p = dayParts(first); return new Date(Date.UTC(p.y, p.m + 1, 0)).getUTCDate(); };
 

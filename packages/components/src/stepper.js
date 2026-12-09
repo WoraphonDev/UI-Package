@@ -2,12 +2,12 @@
    down when it goes down, and only the digits that change. Hold a button and it keeps counting,
    faster and faster. At the limit the number gives a small elastic nudge instead of moving.
    Click (or start typing on) the number to type a value straight in. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { speak, takeOver, own } from './util.js';
 
-const WORDS = { label: 'Amount', less: 'Decrease', more: 'Increase', min: (n) => `The least is ${n}`, max: (n) => `The most is ${n}` };
+const WORDS = localized('stepper', { label: 'Amount', less: 'Decrease', more: 'Increase', min: (n) => `The least is ${n}`, max: (n) => `The most is ${n}` });
 const STRIP = Array.from({ length: 20 }, (_, i) => `<i>${i % 10}</i>`).join('');
 
 /**
@@ -29,7 +29,7 @@ export const stepper = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { value: 0, min: -Infinity, max: Infinity, step: 1, unit: '', prefix: '', format: null, locale: undefined, size: '', name: '', disabled: false, onChange: null, ...opts };
+  const o = { value: 0, min: -Infinity, max: Infinity, step: 1, unit: '', prefix: '', format: null, locale: getLocale(), size: '', name: '', disabled: false, onChange: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const dec = () => (String(o.step).split('.')[1] || '').length;
   const nf = () => new Intl.NumberFormat(o.locale, { minimumFractionDigits: dec(), maximumFractionDigits: dec() });

@@ -12,6 +12,7 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useReducer, useRef } from 'react';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
+import { localized } from '@gecko-ui-kit/motion';
 import { h, cx, iconNode, Icon, mounted, changedOnly, same, useLatest, useIsoLayoutEffect } from './core.js';
 import { useHandleRef, useMarkup, splitAttrs, deref, openChangeMount } from './internal.js';
 
@@ -22,7 +23,7 @@ const withVar = (name, c, style) => (c ? { [name]: c, ...style } : style);
 const wordsKey = (w) => JSON.stringify(w || {});   // the text words (functions are read live or ignored)
 
 /* ---------- LikeButton ---------- */
-const LK_WORDS = { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` };
+const LK_WORDS = localized('likeButton', { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` });
 const LK_KINDS = ['heart', 'star', 'bookmark'];
 const lkPath = {};   // the outline of each kind, read from likeBtn() so it never drifts from the vanilla one
 const lkShape = (kind) => (lkPath[kind] ??= /<path d="([^"]+)"/.exec(C.likeBtn({ kind, iconOnly: true }))?.[1] ?? '');
@@ -96,7 +97,7 @@ export const LikeButton = forwardRef(function LikeButton({ kind, pressed, defaul
 });
 
 /* ---------- BellSwitch ---------- */
-const NB_WORDS = { label: 'Notifications', on: 'On', off: 'Off' };
+const NB_WORDS = localized('bellSwitch', { label: 'Notifications', on: 'On', off: 'Off' });
 const nbSvg = {};   // the bell drawing from bellBtn(), on and off (library geometry, no app data)
 const bellSvg = (on) => (nbSvg[on] ??= /<svg[\s\S]*<\/svg>/.exec(C.bellBtn({ on, iconOnly: true }))?.[0] ?? '');
 
@@ -154,7 +155,7 @@ export const BellSwitch = forwardRef(function BellSwitch({ on, defaultOn = false
 export const BellButton = BellSwitch;
 
 /* ---------- PayButton ---------- */
-const PAY_WORDS = { label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again' };
+const PAY_WORDS = localized('payButton', { label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again' });
 const PAY_STATES = ['gk-is-busy', 'gk-is-done', 'gk-is-failed'];
 
 /**
@@ -229,7 +230,7 @@ export const Typing = mounted('Typing', C.typing, {
 });
 
 /* ---------- CopyButton ---------- */
-const CP_WORDS = { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' };
+const CP_WORDS = localized('copyButton', { copy: 'Copy', copied: 'Copied', failed: "Couldn't copy", announce: 'Copied to clipboard', label: 'Copy' });
 const cpFace = () => h('span', { className: 'gk-copy__icon', 'aria-hidden': true },
   h('span', { className: 'gk-copy__a' }, h(Icon, { name: 'copy' })),
   h('span', { className: 'gk-copy__b' }, h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false' }, h('path', { d: 'm5 12.5 4.5 4.5L19 7.5', pathLength: 1 }))));

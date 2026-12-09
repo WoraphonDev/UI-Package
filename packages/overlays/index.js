@@ -3,13 +3,19 @@
    so Esc / closeTop() always closes the newest one. */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
-import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, D, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { bindAll, animateBits, empty, esc, enhance } from '@gecko-ui-kit/components';
 
 import { stack, lockScroll, host, trapTab } from './src/layers.js';
 
 export { stack };
 export const config = { mobile: 760 };
+/* built-in words; setLocale() / addWords() from @gecko-ui-kit/motion change them (keys: modal, drawer, confirm, toast, palette) */
+const MODAL = localized('modal', { close: 'Close' });
+const DRAWER = localized('drawer', { close: 'Close' });
+const CONFIRM = localized('confirm', { title: 'Are you sure?', ok: 'Confirm', cancel: 'Cancel' });
+const TOAST = localized('toast', { undo: 'Undo', undone: 'Undone' });
+const PALETTE = localized('palette', { placeholder: 'Search…', emptyTitle: 'Nothing found', emptyBody: 'Try another word.' });
 const isMobile = () => innerWidth <= config.mobile;
 const focusFirst = (el) => { const f = el.querySelector('[data-autofocus], input, button, [href], select, textarea'); f?.focus({ preventScroll: true }); };
 const remove = (layer) => { const i = stack.indexOf(layer); if (i > -1) stack.splice(i, 1); lockScroll(); };
@@ -206,7 +212,7 @@ export function modal({ title, sub = '', body = '', foot = '', anchor, size = ''
   return scrimLayer('modal', (el, layer) => {
     layer.onClose = onClose;
     el.className = `gk-modal ${size ? 'gk-modal--' + size : ''}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title);
-    el.innerHTML = `<div class="gk-modal__head"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? 'Close')}">${icon('close')}</button></div><div class="gk-modal__body">${body}</div>${foot ? `<div class="gk-modal__foot">${foot}</div>` : ''}`;
+    el.innerHTML = `<div class="gk-modal__head"><div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? MODAL.close)}">${icon('close')}</button></div><div class="gk-modal__body">${body}</div>${foot ? `<div class="gk-modal__foot">${foot}</div>` : ''}`;
     M.fadeIn(layer.scrim);
     if (isMobile()) g.fromTo(el, { yPercent: 100 }, { yPercent: 0, duration: D(0.55), ease: 'expo.out', clearProps: 'transform' });
     else M.zoomFrom(el, anchor);
@@ -218,7 +224,7 @@ export function modal({ title, sub = '', body = '', foot = '', anchor, size = ''
 }
 
 /** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → Promise<boolean> */
-export const confirm = ({ title = 'Are you sure?', body = '', ok = 'Confirm', cancel = 'Cancel', danger = false, anchor } = {}) => new Promise((res) => {
+export const confirm = ({ title = CONFIRM.title, body = '', ok = CONFIRM.ok, cancel = CONFIRM.cancel, danger = false, anchor } = {}) => new Promise((res) => {
   let answered = false;
   modal({ title, size: 'sm', anchor, body: body ? `<p class="gk-muted">${body}</p>` : '',
     foot: `<button type="button" class="gk-btn" data-close>${esc(cancel)}</button><button type="button" class="gk-btn ${danger ? 'gk-btn--danger' : 'gk-btn--primary'}" data-ok>${esc(ok)}</button>`,
@@ -233,7 +239,7 @@ export function drawer({ title, sub = '', head = '', body = '', foot = '', side 
     layer.onClose = onClose;
     const off = () => (isMobile() ? { yPercent: 100 } : { xPercent: side === 'left' ? -104 : 104 });
     el.className = `gk-drawer gk-drawer--${side}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', title); el.tabIndex = -1;
-    el.innerHTML = `<div class="gk-drawer__head"><div class="gk-drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? 'Close')}">${icon('close')}</button></div><div class="gk-drawer__body">${body}</div>${foot ? `<div class="gk-drawer__foot">${foot}</div>` : ''}`;
+    el.innerHTML = `<div class="gk-drawer__head"><div class="gk-drawer__title">${head}<div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ''}</div></div><button type="button" class="gk-iconbtn gk-iconbtn--sm" data-close aria-label="${esc(words.close ?? DRAWER.close)}">${icon('close')}</button></div><div class="gk-drawer__body">${body}</div>${foot ? `<div class="gk-drawer__foot">${foot}</div>` : ''}`;
     M.fadeIn(layer.scrim);
     g.fromTo(el, off(), { xPercent: 0, yPercent: 0, duration: D(0.6), ease: 'expo.out', clearProps: 'transform' });
     const kids = el.querySelectorAll('.gk-drawer__body > *');
@@ -250,7 +256,7 @@ export function closeTop() { const l = stack[stack.length - 1]; if (l) { l.close
 
 /* ---------------- toast ---------------- */
 /** toast('Saved', { undo: () => {}, tone: 'warn', icon: 'check', duration: 4200, undoLabel: 'Undo' }) → close() */
-export function toast(text, { undo, warn = false, tone = warn ? 'warn' : '', icon: ic, duration = 4200, undoLabel = 'Undo', undoneText = 'Undone' } = {}) {
+export function toast(text, { undo, warn = false, tone = warn ? 'warn' : '', icon: ic, duration = 4200, undoLabel = TOAST.undo, undoneText = TOAST.undone } = {}) {
   let box = document.querySelector('.gk-toasts'); if (!box) { box = document.createElement('div'); box.className = 'gk-toasts'; document.body.appendChild(box); }
   const el = document.createElement('div'); el.className = `gk-toast ${tone ? 'gk-is-' + tone : ''}`; el.setAttribute('role', 'status');
   el.innerHTML = `${icon(ic || (tone === 'warn' ? 'alert' : 'check'))}<span>${text}</span>${undo ? `<button type="button" class="gk-toast__undo">${esc(undoLabel)}</button>` : ''}`;
@@ -292,7 +298,7 @@ export function initTips({ selector = '[data-tip]' } = {}) {
  * })
  * Arrow keys move a stretchy selection, Enter runs the item, Esc closes.
  */
-export function palette({ placeholder = 'Search…', search = () => [], emptyTitle = 'Nothing found', emptyBody = 'Try another word.' } = {}) {
+export function palette({ placeholder = PALETTE.placeholder, search = () => [], emptyTitle = PALETTE.emptyTitle, emptyBody = PALETTE.emptyBody } = {}) {
   if (stack.some((l) => l.kind === 'palette')) return;
   return scrimLayer('palette', (el, layer) => {
     el.className = 'gk-palette'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', placeholder);

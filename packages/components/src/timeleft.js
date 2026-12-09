@@ -10,8 +10,8 @@
    name is the time left in words, updated once a minute, and a polite message when it turns warn, ends or runs
    late. With reduced motion the ring jumps instead of sweeping and the overtime pulse is off. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
-import { esc, ring } from '../index.js';
+import { g, RM, D, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { esc, ring } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
 const H = 36e5, MIN = 6e4, S = 1e3, DAY = 864e5;
@@ -41,7 +41,7 @@ const longText = (ms, W) => {
   return parts.length ? parts.join(' ') : W.lessThanMinute;
 };
 
-const WORDS = {
+const WORDS = localized('timeLeft', {
   units: { d: 'd', h: 'h', m: 'm', s: 's' },   // the letters in "2d 4h" / "2h 15m" / "+45s"
   left: 'left',                       // small word under the time
   late: 'late',                       // small word under the overtime
@@ -56,7 +56,7 @@ const WORDS = {
   lateLong: (t) => `${t} late`,
   warnSay: (t) => `Only ${t} left`,   // said once when it turns warn
   endSay: 'Time is up',
-};
+});
 
 const stamp = (t) => (t == null ? NaN : t instanceof Date ? t.getTime() : typeof t === 'number' ? t : new Date(t).getTime());
 
@@ -83,7 +83,7 @@ export const timeLeft = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  let o = { start: null, end: null, now: null, warnAt: 0.15, overtime: true, size: 'md', label: undefined, locale: undefined, timeFormat: null, words: null,
+  let o = { start: null, end: null, now: null, warnAt: 0.15, overtime: true, size: 'md', label: undefined, locale: getLocale(), timeFormat: null, words: null,
     onWarn: null, onEnd: null, onOvertime: null, onTick: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let clock = () => Date.now();

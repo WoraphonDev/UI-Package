@@ -6,7 +6,7 @@
    (it slides off and the gap closes), and ctx.undo() brings it back. Rows scroll up and down as
    usual: only a sideways move picks one up. Arrow keys open a focused row, Escape shuts it. */
 import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, ico } from './util.js';
 
 const TONES = new Set(['good', 'bad', 'warn', 'accent', 'neutral']);

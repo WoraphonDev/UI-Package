@@ -11,3 +11,5 @@ export * from './src/effects.js';
 export * from './src/overlays.js';
 export * from './src/shell.js';
 export * from './src/plugin.js';
+/** One switch for every built-in text (see the README, "Thai / other languages"). */
+export { setLocale, getLocale, addWords } from '@gecko-ui-kit/motion';

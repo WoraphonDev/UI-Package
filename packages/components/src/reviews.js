@@ -5,12 +5,12 @@
    sub-scores (cleanliness, accuracy…) sit under it as small meters. update() glides everything to new numbers.
    With reduced motion it all just shows. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('reviewSummary', {
   label: 'Review summary',
   reviews: (n, text) => `${text} ${n === 1 ? 'review' : 'reviews'}`,
   outOf: (avg) => `${avg} out of 5 stars`,
@@ -20,7 +20,7 @@ const WORDS = {
   all: 'Showing all reviews',
   aspects: 'Scores',
   aspect: (label, score) => `${label}: ${score} out of 5`,
-};
+});
 const STARS = [5, 4, 3, 2, 1];
 
 /** { 5: 80, 4: 30, … } or [{ stars: 4 }, …] → { 1..5: n } */
@@ -50,7 +50,7 @@ export const reviewSummary = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  let o = { counts: null, reviews: null, average: null, aspects: [], aspectMax: 5, filter: null, filterable: true, barText: 'count', locale: undefined, words: null, onFilter: null, ...opts };
+  let o = { counts: null, reviews: null, average: null, aspects: [], aspectMax: 5, filter: null, filterable: true, barText: 'count', locale: getLocale(), words: null, onFilter: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let counts = tally(o), filter = null, shown = false;
   const nf = (n, d = 0) => new Intl.NumberFormat(o.locale, { minimumFractionDigits: d, maximumFractionDigits: d }).format(n);

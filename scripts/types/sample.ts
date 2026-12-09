@@ -1,0 +1,161 @@
+/* A TypeScript app using every vanilla package, type-checked by npm run check:types (tsc, strict, never run).
+   It goes through node_modules/@gecko-ui-kit/*, so the package.json "types" fields are checked too.
+   Lines under @ts-expect-error must stay errors: they show the types catch real mistakes. */
+import { icon, ICONS, register, type IconName } from '@gecko-ui-kit/icons';
+import defaultIcon from '@gecko-ui-kit/icons';
+import {
+  g, RM, D, $$, rise, title, count, tilt, marquee, confetti, odometer, holdConfirm, theme, swap, indicator,
+  trackIndicator, typewriter, scrollReveal, binEat, sendOff, expand, pullRefresh,
+} from '@gecko-ui-kit/motion';
+import {
+  btn, card, seg, tabs, av, meter, bindAll, animateBits, enhance, runEnhancers, carousel, combobox, donut, rating,
+  dateRange, grid, multiSelect, listingCard, bindListing, likeBtn, bindLikes, otp, bindOtp, toggleGroupHtml, spinner,
+  hydrate, island, HYDRATE_NAMES, pageWindow, formatRange, type HydrateName,
+} from '@gecko-ui-kit/components';
+import { modal, confirm, toast, menu, palette, dropdowns, popover, closeTop, stack, contextMenu, tour, bgTask, shareButton } from '@gecko-ui-kit/overlays';
+import { createShell, type Route, type Shell } from '@gecko-ui-kit/shell';
+
+/* icons */
+const name: IconName = 'bell';
+const svg: string = icon(name, 'big', { size: 20 }) + defaultIcon('check');
+register('rocket', '<path d="M4 20 20 4"/>');
+const custom: IconName = 'rocket';
+const names: string[] = ICONS;
+icon(custom);
+
+/* motion */
+const box = document.querySelector<HTMLElement>('#box');
+const tl: GSAPTimeline = rise('.card', { y: 20, stagger: 0.05 });
+title(box, { delay: 0.2 });
+count(box, 1234, (v) => '฿' + Math.round(v), { duration: 1 });
+const reduced: boolean = RM();
+const delay: number = D(0.3);
+const els: HTMLElement[] = $$('.row');
+g.to(els, { opacity: 1 });
+const t = tilt('[data-tilt]', { max: 12, glare: true });
+t.reset(); t.destroy();
+const strip = marquee('.gk-marquee', { speed: 40, direction: 'right', words: { pause: 'หยุด' } });
+strip?.pause();
+const party = confetti(box, { count: 80, shapes: ['star'] });
+party.stop(); confetti.clear();
+odometer(box, 42, { format: { style: 'currency', currency: 'THB' } });
+const last = odometer.value(box);
+const hold = holdConfirm(document.createElement('button'), { duration: 1, onConfirm: (_b, h) => h.reset() });
+if (hold.state === 'done') hold.reset();
+await theme('dark', box);
+await swap(document.createElement('main'), -1, () => {});
+const stopPill: () => void = trackIndicator(document.createElement('span'), () => box, { radius: 'auto' });
+indicator(document.createElement('span'), box, { line: true });
+typewriter('#what', { phrases: ['websites', 'apps'], caret: 'block' })?.pause();
+scrollReveal('.feature', { effect: 'blur', words: true }).show();
+binEat(document.createElement('button'), { back: 0 }); binEat.reset(document.createElement('button'));
+sendOff(document.createElement('button'), { path: 'loop' });
+expand('.bike', '.gk-expand', { fill: (panel, c) => { panel.textContent = c.textContent; } })?.close();
+pullRefresh('.list', { onRefresh: () => fetch('/api') })?.refresh();
+// @ts-expect-error: not a direction
+marquee('.gk-marquee', { direction: 'up' });
+
+/* components */
+let html: string = btn('Save', { variant: 'primary', icon: 'check' }) + card({ title: 'Hi', body: '…', lift: true });
+html += seg('view', [['list', 'List', 'list'], ['grid', 'Grid', 'cards']], 'list') + tabs([['a', 'Overview'], ['b', 'Activity', 3]], 'a');
+html += av({ name: 'Ada Lovelace', tone: 'teal' }, 'sm', true) + meter(0.7, 'good') + spinner({ size: '1.2em', tone: 'current' });
+html += likeBtn({ kind: 'star', count: 12 }) + otp({ length: 4 }) + toggleGroupHtml({ items: ['a', ['b', 'B', 'bell']], value: 'a' });
+html += listingCard({ id: '7', title: 'Honda Click', photos: ['a.jpg'], price: 250, badges: ['instant'] });
+const root = document.body;
+bindAll(root, { seg: (n, v) => console.log(n, v), otp: (code) => console.log(code) });
+animateBits(root);
+enhance((r) => console.log(r));
+runEnhancers(root);
+bindOtp(root, (code, el) => el.dataset.code = code);
+const likes = bindLikes(root);
+likes.forEach((l) => l.destroy());
+const c = carousel('#slides', { perView: { 0: 1, 600: 2 }, autoplay: 4000, onChange: (i: number) => console.log(i) });
+if (c) { c.next(); const at: number = c.index; c.destroy(); console.log(at); }
+const cb = combobox('#country', { options: ['Thailand', 'Japan'], clearable: true, words: { placeholder: 'ประเทศ' } });
+cb?.open();
+const d = donut('#sales', { data: [{ label: 'Coffee', value: 2480 }], legend: 'bottom', sort: 'desc' });
+d?.select(0);
+rating('#stars', { value: 3, half: true })?.set(4);
+dateRange('#dates', { months: 2 });
+grid('#table', { columns: [{ key: 'name', label: 'Name' }], rows: [] });
+multiSelect('#tags', { options: ['a', 'b'] });
+bindListing('#card', { onSave: (saved, id) => console.log(saved, id) })?.setSaved(true);
+const pages: Array<number | 'gap-l' | 'gap-r'> = pageWindow(20, 6);
+formatRange({ start: '2026-12-08', end: '2026-12-12' }, { locale: 'th-TH' });
+// @ts-expect-error: carousel options are checked
+carousel('#slides', { perView: 1, autoPlay: 4000 });
+// @ts-expect-error: a builder needs its label
+btn();
+
+/* hydrate */
+const piece: HydrateName = 'carousel';
+html += island(piece, { rewind: true }, { html: '<img src="a.jpg" alt="">', when: 'visible', id: 'hero' });
+html += island('dateRange', { months: 2 }, { when: 'media:(max-width: 760px)' });
+const islands = hydrate(document, { with: { hero: { onChange: (i: number) => console.log(i) } }, onError: (err, _el, n) => console.error(n, err) });
+await islands.ready;
+const hero = islands.get<{ next(): void }>('hero');
+hero?.next();
+islands.destroy();
+const all: HydrateName[] = HYDRATE_NAMES;
+// @ts-expect-error: not a time hydrate knows
+island('carousel', {}, { when: 'soon' });
+
+/* overlays */
+const layer = modal({ title: 'Edit', body: '<p>…</p>', size: 'sm', onMount: (el, close) => el.querySelector('button')?.addEventListener('click', close) });
+layer.close();
+const ok: boolean = await confirm({ title: 'Delete?', ok: 'Delete', danger: true });
+const closeToast: () => void = toast('Saved', { undo: () => {}, icon: 'check' });
+menu(root, [{ label: 'Section' }, { icon: 'edit', label: 'Edit', run: () => {} }, '-']);
+palette({ search: (q) => [{ label: 'Pages', items: [{ title: q, run: () => {} }] }] });
+dropdowns(root).forEach((dd) => dd.sync());
+popover(root, (close) => { close(); return '<b>hi</b>'; }, { align: 'end' });
+const closed: boolean = closeTop();
+const open = stack.length;
+contextMenu('#list', [{ label: 'Copy', kbd: '⌘C', run: (el) => console.log(el) }, '-', { section: 'More' }], { longPress: 400 });
+tour([{ target: '#a', title: 'Hello', text: 'This is A' }], { start: false })?.start();
+const task = bgTask({ title: 'Exporting…', run: async (tk) => { tk.progress(0.5, 'half'); } });
+task.minimize();
+shareButton('#share', { targets: ['line', 'copy'], native: 'mobile' });
+// @ts-expect-error: toast text is required
+toast();
+
+/* shell */
+const app: Shell = createShell({
+  mount: '#app',
+  router: 'history',
+  base: '/app',
+  brand: { name: 'Acme', icon: 'logo' },
+  nav: [{ label: 'Main', items: [{ id: 'home', label: 'Home', icon: 'home', subs: [['a', 'Overview'], ['b', 'Activity']] }] }],
+  pages: {
+    home: { head: (sub) => ({ title: 'Home', sub }), body: (_sub, _app, route) => `<p>${route.query.get('q') ?? ''}</p>` },
+    'rent/:id': { body: (_s, _a, r) => `<h2>${r.params.id}</h2>`, mount: (el) => { el.dataset.ready = '1'; } },
+    404: { body: () => '<p>Not found</p>' },
+    error: { body: (err) => `<pre>${String(err)}</pre>` },
+  },
+  redirects: { 'old/:id': 'rent/:id' },
+  beforeEach: async (to: Route) => (to.page === 'admin' ? 'login' : true),
+  top: { bell: { count: 3, onClick: (_b, a) => a.setBell(0) }, primary: { label: 'New', run: () => {} } },
+  words: { search: 'ค้นหา', more: 'เพิ่มเติม' },
+});
+app.go('rent/cb500x?from=today', { replace: true });
+const off = app.on('route', (r, prev) => console.log(r.path, prev?.path));
+off();
+app.on('error', (err, r) => console.error(err, r.key));
+const where: Route = app.route();
+app.el.view.scrollTo(0, 0);
+// @ts-expect-error: not a router mode
+createShell({ router: 'memory' });
+
+// shared words: one switch for every built-in text
+import { setLocale, getLocale, addWords, wordsFor, onLocale } from '@gecko-ui-kit/motion';
+import th from '@gecko-ui-kit/components/locales/th.js';
+import overlaysTh from '@gecko-ui-kit/overlays/locales/th.js';
+setLocale('th', th, overlaysTh);
+const intl: string | undefined = getLocale();
+addWords({ carousel: { next: 'ถัดไป' } });
+const w: { next: string } = wordsFor('carousel', { next: 'Next' });
+const stopLocale: () => void = onLocale((lang) => console.log(lang)); stopLocale();
+// @ts-expect-error: a dictionary is piece → words, not a string
+setLocale('th', 'th');
+
+export { intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };

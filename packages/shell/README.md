@@ -2,7 +2,7 @@
 
 A whole app frame from one config: sidebar with a stretchy pill and sub-menus, collapse to a rail
 (`[` key) with hover flyouts, topbar with breadcrumbs / search palette (⌘K) / theme reveal / bell,
-page header with a letter-roll title and tabs, hash router with direction-aware page swaps,
+page header with a letter-roll title and tabs, a router (`#/…` or real URLs) with direction-aware page swaps,
 mobile tab bar and an intro animation.
 
 ```js
@@ -34,6 +34,8 @@ const app = createShell({
 app.go('#/projects/mine'); app.setRail(true); app.refresh({ swap: true }); app.setBell(5)
 app.destroy()   // removes its window listeners, observers and markup (e.g. before mounting it again)
 ```
+TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
+
 The open section's sub-pages fold and unfold when you click the section again (`aria-expanded` on the item);
 moving to another section opens that one.
 On phones the topbar's menu button is the animated burger from `@gecko-ui-kit/motion` (☰ morphs to ✕ while the sidebar is open,
@@ -57,6 +59,46 @@ Keys (English default): `sidebar` Sidebar · `main` Main · `collapse` Collapse 
 `toggleRail` Collapse / expand sidebar · `thisList` This list · `close` Close · `empty` Nothing here yet ·
 `emptyHint` Add a page for this route.
 The same keys work in the React `words` prop (`@gecko-ui-kit/react`), so one map serves both.
+
+All of them at once, with the rest of the kit: Thai, Simplified Chinese and Russian ship as dictionaries.
+```js
+import { setLocale } from '@gecko-ui-kit/motion'
+import thShell from '@gecko-ui-kit/shell/locales/th.js'   // or zh.js, ru.js
+setLocale('th', thShell)   // before createShell(); add the components / overlays dictionaries in the same call
+```
+`words` still wins over the dictionary. More in the components README, *Thai / other languages*.
+
+## Routing: real URLs, :params, 404, redirects, a guard
+All optional. Without them the shell works as before, on `#/page/sub`.
+```js
+createShell({
+  router: 'history', base: '/app',           // /app/rent/cb500x instead of #/rent/cb500x (default 'hash')
+  pages: {
+    rent: { head: () => ({ title: 'Bikes' }), body: () => list() },
+    'rent/:id': {                             // one entry for /app/rent/cb500x, /app/rent/pcx…
+      head: (sub, app, route) => ({ title: bikes[route.params.id].name }),
+      body: (sub, app, route) => detail(route.params.id, route.query.get('from')),
+    },
+    'help/*': { body: (sub, app, route) => doc(route.params['*']) },    // the rest of the path: 'a/b/c'
+    404: { head: () => ({ title: 'Not found' }), body: () => '<p>No page here.</p>' },
+    error: { body: (error, app) => `<p>Something broke: ${error.message}</p>` },   // when body or mount throws
+  },
+  redirects: { 'bike/:id': 'rent/:id' },
+  beforeEach: (to, from) => signedIn() || 'login',   // false: stay · a path: go there instead · may be a Promise
+});
+app.go('rent/cb500x?from=today')   // or '#/rent/…' / '/app/rent/…'
+app.href('rent/cb500x')            // the link in either mode: '#/rent/cb500x' or '/app/rent/cb500x'
+app.route()                        // { page, sub, key, params, query, path, notFound }
+app.on('error', (error, route) => report(error))
+```
+- Every `head`, `body`, `mount` and `headMount` gets the route as its last argument.
+- A pattern page under a menu item (`rent/:id`) lights up that item, and the breadcrumbs end with its title.
+- History mode: a click on a link inside `base` changes the page without loading a new one (links with
+  `target`, `download` or `rel="external"` are left alone; old `#/page` links still work). Back and forward return
+  to where the page was scrolled. **The server must answer every address under `base` with this same page.**
+  In Astro that is one file, `src/pages/app/[...path].astro`. With a static host, add a rewrite of `/app/*` to
+  `/app/index.html`.
+- Without a `404` page an unknown address opens the start page, as before.
 
 ## Phone apps (PWA, Capacitor)
 The frame works as a phone app made from the web page: a PWA (added to the home screen) or the same site wrapped by

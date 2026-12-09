@@ -8,12 +8,12 @@
    On a narrow screen only the photos show. Screen readers hear what went in or out and how many there are.
    With reduced motion nothing flies: places simply fill. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { liveLine, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('compareTray', {
   label: 'Compare listings',
   title: 'Compare',
   count: (n, max) => `${n} of ${max}`,
@@ -24,7 +24,7 @@ const WORDS = {
   full: (max) => `You can compare up to ${max}`,
   added: (t, n, max) => `${t} added to compare, ${n} of ${max}`,
   removed: (t, n, max) => `${t} removed, ${n} of ${max}`,
-};
+});
 
 /**
  * const tray = compareTray(el, {

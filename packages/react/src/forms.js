@@ -10,6 +10,7 @@ import { forwardRef, useId, useRef, useState, useCallback, Fragment } from 'reac
 import { createPortal } from 'react-dom';
 import * as C from '@gecko-ui-kit/components';
 import * as M from '@gecko-ui-kit/motion';
+import { localized } from '@gecko-ui-kit/motion';
 import { h, cx, mounted, same, useLatest, useControllable, useIsoLayoutEffect } from './core.js';
 import { useHandleRef } from './internal.js';
 import { ymd, dayProps, withDefault, inPlace, changes, covers } from './update.js';
@@ -194,7 +195,7 @@ export const AuthForm = mounted('AuthForm', withDefault(C.authForm, 'mode', 'mod
 const EYE = h('svg', { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true },
   h('path', { d: 'M2.5 12C4.7 8.1 8 6.2 12 6.2s7.3 1.9 9.5 5.8c-2.2 3.9-5.5 5.8-9.5 5.8S4.7 15.9 2.5 12z' }), h('circle', { cx: 12, cy: 12, r: 2.9 }),
   h('path', { className: 'gk-pwm__cut', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }), h('path', { className: 'gk-pwm__slash', pathLength: 1, d: 'M4.6 4.2l15.2 15.6' }));
-const EYE_WORDS = { show: 'Show password', hide: 'Hide password' };
+const EYE_WORDS = localized('passwordMeter', { show: 'Show password', hide: 'Hide password' });
 
 /**
  * <PasswordToggle name="password" autoComplete="current-password" onToggle={(shown) => …} />

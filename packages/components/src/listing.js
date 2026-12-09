@@ -10,13 +10,13 @@
    - Layouts: 'grid' (photo on top) and 'row' (photo on the left, for lists).
    The card lifts a little under a mouse. With reduced motion photos jump instead of gliding and nothing lifts.
    listingCard() writes the HTML; bindListing() wires one card; bindAll(root) wires every .gk-lst inside root. */
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { likeBtn, likeButton } from './like.js';
 import { clamp, money } from './util.js';
 
-const WORDS = {
+const WORDS = localized('listingCard', {
   save: 'Save', prev: 'Previous photo', next: 'Next photo', photos: 'Photos',
   photo: (i, n) => `Photo ${i} of ${n}`,
   promoted: 'Promoted', instant: 'Instant book', new: 'New',
@@ -25,7 +25,7 @@ const WORDS = {
   rated: (r, n) => `Rated ${r} out of 5${n ? `, ${n} reviews` : ''}`,
   reviews: (n) => `(${n})`,
   distance: (km) => `${km} km away`,
-};
+});
 const STAR = 'M12 2.6l2.85 5.85 6.4.9-4.65 4.5 1.12 6.38L12 17.2l-5.72 3.03 1.12-6.38L2.75 9.35l6.4-.9z';
 const stars = () => `<svg viewBox="0 0 120 24" aria-hidden="true" focusable="false">${[0, 1, 2, 3, 4].map((i) => `<path transform="translate(${i * 24} 0)" d="${STAR}"/>`).join('')}</svg>`;
 const SPARK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.5c.6 4.6 2.9 6.9 7.5 7.5-4.6.6-6.9 2.9-7.5 7.5-.6-4.6-2.9-6.9-7.5-7.5 4.6-.6 6.9-2.9 7.5-7.5z"/></svg>';

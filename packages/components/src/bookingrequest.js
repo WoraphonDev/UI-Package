@@ -9,14 +9,15 @@
      reasons it declines at once. The card then fades to "Declined".
    Screen readers hear the time left once a minute at most, and each outcome. With reduced motion things just change. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, av, formatRange } from '../index.js';
+import { esc, av } from './core.js';
+import { formatRange } from './daterange.js';
 import { TICK, runBusy } from './busybtn.js';
 import { liveLine, money, takeOver, own } from './util.js';
 
 const MIN = 6e4, H = 36e5, DAY = 864e5;
-const WORDS = {
+const WORDS = localized('bookingRequest', {
   label: (name) => `Booking request from ${name}`,
   new: 'New request',
   trips: (n) => `${n} ${n === 1 ? 'trip' : 'trips'}`,
@@ -42,7 +43,7 @@ const WORDS = {
   expiredSub: 'The time to answer ran out.',
   failed: 'That did not go through. Try again.',
   reasons: ['Not free on those dates', 'Rental too short', 'Something else'],   // used when opts.reasons is not given
-};
+});
 
 const stamp = (t) => (t == null || t === '' ? NaN : t instanceof Date ? t.getTime() : typeof t === 'number' ? t : new Date(t).getTime());
 
@@ -71,7 +72,7 @@ export const bookingRequest = (el, opts = {}) => {
   if (!el) return null;
   takeOver(el);
   let o = { renter: {}, listing: {}, dates: null, count: 'days', total: null, earn: null, message: '', sentAt: null, expiresAt: null, now: null,
-    warnAt: 0.25, reasons: null, status: 'pending', format: null, locale: undefined, words: null,
+    warnAt: 0.25, reasons: null, status: 'pending', format: null, locale: getLocale(), words: null,
     onAccept: null, onDecline: null, onMessage: null, onExpire: null, onChange: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let fmt = money(o);
@@ -90,7 +91,7 @@ export const bookingRequest = (el, opts = {}) => {
   const say = liveLine(root);
   const reasons = () => (Array.isArray(o.reasons) ? o.reasons : W.reasons || []);
 
-  const datesText = () => (o.dates == null ? '' : typeof o.dates === 'string' ? o.dates : formatRange(o.dates, { locale: o.locale || 'en-GB', count: o.count }));
+  const datesText = () => (o.dates == null ? '' : typeof o.dates === 'string' ? o.dates : formatRange(o.dates, { locale: o.locale || getLocale() || 'en-GB', count: o.count }));
   const build = () => {
     const r = o.renter || {}, l = o.listing || {};
     const meta = [

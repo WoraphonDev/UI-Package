@@ -11,11 +11,11 @@
    Unlike the segmented control (seg), which switches a view and always has exactly one choice, a toggle group
    sets options: none, one or many can be on, and it looks like a toolbar rather than a pill switch. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 
-const WORDS = { label: 'Options' };
+const WORDS = localized('toggleGroup', { label: 'Options' });
 const SIZES = ['sm', 'lg'];
 
 /** [id, label, icon] | 'id' | { id, label, icon, disabled } → { id, label, icon, disabled } */

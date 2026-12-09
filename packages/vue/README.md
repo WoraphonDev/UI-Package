@@ -76,6 +76,23 @@ function book() { open.value = false; toast('Booked!') }
 **Plain Vue (Vite):** import the same CSS files in `main.ts` and call `app.use(GeckoUI)`, or import each component
 where you use it: `import { Button, Modal } from '@gecko-ui-kit/vue'`.
 
+## Thai / other languages
+One call switches the built-in words of every component (buttons, hints, screen reader text) and the date and number
+format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`):
+```js
+// main.js (or a Nuxt plugin), before app.mount()
+import { setLocale } from '@gecko-ui-kit/vue'
+import th from '@gecko-ui-kit/components/locales/th.js'          // or zh.js, ru.js
+import thOverlays from '@gecko-ui-kit/overlays/locales/th.js'
+import thShell from '@gecko-ui-kit/shell/locales/th.js'
+
+setLocale('th', th, thOverlays, thShell)   // also sets <html lang="th">; dates use th-TH (zh-CN, ru-RU)
+```
+- Call it once, where both the server and the browser run it (a Nuxt plugin without `.client`), so the server HTML and the
+  browser agree. Every request shares it; for one language per visitor, pass `words` instead.
+- A component's own `words` prop still wins. `addWords({ shell: { more: '…' } })` changes a few; `getLocale()` reads it.
+- Components already on screen keep their words until they draw again; switch before the app renders.
+
 ## Fit it into an app that already has its own look
 
 - **Nothing clashes.** Every class Gecko draws starts with `gk-` (`gk-btn`, `gk-card`, `gk-is-open`) and every CSS

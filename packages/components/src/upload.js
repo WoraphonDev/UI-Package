@@ -5,13 +5,13 @@
    the others slide out of the way. Too big, wrong type or too many: the box shakes and says why.
    You bring the upload function; without one the files are just kept, ready for a form. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { MB, uid, speak, flipMove, clamp, takeOver, own } from './util.js';
 import { accepts, teller, fileDrop, sortDrag } from './sortgrid.js';
 
-const WORDS = {
+const WORDS = localized('photoUpload', {
   label: 'Photos',
   title: 'Drop photos here',
   browse: 'or click to choose',
@@ -32,7 +32,7 @@ const WORDS = {
   removed: (name) => `${name} removed`,
   moved: (name, i, n) => `${name} moved to ${i} of ${n}`,
   keys: 'Alt + arrow keys to move, Delete to remove',
-};
+});
 
 /** Make a big photo smaller before it is uploaded (keeps it upright, re-encodes it). */
 const shrink = async (file, { max = 2000, quality = 0.85, type } = {}) => {

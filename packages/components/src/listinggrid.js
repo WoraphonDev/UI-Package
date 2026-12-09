@@ -6,16 +6,16 @@
    - A failed load shows a message with "Try again".
    Screen readers hear how many listings arrived. With reduced motion the cards simply appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { listingCard, bindListing } from './listing.js';
 import { adSlot } from './adslot.js';
 import { speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('listingGrid', {
   more: 'Load more', loading: 'Loading listings', end: 'You have seen everything', error: 'Could not load more listings',
   retry: 'Try again', loaded: (n) => `${n} more listings loaded`, empty: 'Nothing here yet',
-};
+});
 
 /**
  * const feed = listingGrid(el, {

@@ -1,0 +1,175 @@
+/* Types for @gecko-ui-kit/shell (hand-written; checked by npm run check:types).
+   createShell(config) builds the whole app frame: sidebar, topbar, page header, router, mobile tab bar. */
+import type { IconName } from '@gecko-ui-kit/icons';
+import type { MenuItem, PaletteGroup } from '@gecko-ui-kit/overlays';
+
+/** Where the router is now. */
+export interface Route {
+  /** The nav item id ('rent'), or the page key's first part. */
+  page: string;
+  /** The tab (sub-page) id, '' when none. */
+  sub: string;
+  /** The pages key that matched ('rent/:id', '404', 'home'). */
+  key: string;
+  /** Values of the :name parts (and '*' for a final star). */
+  params: Record<string, string>;
+  query: URLSearchParams;
+  /** The path without the base or '#/' ('rent/cb500x?from=today'). */
+  path: string;
+  /** true when no page matched (the 404 page shows). */
+  notFound: boolean;
+}
+
+export interface PageHead {
+  title: string;
+  /** The line under the title. */
+  sub?: string;
+  /** A small line above the title. */
+  eyebrow?: string;
+  /** HTML for buttons on the right of the header. */
+  actions?: string;
+}
+/** One page. Every hook also gets the route last. */
+export interface Page {
+  head?: (sub: string, app: Shell, route: Route) => PageHead;
+  /** The page's HTML. */
+  body?: (sub: string, app: Shell, route: Route) => string;
+  /** Wire the page after its HTML is in. Return 'custom' when you play the entrance yourself. */
+  mount?: (el: HTMLElement, sub: string, app: Shell, route: Route) => 'custom' | void | unknown;
+  /** Wire the page header (its buttons). */
+  headMount?: (el: HTMLElement, sub: string, app: Shell, route: Route) => void;
+  /** Badge numbers on the tabs, by tab id. */
+  counts?: () => Record<string, number>;
+}
+/** The page shown when a page's body or mount throws. */
+export interface ErrorPage {
+  head?: (sub: string, app: Shell, route: Route) => PageHead;
+  body: (error: unknown, app: Shell, route: Route) => string;
+}
+
+/** Pages by key. The 'error' page's body gets the error first: { error: { body: (error: unknown) => html } }. */
+export type Pages = { [key: string]: Page } & { error?: ErrorPage };
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon?: IconName;
+  /** Tabs of the page: [id, label]. */
+  subs?: Array<[id: string, label: string]>;
+  /** A badge number (or a function, asked again by refreshCounts()). */
+  count?: number | (() => number);
+  /** A line shown in search results. */
+  blurb?: string;
+  /** false hides the tab bar under the header for this page. */
+  tabs?: boolean;
+}
+export interface NavGroup { label: string; items: NavItem[] }
+
+export interface ShellUser {
+  name: string;
+  role?: string;
+  online?: boolean;
+  /** Items of the account menu. */
+  menu?: MenuItem[];
+  ini?: string;
+  tone?: string;
+}
+export interface ShellBrand { name?: string; sub?: string; icon?: IconName; href?: string; html?: string }
+export interface ShellTop {
+  /** The search button (opens the page palette, or onOpen). false = none. */
+  search?: { placeholder?: string; onOpen?: () => void } | false;
+  /** Extra HTML in the topbar. */
+  html?: string;
+  /** false hides the theme button. */
+  theme?: boolean;
+  bell?: { count?: number; onClick?: (btn: HTMLElement, app: Shell) => void } | false;
+  primary?: { label?: string; icon?: IconName; tip?: string; run?: (btn: HTMLElement, app: Shell) => void } | false;
+}
+/** Every text the shell shows. */
+export interface ShellWords {
+  sidebar?: string; main?: string; collapse?: string; expand?: string; collapseTip?: string; expandTip?: string;
+  account?: string; open?: string; menu?: string; breadcrumb?: string; search?: string; searchPlaceholder?: string; searchKey?: string;
+  theme?: string; themeTip?: string; bell?: string; primary?: string; tabs?: string; more?: string; sections?: string;
+  shortcuts?: string; replay?: string; searchPages?: string; goTo?: string; toggleRail?: string;
+  thisList?: string; close?: string; empty?: string; emptyHint?: string;
+}
+
+export interface ShellConfig {
+  /** Element or selector the app goes into ('#app'). */
+  mount?: string | Element;
+  /** The first page (default: the first nav item). */
+  home?: string;
+  nav?: NavGroup[];
+  /** Items at the bottom of the sidebar (settings, help). */
+  end?: NavItem[];
+  /** Pages by id ('home'), id/sub ('home/a'), pattern ('rent/:id', 'files/*') and '404'; 'error' is an ErrorPage. */
+  pages?: Pages;
+  /** Show tab bars under page headers (true). */
+  tabs?: boolean;
+  /** Play the intro animation on load (true). */
+  intro?: boolean;
+  /** Keyboard shortcuts (⌘K, [, ?) (true). */
+  shortcuts?: boolean;
+  /** Prefix for saved choices in localStorage ('gecko'). */
+  storageKey?: string;
+  /** Below this width (px) the sidebar starts as a rail (1280). */
+  railBreakpoint?: number;
+  /** Below this width (px) it is the phone layout (760). */
+  mobile?: number;
+  /** First crumb of the breadcrumbs. */
+  crumbsRoot?: string;
+  top?: ShellTop;
+  user?: ShellUser | null;
+  /** Ids of the phone tab bar (default: the first four). */
+  tabbar?: string[] | null;
+  brand?: ShellBrand;
+  words?: ShellWords;
+  /** After the page title in document.title (default ' · ' + brand name). */
+  titleSuffix?: string;
+  /** Extra lines in the shortcuts dialog (you bind the keys). */
+  keys?: Array<{ key: string; label: string; run?: () => void }>;
+  /** More groups in the search palette. */
+  search?: (query: string) => PaletteGroup[];
+  /** A page for routes no key matches (before the 404 page). */
+  fallback?: (route: Route) => Page | undefined;
+  /** 'hash' (#/page/sub, the default) or 'history' (real URLs; the server must send this page for every path under base). */
+  router?: 'hash' | 'history';
+  /** Where the app lives with router 'history' ('/app'). */
+  base?: string;
+  /** Old path → new path, patterns allowed: { 'old/:id': 'rent/:id' }. */
+  redirects?: Record<string, string>;
+  /** Runs before every move: true goes on, false stays put, a path goes there instead (may return a Promise). */
+  beforeEach?: ((to: Route, from: Route | null) => boolean | string | void | Promise<boolean | string | void>) | null;
+}
+
+export interface Shell {
+  /** Where the router is now. */
+  route(): Route;
+  /** Go to a path ('rent/cb500x?from=today'); replace: true keeps it out of the back history. */
+  go(to: string, options?: { replace?: boolean }): void;
+  /** The link for a path (with '#/' or the base). */
+  href(path: string): string;
+  /** Draw the page body again (swap: with the page-swap motion, dir 1 / -1). */
+  refresh(options?: { swap?: boolean; dir?: number }): Promise<void> | void;
+  /** Ask nav badges and tab counts again. */
+  refreshCounts(): void;
+  setRail(rail: boolean): void;
+  isRail(): boolean;
+  /** The number on the bell (it wiggles when it grows). */
+  setBell(count: number): void;
+  /** Play the intro (replay: again, now). */
+  intro(replay?: boolean): void;
+  /** Open the keyboard-shortcuts dialog. */
+  shortcuts(): void;
+  /** Open the search palette. */
+  palette(): void;
+  /** Listen: 'route' (route, previous) or 'error' (error, route). Returns off(). */
+  on(event: 'route', fn: (route: Route, prev: Route | null) => void): () => void;
+  on(event: 'error', fn: (error: unknown, route: Route) => void): () => void;
+  readonly el: { readonly root: HTMLElement; readonly side: HTMLElement; readonly view: HTMLElement; readonly top: HTMLElement | null };
+  /** Take the shell away (listeners, timers and markup); mount it again with createShell. */
+  destroy(): void;
+}
+
+/** Build the app frame from one config object. */
+export function createShell(config: ShellConfig): Shell;

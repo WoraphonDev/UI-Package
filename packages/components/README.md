@@ -13,6 +13,8 @@ animateBits(el)                                                    // meters, ri
 
 Don't want the builders? Copy the HTML from the playground — the CSS works on plain markup.
 
+TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
+
 ## Ship only what a page uses
 JS: import pieces by name. Bundlers (Vite, Astro, Next.js, Nuxt) then leave out every piece you don't use: one
 `card` is about 4 kB gzipped, not the whole package. `bindAll(root)` wires every kind of control, so it brings the
@@ -33,8 +35,53 @@ import '@gecko-ui-kit/components/css/adslot.css'
 import '@gecko-ui-kit/components/css/listinggrid.css'
 ```
 Pieces that need more than core: listingGrid (like, shimmer, listing, adslot), boostPicker (like, listing),
-listingCard (like), adSlot (shimmer), authForm (password), chat (typing), subscribeForm and adStats (spinner),
+listingCard and sellerBadge (like), adSlot (shimmer), authForm (password), chat (typing), subscribeForm and adStats (spinner),
 bookBar, bookingRequest, offerBox, savedSearch and slotBid (busybtn).
+
+## Pages drawn on a server (Astro, SSR, a CMS): `island()` + `hydrate()`
+The server writes the HTML, the browser only adds life to the pieces that need JavaScript, and fetches each
+piece's code only when the page has that piece (the first file is about 3.5 kB gzipped).
+```astro
+---
+// Astro: src/pages/rent/[id].astro (runs on the server: island() needs no browser)
+import { island, seg } from '@gecko-ui-kit/components'
+const photos = bike.photos.map((p) => `<img src="${p}" alt="">`).join('')
+---
+<Fragment set:html={seg('view', [['day', 'Day'], ['week', 'Week']], 'day')} />
+<Fragment set:html={island('carousel', { rewind: true }, { html: photos })} />
+<Fragment set:html={island('dateRange', { months: 2 }, { when: 'visible', id: 'dates' })} />
+<script>
+  import { hydrate } from '@gecko-ui-kit/components'
+  const page = hydrate(document, { with: { dates: { onChange: (v) => console.log(v) } } })
+</script>
+```
+Or by hand: `<div data-gk="carousel" data-gk-opts='{"rewind":true}' data-gk-when="idle">…</div>`.
+- `data-gk-when`: `load` (default) · `idle` · `visible` (when it scrolls near) · `media:(max-width: 760px)`. The same idea as Astro's `client:*`.
+- Options are JSON, so no functions: give the element `data-gk-id="dates"` and pass them in `with: { dates: { … } }`.
+- Content already inside stays (a carousel's slides, an accordion's sections), so search engines see it.
+- Your own pieces, or ones from overlays / motion: `hydrate(document, { pieces: { filterBar, marquee } })`.
+- Plain controls (seg, switch, tabs, meters…) are wired too (`bindAll` + `animateBits`); turn off with `bind: false`.
+- Returns `{ ready, get(el | id), destroy() }`. Running it again skips pieces already built. `HYDRATE_NAMES` lists every name.
+- React / Vue apps don't need this: Next.js and Nuxt hydrate their own components.
+
+## Thai / other languages
+One call switches the built-in words of every piece (buttons, hints, screen reader text) and the date and number
+format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`), one per package:
+```js
+import { setLocale, addWords } from '@gecko-ui-kit/motion'
+import th from '@gecko-ui-kit/components/locales/th.js'          // or zh.js, ru.js
+import thOverlays from '@gecko-ui-kit/overlays/locales/th.js'
+import thShell from '@gecko-ui-kit/shell/locales/th.js'
+
+setLocale('th', th, thOverlays, thShell)   // once, before you build anything; also sets <html lang="th">
+addWords({ carousel: { next: 'ต่อไป' } })   // change a few words your own way
+```
+- Load only the dictionaries of the packages you use. Keys are piece names (`carousel`, `dateRange`, `modal`, `shell`…),
+  inside them the same keys as the piece's `words` option, which still wins over the dictionary.
+- Dates and numbers follow too: `th` → `th-TH` (Buddhist year), `zh` → `zh-CN`, `ru` → `ru-RU`, unless you pass `locale`.
+- Another language: write the same shape (copy `th.js`) and call `setLocale('de', de)`. `setLocale()` goes back to English.
+- Pieces already on screen keep their words: build them again after a switch (`onLocale(fn)` tells you when).
+- On a server, call it once at start; every request shares the dictionary.
 
 ## Names that are the same everywhere
 Every piece is made the same way: `const x = piece(el, options)` returns a handle, or `null` when `el` is not found.
@@ -45,7 +92,8 @@ Every piece is made the same way: `const x = piece(el, options)` returns a handl
   `setCards` (kanban), `setOptions` (combobox, multi-select), `setPeople` (mention), `setEvents` (calendar),
   `setActions` (speed dial).
 - `x.update(options)`: new options in place, on the pieces that offer it.
-- Text: every piece takes `words` to change its built-in English, for example `words: { done: 'เสร็จแล้ว' }`.
+- Text: every piece takes `words` to change its built-in English, for example `words: { done: 'เสร็จแล้ว' }`;
+  for the whole kit at once, see *Thai / other languages* above.
 - Building a piece again on the same `el` destroys the old one first, so nothing runs twice. If you already put
   new content in `el`, it is kept. Accordion, carousel and before/after read the content you put in `el`, so they
   leave this to you: call the old handle's `destroy()` before you fill `el` again.

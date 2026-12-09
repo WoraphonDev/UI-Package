@@ -1,5 +1,12 @@
 /* Getting started pages. Each key is a sub-page id from nav.js. See kit.js for the definition format. */
 import { M, C, O, icon, esc, people, codeBlock } from '../kit.js';
+import { server } from './start-server.js';
+import th from '../../packages/components/locales/th.js';
+import zh from '../../packages/components/locales/zh.js';
+import ru from '../../packages/components/locales/ru.js';
+import thOverlays from '../../packages/overlays/locales/th.js';
+import zhOverlays from '../../packages/overlays/locales/zh.js';
+import ruOverlays from '../../packages/overlays/locales/ru.js';
 
 /* ---------------- shared bits ---------------- */
 const PACKAGES = [
@@ -38,6 +45,80 @@ const FONTS = {
   serif: ['Serif', 'Georgia, "Times New Roman", serif'],
   mono: ['Monospace', 'ui-monospace, "SF Mono", Menlo, monospace'],
 };
+/* The language demo: build the pieces in one language, then put the shared words back to English at once,
+   so the rest of the playground stays English (pieces keep the words they were built with). */
+const LANGS = { th: [th, thOverlays], zh: [zh, zhOverlays], ru: [ru, ruOverlays] };
+const LANG_UI = {
+  en: { pw: 'New password', ph: 'Type here', toast: 'Show a toast' },
+  th: { pw: 'รหัสผ่านใหม่', ph: 'พิมพ์ที่นี่', toast: 'แสดงข้อความแจ้ง' },
+  zh: { pw: '新密码', ph: '在此输入', toast: '显示提示' },
+  ru: { pw: 'Новый пароль', ph: 'Введите здесь', toast: 'Показать уведомление' },
+};
+const isoIn = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const inLang = (lang, build) => {
+  const keep = document.documentElement.lang;
+  if (LANGS[lang]) M.setLocale(lang, ...LANGS[lang]);
+  try { return build(); } finally { if (LANGS[lang]) { M.setLocale(); document.documentElement.lang = keep; } }
+};
+const buildLang = (stage, c) => {
+  (stage.__lc || []).forEach((x) => x?.destroy?.());
+  const box = stage.querySelector('.st-lc'); if (!box) return;
+  const T = LANG_UI[c.lang];
+  box.setAttribute('lang', c.lang);
+  box.innerHTML = `<div class="st-lc__cal"></div>
+    <div class="st-lc__side">
+      <div class="st-lc__cd"></div>
+      <div class="gk-field"><label for="st-lc-pw">${T.pw}</label>${C.input({ type: 'password', placeholder: T.ph, a: 'id="st-lc-pw" autocomplete="new-password"' })}</div>
+      ${C.btn(T.toast, { size: 'sm', icon: 'bell' })}
+    </div>`;
+  stage.__lc = inLang(c.lang, () => [
+    C.dateRange(box.querySelector('.st-lc__cal'), { value: { start: isoIn(3), end: isoIn(6) } }),
+    C.countdown(box.querySelector('.st-lc__cd'), { to: Date.now() + ((2 * 24 + 5) * 60 + 30) * 60000, units: ['d', 'h', 'm'], size: 'sm' }),
+    C.passwordMeter(box.querySelector('#st-lc-pw'), { lock: false }),
+  ]);
+  box.querySelector('.gk-btn').addEventListener('click', () => inLang(c.lang, () => O.toast(LANG_UI[c.lang].toast, { undo: () => {} })));
+};
+const langCode = (c) => {
+  const L = c.lang, on = L !== 'en';
+  const imports = on ? `import { setLocale } from '@gecko-ui-kit/motion'
+import ${L} from '@gecko-ui-kit/components/locales/${L}.js'
+import ${L}Overlays from '@gecko-ui-kit/overlays/locales/${L}.js'
+import ${L}Shell from '@gecko-ui-kit/shell/locales/${L}.js'
+` : '';
+  const call = on ? `
+// once, before you build anything: every piece's built-in text, dates (${({ th: 'th-TH', zh: 'zh-CN', ru: 'ru-RU' })[L]}) and <html lang="${L}">
+setLocale('${L}', ${L}, ${L}Overlays, ${L}Shell)
+` : `
+// English is the default: no setLocale() needed
+`;
+  return [
+    { label: 'JS', lang: 'js', code: `${imports}import { dateRange, countdown, passwordMeter } from '@gecko-ui-kit/components'
+import { toast } from '@gecko-ui-kit/overlays'
+${call}
+dateRange('#dates', { value: { start: '${isoIn(3)}', end: '${isoIn(6)}' } })
+countdown('#ends', { to: saleEnds, units: ['d', 'h', 'm'], size: 'sm' })
+passwordMeter(document.querySelector('#new-password'))
+toast('…', { undo })                  // the Undo button is in ${({ en: 'English', th: 'Thai', zh: 'Chinese', ru: 'Russian' })[L]} too${on ? `
+
+// one word your own way (the piece's words option still wins over both)
+// addWords({ countdown: { d: '…' } })` : ''}` },
+    { label: 'React', lang: 'js', code: `// app/gecko-locale.js — import it once at the top of app/layout.js (server and browser both run it)
+${on ? `import { setLocale } from '@gecko-ui-kit/react'
+import ${L} from '@gecko-ui-kit/components/locales/${L}.js'
+import ${L}Overlays from '@gecko-ui-kit/overlays/locales/${L}.js'
+import ${L}Shell from '@gecko-ui-kit/shell/locales/${L}.js'
+
+setLocale('${L}', ${L}, ${L}Overlays, ${L}Shell)` : '// English is the default: nothing to do'}` },
+    { label: 'Vue', lang: 'js', code: `// main.js (or a Nuxt plugin), before app.mount()
+${on ? `import { setLocale } from '@gecko-ui-kit/vue'
+import ${L} from '@gecko-ui-kit/components/locales/${L}.js'
+import ${L}Overlays from '@gecko-ui-kit/overlays/locales/${L}.js'
+import ${L}Shell from '@gecko-ui-kit/shell/locales/${L}.js'
+
+setLocale('${L}', ${L}, ${L}Overlays, ${L}Shell)` : '// English is the default: nothing to do'}` },
+  ];
+};
+
 /* Everything the theme demo writes onto its wrapper */
 const themeVars = (c) => {
   const a = c.accent, r = +c.radius;
@@ -59,6 +140,7 @@ const applyTheme = (stage, c) => {
 };
 
 export default {
+  server,
   /* ================= Introduction ================= */
   intro: {
     title: 'Introduction',
@@ -295,10 +377,10 @@ npm run dev` },
   <!-- The kit's font: Plus Jakarta Sans for English, Anuphan for Thai -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.5/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.31/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.12/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.5/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.13/motion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.32/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.13/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.6/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.5/page.css">
 
@@ -308,11 +390,11 @@ npm run dev` },
     "imports": {
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
-      "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.4/index.js",
-      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.12/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.31/index.js",
-      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.12/index.js",
-      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.5/index.js"
+      "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.5/index.js",
+      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.13/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.32/index.js",
+      "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.13/index.js",
+      "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.6/index.js"
     }
   }
   </script>
@@ -671,8 +753,24 @@ addEventListener('gk:themechange', (e) => console.log('now', e.detail, getTheme(
           </ol>
           <p>The full list of variables is on the <a href="#/foundations/colors">Colours</a>, <a href="#/foundations/type">Typography</a>, <a href="#/foundations/spacing">Spacing</a> and <a href="#/foundations/shadows">Shadows</a> pages. If you change the font, remember to load it too (for example from Google Fonts).</p>`,
       },
+      {
+        title: 'Your language: Thai, Chinese, Russian',
+        desc: 'One call switches every built-in word of the kit (buttons, hints, screen reader text) and the date and number format. Pick a language: the date picker, the countdown, the password checklist and the toast all follow.',
+        stage: { height: 470, dots: false },
+        controls: [
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English'], ['zh', '中文'], ['ru', 'Русский']], value: 'th' },
+        ],
+        html: () => '<div class="st-lc"></div>',
+        mount: (stage, c) => buildLang(stage, c),
+        update: (stage, c) => buildLang(stage, c),
+        code: (c) => langCode(c),
+      },
     ],
     api: [
+      ['setLocale(lang, ...dicts)', 'Switch the built-in words: <code>\'th\'</code>, <code>\'zh\'</code>, <code>\'ru\'</code> or any code with your own dictionary. Also sets <code>&lt;html lang&gt;</code> and the date/number locale. <code>setLocale()</code> goes back to English.'],
+      ['addWords(dict)', 'Add or change a few words: <code>addWords({ carousel: { next: \'…\' } })</code>.'],
+      ['getLocale()', 'The Intl locale in use (<code>\'th-TH\'</code>…), or <code>undefined</code> before setLocale().'],
+      ['onLocale(fn)', 'Runs <code>fn(lang)</code> after every switch (rebuild pieces already on screen). Returns <code>off()</code>.'],
       ['theme(next, button, opts)', 'Switch to <code>\'light\'</code> or <code>\'dark\'</code>. The new theme grows from <code>button</code>. Options: <code>storageKey</code>, <code>duration</code>, <code>easing</code>. Returns a promise.'],
       ['toggleTheme(button, opts)', 'Flip between light and dark.'],
       ['getTheme()', 'Returns <code>\'light\'</code> or <code>\'dark\'</code>.'],

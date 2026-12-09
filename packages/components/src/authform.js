@@ -8,13 +8,13 @@
    button shows a spinner until it settles, and a rejection shows its message (on a field too,
    if the error names one). Nothing is sent anywhere by this file: call your own auth in onSubmit. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { passwordMeter, passwordToggle } from './password.js';
 import { EMAIL, uid, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('authForm', {
   signIn: 'Sign in', signUp: 'Create account', modes: 'Sign in or create an account',
   name: 'Full name', email: 'Email', password: 'Password', confirm: 'Confirm password',
   emailPh: 'you@example.com', newPasswordPh: 'At least 8 characters',
@@ -28,7 +28,7 @@ const WORDS = {
   failed: 'Something went wrong. Please try again.',
   show: 'Show password', hide: 'Hide password',
   meter: null,                 // words for the strength meter (see passwordMeter)
-};
+});
 const ORDER = ['name', 'email', 'password', 'confirm'];
 
 const txt = (w, ...a) => (typeof w === 'function' ? w(...a) : w);

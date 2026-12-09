@@ -5,10 +5,10 @@
    red (--gk-bad), runs to the end, holds a beat and fades. A soft glow rides on its leading edge.
    Loads can overlap: every start() needs its done(), and the bar only finishes when the last one
    is done. With reduced motion the bar still shows progress, but jumps instead of gliding. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { speak } from './layers.js';
 
-const WORDS = { label: 'Page loading', loading: 'Loading…', done: '', failed: 'Loading failed' };
+const WORDS = localized('loadingBar', { label: 'Page loading', loading: 'Loading…', done: '', failed: 'Loading failed' });
 const CAP = 0.94;   // trickling never goes past this
 
 /**

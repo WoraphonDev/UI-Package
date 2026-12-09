@@ -78,3 +78,9 @@
 
 /* intro video */
 .st-video { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border-radius: var(--gk-r); background: #0d0f12; border: 1px solid var(--gk-line); object-fit: cover; }
+
+/* language demo */
+.st-lc { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 280px); gap: 22px; justify-content: center; align-items: start; width: 100%; padding: 4px; }
+.st-lc__side { display: grid; gap: 16px; align-content: start; justify-items: start; min-width: 0; }
+.st-lc__side .gk-field { width: 100%; }
+@media (max-width: 720px) { .st-lc { grid-template-columns: minmax(0, 1fr); } }

@@ -7,12 +7,13 @@
    first comes into view the verified tick draws itself, the level tag pops and the numbers count up, once.
    With reduced motion everything is simply there. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, av, likeBtn, likeButton } from '../index.js';
+import { esc, av } from './core.js';
+import { likeBtn, likeButton } from './like.js';
 import { takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('sellerBadge', {
   verified: 'Verified',
   verifiedHint: 'Identity and phone number checked',
   levels: { top: 'Top lender' },
@@ -26,7 +27,7 @@ const WORDS = {
   follow: 'Follow',
   following: 'Following',
   ratingOf: (r) => `Rated ${r} out of 5`,
-};
+});
 const W_ = (o) => ({ ...WORDS, ...o?.words, levels: { ...WORDS.levels, ...o?.words?.levels } });
 const STAR = '<svg class="gk-slr__star" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m12 2.8 2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z"/></svg>';
 /* a scalloped seal (16 soft points) with a tick that draws itself */

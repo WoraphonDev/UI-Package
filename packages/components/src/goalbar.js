@@ -11,16 +11,16 @@
    marker glide left. Money goes through format(n). It is a role="progressbar" whose text says the
    amount, the target and the state. Reduced motion: no counting, gliding or confetti. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { clamp, fill, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('goalBar', {
   label: 'Progress', of: 'of {target}', toGo: '{amount} to go', reached: 'Goal reached', overGoal: '{amount} over the goal',
   left: '{amount} left', overBudget: '{amount} over budget', target: 'Target', budget: 'Budget', expected: 'Expected',
   ahead: '{amount} ahead of plan', behind: '{amount} behind plan', onPlan: 'On plan',
   underPlan: '{amount} under plan', overPlan: '{amount} over plan',
-};
+});
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
 
 /**

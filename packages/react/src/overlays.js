@@ -13,7 +13,7 @@
 import { Fragment, forwardRef, useCallback, useEffect, useId, useImperativeHandle, useReducer, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as O from '@gecko-ui-kit/overlays';
-import { g, RM, D } from '@gecko-ui-kit/motion';
+import { g, RM, D, localized } from '@gecko-ui-kit/motion';
 import { esc } from '@gecko-ui-kit/components';
 import { h, cx, same, useLatest, useControllable, useIsoLayoutEffect, enhancer, mounted } from './core.js';
 import { deref, liveOptions, useHandleRef, useMarkup, splitAttrs, openTeller, openChangeMount } from './internal.js';
@@ -636,7 +636,7 @@ export function HoverCardBody({ title = '', sub = '', image = '', initials = '',
 }
 
 /* ---------- share button ---------- */
-const SHARE_WORDS = { share: 'Share' };
+const SHARE_WORDS = localized('shareButton', { share: 'Share' });
 const shareInner = /<svg[^>]*>([\s\S]*)<\/svg>/.exec(O.SHARE_GLYPHS.share)?.[1] ?? '';
 const shareGlyph = () => h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true, focusable: 'false', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round', dangerouslySetInnerHTML: { __html: shareInner } });
 

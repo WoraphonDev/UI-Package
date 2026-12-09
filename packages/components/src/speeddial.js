@@ -5,11 +5,11 @@
    and gives the focus back to the button. Opened from the keyboard, the focus moves to the nearest action;
    the arrow keys walk along the actions and back to the button. The button has aria-expanded and
    aria-controls; the closed list is hidden, so nobody tabs into actions they cannot see. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { ico } from './util.js';
 
-const WORDS = { label: 'Create new', actions: 'Actions' };
+const WORDS = localized('speedDial', { label: 'Create new', actions: 'Actions' });
 let uid = 0;
 /**
  * const dial = speedDial(el, {

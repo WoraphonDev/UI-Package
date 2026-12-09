@@ -11,9 +11,9 @@
    Screen readers hear when a file is done or fails and when everything is finished, not every percent.
    With reduced motion rows appear and fold without movement. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, formatBytes, speak, takeOver, own } from './util.js';
 
 /** ms → "40 s" / "2 min" / "1 h 5 min", in the words given */
@@ -23,7 +23,7 @@ const fmtLeft = (ms, W) => {
   const m = Math.round(s / 60);
   return m < 60 ? W.min(m) : W.hour(Math.floor(m / 60), m % 60);
 };
-const WORDS = {
+const WORDS = localized('uploadQueue', {
   label: 'Uploads',
   empty: 'No uploads yet',
   uploading: (k, n, pct) => `Uploading ${k} of ${n} · ${pct}%`,
@@ -55,7 +55,7 @@ const WORDS = {
   sayFailed: (name, why) => `${name} failed${why ? `: ${why}` : ''}`,
   sayAll: (n) => `All ${n} uploads finished`,
   sayAdded: (n) => `${n} ${n === 1 ? 'file' : 'files'} added to the queue`,
-};
+});
 const KIND_ICON = { image: 'image', pdf: 'file', sheet: 'table', archive: 'box', media: 'play', doc: 'file' };
 const kindOf = (f) => {
   const t = (f.type || '').toLowerCase(), ext = ((f.name || '').split('.').pop() || '').toLowerCase();

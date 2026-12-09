@@ -8,7 +8,7 @@
    button had noticed you, and glides on again when the pointer leaves; pulse() flashes the halo once (on press
    by default). glowBtn() writes the button. Nothing here reads the page until glow() is called. */
 import { g, RM, $$, fine } from '@gecko-ui-kit/motion';
-import { btn } from '../index.js';
+import { btn } from './core.js';
 
 const HEAD = 25;   // the bright head of the streak sits this many degrees behind --gk-glow-a (see the CSS gradient)
 

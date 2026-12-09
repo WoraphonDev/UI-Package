@@ -42,6 +42,15 @@ tandem/        the original demo app (reference only, not a package)
     `@import`s them, in order. A new piece's CSS goes in its own file plus an `@import` line in `style.css`; shared
     builder styles go in `css/core.css`. Then run `npm run css:needs`, which rewrites each file's first line
     ("needs core, like…", worked out from the code by `scripts/css-pieces.mjs`).
+  - Pieces import shared builders from `./core.js` (and `bindAll` from `./bindall.js`), never from `../index.js`, so
+    `hydrate()` can load each piece as its own small file.
+- **Every new piece also gets** (on top of the React / Vue parts below):
+  - its type in the package's `index.d.ts` (`check:packages` fails on an export with no type; `npm run check:types`
+    type-checks `scripts/types/sample.ts`);
+  - a line in the `LOAD` table of `packages/components/src/hydrate.js` if it is built on an element (`check:packages`
+    tells you the exact line);
+  - its built-in texts in a `WORDS` map read through `wordsFor('<pieceName>', WORDS, opts.words)` from motion, and the
+    same keys in `locales/th.js`, `zh.js` and `ru.js` of its package (Thai, Simplified Chinese, Russian; generic words).
 
 ## Run the playground
 `npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open
@@ -69,9 +78,11 @@ The same set as React, for Vue 3 / Nuxt, so **every new piece also gets its Vue 
 
 ## Checks (CI)
 `npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope,
-no `const { a } = M;` on a namespace import, split components CSS complete with correct `needs` lines)
+no `const { a } = M;` on a namespace import, split components CSS complete with correct `needs` lines, every export
+typed, `hydrate()` knows every piece)
 + `check:size` (esbuild builds tiny sample apps, e.g. one `card`, and fails when one goes over its gzipped budget in
 `scripts/check-size.mjs`; raise a budget only when a piece really needs it, and say why in the commit)
++ `check:types` (TypeScript, strict, checks `scripts/types/sample.ts` against every package's `.d.ts`)
 + `check:react` (every React fixture: server render, hydrate in StrictMode, check, unmount; desktop + phone)
 + `check:vue` (every Vue fixture: types, server render, hydrate, check, unmount, mount again, unmount; desktop + phone)
 + `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
@@ -80,7 +91,7 @@ sideways scroll, or a control that does not change its code)
 moved or changed size by more than 2px; pictures go to `.layout-report/`). A change meant to move things passes with a
 commit-message line `Layout-OK: foundations/icons pickers/seg` (or `all`); before committing use
 `LAYOUT_OK="foundations/icons" npm test`. Never add Layout-OK for a page you have not looked at.
-GitHub Actions runs all six on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
+GitHub Actions runs all seven on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
 layout job compares with the commit before the push and uploads the pictures when it fails).
 Speed: React, Vue and layout check 2 pages side by side on a laptop (the owner's has 8 GB, more makes it struggle) and
 4 on GitHub (`CHECK_WORKERS`). `npm test` runs the steps one after another (about 7 minutes); keep it that way.

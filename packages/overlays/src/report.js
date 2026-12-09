@@ -9,14 +9,14 @@
    { reason, details, files?, email? } or null when closed without sending. reportButton() puts a
    "Report listing" link or button on the page that opens it. On phones the modal is a bottom sheet. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, spinner } from '@gecko-ui-kit/components';
 import { modal } from '../index.js';
 
 const MB = 1024 * 1024;
 const REASONS = ['scam', 'photos', 'price', 'prohibited', 'spam', 'other'];
-const WORDS = {
+const WORDS = localized('reportDialog', {
   title: 'Report this listing',
   sub: 'The owner will not see who sent it.',
   step: (i, n) => `Step ${i} of ${n}`,
@@ -59,7 +59,7 @@ const WORDS = {
   doneText: 'We’ll review it within 24 hours.',
   button: 'Report listing',
   reported: 'Reported',
-};
+});
 const SEAL = '<svg class="gk-rpt__seal" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><circle class="gk-rpt__ring" cx="32" cy="32" r="28" pathLength="1"/><path class="gk-rpt__ok" d="M20 33.5l8 8 16-17" pathLength="1"/></svg>';
 const RADIO = '<span class="gk-rpt__radio" aria-hidden="true"><svg viewBox="0 0 20 20" focusable="false"><path d="M5.5 10.4l3 3 6-6.4" pathLength="1"/></svg></span>';
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;

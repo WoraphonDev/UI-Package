@@ -3,12 +3,12 @@
    out with the first stroke. Undo lifts the last stroke off, Clear dissolves the whole signature,
    and replay() draws it again stroke by stroke at the speed it was signed. Export it as a PNG
    (trimmed, any background) or an SVG, or save the strokes as JSON and load them back. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const WORDS = { label: 'Signature', hint: 'Sign here', undo: 'Undo last stroke', clear: 'Clear signature', signed: 'Signed', empty: 'Not signed yet', cleared: 'Signature cleared' };
+const WORDS = localized('signaturePad', { label: 'Signature', hint: 'Sign here', undo: 'Undo last stroke', clear: 'Clear signature', signed: 'Signed', empty: 'Not signed yet', cleared: 'Signature cleared' });
 
 /**
  * const sig = signaturePad(el, {

@@ -13,19 +13,19 @@
 import { createContext, forwardRef, useContext, useEffect, useImperativeHandle, useMemo, useRef, useState, Fragment } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import * as M from '@gecko-ui-kit/motion';
-import { g, D, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, D, RM, $$, localized } from '@gecko-ui-kit/motion';
 import * as O from '@gecko-ui-kit/overlays';
 import { esc } from '@gecko-ui-kit/components';
 import { h, cx, Icon, iconNode, stop, useLatest, useIsoLayoutEffect } from './core.js';
 
 
-const WORDS = {
+const WORDS = localized('shell', {
   sidebar: 'Sidebar', main: 'Main', collapse: 'Collapse sidebar', expand: 'Expand sidebar', collapseTip: 'Collapse  [', expandTip: 'Expand  [',
   account: 'account', open: 'Open', menu: 'Open menu', breadcrumb: 'Breadcrumb', search: 'Search', searchPlaceholder: 'Search…', searchKey: '⌘K',
   theme: 'Switch theme', themeTip: 'Theme', bell: 'Notifications', primary: 'New', tabs: 'Tabs', more: 'More', sections: 'Sections',
   shortcuts: 'Keyboard shortcuts', replay: 'Replay intro', searchPages: 'Search pages…', goTo: 'Go to', toggleRail: 'Collapse / expand sidebar',
   thisList: 'This list', close: 'Close', empty: 'Nothing here yet', emptyHint: 'Add a page for this route.',   // empty / emptyHint: only the vanilla shell draws them
-};
+});
 const wordsOf = (w) => (w ? { ...WORDS, ...w } : WORDS);
 
 /* ---------- routes from nav + path ---------- */

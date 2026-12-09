@@ -3,7 +3,7 @@
    (book bar, booking request, saved search, offer, slot bid). Not exported on its own. */
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 
 export const TICK = '<svg class="gk-mkb__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1"/></svg>';
 

@@ -9,17 +9,17 @@
    read the ticking digits. The time is worked out from the clock, so a phone that sleeps comes back right.
    With reduced motion the digits and words simply swap and the line steps once a second. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { speak } from './util.js';
 
 const clock = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-const WORDS = {
+const WORDS = localized('resendButton', {
   label: 'Resend code', wait: 'Resend in {time}', busy: 'Sending…', time: clock,
   sayWait: (s) => `You can ask for a new code in ${s} seconds.`, sayReady: 'You can ask for a new code now.',
   saySent: 'A new code is on its way.', sayFail: "Couldn't send the code. Try again.",
-};
+});
 const SPIN = '<svg class="gk-resend__spin" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" pathLength="1"/></svg>';
 const chars = (t) => [...String(t)].map((ch) => `<span class="gk-resend__ch${/\d/.test(ch) ? ' gk-resend__ch--d' : ''}"><span>${esc(ch)}</span></span>`).join('');
 const waitHTML = (W, s) => {

@@ -8,8 +8,8 @@
    Keyboard: the ARIA grid pattern with one day in the Tab order — ↑ ↓ a day, ← → a week,
    Home / End the start or end of that week, Ctrl + Home / End the first or last day,
    Page Up / Page Down a month, Enter or Space picks the day. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { clamp, uid, DAY, toN, dayParts as parts, toColor as colorOf, speak, takeOver, own } from './util.js';
 
 /* days are counted from 1970 (toN: 'YYYY-MM-DD' or a Date → a day; dates only, the time of day is ignored) */
@@ -19,7 +19,7 @@ const num = (v) => (v === null ? null : v == null || v === '' || !Number.isFinit
 const toColor = (t) => colorOf(t, 'var(--gk-accent)');
 const SUN = 19729;   // 2024-01-07, a Sunday (days since 1970)
 
-const WORDS = {
+const WORDS = localized('heatmap', {
   label: 'Activity',
   keys: 'Arrow keys move by day and by week, Page Up and Page Down by month, Enter picks a day.',
   less: 'Less', more: 'More',
@@ -29,7 +29,7 @@ const WORDS = {
   range: (lo, hi) => (hi == null ? `${lo}+` : lo === hi ? lo : `${lo}–${hi}`),   // key squares on hover
   summary: (label, from, to, total, best) => `${label}, ${from} to ${to}. Total ${total}.${best ? ` Busiest day: ${best}.` : ''}`,
   selected: (day) => `${day} picked`,
-};
+});
 
 /**
  * const hm = heatmap(el, {
@@ -52,7 +52,7 @@ export const heatmap = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { data: [], end: null, weeks: 26, weekStart: 1, levels: 4, tone: 'accent', format: null, locale: 'en', words: null, onSelect: null, ...opts };
+  const o = { data: [], end: null, weeks: 26, weekStart: 1, levels: 4, tone: 'accent', format: null, locale: getLocale() ?? 'en', words: null, onSelect: null, ...opts };
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController(), on = (t, ev, fn, x) => t.addEventListener(ev, fn, { signal: ac.signal, ...x });
   const base = uid('gk-hmap');

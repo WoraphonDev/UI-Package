@@ -12,16 +12,16 @@
    focus into it and gives it back when a choice is made. Esc closes the settings part. With reduced
    motion it appears and goes at once. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { esc, sw, bindSwitches } from '@gecko-ui-kit/components';
 
-const WORDS = {
+const WORDS = localized('cookieBanner', {
   label: 'Cookie choices',
   title: 'We use cookies',
   text: 'Some cookies keep this site working. With your OK we would also use cookies to understand how the site is used and to show you relevant offers.',
   accept: 'Accept all', reject: 'Reject all', settings: 'Settings', save: 'Save my choices',
   always: 'Always on', policy: 'Privacy policy',
-};
+});
 const CATS = [
   { id: 'necessary', label: 'Necessary', text: 'Sign-in, security and remembering this choice.', required: true },
   { id: 'analytics', label: 'Analytics', text: 'Counts visits and clicks so the pages can get better.' },

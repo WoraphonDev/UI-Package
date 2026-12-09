@@ -8,9 +8,9 @@
    Arrow keys move a focused bar, Shift + arrows change its length.
    A row's icon is an icon name ('bike') or SVG markup you trust: markup is put in as it is, never escaped. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon, ICONS } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { DAY, clamp, speak, takeOver, own } from './util.js';
 
 /** A date or date-time → days since 1970 as a number (10:00 = .4167). Clock times are taken as
@@ -26,14 +26,14 @@ const dn = (v) => {
 const ds = (n, time = false) => new Date(Math.round(n * DAY)).toISOString().slice(0, time ? 16 : 10);
 const nowDays = () => dn(new Date());
 const STATUS = { booked: 1, out: 1, late: 1, done: 1, service: 1 };
-const WORDS = {
+const WORDS = localized('timeline', {
   day: 'day', days: 'days',
   clash: (name) => `Clashes with ${name}`,
   clashBack: (name) => `That clashes with ${name}, so it went back.`,
   picked: (name) => `Picked up ${name}. Move it, then let go.`,
   undone: (name) => `Undone: ${name} is back.`,
   booking: 'a booking',
-};
+});
 
 /**
  * const tl = timeline(el, {
@@ -59,7 +59,7 @@ export const timeline = (el, opts = {}) => {
   if (!el) return null;
   takeOver(el);
   const W = { ...WORDS, ...opts.words };
-  const o = { days: 14, locale: 'en-GB', title: 'Bookings', edit: true, overlap: false, minDays: 1, now: true, late: true,
+  const o = { days: 14, locale: getLocale() ?? 'en-GB', title: 'Bookings', edit: true, overlap: false, minDays: 1, now: true, late: true,
     sub: (it, n) => `${n} ${n === 1 ? W.day : W.days}`, ...opts };
   const norm = (it) => { const s = dn(it.start); return { status: 'booked', ...it, s, e: Math.max(dn(it.end), s + 1 / 24), t: /T\d/.test(String(it.start)) || it.start instanceof Date }; };
   const pub = (it) => { const { s, e, t, ...rest } = it; return { ...rest, start: ds(s, t), end: ds(e, t) }; };

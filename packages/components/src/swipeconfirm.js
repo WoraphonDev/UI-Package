@@ -12,16 +12,16 @@
    it springs back after a moment. Screen readers hear the label, the progress in % and the result.
    With reduced motion the handle follows your finger but jumps back instead of springing, and nothing wobbles. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, speak } from './util.js';
 
-const WORDS = {
+const WORDS = localized('swipeConfirm', {
   label: 'Slide to confirm', busy: 'Confirming…', done: 'Confirmed', failed: "Couldn't confirm. Try again",
   hint: 'Drag the handle to the end. With a keyboard, hold Space or press the right arrow until it reaches the end.',
   value: (pct) => `${pct}%`,
-};
+});
 const TONES = ['accent', 'good', 'bad', 'warn'];
 const TICK = '<svg class="gk-swc__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
 let uid = 0;

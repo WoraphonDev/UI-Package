@@ -9,13 +9,13 @@
    - The days and the total (daily bid × days) roll to their new numbers; "Place bid" waits for onSubmit.
    An equal bid goes below the one already there. With reduced motion the rows jump to their places. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, seg, bindSeg, bindRanges } from '../index.js';
+import { esc, seg, bindSeg, bindRanges } from './core.js';
 import { runBusy } from './busybtn.js';
 import { liveLine, money, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('slotBid', {
   title: 'Bid for a top spot',
   place: 'Place',
   bid: 'Daily bid',
@@ -43,7 +43,7 @@ const WORDS = {
   failed: 'That did not go through. Try again.',
   moved: (n) => `Your bid is now #${n}`,
   movedOut: 'Your bid is now too low to be shown',
-};
+});
 
 let uid = 0;
 
@@ -67,7 +67,7 @@ export const slotBid = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  let o = { bids: [], spots: 5, views: [], value: 0, min: 0, max: 0, step: 5, days: 7, dayChoices: [3, 7, 14, 30], label: '', format: null, locale: undefined, words: null,
+  let o = { bids: [], spots: 5, views: [], value: 0, min: 0, max: 0, step: 5, days: 7, dayChoices: [3, 7, 14, 30], label: '', format: null, locale: getLocale(), words: null,
     onChange: null, onSubmit: null, ...opts };
   let W = { ...WORDS, ...o.words };
   let fmt = money(o);

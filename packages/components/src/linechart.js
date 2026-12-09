@@ -8,12 +8,12 @@
    A missing value (null) leaves a gap. Screen readers get a summary, the full data as a hidden table,
    and each point read out as the crosshair moves. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { clamp, r2, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
 const NS = 'http://www.w3.org/2000/svg';
-const WORDS = {
+const WORDS = localized('lineChart', {
   label: 'Chart',
   keys: 'Use the left and right arrow keys to read each point.',
   x: '',                       // heading of the label column in the hidden data table
@@ -24,7 +24,7 @@ const WORDS = {
   point: (label, parts) => `${label}: ${parts.join(', ')}`,
   range: (name, first, last, lo, hi) => `${name} goes from ${first} to ${last}, lowest ${lo}, highest ${hi}`,
   summary: (label, n, parts) => `${label}. ${n} points. ${parts.join('. ')}.`,
-};
+});
 
 const lerp = (a, b, p) => a + (b - a) * p;
 const num = (v) => (v == null || v === '' || !Number.isFinite(+v) ? null : +v);

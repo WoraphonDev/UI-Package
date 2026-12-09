@@ -6,19 +6,19 @@
    ones that leave slide out the other way. The info line and “Page 3 of 24” roll up or down.
    At narrow widths it turns compact on its own (fewer numbers, smaller buttons). */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { speak, takeOver, own } from './util.js';
 
 const fmt = (n) => Number(n).toLocaleString('en-US');
-const WORDS = {
+const WORDS = localized('pagination', {
   label: 'Pagination', prev: 'Previous page', next: 'Next page', perPage: 'Per page', none: 'No results',
   page: (n) => `Page ${n}`,
   pageOf: (n, pages) => `Page ${n} of ${pages}`,
   info: (from, to, total) => `${from}–${to} of ${total}`,
   num: fmt,
-};
+});
 
 /** The numbers to show: page numbers and 'gap-l' / 'gap-r' for the “…”. Always the same count once
     there are enough pages, so the bar keeps its width while you move through it. */

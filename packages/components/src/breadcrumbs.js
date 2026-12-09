@@ -4,12 +4,12 @@
    How it moves: set(items) treats a new path like a route change — the steps both paths share
    stay put, the steps that are no longer there fade and slide away, and the new steps slide in
    from the right one after another. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { takeOver, own } from './util.js';
 
-const WORDS = { label: 'Breadcrumb', more: (n) => `Show ${n} more` };
+const WORDS = localized('breadcrumbs', { label: 'Breadcrumb', more: (n) => `Show ${n} more` });
 const SEPS = { chevron: () => icon('chevR'), slash: () => '/', dot: () => '<i></i>' };
 
 /**

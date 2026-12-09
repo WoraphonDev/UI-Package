@@ -7,14 +7,14 @@
    ONE bottom sheet with every filter stacked and the "Show … results" button always in reach at the bottom.
    Keyboard: panels take focus, arrows move in lists, Enter picks, Esc closes. With reduced motion it just changes. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, rangeSlider, dateRange } from '@gecko-ui-kit/components';
 import { popover, drawer, config } from '../index.js';
 
 const DAY = 864e5;
 let uid = 0;
-const WORDS = {
+const WORDS = localized('filterBar', {
   label: 'Filters', filters: 'Filters', more: 'More', moreTitle: 'More filters',
   clear: 'Clear', clearAll: 'Clear all', apply: 'Show results',
   show: (n, text) => `Show ${text} ${n === 1 ? 'result' : 'results'}`,
@@ -22,7 +22,7 @@ const WORDS = {
   remove: (text) => `Remove ${text}`,
   search: 'Search', noMatch: 'Nothing matches',
   on: (n) => `${n} on`,
-};
+});
 
 /* ---------- small helpers ---------- */
 const optsOf = (f) => (f.options || []).map((x) => (Array.isArray(x) ? { value: x[0], label: x[1] ?? String(x[0]) } : typeof x === 'object' && x ? { ...x, label: x.label ?? String(x.value) } : { value: x, label: String(x) }));
@@ -52,7 +52,7 @@ const toN = (v) => { if (!v) return null; const [y, m, d] = String(v).slice(0, 1
 export const filterBar = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
-  let o = { filters: [], value: null, inline: 4, count: null, delay: 300, chips: true, locale: 'en-GB', words: null, onChange: null, onApply: null, ...opts };
+  let o = { filters: [], value: null, inline: 4, count: null, delay: 300, chips: true, locale: getLocale() ?? 'en-GB', words: null, onChange: null, onApply: null, ...opts };
   let W = { ...WORDS, ...o.words };
   const id0 = `gk-fbar${++uid}`;
   let val = {}, n = null, counting = false, countSeq = 0, countT = 0, layer = null, dead = false;

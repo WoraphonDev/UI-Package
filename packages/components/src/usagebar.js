@@ -8,8 +8,8 @@
    set(parts) glides every part to its new size. The bar has a text name that lists the parts for screen readers;
    with reduced motion the parts just appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { formatBytes, takeOver, own } from './util.js';
 
 const COLORS = ['var(--gk-hue-indigo)', 'var(--gk-hue-teal)', 'var(--gk-hue-amber)', 'var(--gk-hue-rose)', 'var(--gk-hue-violet)', 'var(--gk-hue-sky)', 'var(--gk-hue-green)', 'var(--gk-hue-slate)'];
@@ -17,7 +17,7 @@ const COLORS = ['var(--gk-hue-indigo)', 'var(--gk-hue-teal)', 'var(--gk-hue-ambe
 /** 2400000000 → "2.2 GB" (1024 steps; one decimal under 10). Written in util.js, public from here. */
 export { formatBytes };
 
-const WORDS = {
+const WORDS = localized('usageBar', {
   label: 'Usage',                                   // name of the bar for screen readers
   used: (used, total) => `${used} of ${total} used`,
   usedOnly: (used) => `${used} used`,               // when there is no total
@@ -26,7 +26,7 @@ const WORDS = {
   full: 'Full',
   free: 'Free',                                     // the empty part, in the screen reader text
   part: (label, amount, pct) => `${label}: ${amount} (${pct}%)`,
-};
+});
 
 /**
  * const u = usageBar(el, {

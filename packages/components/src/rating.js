@@ -2,12 +2,12 @@
    picking pops the filled stars one after another and throws a few sparks from the last one.
    Drag along them on a phone. Half steps if you like, and click the same score again to clear.
    Read-only shows any number, so 4.3 fills the fifth star by a third. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
 
-const WORDS = { label: 'Rating', of: (v, max) => `${v} out of ${max}`, none: 'No rating', cleared: 'Rating cleared' };
+const WORDS = localized('rating', { label: 'Rating', of: (v, max) => `${v} out of ${max}`, none: 'No rating', cleared: 'Rating cleared' });
 
 /**
  * const r = rating(el, {

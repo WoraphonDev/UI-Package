@@ -9,11 +9,11 @@
    no), the button goes back to how it was and gives a small shake. likeBtn() writes the HTML; likeButton()
    wires one up; bindAll(root) wires every .gk-lk button inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { money, toColor } from './util.js';
 
-const WORDS = { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` };
+const WORDS = localized('likeButton', { like: 'Like', star: 'Star', save: 'Save', saved: 'Saved', withCount: (label, count) => `${label}, ${count}` });
 
 /* the outline shapes (24 × 24) */
 const SHAPES = {

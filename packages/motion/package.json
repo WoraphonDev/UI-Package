@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/motion",
-  "version": "0.12.1",
+  "version": "0.13.0",
   "description": "Animation helpers: stretchy indicator, page swap, text reveal, typewriter, word rotator, shine, highlighter, scroll reveal, marquee, tilt, spotlight, card expand, stack cards, ripple, pull to refresh, count-up, odometer, confetti, burger morph, drag & drop, theme reveal and more.",
   "keywords": [
     "vanilla-js",
@@ -22,11 +22,16 @@
     "*.css"
   ],
   "exports": {
-    ".": "./index.js",
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    },
     "./motion.css": "./motion.css"
   },
+  "types": "./index.d.ts",
   "files": [
     "*.js",
+    "*.d.ts",
     "*.css",
     "src/",
     "README.md"

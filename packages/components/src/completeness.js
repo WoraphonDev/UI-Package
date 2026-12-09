@@ -9,16 +9,16 @@
    The ring is a role="progressbar"; changes are announced politely. Reduced motion: no confetti or
    springing, the ring and number just show the new value. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, ring } from '../index.js';
+import { esc, ring } from './core.js';
 import { fill, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('completeness', {
   title: 'Your profile', pct: '{p}% complete', next: '{label}: +{p}%', gain: '+{p}%',
   done: 'Done', todo: 'To do', complete: 'Profile complete', allDone: 'Everything is filled in',
   show: 'Show details', hide: 'Hide details',
-};
+});
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
 
 /**

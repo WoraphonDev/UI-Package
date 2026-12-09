@@ -30,6 +30,7 @@ const APPS = [
   ['components: carousel', "import { carousel } from '@gecko-ui-kit/components'; carousel(document.body, {});", 10_000],
   ['components: listing grid', "import { listingGrid } from '@gecko-ui-kit/components'; listingGrid(document.body, {});", 20_000],
   ['components: bindAll (wires every control)', "import { bindAll } from '@gecko-ui-kit/components'; bindAll(document);", 34_000],
+  ['components: hydrate() (before any piece loads)', "import { hydrate } from '@gecko-ui-kit/components'; hydrate(document);", 6_000, { split: true }],
   ['motion: one helper', "import { rise } from '@gecko-ui-kit/motion'; rise('.x');", 1_500],
   ['icons: icon()', "import { icon } from '@gecko-ui-kit/icons'; console.log(icon('star'));", 6_000],
   ['overlays: toast', "import { toast } from '@gecko-ui-kit/overlays'; toast('Saved');", 40_000],
@@ -39,13 +40,15 @@ const APPS = [
 const CSS_CORE = 8_000, CSS_PIECE = 7_000;
 
 const rows = [], over = [];
-for (const [what, code, budget] of APPS) {
+for (const [what, code, budget, { split = false } = {}] of APPS) {
+  // split: pieces loaded with import() become their own files, as Vite / Astro / Next.js make them; only the first file counts
   const r = await build({
-    stdin: { contents: code, resolveDir: ROOT, loader: 'js' },
+    stdin: { contents: code, resolveDir: ROOT, loader: 'js', sourcefile: 'app.js' },
     bundle: true, minify: true, format: 'esm', write: false, logLevel: 'silent',
-    external: ['gsap', 'gsap/*'], platform: 'browser',
+    external: ['gsap', 'gsap/*'], platform: 'browser', ...(split ? { splitting: true, outdir: join(ROOT, '.size-out') } : {}),
   });
-  const size = gz(r.outputFiles[0].contents);
+  const entry = split ? r.outputFiles.find((f) => /[/\\]stdin\.js$/.test(f.path)) : r.outputFiles[0];
+  const size = gz(entry.contents);
   rows.push([what, size, budget]);
   if (size > budget) over.push(`${what}: ${kB(size)} gzipped, budget ${kB(budget)}`);
 }

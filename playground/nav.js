@@ -2,8 +2,8 @@
    in pages/<section>.js — or pages/components/<section>.js for the Components sections (see kit.js
    for the format). A new section file also needs a line in DEFS in main.js. */
 export const SECTIONS = [
-  { group: 'Learn', id: 'start', label: 'Getting started', icon: 'zap', blurb: 'What it is, install, React & Next.js, Vue & Nuxt, theming', subs: [
-    ['intro', 'Introduction'], ['install', 'Install'], ['react', 'React & Next.js'], ['vue', 'Vue & Nuxt'], ['theming', 'Theme & brand'],
+  { group: 'Learn', id: 'start', label: 'Getting started', icon: 'zap', blurb: 'What it is, install, React & Next.js, Vue & Nuxt, Astro & server pages, theming', subs: [
+    ['intro', 'Introduction'], ['install', 'Install'], ['react', 'React & Next.js'], ['vue', 'Vue & Nuxt'], ['server', 'Astro & server pages'], ['theming', 'Theme & brand'],
   ] },
   { group: 'Design', id: 'foundations', label: 'Foundations', icon: 'droplet', blurb: 'Colours, type, space, shadows, icons, motion & easing, states & focus, breakpoints, contrast', subs: [
     ['colors', 'Colours'], ['type', 'Typography'], ['spacing', 'Spacing & radius'], ['shadows', 'Shadows'], ['icons', 'Icons'], ['motion', 'Motion & easing'], ['states', 'States & focus'], ['layout', 'Breakpoints & grid'], ['contrast', 'Contrast checker'],

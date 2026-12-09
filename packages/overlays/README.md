@@ -13,6 +13,26 @@ if (await confirm({ title: 'Delete?', danger: true, ok: 'Delete' })) remove()
 menu(button, [{ label: 'Actions' }, { icon: 'edit', label: 'Rename', run: rename }, '-', { icon: 'trash', label: 'Delete', danger: true, run: del }])
 palette({ search: (q) => [{ label: 'Pages', items: [{ title: 'Home', icon: 'home', run: () => go('#/') }] }] })
 ```
+TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
+
+## Thai / other languages
+One call switches the built-in words of every piece (buttons, hints, screen reader text) and the date and number
+format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`), one per package:
+```js
+import { setLocale, addWords } from '@gecko-ui-kit/motion'
+import th from '@gecko-ui-kit/components/locales/th.js'          // or zh.js, ru.js
+import thOverlays from '@gecko-ui-kit/overlays/locales/th.js'
+import thShell from '@gecko-ui-kit/shell/locales/th.js'
+
+setLocale('th', th, thOverlays, thShell)   // once, before you build anything; also sets <html lang="th">
+addWords({ confirm: { ok: 'ตกลง' } })      // change a few words your own way
+```
+- Load only the dictionaries of the packages you use. Keys are piece names (`modal`, `drawer`, `confirm`, `toast`, `palette`, `filterBar`, `tour`…),
+  inside them the same keys as the piece's `words` option, which still wins over the dictionary.
+- Dates and numbers follow too: `th` → `th-TH` (Buddhist year), `zh` → `zh-CN`, `ru` → `ru-RU`, unless you pass `locale`.
+- Another language: write the same shape (copy `th.js`) and call `setLocale('de', de)`. `setLocale()` goes back to English.
+- Pieces already on screen keep their words: build them again after a switch (`onLocale(fn)` tells you when).
+- On a server, call it once at start; every request shares the dictionary.
 
 ## Lightbox
 Images full screen that grow out of their thumbnails and shrink back into them.

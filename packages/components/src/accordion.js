@@ -6,7 +6,7 @@
 import * as M from '@gecko-ui-kit/motion';
 import { g, RM, $$ } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { uid } from './util.js';
 
 const HID = typeof document !== 'undefined' && 'onbeforematch' in document.body ? 'until-found' : true;

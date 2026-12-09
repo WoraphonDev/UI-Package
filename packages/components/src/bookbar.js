@@ -10,13 +10,14 @@
    While it shows (and is fixed), the page gets --gk-bookbar-h on <html> with its height, so the app can pad the
    bottom of the page by that much. With reduced motion it appears and goes without moving. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, formatRange } from '../index.js';
+import { esc } from './core.js';
+import { formatRange } from './daterange.js';
 import { face, runBusy } from './busybtn.js';
 import { liveLine, money, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('bookBar', {
   label: 'Booking',
   per: (unit) => `/ ${unit}`,
   units: { day: 'day', night: 'night', hour: 'hour', week: 'week', month: 'month' },
@@ -28,7 +29,7 @@ const WORDS = {
   busy: 'Booking…',
   done: 'Booked',
   failed: 'That did not go through. Try again.',
-};
+});
 
 /**
  * const bar = bookBar(el, {
@@ -57,7 +58,7 @@ export const bookBar = (el, opts = {}) => {
   if (!el) return null;
   takeOver(el);
   let o = { price: 0, unit: 'day', was: null, dates: null, count: 'days', total: null, note: '', cta: '', watch: null, root: null, below: 768,
-    fixed: true, open: undefined, format: null, locale: undefined, words: null, onBook: null, onDates: null, onShow: null, onHide: null, ...opts };
+    fixed: true, open: undefined, format: null, locale: getLocale(), words: null, onBook: null, onDates: null, onShow: null, onHide: null, ...opts };
   let W = { ...WORDS, ...o.words, units: { ...WORDS.units, ...o.words?.units } };
   let fmt = money(o);
   let shown = false, dead = false, watchOut = false, narrow = true, io = null, mq = null, busy = false, shownTotal = null, shownPrice = null;
@@ -76,7 +77,7 @@ export const bookBar = (el, opts = {}) => {
   const datesText = () => {
     if (o.dates == null || o.dates === '') return '';
     if (typeof o.dates === 'string') return o.dates;
-    return formatRange(o.dates, { locale: o.locale || 'en-GB', count: o.count });
+    return formatRange(o.dates, { locale: o.locale || getLocale() || 'en-GB', count: o.count });
   };
   const roll = (node, value, prev, animate) => {
     const text = fmt(value);

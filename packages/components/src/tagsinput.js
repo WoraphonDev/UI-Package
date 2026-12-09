@@ -8,12 +8,12 @@
    the field and shows why; at `max` the counter pulses. With reduced motion the tags just appear and
    go, and the messages still show. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { fold, speak, flipMove, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('tagsInput', {
   label: 'Tags',
   placeholder: 'Add a tag…',
   hint: 'Press Enter or a comma to add. Backspace removes the last one.',
@@ -25,7 +25,7 @@ const WORDS = {
   max: (n) => `You can add up to ${n}`,
   count: (n, max) => `${n} of ${max}`,
   suggestions: 'Suggestions',
-};
+});
 const KEYS = { Enter: 1, Tab: 1 };   // separators that are keys, not characters
 let seq = 0;
 let ctx = null;                         // a canvas to measure text (where the caret is)

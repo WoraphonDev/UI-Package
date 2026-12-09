@@ -9,15 +9,15 @@
    staying put on the left. Keyboard: Tab to a bar, arrows move it a day, Shift + arrows change its end.
    On a phone a sideways drag on a bar moves it, an up-and-down swipe still scrolls the page.
    With reduced motion bars and arrows jump to their new place. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { clamp, given, uid, DAY, toN, toS, dayParts, speak, takeOver, own } from './util.js';
 
 /** 'YYYY-MM-DD' (or a Date) → whole days since 1970 (UTC, so time zones never shift a bar); NaN when it is no date. */
 const dn = (v) => toN(v) ?? NaN;
 const ds = toS;
 const wd = (n) => (dayParts(n).w + 6) % 7;   // Monday = 0 … Sunday = 6
-const WORDS = {
+const WORDS = localized('gantt', {
   chart: 'Project plan', task: 'Task', today: 'Today', milestone: 'Milestone',
   day: 'day', days: 'days', done: 'done',
   tasks: (n) => `${n} ${n === 1 ? 'task' : 'tasks'}`,
@@ -25,7 +25,7 @@ const WORDS = {
   late: (name) => `starts before ${name} ends`,
   hint: 'Arrow keys move it by a day. Shift and arrow keys change its end.',
   week: null,   // (first, last) → a week's heading ('YYYY-MM-DD' days); null = the dates written for the locale
-};
+});
 
 /**
  * const plan = gantt(el, {
@@ -50,7 +50,7 @@ export const gantt = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  let o = { tasks: [], readOnly: false, onConflict: 'push', groups: true, links: true, today: new Date(), scrollToToday: true, locale: 'en-GB', ...given(opts) };
+  let o = { tasks: [], readOnly: false, onConflict: 'push', groups: true, links: true, today: new Date(), scrollToToday: true, locale: getLocale() ?? 'en-GB', ...given(opts) };
   let W = { ...WORDS, ...o.words };
   const norm = (t) => {
     const s = dn(t.start ?? t.end), ms = !!t.milestone;

@@ -8,15 +8,15 @@
    has aria-busy while it works. It never takes the focus away: while busy it is aria-disabled and ignores
    presses instead of being disabled. Under reduced motion the faces simply swap and nothing slides. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('payButton', {
   label: 'Pay now', busy: 'Processing', done: 'Paid', retry: 'Try again',
   sayBusy: 'Processing payment…', sayDone: 'Payment complete', sayFail: (error) => 'Payment failed. Try again.',
-};
+});
 const TICK = '<svg class="gk-pay__tick" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m5 12.5 4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1 2" stroke-dashoffset="1"/></svg>';
 
 /**

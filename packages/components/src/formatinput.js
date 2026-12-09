@@ -6,9 +6,9 @@
    tick pops in at the end once the number is complete. Both are real <input>s with inputmode for the phone's
    number pad; onChange gets the clean value (a number, or the digits). With reduced motion nothing shakes or pops. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, getLocale } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { clamp, takeOver, own } from './util.js';
 
 
@@ -37,7 +37,7 @@ export const moneyInput = (el, opts = {}) => {
   el = $$(el)[0];
   if (!el) return null;
   takeOver(el);
-  const o = { value: null, currency: '฿', after: false, decimals: 2, locale: 'en-US', min: null, max: null, placeholder: '', label: '', size: '', onChange: null, ...opts };
+  const o = { value: null, currency: '฿', after: false, decimals: 2, locale: getLocale() ?? 'en-US', min: null, max: null, placeholder: '', label: '', size: '', onChange: null, ...opts };
   const dec = clamp(+o.decimals || 0, 0, 6);
   const parts = new Intl.NumberFormat(o.locale).formatToParts(12345.6);
   const GROUP = parts.find((p) => p.type === 'group')?.value ?? ',';

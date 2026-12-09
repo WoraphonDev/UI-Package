@@ -6,18 +6,18 @@
    group. When everything is ticked the bar turns green and glows once (or throws confetti if you ask).
    With reduced motion everything just changes. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc } from '../index.js';
+import { esc } from './core.js';
 import { given, uid, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('checklist', {
   title: 'Checklist', add: 'Add an item', addButton: 'Add', remove: 'Delete', edit: 'Change the words', move: 'Drag to move',
   done: (n) => `Done (${n})`, allDone: 'All done', progress: (done, total) => `${done} of ${total} done`,
   hint: 'Alt and arrow up or down moves the item. Enter changes its words.',
   added: (t) => `Added: ${t}`, removed: (t) => `Deleted: ${t}`, moved: (t, pos, total) => `${t}: ${pos} of ${total}`,
   empty: 'Nothing on the list yet.',
-};
+});
 const GRIP = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></g></svg>';
 const X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M7 7l10 10M17 7 7 17"/></svg>';
 const CHEV = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 6 6 6-6 6"/></svg>';

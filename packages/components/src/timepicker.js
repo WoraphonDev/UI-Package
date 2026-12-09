@@ -4,11 +4,11 @@
    is allowed (outside opening hours or taken times are dimmed and skipped).
    'slots': a grid of time buttons in Morning / Afternoon / Evening. The highlight slides from the
    old time to the new one, stretching a little on the way; taken times are crossed out. */
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
-import { esc } from '../index.js';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { esc } from './core.js';
 import { clamp, takeOver, own } from './util.js';
 
-const WORDS = { label: 'Time', hours: 'Hours', minutes: 'Minutes', period: 'AM or PM', am: 'AM', pm: 'PM', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', taken: 'Not available', none: 'No times left' };
+const WORDS = localized('timePicker', { label: 'Time', hours: 'Hours', minutes: 'Minutes', period: 'AM or PM', am: 'AM', pm: 'PM', morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', taken: 'Not available', none: 'No times left' });
 const pad = (n) => String(n).padStart(2, '0');
 const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(String(t ?? '')); return m ? Math.min(1439, +m[1] * 60 + +m[2]) : null; };
 const toTime = (n) => `${pad(Math.floor(n / 60))}:${pad(n % 60)}`;

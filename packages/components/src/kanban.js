@@ -6,12 +6,12 @@
    On a phone, hold a card for a moment to pick it up; a plain swipe still scrolls the board.
    Keyboard: Space picks a focused card up, the arrow keys move it, Space drops it, Escape puts it back. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
-import { esc, tag } from '../index.js';
+import { esc, tag } from './core.js';
 import { clamp, uid, flipMove, speak, takeOver, own } from './util.js';
 
-const WORDS = {
+const WORDS = localized('kanban', {
   empty: 'Nothing here yet',
   add: 'Add card',
   hint: 'Space picks up, arrow keys move, Space drops, Escape cancels.',
@@ -21,7 +21,7 @@ const WORDS = {
   cancelled: (title) => `${title} put back.`,
   refused: (col) => `${col} can't take this card.`,
   full: (col) => `${col} is full`,
-};
+});
 
 /** The card a board shows when you don't give it your own render(): tags, a title, a line of text, a footer. */
 const defaultCard = (c) => `${c.tags?.length ? `<div class="gk-kb__tags">${c.tags.map((t) => (typeof t === 'string' ? tag(t, 'plain', false) : tag(t.label, t.tone || 'plain', false))).join('')}</div>` : ''}`
