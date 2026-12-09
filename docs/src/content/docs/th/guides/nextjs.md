@@ -78,4 +78,4 @@ const anuphan = Anuphan({ subsets: ['thai'], variable: '--font-anuphan' })
 ## อ่านต่อ
 
 CSP แบบเข้มงวดด้วย nonce, ภาษาไทย, `format`, รูปภาพ, อีเมล, SEO, การใช้ Gecko ในแอปที่มีหน้าตาของตัวเองอยู่แล้ว และ
-props ของทุกคอมโพเนนต์: ดู[หน้าแพ็กเกจ react](../../packages/react/) (ภาษาอังกฤษ)
+props ของทุกคอมโพเนนต์: ดู[หน้าแพ็กเกจ react](../../packages/react/)

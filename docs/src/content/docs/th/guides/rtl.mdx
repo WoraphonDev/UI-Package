@@ -1,0 +1,56 @@
+---
+title: ภาษาที่อ่านจากขวาไปซ้าย
+description: Gecko กลับด้านตัวเองให้ภาษาอาหรับ ฮีบรู และภาษาที่อ่านจากขวาไปซ้ายอื่นๆ เมื่อใส่ dir="rtl"
+sidebar:
+  order: 8
+---
+
+import { Rating } from '@gecko-ui-kit/astro/components';
+import { btn, sw, seg, tag } from '@gecko-ui-kit/components';
+
+ใส่ `dir="rtl"` ที่ `<html>` (หรือที่กล่องไหนก็ได้) แล้ว Gecko จะจัดหน้าจากขวาไปซ้ายเอง:
+
+- ระยะห่างด้านใน ขอบ และมุมโค้ง
+- ไอคอนข้างข้อความ
+- ฝั่งที่แผงเลื่อนออกมา
+
+CSS ของ Gecko เขียนด้วย logical properties (`margin-inline-start`, `inset-inline-end`, `text-align: start`) ซึ่งเปลี่ยนตาม
+ทิศทางการอ่านเอง
+
+```html
+<html lang="ar" dir="rtl">
+```
+
+ชิ้นเดียวกัน แบบซ้ายไปขวา และขวาไปซ้าย:
+
+<div class="gk-docs-demo">
+  <Fragment set:html={btn('ถัดไป', { variant: 'primary', iconRight: 'arrowR' })} />
+  <Fragment set:html={sw(true, 'การแจ้งเตือน')} />
+  <Fragment set:html={seg('l', [['a', 'หนึ่ง'], ['b', 'สอง'], ['c', 'สาม']], 'a')} />
+  <Fragment set:html={tag('ใหม่', 'good')} />
+  <Rating value={3} />
+</div>
+<div class="gk-docs-demo" dir="rtl">
+  <Fragment set:html={btn('التالي', { variant: 'primary', iconRight: 'arrowR' })} />
+  <Fragment set:html={sw(true, 'Alerts')} />
+  <Fragment set:html={seg('r', [['a', 'واحد'], ['b', 'اثنان'], ['c', 'ثلاثة']], 'a')} />
+  <Fragment set:html={tag('جديد', 'good')} />
+  <Rating value={3} />
+</div>
+
+ในข้อความแบบขวาไปซ้าย ปุ่มสวิตช์จะเลื่อนไปอีกทาง ภาพเคลื่อนไหวของเราเองก็ทำแบบเดียวกันได้ด้วย `isRtl(el)` จาก motion:
+
+```js
+import { g, isRtl } from '@gecko-ui-kit/motion'
+g.to(panel, { x: isRtl(panel) ? -40 : 40 })
+```
+
+ไอคอนที่ชี้ทิศทาง (ลูกศร, เครื่องหมาย ›) ไม่กลับด้านเอง ให้เลือกไอคอนตามทิศทางที่ต้องการ
+
+## CSS ของเราเอง
+
+เขียนแบบเดียวกัน หน้าของเราจะกลับด้านได้ด้วย:
+
+- `margin-inline-start` แทน `margin-left`
+- `padding-inline` แทน `padding-left` กับ `padding-right`
+- `inset-inline-end` แทน `right`

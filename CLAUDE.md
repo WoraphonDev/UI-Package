@@ -70,9 +70,11 @@ tandem/        the original demo app (reference only, not a package)
 ## Docs site
 `npm run docs:dev` → http://localhost:4321/UI-Package/docs/. `.github/workflows/pages.yml` builds it on every push to
 main and publishes it at /UI-Package/docs/, next to the playground (GitHub Pages source: GitHub Actions). A new piece
-needs nothing here: its README section shows up on the package page. A new guide is a page in
-`docs/src/content/docs/guides/` plus a line in the sidebar in `docs/astro.config.mjs`; relative links only (`../fonts/`),
-written with a trailing slash.
+needs nothing here: its README section shows up on the package page. **The docs are in two languages, English and
+Thai:** a new guide is a page in `docs/src/content/docs/guides/` **and** its Thai version in
+`docs/src/content/docs/th/guides/`, plus a line in the sidebar in `docs/astro.config.mjs`. A new package needs a Thai
+intro in `docs/src/package-intros/th/<name>.md` (the reference under it stays the English README). `check:docs` fails
+on a page in only one language. Relative links only (`../fonts/`), written with a trailing slash.
 
 ## Run the playground
 `npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open

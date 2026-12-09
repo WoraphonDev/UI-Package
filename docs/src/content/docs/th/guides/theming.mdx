@@ -1,0 +1,74 @@
+---
+title: สี โหมดมืด และหน้าตาของคุณเอง
+description: เปลี่ยนแบรนด์ของ Gecko ด้วยตัวแปร CSS สลับโหมดมืด และให้ CSS ของเราชนะโดยไม่ต้องใช้ !important
+sidebar:
+  order: 1
+---
+
+import { btn, tag, seg } from '@gecko-ui-kit/components';
+
+สี มุมโค้ง น้ำหนักตัวอักษร เงา และความเร็วทุกตัว เป็นตัวแปร CSS ที่ขึ้นต้นด้วย `--gk-` จากแพ็กเกจ
+[tokens](../../packages/tokens/) และทุก class ที่ Gecko วาดขึ้นต้นด้วย `gk-` จึงอยู่ร่วมกับ `.btn` หรือ `--accent`
+ของแอปเราได้โดยไม่ชนกัน
+
+## สีของคุณ
+
+ประกาศทับตัวแปรหลัง import:
+
+```css
+:root {
+  --gk-accent: #0f9f9a; --gk-accent-2: #0b847f; --gk-accent-soft: #dcf5f3;
+  --gk-font: "Inter", sans-serif;
+  --gk-r-btn: 8px; --gk-r-pill: 8px;     /* มุมโค้ง */
+  --gk-w-strong: 500;                    /* ปุ่มและป้ายที่ตัวบางลง */
+}
+```
+
+ชิ้นเดียวกัน แต่กล่องด้านล่างตั้ง `--gk-accent` เป็นสีอื่น:
+
+<div class="gk-docs-demo">
+  <Fragment set:html={btn('ค่าเริ่มต้น', { variant: 'primary' })} />
+  <Fragment set:html={seg('a', [['d', 'วัน'], ['w', 'สัปดาห์']], 'd')} />
+</div>
+<div class="gk-docs-demo gk-docs-teal">
+  <Fragment set:html={btn('สีเขียวอมฟ้า', { variant: 'primary' })} />
+  <Fragment set:html={seg('b', [['d', 'วัน'], ['w', 'สัปดาห์']], 'd')} />
+  <Fragment set:html={tag('เปลี่ยนแบรนด์แล้ว', 'plain')} />
+</div>
+
+สีตัวอักษรผ่านเกณฑ์ WCAG AA (4.5:1) บนพื้นหลังทุกแบบของ Gecko ส่วน
+[ตัวตรวจคอนทราสต์](https://woraphondev.github.io/UI-Package/playground/#/foundations/contrast) ใน playground
+วัดสีของเราเองได้
+
+## โหมดมืด
+
+ใส่ `data-theme="dark"` ที่ `<html>` หรือใช้ `theme('dark', button)` จาก motion ซึ่งจะเปลี่ยนแบบวงกลมกระจายออกจากปุ่ม
+และจำค่าที่เลือกไว้ให้:
+
+```js
+import { toggleTheme, restoreTheme } from '@gecko-ui-kit/motion'
+restoreTheme()                                           // เรียกเร็วๆ หน้าจะได้ไม่กะพริบ
+button.addEventListener('click', () => toggleTheme(button))
+```
+
+ใน Astro ใส่ `gecko({ theme: true })` แล้วค่าที่เลือกไว้จะถูกตั้งที่ `<html>` ก่อนหน้าแสดงผล ปุ่มสลับสว่าง/มืดของเว็บนี้
+(มุมขวาบน) ก็เปลี่ยนชิ้นของ Gecko ในหน้าไปด้วย เพราะทั้งคู่ใช้ `data-theme` เหมือนกัน
+
+## CSS ของคุณชนะ
+
+CSS ทั้งหมดของ Gecko อยู่ใน cascade layer ชื่อ `gecko` และ CSS ที่ไม่อยู่ใน layer (ของแอปเรา) ชนะเสมอ ไม่ว่า selector จะเป็น
+แบบไหน ดังนั้น `.gk-btn { border-radius: 4px }` เปลี่ยนปุ่มของ Gecko ได้เลยโดยไม่ต้องใช้ `!important`
+
+ถ้าใช้ Tailwind CSS 4 ให้ประกาศตำแหน่งของ Gecko ครั้งเดียวก่อน import อะไร class ของ Tailwind จะยังชนะ:
+
+```css
+@layer theme, base, gecko, components, utilities;
+@import "tailwindcss";
+@import "@gecko-ui-kit/tokens/style.css";
+@import "@gecko-ui-kit/components/style.css";
+```
+
+## บทความยาวๆ
+
+บทความ หน้าช่วยเหลือ หรือ HTML จาก CMS: โหลด `@gecko-ui-kit/tokens/prose.css` แล้วใส่ `gk-prose` ที่กล่องที่ครอบไว้
+ภาษาไทยจะได้ระยะบรรทัดสูงขึ้นสำหรับสระและวรรณยุกต์ ดู[tokens](../../packages/tokens/#article-text-gk-prose)

@@ -10,3 +10,5 @@ node_modules/
 docs/dist/
 docs/src/content/docs/packages/
 docs/src/content/docs/changelog.md
+docs/src/content/docs/th/packages/
+docs/src/content/docs/th/changelog.md

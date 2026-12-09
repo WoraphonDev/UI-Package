@@ -40,4 +40,4 @@ format.date('2026-12-09')                              // "9 ธ.ค. 2569"
 format.relative(msg.at)                                // "3 วันที่ผ่านมา"
 ```
 
-ดู[ตัวเลขและวันที่](../../packages/components/#numbers--dates-format) (ภาษาอังกฤษ)
+ดู[ตัวเลขและวันที่](../../packages/components/#numbers--dates-format)

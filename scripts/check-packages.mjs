@@ -143,8 +143,8 @@ for (const f of walk(join(ROOT, 'playground'), new Set(['node_modules'])).filter
 /* Old names left behind after the rename. */
 const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.md', '.json']);
 for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude', '.cache', 'dist', '.astro']))) {
-  // the docs' changelog page is a copy of CHANGELOG.md (made on build), with the same old entries
-  if (!TEXT.has(extname(f)) || f.endsWith('CHANGELOG.md') || f.endsWith(join('docs', 'src', 'content', 'docs', 'changelog.md')) || f.endsWith('package-lock.json')) continue;
+  // the docs' changelog pages (English and Thai) are copies of CHANGELOG.md (made on build), with the same old entries
+  if (!TEXT.has(extname(f)) || f.endsWith('CHANGELOG.md') || /docs[\\/]src[\\/]content[\\/]docs[\\/](th[\\/])?changelog\.md$/.test(f) || f.endsWith('package-lock.json')) continue;
   const n = readFileSync(f, 'utf8').split('@tandem/').length - 1;
   if (n) bad(relative(ROOT, f), `still says @tandem/ ${n} time(s); the packages are ${scope}/*`);
 }

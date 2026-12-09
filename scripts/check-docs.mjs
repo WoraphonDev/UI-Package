@@ -2,6 +2,8 @@
 /*
   The docs site (docs/, Starlight) builds, and every link inside it goes somewhere: each page a link points at exists,
   and so does the #heading it names. Links to the playground must name a page the playground has.
+  Two languages: every page written by hand exists in English (docs/src/content/docs/…) and in Thai (…/th/…), and
+  every package has its Thai intro (docs/src/package-intros/th/<name>.md).
 
     npm run check:docs              build, then check
     npm run check:docs -- --no-build   check the last build in docs/dist
@@ -15,6 +17,22 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'docs/dist');
 const BASE = '/UI-Package/docs/';
 const t0 = Date.now();
+
+// every hand-written page in both languages (package pages and the changelog are made from the READMEs)
+const SRC = join(ROOT, 'docs/src/content/docs');
+const listPages = (d, rel = '') => readdirSync(join(d, rel)).flatMap((f) => {
+  const r = rel ? rel + '/' + f : f;
+  if (statSync(join(d, r)).isDirectory()) return listPages(d, r);
+  return /\.mdx?$/.test(f) ? [r.replace(/\.mdx?$/, '')] : [];
+});
+const made = (r) => r.startsWith('packages/') || r === 'changelog';
+const en = new Set(listPages(SRC).filter((r) => !r.startsWith('th/') && !made(r)));
+const th = new Set(existsSync(join(SRC, 'th')) ? listPages(join(SRC, 'th')).filter((r) => !made(r)) : []);
+const lang = [...[...en].filter((r) => !th.has(r)).map((r) => `${r}: no Thai version (write docs/src/content/docs/th/${r}.md or .mdx)`),
+  ...[...th].filter((r) => !en.has(r)).map((r) => `th/${r}: no English version (write docs/src/content/docs/${r}.md or .mdx)`),
+  ...readdirSync(join(ROOT, 'packages')).filter((d) => existsSync(join(ROOT, 'packages', d, 'README.md')) && !existsSync(join(ROOT, 'docs/src/package-intros/th', d + '.md')))
+    .map((d) => `packages/${d}: no Thai intro (write docs/src/package-intros/th/${d}.md)`)];
+if (lang.length) { console.error(lang.map((l) => '  • ' + l).join('\n')); console.error(`✗ docs: ${lang.length} page(s) in only one language`); process.exit(1); }
 
 if (!process.argv.includes('--no-build')) {
   const r = spawnSync('npm', ['run', 'docs:build'], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' } });
@@ -64,4 +82,4 @@ for (const page of pages) {
 }
 const secs = ((Date.now() - t0) / 1000).toFixed(0);
 if (bad.length) { console.error([...new Set(bad)].map((b) => '  • ' + b).join('\n')); console.error(`✗ docs: ${new Set(bad).size} broken link(s) in ${pages.length} pages (${secs} s)`); process.exit(1); }
-console.log(`✓ docs: the site builds and every link in its ${pages.length} pages goes somewhere (${secs} s)`);
+console.log(`✓ docs: every page in English and Thai (${en.size} written + ${readdirSync(join(ROOT, 'docs/src/package-intros/th')).length} package intros), the site builds and every link in its ${pages.length} pages goes somewhere (${secs} s)`);

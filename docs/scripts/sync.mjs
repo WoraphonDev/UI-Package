@@ -2,6 +2,8 @@
 /*
   Make the "Packages" pages and the changelog of the docs site from the repo's own files, so they never drift:
   every packages/<name>/README.md → docs/src/content/docs/packages/<name>.md, and CHANGELOG.md → changelog.md.
+  Thai: th/packages/<name>.md is the Thai intro written by hand in docs/src/package-intros/th/<name>.md, then the
+  same English reference (translating thousands of lines of options by hand would fall behind the code).
   These files are made, not written by hand (they are in .gitignore). npm run docs:dev / docs:build run this first.
 */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, rmSync, existsSync } from 'node:fs';
@@ -50,7 +52,20 @@ const body = (md, from) => {
 };
 
 rmSync(join(OUT, 'packages'), { recursive: true, force: true });
+rmSync(join(OUT, 'th', 'packages'), { recursive: true, force: true });
 mkdirSync(join(OUT, 'packages'), { recursive: true });
+mkdirSync(join(OUT, 'th', 'packages'), { recursive: true });
+const INTROS = join(ROOT, 'docs/src/package-intros/th');
+/** A Thai intro file → { description, text } (its front matter holds only the description). */
+const introTh = (d) => {
+  const f = join(INTROS, d + '.md');
+  if (!existsSync(f)) throw new Error(`docs: no Thai intro for packages/${d}: write docs/src/package-intros/th/${d}.md`);
+  const m = readFileSync(f, 'utf8').match(/^---\ndescription:\s*(.+)\n---\n([\s\S]*)$/);
+  if (!m) throw new Error(`docs: ${f} must start with front matter holding only "description:"`);
+  return { description: m[1].trim(), text: m[2].trim() };
+};
+const TH_NOTE = ':::note[ส่วนอ้างอิงเป็นภาษาอังกฤษ]\nด้านล่างคือตัวเลือกทุกตัวของทุกชิ้น ดึงมาจาก README ของแพ็กเกจทุกครั้งที่ build จึงตรงกับโค้ดเสมอ ' +
+  'ชื่อตัวเลือกและโค้ดตัวอย่างใช้ได้เหมือนกันทุกภาษา\n:::\n\n';
 const dirs = readdirSync(join(ROOT, 'packages')).filter((d) => existsSync(join(ROOT, 'packages', d, 'README.md')));
 for (const d of dirs) {
   const pkg = JSON.parse(readFileSync(join(ROOT, 'packages', d, 'package.json'), 'utf8'));
@@ -59,9 +74,17 @@ for (const d of dirs) {
   const head = ['---', `title: ${yaml(pkg.name)}`, `description: ${yaml(pkg.description || '')}`, `sidebar:`, `  label: ${yaml(d)}`, `  order: ${order}`,
     `  badge: { text: ${yaml(pkg.version)}, variant: note }`, `editUrl: ${yaml(REPO.replace('/blob/', '/edit/') + from)}`, '---', ''];
   const intro = `\`npm install ${pkg.name}\` · version ${pkg.version} · [source](${REPO}packages/${d}) · [npm](https://www.npmjs.com/package/${pkg.name})\n\n`;
-  writeFileSync(join(OUT, 'packages', d + '.md'), head.join('\n') + intro + body(readFileSync(join(ROOT, from), 'utf8'), from));
+  const ref = body(readFileSync(join(ROOT, from), 'utf8'), from);
+  writeFileSync(join(OUT, 'packages', d + '.md'), head.join('\n') + intro + ref);
+  const th = introTh(d);
+  const thHead = head.map((l) => (l.startsWith('description:') ? `description: ${yaml(th.description)}` : l));
+  const thIntro = `\`npm install ${pkg.name}\` · รุ่น ${pkg.version} · [ซอร์สโค้ด](${REPO}packages/${d}) · [npm](https://www.npmjs.com/package/${pkg.name})\n\n`;
+  writeFileSync(join(OUT, 'th', 'packages', d + '.md'), thHead.join('\n') + thIntro + th.text + '\n\n' + TH_NOTE + ref);
 }
 const log = body(readFileSync(join(ROOT, 'CHANGELOG.md'), 'utf8'), 'CHANGELOG.md');
 writeFileSync(join(OUT, 'changelog.md'), ['---', 'title: Changelog', 'description: Every release of the Gecko UI Kit packages.', 'tableOfContents: { maxHeadingLevel: 2 }',
   `editUrl: ${yaml(REPO.replace('/blob/', '/edit/') + 'CHANGELOG.md')}`, '---', '', log].join('\n'));
-console.log(`docs: ${dirs.length} package pages and the changelog made from the READMEs`);
+writeFileSync(join(OUT, 'th', 'changelog.md'), ['---', 'title: บันทึกการเปลี่ยนแปลง', 'description: ทุกรุ่นของแพ็กเกจ Gecko UI Kit',
+  'tableOfContents: { maxHeadingLevel: 2 }', `editUrl: ${yaml(REPO.replace('/blob/', '/edit/') + 'CHANGELOG.md')}`, '---', '',
+  ':::note[ภาษาอังกฤษ]\nบันทึกการเปลี่ยนแปลงเขียนเป็นภาษาอังกฤษ ดึงมาจาก CHANGELOG.md ของ repo\n:::\n', log].join('\n'));
+console.log(`docs: ${dirs.length} package pages (English and Thai) and the changelog made from the READMEs`);

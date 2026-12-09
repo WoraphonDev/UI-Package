@@ -2,6 +2,13 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## Docs site in Thai and English — 2026-12-10
+- Every guide is now in Thai too (Vue, plain JavaScript, colours, motion, fonts, small pages, safe HTML, strict CSP,
+  right-to-left, testing, dev panel), so the whole site reads in both languages.
+- Each package page in Thai starts with a Thai intro (what it is, what's inside, where to start), then the reference
+  from its README, which stays in English so it always matches the code. The changelog page too.
+- `check:docs` fails when a page exists in only one language, or a package has no Thai intro.
+
 ## Docs site — 2026-12-10
 **A docs site: https://woraphondev.github.io/UI-Package/docs/** (Astro Starlight). No package changes.
 - Install with tabs for Astro, Next.js, Nuxt and plain JavaScript; how Gecko works; a guide per framework.
