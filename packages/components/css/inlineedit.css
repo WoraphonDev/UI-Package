@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/inlineedit.css · needs core (load it first) */
+@layer gecko {
 /* ---------- inline edit (inlineEdit) ----------
    The text keeps the font of where you put it (a heading stays a heading). --gk-inline-c: the underline. */
 .gk-inline { --gk-inline-c: var(--gk-accent); position: relative; display: inline-flex; flex-direction: column; align-items: flex-start; max-width: 100%; min-width: 0; }
@@ -38,3 +39,4 @@
 .gk-inline__msg.gk-is-good { color: var(--gk-good); margin-top: 2px; }
 .gk-inline__msg.gk-is-bad { color: var(--gk-bad); margin-top: 4px; }
 @media (prefers-reduced-motion: reduce) { .gk-inline__pen, .gk-inline__view { transition: none; } .gk-inline.gk-is-busy .gk-inline__ok::after { animation-duration: 2s; } }
+}

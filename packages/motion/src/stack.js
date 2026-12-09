@@ -3,7 +3,7 @@
    still shows, and the cards underneath shrink back and dim the more cards cover them. It follows the scroll
    exactly (no timers), in the page or in any scrolling box. With reduced motion the cards still stack but do not
    shrink or dim. */
-import { RM, $$ } from './core.js';
+import { RM, $$ } from './util.js';
 
 /**
  * stackCards(list, options) → { els, refresh(), destroy() }

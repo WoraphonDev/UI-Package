@@ -1,5 +1,6 @@
 /* Shared motions for things that pop over the page */
-import { g, D, RM } from './core.js';
+import { g } from './core.js';
+import { D, RM } from './util.js';
 
 export const popIn = (el, origin = '50% 0%') => g.fromTo(el, { scale: 0.92, opacity: 0, y: -6, transformOrigin: origin }, { scale: 1, opacity: 1, y: 0, duration: D(0.4), ease: 'back.out(2)', clearProps: 'transform,opacity' });
 export const popOut = (el, done) => { if (RM()) return done?.(); return g.to(el, { scale: 0.96, opacity: 0, duration: 0.15, ease: 'power2.in', onComplete: done }); };

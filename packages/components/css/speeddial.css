@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/speeddial.css · needs core (load it first) */
+@layer gecko {
 /* ---------- speed dial (speedDial) ----------
    The list is placed above (or below, --gk-down) the round button, so the dial only takes the button's room.
    --gk-sd-c: the main colour; --gk-sd-x / --gk-sd-y: the gap to the screen corner with fixed: true. */
@@ -27,3 +28,4 @@
 .gk-sdial__act:focus-visible { outline: none; }
 .gk-sdial__act:focus-visible .gk-sdial__ic { box-shadow: 0 0 0 2px var(--gk-card), 0 0 0 4px var(--gk-sd-c); }
 @media (prefers-reduced-motion: reduce) { .gk-sdial__fab, .gk-sdial__ic { transition: none; } .gk-sdial__fab:active { scale: none; } }
+}

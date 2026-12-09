@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/radiocards.css · needs core (load it first) */
+@layer gecko {
 /* ---------- radio cards (radioCards) ----------
    Real radios inside a <fieldset>. .gk-rcards--list: one card per row, mark on the left;
    .gk-rcards--grid: cards side by side (--gk-rc-min = narrowest card), mark in the top corner.
@@ -45,4 +46,5 @@
 @media (prefers-reduced-motion: reduce) {
   .gk-rcard, .gk-rcard__mark, .gk-rcard__mark::before, .gk-rcard__mark svg, .gk-rcard__icon { transition: none; }
   .gk-rcard:active { transform: none; }
+}
 }

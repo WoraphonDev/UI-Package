@@ -56,11 +56,11 @@ ${inner ? `const inner = ${c.piece === 'carousel' ? 'photos.map((p) => `<img src
 ${c.bind ? `<Fragment set:html={seg('view', [['day', 'Day'], ['week', 'Week']], 'day')} />\n` : ''}<Fragment set:html={island('${c.piece}', ${optsJs(opts)}${extra ? `, { ${extra} }` : ''})} />
 
 <script>
-  import { hydrate } from '@gecko-ui-kit/components'
+  import { hydrate } from '@gecko-ui-kit/components/hydrate'   // this file alone: about 3 kB, no GSAP
   hydrate(document${c.bind ? '' : ', { bind: false }'})
 </script>` },
           { label: 'HTML it writes', lang: 'html', code: `${c.bind ? '<div class="gk-seg" data-seg="view" role="group">…</div>   <!-- a plain control: bindAll wires it -->\n' : ''}${C.island(c.piece, opts, { html: inner ? `\n  …${c.piece === 'carousel' ? 'the slides' : 'the <details> sections'}…\n` : '', when: w })}` },
-          { label: 'JS', lang: 'js', code: `import { hydrate } from '@gecko-ui-kit/components'
+          { label: 'JS', lang: 'js', code: `import { hydrate } from '@gecko-ui-kit/components/hydrate'
 
 // builds every [data-gk] inside document; each piece's code is fetched the first time it is needed
 const page = hydrate(document, {${c.bind ? '' : '\n  bind: false,                       // leave plain controls (seg, switch, tabs…) alone'}

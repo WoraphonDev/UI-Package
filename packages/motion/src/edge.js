@@ -2,7 +2,8 @@
    the top centre as the file arrives, the label counts the percent and the arrow bobs. When it
    finishes the outline glows, the button fills, the arrow drops into the tray and a tick draws
    itself. Unknown size? A short segment chases round the edge until the first real number. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const ICON = `<svg class="gk-dl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 <g class="gk-dl__arrow"><path d="M12 3.8v10"/><path d="M7.6 9.6 12 14l4.4-4.4"/></g>

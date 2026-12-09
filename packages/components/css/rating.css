@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/rating.css · needs core (load it first) */
+@layer gecko {
 /* ---------- rating (rating) ----------
    Size: .gk-rt--sm / .gk-rt--lg or --gk-rt-size (24px). Colours: --gk-rt-on (filled), --gk-rt-off (empty). */
 .gk-rt { --gk-rt-size: 24px; --gk-rt-on: var(--gk-hue-amber); --gk-rt-off: var(--gk-line-2); --gk-rt-gap: 3px; display: inline-flex; align-items: center; gap: 10px; color: var(--gk-ink); vertical-align: middle; }
@@ -20,3 +21,4 @@
 .gk-rt__word > span { display: inline-block; }
 .gk-rt__burst { position: absolute; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
 .gk-rt__burst i { position: absolute; left: -2.5px; top: -2.5px; width: 5px; height: 5px; border-radius: 50%; background: var(--gk-rt-on); }
+}

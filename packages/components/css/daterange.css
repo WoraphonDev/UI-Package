@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/daterange.css · needs core (load it first) */
+@layer gecko {
 /* ---------- date range picker (dateRange) ----------
    Day size: --gk-rp-cell (default 40px) on the picker or any parent. */
 .gk-rp { position: relative; display: flex; gap: 16px; align-items: flex-start; max-width: 100%; color: var(--gk-ink); font-variant-numeric: tabular-nums; }
@@ -51,4 +52,5 @@
   .gk-rp__preset { flex: none; border: 1px solid var(--gk-line); }
   .gk-rp__body { width: 100%; }
   .gk-rp__d { --gk-rp-cell: 44px; }
+}
 }

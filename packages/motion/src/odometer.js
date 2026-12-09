@@ -5,7 +5,8 @@
    glides instead of jumping. Commas, currency signs and suffixes stay where they are; if they
    change (say "$" becomes "฿") they swap with a small fade. Screen readers only get the final
    text, never the columns. With reduced motion the new number simply appears. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const state = new WeakMap();
 const LAPS = 3;                                   // each reel holds 0–9 three times so it can roll past 9 → 0

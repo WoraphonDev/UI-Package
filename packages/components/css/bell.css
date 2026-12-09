@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/bell.css · needs core (load it first) */
+@layer gecko {
 /* ---------- notification bell (bellBtn, bellSwitch) ----------
    --gk-nb-c: the "on" colour. --gk-nb-bg: the circle behind the bell; the slash's halo uses it too, so the slash
    cuts a clean gap through the bell. */
@@ -21,3 +22,4 @@
 .gk-nbell--icon:hover { background: none; }
 .gk-nbell--icon .gk-nbell__icon { width: 44px; height: 44px; }
 @media (prefers-reduced-motion: reduce) { .gk-nbell, .gk-nbell * { transition: none !important; } }
+}

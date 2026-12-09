@@ -1,5 +1,6 @@
 /* Data motion: meters, bars, rings, steps, switch knob */
-import { g, D, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { D, RM, $$ } from './util.js';
 
 export const meter = (bar, f, delay = 0.15) => g.fromTo(bar, { scaleX: 0 }, { scaleX: Math.max(0, Math.min(1, f)), duration: D(1), ease: 'expo.out', delay: D(delay), transformOrigin: '0 50%' });
 

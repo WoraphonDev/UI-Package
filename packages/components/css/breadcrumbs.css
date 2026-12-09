@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/breadcrumbs.css · needs core (load it first) */
+@layer gecko {
 /* ---------- breadcrumbs (breadcrumbs) ----------
    --gk-bc-max: the longest a label gets before it is cut off with “…” (the whole text shows on hover). */
 .gk-bc { --gk-bc-max: 200px; min-width: 0; font-size: 13.5px; }
@@ -28,3 +29,4 @@ a.gk-bc__crumb:hover, button.gk-bc__crumb:hover { color: var(--gk-ink); backgrou
 .gk-bc__dots { padding: 0 6px; }
 .gk-bc__dots svg { width: 16px; height: 16px; }
 @media (prefers-reduced-motion: reduce) { .gk-bc__crumb { transition: none; } }
+}

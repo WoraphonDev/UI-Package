@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/adslot.css · needs core, shimmer (load those first) */
+@layer gecko {
 /* ---------- ad slot (adSlot) ----------
    The frame keeps its size from the start (--gk-ad-w + --gk-ad-r); a leaderboard becomes a 320×100 banner and a
    billboard goes fluid when the space is narrow. --gk-ad-min: the smallest height of an infeed card (260px). */
@@ -56,3 +57,4 @@ a.gk-ad__house:hover { border-color: var(--gk-accent); background: color-mix(in 
 .gk-ad__cta svg { width: 14px; height: 14px; transition: translate .25s; }
 .gk-ad__link:hover .gk-ad__cta svg { translate: 3px 0; }
 .gk-ad__link:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: -2px; border-radius: inherit; }
+}

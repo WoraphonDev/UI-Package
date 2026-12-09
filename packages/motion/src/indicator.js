@@ -9,7 +9,8 @@
    indicator(pill, activeLink, { animate:false })→ jump
    trackIndicator(pill, () => nav.querySelector('[aria-current]')) → keep glued on resize
    radius: px, or 'auto' = the target's own corner radius (so a theme's --gk-r-pill shapes the thumb too) */
-import { g, RM } from './core.js';
+import { g } from './core.js';
+import { RM } from './util.js';
 
 export const indicatorTiming = { lead: 0.36, trail: 0.55, cross: 0.45 };
 

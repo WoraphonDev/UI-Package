@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/goalbar.css · needs core (load it first) */
+@layer gecko {
 /* ---------- Goal bar (goalbar.js) ---------- */
 .gk-goal { --gk-goal-c: var(--gk-accent); --gk-goal-h: 12px; container: gkgoal / inline-size; position: relative; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .gk-goal.gk-is-good { --gk-goal-c: var(--gk-good); } .gk-goal.gk-is-warn { --gk-goal-c: var(--gk-warn); } .gk-goal.gk-is-bad { --gk-goal-c: var(--gk-bad); }
@@ -42,3 +43,4 @@ html[data-theme="dark"] .gk-goal__ok { color: #0e0f13; }
 .gk-goal__lab.gk-is-lit { color: var(--gk-ink); }
 .gk-goal__lab.gk-is-lit b { font-weight: var(--gk-w-bold); }
 .gk-goal__lab--exp b { font-style: italic; }
+}

@@ -3,7 +3,8 @@
    you release, so a press feels "held". Enter / Space start it from the middle. The ripple is drawn in its own
    clipped layer inside the element, so the element keeps its own overflow, shadows and badges. With reduced motion
    nothing spreads. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 /**
  * ripple(targets, options) → { els, play(el, x, y), destroy() }

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/beforeafter.css · needs core (load it first) */
+@layer gecko {
 /* ---------- before / after (beforeAfter) ----------
    --gk-ba-line: the divider and knob colour · --gk-ba-knob: knob size · --gk-ba-pos: where the divider is (set by JS). */
 .gk-ba { --gk-ba-pos: 50%; --gk-ba-line: var(--gk-card); --gk-ba-knob: 44px; position: relative; overflow: hidden; isolation: isolate; border-radius: var(--gk-r-lg); background: var(--gk-card-2);
@@ -20,3 +21,4 @@
 .gk-ba__handle:focus-visible .gk-ba__knob { box-shadow: 0 0 0 3px var(--gk-accent), 0 6px 16px -4px rgba(0, 0, 0, .4); }
 .gk-ba.gk-is-drag { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) { .gk-ba__tag { transition: none; } }
+}

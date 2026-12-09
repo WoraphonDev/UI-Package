@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/activity.css · needs core (load it first) */
+@layer gecko {
 /* ---------- activity timeline (activity) ----------
    --gk-act-mark: size of the round marks · --gk-act-gap: space between events · --gk-act-bg: the surface it sits on
    (the marks cut a gap in the line with it) · --gk-act-line: colour of the line. */
@@ -28,3 +29,4 @@
 .gk-act__time { flex: none; font-size: var(--gk-fs-xs); font-weight: var(--gk-w-semibold); line-height: 20px; color: var(--gk-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gk-act__detail { margin: 2px 0 0; font-size: var(--gk-fs-sm); line-height: 1.45; color: var(--gk-muted); overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .gk-act__mark { transition: none; } }
+}

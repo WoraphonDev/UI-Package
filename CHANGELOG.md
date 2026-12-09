@@ -2,6 +2,25 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.47.0 — 2026-12-09
+**Smaller pages: GSAP only where something moves, `hydrate()` on its own, and all CSS in cascade layers so your CSS
+wins.** Not on npm yet.
+- **CSS layer (all packages with CSS):** all of Gecko's CSS now sits in one cascade layer, `@layer gecko`. CSS
+  outside layers (your app's) always wins over it, whatever the selectors, so overrides need no `!important`.
+  Inside the layer nothing changes. With Tailwind CSS 4, write `@layer theme, base, gecko, components,
+  utilities;` first (tokens README). What to check in your app: a rule of yours that Gecko used to beat by a stronger
+  selector now wins.
+- `@gecko-ui-kit/motion` 0.14.0: the helpers that need no GSAP (`esc`, `RM`, `D`, `$$`, the words…) live in their own
+  file, so `img()`, `email()`, `format`, `html```, meta tags, cards and `renderShell` no longer make a page download
+  GSAP. Same exports as before.
+- `@gecko-ui-kit/components` 0.36.0: `import { hydrate } from '@gecko-ui-kit/components/hydrate'` loads that file alone
+  (about 3 kB, no GSAP); GSAP comes with the first piece that moves. `hydrate(root, { bind: 'idle' })` wires the plain
+  controls in the browser's first quiet moment.
+- `@gecko-ui-kit/tokens` 0.7.0, `@gecko-ui-kit/overlays` 0.15.0, `@gecko-ui-kit/shell` 0.10.0: the CSS layer.
+  `@gecko-ui-kit/react` / `vue` 0.15.2: new sibling versions.
+- `npm run check:size` now fails when a sample that only builds HTML would download GSAP, and counts every file
+  `hydrate()` loads at the start.
+
 ## 0.46.0 — 2026-12-09
 **Faster pages in the app shell: code on demand, data first, prefetch on hover, a photo that grows into the next
 page.** Nothing to change in your code: pages written as before work as before. Not on npm yet.

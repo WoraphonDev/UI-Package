@@ -1,11 +1,12 @@
 /* @gecko-ui-kit/components/css/glow.css · needs core (load it first) */
+@property --gk-glow-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --gk-glow-halo { syntax: '<number>'; inherits: true; initial-value: 0; }
+@layer gecko {
 /* ---------------- Glow button (src/glow.js) ----------------
    Add .gk-btn--glow (a bright streak travels round the edge; a halo that leans towards the streak shows on
    hover / focus) or .gk-btn--glow-soft (the whole edge is a slow band of colours with a faint halo) to any
    .gk-btn. Knobs: --gk-glow-c, --gk-glow-c2 (colours), --gk-glow-speed (one lap), --gk-glow-w (edge width),
    --gk-glow-halo (0 → 1, the halo's strength). Stops moving with reduced motion or .gk-is-still. */
-@property --gk-glow-a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-@property --gk-glow-halo { syntax: '<number>'; inherits: true; initial-value: 0; }
 .gk-btn--glow, .gk-btn--glow-soft { --gk-glow-c: var(--gk-accent); --gk-glow-c2: var(--gk-hue-rose); --gk-glow-w: 1.5px; --gk-glow-speed: 3s; --gk-glow-halo: 0;
   position: relative; animation: gk-glow-turn var(--gk-glow-speed) linear var(--gk-glow-delay, 0s) infinite;
   transition: background .2s, border-color .2s, color .2s, --gk-glow-halo .35s;
@@ -32,4 +33,5 @@
   .gk-btn--glow, .gk-btn--glow-soft { animation: none; }
   .gk-btn--glow::before { background: conic-gradient(from 200deg, var(--gk-glow-c), var(--gk-glow-c2), var(--gk-glow-c)); }
   .gk-btn--glow.gk-btn--primary::before { background: conic-gradient(from 200deg, var(--gk-hue-rose), var(--gk-hue-amber), var(--gk-hue-rose)); }
+}
 }

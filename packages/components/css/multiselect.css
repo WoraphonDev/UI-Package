@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/multiselect.css · needs core (load it first) */
+@layer gecko {
 /* ---------- multi-select (multiSelect) ----------
    List height: --gk-ms-list-h (280px). */
 .gk-ms { position: relative; width: 100%; }
@@ -53,3 +54,4 @@
 .gk-ms__lab small { overflow: hidden; font-size: 12px; color: var(--gk-muted); }
 .gk-ms__lab mark { background: none; color: var(--gk-accent); font-weight: var(--gk-w-bold); }
 .gk-ms__empty { padding: 14px 10px; font-size: 13px; color: var(--gk-muted); text-align: center; }
+}

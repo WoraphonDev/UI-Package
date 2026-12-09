@@ -4,7 +4,8 @@
    story backwards: the cross unturns, then the lines spread apart and the middle one grows back.
    The button's aria-expanded (and its label, if you give words) follow. With reduced motion the
    icon swaps at once. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const WORDS = { open: 'Open menu', close: 'Close menu' };
 

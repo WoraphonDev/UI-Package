@@ -5,7 +5,8 @@
    confirm" for a moment. Hold to the end and it bursts: a ring flies out, the icon turns into a
    tick that draws itself and the label changes. The 'ring' look draws the progress as a circle
    round a round icon button instead. Space or Enter held down works the same. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const TICK = '<svg class="gk-hold__tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';
 const RING = '<svg class="gk-hold__ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="gk-hold__track" cx="50" cy="50" r="47" pathLength="1"/><circle class="gk-hold__arc" cx="50" cy="50" r="47" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>';

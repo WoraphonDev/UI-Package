@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/backtotop.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- Back to top (src/backtotop.js) ----------------
    A round button, fixed in a corner of the window (.gk-btt--fixed) or kept over the corner of a scrolling box
    (.gk-btt--in, placed by the script). The ring fills with --gk-progress-like stroke-dashoffset (set by the script).
@@ -24,3 +25,4 @@
 .gk-btt__arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .gk-btt--sm .gk-btt__arrow svg { width: 17px; height: 17px; }
 .gk-btt__arrow--next { opacity: 0; }
+}

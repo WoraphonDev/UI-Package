@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/togglegroup.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- toggle group — see src/togglegroup.js ----------------
    Joined buttons in one bordered bar. One at a time: .gk-tg__thumb slides to the pressed button.
    Multiple (.gk-tg--multi): each pressed button has its own tint (.gk-tg__fill); pressed neighbours join
@@ -40,3 +41,4 @@
 .gk-tg--multi .gk-tg__btn.gk-is-jr .gk-tg__fill { right: -1px; border-top-right-radius: 0; border-bottom-right-radius: 0; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 1px 0 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
 .gk-tg--multi .gk-tg__btn.gk-is-jl.gk-is-jr .gk-tg__fill { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent), inset 0 -1px 0 color-mix(in srgb, var(--gk-tg-c) 30%, transparent); }
 @media (prefers-reduced-motion: reduce) { .gk-tg--multi .gk-tg__fill, .gk-tg__btn { transition: none; } }
+}

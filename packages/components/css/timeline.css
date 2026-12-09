@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/timeline.css · needs core (load it first) */
+@layer gecko {
 /* Booking timeline: timeline(el, …) */
 .gk-tl { --gk-tl-day: 56px; --gk-tl-row: 58px; --gk-tl-label: 172px; --gk-tl-head: 54px; position: relative; font-variant-numeric: tabular-nums; }
 .gk-tl__scroll { overflow: auto; max-height: var(--gk-tl-max-h, none); overscroll-behavior-x: contain; border-radius: inherit; }
@@ -60,3 +61,4 @@
 .gk-tl__ghost.gk-is-clash span { background: var(--gk-bad); color: var(--gk-bad-ink, #fff); }
 @media (max-width: 640px) { .gk-tl { --gk-tl-day: 46px; --gk-tl-label: 116px; --gk-tl-row: 54px; } .gk-tl__ic { display: none; } .gk-tl__label, .gk-tl__corner { padding: 0 10px; } }
 @media (prefers-reduced-motion: reduce) { .gk-tl__bar { transition: none; } }
+}

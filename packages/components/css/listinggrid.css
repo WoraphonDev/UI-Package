@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/listinggrid.css · needs core, like, shimmer, listing, adslot (load those first) */
+@layer gecko {
 /* ---------- listing grid (listingGrid) ----------
    --gk-lgrid-min: the smallest card width (from the min option); --gk-lgrid-gap: the space between cards. */
 .gk-lgrid { --gk-lgrid-gap: 16px; min-width: 0; }
@@ -26,3 +27,4 @@
 .gk-lgrid__msg.gk-is-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; color: var(--gk-bad); }
 .gk-lgrid__msg[hidden], .gk-lgrid__more[hidden] { display: none; }
 .gk-lgrid__end { display: block; height: 1px; }
+}

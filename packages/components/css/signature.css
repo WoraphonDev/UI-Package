@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/signature.css · needs core (load it first) */
+@layer gecko {
 /* ---------- signature pad (signaturePad) ----------
    Shape: --gk-sig-ratio (3 / 1). Ink: the text colour unless you pass color. */
 .gk-sig { position: relative; width: 100%; aspect-ratio: var(--gk-sig-ratio, 3 / 1); min-height: 120px; border-radius: var(--gk-r-lg); background: var(--gk-card); border: 1px solid var(--gk-line-2); color: var(--gk-ink); overflow: hidden; transition: border-color .2s, box-shadow .2s; }
@@ -19,3 +20,4 @@
 .gk-sig__tool:disabled { opacity: 0; pointer-events: none; }
 .gk-sig__tool svg { width: 15px; height: 15px; }
 .gk-sig__tool[data-t="undo"] svg { transform: scaleX(-1); }
+}

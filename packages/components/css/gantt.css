@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/gantt.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- gantt chart ---------------- */
 .gk-gt { --gk-gt-day: 34px; --gk-gt-label: 210px; --gk-gt-row: 46px; --gk-gt-grow: 36px; --gk-gt-c: var(--gk-accent); position: relative; min-width: 0; max-width: 100%; font-variant-numeric: tabular-nums; }
 .gk-gt__scroll { overflow: auto; max-height: var(--gk-gt-max-h, none); overscroll-behavior-x: contain; border-radius: inherit; }
@@ -78,3 +79,4 @@
 .gk-gt__tip b { font-weight: var(--gk-w-bold); }
 .gk-gt__tip small { opacity: .75; font-size: 10.5px; }
 @media (max-width: 640px) { .gk-gt { --gk-gt-day: 30px; --gk-gt-label: 128px; --gk-gt-row: 44px; } .gk-gt__label, .gk-gt__corner { padding-left: 10px; padding-right: 8px; } .gk-gt__dot { display: none; } }
+}

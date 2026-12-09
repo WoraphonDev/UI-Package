@@ -4,6 +4,11 @@ Every animation helper, built on GSAP 3 (peer dependency). All of them respect
 `prefers-reduced-motion`. The one-shot helpers (`rise`, `reveal`, `count`, `ring`, `bars`, `steps`, `flash`, `pop`…)
 return the GSAP tween or timeline (an empty timeline when there is nothing to play), so you can always chain on them.
 
+GSAP is downloaded only by code that animates. The small helpers (`esc`, `RM`, `D`, `$$`, `reduceMotion`, `fine`,
+`ready`, the words `setLocale` / `wordsFor` / `localized`…) live apart from it, so a page that only builds HTML with
+Gecko (cards, `img()`, `email()`, `format`, meta tags, `renderShell`) never makes the visitor download GSAP.
+`npm run check:size` keeps it that way.
+
 TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
 
 ```bash

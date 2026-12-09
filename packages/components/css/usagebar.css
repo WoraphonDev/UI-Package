@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/usagebar.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- usage bar (src/usagebar.js) ---------------- */
 .gk-usage { --gk-usage-h: 12px; width: 100%; display: grid; gap: 10px; }
 .gk-usage [hidden] { display: none !important; }
@@ -30,3 +31,4 @@ button.gk-usage__item:active { background: var(--gk-line); }
 .gk-usage__name { font-weight: var(--gk-w-semibold); color: var(--gk-ink); }
 .gk-usage__amt { color: var(--gk-muted); font-variant-numeric: tabular-nums; }
 .gk-usage__amt small { font-size: 11.5px; margin-left: 2px; }
+}

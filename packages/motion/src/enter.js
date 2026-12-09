@@ -1,5 +1,6 @@
 /* Entrances: rise (cards), slide (rows), deal (tilted cards) */
-import { g, D, $$ } from './core.js';
+import { g } from './core.js';
+import { D, $$ } from './util.js';
 
 export const rise = (els, { y = 26, stagger = 0.06, delay = 0, duration = 0.8 } = {}) => {
   els = $$(els); const tl = g.timeline({ delay: D(delay) });

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/overlays/style.css — needs @gecko-ui-kit/tokens (+ @gecko-ui-kit/components for buttons) */
+@layer gecko {
 #gk-layers { position: relative; z-index: 80; }
 .gk-scrim { position: fixed; inset: 0; background: rgba(10, 12, 18, .38); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); z-index: 80; }
 
@@ -561,3 +562,4 @@ dl.gk-dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 0;
 .gk-bgt.gk-is-still .gk-bgt__pill.gk-is-indet .gk-bgt__ring { animation: none; }
 /* text only screen readers hear (visually hidden): lightbox, tour, loading bar, share, background tasks */
 .gk-lb__sr, .gk-tour__sr, .gk-lbar__sr, .gk-share-live, .gk-bgts__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+}

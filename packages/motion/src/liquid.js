@@ -4,7 +4,8 @@
            coloured bead on top, and swells up again at the new tab with a wobble and a splash;
    'glide' the bubble stays up and slides, stretching sideways with droplets trailing behind.
    The active icon rides up into the bubble and turns white. */
-import { g, RM, $$, esc } from './core.js';
+import { g } from './core.js';
+import { RM, $$, esc } from './util.js';
 
 let uid = 0;
 /**

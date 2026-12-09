@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/savedsearch.css · needs core, busybtn (load those first) */
+@layer gecko {
 /* ---------------- saved search (src/savedsearch.js) ---------------- */
 .gk-svs { position: relative; min-width: 0; }
 .gk-svs__box { display: inline-block; max-width: 100%; overflow: hidden; vertical-align: top; border-radius: var(--gk-r-pill); }
@@ -24,3 +25,4 @@
 .gk-svs__acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .gk-svs__gap { flex: 1; }
 .gk-svs__off { color: var(--gk-bad-text, var(--gk-bad)); padding-left: 8px; padding-right: 8px; border-color: transparent; }
+}

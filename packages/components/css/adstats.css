@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/adstats.css · needs core, spinner (load those first) */
+@layer gecko {
 /* ---------------- ad stats (adStats) ---------------- */
 .gk-ads { --gk-ads-c: var(--gk-accent); --gk-ads-c2: var(--gk-hue-teal); position: relative; display: grid; gap: 16px; padding: 18px; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-lg); box-shadow: var(--gk-shadow-1); min-width: 0; }
 .gk-ads__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
@@ -63,3 +64,4 @@
 .gk-ads__actions .gk-btn.gk-is-busy { opacity: .7; }
 .gk-ads__actions .gk-btn.gk-is-busy > svg { display: none; }
 @media (max-width: 420px) { .gk-ads { padding: 14px; } .gk-ads__metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gk-ads__legend { display: none; } }
+}

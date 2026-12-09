@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/completeness.css · needs core (load it first) */
+@layer gecko {
 /* ---------- Completeness card (completeness.js) ---------- */
 .gk-cpl { --gk-cpl-c: var(--gk-accent); display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: var(--gk-r-card); background: var(--gk-card); border: 1px solid var(--gk-line); box-shadow: var(--gk-shadow-1); min-width: 0; transition: border-color var(--gk-dur-3), padding var(--gk-dur-3) var(--gk-ease); }
 .gk-cpl.gk-is-complete { --gk-cpl-c: var(--gk-good); }
@@ -57,3 +58,4 @@ html[data-theme="dark"] .gk-cpl__w { color: var(--gk-ink); }
 .gk-cpl__arrow { flex: none; display: grid; color: var(--gk-muted); transition: transform var(--gk-dur-2) var(--gk-ease); }
 .gk-cpl__arrow svg { width: 15px; height: 15px; }
 button.gk-cpl__go:hover .gk-cpl__arrow { transform: translateX(2px); color: var(--gk-ink-2); }
+}

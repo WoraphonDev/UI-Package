@@ -6,7 +6,8 @@
    'underline' (a thick stroke under them). Colours follow the theme (accent, or a tone such as
    amber), or any colour you pass. <mark> keeps its meaning for screen readers; nothing is hidden.
    Without JavaScript, or with reduced motion, the words are simply highlighted. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const state = new WeakMap();
 const TONES = new Set(['accent', 'amber', 'green', 'rose', 'sky', 'violet']);

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/donut.css · needs core (load it first) */
+@layer gecko {
 /* ---------- donut chart (donut) ----------
    Each slice and legend key sets --gk-c (its colour). --gk-dnt-size is the ring's full size. */
 .gk-dnt { position: relative; min-width: 0; font-size: var(--gk-fs-sm); }
@@ -25,3 +26,4 @@
 .gk-dnt.gk-is-active .gk-dnt__key:not(.gk-is-on) { opacity: .5; }
 .gk-dnt__key:focus-visible { outline: 2px solid var(--gk-accent); outline-offset: -2px; }
 @media (prefers-reduced-motion: reduce) { .gk-dnt__slice, .gk-dnt__key { transition: none; } }
+}

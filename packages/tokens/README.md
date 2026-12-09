@@ -47,6 +47,22 @@ Rebrand: override variables after the import.
   banner, loading bar and fixed speed dial keep clear of them. Set them yourself when your app already pads for the
   notch (`--gk-safe-t: 0px`) or a native plugin gives the sizes.
 
+## Your CSS wins: cascade layers
+All of Gecko's CSS (tokens, components, overlays, shell, motion) sits in one cascade layer, `gecko`. CSS outside
+any layer (your app's own) always wins over CSS inside one, whatever the selectors. So
+`.my-page .gk-btn { border-radius: 4px }`, or even `.gk-btn { … }`, changes Gecko's button without `!important`
+and without matching Gecko's selectors. Inside the layer, Gecko's files work together exactly as before.
+
+With a framework that uses layers too (Tailwind CSS 4: `theme`, `base`, `components`, `utilities`), name
+Gecko's place once, before any import, so Tailwind's utility classes still win over Gecko:
+```css
+@layer theme, base, gecko, components, utilities;
+@import "tailwindcss";
+@import "@gecko-ui-kit/tokens/style.css";
+@import "@gecko-ui-kit/components/style.css";
+```
+Your own layers work the same way: `@layer gecko, app;` puts your `@layer app { … }` above Gecko.
+
 ## Article text: `gk-prose`
 For long text you do not build piece by piece: blog posts, help pages, terms, a listing's description, HTML from a CMS
 or Markdown. Load `prose.css` and put `gk-prose` on the box around it:

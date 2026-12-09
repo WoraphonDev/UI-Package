@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/spinner.css · needs core (load it first) */
+@layer gecko {
 /* ---------- spinner (spinner) ----------
    Orbit loader: the ring is 1em across, so font-size sets the size. Colour --gk-orb-c (set by tone),
    ring --gk-orb-track, thickness --gk-orb-w, head --gk-orb-head, one lap --gk-orb-speed. */
@@ -26,3 +27,4 @@
 /* reduced motion: the comet stays put and the ring breathes slowly */
 .gk-orb--still .gk-orb__spin { animation: gk-orb-breathe 2.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) { .gk-orb__spin { animation: gk-orb-breathe 2.4s ease-in-out infinite; } }
+}

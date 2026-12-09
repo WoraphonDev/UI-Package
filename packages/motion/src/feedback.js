@@ -1,5 +1,6 @@
 /* Feedback: flash (value changed), tick up/down, pop (press), shake (no), wiggle (bell) */
-import { g, RM } from './core.js';
+import { g } from './core.js';
+import { RM } from './util.js';
 
 export const flash = (el) => {
   if (!el) return g.timeline();

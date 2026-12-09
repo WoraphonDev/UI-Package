@@ -1,2 +1,3 @@
+/* All of Gecko's CSS sits in one cascade layer, `gecko`: your own CSS outside layers always wins over it. */
 @import "./tokens.css";
 @import "./base.css";

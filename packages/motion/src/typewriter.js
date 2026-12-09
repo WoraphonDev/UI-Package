@@ -7,7 +7,8 @@
    their consonant instead of on their own. Screen readers never hear single letters: they get the
    whole text (every phrase, as a list) from a hidden copy. It pauses while it is off screen. With
    reduced motion each phrase appears whole and the next one replaces it without typing. */
-import { g, RM, $$, graphemes } from './core.js';
+import { g } from './core.js';
+import { RM, $$, graphemes } from './util.js';
 
 const state = new WeakMap();
 const CARETS = new Set(['bar', 'block', 'underscore']);

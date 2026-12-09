@@ -1,5 +1,6 @@
 /* Text reveal: split a heading into characters, roll them up with a slight tilt */
-import { g, D, $$, esc } from './core.js';
+import { g } from './core.js';
+import { D, $$, esc } from './util.js';
 
 export const split = (el) => {
   const t = el.dataset.text ?? el.textContent ?? '';

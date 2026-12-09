@@ -250,3 +250,10 @@ const checked: Promise<boolean> = checkValues({ a: 1 }, { checks: { a: (v) => !v
 form('#f', { submit: 'post' });
 
 export { drawnHtml, when, safeCard, mail, iconMode, sprite, photo, files, headHtml, intl, w, svg, names, tl, reduced, delay, stopPill, last, html, pages, all, ok, closeToast, closed, open, where };
+
+// hydrate() alone (no package index, no GSAP at the start); controls wired when the browser is quiet
+import { hydrate as hydrateAlone, island as islandAlone, type Islands as IslandsAlone } from '@gecko-ui-kit/components/hydrate';
+const quiet: IslandsAlone = hydrateAlone(document, { bind: 'idle' });
+const islandHtml: string = islandAlone('carousel', { rewind: true }, { when: 'visible' });
+// @ts-expect-error: bind is true, false or 'idle'
+hydrateAlone(document, { bind: 'later' });

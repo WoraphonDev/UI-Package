@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/busybtn.css · needs core (load it first) */
+@layer gecko {
 /* shared: the waiting button (src/busybtn.js) */
 .gk-mkb__face { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 0; }
 .gk-mkb__spin { width: 15px; height: 15px; flex: none; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: gk-spin .8s linear infinite; }
@@ -6,3 +7,4 @@
 .gk-btn.gk-is-busy { cursor: progress; }
 .gk-btn--primary.gk-is-done { background: var(--gk-good); color: #fff; box-shadow: 0 6px 16px -8px var(--gk-good); }
 @media (prefers-reduced-motion: reduce) { .gk-mkb__spin { animation-duration: 2.4s; } }
+}

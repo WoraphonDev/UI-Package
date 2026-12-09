@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/shimmer.css · needs core (load it first) */
+@layer gecko {
 /* ---------- shared calm shimmer (ad slot placeholder, listing grid skeleton cards) ---------- */
 .gk-ad__ph, .gk-ad__ph-media, .gk-ad__ph-line, .gk-lgrid__sk-media, .gk-lgrid__sk-body > span {
   background-color: color-mix(in oklab, var(--gk-ink) 7%, transparent);
@@ -10,3 +11,4 @@
   .gk-ad__ph, .gk-ad__ph-media, .gk-ad__ph-line, .gk-lgrid__sk-media, .gk-lgrid__sk-body > span { animation: gk-ad-shim 1.8s ease-in-out infinite; }
 }
 @keyframes gk-ad-shim { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+}

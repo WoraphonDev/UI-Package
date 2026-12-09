@@ -3,7 +3,8 @@
    marked data-depth float above the card and drift a little against the tilt (parallax). When the
    pointer leaves, the card springs back flat with a small wobble. Only for a mouse or trackpad
    (touch screens scroll as normal) and never with reduced motion. */
-import { g, RM, fine, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, fine, $$ } from './util.js';
 
 /**
  * tilt(targets, options) → { els, reset(), destroy() }

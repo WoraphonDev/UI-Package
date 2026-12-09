@@ -4,7 +4,8 @@
    runs, and when its promise settles a tick shows and everything slides back. Let go before the line and it just
    slides back. Touch by default; mouse dragging too with { mouse: true }. Screen readers hear "Refreshing…" and
    "Updated", and refresh() runs the same thing from a button. With reduced motion nothing slides or spins. */
-import { g, D, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { D, RM, $$ } from './util.js';
 
 const ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="gk-pull__arrow" d="M12 5v12M7 12l5 5 5-5"/><path class="gk-pull__tick" d="M6 12.5l4 4 8-9"/></svg>';
 const RING = '<svg class="gk-pull__ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" pathLength="100"/></svg>';

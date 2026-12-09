@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/copy.css · needs core (load it first) */
+@layer gecko {
 /* ---------- copy button (copyBtn / copyField / copyButton) ----------
    --gk-copy-c: the colour once copied (default --gk-good). */
 .gk-copy { --gk-copy-c: var(--gk-good); position: relative; display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
@@ -35,3 +36,4 @@
 .gk-copyfield--mono .gk-copyfield__text { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; letter-spacing: .02em; }
 .gk-copyfield .gk-copy { flex: none; }
 @media (prefers-reduced-motion: reduce) { .gk-copy, .gk-copy__icon > span, .gk-copy__b path { transition: none; } }
+}

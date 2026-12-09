@@ -6,7 +6,8 @@
    Add the class rot--pill for a soft highlight box behind the word. Screen readers hear the
    sentence once with every word as a list ("websites, apps and brands"), never the changes.
    It pauses while off screen. With reduced motion the word simply changes. */
-import { g, RM, $$, esc, graphemes } from './core.js';
+import { g } from './core.js';
+import { RM, $$, esc, graphemes } from './util.js';
 import { listText } from './typewriter.js';
 
 const state = new WeakMap();

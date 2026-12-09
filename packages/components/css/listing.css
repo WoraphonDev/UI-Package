@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/listing.css · needs core, like (load those first) */
+@layer gecko {
 /* ---------- listing card (listingCard, bindListing) ----------
    --gk-lst-ratio: the photo's shape (4/3). The title's link is stretched over the whole card (its ::after);
    the photos sit above it (each photo is its own copy of the link) and the heart and arrows above those. */
@@ -66,3 +67,4 @@
 .gk-lst--row .gk-lst__body { padding: 12px 14px; }
 .gk-lst--row .gk-lst__tags { right: 10px; }
 .gk-lst--row .gk-lst__save { top: auto; bottom: 8px; }
+}

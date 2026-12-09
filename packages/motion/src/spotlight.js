@@ -4,7 +4,8 @@
    The light glides a moment behind the pointer and fades in and out as the pointer comes and goes.
    Tabbing to a card moves the light onto it, so keyboard users see it too. Touch is ignored (no
    hover there). With reduced motion the light sits on the pointer without gliding or fading. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 /**
  * spotlight(group, options) → { moveTo(x, y), destroy() }

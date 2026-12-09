@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/core.css · buttons, inputs, tabs, cards, chips, table, segmented, switch, checkbox, meters, empty state; load this first */
+@layer gecko {
 /* ---------------- shared: hidden from the eye, still read by screen readers; one spinner turn ---------------- */
 .gk-gd .gk-sr,
 .gk-tl__sr,
@@ -269,3 +270,4 @@ select.gk-input { -webkit-appearance: none; appearance: none; padding-right: 36p
 .gk-check[aria-checked="mixed"]::after { content: ""; position: absolute; width: 9px; height: 2px; border-radius: 2px; background: var(--gk-accent-ink); }
 .gk-check:disabled { opacity: .55; cursor: not-allowed; }
 .gk-check:hover:where(:not(:disabled, [aria-checked="true"], [aria-checked="mixed"])) { border-color: var(--gk-accent-line); background: color-mix(in srgb, var(--gk-accent-soft) 55%, var(--gk-card)); }
+}

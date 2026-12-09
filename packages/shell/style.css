@@ -1,5 +1,5 @@
 /* @gecko-ui-kit/shell/style.css — needs @gecko-ui-kit/tokens, components, overlays, motion css */
-
+@layer gecko {
 /* ---------------- layout ---------------- */
 .gk-t-app { min-height: 100vh; }
 .gk-side { position: fixed; z-index: 30; left: calc(12px + var(--gk-safe-l, 0px)); top: calc(12px + var(--gk-safe-t, 0px)); bottom: calc(12px + var(--gk-safe-b, 0px)); width: var(--gk-side-w); display: flex; flex-direction: column; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-xl); box-shadow: var(--gk-shadow-1); padding: 12px 10px; }
@@ -131,3 +131,4 @@ html.gk-is-rail .gk-side__me { justify-content: center; background: none; paddin
 @media (prefers-reduced-motion: reduce) { .gk-view[aria-busy="true"] > .page { transition: none; } }
 /* View Transitions (data-gk-transition): a short, calm cross-fade for the rest of the page */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .28s; }
+}

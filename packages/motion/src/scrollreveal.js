@@ -7,7 +7,8 @@
    far a page (or a scrolling box) has been read.
    Screen readers always get the whole text: split words sit in an aria-hidden copy beside a hidden
    plain one. With reduced motion everything is simply visible. */
-import { g, RM, D, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, D, $$ } from './util.js';
 
 /* ---------------- splitting a block into words ---------------- */
 const INTERACTIVE = 'a, button, input, select, textarea, [tabindex], [contenteditable]';

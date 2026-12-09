@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/qtybutton.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- quantity button (Add → − 1 +) — see src/qtybutton.js ----------------
    One box that is either the "Add" button or the − number + row; while it changes, the face going away lies on
    top (position: absolute) and the box eases between the two widths.
@@ -40,3 +41,4 @@
 .gk-qty--soft .gk-qty__add:focus-visible, .gk-qty--soft .gk-qty__btn:focus-visible { outline-color: var(--gk-accent); }
 .gk-qty:has(:focus-visible) { box-shadow: 0 0 0 3px var(--gk-accent-soft); }
 @media (prefers-reduced-motion: reduce) { .gk-qty__ico > span { transition: none; } }
+}

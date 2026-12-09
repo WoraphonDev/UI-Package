@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/adbooking.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- ad booking (adbooking.js) ----------------
    A page map to pick a spot, a month calendar with sold-out / "1 left" days, and a total that rolls.
    Stacks under 680px (a container query on .gk-adb). Colours: --gk-adb-c (accent), --gk-adb-sold. */
@@ -120,3 +121,4 @@
   .gk-adb__zone i { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .gk-adb__book.gk-is-busy .gk-adb__tick { animation-duration: 2s; } }
+}

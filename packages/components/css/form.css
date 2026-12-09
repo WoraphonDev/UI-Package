@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/form.css · needs core (load it first) */
+@layer gecko {
 /* ---------- form(): errors under fields, the box at the top, the busy button ---------- */
 .gk-form__err { margin: 0 0 16px; padding: 10px 14px; border-radius: var(--gk-r-field); background: var(--gk-bad-soft); color: var(--gk-bad); font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); line-height: 1.5; }
 .gk-form__err[hidden] { display: none; }
@@ -17,3 +18,4 @@
 .gk-form :is(input[type="checkbox"], input[type="radio"]) { width: 18px; height: 18px; margin: 0; accent-color: var(--gk-accent); cursor: pointer; flex: none; }
 .gk-form .gk-form__tick { display: flex; align-items: flex-start; gap: 10px; color: var(--gk-ink-2); font-size: var(--gk-fs-sm); line-height: 1.5; cursor: pointer; }
 .gk-form .gk-form__tick input { margin-top: 1px; }
+}

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/swipeconfirm.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- swipe to confirm — see src/swipeconfirm.js ----------------
    A pill track; the round handle (role="slider") is dragged from the left end to the right end.
    --gk-swc-h: the height. --gk-swc-c: the colour (from the tone: --accent, --good, --bad, --warn). */
@@ -46,4 +47,5 @@
   .gk-swc__text { animation: none; color: var(--gk-muted); background: none; }
   .gk-swc__knob:is(:hover, :focus-visible) .gk-swc__arrow { animation: none !important; }
   .gk-swc.gk-is-busy .gk-swc__spin { animation-duration: 2.4s; }
+}
 }

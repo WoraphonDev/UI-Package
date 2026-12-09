@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/stepper.css · needs core (load it first) */
+@layer gecko {
 /* ---------- number stepper (stepper) ----------
    Size: .gk-st--sm / .gk-st--lg, or --gk-st-h (44px) and --gk-st-fs (17px). */
 .gk-st { --gk-st-h: 44px; --gk-st-fs: 17px; display: inline-flex; align-items: center; gap: 4px; height: var(--gk-st-h); padding: 3px; border-radius: var(--gk-r-btn); border: 1px solid var(--gk-line-2); background: var(--gk-card); color: var(--gk-ink); transition: border-color .2s, box-shadow .2s; }
@@ -25,3 +26,4 @@
 .gk-st__input { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0 6px; border: 0; outline: none; background: transparent; color: inherit; font: inherit; text-align: center; opacity: 0; pointer-events: none; }
 .gk-st.gk-is-editing .gk-st__input { opacity: 1; pointer-events: auto; }
 .gk-st.gk-is-editing .gk-st__face { visibility: hidden; }
+}

@@ -4,7 +4,7 @@
    mouse; the canvas and its animation frame are removed as soon as the last piece is gone, and
    several bursts at once share the same canvas. With reduced motion nothing flies: a few soft
    sparkles twinkle at the origin for half a second (or nothing at all with reduced: 'none'). */
-import { RM, $$ } from './core.js';
+import { RM, $$ } from './util.js';
 
 const FALLBACK = ['#5b4cf0', '#e39a14', '#0f9f9a', '#e25577', '#2b8fd6', '#9b51e0', '#16a36a'];
 const TOKENS = ['--gk-accent', '--gk-hue-amber', '--gk-hue-teal', '--gk-hue-rose', '--gk-hue-sky', '--gk-hue-violet', '--gk-good'];

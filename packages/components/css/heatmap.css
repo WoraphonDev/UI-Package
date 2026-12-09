@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/heatmap.css · needs core (load it first) */
+@layer gecko {
 /* ---------- calendar heatmap (heatmap) ----------
    --gk-hm-c: the colour (set by tone); each square mixes --gk-p of it into --gk-hm-empty.
    Squares shrink to fit the width between --gk-hm-min and --gk-hm-max; below --gk-hm-min the weeks scroll sideways. */
@@ -27,3 +28,4 @@
 .gk-hmap__tip { position: absolute; left: 0; top: 0; z-index: 3; padding: 6px 10px; border-radius: var(--gk-r-xs); background: var(--gk-ink); color: var(--gk-card); box-shadow: var(--gk-shadow-2);
   font-size: var(--gk-fs-sm); font-weight: var(--gk-w-semibold); line-height: 1.35; white-space: nowrap; pointer-events: none; opacity: 0; visibility: hidden; }
 @container hmap (max-width: 440px) { .gk-hmap__scroll { --gk-hm-gap: 2px; --gk-hm-min: 8px; --gk-hm-lab: 26px; } }
+}

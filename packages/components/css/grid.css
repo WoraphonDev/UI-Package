@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/grid.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- data grid (grid()) ---------------- */
 .gk-gd { display: flex; flex-direction: column; min-width: 0; }
 .gk-gd__bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 14px 16px; border-bottom: 1px solid var(--gk-line); }
@@ -79,3 +80,4 @@ th.gk-r .gk-gd__sort { flex-direction: row-reverse; }
 .gk-gd__ed.gk-r .gk-gd__err { left: auto; right: 6px; }
 @keyframes gk-gd-err { from { opacity: 0; transform: translateY(-4px); } }
 .gk-gd tbody tr:last-child:not(:first-child) .gk-gd__err { top: auto; bottom: calc(100% - 4px); }
+}

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/comparetray.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- compare tray (src/comparetray.js) ---------------- */
 .gk-cmpt { position: fixed; left: 50%; bottom: calc(12px + var(--gk-bookbar-h, 0px) + var(--gk-safe-b, env(safe-area-inset-bottom, 0px))); z-index: 59; width: min(760px, calc(100% - 24px)); translate: -50% 0; }
 .gk-cmpt[hidden] { display: none; }
@@ -36,4 +37,5 @@
   .gk-cmpt__x svg { width: 11px; height: 11px; }
   .gk-cmpt__clear { display: none; }
   .gk-cmpt__acts { margin-left: auto; }
+}
 }

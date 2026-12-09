@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/like.css · needs core (load it first) */
+@layer gecko {
 /* ---------- like & bookmark (likeBtn, likeButton) ----------
    --gk-lk-c: the "on" colour (heart rose, star amber, bookmark accent); --gk-lk-c2: the second burst colour;
    --gk-lk-s: icon size. The burst parts (.gk-lk__ring, .gk-lk__bits i) rest invisible and are moved by GSAP. */
@@ -37,3 +38,4 @@
 .gk-lk[aria-pressed="true"] .gk-lk__count { color: var(--gk-ink-2); }
 .gk-lk__num { display: inline-block; }
 @media (prefers-reduced-motion: reduce) { .gk-lk, .gk-lk * { transition: none !important; } .gk-lk:active { scale: none; } }
+}

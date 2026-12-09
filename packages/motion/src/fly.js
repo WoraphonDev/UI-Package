@@ -1,7 +1,8 @@
 /* Send: the button's plane icon winds back, then flies off along a path (it turns to face the
    way it is going), leaving a short dotted trail. The label lifts away, the button turns green
    and "Sent" rolls in with a tick that draws itself. After a moment it all comes back. */
-import { g, RM, $$, esc } from './core.js';
+import { g } from './core.js';
+import { RM, $$, esc } from './util.js';
 
 const TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4L18.5 7.5"/></svg>';
 

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/skeleton.css · needs core (load it first) */
+@layer gecko {
 /* ---------- skeleton (skeleton) ----------
    --gk-sk-base: block colour · --gk-sk-hi: the sweeping light · --gk-sk-speed: one sweep · --gk-sk-gap: space between rows
    --gk-sk-card: smallest card width (look: 'card'). The light is one fixed gradient for the whole screen,
@@ -43,3 +44,4 @@
 .gk-sk--custom .gk-sk__ph > .gk-sk__b { position: absolute; }
 .gk-sk--custom.gk-is-loading [data-sk] { visibility: hidden; }
 @media (max-width: 420px) { .gk-sk__row > .gk-sk__b--pill { display: none; } }
+}

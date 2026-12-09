@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/tracker.css · needs core (load it first) */
+@layer gecko {
 /* ---------- Status tracker (tracker.js) ---------- */
 .gk-trk { position: relative; --gk-trk-dot: 24px; --gk-trk-c: var(--gk-accent); }
 .gk-trk--sm { --gk-trk-dot: 18px; }
@@ -41,3 +42,4 @@ html[data-theme="dark"] .gk-trk__stage.gk-is-warn.gk-is-done .gk-trk__dot { colo
 .gk-trk--v .gk-trk__stage:last-child { padding-bottom: 0; }
 .gk-trk--v .gk-trk__text { padding-top: calc((var(--gk-trk-dot) - 18px) / 2); }
 .gk-trk--v .gk-trk__note { align-self: flex-start; }
+}

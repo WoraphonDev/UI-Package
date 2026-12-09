@@ -1,5 +1,6 @@
 /* Hover: magnetic buttons (.gk-magnetic) and lift ([data-lift]) */
-import { g, RM, fine, ready, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, fine, ready, $$ } from './util.js';
 
 /* Both return { els, destroy() }: destroy() removes the listeners and puts the elements back,
    so they can be wired again later (with other settings). */

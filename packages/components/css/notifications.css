@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/notifications.css · needs core (load it first) */
+@layer gecko {
 /* ---------- notification feed (notifications) ----------
    Height of the scrolling list: --gk-nf-h (420px). .gk-nf--plain drops the border and background. */
 .gk-nf { --gk-nf-h: 420px; position: relative; display: flex; flex-direction: column; min-width: 0; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-lg); overflow: hidden; color: var(--gk-ink); }
@@ -67,3 +68,4 @@
 @media (hover: none) { .gk-nf__x { opacity: .7; } }
 .gk-nf__empty[hidden] { display: none; }
 .gk-nf__empty .gk-empty { padding: 36px 16px 40px; }
+}

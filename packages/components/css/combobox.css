@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/combobox.css · needs core (load it first) */
+@layer gecko {
 /* ---------- combobox (combobox) ----------
    List height: --gk-cb-list-h (300px). */
 .gk-cb { position: relative; width: 100%; }
@@ -59,3 +60,4 @@
 .gk-cb__retry:hover { background: var(--gk-accent-soft); }
 @media (forced-colors: active) { .gk-cb__opt.gk-is-active { outline: 2px solid Highlight; } }
 @media (prefers-reduced-motion: reduce) { .gk-cb__spin { animation-duration: 1.6s; } .gk-cb__chev svg, .gk-cb__tick { transition: none; } }
+}

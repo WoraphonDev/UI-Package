@@ -1,6 +1,7 @@
 /* Page swap: the old page leaves (cards fade + drop, header lifts, column nudges back),
    the new page slides in from the direction of travel. dir = 1 forward, -1 back. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 export const swapTiming = { out: 0.18, in: 0.7, shift: 16, enter: 26 };
 

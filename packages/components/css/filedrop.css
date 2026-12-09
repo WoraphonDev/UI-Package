@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/filedrop.css · needs core (load it first) */
+@layer gecko {
 /* ---------- file drop zone (fileDrop) ----------
    Zone height: --gk-fd-zone-h (160px; 56px when compact). */
 .gk-fd { position: relative; width: 100%; }
@@ -79,3 +80,4 @@
 .gk-fd__row.gk-is-gone { pointer-events: none; }
 @media (max-width: 480px) { .gk-fd__zone { padding: 16px 12px; } .gk-fd__card { gap: 10px; } }
 @media (prefers-reduced-motion: reduce) { .gk-fd__zone, .gk-fd__bar, .gk-fd__ico, .gk-fd__txt, .gk-fd__drop { transition: none; } }
+}

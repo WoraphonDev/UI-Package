@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/motion/motion.css — CSS the motion helpers rely on */
+@layer gecko {
 /* title(): words mask the rising characters */
 .gk-word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
 .gk-ch { display: inline-block; will-change: transform; }
@@ -292,3 +293,4 @@ html.gk-is-theming::view-transition-old(root), html.gk-is-theming::view-transiti
 /* text only screen readers hear (visually hidden): one rule for every helper that needs it */
 .gk-edge__sr, .gk-hold__sr, .gk-odo__sr, .gk-tw__sr, .gk-rot__sr, .gk-reveal__sr, .gk-pull__live,
 .gk-lq--icons .gk-lq__lb { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+}

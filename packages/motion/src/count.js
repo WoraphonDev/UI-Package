@@ -1,5 +1,6 @@
 /* Count-up numbers */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const state = new WeakMap();
 /** count(el, 1234, v => '฿' + Math.round(v), { duration, delay, from }) */

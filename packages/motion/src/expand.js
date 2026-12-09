@@ -4,7 +4,8 @@
    rest of the panel's content rises in as the surface settles. Closing plays it the other way and the card
    is back in its place. The panel is a dialog: focus moves into it, Tab stays inside, Esc / the backdrop /
    any [data-close] closes it and focus goes back to the card. With reduced motion it simply appears and goes. */
-import { g, D, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { D, RM, $$ } from './util.js';
 
 const MEDIA = /^(IMG|VIDEO|CANVAS|SVG|PICTURE)$/i;
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';

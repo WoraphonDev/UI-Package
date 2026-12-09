@@ -1,5 +1,6 @@
 /* @gecko-ui-kit/tokens/page.css — optional page defaults, for pages where Gecko owns the whole look
    (the playground uses it). Leave it out when your app already has its own body, link and button styles. */
+@layer gecko {
 *, *::before, *::after { box-sizing: border-box; }
 :root { color-scheme: light; }
 html { -webkit-text-size-adjust: 100%; }
@@ -12,3 +13,4 @@ code { font: var(--gk-w-medium) .92em/1.4 ui-monospace, "SF Mono", Menlo, monosp
 :focus-visible { outline: var(--gk-focus-w, 2px) solid var(--gk-focus, var(--gk-accent)); outline-offset: var(--gk-focus-offset, 2px); border-radius: 8px; }
 ::selection { background: var(--gk-accent-soft); }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition-duration: .001ms !important; animation-duration: .001ms !important; } }
+}

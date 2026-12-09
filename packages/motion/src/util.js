@@ -1,0 +1,26 @@
+/* util: reduced-motion helpers and small utils, with no GSAP, so code that only needs these (escaping text,
+   checking reduced motion) does not make an app download GSAP. core.js adds GSAP. */
+const rmq = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+/** Pointer can hover precisely (mouse/trackpad). Magnetic + lift only run when this matches. */
+export const fine = typeof matchMedia === 'function' ? matchMedia('(hover: hover) and (pointer: fine)') : { matches: false };
+
+let forceReduced = null;
+/** true when motion should be skipped (OS setting, or forced with reduceMotion(true)). */
+export const RM = () => (forceReduced ?? rmq.matches);
+/** A duration/delay that collapses to 0 under reduced motion. */
+export const D = (v) => (RM() ? 0 : v);
+/** Force reduced motion on/off (null = follow the OS). */
+export const reduceMotion = (v) => { forceReduced = v; };
+
+/** Elements from a selector, NodeList, array or single element. */
+export const $$ = (sel, root = document) =>
+  typeof sel === 'string' ? [...root.querySelectorAll(sel)] : !sel ? [] : sel.nodeType ? [sel] : [...sel];
+export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+/** Split text into the letters people see (a Thai consonant keeps its vowel and tone marks); locale is optional. */
+export const graphemes = (s, locale) => {
+  if (typeof Intl !== 'undefined' && Intl.Segmenter) return [...new Intl.Segmenter(locale, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+  return [...s];
+};
+
+/** Hover effects wait for this (set true after your intro animation). */
+export const ready = { v: true };

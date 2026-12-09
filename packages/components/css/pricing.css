@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/pricing.css · needs core (load it first) */
+@layer gecko {
 /* ---------- pricing toggle (pricingToggle) ----------
    The period switch is a .gk-seg (stretchy thumb). Plans sit in a grid (--gk-pr-min = narrowest card).
    .gk-is-featured rings a plan in the accent colour. Prices use the odometer (.gk-odo) from motion.css. */
@@ -34,3 +35,4 @@
   .gk-pricing__amount { font-size: 36px; }
 }
 .gk-pricing__sr { margin: 0; }
+}

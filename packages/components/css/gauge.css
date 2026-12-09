@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/gauge.css · needs core (load it first) */
+@layer gecko {
 /* ---------- goal gauge (gauge) ----------
    The filled arc and each zone set --gk-c. --gk-gge-size is the dial's full width. */
 .gk-gge { position: relative; display: grid; justify-items: center; min-width: 0; }
@@ -23,3 +24,4 @@
 .gk-gge--inside .gk-gge__read { position: absolute; left: 50%; bottom: 14%; transform: translateX(-50%); width: 58%; }
 .gk-gge--inside .gk-gge__num { font-size: 26px; }
 @media (prefers-reduced-motion: reduce) { .gk-gge__fill { transition: none; } }
+}

@@ -4,7 +4,8 @@
    no seam. Hovering or focusing the strip slows it to a gentle stop instead of freezing it, and it
    picks up speed again when the pointer leaves. It also stops while the strip is off screen.
    With reduced motion nothing moves: the items sit in one row you can scroll by hand. */
-import { g, RM, D, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, D, $$ } from './util.js';
 
 const WORDS = { pause: 'Pause scrolling', play: 'Play scrolling' };
 

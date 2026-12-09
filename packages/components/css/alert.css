@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/alert.css · needs core (load it first) */
+@layer gecko {
 /* ---------- alert / banner (alert) ----------
    Tone colours: --gk-al-c (main), --gk-al-soft (background of soft / banner), --gk-al-on (text on solid).
    .gk-al is the part whose height animates; .gk-al__box is what you see. */
@@ -61,3 +62,4 @@
 @media (max-width: 560px) { .gk-al--banner .gk-al__box { justify-content: flex-start; padding: 9px 48px 9px 14px; } }
 .gk-al--still .gk-al__box, .gk-al--still .gk-al__ic, .gk-al--still .gk-al__title { transition: none; }
 @media (prefers-reduced-motion: reduce) { .gk-al__box, .gk-al__ic, .gk-al__title { transition: none; } }
+}

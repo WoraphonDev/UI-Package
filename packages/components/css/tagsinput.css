@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/tagsinput.css · needs core (load it first) */
+@layer gecko {
 /* ---------- tags input (tagsInput) ----------
    Suggestions list height: --gk-ti-list-h (220px). */
 .gk-ti { position: relative; width: 100%; }
@@ -36,3 +37,4 @@
 .gk-ti__msg:empty { display: none; }
 .gk-ti.gk-is-bad .gk-ti__msg { color: var(--gk-bad); }
 @media (prefers-reduced-motion: reduce) { .gk-ti__tag, .gk-ti__count, .gk-ti__field { transition: none; } }
+}

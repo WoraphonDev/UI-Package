@@ -1,7 +1,8 @@
 /* Delete: the bin on the button opens its lid and eats its own label. Each letter hops in an
    arc into the bin, the bin gulps as it lands, the lid snaps shut with a bounce, the bin chews,
    and the new label ("Deleted") rises in. After a moment the word comes back. */
-import { g, RM, $$, esc } from './core.js';
+import { g } from './core.js';
+import { RM, $$, esc } from './util.js';
 
 /* A bin drawn in two parts so the lid can open on its left hinge. */
 const BIN = `<svg class="gk-bin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

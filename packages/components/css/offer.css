@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/offer.css · needs core, busybtn (load those first) */
+@layer gecko {
 /* ---------------- make an offer (src/offer.js) ---------------- */
 .gk-ofr { --gk-ofr-c: var(--gk-good); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 16px; background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-card); box-shadow: var(--gk-shadow-1); min-width: 0; }
 .gk-ofr [hidden] { display: none !important; }
@@ -45,3 +46,4 @@
 .gk-ofr.gk-is-declined .gk-ofr__sico { background: var(--gk-bad-soft); color: var(--gk-bad-text, var(--gk-bad)); }
 .gk-ofr__acts { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 @media (prefers-reduced-motion: reduce) { .gk-ofr__dot { animation: none; } }
+}

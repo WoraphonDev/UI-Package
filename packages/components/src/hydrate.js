@@ -14,9 +14,14 @@
    - Content already inside the element stays (a carousel's slides, an accordion's sections): good for search engines.
    - Your own pieces, or ones from @gecko-ui-kit/overlays / motion: pieces: { filterBar, marquee }.
    - bind (default true) also runs bindAll(root) and animateBits(root) for plain controls (seg, switch, tabs, meters…).
+     bind: 'idle' does that in the browser's first quiet moment instead, so a page whose controls are not needed at
+     once fetches GSAP later; false never.
+   GSAP (the animation library) comes with the first piece or control that moves, not with hydrate() itself.
+   The path @gecko-ui-kit/components/hydrate gives this file alone (no package index in between).
    Returns { ready, get(el | id), destroy() }: ready settles when the 'load' pieces are built; get() gives a piece's
    handle; destroy() stops waiting and destroys every piece it built. Running hydrate() again skips built pieces. */
-import { animateBits, esc } from './core.js';
+// its own small esc(): this first file imports nothing, so it never brings GSAP (or a bundler's shared chunk with it)
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 /** Every piece hydrate() can build by name, each fetched on first use. check:packages keeps this list complete. */
 const LOAD = {
@@ -118,8 +123,10 @@ export function hydrate(root = document, { pieces = {}, with: extra = {}, bind =
   const built = new Map(), stops = [], pending = [];
   const fail = onError || ((err, el, name) => console.error(`[gecko] hydrate ${name}:`, err, el));
   if (!scope) return { ready: Promise.resolve(), get: () => undefined, destroy() {} };
-  // bindAll brings the button binders, so it is fetched too, not bundled into the first file
-  const bound = bind ? import('./bindall.js').then((m) => { m.bindAll(scope); animateBits(scope); }) : null;
+  // bindAll and animateBits bring the binders and GSAP, so they are fetched too, not bundled into the first file
+  const wire = () => Promise.all([import('./bindall.js'), import('./core.js')]).then(([b, c]) => { b.bindAll(scope); c.animateBits(scope); });
+  const bound = bind === 'idle' ? new Promise((done) => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => wire().then(done, done), { timeout: 2000 }))
+    : bind ? wire() : null;
 
   async function build(el) {
     if (el.__gkHydrated) return; el.__gkHydrated = true;

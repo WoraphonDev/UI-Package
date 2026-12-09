@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/seller.css · needs core, like (load those first) */
+@layer gecko {
 /* ---------------- seller badge (sellerBadge / bindSeller) ---------------- */
 .gk-slr { --gk-slr-c: var(--gk-accent); --gk-slr-lvl: var(--gk-hue-amber); position: relative; min-width: 0; color: var(--gk-ink); }
 .gk-slr--row { display: flex; align-items: center; gap: 11px; }
@@ -46,3 +47,4 @@ a.gk-slr__name:hover { text-decoration: underline; text-underline-offset: 3px; }
 .gk-slr__acts { display: flex; gap: 8px; flex-wrap: wrap; }
 .gk-slr__acts > .gk-btn--primary { flex: 1 1 auto; }
 .gk-slr__follow { flex: none; }
+}

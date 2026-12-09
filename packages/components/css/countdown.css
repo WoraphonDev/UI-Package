@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/countdown.css · needs core (load it first) */
+@layer gecko {
 /* ---------- countdown (countdown) ----------
    --gk-cd-c: the digits; --gk-cd-tile: the tiles (cards look); --gk-cd-warm: the colour of the last minute. */
 .gk-cd { --gk-cd-c: var(--gk-ink); --gk-cd-tile: var(--gk-card-2); --gk-cd-warm: var(--gk-warn); --gk-cd-fs: 30px; display: inline-flex; align-items: flex-start; gap: 10px; color: var(--gk-cd-c); font-variant-numeric: tabular-nums; }
@@ -17,3 +18,4 @@
 .gk-cd--cards.gk-is-urgent .gk-cd__num { background: color-mix(in srgb, var(--gk-cd-warm) 12%, var(--gk-cd-tile)); }
 .gk-cd.gk-is-ended { --gk-cd-c: var(--gk-faint); flex-wrap: wrap; }
 .gk-cd__end { flex-basis: 100%; font-size: var(--gk-fs-sm); font-weight: var(--gk-w-strong); color: var(--gk-ink-2); }
+}

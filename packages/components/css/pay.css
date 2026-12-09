@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/pay.css · needs core (load it first) */
+@layer gecko {
 /* ---------- pay button (payBtn, payButton) ----------
    Builds on .gk-btn (variant / size / block). The faces sit on top of each other in one grid cell, so the
    button is as wide as the longest. --gk-pay-card: the card's colour; is-done / is-failed tint the button. */
@@ -25,3 +26,4 @@
 .gk-pay.gk-is-done, .gk-pay.gk-is-done:hover { background: color-mix(in srgb, var(--gk-good) 84%, var(--gk-ink)); color: var(--gk-bg); border-color: transparent; box-shadow: 0 8px 20px -10px var(--gk-good); }
 .gk-pay.gk-is-failed, .gk-pay.gk-is-failed:hover { background: color-mix(in srgb, var(--gk-bad) 84%, var(--gk-ink)); color: var(--gk-bg); border-color: transparent; box-shadow: 0 8px 20px -10px var(--gk-bad); }
 @media (prefers-reduced-motion: reduce) { .gk-pay { transition: none; } .gk-pay__dots i { animation: none; opacity: .7; } }
+}

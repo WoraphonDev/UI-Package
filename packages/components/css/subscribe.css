@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/subscribe.css · needs core, spinner (load those first) */
+@layer gecko {
 /* ---------- email subscribe (subscribeForm) ----------
    Floating label inside the field, a drawn tick when the address looks right, a busy spinner in the
    button, then .gk-subscribe__done laid over the row (it grows out of the button). */
@@ -48,3 +49,4 @@
 [dir="rtl"] .gk-subscribe__ok { right: auto; left: 14px; }
 .gk-subscribe--still .gk-subscribe__label, .gk-subscribe--still .gk-subscribe__ok { transition: none; }
 @media (prefers-reduced-motion: reduce) { .gk-subscribe__label, .gk-subscribe__ok, .gk-subscribe__go-text { transition: none; } }
+}

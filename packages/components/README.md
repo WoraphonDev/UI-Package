@@ -40,7 +40,8 @@ bookBar, bookingRequest, offerBox, savedSearch and slotBid (busybtn).
 
 ## Pages drawn on a server (Astro, SSR, a CMS): `island()` + `hydrate()`
 The server writes the HTML, the browser only adds life to the pieces that need JavaScript, and fetches each
-piece's code only when the page has that piece (the first file is about 3.5 kB gzipped).
+piece's code only when the page has that piece. Import it from `@gecko-ui-kit/components/hydrate`: that first file
+is about 3 kB gzipped and brings no GSAP. GSAP (the animation library) arrives with the first piece that moves.
 ```astro
 ---
 // Astro: src/pages/rent/[id].astro (runs on the server: island() needs no browser)
@@ -51,7 +52,7 @@ const photos = bike.photos.map((p) => `<img src="${p}" alt="">`).join('')
 <Fragment set:html={island('carousel', { rewind: true }, { html: photos })} />
 <Fragment set:html={island('dateRange', { months: 2 }, { when: 'visible', id: 'dates' })} />
 <script>
-  import { hydrate } from '@gecko-ui-kit/components'
+  import { hydrate } from '@gecko-ui-kit/components/hydrate'
   const page = hydrate(document, { with: { dates: { onChange: (v) => console.log(v) } } })
 </script>
 ```
@@ -60,7 +61,9 @@ Or by hand: `<div data-gk="carousel" data-gk-opts='{"rewind":true}' data-gk-when
 - Options are JSON, so no functions: give the element `data-gk-id="dates"` and pass them in `with: { dates: { … } }`.
 - Content already inside stays (a carousel's slides, an accordion's sections), so search engines see it.
 - Your own pieces, or ones from overlays / motion: `hydrate(document, { pieces: { filterBar, marquee } })`.
-- Plain controls (seg, switch, tabs, meters…) are wired too (`bindAll` + `animateBits`); turn off with `bind: false`.
+- Plain controls (seg, switch, tabs, meters…) are wired too (`bindAll` + `animateBits`); turn off with `bind: false`,
+  or wire them in the browser's first quiet moment with `bind: 'idle'` (a page that shows no control at once then
+  fetches GSAP later).
 - Returns `{ ready, get(el | id), destroy() }`. Running it again skips pieces already built. `HYDRATE_NAMES` lists every name.
 - React / Vue apps don't need this: Next.js and Nuxt hydrate their own components.
 

@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/mention.css · needs core (load it first) */
+@layer gecko {
 /* ---------- mention input (mentionInput) ----------
    The textarea sits over a copy of its text in which the names are marks: the marks give the tinted pills. */
 .gk-mention { --gk-mention-c: var(--gk-accent); position: relative; width: 100%; }
@@ -20,3 +21,4 @@
 .gk-mention__item small { font-size: 12px; color: var(--gk-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .gk-mention__none { padding: 9px 10px; font-size: 13px; color: var(--gk-muted); }
 @media (prefers-reduced-motion: reduce) { .gk-mention__item { transition: none; } }
+}

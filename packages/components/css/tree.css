@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/tree.css · needs core (load it first) */
+@layer gecko {
 /* ---------- tree view (tree) ----------
    --gk-tv-indent: step per level · --gk-tv-row: row height */
 .gk-tv { --gk-tv-indent: 18px; --gk-tv-row: 32px; position: relative; font-size: 13.5px; -webkit-user-select: none; user-select: none; }
@@ -41,3 +42,4 @@
 .gk-tv__row.gk-is-new { animation: gk-tv-new 1.4s ease-out; }
 @keyframes gk-tv-new { 0%, 35% { background: color-mix(in srgb, var(--gk-accent) 22%, transparent); } }
 @media (prefers-reduced-motion: reduce) { .gk-tv__spin { animation-duration: 1.6s; } .gk-tv__row.gk-is-new { animation: none; } }
+}

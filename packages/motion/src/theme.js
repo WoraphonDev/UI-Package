@@ -1,6 +1,6 @@
 /* Theme switch with a circular reveal that grows from the button (View Transitions API).
    Falls back to an instant switch where the API is missing or motion is reduced. */
-import { RM } from './core.js';
+import { RM } from './util.js';
 
 /* Before 0.8.1 the default key was "tandem:theme": read it once as a fallback, so a saved choice is not lost. */
 const LEGACY = { 'gecko:theme': 'tandem:theme' };

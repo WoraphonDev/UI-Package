@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/follow.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- follow button — see src/follow.js ----------------
    Off: a filled button with a +. On: an outlined "Following" with a tick. Hover / focus on a followed one:
    "Unfollow" in the warning colour (.gk-is-warn). Variants (the off look): --primary, --dark, --soft.
@@ -35,3 +36,4 @@
 .gk-fol__count::before { content: ''; width: 1px; height: 1em; background: currentColor; opacity: .3; }
 .gk-fol__num { font-weight: var(--gk-w-bold); }
 @media (prefers-reduced-motion: reduce) { .gk-fol, .gk-fol__icon svg { transition: none; } .gk-fol:active { scale: 1; } }
+}

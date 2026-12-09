@@ -1,5 +1,6 @@
 /* Drag & drop: pointer drag (mouse immediate, touch long-press) + elastic landing */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 /** Animate el from an old rect to where it is now, then squash like it landed. */
 export const landFrom = (el, rect, { squash = true, rotate = 0 } = {}) => {

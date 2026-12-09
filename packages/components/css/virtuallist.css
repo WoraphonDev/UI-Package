@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/virtuallist.css · needs core (load it first) */
+@layer gecko {
 /* ---------- virtual list (virtualList) ----------
    --gk-vl-h: viewport height (set by the height option; otherwise the list fills its parent)
    --gk-vl-row: row height when rows are fixed. Rows are flex rows; style what render() returns. */
@@ -21,3 +22,4 @@
 .gk-vl__empty svg { width: 20px; height: 20px; }
 .gk-vl__empty b { color: var(--gk-ink); font-weight: var(--gk-w-strong); }
 @media (prefers-reduced-motion: reduce) { .gk-vl__row { transition: none; } }
+}

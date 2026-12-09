@@ -2,7 +2,8 @@
    little overshoot, the magnifier swings like it is looking around, the placeholder types itself
    in and a close × draws its two strokes. Closing runs it backwards and the lens gives a nod.
    Escape clears, then closes; clicking away from an empty field closes it. */
-import { g, RM, $$, esc } from './core.js';
+import { g } from './core.js';
+import { RM, $$, esc } from './util.js';
 
 const GLASS = `<svg class="gk-xs__ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><g class="gk-xs__glass"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l4.5 4.5"/></g></svg>`;
 const CROSS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path class="gk-xs__x" d="M7 7l10 10" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/><path class="gk-xs__x" d="M17 7 7 17" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>`;

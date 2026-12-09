@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/swipe.css · needs core (load it first) */
+@layer gecko {
 /* ---------- swipe actions (swipeItem / swipeActions) ----------
    Width of one button: --gk-swp-w (default 76px) on the list or any parent.
    Row background: --gk-swp-bg (default the card colour). */
@@ -25,3 +26,4 @@
 .gk-swp__in svg { width: 20px; height: 20px; flex: none; }
 .gk-swp--icons .gk-swp__in svg { width: 22px; height: 22px; }
 .gk-swp--labels .gk-swp__in svg { display: none; }
+}

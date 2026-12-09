@@ -1,5 +1,6 @@
 /* @gecko-ui-kit/tokens — design tokens as CSS variables.
    Rebrand by overriding these in your own :root (e.g. --gk-accent, --gk-font). */
+@layer gecko {
 :root {
   /* type */
   /* Latin from Plus Jakarta Sans, Thai from Anuphan (Jakarta has no Thai letters, so the browser takes them from the
@@ -62,4 +63,5 @@
   --gk-good-text: #34c98a; --gk-warn-text: #f0a742; --gk-bad-text: #ff6b70; --gk-bad-ink: #0e0f13;
   --gk-shadow-1: 0 1px 0 rgba(255, 255, 255, .03) inset; --gk-shadow-2: 0 16px 40px -12px rgba(0, 0, 0, .6); --gk-shadow-3: 0 40px 90px -20px rgba(0, 0, 0, .75);
   color-scheme: dark;
+}
 }

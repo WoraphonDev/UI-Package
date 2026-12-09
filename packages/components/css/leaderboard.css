@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/leaderboard.css · needs core (load it first) */
+@layer gecko {
 /* ---------- leaderboard (leaderboard) ----------
    --gk-lbd-c: bar colour. .gk-lbd--av (set when any row has an avatar) adds the avatar column.
    Medals: .gk-is-m1 / .gk-is-m2 / .gk-is-m3 on the rank mark take --gk-m. */
@@ -29,3 +30,4 @@
 .gk-lbd__bar { grid-area: bar; height: 6px; border-radius: var(--gk-r-full); background: color-mix(in srgb, var(--gk-ink) 7%, transparent); overflow: hidden; }
 .gk-lbd__bar i { display: block; width: 0; height: 100%; border-radius: inherit; background: var(--gk-lbd-c); }
 @media (max-width: 420px) { .gk-lbd__row { gap: 8px; padding: 8px; } .gk-lbd__body { column-gap: 8px; } .gk-lbd__name, .gk-lbd__val { font-size: var(--gk-fs-sm); } }
+}

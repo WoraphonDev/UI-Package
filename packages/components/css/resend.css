@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/resend.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- Resend countdown (src/resend.js) ----------------
    Builds on .gk-btn. The three faces (ready / waiting / sending) sit on top of each other in one grid cell,
    so the button keeps one width while the words change. The line under the words drains while it waits. */
@@ -24,3 +25,4 @@
 .gk-resend--link .gk-resend__bar { left: 0; right: 0; bottom: 2px; }
 .gk-resend--link.gk-is-counting, .gk-resend--link.gk-is-busy { color: var(--gk-muted); }
 @media (prefers-reduced-motion: reduce) { .gk-resend__spin { animation-duration: 2.4s; } }
+}

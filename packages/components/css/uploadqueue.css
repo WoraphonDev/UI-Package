@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/uploadqueue.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- upload queue (src/uploadqueue.js) ---------------- */
 .gk-upq { width: 100%; border: 1px solid var(--gk-line); border-radius: var(--gk-r-lg); background: var(--gk-card); box-shadow: var(--gk-shadow-1); overflow: hidden; }
 .gk-upq [hidden], .gk-upq[hidden] { display: none !important; }
@@ -71,4 +72,5 @@
   .gk-upq__title, .gk-upq__meta { white-space: normal; }
   .gk-upq__row { padding-left: 12px; gap: 10px; }
   .gk-upq__ico { width: 32px; height: 32px; }
+}
 }

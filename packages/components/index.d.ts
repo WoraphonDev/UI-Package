@@ -3308,8 +3308,9 @@ export interface HydrateOptions {
   pieces?: Record<string, (el: HTMLElement, options?: any) => any>;
   /** Options that JSON cannot hold (functions), by data-gk-id: { feed: { load, onChange } }. */
   with?: Record<string, Record<string, unknown>>;
-  /** Also run bindAll(root) and animateBits(root) for plain controls (true). */
-  bind?: boolean;
+  /** Also run bindAll(root) and animateBits(root) for plain controls: true (at once), 'idle' (in the first quiet
+      moment, so GSAP comes later), false. */
+  bind?: boolean | 'idle';
   onReady?: (handle: any, el: HTMLElement, name: string) => void;
   onError?: (error: unknown, el: HTMLElement, name: string) => void;
 }

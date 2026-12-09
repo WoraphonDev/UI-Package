@@ -2,6 +2,7 @@
    the plain buttons/headings Gecko draws inside them), so your app's own styles are left alone.
    Want Gecko to style the whole page too (body font, links, focus ring)? Also import page.css.
    Every rule here weighs one class at most, so a piece's own rule (loaded later) always wins over it. */
+@layer gecko {
 :is([class^="gk-"], [class*=" gk-"]), :is([class^="gk-"], [class*=" gk-"]) *,
 :is([class^="gk-"], [class*=" gk-"])::before, :is([class^="gk-"], [class*=" gk-"])::after,
 :is([class^="gk-"], [class*=" gk-"]) *::before, :is([class^="gk-"], [class*=" gk-"]) *::after { box-sizing: border-box; }
@@ -19,4 +20,5 @@ svg.gk-ico { width: 18px; height: 18px; flex: none; display: block; }
 @media (prefers-reduced-motion: reduce) {
   :is([class^="gk-"], [class*=" gk-"]), :is([class^="gk-"], [class*=" gk-"]) *, :is([class^="gk-"], [class*=" gk-"])::before,
   :is([class^="gk-"], [class*=" gk-"])::after { transition-duration: .001ms !important; animation-duration: .001ms !important; }
+}
 }

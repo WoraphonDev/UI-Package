@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/reviews.css · needs core (load it first) */
+@layer gecko {
 /* ---------------- review summary (reviews.js) ----------------
    The big average with stars filled to the fraction, five bars (buttons that filter) and small meters for sub-scores.
    Side by side from 520px (container query on .gk-rvs). Colours: --gk-rvs-star, --gk-rvs-bar, --gk-rvs-on. */
@@ -41,3 +42,4 @@ button.gk-rvs__bar.gk-is-on, .gk-rvs__bar.gk-is-on { background: color-mix(in sr
 .gk-rvs__as { font-size: 13px; font-weight: var(--gk-w-bold); }
 .gk-rvs__meter { grid-column: 1 / -1; position: relative; display: block; height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--gk-ink) 8%, transparent); overflow: hidden; }
 .gk-rvs__meter > i { position: absolute; inset: 0; border-radius: inherit; background: var(--gk-ink-2); transform-origin: 0 50%; }
+}

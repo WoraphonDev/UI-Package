@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/formatinput.css · needs core (load it first) */
+@layer gecko {
 /* ---------- money and phone fields (moneyInput / phoneInput) ---------- */
 .gk-money, .gk-phone { position: relative; display: flex; align-items: center; width: 100%; }
 .gk-money__sign, .gk-phone__prefix { position: absolute; left: 12px; top: 50%; translate: 0 -50%; color: var(--gk-muted); font-weight: var(--gk-w-strong); pointer-events: none; }
@@ -15,3 +16,4 @@
 .gk-phone.gk-is-full .gk-phone__ok { opacity: 1; transform: none; }
 .gk-money--sm .gk-input, .gk-phone--sm .gk-input { height: 34px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .gk-phone__ok { transition: none; } }
+}

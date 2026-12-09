@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/typing.css · needs core (load it first) */
+@layer gecko {
 /* ---------- typing indicator (typing) ----------
    --gk-typing-c: the dots · --gk-typing-bg: the bubble · --gk-typing-dot: dot size · --gk-typing-speed: one bounce round. */
 .gk-typing { --gk-typing-c: var(--gk-muted); --gk-typing-bg: var(--gk-card-2); --gk-typing-dot: 7px; --gk-typing-speed: 1.2s; display: flex; align-items: center; gap: 10px; min-width: 0; }
@@ -19,3 +20,4 @@
 @keyframes gk-typing-fade { 0%, 55%, 100% { opacity: .3; } 25% { opacity: 1; } }
 .gk-typing--still .gk-typing__bubble i { animation-name: gk-typing-fade; animation-duration: calc(var(--gk-typing-speed) * 1.6); }
 @media (prefers-reduced-motion: reduce) { .gk-typing__bubble i { animation-name: gk-typing-fade; animation-duration: calc(var(--gk-typing-speed) * 1.6); } }
+}

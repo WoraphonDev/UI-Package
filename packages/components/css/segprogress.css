@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/segprogress.css · needs core (load it first) */
+@layer gecko {
 /* ---------- Segmented progress (segprogress.js) ---------- */
 .gk-sgp { --gk-sgp-h: 4px; --gk-sgp-gap: 5px; --gk-sgp-c: var(--gk-accent); --gk-sgp-bg: var(--gk-line); display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .gk-sgp--sm { --gk-sgp-h: 3px; --gk-sgp-gap: 4px; } .gk-sgp--lg { --gk-sgp-h: 7px; --gk-sgp-gap: 6px; }
@@ -36,3 +37,4 @@
 .gk-sgp__hit:active::after { opacity: 1; background: color-mix(in srgb, var(--gk-sgp-c) 26%, transparent); }
 .gk-sgp__hit:focus-visible { outline: 2px solid var(--gk-focus, var(--gk-accent)); outline-offset: 0; }
 .gk-sgp--media .gk-sgp__hit:focus-visible { outline-color: #fff; }
+}

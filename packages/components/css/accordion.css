@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/accordion.css · needs core (load it first) */
+@layer gecko {
 /* ---------- accordion (accordion) ----------
    .gk-acc--lines: one card with dividers · .gk-acc--cards: a card per item. */
 .gk-acc { --gk-acc-pad: 16px; display: flex; flex-direction: column; color: var(--gk-ink); }
@@ -35,3 +36,4 @@
 .gk-acc__body a { color: var(--gk-accent); }
 .gk-acc__body .gk-acc { margin-top: 4px; }
 .gk-acc__hit { background: color-mix(in oklab, var(--gk-warn) 30%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+}

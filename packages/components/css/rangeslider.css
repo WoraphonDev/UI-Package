@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/rangeslider.css · needs core (load it first) */
+@layer gecko {
 /* ---------- range slider (rangeSlider) ----------
    Two thumbs on one track. Histogram height: --gk-rs-hist (56px). Knob: --gk-rs-knob (18px). */
 .gk-rs { --gk-rs-hist: 56px; --gk-rs-knob: 18px; --gk-a: 0%; --gk-b: 100%; position: relative; width: 100%; color: var(--gk-ink); }
@@ -49,3 +50,4 @@
 .gk-rs.gk-is-disabled .gk-rs__rail, .gk-rs.gk-is-disabled .gk-rs__fill, .gk-rs.gk-is-disabled .gk-rs__thumb, .gk-rs.gk-is-disabled .gk-rs__mark { cursor: not-allowed; }
 .gk-rs.gk-is-still .gk-rs__bubble, .gk-rs.gk-is-still .gk-rs__bar, .gk-rs.gk-is-still .gk-rs__knob { transition: none; }
 @media (prefers-reduced-motion: reduce) { .gk-rs__bubble, .gk-rs__bar, .gk-rs__knob, .gk-rs__mark i, .gk-rs__mark small { transition: none; } }
+}

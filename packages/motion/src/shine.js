@@ -7,7 +7,8 @@
    full-strength ink: the "loading…" shimmer, fine in light and dark) and 'color' (keeps the
    text's own colour, the band is a lighter mix of it). No JavaScript? Add the classes
    shine shine--loop and CSS repeats the sweep on its own. With reduced motion there is no sweep. */
-import { g, RM, $$ } from './core.js';
+import { g } from './core.js';
+import { RM, $$ } from './util.js';
 
 const state = new WeakMap();
 const LOOKS = new Set(['gradient', 'ink', 'color']);

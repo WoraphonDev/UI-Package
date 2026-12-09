@@ -1,4 +1,5 @@
 /* @gecko-ui-kit/components/css/compare.css · needs core (load it first) */
+@layer gecko {
 /* ---------- compare table (compareTable) ----------
    --gk-cmp-c: the band and the ticks. Under `narrow` px it shows one plan at a time (.gk-cmp--one). */
 .gk-cmp { --gk-cmp-c: var(--gk-accent); position: relative; width: 100%; }
@@ -33,3 +34,4 @@
 .gk-cmp--one .gk-cmp__table [data-plan]:not(.gk-is-shown) { display: none; }
 .gk-cmp--one .gk-cmp__plan { border-radius: var(--gk-r-card, 16px) var(--gk-r-card, 16px) 0 0; background: color-mix(in srgb, var(--gk-cmp-c) 7%, transparent); }
 .gk-cmp--one .gk-cmp__corner { width: 50%; }
+}

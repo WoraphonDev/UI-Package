@@ -27,7 +27,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 /** Imports that draw nothing of their own: bindall.js wires the content you put in (its CSS is yours to load), and
     these helpers only return text, so importing them does not need that piece's CSS. */
 const NOT_FOLLOWED = ['bindall'];
-const TEXT_ONLY = ['formatRange', 'esc', 'clamp', 'money', 'liveLine', 'takeOver', 'own', 'ico'];
+const TEXT_ONLY = ['formatRange', 'esc', 'clamp', 'money', 'liveLine', 'takeOver', 'own', 'ico', 'imgSrc'];
 const PKG = join(ROOT, 'packages', 'components');
 /** CSS a piece needs that its JS cannot show. */
 const EXTRA = { adslot: ['shimmer'] };

@@ -5,6 +5,7 @@
    Change it with: --gk-prose-fs (font size), --gk-prose-lh / --gk-prose-lh-th (line height), --gk-prose-measure
    (longest line, 68ch; "none" for full width), --gk-prose-gap (space between blocks). Selectors use :where(), so any
    class of your own wins. */
+@layer gecko {
 .gk-prose {
   --gk-prose-fs: 16px; --gk-prose-lh: 1.75; --gk-prose-lh-th: 1.9; --gk-prose-measure: 68ch; --gk-prose-gap: 1.15em;
   --gk-prose-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -95,3 +96,4 @@
 
 /* divider */
 .gk-prose :where(hr) { height: 1px; border: 0; background: var(--gk-line); margin-block: 2em; }
+}
