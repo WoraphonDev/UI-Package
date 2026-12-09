@@ -10,7 +10,7 @@
    Home / End to the start or end of the week, Page Up / Page Down month by month, Enter picks a day,
    and Alt + arrow keys move a focused event. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { clamp, uid, DAY, toN, toS, dayParts, monthOf, monthTitle, addMonths, daysIn, speak, takeOver, own } from './util.js';
@@ -155,7 +155,7 @@ export const calendar = (el, opts = {}) => {
     const cls = `gk-cal__ev${t.cls}${bar ? ' gk-is-bar' : ' gk-is-dot'}${span > 1 ? ' gk-is-wide' : ''}${contL ? ' gk-is-cont-l' : ''}${contR ? ' gk-is-cont-r' : ''}${row ? ' gk-is-row' : ''}`;
     const label = `${r.title}, ${r.time ? `${r.time}, ` : ''}${when(r)}`;
     const drag = o.draggable && !row ? ` aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown" aria-description="${esc(W.moveHint)}"` : '';
-    return `<button type="button" class="${cls}" data-id="${esc(r.id)}" style="${t.style}${row ? '' : `--gk-span:${span};--gk-lane:${lane}`}" tabindex="-1" aria-label="${esc(label)}"${drag}>`
+    return `<button type="button" class="${cls}" data-id="${esc(r.id)}"${styleAttr(`${t.style}${row ? '' : `--gk-span:${span};--gk-lane:${lane}`}`)} tabindex="-1" aria-label="${esc(label)}"${drag}>`
       + `${bar ? '' : '<i class="gk-cal__dot" aria-hidden="true"></i>'}${r.time ? `<time>${esc(r.time)}</time>` : ''}<span class="gk-cal__evt">${esc(r.title)}</span></button>`;
   };
   const weekHTML = (ws) => {

@@ -10,7 +10,10 @@
     the same element, still built, and the theme is still dark;
   - back on the first page everything is built again and works; on a page without the kept box its countdown is
     taken down; a plain article page loads no GSAP and no binders;
-  - no JS errors anywhere.
+  - no JS errors anywhere;
+  - inline sizes come through (a ring, an icon, a gauge).
+  Then the same site is built and checked again under a strict Content-Security-Policy (Astro's security.csp with
+  gecko({ csp: true })): everything above, and not one CSP violation.
   Needs Playwright (npx playwright install chromium) and astro (a dev dependency).
 */
 import { spawnSync } from 'node:child_process';
@@ -22,32 +25,40 @@ import { serve, origin } from './lib/serve.mjs';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = join(ROOT, 'scripts', 'astro-site');
 // ASTRO_OUT=<folder>: test a site already built there (e.g. the same site built with another Astro version)
-const OUT = process.env.ASTRO_OUT || join(ROOT, '.cache', 'astro-site');
+const MODES = process.env.ASTRO_OUT ? [[process.env.ASTRO_OUT, '']]
+  : [[join(ROOT, '.cache', 'astro-site'), ''], [join(ROOT, '.cache', 'astro-site-csp'), 'strict CSP: ']];
 const t0 = Date.now();
 
 let chromium;
 try { ({ chromium } = await import('playwright')); }
 catch { console.error('Playwright is not installed. Run:  npm install  then  npx playwright install chromium'); process.exit(2); }
 
-if (!process.env.ASTRO_OUT) {
-rmSync(OUT, { recursive: true, force: true });
-const b = spawnSync(process.execPath, [join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'], {
-  cwd: SITE, encoding: 'utf8', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1' },
-});
-if (b.status !== 0) { console.error(b.stdout, b.stderr, '\n✗ astro: the test site does not build'); process.exit(1); }
-}
+const build = (out, csp) => {
+  rmSync(out, { recursive: true, force: true });
+  const b = spawnSync(process.execPath, [join(ROOT, 'node_modules', 'astro', 'bin', 'astro.mjs'), 'build'], {
+    cwd: SITE, encoding: 'utf8', env: { ...process.env, ASTRO_TELEMETRY_DISABLED: '1', GECKO_CSP: csp ? '1' : '' },
+  });
+  if (b.status !== 0) { console.error(b.stdout, b.stderr, `\n✗ astro: the test site does not build${csp ? ' with a strict CSP' : ''}`); process.exit(1); }
+};
+if (!process.env.ASTRO_OUT) for (const [out, tag] of MODES) build(out, !!tag);
 
+const problems = [];
+const browser = await chromium.launch();
+for (const [OUT, tag] of MODES) await check(OUT, tag);
+await browser.close();
+
+async function check(OUT, tag) {
 // the files that hold GSAP and the binders, to check a plain page does not fetch them
 const assets = readdirSync(join(OUT, '_astro'));
 const heavy = assets.filter((f) => f.endsWith('.js') && (/^bindall\./.test(f) || readFileSync(join(OUT, '_astro', f), 'utf8').includes('GreenSock')));
 
-const problems = [];
-const expect = (ok, what) => { if (!ok) problems.push(what); };
+const expect = (ok, what) => { if (!ok) problems.push(tag + what); };
 const server = await serve(OUT);
 const base = origin(server);
-const browser = await chromium.launch();
 try {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  // every CSP violation, from the first byte of each page
+  await ctx.addInitScript(() => { window.__csp = []; document.addEventListener('securitypolicyviolation', (e) => window.__csp.push(`${e.violatedDirective} ${e.sample || ''} ${e.target?.outerHTML?.slice(0, 80) || ''}`)); });
   await ctx.addInitScript(() => { try { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('gecko:theme', 'dark'); sessionStorage.setItem('seeded', '1'); } } catch {} });
   const page = await ctx.newPage();
   const errors = [];
@@ -61,6 +72,13 @@ try {
   expect(await page.evaluate(() => [...document.styleSheets].some((s) => { try { return [...s.cssRules].some((r) => r.constructor.name === 'CSSLayerBlockRule' && r.name === 'gecko'); } catch { return false; } })), 'home: Gecko\'s CSS (@layer gecko) is not on the page');
   for (const id of ['pics', 'pages', 'stars', 'clock']) expect(await built(`[data-gk-id="${id}"]`), `home: the piece #${id} is not built`);
   expect(await page.locator('[data-gk-id="pics"] .gk-cr').count() === 1, 'home: the carousel did not draw');
+  expect(await built('[data-gk-id="speed"]'), 'home: the gauge is not built');
+  const sizes = await page.evaluate(() => ({
+    ring: getComputedStyle(document.querySelector('#marks .gk-ring')).width,
+    icon: getComputedStyle(document.querySelector('#marks .gk-ico')).width,
+    gauge: getComputedStyle(document.querySelector('[data-gk-id="speed"] .gk-gge')).getPropertyValue('--gk-gge-size').trim(),
+  }));
+  expect(sizes.ring === '72px' && sizes.icon === '30px' && sizes.gauge === '180px', `home: inline sizes did not come through (ring ${sizes.ring}, icon ${sizes.icon}, gauge ${sizes.gauge || 'none'})`);
   const sw = page.locator('main .gk-switch');
   await sw.click();
   expect(await sw.getAttribute('aria-checked') === 'false', 'home: the plain switch is not wired (a click did not turn it off)');
@@ -105,11 +123,15 @@ try {
   const extra = fetched.filter((f) => heavy.includes(f));
   expect(!extra.length, `plain: a page with nothing of Gecko's fetched ${extra.join(', ')}`);
 
-  expect(!errors.length, `JS errors: ${errors.join(' · ')}`);
-} finally { await browser.close(); server.close(); }
+  const violations = [...await page.evaluate(() => window.__csp), ...await p2.evaluate(() => window.__csp)];
+  expect(!violations.length, `${violations.length} CSP violation(s): ${violations.slice(0, 3).join(' · ')}`);
+  expect(!errors.length, `JS errors: ${errors.slice(0, 3).join(' · ')}`);
+  if (tag) expect(await p2.evaluate(() => !!document.querySelector('meta[http-equiv="content-security-policy"]')), 'the strict build has no CSP <meta> (security.csp did not apply)');
+} finally { server.close(); }
+}
 
 if (problems.length) {
   console.error(`✗ astro: ${problems.length} problem(s):\n${problems.map((p) => `  • ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log(`✓ @gecko-ui-kit/astro: the test site builds, its pieces wake up on every page change, kept ones stay (${Math.round((Date.now() - t0) / 1000)} s)`);
+console.log(`✓ @gecko-ui-kit/astro: the test site builds, its pieces wake up on every page change, kept ones stay, also under a strict CSP (${Math.round((Date.now() - t0) / 1000)} s)`);

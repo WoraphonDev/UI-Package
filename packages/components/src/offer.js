@@ -10,7 +10,7 @@
      setStatus() moves it along when the owner answers.
    Numbers roll; with reduced motion they just change and the marker jumps. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { TICK, runBusy } from './busybtn.js';
@@ -111,8 +111,8 @@ export const offerBox = (el, opts = {}) => {
       + `<input id="${id}-v" class="gk-ofr__num" inputmode="numeric" autocomplete="off" aria-describedby="${id}-z">`
       + `<button type="button" class="gk-iconbtn gk-ofr__step" data-d="1" aria-label="${esc(W.more)}">${icon('plus')}</button></div>`
       + `<div class="gk-chips gk-ofr__chips">${chips}</div>`
-      + `<div class="gk-ofr__meter" role="img" aria-label="${esc(W.chance)}" style="--gk-ofr-good:${gl}%;--gk-ofr-great:${gr}%">`
-      + `<span class="gk-ofr__track"></span>${mn != null ? `<span class="gk-ofr__floor" style="left:${mn}%"></span>` : ''}<span class="gk-ofr__mark"></span></div>`
+      + `<div class="gk-ofr__meter" role="img" aria-label="${esc(W.chance)}"${styleAttr(`--gk-ofr-good:${gl}%;--gk-ofr-great:${gr}%`)}>`
+      + `<span class="gk-ofr__track"></span>${mn != null ? `<span class="gk-ofr__floor"${styleAttr(`left:${mn}%`)}></span>` : ''}<span class="gk-ofr__mark"></span></div>`
       + `<p class="gk-ofr__zone" id="${id}-z"><b></b><span></span></p>`
       + `<p class="gk-ofr__total" ${o.units > 1 ? '' : 'hidden'}></p>`
       + (o.message ? `<label class="gk-ofr__lab" for="${id}-m">${esc(W.message)}</label><textarea id="${id}-m" class="gk-input gk-ofr__msg" rows="2" placeholder="${esc(W.messageHint)}"></textarea>` : '')

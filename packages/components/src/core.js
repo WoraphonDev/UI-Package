@@ -3,7 +3,7 @@
    (hydrate() loads them one by one). index.js re-exports everything in this file. */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
-import { $$, wordsFor } from '@gecko-ui-kit/motion';
+import { $$, wordsFor, styleAttr } from '@gecko-ui-kit/motion';
 
 export const esc = M.esc;
 const attrs = (a) => (a ? ' ' + a : '');
@@ -36,9 +36,9 @@ export const seg = (name, opts, value, { size = '' } = {}) => `<div class="gk-se
 export const sw = (on, label = '', a = '') => `<button type="button" class="gk-switch" role="switch" aria-checked="${!!on}" aria-label="${esc(label)}"${attrs(a)}><i></i></button>`;
 export const chk = (on, label = '', a = '') => `<button type="button" class="gk-check" role="checkbox" aria-checked="${!!on}" aria-label="${esc(label)}"${attrs(a)}>${icon('check')}</button>`;
 /** meter(0.7, 'good'|'warn'|'bad') — fills when animateBits runs */
-export const meter = (f, tone = '') => `<span class="gk-meter ${tone ? 'gk-is-' + tone : ''}"><i data-f="${f}" style="transform:scaleX(0)"></i></span>`;
-export const ring = (f, size = 56, stroke = 6, label = '') => { const r = (size - stroke) / 2, len = 2 * Math.PI * r; return `<span class="gk-ring" style="width:${size}px;height:${size}px"><svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="gk-ring__bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="gk-ring__fg" data-len="${len}" data-f="${f}" stroke-dasharray="${len}" stroke-dashoffset="${len}"/></svg><b>${label}</b></span>`; };
-export const steps = (labels, now) => `<ol class="gk-steps">${labels.map((l, i) => `<li class="${i < now ? 'gk-is-done' : i === now ? 'gk-is-now' : ''}"><span class="gk-steps__dot">${icon('check')}</span>${i < labels.length - 1 ? '<span class="gk-steps__bar"><i class="gk-steps__fill" style="transform:scaleX(0)"></i></span>' : ''}<small>${esc(l)}</small></li>`).join('')}</ol>`;
+export const meter = (f, tone = '') => `<span class="gk-meter ${tone ? 'gk-is-' + tone : ''}"><i data-f="${f}"${styleAttr(`transform:scaleX(0)`)}></i></span>`;
+export const ring = (f, size = 56, stroke = 6, label = '') => { const r = (size - stroke) / 2, len = 2 * Math.PI * r; return `<span class="gk-ring"${styleAttr(`width:${size}px;height:${size}px`)}><svg viewBox="0 0 ${size} ${size}"><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="gk-ring__bg"/><circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke-width="${stroke}" class="gk-ring__fg" data-len="${len}" data-f="${f}" stroke-dasharray="${len}" stroke-dashoffset="${len}"/></svg><b>${label}</b></span>`; };
+export const steps = (labels, now) => `<ol class="gk-steps">${labels.map((l, i) => `<li class="${i < now ? 'gk-is-done' : i === now ? 'gk-is-now' : ''}"><span class="gk-steps__dot">${icon('check')}</span>${i < labels.length - 1 ? '<span class="gk-steps__bar"><i class="gk-steps__fill"${styleAttr(`transform:scaleX(0)`)}></i></span>' : ''}<small>${esc(l)}</small></li>`).join('')}</ol>`;
 export const empty = (ic, title, body = '', action = '') => `<div class="gk-empty"><span class="gk-empty__icon">${icon(ic)}</span><b>${title}</b>${body ? `<p>${body}</p>` : ''}${action}</div>`;
 /** tabs([['a','Overview'], ['b','Activity', 3]], 'a') — buttons; bindTabs makes the line follow */
 export const tabs = (items, value, { name = 'tabs' } = {}) => `<div class="gk-tabs" role="tablist" data-tabs="${esc(name)}"><span class="gk-tabs__line"></span>${items.map(([id, label, count]) => `<button type="button" role="tab" data-v="${esc(id)}" aria-selected="${id === value}">${esc(label)}${count ? badge(count) : ''}</button>`).join('')}</div>`;

@@ -1,0 +1,43 @@
+{
+  "name": "@gecko-ui-kit/devtools",
+  "version": "0.1.0",
+  "description": "A Gecko panel for while you build: the pieces on the page and their options, accessibility checks (names, alt, labels, contrast) and motion controls. In Astro it joins the dev toolbar.",
+  "keywords": [
+    "devtools",
+    "accessibility",
+    "a11y",
+    "astro-dev-toolbar",
+    "gecko-ui-kit"
+  ],
+  "homepage": "https://woraphondev.github.io/UI-Package/playground/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WoraphonDev/UI-Package.git",
+    "directory": "packages/devtools"
+  },
+  "bugs": "https://github.com/WoraphonDev/UI-Package/issues",
+  "type": "module",
+  "license": "MIT",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "types": "./index.d.ts",
+  "files": [
+    "*.js",
+    "*.d.ts",
+    "README.md"
+  ],
+  "dependencies": {
+    "@gecko-ui-kit/motion": "^0.15.0"
+  },
+  "peerDependencies": {
+    "gsap": "^3.12.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

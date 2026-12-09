@@ -8,7 +8,7 @@
    Keyboard: the picture is focusable, Enter drops a pin in the middle, arrow keys move the selected pin
    (Shift = further), Delete removes it, Escape closes the panel. With reduced motion pins just appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { imgSrc } from './img.js';
@@ -81,7 +81,7 @@ export const inspectPins = (el, opts = {}) => {
   const build = () => {
     const bg = o.image ? `<img class="gk-ip__img" ${imgSrc(o.image, { sizes: '(max-width: 760px) 100vw, 760px' })} alt="${esc(o.alt ?? '')}" draggable="false">` : `<div class="gk-ip__bg">${typeof o.backdrop === 'string' ? o.backdrop : ''}</div>`;
     el.innerHTML = `<div class="gk-ip${o.readOnly ? ' gk-ip--ro' : ''}${o.list ? '' : ' gk-ip--nolist'}"><div class="gk-ip__wrap"><div class="gk-ip__main">`
-      + `<div class="gk-ip__pic${o.image ? '' : ' gk-ip__pic--box'}" tabindex="0" role="group" aria-label="${esc(W.label)}"${o.readOnly ? '' : ` aria-describedby="${hid}"`}${o.image ? '' : ` style="aspect-ratio:${esc(String(o.ratio))}"`}>${bg}<div class="gk-ip__layer"></div></div>`
+      + `<div class="gk-ip__pic${o.image ? '' : ' gk-ip__pic--box'}" tabindex="0" role="group" aria-label="${esc(W.label)}"${o.readOnly ? '' : ` aria-describedby="${hid}"`}${o.image ? '' : `${styleAttr(`aspect-ratio:${esc(String(o.ratio))}`)}`}>${bg}<div class="gk-ip__layer"></div></div>`
       + `<div class="gk-ip__panel" hidden></div></div>`
       + (o.list ? `<div class="gk-ip__side"><div class="gk-ip__lhead"><b>${esc(W.marks)}</b><span class="gk-ip__count">0</span></div><ol class="gk-ip__list"></ol><p class="gk-ip__empty">${esc(o.readOnly ? W.emptyRead : W.empty)}</p></div>` : '')
       + `</div><span class="gk-ip__sr" id="${hid}">${esc(o.readOnly ? '' : W.hint)}</span><span class="gk-ip__sr" role="status"></span></div>`;
@@ -165,8 +165,8 @@ export const inspectPins = (el, opts = {}) => {
     panel.innerHTML = `<div class="gk-ip__ptop"><span class="gk-ip__badge"><span class="gk-ip__num"><span>${numOf(p)}</span></span></span><b>${esc(W.mark(numOf(p)))}</b>${stage}`
       + `<button type="button" class="gk-iconbtn gk-iconbtn--sm gk-ip__x" data-act="close" aria-label="${esc(W.close)}">${X}</button></div>`
       + (lk
-        ? `<p class="gk-ip__read"><span class="gk-ip__kind gk-is-on" style="--c:${esc(k.color)}"><i></i>${esc(k.label)}</span>${old(p) && !o.readOnly ? `<small>${esc(W.earlier)}</small>` : ''}</p>${p.note ? `<p class="gk-ip__rnote">${esc(p.note)}</p>` : ''}${photo}`
-        : `<div class="gk-ip__kinds" role="radiogroup" aria-label="${esc(W.kind)}">${o.kinds.map((x) => `<button type="button" role="radio" class="gk-ip__kind${x.id === p.kind ? ' gk-is-on' : ''}" aria-checked="${x.id === p.kind}" tabindex="${x.id === p.kind ? 0 : -1}" data-kind="${esc(x.id)}" style="--c:${esc(x.color)}"><i></i>${esc(x.label)}</button>`).join('')}</div>`
+        ? `<p class="gk-ip__read"><span class="gk-ip__kind gk-is-on"${styleAttr(`--c:${esc(k.color)}`)}><i></i>${esc(k.label)}</span>${old(p) && !o.readOnly ? `<small>${esc(W.earlier)}</small>` : ''}</p>${p.note ? `<p class="gk-ip__rnote">${esc(p.note)}</p>` : ''}${photo}`
+        : `<div class="gk-ip__kinds" role="radiogroup" aria-label="${esc(W.kind)}">${o.kinds.map((x) => `<button type="button" role="radio" class="gk-ip__kind${x.id === p.kind ? ' gk-is-on' : ''}" aria-checked="${x.id === p.kind}" tabindex="${x.id === p.kind ? 0 : -1}" data-kind="${esc(x.id)}"${styleAttr(`--c:${esc(x.color)}`)}><i></i>${esc(x.label)}</button>`).join('')}</div>`
           + `<label class="gk-ip__field"><span class="gk-ip__sr">${esc(W.note)}</span><textarea class="gk-input gk-ip__note" rows="2" placeholder="${esc(W.notePlaceholder)}">${esc(p.note)}</textarea></label>`
           + `<div class="gk-ip__pfoot">${o.photos ? `${photo}<button type="button" class="gk-btn gk-btn--sm" data-act="photo">${CAM}<span>${esc(p.photo ? W.photoChange : W.photo)}</span></button><input type="file" accept="image/*" hidden>` : ''}`
           + `<span class="gk-ip__acts"><button type="button" class="gk-btn gk-btn--sm gk-btn--ghost gk-ip__del" data-act="remove">${icon('minus')}<span>${esc(W.remove)}</span></button><button type="button" class="gk-btn gk-btn--sm gk-btn--primary" data-act="close">${esc(W.done)}</button></span></div>`);

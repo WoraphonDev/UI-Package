@@ -91,6 +91,9 @@ export const register = (name, paths) => { PATHS[name] = paths; if (!ICONS.inclu
    writes once near the top of <body>. The page must contain that sprite, or the icons are empty.
    With { url: '/icons.svg' } the icons point at a sprite file instead (save iconSprite() as that file, same site):
    the browser downloads it once and keeps it for every page. */
+/* An inline style, or under a strict Content-Security-Policy (strictCsp() from @gecko-ui-kit/motion, which sets
+   globalThis.__gkStrictCsp) data-gk-css, which motion's watcher applies through el.style. */
+const inline = (css) => (globalThis.__gkStrictCsp ? ` data-gk-css="${css}"` : ` style="${css}"`);
 let MODE = 'inline';
 let URL_ = '';
 /** 'inline' (default: each icon carries its own paths) or 'sprite' (each icon points at iconSprite()).
@@ -104,12 +107,12 @@ export const iconId = (name) => 'gk-i-' + String(PATHS[name] != null ? name : 's
     names: only these icons (smaller), or leave out for every icon, including the ones added with register(). */
 export const iconSprite = (names) => {
   const list = [...new Set([...(names && names.length ? names : ICONS), 'sparkle'])].filter((n) => PATHS[n] != null);
-  return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">`
+  return `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"${inline('position:absolute;width:0;height:0;overflow:hidden')}>`
     + list.map((n) => `<symbol id="${iconId(n)}" viewBox="0 0 24 24">${PATHS[n]}</symbol>`).join('') + '</svg>';
 };
 
 /** Inline SVG string. Unknown names fall back to 'sparkle'. In sprite mode: a <use> pointing at iconSprite(). */
 export const icon = (name, cls = '', { size, stroke = 1.7 } = {}) =>
-  `<svg class="gk-ico ${cls}" viewBox="0 0 24 24"${size ? ` width="${size}" height="${size}" style="width:${size}px;height:${size}px"` : ''} fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MODE === 'sprite' ? `<use href="${URL_.replace(/"/g, '&quot;')}#${iconId(name)}"/>` : PATHS[name] ?? PATHS.sparkle}</svg>`;
+  `<svg class="gk-ico ${cls}" viewBox="0 0 24 24"${size ? ` width="${size}" height="${size}"${inline(`width:${size}px;height:${size}px`)}` : ''} fill="none" stroke="currentColor" stroke-width="${stroke}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MODE === 'sprite' ? `<use href="${URL_.replace(/"/g, '&quot;')}#${iconId(name)}"/>` : PATHS[name] ?? PATHS.sparkle}</svg>`;
 
 export default icon;

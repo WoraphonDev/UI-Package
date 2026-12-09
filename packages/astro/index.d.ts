@@ -13,6 +13,11 @@ export interface GeckoAstroOptions {
   locales?: Array<'th' | 'zh' | 'ru'>;
   /** The saved light / dark choice on <html> before the first paint; storageKey as in toggleTheme (default 'gecko'). */
   theme?: boolean | { storageKey?: string };
+  /** Strict Content-Security-Policy mode (style-src without 'unsafe-inline', e.g. Astro's security.csp). */
+  csp?: boolean;
+  /** astro dev: a "Gecko" app in Astro's dev toolbar (pieces, accessibility checks, motion), when
+   *  @gecko-ui-kit/devtools is installed. Default true. */
+  devtools?: boolean;
 }
 /** The Astro integration: integrations: [gecko({ locales: ['th'] })]. */
 export default function gecko(options?: GeckoAstroOptions): {

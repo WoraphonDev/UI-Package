@@ -3,7 +3,7 @@
    Rows glide to their new place when the list is sorted or filtered (FLIP), new rows
    slide in, deleted rows fold away, and a saved cell gives a small flash. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$ } from '@gecko-ui-kit/motion';
+import { g, RM, $$, styleAttr } from '@gecko-ui-kit/motion';
 import { icon, esc, chk, empty, btn } from './core.js';
 import { runEnhancers } from './bindall.js';
 import { uid } from './util.js';
@@ -52,7 +52,7 @@ export const grid = (el, opts = {}) => {
     <div class="gk-table-wrap gk-gd__wrap"><table class="gk-table gk-gd__table">
       <thead><tr>
         ${o.select ? `<th class="gk-gd__ck">${chk(false, 'Select all rows', 'data-all')}</th>` : ''}
-        ${cols.map((c) => `<th${c.width ? ` style="width:${c.width}"` : ''} class="${c.align === 'right' ? 'gk-r' : ''}" data-key="${esc(c.key)}"${c.sort === false ? '' : ' aria-sort="none"'}>${c.sort === false ? esc(c.label) : `<button type="button" class="gk-gd__sort">${esc(c.label)}<span class="gk-gd__arrow">${icon('down')}</span></button>`}</th>`).join('')}
+        ${cols.map((c) => `<th${c.width ? `${styleAttr(`width:${c.width}`)}` : ''} class="${c.align === 'right' ? 'gk-r' : ''}" data-key="${esc(c.key)}"${c.sort === false ? '' : ' aria-sort="none"'}>${c.sort === false ? esc(c.label) : `<button type="button" class="gk-gd__sort">${esc(c.label)}<span class="gk-gd__arrow">${icon('down')}</span></button>`}</th>`).join('')}
         ${o.remove && !o.select ? '<th class="gk-gd__act"><span class="gk-sr">Actions</span></th>' : ''}
       </tr></thead>
       <tbody></tbody>

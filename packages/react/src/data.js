@@ -398,7 +398,7 @@ export const SwipeActions = forwardRef(function SwipeActions({ as, children, ...
 
 const KanbanInner = mounted('Kanban', (el, o) => {
   const opts = without(o, ['slots', 'react']);
-  if (o.react) opts.render = (c) => `<div class="gk-kb__r" data-kb-r="${C.esc(String(c.id))}" style="display:contents"></div>`;
+  if (o.react) opts.render = (c) => `<div class="gk-kb__r" data-kb-r="${C.esc(String(c.id))}"></div>`;
   const kb = C.kanban(el, opts);
   note(kb).scan = () => o.slots?.(slotMap([...kb.el.querySelectorAll('[data-kb-r]')].map((x) => [x.dataset.kbR, x])));
   if (o.react) note(kb).scan();

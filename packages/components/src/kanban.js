@@ -6,7 +6,7 @@
    On a phone, hold a card for a moment to pick it up; a plain swipe still scrolls the board.
    Keyboard: Space picks a focused card up, the arrow keys move it, Space drops it, Escape puts it back. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, tag } from './core.js';
 import { clamp, uid, flipMove, speak, takeOver, own } from './util.js';
@@ -56,8 +56,8 @@ export const kanban = (el, opts = {}) => {
   root.className = 'gk-kb';
   el.innerHTML = ''; el.append(root);
 
-  const cardHTML = (c) => `<div class="gk-kb__card${c.color ? ' gk-has-c' : ''}" role="listitem" tabindex="0" data-id="${esc(c.id)}" aria-describedby="${hintId}"${c.color ? ` style="--gk-kb-c:${esc(c.color)}"` : ''}>${o.render(c)}</div>`;
-  const colHTML = (col) => `<section class="gk-kb__col" data-col="${esc(col.id)}"${col.color ? ` style="--gk-kb-c:${esc(col.color)}"` : ''}>`
+  const cardHTML = (c) => `<div class="gk-kb__card${c.color ? ' gk-has-c' : ''}" role="listitem" tabindex="0" data-id="${esc(c.id)}" aria-describedby="${hintId}"${c.color ? `${styleAttr(`--gk-kb-c:${esc(c.color)}`)}` : ''}>${o.render(c)}</div>`;
+  const colHTML = (col) => `<section class="gk-kb__col" data-col="${esc(col.id)}"${col.color ? `${styleAttr(`--gk-kb-c:${esc(col.color)}`)}` : ''}>`
     + `<header class="gk-kb__head"><i class="gk-kb__dot" aria-hidden="true"></i><h3>${esc(col.title)}</h3><span class="gk-kb__count"></span></header>`
     + `<div class="gk-kb__list" role="list" aria-label="${esc(col.title)}" data-empty="${esc(W.empty)}">${[...data.values()].filter((c) => String(c.column) === String(col.id)).map(cardHTML).join('')}</div>`
     + `${o.onAdd ? `<button type="button" class="gk-kb__add">${icon('plus')}<span>${esc(W.add)}</span></button>` : ''}</section>`;

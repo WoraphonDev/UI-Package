@@ -4,7 +4,7 @@
    the page is busy with scripts, and needs no JavaScript once it is on the page). Size it with
    font-size: the ring is 1em across. With reduced motion (the OS setting, or reduceMotion(true)
    before you build it) the comet stops turning and the ring breathes slowly instead. */
-import { RM, localized } from '@gecko-ui-kit/motion';
+import { RM, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 
 const WORDS = localized('spinner', { loading: 'Loading…' });
@@ -33,5 +33,5 @@ export const spinner = (opts = {}) => {
   const cls = ['gk-orb', `gk-orb--${tone}`, o.track === false ? 'gk-orb--bare' : '', o.stack && o.label ? 'gk-orb--stack' : '', RM() ? 'gk-orb--still' : '', o.cls].filter(Boolean).join(' ');
   const text = o.label ? `<span class="gk-orb__label">${esc(o.label)}</span>` : o.decorative ? '' : `<span class="gk-orb__sr">${esc(W.loading)}</span>`;
   const role = o.decorative ? ' aria-hidden="true"' : ' role="status"';
-  return `<span class="${esc(cls)}"${role}${style ? ` style="${esc(style)}"` : ''}><span class="gk-orb__dial" aria-hidden="true"><span class="gk-orb__spin"></span></span>${text}</span>`;
+  return `<span class="${esc(cls)}"${role}${style ? `${styleAttr(`${esc(style)}`)}` : ''}><span class="gk-orb__dial" aria-hidden="true"><span class="gk-orb__spin"></span></span>${text}</span>`;
 };

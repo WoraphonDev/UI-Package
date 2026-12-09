@@ -1,0 +1,20 @@
+{
+  "name": "gecko-app",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
+  },
+  "dependencies": {
+    "@gecko-ui-kit/astro": "*",
+    "@gecko-ui-kit/components": "*",
+    "@gecko-ui-kit/icons": "*",
+    "@gecko-ui-kit/motion": "*",
+    "@gecko-ui-kit/overlays": "*",
+    "@gecko-ui-kit/tokens": "*",
+    "astro": "^7.4.1",
+    "gsap": "^3.12.0"
+  }
+}

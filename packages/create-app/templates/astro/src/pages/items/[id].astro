@@ -1,0 +1,24 @@
+---
+// One page per item. Carousel, Rating and DateRange are Gecko pieces: drawn here, awake in the browser.
+import Shop from '../../layouts/Shop.astro';
+import { Carousel, Rating, DateRange } from '@gecko-ui-kit/astro/components';
+import { btn } from '@gecko-ui-kit/components';
+import { items, money } from '../../data/items.js';
+
+export const getStaticPaths = () => items.map((item) => ({ params: { id: item.id }, props: { item } }));
+const { item } = Astro.props;
+---
+<Shop title={item.title}>
+  <div class="shop-item">
+    <Carousel id="photos" rewind label={`Photos of ${item.title}`}>
+      {item.photos.map((src, i) => <div class="slide"><img src={src} alt={`${item.title}, photo ${i + 1}`} width="800" height="600" /></div>)}
+    </Carousel>
+    <section class="shop-book">
+      <h1>{item.title}</h1>
+      <p>{item.location} · {money(item.price)} / day</p>
+      {item.rating && <Rating id="score" value={item.rating} readOnly />}
+      <DateRange id="dates" />
+      <Fragment set:html={btn('Request to book', { variant: 'primary', block: true })} />
+    </section>
+  </div>
+</Shop>

@@ -8,7 +8,7 @@
    Keyboard: the ARIA grid pattern with one day in the Tab order — ↑ ↓ a day, ← → a week,
    Home / End the start or end of that week, Ctrl + Home / End the first or last day,
    Page Up / Page Down a month, Enter or Space picks the day. */
-import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { clamp, uid, DAY, toN, dayParts as parts, toColor as colorOf, speak, takeOver, own } from './util.js';
 
@@ -107,7 +107,7 @@ export const heatmap = (el, opts = {}) => {
     if (n > endN) return '<div class="gk-hmap__cell gk-is-pad" role="gridcell" aria-hidden="true"></div>';
     const v = valOf(n);
     return `<div class="gk-hmap__cell${v == null ? ' gk-is-none' : ''}${n === sel ? ' gk-is-sel' : ''}" role="gridcell" tabindex="-1" data-n="${n}" data-c="${colOf(n)}" data-r="${rowOf(n)}"`
-      + ` aria-selected="${n === sel}" aria-label="${esc(W.cell(at(fLong, n), countText(v)))}" style="--gk-p:${pOf(levelOf(v))}%"></div>`;
+      + ` aria-selected="${n === sel}" aria-label="${esc(W.cell(at(fLong, n), countText(v)))}"${styleAttr(`--gk-p:${pOf(levelOf(v))}%`)}></div>`;
   };
   const monthsHTML = () => {
     const firsts = [];
@@ -115,7 +115,7 @@ export const heatmap = (el, opts = {}) => {
       for (let k = 0; k < 7; k++) { const n = startN + c * 7 + k; if (n <= endN && parts(n).d === 1) { firsts.push([c, n]); break; } }
     }
     if (!firsts.length || firsts[0][0] > 2) firsts.unshift([0, startN]);   // name the first month unless a new one starts right away
-    return firsts.map(([c, n]) => `<span style="--gk-c:${c}">${esc(at(fMonth, n))}</span>`).join('');
+    return firsts.map(([c, n]) => `<span${styleAttr(`--gk-c:${c}`)}>${esc(at(fMonth, n))}</span>`).join('');
   };
   const daysHTML = () => Array.from({ length: 7 }, (_, k) => {
     const wd = (ws + k) % 7;
@@ -124,14 +124,14 @@ export const heatmap = (el, opts = {}) => {
   const rowsHTML = () => Array.from({ length: 7 }, (_, k) => `<div class="gk-hmap__row" role="row">${Array.from({ length: weeks }, (__, c) => cellHTML(startN + c * 7 + k)).join('')}</div>`).join('');
 
   read(o.data);
-  el.innerHTML = `<div class="gk-hmap" style="--gk-hm-weeks:${weeks};--gk-hm-c:${esc(toColor(o.tone))}">`
+  el.innerHTML = `<div class="gk-hmap"${styleAttr(`--gk-hm-weeks:${weeks};--gk-hm-c:${esc(toColor(o.tone))}`)}>`
     + '<div class="gk-hmap__scroll"><div class="gk-hmap__body">'
     + `<div class="gk-hmap__months" aria-hidden="true">${monthsHTML()}</div>`
     + `<div class="gk-hmap__days" aria-hidden="true">${daysHTML()}</div>`
     + `<div class="gk-hmap__grid" role="grid" aria-readonly="true" aria-label="${esc(W.label)}" aria-describedby="${base}-s ${base}-k">${rowsHTML()}</div>`
     + '</div></div>'
     + `<div class="gk-hmap__foot"><span class="gk-hmap__legend" aria-hidden="true"><span>${esc(W.less)}</span>`
-    + `${Array.from({ length: nLev + 1 }, (_, k) => `<i style="--gk-p:${pOf(k)}%"></i>`).join('')}<span>${esc(W.more)}</span></span></div>`
+    + `${Array.from({ length: nLev + 1 }, (_, k) => `<i${styleAttr(`--gk-p:${pOf(k)}%`)}></i>`).join('')}<span>${esc(W.more)}</span></span></div>`
     + '<div class="gk-hmap__tip" aria-hidden="true"></div>'
     + `<span class="gk-hmap__sr" id="${base}-s"></span><span class="gk-hmap__sr" id="${base}-k">${esc(W.keys)}</span><span class="gk-hmap__sr" role="status"></span></div>`;
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);

@@ -9,9 +9,14 @@
      the plain controls, again after each page change of Astro's <ClientRouter />, and takes down the old page's
      pieces first (an element with transition:persist keeps its piece);
    - with locales, switches Gecko's built-in words to the page's <html lang> (Thai, Chinese, Russian);
-   - with theme, puts the saved light / dark choice on <html> before the first paint (no flash).
+   - with theme, puts the saved light / dark choice on <html> before the first paint (no flash);
+   - with csp, works under a strict Content-Security-Policy (style-src without 'unsafe-inline'): Gecko writes its
+     inline sizes and colours as data-gk-css attributes, and a small script in <head> applies them from the first paint;
+   - while you run astro dev, adds a "Gecko" app to Astro's dev toolbar (when @gecko-ui-kit/devtools is installed):
+     the pieces on the page with their options, accessibility checks, and motion controls.
    Runs in Node (astro.config); nothing here touches a browser. The browser part is ./client.js. */
 import { createRequire } from 'node:module';
+import { strictCspScript } from '@gecko-ui-kit/motion';
 import { fileURLToPath } from 'node:url';
 
 const CSS = {
@@ -35,15 +40,21 @@ const LANGS = ['th', 'zh', 'ru'];
  *   bind: true,         // hydrate's bind: true · 'idle' (wire plain controls in the first quiet moment) · false
  *   locales: [],        // ['th', 'zh', 'ru']: words for these languages, picked by each page's <html lang>
  *   theme: false,       // true or { storageKey: 'gecko' }: saved light / dark on <html> before the first paint
+ *   csp: false,         // true: strict Content-Security-Policy mode (style-src without 'unsafe-inline')
+ *   devtools: true,     // astro dev: a "Gecko" app in Astro's dev toolbar, if @gecko-ui-kit/devtools is installed
  * })
  */
 export default function gecko(options = {}) {
-  const o = { css: true, page: false, hydrate: true, bind: true, locales: [], theme: false, ...options };
+  const o = { css: true, page: false, hydrate: true, bind: true, locales: [], theme: false, csp: false, devtools: true, ...options };
   return {
     name: '@gecko-ui-kit/astro',
     hooks: {
-      'astro:config:setup': ({ config, injectScript, logger }) => {
+      'astro:config:setup': ({ config, command, injectScript, addDevToolbarApp, logger }) => {
         const has = installed(config.root);
+        // the panel of @gecko-ui-kit/devtools in Astro's dev toolbar, only while you run astro dev
+        if (o.devtools && command === 'dev' && addDevToolbarApp && has('@gecko-ui-kit/devtools')) {
+          addDevToolbarApp({ id: 'gecko-ui-kit', name: 'Gecko', icon: ICON, entrypoint: fileURLToPath(new URL('./toolbar.js', import.meta.url)) });
+        }
         // CSS: imported from the server side of every page, so Astro puts it in <head> and bundles it
         const wanted = o.css === false ? [] : Array.isArray(o.css) ? o.css : ['tokens', 'motion', 'components', 'overlays', 'shell'];
         const css = [...wanted, ...(o.page ? ['page'] : [])].filter((k) => {
@@ -54,6 +65,13 @@ export default function gecko(options = {}) {
 
         if (o.theme) injectScript('head-inline', themeScript(o.theme === true ? {} : o.theme));
 
+        // strict CSP: data-gk-css instead of style="…" while the server draws (island(), the components), and the
+        // watcher that applies it in <head>, before the body is read
+        if (o.csp) {
+          injectScript('page-ssr', `import { strictCsp } from '@gecko-ui-kit/motion';\nstrictCsp();`);
+          injectScript('head-inline', strictCspScript());
+        }
+
         if (o.hydrate) {
           const langs = (o.locales || []).filter((l) => LANGS.includes(l) || (logger.warn(`locales: Gecko has no words for "${l}" (it has ${LANGS.join(', ')})`), false));
           // per language, a loader of its words: a page only downloads the words of its own language
@@ -61,12 +79,14 @@ export default function gecko(options = {}) {
             const specs = WORD_PACKAGES.map((p) => `@gecko-ui-kit/${p}/locales/${l}.js`).filter(has);
             return `${l}: () => Promise.all([${specs.map((x) => `import(${JSON.stringify(x)})`).join(', ')}])`;
           }).filter((x) => !x.endsWith('([])'));
-          injectScript('page', `import { start } from '@gecko-ui-kit/astro/client';\nstart({ bind: ${JSON.stringify(o.bind)}, words: { ${words.join(', ')} } });`);
+          injectScript('page', `import { start } from '@gecko-ui-kit/astro/client';\nstart({ bind: ${JSON.stringify(o.bind)}, csp: ${!!o.csp}, words: { ${words.join(', ')} } });`);
         }
       },
     },
   };
 }
+
+const ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4 0 7 2.6 7 6.2 0 2.4-1.4 4-3.3 4.8L17 21l-5-3-5 3 1.3-7C6.4 13.2 5 11.6 5 9.2 5 5.6 8 3 12 3z"/><circle cx="9.5" cy="9" r="1"/><circle cx="14.5" cy="9" r="1"/></svg>';
 
 /** A tiny script for <head>: the saved theme on <html> before the page paints (motion's toggleTheme saves it). */
 export const themeScript = ({ storageKey = 'gecko' } = {}) =>

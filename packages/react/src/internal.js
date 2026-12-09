@@ -2,7 +2,32 @@
 /* Small helpers shared by the component files. Not part of the public API (index.js does not export this file),
    so they may change between versions. core.js builds on them too; this file imports only React, never core.js,
    so there is no import loop. Nothing here reads `document` or `window` while rendering. */
-import { createElement as h, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import { createElement, useEffect, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import { isStrictCsp, applyCss } from '@gecko-ui-kit/motion';
+
+/* Under a strict Content-Security-Policy (strictCsp() from @gecko-ui-kit/motion, called on the server and in the
+   browser) a style attribute in server HTML is blocked. There, h() writes an element's style as data-gk-css, which
+   motion's watcher applies through el.style, on the first render and on every update. */
+const UNITLESS = /^(opacity|zIndex|flex|flexGrow|flexShrink|order|lineHeight|fontWeight|zoom|scale|aspectRatio|gridRow|gridRowStart|gridRowEnd|gridColumn|gridColumnStart|gridColumnEnd|columnCount|orphans|widows|tabSize|fillOpacity|strokeOpacity|animationIterationCount)$/;
+/** A React style object as CSS text: camelCase → kebab-case, px after numbers where React adds it. */
+export const cssText = (st) => Object.entries(st || {})
+  .filter(([, v]) => v != null && v !== '' && typeof v !== 'boolean')
+  .map(([k, v]) => `${k.startsWith('--') ? k : k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`).replace(/^ms-/, '-ms-')}:${typeof v === 'number' && v !== 0 && !k.startsWith('--') && !UNITLESS.test(k) ? `${v}px` : v}`)
+  .join(';');
+/** React's createElement, with an element's style moved to data-gk-css in strict CSP mode. */
+export const h = (type, props, ...kids) => {
+  if (props?.style && typeof type === 'string' && isStrictCsp()) {
+    const { style, ...rest } = props;
+    // the watcher puts these styles on the element before React hydrates it: tell React that is expected. The ref
+    // applies them as React attaches the element, so code that measures it in a layout effect sees its size
+    const user = rest.ref;
+    props = {
+      ...rest, 'data-gk-css': cssText(style) || undefined, suppressHydrationWarning: true,
+      ref: (node) => { if (node) applyCss(node); if (typeof user === 'function') return user(node); if (user) user.current = node; },
+    };
+  }
+  return createElement(type, props, ...kids);
+};
 
 /** useLayoutEffect in the browser, useEffect on the server (no warning during server rendering). Re-exported by core. */
 export const useIsoLayoutEffect = typeof document !== 'undefined' ? useLayoutEffect : useEffect;

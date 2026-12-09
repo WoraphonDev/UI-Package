@@ -1,0 +1,22 @@
+---
+// The frame of every page. ClientRouter makes page changes smooth; Gecko wakes the new page's pieces by itself.
+import { ClientRouter } from 'astro:transitions';
+import '../styles/shop.css';
+const { title, description = 'Rent what you need, near you.' } = Astro.props;
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} · My shop</title>
+    <meta name="description" content={description} />
+    <ClientRouter />
+  </head>
+  <body>
+    <header class="shop-top">
+      <a class="shop-brand" href="/">My shop</a>
+      <nav><a href="/">Browse</a><a href="/about/">About</a></nav>
+    </header>
+    <main class="shop-main"><slot /></main>
+  </body>
+</html>

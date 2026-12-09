@@ -66,17 +66,27 @@ await esbuild.build({
 
 /* 3. server */
 globalThis.__geckoServer = true;
+// GECKO_STRICT_CSP=1: everything again in strict Content-Security-Policy mode (strictCsp() from motion, on the
+// server and in the page): styles go out as data-gk-css, and every check must still pass
+const STRICT = process.env.GECKO_STRICT_CSP === '1';
+if (STRICT) globalThis.__gkStrictCsp = true;
+const { strictCspScript } = await import(pathToFileURL(join(ROOT, 'packages/motion/src/csp.js')).href);
 const { renderAll } = await import(pathToFileURL(join(OUT, 'ssr.mjs')).href + '?t=' + Date.now());
 let rendered = await renderAll();
 if (only) rendered = rendered.filter((r) => r.name.includes(only));
 rendered.forEach((r) => r.problems.forEach((p) => bad(`server] [${r.name}`, p)));
 console.log(`server: ${rendered.length} fixtures drawn with renderToString`);
+if (STRICT) {   // what is still a style attribute: only the fixtures' own elements should be left
+  const left = rendered.flatMap((r) => [...r.html.matchAll(/<(\w+)[^>]*?\sstyle="([^"]*)"/g)].map((m) => `${r.name}: <${m[1]} style="${m[2].slice(0, 50)}">`));
+  console.log(`strict CSP: ${left.length} style attribute(s) left in the server HTML${left.length ? ':\n  ' + left.join('\n  ') : ''}`);
+}
 if (!rendered.length) { console.error(`No fixture matches "${only}"`); process.exit(2); }
 
 /* 4. browser */
 const escAttr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const page = (theme) => `<!doctype html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>gecko vue check</title>
+${STRICT ? `<script>globalThis.__gkStrictCsp = true; ${strictCspScript()}</script>` : ''}
 ${['tokens/style.css', 'motion/motion.css', 'components/style.css', 'overlays/style.css', 'shell/style.css'].map((c) => `<link rel="stylesheet" href="/packages/${c}">`).join('\n')}
 <style>body{padding:16px} section[data-fx]{display:none;max-width:100%} section[data-fx].gk-is-on{display:block}</style></head><body>
 ${rendered.map((r) => `<section data-fx="${escAttr(r.name)}">${r.html}</section>`).join('\n')}

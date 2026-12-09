@@ -8,7 +8,7 @@
    A missing value (null) leaves a gap. Screen readers get a summary, the full data as a hidden table,
    and each point read out as the crosshair moves. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { clamp, r2, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
@@ -344,7 +344,7 @@ export const lineChart = (el, opts = {}) => {
     if (!tip) return;
     const { vis, sum } = valuesAt(i);
     tip.innerHTML = `<b class="gk-lc__tl">${esc(labels[i])}</b>`
-      + vis.map((s) => `<span class="gk-lc__tr" style="--gk-c:${esc(s.color)}"><i></i><span>${esc(s.name)}</span><b>${esc(fmt(s.b[i]))}</b></span>`).join('')
+      + vis.map((s) => `<span class="gk-lc__tr"${styleAttr(`--gk-c:${esc(s.color)}`)}><i></i><span>${esc(s.name)}</span><b>${esc(fmt(s.b[i]))}</b></span>`).join('')
       + (o.stacked && vis.length > 1 ? `<span class="gk-lc__tr gk-lc__tt"><span>${esc(W.total)}</span><b>${esc(fmt(sum))}</b></span>` : '');
     tipW = tip.offsetWidth; tipH = tip.offsetHeight;
   };
@@ -393,7 +393,7 @@ export const lineChart = (el, opts = {}) => {
   };
   const paintLegend = () => {
     if (!legend) return;
-    legend.innerHTML = S.filter((s) => !s.leaving).map((s) => `<button type="button" class="gk-lc__key" aria-pressed="${s.on}" data-name="${esc(s.name)}" style="--gk-c:${esc(s.color)}"><i></i><span>${esc(s.name)}</span></button>`).join('');
+    legend.innerHTML = S.filter((s) => !s.leaving).map((s) => `<button type="button" class="gk-lc__key" aria-pressed="${s.on}" data-name="${esc(s.name)}"${styleAttr(`--gk-c:${esc(s.color)}`)}><i></i><span>${esc(s.name)}</span></button>`).join('');
   };
 
   /* ---------- changes: snapshot what is on screen, change the data, animate to it ---------- */

@@ -2,6 +2,42 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## 0.49.0 — 2026-12-09
+**Strict CSP, tests, a project starter and a dev panel.** Not on npm yet.
+- **Strict Content-Security-Policy** (`style-src` without `'unsafe-inline'`):
+  - `@gecko-ui-kit/motion` 0.15.0 has `strictCsp()`, `isStrictCsp()`, `styleAttr()`, `applyCss()` and `strictCspScript()`.
+    With `strictCsp()` on, Gecko writes its inline sizes and colours as `data-gk-css="…"` instead of `style="…"`.
+    The small script from `strictCspScript()` (put it in `<head>`, with your nonce) applies them through CSSOM, which a
+    CSP does not block. Without `strictCsp()` nothing changes.
+  - Every piece that wrote `style="…"` uses `styleAttr()` now: `@gecko-ui-kit/components` 0.37.0, `overlays` 0.15.1,
+    `icons` 0.6.1. A new check in `check:packages` fails on a `style="…"` written into HTML.
+  - `@gecko-ui-kit/react` / `vue` 0.16.0 follow it while they draw, on the server too. Their READMEs show the setup
+    with a nonce in Next.js and in Nuxt.
+  - `@gecko-ui-kit/astro` 0.2.0: `gecko({ csp: true })` with Astro's `security: { csp: true }`.
+  - `check:astro` builds its site a second time under a strict CSP and fails on any violation. The playground runs in
+    strict mode with `?csp`.
+- **New package `@gecko-ui-kit/testing` 0.1.0** for Vitest / Jest (jsdom):
+  - `setupGecko()` turns motion off and adds what jsdom lacks.
+  - `mount(html)` builds pieces the way an app does.
+  - `await settle()` waits until the pieces are built and every animation is at its end, with no ticking GSAP by
+    hand.
+  - `cleanup()` takes down what `mount()` put up.
+  - New check `npm run check:testing`.
+- **New package `@gecko-ui-kit/create-app` 0.1.0:** `npm create @gecko-ui-kit/app my-shop` makes a new project from a
+  template:
+  - `astro`: a storefront with item cards, item pages and a strict CSP;
+  - `next`: a back office with the app shell, a dashboard, an editable orders grid and settings;
+  - `vanilla`: a plain JavaScript dashboard with Vite.
+
+  New check `npm run check:create`: it makes all three, then builds and opens the Astro and vanilla ones.
+- **New package `@gecko-ui-kit/devtools` 0.1.0:** a "Gecko" panel for while you build.
+  - It lists the pieces on the page with their options and whether they are built.
+  - It checks accessibility: controls with no name, photos with no alt, fields with no label, faint text.
+  - It has motion off, slow motion and theme switches.
+  - In Astro it joins the dev toolbar by itself (`gecko({ devtools: false })` leaves it out). Elsewhere call
+    `devtools()`. `scan()` gives the same findings as data.
+- `@gecko-ui-kit/shell` 0.10.1: new sibling versions only.
+
 ## 0.48.0 — 2026-12-09
 **Gecko in Astro: `@gecko-ui-kit/astro`, one line in `astro.config`.** Not on npm yet.
 - New package `@gecko-ui-kit/astro` 0.1.0 (Astro 6 and 7):

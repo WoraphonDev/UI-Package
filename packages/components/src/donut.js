@@ -6,7 +6,7 @@
    of drawing again from zero: slices that stay change size, new ones grow out of their neighbour and
    ones that are gone shrink away. Gaps between slices keep parallel sides. Screen readers get each
    slice as an option ("Coffee: $2,480, 43%"), the data as a hidden table and the picked slice read out. */
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { r2, decimals, money, uid, autoColor, speak, takeOver, own } from './util.js';
 
@@ -57,11 +57,11 @@ export const donut = (el, opts = {}) => {
   const legendAt = o.legend === 'bottom' ? 'bottom' : o.legend ? 'right' : '';
   const centreOn = o.centre !== false;
 
-  el.innerHTML = `<div class="gk-dnt${legendAt ? ` gk-dnt--${legendAt}` : ''}" style="--gk-dnt-size:${SZ}px"><div class="gk-dnt__body">`
+  el.innerHTML = `<div class="gk-dnt${legendAt ? ` gk-dnt--${legendAt}` : ''}"${styleAttr(`--gk-dnt-size:${SZ}px`)}><div class="gk-dnt__body">`
     + `<div class="gk-dnt__ring"><svg class="gk-dnt__svg" viewBox="0 0 ${SZ} ${SZ}" width="${SZ}" height="${SZ}" xmlns="${NS}">`
     + `<circle class="gk-dnt__track" cx="${cx}" cy="${cx}" r="${r2((ro + ri) / 2)}" stroke-width="${r2(ro - ri)}" aria-hidden="true"/>`
     + `<g class="gk-dnt__slices" role="listbox" aria-label="${esc(name)}" aria-describedby="${base}-k"></g></svg>`
-    + (centreOn ? `<div class="gk-dnt__mid" aria-hidden="true" style="width:${r2(((ri * 2) / SZ) * 82)}%"><b class="gk-dnt__val"></b><span class="gk-dnt__lab"></span></div>` : '')
+    + (centreOn ? `<div class="gk-dnt__mid" aria-hidden="true"${styleAttr(`width:${r2(((ri * 2) / SZ) * 82)}%`)}><b class="gk-dnt__val"></b><span class="gk-dnt__lab"></span></div>` : '')
     + `</div>${legendAt ? '<ul class="gk-dnt__legend"></ul>' : ''}</div>`
     + `<span class="gk-dnt__sr" id="${base}-k">${esc(W.keys)}</span><table class="gk-dnt__sr"></table><span class="gk-dnt__sr" role="status"></span></div>`;
   const root = el.firstElementChild, $ = (s) => root.querySelector(s);
@@ -200,7 +200,7 @@ export const donut = (el, opts = {}) => {
   const paintLegend = () => {
     if (!legend) return;
     const had = legend.contains(document.activeElement) ? document.activeElement.dataset.label : null;
-    legend.innerHTML = list().map((s) => `<li><button type="button" class="gk-dnt__key" aria-pressed="false" data-label="${esc(s.label)}" aria-label="${esc(W.slice(s.label, fmt(s.value), pctText(s)))}" style="--gk-c:${esc(s.color)}">`
+    legend.innerHTML = list().map((s) => `<li><button type="button" class="gk-dnt__key" aria-pressed="false" data-label="${esc(s.label)}" aria-label="${esc(W.slice(s.label, fmt(s.value), pctText(s)))}"${styleAttr(`--gk-c:${esc(s.color)}`)}>`
       + `<i aria-hidden="true"></i><span class="gk-dnt__kl">${esc(s.label)}</span><span class="gk-dnt__kv">${esc(fmt(s.value))}</span><em>${esc(pctText(s))}</em></button></li>`).join('');
     if (had != null) legend.querySelector(`[data-label="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
   };

@@ -30,6 +30,18 @@ export const fine: MediaQueryList | { matches: false };
 export const ready: { v: boolean };
 /** Force reduced motion on / off (null = follow the OS). */
 export function reduceMotion(on: boolean | null): void;
+
+/** Strict Content-Security-Policy mode (style-src without 'unsafe-inline'): Gecko writes data-gk-css="…" instead of
+    style="…" and applies it through el.style. Call it before Gecko draws anything, on the server too. */
+export function strictCsp(on?: boolean): void;
+/** true in strict CSP mode. */
+export function isStrictCsp(): boolean;
+/** ' style="…"', or ' data-gk-css="…"' in strict CSP mode; text must already be escaped for an attribute. */
+export function styleAttr(text: string): string;
+/** Apply the data-gk-css inside root at once (otherwise done a moment after it is added). */
+export function applyCss(root?: ParentNode): void;
+/** The data-gk-css watcher as a script for <head> (with your CSP nonce or hash): sizes and colours from the first paint. */
+export function strictCspScript(): string;
 /** Play every animation faster / slower: speed(0.5) = half speed, speed(1) = normal. */
 export function speed(scale: number): void;
 

@@ -4,7 +4,7 @@
    rise into their place with a stagger, and the box grows or shrinks from the skeleton's height to
    the real height, so nothing below it jumps. loading(true) puts the placeholders back over the
    content at the same height. With reduced motion the sweep stops and everything swaps at once. */
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { clamp, takeOver, own } from './util.js';
 
@@ -14,7 +14,7 @@ const REPLACED = /^(IMG|VIDEO|CANVAS|SVG|INPUT|TEXTAREA|SELECT|BUTTON|IFRAME|PIC
 const W1 = [46, 38, 54, 42, 58, 35, 50];   // first (title) line widths, %
 const W2 = [84, 68, 76, 90, 62, 80, 72];   // other lines
 const int = (v, a, b, d) => { v = Math.round(+v); return Number.isFinite(v) ? clamp(v, a, b) : d; };
-const bar = (kind, w) => `<span class="gk-sk__b gk-sk__b--${kind}"${w ? ` style="--gk-w:${w}%"` : ''}></span>`;
+const bar = (kind, w) => `<span class="gk-sk__b gk-sk__b--${kind}"${w ? `${styleAttr(`--gk-w:${w}%`)}` : ''}></span>`;
 /** n lines; the first one is the stronger "title" line. */
 const lines = (n, i) => { let s = ''; for (let k = 0; k < n; k++) s += k === 0 ? bar('line gk-sk__b--strong', W1[(i + k) % 7]) : bar('line', W2[(i * 3 + k) % 7]); return s; };
 /** n lines of running text; the last one is shorter. */
@@ -39,7 +39,7 @@ const phInner = (look, o = {}) => {
         cs += r < 0 ? `<span class="gk-sk__cell">${bar('line gk-sk__b--head', c ? 44 : 30)}</span>`
           : `<span class="gk-sk__cell">${c === 0 && av ? bar('circle gk-sk__b--sm') : ''}${bar(c ? 'line' : 'line gk-sk__b--strong', c ? W2[(r + c) % 7] - 18 : W1[r % 7] + 22)}</span>`;
       }
-      s += `<div class="gk-sk__item gk-sk__tr${r < 0 ? ' gk-sk__tr--head' : ''}" style="${tpl}">${cs}</div>`;
+      s += `<div class="gk-sk__item gk-sk__tr${r < 0 ? ' gk-sk__tr--head' : ''}"${styleAttr(`${tpl}`)}>${cs}</div>`;
     }
     return `<div class="gk-sk__table">${s}</div>`;
   }
@@ -137,7 +137,7 @@ export const skeleton = (el, opts = {}) => {
   };
   const drawCustom = () => {
     const R = root.getBoundingClientRect(), out = [];
-    const add = (x, y, w, h, r) => { if (w >= 1 && h >= 1) out.push(`<span class="gk-sk__b gk-sk__item" style="left:${(x - R.left).toFixed(1)}px;top:${(y - R.top).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;border-radius:${r}"></span>`); };
+    const add = (x, y, w, h, r) => { if (w >= 1 && h >= 1) out.push(`<span class="gk-sk__b gk-sk__item"${styleAttr(`left:${(x - R.left).toFixed(1)}px;top:${(y - R.top).toFixed(1)}px;width:${w.toFixed(1)}px;height:${h.toFixed(1)}px;border-radius:${r}`)}></span>`); };
     shapes().forEach((n) => {
       const cs = getComputedStyle(n), kind = n.dataset.sk;
       if (kind !== 'box' && kind !== 'circle' && !n.children.length && n.textContent.trim() && !REPLACED.test(n.tagName)) {

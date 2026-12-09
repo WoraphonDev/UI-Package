@@ -12,6 +12,7 @@
   - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
   - no `const { a, b } = M;` on a namespace import (bundlers then keep the whole package; import { a, b } instead)
   - the split components CSS is complete and every piece file says what it needs (scripts/css-pieces.mjs)
+  - no package writes a style="…" attribute into HTML (blocked by a strict CSP; styleAttr() from motion instead)
   - @gecko-ui-kit/astro has an Astro component for every piece hydrate() knows (scripts/astro-wrappers.mjs)
   - hydrate() can build every components piece by name (scripts/check-hydrate.mjs)
   - a package with types declares every export of its index.js in its .d.ts, and nothing more
@@ -79,7 +80,7 @@ for (const [dir, pj] of Object.entries(pkgs)) {
     if (versionOf[name] && !fits(range, versionOf[name])) bad(where, `asks for ${name}@${range}, but that package is now ${versionOf[name]}`);
   }
 
-  for (const f of walk(base, new Set(['node_modules'])).filter((f) => f.endsWith('.js'))) {
+  for (const f of walk(base, new Set(['node_modules', 'templates'])).filter((f) => f.endsWith('.js'))) {
     const src = readFileSync(f, 'utf8'), rel = relative(ROOT, f);
     // `from` must follow a space, } or * (so a quoted 'from' option, e.g. anyProps('from', 'to'), is not read as an import)
     const re = /(?:^|\n)\s*(?:import|export)\s[^;]*?[\s}*]from\s*['"]([^'"]+)['"]|(?:^|\n)\s*import\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)/g;
@@ -96,6 +97,13 @@ for (const [dir, pj] of Object.entries(pkgs)) {
       const m = new RegExp(`^const \\{[^}]*\\} = ${ns};`, 'm').exec(src);
       if (m) bad(rel, `"${m[0]}" makes bundlers keep all of that package; write import { … } from it instead`);
     }
+    // strict CSP: a style="…" written into HTML is blocked there, so inline styles go through styleAttr() from motion
+    // (data-gk-css in strict mode). Emails are not web pages (mail apps need inline styles); icons and csp.js check
+    // the switch themselves.
+    if (!/components\/src\/email\.js$|motion\/src\/csp\.js$/.test(rel)) src.split('\n').forEach((line, i) => {
+      if (/^\s*(\*|\/\/|\/\*)/.test(line) || /__gkStrictCsp/.test(line)) return;
+      if (/\sstyle=\\?["'`$]/.test(line)) bad(`${rel}:${i + 1}`, 'writes a style="…" attribute, which a strict Content-Security-Policy blocks: use ${styleAttr(`…`)} from @gecko-ui-kit/motion (or a class)');
+    });
     try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
     catch (e) { bad(rel, `does not parse:\n    ${String(e.stderr).trim().split('\n').slice(0, 4).join('\n    ')}`); }
   }

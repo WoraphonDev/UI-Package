@@ -8,7 +8,7 @@
    Arrow keys move a focused bar, Shift + arrows change its length.
    A row's icon is an icon name ('bike') or SVG markup you trust: markup is put in as it is, never escaped. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale, styleAttr } from '@gecko-ui-kit/motion';
 import { icon, ICONS } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { DAY, clamp, speak, takeOver, own } from './util.js';
@@ -74,7 +74,7 @@ export const timeline = (el, opts = {}) => {
   let drag = null, eatClick = false;
 
   const vars = [o.dayWidth && `--gk-tl-day:${o.dayWidth}px`, o.rowHeight && `--gk-tl-row:${o.rowHeight}px`, o.labelWidth && `--gk-tl-label:${o.labelWidth}px`].filter(Boolean).join(';');
-  el.innerHTML = `<div class="gk-tl${o.edit ? '' : ' gk-tl--readonly'}" role="region" aria-label="${esc(o.title)}" style="${vars}"><div class="gk-tl__scroll"><div class="gk-tl__grid"></div></div><div class="gk-tl__sr" role="status"></div></div>`;
+  el.innerHTML = `<div class="gk-tl${o.edit ? '' : ' gk-tl--readonly'}" role="region" aria-label="${esc(o.title)}"${styleAttr(`${vars}`)}><div class="gk-tl__scroll"><div class="gk-tl__grid"></div></div><div class="gk-tl__sr" role="status"></div></div>`;
   const root = el.firstElementChild, scroller = root.querySelector('.gk-tl__scroll'), grid = root.querySelector('.gk-tl__grid'), sr = root.querySelector('.gk-tl__sr');
   const say = (t) => speak(sr, t);
   const dayW = () => parseFloat(getComputedStyle(root).getPropertyValue('--gk-tl-day')) || 56;

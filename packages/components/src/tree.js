@@ -5,7 +5,7 @@
    A branch can load its children the first time it opens. filter(text) keeps the matches and the
    branches that lead to them. Full keyboard support (the ARIA tree pattern) with type-to-jump. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
@@ -44,7 +44,7 @@ export const tree = (el, opts = {}) => {
   const base = `gk-tv${++uid}`;
   let seq = 0;
 
-  el.innerHTML = `<div class="gk-tv${o.lines ? ' gk-tv--lines' : ''}${o.checkable ? ' gk-tv--check' : ''}${multi ? ' gk-tv--multi' : ''}"${o.indent != null ? ` style="--gk-tv-indent:${+o.indent}px"` : ''}>`
+  el.innerHTML = `<div class="gk-tv${o.lines ? ' gk-tv--lines' : ''}${o.checkable ? ' gk-tv--check' : ''}${multi ? ' gk-tv--multi' : ''}"${o.indent != null ? `${styleAttr(`--gk-tv-indent:${+o.indent}px`)}` : ''}>`
     + `${single ? '<span class="gk-tv__pill" aria-hidden="true"></span>' : ''}`
     + `<ul class="gk-tv__list" role="tree" aria-label="${esc(o.label || W.label)}"${multi ? ' aria-multiselectable="true"' : ''}></ul>`
     + '<span class="gk-tv__sr" role="status"></span></div>';
@@ -60,7 +60,7 @@ export const tree = (el, opts = {}) => {
     if (branch(n) && n.open) return it.iconOpen ?? it.icon ?? (o.icons ? 'folderOpen' : null);
     return it.icon ?? (o.icons ? (branch(n) ? 'folder' : 'file') : null);
   };
-  const rowHtml = (n) => `<div class="gk-tv__row" style="--gk-d:${n.depth}">`
+  const rowHtml = (n) => `<div class="gk-tv__row"${styleAttr(`--gk-d:${n.depth}`)}>`
     + `<span class="gk-tv__tw">${branch(n) ? icon('chevR') : ''}</span>`
     + `${o.checkable ? `<span class="gk-check gk-tv__ck" aria-checked="false" aria-hidden="true">${icon('check')}</span>` : ''}`
     + `<span class="gk-tv__ic"></span><span class="gk-tv__lb">${esc(n.label)}</span>`

@@ -9,7 +9,7 @@
    left" over a bar that fills, and optional buttons (Pause / Resume, Extend). update() changes it all in
    place: numbers count from where they were and the chart morphs. With reduced motion it just shows. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { spinner } from './spinner.js';
@@ -188,7 +188,7 @@ export const adStats = (el, opts = {}) => {
     svg.setAttribute('viewBox', `0 0 ${dims.w} ${dims.h}`);
     const bars = o.clicksAs === 'line' ? `<path class="gk-ads__cline" d="${P.cline}" pathLength="1"/>`
       : `<g class="gk-ads__bars">${rows.map((r, i) => { const y = G.yC(+r.clicks || 0); return `<rect x="${(G.x(i) - G.bw / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${G.bw.toFixed(1)}" height="${Math.max(0, G.base - y).toFixed(1)}" rx="${Math.min(3, G.bw / 2).toFixed(1)}"/>`; }).join('')}</g>`;
-    svg.innerHTML = `<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--gk-ads-c);stop-opacity:.28"/><stop offset="1" style="stop-color:var(--gk-ads-c);stop-opacity:0"/></linearGradient></defs>`
+    svg.innerHTML = `<defs><linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1"><stop offset="0"${styleAttr(`stop-color:var(--gk-ads-c);stop-opacity:.28`)}/><stop offset="1"${styleAttr(`stop-color:var(--gk-ads-c);stop-opacity:0`)}/></linearGradient></defs>`
       + `<line class="gk-ads__base" x1="${PAD.l}" x2="${dims.w - PAD.r}" y1="${G.base}" y2="${G.base}"/>`
       + `${bars}<path class="gk-ads__area" d="${P.area}" fill="url(#${gradId})"/><path class="gk-ads__line" d="${P.line}" pathLength="1"/>`
       + `<line class="gk-ads__guide" y1="${PAD.t - 6}" y2="${G.base}"/><circle class="gk-ads__dot" r="4.5"/><circle class="gk-ads__cdot" r="3.5"/>`;

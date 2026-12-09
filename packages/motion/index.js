@@ -1,6 +1,7 @@
 /* @gecko-ui-kit/motion — every animation helper. Needs GSAP 3 (peer dependency). */
 export { g, gsap, speed } from './src/core.js';
 export { RM, D, $$, esc, fine, ready, reduceMotion } from './src/util.js';
+export { strictCsp, isStrictCsp, styleAttr, applyCss, strictCspScript } from './src/csp.js';
 /** Shared words: setLocale('th', dict…) switches every piece's built-in text; getLocale, addWords, wordsFor, onLocale, localized. See src/locale.js. */
 export { setLocale, getLocale, addWords, wordsFor, onLocale, localized } from './src/locale.js';
 export { split, title, retitle } from './src/text.js';

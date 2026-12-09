@@ -5,7 +5,7 @@
    On first paint the rows on screen rise in with a short stagger. scrollTo() glides to any row.
    With selectable: true it is a listbox: ↑ ↓ PageUp PageDown Home End move the active row (the
    highlight slides to it and it is kept in view), Enter or Space picks it. */
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
@@ -45,7 +45,7 @@ export const virtualList = (el, opts = {}) => {
   const base = `gk-vl${++uid}`;
   const css = [o.height != null ? `--gk-vl-h:${typeof o.height === 'number' ? `${o.height}px` : o.height}` : '', auto ? '' : `--gk-vl-row:${fixed}px`].filter(Boolean).join(';');
 
-  el.innerHTML = `<div class="gk-vl${auto ? ' gk-vl--auto' : ''}${sel ? ' gk-vl--select' : ''}"${css ? ` style="${css}"` : ''}>`
+  el.innerHTML = `<div class="gk-vl${auto ? ' gk-vl--auto' : ''}${sel ? ' gk-vl--select' : ''}"${css ? `${styleAttr(`${css}`)}` : ''}>`
     + `<div class="gk-vl__vp" tabindex="0" role="${sel ? 'listbox' : 'list'}" aria-label="${esc(o.label || W.label)}">`
     + `<div class="gk-vl__sizer">${sel ? '<span class="gk-vl__hl" aria-hidden="true"></span>' : ''}</div></div>`
     + `<div class="gk-vl__empty" hidden><span>${icon('search')}</span><b></b></div>`

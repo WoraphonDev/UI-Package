@@ -10,7 +10,7 @@
    - Layouts: 'grid' (photo on top) and 'row' (photo on the left, for lists).
    The card lifts a little under a mouse. With reduced motion photos jump instead of gliding and nothing lifts.
    listingCard() writes the HTML; bindListing() wires one card; bindAll(root) wires every .gk-lst inside root. */
-import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { imgSrc } from './img.js';
@@ -82,7 +82,7 @@ export const listingCard = (opts = {}) => {
       : `<span class="gk-lst__slide" aria-hidden="true">${img}</span>`;
   };
   const many = photos.length > 1;
-  const media = `<div class="gk-lst__media"${opts.ratio ? ` style="--gk-lst-ratio:${esc(opts.ratio)}"` : ''}>`
+  const media = `<div class="gk-lst__media"${opts.ratio ? `${styleAttr(`--gk-lst-ratio:${esc(opts.ratio)}`)}` : ''}>`
     + `<div class="gk-lst__track">${photos.length ? photos.map(slide).join('') : `<span class="gk-lst__slide gk-lst__slide--none" aria-hidden="true">${icon('image')}</span>`}</div>`
     + (many ? `<button type="button" class="gk-lst__nav gk-lst__nav--prev" aria-label="${esc(W.prev)}" hidden>${icon('chevL')}</button>`
       + `<button type="button" class="gk-lst__nav gk-lst__nav--next" aria-label="${esc(W.next)}">${icon('chevR')}</button>`
@@ -94,7 +94,7 @@ export const listingCard = (opts = {}) => {
     ? `<a class="gk-lst__link" href="${esc(href)}">${esc(title)}</a>`
     : `<button type="button" class="gk-lst__link">${esc(title)}</button>`;
   const rating = hasRating
-    ? `<span class="gk-lst__rating" role="img" aria-label="${esc(W.rated(r, n))}"><span class="gk-lst__stars" style="--gk-f:${Math.min(100, (r / 5) * 100).toFixed(1)}%">${stars()}<span class="gk-lst__fill">${stars()}</span></span>`
+    ? `<span class="gk-lst__rating" role="img" aria-label="${esc(W.rated(r, n))}"><span class="gk-lst__stars"${styleAttr(`--gk-f:${Math.min(100, (r / 5) * 100).toFixed(1)}%`)}>${stars()}<span class="gk-lst__fill">${stars()}</span></span>`
       + `<b aria-hidden="true">${esc(r.toFixed(Math.abs(Math.round(r * 10) - r * 10) > 1e-9 ? 2 : 1))}</b>${n ? `<span aria-hidden="true">${esc(W.reviews(fmtCount(n)))}</span>` : ''}</span>`
     : (n === 0 && opts.rating !== null ? `<span class="gk-lst__new">${esc(W.new)}</span>` : '');
   const place = opts.location || dist

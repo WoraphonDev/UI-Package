@@ -5,7 +5,7 @@
    rest of the list dims and trying for more gives a small shake. Works fully from the keyboard:
    arrows, Enter, Escape, and Left/Right to walk along the chips. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av } from './core.js';
 import { fold, uid, HUES, flipMove, speak, takeOver, own } from './util.js';
@@ -73,7 +73,7 @@ export const multiSelect = (el, opts = {}) => {
   const lead = (x, size) => {
     const p = person(x);
     if (p) return av({ ...p, tone: toneOf(x) }, size);
-    if (x.color) return `<i class="gk-ms__dot" style="--gk-c:var(--gk-hue-${esc(x.color)}, ${esc(x.color)})"></i>`;
+    if (x.color) return `<i class="gk-ms__dot"${styleAttr(`--gk-c:var(--gk-hue-${esc(x.color)}, ${esc(x.color)})`)}></i>`;
     if (x.icon) return icon(x.icon);
     return '';
   };

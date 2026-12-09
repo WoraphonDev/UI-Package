@@ -37,13 +37,18 @@
       "@gecko-ui-kit/motion": "../packages/motion/index.js",
       "@gecko-ui-kit/components": "../packages/components/index.js",
       "@gecko-ui-kit/overlays": "../packages/overlays/index.js",
-      "@gecko-ui-kit/shell": "../packages/shell/index.js"
+      "@gecko-ui-kit/shell": "../packages/shell/index.js",
+      "@gecko-ui-kit/devtools": "../packages/devtools/index.js"
     }
   }
   </script>
 </head>
 <body>
   <div id="app"></div>
+  <!-- ?csp in the address: the playground in strict Content-Security-Policy mode (Gecko writes data-gk-css, not style="…") -->
+  <script type="module">import { strictCsp } from '@gecko-ui-kit/motion'; if (new URLSearchParams(location.search).has('csp')) strictCsp();</script>
   <script type="module" src="./main.js"></script>
+  <!-- ?devtools in the address: the Gecko dev panel (pieces, accessibility checks, motion) in the corner -->
+  <script type="module">if (new URLSearchParams(location.search).has('devtools')) import('@gecko-ui-kit/devtools').then((d) => d.devtools());</script>
 </body>
 </html>

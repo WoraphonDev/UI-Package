@@ -9,7 +9,7 @@
    Sizes: leaderboard 728×90 (a 320×100 mobile banner when the space is narrow), rectangle 300×250, skyscraper
    300×600, billboard 970×250 (fluid when narrow), infeed (a card the size of the listing cards beside it), or
    { w, h }. With reduced motion there is no shimmer sweep and the ad simply appears. */
-import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { imgSrc } from './img.js';
@@ -54,7 +54,7 @@ export const adSlot = (el, opts = {}) => {
     const kind = sizeOf(o.size);
     const [w, h] = kind === 'custom' ? [+o.size.w || 300, +o.size.h || 250] : SIZES[kind] || [0, 0];
     const tag = o.label === false ? '' : typeof o.label === 'string' ? o.label : kind === 'infeed' ? W.sponsored : W.ad;
-    const style = kind === 'custom' ? ` style="--gk-ad-w:${w}px;--gk-ad-cr:${w}/${h}"` : '';
+    const style = kind === 'custom' ? `${styleAttr(`--gk-ad-w:${w}px;--gk-ad-cr:${w}/${h}`)}` : '';
     el.innerHTML = `<div class="gk-ad gk-ad--${kind}" data-size="${esc(kind)}"${style}>`
       + '<div class="gk-ad__box">'
       + `<div class="gk-ad__ph" aria-hidden="true">${kind === 'infeed' ? '<span class="gk-ad__ph-media"></span><span class="gk-ad__ph-line"></span><span class="gk-ad__ph-line gk-ad__ph-line--s"></span>' : ''}</div>`

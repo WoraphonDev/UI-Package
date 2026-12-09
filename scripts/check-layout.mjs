@@ -11,6 +11,7 @@
     npm run check:layout -- --base main~3       compare with another commit
     npm run check:layout -- buttons             only pages whose route contains "buttons"
 
+  LAYOUT_AFTER_QUERY=csp opens the "after" pages with ?csp (strict CSP mode) to compare that mode with the normal one.
   LAYOUT_FORCE=1 compares even when nothing changed (a run against itself must find nothing: shows the check is steady).
   On GitHub the workflow sets LAYOUT_BASE to the commit before the push (or the pull request's base).
 
@@ -35,6 +36,9 @@ const baseArg = args.indexOf('--base');
 const BASE_REF = (baseArg >= 0 ? args[baseArg + 1] : process.env.LAYOUT_BASE) || 'HEAD';
 const only = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--base');
 const WORKERS = Number(process.env.LAYOUT_WORKERS || process.env.CHECK_WORKERS || 2);   // pages side by side (GitHub uses 4)
+// LAYOUT_AFTER_QUERY=csp: the "after" pages open with ?csp (the playground in strict CSP mode), to compare a mode
+// with the normal pages (with LAYOUT_FORCE=1 when nothing else changed)
+const AFTER_Q = process.env.LAYOUT_AFTER_QUERY ? `${process.env.LAYOUT_AFTER_QUERY}&` : '';
 const TOL = 2;                                   // px a box may differ before it counts as moved
 const REPORT = join(ROOT, '.layout-report');
 const PATHS = ['packages', 'playground'];
@@ -113,7 +117,7 @@ let loads = 0;
 const LOAD_FAILED = 'load failed';
 async function open(page, srv, r) {
   for (let tries = 2; ; tries--) {             // a slow network (GSAP comes from a CDN) gets one more go
-    try { await page.goto(`${url(srv)}?l=${++loads}${r.hash}`, { waitUntil: 'load', timeout: 45000 }); break; }
+    try { await page.goto(`${url(srv)}?${srv === newSrv ? AFTER_Q : ''}l=${++loads}${r.hash}`, { waitUntil: 'load', timeout: 45000 }); break; }
     catch (e) { if (tries <= 1) return LOAD_FAILED; }
   }
   try {

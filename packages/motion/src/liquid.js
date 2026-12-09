@@ -6,6 +6,7 @@
    The active icon rides up into the bubble and turns white. */
 import { g } from './core.js';
 import { RM, $$, esc } from './util.js';
+import { styleAttr } from './csp.js';
 
 let uid = 0;
 /**
@@ -20,7 +21,7 @@ export const liquidBar = (items, { active = 0, label = 'Main', labels = true, go
     return `<${tag} class="gk-lq__tab${i === active ? ' gk-is-on' : ''}" ${attrs}${i === active ? ' aria-current="page"' : ''}><span class="gk-lq__ic" aria-hidden="true">${it.icon || ''}</span><span class="gk-lq__lb">${esc(it.label)}</span></${tag}>`;
   }).join('');
   const cls = ['gk-lq', labels ? '' : 'gk-lq--icons', goo ? '' : 'gk-lq--plain'].filter(Boolean).join(' ');
-  return `<nav class="${cls}" aria-label="${esc(label)}" style="--gk-lq-goo: url(#${id})">`
+  return `<nav class="${cls}" aria-label="${esc(label)}"${styleAttr(`--gk-lq-goo: url(#${id})`)}>`
     + `<svg class="gk-lq__defs" width="0" height="0" aria-hidden="true" focusable="false"><filter id="${id}" x="-10%" y="-90%" width="120%" height="280%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -11"/></filter></svg>`
     + '<span class="gk-lq__goo" aria-hidden="true"><span class="gk-lq__body"></span><span class="gk-lq__drop"></span><span class="gk-lq__drop"></span><span class="gk-lq__bub"></span></span>'
     + `<span class="gk-lq__dot" aria-hidden="true"></span>${tabs}</nav>`;

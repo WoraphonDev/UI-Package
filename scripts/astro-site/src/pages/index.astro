@@ -1,7 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
-import { Carousel, Pagination, Rating, Countdown } from '@gecko-ui-kit/astro/components';
-import { sw } from '@gecko-ui-kit/components';
+import { Carousel, Pagination, Rating, Countdown, Gauge } from '@gecko-ui-kit/astro/components';
+import { sw, ring } from '@gecko-ui-kit/components';
+import { icon } from '@gecko-ui-kit/icons';
 ---
 <Base title="Home">
   <Countdown slot="kept" id="clock" to="2099-01-01T00:00:00Z" />
@@ -14,4 +15,6 @@ import { sw } from '@gecko-ui-kit/components';
   <Pagination id="pages" total={240} pageSize={10} page={3} />
   <Rating id="stars" value={4} when="visible" />
   <Fragment set:html={sw(true, 'Alerts')} />
+  <Gauge id="speed" value={62} size={180} />
+  <p id="marks"><Fragment set:html={ring(0.5, 72)} /><Fragment set:html={icon('sparkle', '', { size: 30 })} /></p>
 </Base>

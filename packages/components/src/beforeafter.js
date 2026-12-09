@@ -7,7 +7,7 @@
    handle squeezes a little while held, and the “Before” / “After” tags step aside when the divider
    comes close. With hint: true it sweeps once to each side when it first scrolls into view, so
    people see it can move. With reduced motion the divider jumps and there is no sweep. */
-import { g, RM, $$, fine, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, fine, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { clamp } from './util.js';
@@ -43,7 +43,7 @@ export const beforeAfter = (el, opts = {}) => {
   const take = (v, i) => (v == null ? own[i] || null : v);
   const parts = [take(o.before, 0), take(o.after, 1)];
 
-  el.innerHTML = `<div class="gk-ba${o.ratio ? '' : ' gk-ba--auto'}"${o.ratio ? ` style="aspect-ratio:${esc(String(o.ratio).replace(/[^\d./ ]/g, ''))}"` : ''}>`
+  el.innerHTML = `<div class="gk-ba${o.ratio ? '' : ' gk-ba--auto'}"${o.ratio ? `${styleAttr(`aspect-ratio:${esc(String(o.ratio).replace(/[^\d./ ]/g, ''))}`)}` : ''}>`
     + '<div class="gk-ba__pane gk-ba__after"></div><div class="gk-ba__pane gk-ba__before"></div>'
     + (o.labels ? `<span class="gk-ba__tag gk-ba__tag--before" aria-hidden="true">${esc(W.before)}</span><span class="gk-ba__tag gk-ba__tag--after" aria-hidden="true">${esc(W.after)}</span>` : '')
     + `<div class="gk-ba__handle" role="slider" tabindex="0" aria-label="${esc(W.label)}" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="100">`

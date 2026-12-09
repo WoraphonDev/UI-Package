@@ -3,7 +3,7 @@
    so Esc / closeTop() always closes the newest one. */
 import { icon } from '@gecko-ui-kit/icons';
 import * as M from '@gecko-ui-kit/motion';
-import { g, D, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, D, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { bindAll, animateBits, empty, esc, enhance } from '@gecko-ui-kit/components';
 
 import { stack, lockScroll, host, trapTab } from './src/layers.js';
@@ -124,7 +124,7 @@ export function dropdown(sel, { size = '' } = {}) {
   const open = () => {
     if (sel.disabled || (layer && !layer.closing)) return;
     const w = btn.offsetWidth;
-    layer = popover(btn, `<div class="gk-dd__list" role="listbox" aria-label="${esc(label())}"><div class="gk-dd__in" style="min-width:${Math.max(120, w - 14)}px"><span class="gk-dd__sel"></span>${rowsHTML()}</div></div>`, {
+    layer = popover(btn, `<div class="gk-dd__list" role="listbox" aria-label="${esc(label())}"><div class="gk-dd__in"${styleAttr(`min-width:${Math.max(120, w - 14)}px`)}><span class="gk-dd__sel"></span>${rowsHTML()}</div></div>`, {
       className: 'gk-pop--dd', label: label(),
       onMount: (el, close) => {
         const list = el.querySelector('.gk-dd__list'), ind = el.querySelector('.gk-dd__sel');

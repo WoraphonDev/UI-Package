@@ -9,7 +9,7 @@
    staying put on the left. Keyboard: Tab to a bar, arrows move it a day, Shift + arrows change its end.
    On a phone a sideways drag on a bar moves it, an up-and-down swipe still scrolls the page.
    With reduced motion bars and arrows jump to their new place. */
-import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { clamp, given, uid, DAY, toN, toS, dayParts, speak, takeOver, own } from './util.js';
 
@@ -114,14 +114,14 @@ export const gantt = (el, opts = {}) => {
     return out.filter((x) => x.list.length);
   };
   const barHTML = (t) => {
-    const c = t.color ? ` style="--gk-gt-c:${esc(t.color)}"` : '';
+    const c = t.color ? `${styleAttr(`--gk-gt-c:${esc(t.color)}`)}` : '';
     const lock = o.readOnly ? '' : ` aria-describedby="${hintId}"`;
     if (t.ms) return `<button type="button" class="gk-gt__bar gk-gt__bar--ms" data-id="${esc(t.id)}"${c}${lock} aria-label="${esc(labelOf(t))}"><span class="gk-gt__gem" aria-hidden="true"></span><span class="gk-gt__txt" aria-hidden="true">${esc(t.name ?? '')}</span></button>`;
     return `<button type="button" class="gk-gt__bar" data-id="${esc(t.id)}"${c}${lock} aria-label="${esc(labelOf(t))}">`
-      + `<span class="gk-gt__fill" style="width:${t.progress}%" aria-hidden="true"></span><span class="gk-gt__txt" aria-hidden="true">${esc(t.name ?? '')}</span>`
+      + `<span class="gk-gt__fill"${styleAttr(`width:${t.progress}%`)} aria-hidden="true"></span><span class="gk-gt__txt" aria-hidden="true">${esc(t.name ?? '')}</span>`
       + (o.readOnly ? '' : '<span class="gk-gt__grip gk-gt__grip--s" aria-hidden="true"></span><span class="gk-gt__grip gk-gt__grip--e" aria-hidden="true"></span>') + '</button>';
   };
-  const rowHTML = (t) => `<div class="gk-gt__row" data-row="${esc(t.id)}"><div class="gk-gt__label"><i class="gk-gt__dot${t.ms ? ' gk-gt__dot--ms' : ''}"${t.color ? ` style="--gk-gt-c:${esc(t.color)}"` : ''}></i><span class="gk-gt__name"><b>${esc(t.name ?? '')}</b><small>${esc(subOf(t))}</small></span></div><div class="gk-gt__lane">${barHTML(t)}</div></div>`;
+  const rowHTML = (t) => `<div class="gk-gt__row" data-row="${esc(t.id)}"><div class="gk-gt__label"><i class="gk-gt__dot${t.ms ? ' gk-gt__dot--ms' : ''}"${t.color ? `${styleAttr(`--gk-gt-c:${esc(t.color)}`)}` : ''}></i><span class="gk-gt__name"><b>${esc(t.name ?? '')}</b><small>${esc(subOf(t))}</small></span></div><div class="gk-gt__lane">${barHTML(t)}</div></div>`;
 
   const render = (intro = false) => {
     [from, to] = range();
@@ -136,7 +136,7 @@ export const gantt = (el, opts = {}) => {
     let weeks = '', k = 0;
     while (k < N) {
       const a = from + k, len = Math.min(7 - wd(a), N - k), b = a + len - 1;
-      weeks += `<div class="gk-gt__week" style="--gk-n:${len}"><span>${len >= 3 ? esc(weekLabel(a, b)) : ''}</span></div>`;
+      weeks += `<div class="gk-gt__week"${styleAttr(`--gk-n:${len}`)}><span>${len >= 3 ? esc(weekLabel(a, b)) : ''}</span></div>`;
       k += len;
     }
     const cells = Array.from({ length: N }, (_, i) => from + i);
@@ -146,7 +146,7 @@ export const gantt = (el, opts = {}) => {
       + `<div class="gk-gt__axis"><div class="gk-gt__weeks">${weeks}</div><div class="gk-gt__days">${cells.map((n) => `<div class="gk-gt__day${cls(n)}"${n === td ? ' aria-current="date"' : ''}><small>${esc(fmt(n, { weekday: 'narrow' }))}</small><b>${fmt(n, { day: 'numeric' })}</b></div>`).join('')}</div></div></div>`
       + `<div class="gk-gt__body"><div class="gk-gt__cols" aria-hidden="true">${cells.map((n) => `<i class="gk-gt__col${cls(n)}"></i>`).join('')}</div>`
       + `<svg class="gk-gt__links" aria-hidden="true" focusable="false"></svg>`
-      + (Number.isNaN(td) || td < from || td > to ? '' : `<i class="gk-gt__now" style="--gk-k:${td - from}" title="${esc(W.today)}"></i>`)
+      + (Number.isNaN(td) || td < from || td > to ? '' : `<i class="gk-gt__now"${styleAttr(`--gk-k:${td - from}`)} title="${esc(W.today)}"></i>`)
       + rows + '<div class="gk-gt__tip" hidden></div></div>';
     body = grid.querySelector('.gk-gt__body'); svg = body.querySelector('.gk-gt__links'); tip = body.querySelector('.gk-gt__tip');
     view = new Map(tasks.map((t) => [t.id, { s: t.s, e: t.e }]));

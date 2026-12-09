@@ -8,7 +8,7 @@
    For screen readers the bars are one role="progressbar" whose text says "Step 2 of 4"; it is
    updated when the step changes, not on every frame. With reduced motion the bars still fill over
    time (that is the information), but nothing rolls or springs. */
-import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { clamp, fill, takeOver, own } from './util.js';
@@ -63,7 +63,7 @@ export const segProgress = (el, opts = {}) => {
   const build = () => {
     const n = total(), withToggle = o.toggle ?? timed();
     const toggleHTML = () => `<button type="button" class="gk-sgp__toggle" aria-label="${esc(W.pause)}">${icon('pause')}${icon('play')}</button>`;
-    el.innerHTML = `<div class="gk-sgp${!o.label && withToggle ? ' gk-sgp--inline' : ''}${o.look === 'media' ? ' gk-sgp--media' : ''}${o.size ? ` gk-sgp--${esc(o.size)}` : ''}${o.jump ? ' gk-sgp--jump' : ''}" style="--gk-sgp-n:${n}">`
+    el.innerHTML = `<div class="gk-sgp${!o.label && withToggle ? ' gk-sgp--inline' : ''}${o.look === 'media' ? ' gk-sgp--media' : ''}${o.size ? ` gk-sgp--${esc(o.size)}` : ''}${o.jump ? ' gk-sgp--jump' : ''}"${styleAttr(`--gk-sgp-n:${n}`)}>`
       + (o.label ? `<div class="gk-sgp__top">${labelHTML()}${withToggle ? toggleHTML() : ''}</div>` : '')
       + '<div class="gk-sgp__bar">'
       + `<div class="gk-sgp__track" role="progressbar" aria-label="${esc(W.label)}" aria-valuemin="0" aria-valuemax="100">`

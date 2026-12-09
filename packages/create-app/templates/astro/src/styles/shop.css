@@ -1,0 +1,14 @@
+/* Your own styles: plain CSS here always wins over Gecko's (Gecko sits in @layer gecko). */
+body { margin: 0; }
+.shop-top { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--gk-line); }
+.shop-top nav { display: flex; gap: 16px; }
+.shop-top a { color: inherit; text-decoration: none; }
+.shop-brand { font-weight: 700; }
+.shop-main h1 { margin: 0 0 18px; }
+.shop-main { max-width: 1100px; margin: 0 auto; padding: 24px 20px 64px; }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+.shop-item { display: grid; gap: 24px; grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr); align-items: start; }
+.shop-item .slide { aspect-ratio: 4 / 3; border-radius: 14px; overflow: hidden; }
+.shop-item .slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.shop-book { display: grid; gap: 14px; }
+@media (max-width: 760px) { .shop-item { grid-template-columns: 1fr; } }

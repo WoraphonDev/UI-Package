@@ -9,7 +9,7 @@
    no), the button goes back to how it was and gives a small shake. likeBtn() writes the HTML; likeButton()
    wires one up; bindAll(root) wires every .gk-lk button inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { money, toColor } from './util.js';
 
@@ -45,7 +45,7 @@ export const likeBtn = (opts = {}) => {
   const bits = '<i></i>'.repeat(kind === 'bookmark' ? 4 : 8);
   return `<button type="button" class="gk-lk gk-lk--${kind}${opts.iconOnly ? ' gk-lk--icon' : ''}${opts.size ? ` gk-lk--${esc(opts.size)}` : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}"`
     + ` aria-pressed="${pressed}" data-kind="${kind}" data-label="${esc(label)}"${onLabel ? ` data-on-label="${esc(onLabel)}"` : ''}${hasCount ? ` data-count="${count}"` : ''}`
-    + `${c ? ` style="--gk-lk-c:${esc(c)}"` : ''}${name}${opts.attrs ? ' ' + opts.attrs : ''}>`
+    + `${c ? `${styleAttr(`--gk-lk-c:${esc(c)}`)}` : ''}${name}${opts.attrs ? ' ' + opts.attrs : ''}>`
     + `<span class="gk-lk__icon" aria-hidden="true">${kind === 'bookmark' ? '' : '<span class="gk-lk__ring"></span>'}<span class="gk-lk__bits">${bits}</span>`
     + `<span class="gk-lk__glyph"><span class="gk-lk__line">${svg(kind)}</span><span class="gk-lk__solid">${svg(kind)}</span></span></span>`
     + (opts.iconOnly ? '' : `${swap ? `<span class="gk-lk__sr">${esc(label)}</span>` : ''}<span class="gk-lk__label"${swap ? ' aria-hidden="true"' : ''}>${esc(pressed && swap ? onLabel : label)}</span>`

@@ -461,7 +461,7 @@ export const SwipeActions = defineComponent({
 const KB_PROPS = { ...anyProps('columns', 'cards', 'render', 'canDrop', 'words'), strictLimit: B, onMove: Function, onOpen: Function, onAdd: Function };
 const KanbanInner = mounted('Kanban', (el, o) => {
   const opts = without(o, ['report', 'teleport']);
-  if (o.teleport) opts.render = (c) => `<div class="gk-kb__r" data-kb-r="${C.esc(String(c.id))}" style="display:contents"></div>`;
+  if (o.teleport) opts.render = (c) => `<div class="gk-kb__r" data-kb-r="${C.esc(String(c.id))}"></div>`;
   const kb = C.kanban(el, opts);
   note(kb).scan = () => o.report?.(slotMap([...kb.el.querySelectorAll('[data-kb-r]')].map((x) => [x.dataset.kbR, x])));
   if (o.teleport) note(kb).scan();

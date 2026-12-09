@@ -8,6 +8,7 @@
    Pieces that show photos (listing card, seller badge, booking request, ad slot, compare tray, hover card, lightbox)
    use the same loader, so one setImageLoader() call makes every photo in the kit responsive.
    Runs anywhere: returns HTML strings, reads no window or document. */
+import { styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 
 /** Widths offered to the browser when none are given (CSS pixels × screen density are covered by the larger ones). */
@@ -84,7 +85,7 @@ export const img = (opts = {}) => {
   return `<img class="gk-img${cls ? ' ' + cls : ''}" ${imgSrc(src, { widths: offer, sizes: sizes || (w ? `(max-width: ${w}px) 100vw, ${w}px` : ''), quality, loader })}`
     + ` alt="${esc(alt)}"${w ? ` width="${w}"` : ''}${h ? ` height="${h}"` : ''}`
     + (priority ? ' loading="eager" fetchpriority="high"' : ' loading="lazy" decoding="async"')
-    + `${style ? ` style="${esc(style)}"` : ''}${attrs ? ' ' + attrs : ''}>`;
+    + `${style ? `${styleAttr(`${esc(style)}`)}` : ''}${attrs ? ' ' + attrs : ''}>`;
 };
 
 /** <link rel="preload"> for the page's main photo, for <head> (pairs with img({ priority: true }) and the same options). */

@@ -1,0 +1,15 @@
+---
+// The home page: every item as a card. The cards are drawn here, on the server; their photos, hearts and
+// "Promoted" shine wake up in the browser.
+import Shop from '../layouts/Shop.astro';
+import { listingCard } from '@gecko-ui-kit/components';
+import { items, money } from '../data/items.js';
+---
+<Shop title="Browse">
+  <h1>Rent what you need</h1>
+  <div class="shop-grid">
+    {items.map((it, i) => (
+      <Fragment set:html={listingCard({ ...it, href: `/items/${it.id}/`, unit: 'day', format: money, priority: i < 2 })} />
+    ))}
+  </div>
+</Shop>

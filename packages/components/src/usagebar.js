@@ -8,7 +8,7 @@
    set(parts) glides every part to its new size. The bar has a text name that lists the parts for screen readers;
    with reduced motion the parts just appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, D, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, D, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { formatBytes, takeOver, own } from './util.js';
 
@@ -112,7 +112,7 @@ export const usageBar = (el, opts = {}) => {
     legend.hidden = false;
     const t = totals();
     const tag = o.onSelect ? 'button' : 'span';
-    legend.innerHTML = parts.map((p, i) => `<li><${tag} ${tag === 'button' ? 'type="button" ' : 'tabindex="0" '}class="gk-usage__item" data-id="${esc(p.id)}" style="--gk-usage-c:${esc(colorOf(p, i))}">`
+    legend.innerHTML = parts.map((p, i) => `<li><${tag} ${tag === 'button' ? 'type="button" ' : 'tabindex="0" '}class="gk-usage__item" data-id="${esc(p.id)}"${styleAttr(`--gk-usage-c:${esc(colorOf(p, i))}`)}>`
       + `<i class="gk-usage__sw" aria-hidden="true"></i><span class="gk-usage__name">${esc(p.label)}</span>`
       + `<span class="gk-usage__amt">${esc(fmt(p.value))}${o.percent ? ` <small>${Math.round((p.value / (t.cap || t.scale || 1)) * 100)}%</small>` : ''}</span></${tag}></li>`).join('');
     if (hot) highlight(hot);

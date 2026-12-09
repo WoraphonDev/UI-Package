@@ -274,3 +274,41 @@ const carouselProps: JsonOptions<CarouselOptions> & IslandProps = { rewind: true
 // @ts-expect-error: a function cannot be an option of an Astro component (it is not JSON)
 const badProps: JsonOptions<CarouselOptions> = { onChange: () => {} };
 export { integration, headScript, carouselProps, badProps };
+
+// strict Content-Security-Policy mode
+import { strictCsp, isStrictCsp, styleAttr, applyCss, strictCspScript } from '@gecko-ui-kit/motion';
+strictCsp();
+const strictOn: boolean = isStrictCsp();
+const sizeAttr: string = styleAttr('width:40px');
+applyCss(document.body);
+const cspHead: string = strictCspScript();
+gecko({ csp: true });
+export { strictOn, sizeAttr, cspHead };
+
+// @gecko-ui-kit/testing: tests with motion off, mount and settle
+import { setupGecko, mount, settle, finishMotion, cleanup, type Mounted } from '@gecko-ui-kit/testing';
+const undoSetup: () => void = setupGecko({ motion: false, visible: true });
+const mountedBox: Mounted = mount('<div data-gk="rating"></div>', { with: { r: { onChange: (v: number) => v } } });
+void settle({ rounds: 3 }).then(() => { mountedBox.el.querySelector('[role="radio"]'); finishMotion(); cleanup(); undoSetup(); });
+// @ts-expect-error mount needs HTML or an element
+mount(42);
+
+// @gecko-ui-kit/devtools: the dev panel and its findings as data
+import { devtools, panel, scan, contrast, parseColor, nameOf, type Issue } from '@gecko-ui-kit/devtools';
+const dev = devtools({ open: true });
+const found = scan(document, { contrast: false });
+const firstIssue: Issue | undefined = found.issues[0];
+const kind: 'name' | 'alt' | 'label' | 'contrast' | undefined = firstIssue?.kind;
+const ratio: number = contrast([0, 0, 0], parseColor('rgb(255, 255, 255)') ?? [255, 255, 255]);
+panel(document.createElement('div').attachShadow({ mode: 'open' }), { inline: true }).refresh().islands.map((p) => p.state);
+nameOf(document.body); dev.destroy();
+// @ts-expect-error a state that does not exist
+const badState: typeof found.islands[number]['state'] = 'sleeping';
+
+// @gecko-ui-kit/create-app: make a project from a script
+import { create, TEMPLATES, packageName } from '@gecko-ui-kit/create-app';
+void create({ dir: packageName('My Shop'), template: 'astro' }).then((r) => r.dir);
+Object.keys(TEMPLATES);
+// @ts-expect-error no such template
+void create({ dir: 'x', template: 'svelte' });
+void kind; void ratio; void badState;

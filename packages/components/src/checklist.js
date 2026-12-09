@@ -6,7 +6,7 @@
    group. When everything is ticked the bar turns green and glows once (or throws confetti if you ask).
    With reduced motion everything just changes. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { given, uid, speak, takeOver, own } from './util.js';
@@ -55,7 +55,7 @@ export const checklist = (el, opts = {}) => {
   const itemHTML = (x) => `<li class="gk-cl__item${x.done ? ' gk-is-done' : ''}" data-id="${esc(x.id)}">`
     + (can('sort') ? `<span class="gk-cl__grip" title="${esc(W.move)}" aria-hidden="true">${GRIP}</span>` : '')
     + `<button type="button" class="gk-check gk-cl__check" role="checkbox" aria-checked="${x.done}" aria-label="${esc(x.text)}"${can('sort') ? ` aria-describedby="${hid}"` : ''}${o.readOnly ? ' disabled' : ''}>${icon('check')}</button>`
-    + `<span class="gk-cl__text"${can('edit') ? ` tabindex="0" title="${esc(W.edit)}"` : ''}><span class="gk-cl__words" style="--gk-cl-s:${x.done ? 100 : 0}%">${esc(x.text)}</span></span>`
+    + `<span class="gk-cl__text"${can('edit') ? ` tabindex="0" title="${esc(W.edit)}"` : ''}><span class="gk-cl__words"${styleAttr(`--gk-cl-s:${x.done ? 100 : 0}%`)}>${esc(x.text)}</span></span>`
     + (can('remove') ? `<button type="button" class="gk-cl__del" aria-label="${esc(`${W.remove}: ${x.text}`)}">${X}</button>` : '')
     + '</li>';
   const build = () => {

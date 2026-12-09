@@ -7,7 +7,7 @@
    the track light up as they come inside the range and fade as they leave it, and grow up from the
    track when it first shows. With reduced motion everything jumps straight to its place. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { takeOver, own } from './util.js';
 
@@ -71,9 +71,9 @@ export const rangeSlider = (el, opts = {}) => {
   el.innerHTML = `<div class="gk-rs${hist ? ' gk-has-hist' : ''}${marks.length ? ' gk-has-marks' : ''}${o.disabled ? ' gk-is-disabled' : ''}${RM() ? ' gk-is-still' : ''}" role="group"${o.label ? ` aria-labelledby="${id}-l"` : ''}>`
     + (o.label ? `<div class="gk-rs__head"><span class="gk-rs__label" id="${id}-l">${esc(o.label)}</span><output class="gk-rs__out" aria-hidden="true"></output></div>` : '')
     + '<div class="gk-rs__body">'
-    + (hist ? `<div class="gk-rs__hist" aria-hidden="true">${hist.map((n) => `<i class="gk-rs__bar" style="height:${Math.max(4, (n / top) * 100)}%"></i>`).join('')}</div>` : '')
+    + (hist ? `<div class="gk-rs__hist" aria-hidden="true">${hist.map((n) => `<i class="gk-rs__bar"${styleAttr(`height:${Math.max(4, (n / top) * 100)}%`)}></i>`).join('')}</div>` : '')
     + `<div class="gk-rs__rail"><div class="gk-rs__track"><div class="gk-rs__fill"></div></div>${thumb(0)}${thumb(1)}</div>`
-    + (marks.length ? `<div class="gk-rs__marks" aria-hidden="true">${marks.map((v) => `<button type="button" class="gk-rs__mark${v === min ? ' gk-is-start' : v === max ? ' gk-is-end' : ''}" tabindex="-1" data-v="${v}" style="left:${pct(v)}%"${o.disabled ? ' disabled' : ''}><i></i><small>${esc(fmt(v))}</small></button>`).join('')}</div>` : '')
+    + (marks.length ? `<div class="gk-rs__marks" aria-hidden="true">${marks.map((v) => `<button type="button" class="gk-rs__mark${v === min ? ' gk-is-start' : v === max ? ' gk-is-end' : ''}" tabindex="-1" data-v="${v}"${styleAttr(`left:${pct(v)}%`)}${o.disabled ? ' disabled' : ''}><i></i><small>${esc(fmt(v))}</small></button>`).join('')}</div>` : '')
     + '</div>'
     + (o.inputs ? `<div class="gk-rs__inputs">${box(0)}<span class="gk-rs__to">${esc(W.to)}</span>${box(1)}</div>` : '')
     + (o.name ? `<input type="hidden" name="${esc(o.name)}_min"><input type="hidden" name="${esc(o.name)}_max">` : '')

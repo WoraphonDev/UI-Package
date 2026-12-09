@@ -57,6 +57,8 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Type-check a sample app against every package
         run: npm run check:types
+      - name: The testing helpers in jsdom
+        run: npm run check:testing
 
   react:
     name: React components (desktop + phone)
@@ -105,6 +107,8 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Build the test site, open it, change pages
         run: npm run check:astro
+      - name: Make, build and open the create-app templates
+        run: npm run check:create
 
   playground:
     name: Playground pages (desktop + phone)

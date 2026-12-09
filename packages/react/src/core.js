@@ -15,8 +15,8 @@
    Nothing here touches `document` or `window` while rendering, so every component renders on the server
    (Next.js) and wakes up in the browser. */
 import { PATHS } from '@gecko-ui-kit/icons';
-import { createElement as h, forwardRef, useRef, useImperativeHandle, useState, useCallback } from 'react';
-import { useIsoLayoutEffect, liveOptions, useHandleRef, useKeptClasses, childrenKey } from './internal.js';
+import { forwardRef, useRef, useImperativeHandle, useState, useCallback } from 'react';
+import { h, useIsoLayoutEffect, liveOptions, useHandleRef, useKeptClasses, childrenKey } from './internal.js';
 
 export { h };
 /** useLayoutEffect in the browser, useEffect on the server (no warning during server rendering). */

@@ -16,6 +16,9 @@ split into small packages so each project takes only what it needs.
 | `@gecko-ui-kit/react` | Every piece above as a React component (Next.js ready, TypeScript types) |
 | `@gecko-ui-kit/vue` | Every piece above as a Vue 3 component (Nuxt ready, TypeScript types) |
 | `@gecko-ui-kit/astro` | Gecko in Astro: one line in `astro.config`, an Astro component per piece, pieces that wake up after every page change |
+| `@gecko-ui-kit/testing` | Test helpers for Vitest / Jest: motion off, `mount()` and `settle()` (no waiting for animations) |
+| `@gecko-ui-kit/devtools` | A dev panel: the pieces on the page and their options, accessibility checks, motion controls (joins Astro's dev toolbar) |
+| `@gecko-ui-kit/create-app` | `npm create @gecko-ui-kit/app`: a new project from a template (Astro storefront, Next.js back office, plain JavaScript dashboard) |
 
 ## Try it
 Online: **https://woraphondev.github.io/UI-Package/playground/**
@@ -28,6 +31,9 @@ Open http://localhost:5180/playground/ to click through every piece. Each page h
 controls to tweak it and code to copy.
 
 ## Use it in a project
+Starting from nothing? `npm create @gecko-ui-kit/app my-app` makes a ready project (Astro, Next.js or plain
+JavaScript). Under a strict Content-Security-Policy, see *Strict Content-Security-Policy* in `packages/motion/README.md`.
+
 ```bash
 npm install gsap @gecko-ui-kit/motion @gecko-ui-kit/components   # pick the packages you need
 ```
@@ -76,6 +82,9 @@ npm test
   runs its checks and unmounts it (about three minutes; `npm run check:react -- Rating` checks only some)
 - `npm run check:vue`: the same for every Vue component (types, server render, hydrate, checks, unmount, then mount
   once more and unmount; `npm run check:vue -- Rating` checks only some)
+- `npm run check:astro`: builds a small Astro site (normal and under a strict CSP), opens it and changes pages
+- `npm run check:create`: makes a project from each create-app template, builds the Astro and plain ones and opens them
+- `npm run check:testing`: the testing and devtools helpers in jsdom (a few seconds)
 
 ## Folders
 - `packages/` — the library

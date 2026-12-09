@@ -10,6 +10,7 @@ Gecko UI Kit in an [Astro](https://astro.build) site. Add one line to `astro.con
   element with `transition:persist` keeps running.
 - Gecko's built-in words in the page's language (`<html lang="th">`), when you ask for it.
 - The saved light or dark theme on `<html>` before the first paint, when you ask for it.
+- Works under Astro's strict Content-Security-Policy (`security.csp`) with `csp: true`.
 
 Each piece's code is downloaded only when a page has that piece. GSAP (the animation library) arrives with the first
 thing that moves. A page with nothing of Gecko's on it, such as a plain article, downloads neither.
@@ -39,6 +40,7 @@ export default defineConfig({
 | `hydrate` | `true` | Builds the pieces and wires the controls on every page. `false`: call `start()` yourself (see below). |
 | `bind` | `true` | Wire plain controls at once (`true`), in the first quiet moment (`'idle'`), or not at all (`false`). |
 | `locales` | `[]` | `['th', 'zh', 'ru']`: Gecko's words for these languages. Each page uses the words of its `<html lang>`. A page downloads only its own language's words. |
+| `csp` | `false` | `true` when your site has a strict Content-Security-Policy (Astro's `security.csp`): Gecko writes no `style="…"` attributes, and a small script in `<head>` applies its sizes and colours (Astro hashes it). |
 | `theme` | `false` | `true` or `{ storageKey: 'shop' }`: puts the light or dark choice saved by `toggleTheme()` on `<html>` before the page paints, and keeps it when the page changes. |
 
 ## Use the pieces

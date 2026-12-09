@@ -9,7 +9,7 @@
    The ring is a role="progressbar"; changes are announced politely. Reduced motion: no confetti or
    springing, the ring and number just show the new value. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, ring } from './core.js';
 import { fill, takeOver, own } from './util.js';
@@ -76,7 +76,7 @@ export const completeness = (el, opts = {}) => {
   };
   const build = () => {
     const size = Math.max(36, +o.size || 64), stroke = Math.max(4, Math.round(size / 11));
-    el.innerHTML = `<section class="gk-cpl" style="--gk-cpl-ring:${size}px">`
+    el.innerHTML = `<section class="gk-cpl"${styleAttr(`--gk-cpl-ring:${size}px`)}>`
       + '<div class="gk-cpl__head">'
       + `<span class="gk-cpl__ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="">`
       + `<span class="gk-cpl__glow" aria-hidden="true"></span>${ring(0, size, stroke, `<span class="gk-cpl__num">0</span><small>%</small><span class="gk-cpl__done">${TICK}</span>`)}</span>`

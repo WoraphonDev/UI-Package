@@ -19,17 +19,20 @@
     "css:needs": "node scripts/css-pieces.mjs",
     "astro:wrappers": "node scripts/astro-wrappers.mjs",
     "check:smoke": "node scripts/smoke.mjs",
-    "test": "npm run check:packages && npm run check:size && npm run check:types && npm run check:react && npm run check:vue && npm run check:astro && npm run check:smoke && npm run check:layout",
+    "test": "npm run check:packages && npm run check:size && npm run check:types && npm run check:testing && npm run check:react && npm run check:vue && npm run check:astro && npm run check:create && npm run check:smoke && npm run check:layout",
     "check:react": "node scripts/check-react.mjs",
     "check:vue": "node scripts/check-vue.mjs",
     "check:layout": "node scripts/check-layout.mjs",
-    "check:astro": "node scripts/check-astro.mjs"
+    "check:astro": "node scripts/check-astro.mjs",
+    "check:testing": "node --test \"packages/testing/test/*.test.mjs\" \"packages/devtools/test/*.test.mjs\"",
+    "check:create": "node scripts/check-create.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "astro": "7.4.1",
     "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
     "playwright": "^1.65.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

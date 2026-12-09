@@ -7,7 +7,7 @@
    transition:persist, which keep running; after the swap the new page is brought to life the same way. The light /
    dark choice (data-theme on <html>) is carried over to the new page, which the router would otherwise drop. */
 import { hydrate } from '@gecko-ui-kit/components/hydrate';
-import { setLocale, getLocale } from '@gecko-ui-kit/motion';
+import { setLocale, getLocale, strictCsp } from '@gecko-ui-kit/motion';
 
 /** The language part of <html lang="th-TH"> → 'th'. */
 const langOf = (doc) => (doc.documentElement.lang || '').toLowerCase().split('-')[0];
@@ -25,10 +25,12 @@ const keeper = (next) => (el) => {
  *   bind: true,            // hydrate's bind: true · 'idle' · false
  *   words: { th: () => Promise.all([import('@gecko-ui-kit/components/locales/th.js'), …]) }
  *                          // per language, its dictionaries (or a loader of them), for setLocale()
+ *   csp: false,            // true: strict Content-Security-Policy mode (strictCsp() from motion)
  *   pieces, with,          // passed on to hydrate() (your own pieces; options that JSON cannot hold, by data-gk-id)
  * }) → { islands(): the hydrate() handles of the pages so far, stop() }
  */
-export function start({ bind = true, words = {}, pieces, with: extra } = {}) {
+export function start({ bind = true, words = {}, csp = false, pieces, with: extra } = {}) {
+  if (csp) strictCsp();
   const all = [], cache = {};
   let lastBody = null;
   function wake() {

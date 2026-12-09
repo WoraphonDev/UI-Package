@@ -72,6 +72,33 @@ export function BookingFilters() {
 
 Works the same in Vite, Remix or any React 18+ app: just import the CSS in your entry file.
 
+## Strict Content-Security-Policy (Next.js with a nonce)
+
+If your CSP's `style-src` has no `'unsafe-inline'`, the browser blocks `style="…"` attributes in the server HTML.
+Turn on Gecko's strict mode on both sides: element styles then go out as `data-gk-css` and are applied from
+JavaScript.
+
+```js
+// app/gecko-csp.js: import it once at the top of app/layout.js (server and browser both run it)
+'use client';
+import { strictCsp } from '@gecko-ui-kit/motion';
+strictCsp();
+```
+
+```jsx
+// app/layout.js: the watcher in <head>, with the nonce your middleware made, so sizes are right from the first paint
+import './gecko-csp.js';
+import { headers } from 'next/headers';
+import { strictCspScript } from '@gecko-ui-kit/motion';
+
+export default async function RootLayout({ children }) {
+  const nonce = (await headers()).get('x-nonce');
+  return <html><head><script nonce={nonce} dangerouslySetInnerHTML={{ __html: strictCspScript() }} /></head><body>{children}</body></html>;
+}
+```
+
+A `style` you put on your own elements is still blocked: use classes. See the motion README for details.
+
 ## Thai / other languages
 One call switches the built-in words of every component (buttons, hints, screen reader text) and the date and number
 format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`):

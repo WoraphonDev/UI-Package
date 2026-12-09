@@ -76,6 +76,24 @@ function book() { open.value = false; toast('Booked!') }
 **Plain Vue (Vite):** import the same CSS files in `main.ts` and call `app.use(GeckoUI)`, or import each component
 where you use it: `import { Button, Modal } from '@gecko-ui-kit/vue'`.
 
+## Strict Content-Security-Policy
+
+If your CSP's `style-src` has no `'unsafe-inline'`, the browser blocks `style="…"` attributes in the server HTML.
+Turn on Gecko's strict mode on both sides: element styles then go out as `data-gk-css` and are applied from
+JavaScript.
+
+```js
+// plugins/gecko-csp.ts: runs on the server and in the browser
+import { strictCsp, strictCspScript } from '@gecko-ui-kit/motion';
+export default defineNuxtPlugin(() => {
+  strictCsp();
+  // the watcher in <head>, so sizes are right from the first paint (nuxt-security adds the nonce or hash)
+  useHead({ script: [{ innerHTML: strictCspScript(), tagPriority: 'critical' }] });
+});
+```
+
+A `style` you put on your own elements is still blocked: use classes. See the motion README for details.
+
 ## Thai / other languages
 One call switches the built-in words of every component (buttons, hints, screen reader text) and the date and number
 format. Dictionaries ship for **Thai** (`th`), **Simplified Chinese** (`zh`) and **Russian** (`ru`):

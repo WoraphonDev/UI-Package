@@ -5,7 +5,7 @@
    track, and the filled arc takes the colour of the zone it has reached. An optional goal tick marks the
    target; once the value reaches it the line under the number says so. Past the maximum the arc stays
    full and the number keeps counting. It is a role="meter" with the value read out as text. */
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { clamp, r2, decimals, money, toColor as colorOf, speak, takeOver, own } from './util.js';
 
@@ -61,14 +61,14 @@ export const gauge = (el, opts = {}) => {
 
   const zoneSvg = zones.map((z) => {
     const a = frac(z.from) * 100, len = frac(z.to) * 100 - a;
-    return len > 0 ? `<path class="gk-gge__zone" d="${ARC}" pathLength="100" stroke-dasharray="${r2(len)} 200" stroke-dashoffset="${r2(-a)}" style="--gk-c:${esc(z.color)}"/>` : '';
+    return len > 0 ? `<path class="gk-gge__zone" d="${ARC}" pathLength="100" stroke-dasharray="${r2(len)} 200" stroke-dashoffset="${r2(-a)}"${styleAttr(`--gk-c:${esc(z.color)}`)}/>` : '';
   }).join('');
   let goalSvg = '';
   if (goal != null) {
     const f = clamp(frac(goal), 0, 1), [x1, y1] = at(f, R - SW / 2 - 4), [x2, y2] = at(f, R + SW / 2 + 4);
     goalSvg = `<line class="gk-gge__goal" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;
   }
-  el.innerHTML = `<div class="gk-gge${o.needle ? '' : ' gk-gge--inside'}${zones.length ? ' gk-gge--zones' : ''}" style="--gk-gge-size:${size}px">`
+  el.innerHTML = `<div class="gk-gge${o.needle ? '' : ' gk-gge--inside'}${zones.length ? ' gk-gge--zones' : ''}"${styleAttr(`--gk-gge-size:${size}px`)}>`
     + `<div class="gk-gge__dial" role="meter" aria-label="${esc(name)}" aria-valuemin="${min}" aria-valuemax="${max}">`
     + `<svg class="gk-gge__svg" viewBox="0 0 200 ${H}" aria-hidden="true" xmlns="${NS}">`
     + `<path class="gk-gge__track" d="${ARC}"/>${zoneSvg}`

@@ -51,6 +51,41 @@ import { indicator, rise, title, count, swap, drag, theme } from '@gecko-ui-kit/
 | `binEat(button, opts)` / `binEat.reset` | Delete button: the bin opens its lid and eats the word letter by letter, then “Deleted” rises in |
 | `sendOff(button, opts)` / `sendOff.reset` | Send button: the plane flies off (climb, straight or loop) with a dotted trail, then “Sent” and a drawn tick roll in |
 | `speed(x)`, `reduceMotion(bool)` | Global speed / force reduced motion |
+| `strictCsp()`, `styleAttr(css)`, `applyCss(root)`, `strictCspScript()` | Strict Content-Security-Policy mode (below) |
+
+## Strict Content-Security-Policy
+
+A Content-Security-Policy (CSP) is the browser's list of what a page may run. Its `style-src` rule decides which CSS
+may apply. Without `'unsafe-inline'` (for example Astro's `security.csp`, or Next.js with a nonce), the browser blocks
+every `style="…"` attribute written into HTML. Some Gecko pieces need those for sizes and colours (a ring's size, a
+chart's colour, an icon's size). Styles set from JavaScript (`el.style`) are not blocked.
+
+Turn on strict mode once, before Gecko draws anything, on the server too if it draws Gecko's HTML:
+
+```js
+import { strictCsp } from '@gecko-ui-kit/motion';
+strictCsp();
+```
+
+Then Gecko writes `data-gk-css="…"` instead of `style="…"`, in every package (the React and Vue components too). A
+small watcher copies those values into `el.style`: on the page as it loads, on everything added later, and again
+when a value changes. With it off (the default) nothing changes.
+
+So that sizes are right from the first paint, put the watcher in `<head>`, with your CSP's nonce or hash:
+
+```js
+import { strictCspScript } from '@gecko-ui-kit/motion';
+const head = `<script nonce="${nonce}">${strictCspScript()}</script>`;
+```
+
+In Astro, `gecko({ csp: true })` from `@gecko-ui-kit/astro` does all of this, and Astro adds the hash itself.
+
+Scripts: Gecko runs no `eval`, no inline event handlers and adds no `<script>` or `<style>` tags. The only inline
+scripts are the optional ones you place yourself (`shellBootScript`, `strictCspScript`, the Astro theme script), so
+give them your nonce or hash.
+
+Your own HTML still needs to follow your policy: a `style="…"` you write yourself is blocked too. Use classes, or
+write it with `styleAttr('…')`, which follows the switch.
 
 ## Odometer
 Numbers roll digit by digit, like the meter in a car: every digit is a reel that spins to its new digit, the reels

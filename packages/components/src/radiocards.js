@@ -6,7 +6,7 @@
    move between the cards and pick them, Tab enters and leaves the group, forms send the value, and
    screen readers hear “radio button, 2 of 3, checked”. With reduced motion the mark simply
    appears and the cards do not bounce. */
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc } from './core.js';
 import { takeOver, own } from './util.js';
@@ -59,7 +59,7 @@ export const radioCards = (el, opts = {}) => {
   };
   const grid = o.layout === 'grid';
   el.innerHTML = `<fieldset class="gk-rcards gk-rcards--${grid ? 'grid' : 'list'}${RM() ? ' gk-rcards--still' : ''}" role="radiogroup"${o.disabled ? ' disabled' : ''}`
-    + `${grid ? ` style="--gk-rc-min:${Math.max(80, +o.min || 160)}px"` : ''}${!o.label ? ` aria-label="${esc(W.group)}"` : ''}>`
+    + `${grid ? `${styleAttr(`--gk-rc-min:${Math.max(80, +o.min || 160)}px`)}` : ''}${!o.label ? ` aria-label="${esc(W.group)}"` : ''}>`
     + (o.label ? `<legend class="gk-rcards__legend${o.hideLabel ? ' gk-rcards__vh' : ''}">${esc(o.label)}</legend>` : '')
     + `<div class="gk-rcards__list">${options.map(card).join('')}</div></fieldset>`;
 

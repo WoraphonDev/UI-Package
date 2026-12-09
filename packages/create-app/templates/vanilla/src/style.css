@@ -1,0 +1,7 @@
+/* Your own styles: plain CSS here always wins over Gecko's (Gecko sits in @layer gecko). */
+.app-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 12px; }
+.app-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.app-list li { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.app-form { display: grid; gap: 14px; max-width: 420px; }
+.app-row { display: flex; justify-content: space-between; align-items: center; }
+.gk-card + .gk-card { margin-top: 12px; }

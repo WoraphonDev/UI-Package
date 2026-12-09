@@ -36,4 +36,6 @@
   .gk-kb.gk-is-dragging { scroll-snap-type: none; }
   .gk-kb__col { flex-basis: min(var(--gk-kb-col, 280px), 82vw); scroll-snap-align: start; }
 }
+  /* the box React / Vue put each card's own content in (an element of theirs, so it must not change the layout) */
+  .gk-kb__r { display: contents; }
 }

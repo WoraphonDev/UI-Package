@@ -6,7 +6,7 @@
    - A failed load shows a message with "Try again".
    Screen readers hear how many listings arrived. With reduced motion the cards simply appear. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { listingCard, bindListing } from './listing.js';
 import { adSlot } from './adslot.js';
@@ -51,7 +51,7 @@ export const listingGrid = (el, opts = {}) => {
   const W = { ...WORDS, ...o.words };
   const ac = new AbortController();
   let row = o.layout === 'row';
-  el.innerHTML = `<div class="gk-lgrid${row ? ' gk-lgrid--row' : ''}" style="--gk-lgrid-min:${Math.max(160, +o.min || 240)}px">`
+  el.innerHTML = `<div class="gk-lgrid${row ? ' gk-lgrid--row' : ''}"${styleAttr(`--gk-lgrid-min:${Math.max(160, +o.min || 240)}px`)}>`
     + '<div class="gk-lgrid__list" role="list"></div>'
     + '<div class="gk-lgrid__foot"><span class="gk-lgrid__sr" role="status" aria-live="polite"></span>'
     + `<p class="gk-lgrid__msg" hidden></p><button type="button" class="gk-btn gk-lgrid__more" hidden>${esc(W.more)}</button></div>`

@@ -23,11 +23,32 @@
    server (Nuxt) and wakes up in the browser. */
 import { PATHS } from '@gecko-ui-kit/icons';
 import {
-  defineComponent, h, ref, shallowRef, computed, watch, toRaw, isRef, unref, isVNode,
+  defineComponent, h as vueH, ref, shallowRef, computed, watch, toRaw, isRef, unref, isVNode,
   onMounted, onBeforeUnmount, onUpdated, nextTick, normalizeClass, normalizeStyle, Comment, Fragment, Text,
 } from 'vue';
+import { isStrictCsp } from '@gecko-ui-kit/motion';
 
-export { h };
+/* Under a strict Content-Security-Policy (strictCsp() from @gecko-ui-kit/motion, called on the server and in the
+   browser) a style attribute in server HTML is blocked. There, h() writes an element's style as data-gk-css, which
+   motion's watcher applies through el.style, on the first render and on every update. */
+/** A Vue style (string, object or list) as CSS text. */
+const cssText = (st) => {
+  const n = normalizeStyle(st);
+  if (typeof n === 'string' || n == null) return n || '';
+  return Object.entries(n).filter(([, v]) => v != null && v !== '' && typeof v !== 'boolean')
+    .map(([k, v]) => `${k.startsWith('--') ? k : k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}:${v}`).join(';');
+};
+/** Vue's h(), with an element's style moved to data-gk-css in strict CSP mode. */
+export function h(type, props, ...rest) {
+  if (typeof type === 'string' && props && typeof props === 'object' && !Array.isArray(props) && !isVNode(props)
+    && 'style' in props && isStrictCsp()) {
+    const { style, ...others } = props;
+    // the watcher puts these styles on the element before Vue hydrates it: data-allow-mismatch tells Vue (3.5+) that
+    // is expected, also when the app adds a style of its own to the same element
+    props = style == null ? others : { ...others, 'data-gk-css': cssText(style) || undefined, 'data-allow-mismatch': 'style' };
+  }
+  return vueH(type, props, ...rest);
+}
 
 /** Join class names, skipping empty ones: cx('btn', on && 'is-on'). (Vue's own class binding also works.) */
 export const cx = (...a) => a.flat(Infinity).filter(Boolean).join(' ');

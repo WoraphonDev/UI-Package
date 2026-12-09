@@ -276,6 +276,16 @@ card.querySelectorAll('.gk-meter > i').forEach((bar, i) => meter(bar, [0.82, 0.6
     lead: 'Add the packages you need, load the CSS in the right order, and you are ready to go. It works with a bundler such as Vite, or with no build tools at all.',
     examples: [
       {
+        title: 'Start a new project',
+        body: `<p>Starting from nothing? One command makes a ready project with Gecko set up, sample pages and sample data to replace with your own. Then <code>npm install</code> and <code>npm run dev</code> in the new folder.</p>
+          ${codeBlock([
+            { label: 'Astro storefront', lang: 'sh', code: 'npm create @gecko-ui-kit/app my-shop -- --template astro' },
+            { label: 'Next.js back office', lang: 'sh', code: 'npm create @gecko-ui-kit/app my-office -- --template next' },
+            { label: 'Plain JavaScript', lang: 'sh', code: 'npm create @gecko-ui-kit/app my-app -- --template vanilla' },
+          ])}
+          <p>The Astro one is a shop front (item cards, an item page with photos, rating and dates) with a strict Content-Security-Policy already on. The Next.js one is an admin with the app shell, numbers, an editable orders table and a settings form. The plain one is the same admin without a framework.</p>`,
+      },
+      {
         title: 'Install with npm',
         body: `<p>The packages are on npm under <a href="https://www.npmjs.com/org/gecko-ui-kit" target="_blank" rel="noopener">@gecko-ui-kit</a>. Install the ones you need. <code>gsap</code> is listed separately because the motion runs on it, and your project should own its copy.</p>
           ${codeBlock([
@@ -379,8 +389,8 @@ npm run dev` },
   <!-- The kit's font: Plus Jakarta Sans for English, Anuphan for Thai -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Anuphan:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/tokens@0.7/style.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.14/motion.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.36/style.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.15/motion.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.37/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.15/style.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.10/style.css">
   <!-- Optional: page font, background, links and focus ring. Leave it out if your site has its own. -->
@@ -393,8 +403,8 @@ npm run dev` },
       "gsap": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/index.js",
       "gsap/": "https://cdn.jsdelivr.net/npm/gsap@3.13.0/",
       "@gecko-ui-kit/icons": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/icons@0.6/index.js",
-      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.14/index.js",
-      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.36/index.js",
+      "@gecko-ui-kit/motion": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/motion@0.15/index.js",
+      "@gecko-ui-kit/components": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/components@0.37/index.js",
       "@gecko-ui-kit/overlays": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/overlays@0.15/index.js",
       "@gecko-ui-kit/shell": "https://cdn.jsdelivr.net/npm/@gecko-ui-kit/shell@0.10/index.js"
     }
@@ -415,6 +425,30 @@ npm run dev` },
 </body>
 </html>`, 'html')}
           <p><code>@0.9</code> and the like pin a version: you get its bug fixes, but nothing that could break your page. Prefer your own copy? Put the <code>packages/</code> folder from GitHub next to your page and point the links at it instead. Because it uses ES modules, open the page through a local server (for example <code>python3 -m http.server</code>), not by double-clicking the file.</p>`,
+      },
+      {
+        title: 'Tools while you build',
+        body: `<p>Three helpers for developers. Visitors never download them.</p>
+          ${codeBlock([
+            { label: 'Dev panel', lang: 'js', code: `// npm install -D @gecko-ui-kit/devtools  (in Astro it joins the dev toolbar by itself)
+import { devtools } from '@gecko-ui-kit/devtools'
+if (import.meta.env.DEV) devtools()   // a "Gecko" button: pieces, accessibility checks, motion switches` },
+            { label: 'Tests (Vitest)', lang: 'js', code: `// npm install -D @gecko-ui-kit/testing
+import { setupGecko, mount, settle, cleanup } from '@gecko-ui-kit/testing'
+setupGecko()                 // motion off: nothing to wait for
+afterEach(cleanup)
+
+test('rating', async () => {
+  const { el } = mount(island('rating', { value: 3 }))   // island() from @gecko-ui-kit/components
+  await settle()             // built, every animation at its end
+  expect(el.querySelector('[data-gk-ready]')).not.toBeNull()
+})` },
+            { label: 'Strict CSP', lang: 'js', code: `// a Content-Security-Policy without 'unsafe-inline' for styles
+import { strictCsp, strictCspScript } from '@gecko-ui-kit/motion'
+strictCsp()                  // before Gecko draws anything (on the server too)
+// and in <head>, with your nonce:  <script nonce="…">\${strictCspScript()}</script>` },
+          ])}
+          <p>Add <code>?devtools</code> to this playground's address to try the dev panel here, or <code>?csp</code> to run every page in strict CSP mode.</p>`,
       },
     ],
     api: [

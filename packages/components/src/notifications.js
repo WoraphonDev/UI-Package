@@ -4,7 +4,7 @@
    and a "2 new" pill waits at the top instead. Rows can carry buttons (Accept / Decline) that show
    their own progress and then turn into a short result ("Accepted"), and rows can be dismissed. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized, getLocale } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, getLocale, styleAttr } from '@gecko-ui-kit/motion';
 import { icon } from '@gecko-ui-kit/icons';
 import { esc, av, bindTabs } from './core.js';
 import { clamp, speak, takeOver, own } from './util.js';
@@ -60,7 +60,7 @@ export const notifications = (el, opts = {}) => {
   const els = new Map(), groups = new Map(), keep = new Set();
 
   const h = o.height ? (typeof o.height === 'number' ? `${o.height}px` : o.height) : 'none';
-  el.innerHTML = `<div class="gk-nf${o.plain ? ' gk-nf--plain' : ''}" style="--gk-nf-h:${esc(h)}">`
+  el.innerHTML = `<div class="gk-nf${o.plain ? ' gk-nf--plain' : ''}"${styleAttr(`--gk-nf-h:${esc(h)}`)}>`
     + (o.header ? `<div class="gk-nf__head"><b class="gk-nf__h">${esc(W.title)}</b>${o.markAll ? `<button type="button" class="gk-nf__all">${icon('check')}<span>${esc(W.markAll)}</span></button>` : ''}</div>` : '')
     + (o.tabs ? `<div class="gk-tabs gk-nf__tabs" role="tablist" data-tabs="nf"><span class="gk-tabs__line"></span>`
       + `<button type="button" role="tab" data-v="all" aria-selected="${filter === 'all'}">${esc(W.all)}</button>`

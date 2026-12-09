@@ -8,7 +8,7 @@
    back and shakes. bellBtn() writes the HTML; bellSwitch() wires one up; bindAll(root) wires every
    .gk-nbell inside root for you. */
 import * as M from '@gecko-ui-kit/motion';
-import { g, RM, $$, localized } from '@gecko-ui-kit/motion';
+import { g, RM, $$, localized, styleAttr } from '@gecko-ui-kit/motion';
 import { esc } from './core.js';
 import { toColor, uid } from './util.js';
 
@@ -31,7 +31,7 @@ export const bellBtn = (opts = {}) => {
   const id = uid('gk-nbell-'), c = toColor(opts.tone);
   return `<button type="button" class="gk-nbell${opts.iconOnly ? ' gk-nbell--icon' : ''}${opts.cls ? ` ${esc(opts.cls)}` : ''}" role="switch" aria-checked="${on}"`
     + (opts.iconOnly ? ` aria-label="${esc(label)}"` : ` aria-labelledby="${id}"`)
-    + ` data-on-text="${esc(W.on)}" data-off-text="${esc(W.off)}"${c ? ` style="--gk-nb-c:${esc(c)}"` : ''}${opts.attrs ? ' ' + opts.attrs : ''}>`
+    + ` data-on-text="${esc(W.on)}" data-off-text="${esc(W.off)}"${c ? `${styleAttr(`--gk-nb-c:${esc(c)}`)}` : ''}${opts.attrs ? ' ' + opts.attrs : ''}>`
     + `<span class="gk-nbell__icon">${SVG(on)}</span>`
     + (opts.iconOnly ? '' : `<span class="gk-nbell__text"><b class="gk-nbell__label" id="${id}">${esc(label)}</b><small class="gk-nbell__state" aria-hidden="true"><span>${esc(on ? W.on : W.off)}</span></small></span>`)
     + '</button>';
