@@ -1,0 +1,20 @@
+---
+/* <Island name="carousel" rewind when="visible" id="pics">…slides…</Island>
+   Any piece hydrate() can build, drawn on the server as <div data-gk="carousel" data-gk-opts="{…}">…</div> (the
+   same HTML as island() from @gecko-ui-kit/components). The integration builds it in the browser.
+   - every prop except name / when / id / tag / class / slot is an option of the piece; options must be JSON, so a
+     function throws here: give the element an id and pass functions in start({ with: { [id]: { … } } });
+   - when: 'load' (default) · 'idle' · 'visible' · 'media:(max-width: 760px)' (like Astro's client:* directives,
+     which only work on React / Vue / Svelte components);
+   - the content stays in the HTML (a carousel's slides, an accordion's sections): search engines see it. */
+import { island } from '@gecko-ui-kit/components/hydrate';
+import type { IslandProps } from '../index.js';
+
+type Props = IslandProps & { name: string; [option: string]: unknown };
+const { name, when = '', id = '', tag = 'div', class: cls = '', slot: _slot, ...opts } = Astro.props;
+for (const [k, v] of Object.entries(opts)) {
+  if (typeof v === 'function') throw new Error(`<Island name="${name}">: the option "${k}" is a function, and options must be JSON. Give the element an id and pass it in start({ with: { [id]: { ${k} } } }).`);
+}
+const html = Astro.slots.has('default') ? await Astro.slots.render('default') : '';
+---
+<Fragment set:html={island(name, opts, { html, when, id, tag, cls })} />

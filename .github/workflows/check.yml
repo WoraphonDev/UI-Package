@@ -90,6 +90,22 @@ jobs:
       - name: Server render, hydrate, check, unmount, mount again
         run: npm run check:vue
 
+  astro:
+    name: Astro (a real site with the integration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm install --no-audit --no-fund
+      - name: Install the test browser
+        run: npx playwright install --with-deps chromium
+      - name: Build the test site, open it, change pages
+        run: npm run check:astro
+
   playground:
     name: Playground pages (desktop + phone)
     runs-on: ubuntu-latest

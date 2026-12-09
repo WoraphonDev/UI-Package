@@ -21,10 +21,10 @@ const PACKAGES = [
 
 /* What the kit works with (intro page): [name, icon, what to install, line, guide link] */
 const STACKS = [
-  ['Plain JavaScript', 'code', '@gecko-ui-kit/*', 'Any website, any framework. Plain ES modules and CSS, no build step needed.', '#/start/install'],
+  ['Plain JavaScript', 'code', '@gecko-ui-kit/*', 'Any website, any framework. Plain ES modules and CSS with TypeScript types, no build step needed.', '#/start/install'],
   ['React & Next.js', 'layers', '@gecko-ui-kit/react', 'Every piece as a React component. React 18 or newer, Next.js App Router, server rendering.', '#/start/react'],
   ['Vue & Nuxt', 'sparkle', '@gecko-ui-kit/vue', 'Every piece as a Vue 3 component, with v-model and slots. Vue 3.5 or newer, Nuxt, server rendering.', '#/start/vue'],
-  ['TypeScript', 'type', 'types included', 'The React and Vue packages ship their own types, so your editor suggests every prop.', '#/start/react'],
+  ['Astro', 'globe', '@gecko-ui-kit/astro', 'One line in astro.config: the CSS on every page, an Astro component per piece, pieces that wake up after every page change.', '#/start/server'],
 ];
 
 /* Numbers for the intro demo, per time range */

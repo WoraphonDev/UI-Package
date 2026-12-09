@@ -15,6 +15,7 @@ split into small packages so each project takes only what it needs.
 | `@gecko-ui-kit/shell` | Sidebar (rail + flyout), topbar, page header, router, mobile tab bar |
 | `@gecko-ui-kit/react` | Every piece above as a React component (Next.js ready, TypeScript types) |
 | `@gecko-ui-kit/vue` | Every piece above as a Vue 3 component (Nuxt ready, TypeScript types) |
+| `@gecko-ui-kit/astro` | Gecko in Astro: one line in `astro.config`, an Astro component per piece, pieces that wake up after every page change |
 
 ## Try it
 Online: **https://woraphondev.github.io/UI-Package/playground/**
@@ -49,6 +50,12 @@ Using Vue or Nuxt? Install `@gecko-ui-kit/vue`:
 <Modal v-model:open="open" title="Edit bike">…</Modal>
 ```
 See `packages/vue/README.md` for setup and every component.
+
+Using Astro? Install `@gecko-ui-kit/astro`, add `gecko()` to `integrations` in `astro.config`, then:
+```astro
+<Carousel rewind when="visible">{photos.map((p) => <img src={p.src} alt={p.alt} />)}</Carousel>
+```
+See `packages/astro/README.md`.
 
 The packages are on npm: https://www.npmjs.com/org/gecko-ui-kit
 Publishing steps (scope rename, licence, release commands) are in `PUBLISHING.md`.

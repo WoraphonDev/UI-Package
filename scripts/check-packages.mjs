@@ -12,6 +12,7 @@
   - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
   - no `const { a, b } = M;` on a namespace import (bundlers then keep the whole package; import { a, b } instead)
   - the split components CSS is complete and every piece file says what it needs (scripts/css-pieces.mjs)
+  - @gecko-ui-kit/astro has an Astro component for every piece hydrate() knows (scripts/astro-wrappers.mjs)
   - hydrate() can build every components piece by name (scripts/check-hydrate.mjs)
   - a package with types declares every export of its index.js in its .d.ts, and nothing more
   Exits with 1 and a list of problems if anything is wrong.
@@ -21,6 +22,7 @@ import { join, dirname, resolve, relative, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { check as checkCssPieces } from './css-pieces.mjs';
+import { check as checkAstroWrappers } from './astro-wrappers.mjs';
 import { check as checkHydrate } from './check-hydrate.mjs';
 import { runtimeExports, declaredExports } from './lib/exports.mjs';
 
@@ -84,7 +86,9 @@ for (const [dir, pj] of Object.entries(pkgs)) {
     for (const m of src.matchAll(re)) {
       const spec = m[1] || m[2] || m[3];
       if (spec.startsWith('.')) { if (!existsSync(resolve(dirname(f), spec))) bad(rel, `imports ${spec}, which does not exist`); continue; }
+      if (spec.startsWith('node:')) continue;   // Node's own modules (the Astro integration runs in Node)
       const name = spec.startsWith('@') ? spec.split('/').slice(0, 2).join('/') : spec.split('/')[0];
+      if (name === pj.name) continue;           // a package may import its own subpaths
       if (!(name in deps)) bad(rel, `imports ${spec}, but ${name} is not in its package.json dependencies`);
       if (name === 'gsap' && spec !== 'gsap' && !spec.endsWith('.js')) bad(rel, `imports ${spec}: GSAP sub-paths need ".js" (e.g. gsap/Flip.js)`);
     }
@@ -138,6 +142,7 @@ for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts',
 
 /* The components CSS split into css/<piece>.css: complete, and each first line says what the piece needs. */
 for (const p of checkCssPieces()) problems.push(p);
+for (const p of await checkAstroWrappers()) problems.push(p);
 for (const p of checkHydrate()) problems.push(p);
 
 if (problems.length) {

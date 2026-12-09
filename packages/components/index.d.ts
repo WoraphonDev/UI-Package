@@ -3319,8 +3319,8 @@ export interface Islands {
   ready: Promise<void>;
   /** A piece's handle, by its element or its data-gk-id. */
   get<H = any>(key: Element | string): H | undefined;
-  /** Stop waiting and destroy every piece it built. */
-  destroy(): void;
+  /** Stop waiting and destroy every piece it built; keep(el) → true leaves that one built. */
+  destroy(keep?: (el: HTMLElement) => boolean): void;
 }
 /** Bring HTML drawn on a server to life: build every [data-gk] piece inside root. */
 export function hydrate(root?: ParentNode, options?: HydrateOptions): Islands;

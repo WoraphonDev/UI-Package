@@ -16,10 +16,11 @@
    - bind (default true) also runs bindAll(root) and animateBits(root) for plain controls (seg, switch, tabs, meters…).
      bind: 'idle' does that in the browser's first quiet moment instead, so a page whose controls are not needed at
      once fetches GSAP later; false never.
-   GSAP (the animation library) comes with the first piece or control that moves, not with hydrate() itself.
+   GSAP (the animation library) comes with the first piece or control that moves, not with hydrate() itself; a page
+   with nothing to wire (no gk- class, [data-lift], [data-count] or <select>) loads neither the binders nor GSAP.
    The path @gecko-ui-kit/components/hydrate gives this file alone (no package index in between).
    Returns { ready, get(el | id), destroy() }: ready settles when the 'load' pieces are built; get() gives a piece's
-   handle; destroy() stops waiting and destroys every piece it built. Running hydrate() again skips built pieces. */
+   handle; destroy(keep?) stops waiting and destroys every piece it built (but those keep(el) says to leave). Running hydrate() again skips built pieces. */
 // its own small esc(): this first file imports nothing, so it never brings GSAP (or a bundler's shared chunk with it)
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -125,6 +126,10 @@ export function hydrate(root = document, { pieces = {}, with: extra = {}, bind =
   if (!scope) return { ready: Promise.resolve(), get: () => undefined, destroy() {} };
   // bindAll and animateBits bring the binders and GSAP, so they are fetched too, not bundled into the first file
   const wire = () => Promise.all([import('./bindall.js'), import('./core.js')]).then(([b, c]) => { b.bindAll(scope); c.animateBits(scope); });
+  // nothing for bindAll on the page (a plain article): no binders, no GSAP. bindAll and animateBits look at gk- classes,
+  // [data-lift] and [data-count], and overlays plugs in the <select> upgrade.
+  const WIRED = '[class*="gk-"], [data-lift], [data-count], select';
+  if (bind && !scope.matches?.(WIRED) && !scope.querySelector?.(WIRED)) bind = false;
   const bound = bind === 'idle' ? new Promise((done) => (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => wire().then(done, done), { timeout: 2000 }))
     : bind ? wire() : null;
 
@@ -161,10 +166,13 @@ export function hydrate(root = document, { pieces = {}, with: extra = {}, bind =
   return {
     ready: Promise.all([bound, ...pending]).then(() => {}),
     get: (key) => built.get(typeof key === 'string' ? scope.querySelector(`[data-gk-id="${CSS.escape(key)}"]`) : key),
-    destroy() {
+    /** keep(el) → true leaves that piece built (Astro's transition:persist keeps an element across pages). */
+    destroy(keep) {
       stops.splice(0).forEach((f) => f());
-      for (const [el, h] of built) { h?.destroy?.(); delete el.__gkHydrated; delete el.dataset.gkReady; }
-      built.clear();
+      for (const [el, h] of built) {
+        if (keep?.(el)) continue;
+        h?.destroy?.(); delete el.__gkHydrated; delete el.dataset.gkReady; built.delete(el);
+      }
     },
   };
 }

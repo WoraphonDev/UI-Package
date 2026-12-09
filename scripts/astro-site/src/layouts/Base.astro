@@ -1,0 +1,17 @@
+---
+import { ClientRouter } from 'astro:transitions';
+const { title, lang = 'en', kept = true } = Astro.props;
+---
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <ClientRouter />
+  </head>
+  <body>
+    <nav><a id="to-home" href="/">Home</a> · <a id="to-th" href="/th/">ไทย</a> · <a id="to-plain" href="/plain/">Plain</a></nav>
+    {kept && <aside id="kept" transition:persist="kept"><slot name="kept" /></aside>}
+    <main><slot /></main>
+  </body>
+</html>

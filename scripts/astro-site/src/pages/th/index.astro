@@ -1,0 +1,9 @@
+---
+import Base from '../../layouts/Base.astro';
+import { Pagination, Island } from '@gecko-ui-kit/astro/components';
+---
+<Base title="หน้าไทย" lang="th">
+  <h1>ภาษาไทย</h1>
+  <Pagination id="pages-th" total={50} pageSize={10} />
+  <Island name="carousel" id="pics-th"><div>ก</div><div>ข</div></Island>
+</Base>

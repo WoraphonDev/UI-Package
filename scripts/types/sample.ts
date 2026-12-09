@@ -257,3 +257,20 @@ const quiet: IslandsAlone = hydrateAlone(document, { bind: 'idle' });
 const islandHtml: string = islandAlone('carousel', { rewind: true }, { when: 'visible' });
 // @ts-expect-error: bind is true, false or 'idle'
 hydrateAlone(document, { bind: 'later' });
+// keep a piece built while the others are taken down (Astro's transition:persist)
+quiet.destroy((el) => !!el.closest('[data-astro-transition-persist]'));
+
+// @gecko-ui-kit/astro: the integration for astro.config, the browser part, and the props of its components
+import gecko, { themeScript, type JsonOptions, type IslandProps } from '@gecko-ui-kit/astro';
+import { start } from '@gecko-ui-kit/astro/client';
+import type { CarouselOptions } from '@gecko-ui-kit/components';
+const integration: { name: string } = gecko({ locales: ['th'], theme: { storageKey: 'shop' }, bind: 'idle', css: ['tokens', 'components'] });
+// @ts-expect-error: Gecko has no words for French
+gecko({ locales: ['fr'] });
+const headScript: string = themeScript();
+const astroApp = start({ words: { th: () => Promise.all([import('@gecko-ui-kit/components/locales/th.js')]).then((ms) => ms.map((m) => m.default)) }, with: { pics: { onChange: (i: number) => console.log(i) } } });
+astroApp.islands().forEach((h) => h.destroy());
+const carouselProps: JsonOptions<CarouselOptions> & IslandProps = { rewind: true, perView: 2, when: 'visible' };
+// @ts-expect-error: a function cannot be an option of an Astro component (it is not JSON)
+const badProps: JsonOptions<CarouselOptions> = { onChange: () => {} };
+export { integration, headScript, carouselProps, badProps };

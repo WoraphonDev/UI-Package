@@ -1,7 +1,7 @@
 {
   "name": "gecko-ui-kit",
   "private": true,
-  "description": "Gecko UI Kit — motion, components and app shell as Vanilla JS packages, plus a playground.",
+  "description": "Gecko UI Kit \u2014 motion, components and app shell as Vanilla JS packages, plus a playground.",
   "license": "MIT",
   "type": "module",
   "workspaces": [
@@ -15,17 +15,20 @@
     "release": "node scripts/release.mjs",
     "check:packages": "node scripts/check-packages.mjs",
     "check:size": "node scripts/check-size.mjs",
-    "check:types": "tsc -p scripts/types/tsconfig.json && echo \"✓ types: the sample app type-checks against every package's .d.ts\"",
+    "check:types": "tsc -p scripts/types/tsconfig.json && echo \"\u2713 types: the sample app type-checks against every package's .d.ts\"",
     "css:needs": "node scripts/css-pieces.mjs",
+    "astro:wrappers": "node scripts/astro-wrappers.mjs",
     "check:smoke": "node scripts/smoke.mjs",
-    "test": "npm run check:packages && npm run check:size && npm run check:types && npm run check:react && npm run check:vue && npm run check:smoke && npm run check:layout",
+    "test": "npm run check:packages && npm run check:size && npm run check:types && npm run check:react && npm run check:vue && npm run check:astro && npm run check:smoke && npm run check:layout",
     "check:react": "node scripts/check-react.mjs",
     "check:vue": "node scripts/check-vue.mjs",
-    "check:layout": "node scripts/check-layout.mjs"
+    "check:layout": "node scripts/check-layout.mjs",
+    "check:astro": "node scripts/check-astro.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "astro": "7.4.1",
     "esbuild": "^0.28.2",
     "playwright": "^1.65.2",
     "react": "^19.3.1",
