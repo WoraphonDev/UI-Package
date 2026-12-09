@@ -1,0 +1,49 @@
+---
+title: Right-to-left languages
+description: Gecko mirrors itself for Arabic, Hebrew and other right-to-left languages with dir="rtl".
+sidebar:
+  order: 8
+---
+
+import { Rating } from '@gecko-ui-kit/astro/components';
+import { btn, sw, seg, tag } from '@gecko-ui-kit/components';
+
+Put `dir="rtl"` on `<html>` (or on any box), and Gecko lays itself out from right to left: padding, borders, corners,
+icons beside text, the side a panel opens from. Gecko's CSS is written with logical properties (`margin-inline-start`,
+`inset-inline-end`, `text-align: start`), which follow the reading direction.
+
+```html
+<html lang="ar" dir="rtl">
+```
+
+The same pieces, left to right and right to left:
+
+<div class="gk-docs-demo">
+  <Fragment set:html={btn('Next', { variant: 'primary', iconRight: 'arrowR' })} />
+  <Fragment set:html={sw(true, 'Alerts')} />
+  <Fragment set:html={seg('l', [['a', 'One'], ['b', 'Two'], ['c', 'Three']], 'a')} />
+  <Fragment set:html={tag('New', 'good')} />
+  <Rating value={3} />
+</div>
+<div class="gk-docs-demo" dir="rtl">
+  <Fragment set:html={btn('التالي', { variant: 'primary', iconRight: 'arrowR' })} />
+  <Fragment set:html={sw(true, 'Alerts')} />
+  <Fragment set:html={seg('r', [['a', 'واحد'], ['b', 'اثنان'], ['c', 'ثلاثة']], 'a')} />
+  <Fragment set:html={tag('جديد', 'good')} />
+  <Rating value={3} />
+</div>
+
+The switch knob slides the other way in right-to-left text. Your own motion can do the same with `isRtl(el)` from
+motion:
+
+```js
+import { g, isRtl } from '@gecko-ui-kit/motion'
+g.to(panel, { x: isRtl(panel) ? -40 : 40 })
+```
+
+Icons that point a way (arrows, chevrons) stay as they are drawn. Pick the icon for the direction you need.
+
+## In your own CSS
+
+Write it the same way so your pages mirror too: `margin-inline-start` instead of `margin-left`, `padding-inline`
+instead of `padding-left` and `padding-right`, `inset-inline-end` instead of `right`.

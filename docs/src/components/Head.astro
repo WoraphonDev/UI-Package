@@ -1,0 +1,7 @@
+---
+// Starlight's own <head>, plus Gecko's fonts (served from this site, see gecko({ fonts: true }))
+import Default from '@astrojs/starlight/components/Head.astro';
+import GeckoFonts from '@gecko-ui-kit/astro/GeckoFonts.astro';
+---
+<Default><slot /></Default>
+<GeckoFonts thai={Astro.locals.starlightRoute?.lang === 'th'} />

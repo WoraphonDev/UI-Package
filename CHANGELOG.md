@@ -2,6 +2,18 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## Docs site — 2026-12-10
+**A docs site: https://woraphondev.github.io/UI-Package/docs/** (Astro Starlight). No package changes.
+- Install with tabs for Astro, Next.js, Nuxt and plain JavaScript; how Gecko works; a guide per framework.
+- Guides: colours and dark mode, motion, languages, fonts, small pages, safe HTML, strict CSP, right-to-left, testing,
+  the dev panel. Live Gecko pieces run inside the pages and follow the site's light / dark switch.
+- Every package's README becomes its page on each build, with its version, so the reference never drifts. Search
+  (Pagefind) covers all of it.
+- Thai: home, install, how Gecko works, Astro, Next.js and languages. Other pages show the English text, and the
+  pieces on Thai pages speak Thai.
+- `npm run docs:dev` / `docs:build`; `npm run check:docs` (in `npm test` and CI) builds it and fails on any link to a
+  page or heading that does not exist. `.github/workflows/pages.yml` publishes the playground and the docs together.
+
 ## 0.50.0 — 2026-12-10
 **Right-to-left pages, a strict mode for HTML options, and fonts that do not jump.** Not on npm yet.
 - **Right-to-left** (`dir="rtl"`, for Arabic or Hebrew): the CSS of `@gecko-ui-kit/components` 0.38.0, `overlays`

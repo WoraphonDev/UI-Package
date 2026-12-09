@@ -109,6 +109,8 @@ jobs:
         run: npm run check:astro
       - name: Make, build and open the create-app templates
         run: npm run check:create
+      - name: Build the docs site and check every link in it
+        run: npm run check:docs
 
   playground:
     name: Playground pages (desktop + phone)

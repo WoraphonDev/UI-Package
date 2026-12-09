@@ -1,0 +1,142 @@
+---
+title: Install
+description: Add Gecko UI Kit to a new or existing project, in Astro, Next.js, Nuxt, plain JavaScript or with no build at all.
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem, Steps, Aside } from '@astrojs/starlight/components';
+
+## A new project
+
+One command makes a ready project with Gecko set up:
+
+```sh
+npm create @gecko-ui-kit/app my-app
+```
+
+It asks which template you want:
+
+- **astro**: a storefront (listing grid, an item page with photos, rating and dates), strict CSP on.
+- **next**: a back office in Next.js and TypeScript (sidebar, overview, orders table, settings).
+- **vanilla**: a dashboard in plain JavaScript with Vite.
+
+See [create-app](../../packages/create-app/).
+
+## An existing project
+
+GSAP 3 is the one thing Gecko needs next to it (it animates everything). Install it with the packages.
+
+<Tabs syncKey="framework">
+<TabItem label="Astro">
+
+```sh
+npm install gsap @gecko-ui-kit/astro
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import gecko from '@gecko-ui-kit/astro';
+
+export default defineConfig({
+  integrations: [gecko({ locales: ['th'], theme: true })],
+});
+```
+
+```astro
+---
+import { Rating, Carousel } from '@gecko-ui-kit/astro/components';
+---
+<Rating value={4} />
+```
+
+More in the [Astro guide](../../guides/astro/).
+
+</TabItem>
+<TabItem label="Next.js / React">
+
+```sh
+npm install gsap @gecko-ui-kit/react
+```
+
+```tsx
+// app/layout.tsx: the CSS once, in this order
+import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import '@gecko-ui-kit/overlays/style.css'
+import '@gecko-ui-kit/shell/style.css'   // only if you use the app shell
+```
+
+```tsx
+import { Card, Button } from '@gecko-ui-kit/react'
+
+export default function Page() {
+  return <Card title="Honda Click 125"><Button variant="primary">Book</Button></Card>
+}
+```
+
+More in the [Next.js guide](../../guides/nextjs/).
+
+</TabItem>
+<TabItem label="Nuxt / Vue">
+
+```sh
+npm install gsap @gecko-ui-kit/vue
+```
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@gecko-ui-kit/tokens/style.css', '@gecko-ui-kit/motion/motion.css',
+        '@gecko-ui-kit/components/style.css', '@gecko-ui-kit/overlays/style.css'],
+})
+```
+
+```ts
+// plugins/gecko.ts
+import { GeckoUI } from '@gecko-ui-kit/vue'
+export default defineNuxtPlugin((nuxt) => { nuxt.vueApp.use(GeckoUI) })
+```
+
+```vue
+<Rating v-model="score" :max="5" />
+```
+
+More in the [Vue guide](../../guides/vue/).
+
+</TabItem>
+<TabItem label="Plain JavaScript">
+
+```sh
+npm install gsap @gecko-ui-kit/motion @gecko-ui-kit/components
+```
+
+```js
+import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import { rise } from '@gecko-ui-kit/motion'
+import { btn, bindAll } from '@gecko-ui-kit/components'
+
+const app = document.querySelector('#app')
+app.innerHTML = `<div class="gk-card">${btn('Hello', { variant: 'primary' })}</div>`
+bindAll(app)
+rise(app.querySelector('.gk-card'))
+```
+
+More in the [plain JavaScript guide](../../guides/vanilla/), which also shows a page with no build step at all.
+
+</TabItem>
+</Tabs>
+
+## The font
+
+Gecko is drawn for **Plus Jakarta Sans** (English) and **Anuphan** (Thai). Until they load, the text uses
+size-matched fonts already on the device, so nothing jumps. To serve the fonts from your own site, see
+[Fonts](../../guides/fonts/).
+
+<Aside type="tip">
+Every motion follows the visitor's "reduce motion" setting by itself. You don't need to do anything for it.
+</Aside>

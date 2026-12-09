@@ -1,0 +1,87 @@
+---
+title: Astro
+description: ใช้ Gecko ในเว็บ Astro ด้วยบรรทัดเดียว มีคอมโพเนนต์ Astro ทุกชิ้น และชิ้นต่างๆ ตื่นเองทุกครั้งที่เปลี่ยนหน้า
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Rating, DateRange } from '@gecko-ui-kit/astro/components';
+import { seg } from '@gecko-ui-kit/components';
+
+## ตั้งค่า
+
+```sh
+npm install gsap @gecko-ui-kit/astro
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import gecko from '@gecko-ui-kit/astro';
+
+export default defineConfig({
+  integrations: [gecko({ locales: ['th'], theme: true })],
+});
+```
+
+บรรทัดเดียวนี้ทำให้ทุกหน้าได้:
+
+- CSS ของ Gecko
+- ชิ้นต่างๆ บนหน้าตื่นขึ้นมาทำงาน
+- ข้อความเป็นภาษาตาม `<html lang>`
+- จำโหมดสว่าง/มืดที่ผู้ใช้เลือกไว้
+- ยังทำงานต่อได้หลังเปลี่ยนหน้าแบบ `<ClientRouter />` ของ Astro
+
+ตัวเลือกทั้งหมดอยู่ใน[หน้าแพ็กเกจ astro](../../packages/astro/#set-up)
+
+## ใช้ชิ้นต่างๆ
+
+```astro
+---
+import { Rating, DateRange } from '@gecko-ui-kit/astro/components';
+import { seg } from '@gecko-ui-kit/components';
+---
+<Rating value={4} />
+<DateRange months={1} when="visible" />
+<Fragment set:html={seg('view', [['day', 'วัน'], ['week', 'สัปดาห์']], 'day')} />
+```
+
+ผลลัพธ์ (หน้านี้เป็นภาษาไทย ปฏิทินจึงเป็นภาษาไทยและปี พ.ศ.):
+
+<div class="gk-docs-demo">
+  <Rating value={4} />
+  <Fragment set:html={seg('view', [['day', 'วัน'], ['week', 'สัปดาห์']], 'day')} />
+</div>
+<div class="gk-docs-demo">
+  <DateRange months={1} when="visible" />
+</div>
+
+- props ทุกตัวคือตัวเลือกของชิ้นนั้น ชื่อเดียวกับใน `@gecko-ui-kit/components` และมี type ครบ
+- สิ่งที่ใส่ไว้ข้างใน (รูปในสไลด์ หัวข้อใน accordion) ยังอยู่ใน HTML ทำให้ Google มองเห็น
+- `when` บอกว่าชิ้นนั้นจะตื่นเมื่อไร:
+  - `load` (ค่าเริ่มต้น)
+  - `idle` เมื่อเบราว์เซอร์ว่าง
+  - `visible` เมื่อเลื่อนมาถึง
+  - `media:(max-width: 760px)` เฉพาะจอที่ตรงเงื่อนไข
+- ชิ้นที่เป็น HTML (`btn`, `card`, `seg`, `sw`…) วาดด้วย `<Fragment set:html={…} />`
+
+## ตัวเลือกที่เป็นฟังก์ชัน
+
+ตัวเลือกถูกเขียนลงใน HTML เป็น JSON จึงใส่ฟังก์ชันเป็น prop ไม่ได้ วิธีคือ:
+
+1. ใส่ `id` ให้ชิ้นนั้น
+2. ปิด `hydrate` ของ integration
+3. ส่งฟังก์ชันจากสคริปต์ของเราเอง
+
+ดูตัวอย่างใน[หน้าแพ็กเกจ astro](../../packages/astro/#options-that-are-functions)
+
+## CSP แบบเข้มงวด ฟอนต์ และแผงเครื่องมือ
+
+- `gecko({ csp: true })` คู่กับ `security: { csp: true }` ของ Astro ดู[Strict CSP](../strict-csp/)
+- `gecko({ fonts: true })` กับ `<GeckoFonts />`: ฟอนต์มาจากเว็บของเราเอง ไม่ต้องโหลดจาก Google ดู[ฟอนต์](../fonts/)
+- ระหว่างรัน `astro dev` ถ้าติดตั้ง `@gecko-ui-kit/devtools` ไว้ จะมีแอป "Gecko" ในแถบเครื่องมือด้านล่างของ Astro
+
+<Aside>
+เว็บเอกสารนี้ก็ทำด้วย Astro + Gecko integration ชิ้นที่เห็นบนหน้านี้วาดด้วยวิธีเดียวกับด้านบน
+</Aside>

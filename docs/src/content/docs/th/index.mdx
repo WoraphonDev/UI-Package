@@ -1,0 +1,67 @@
+---
+title: Gecko UI Kit
+description: ภาพเคลื่อนไหว คอมโพเนนต์ แถบเมนูข้าง และแถบด้านบน สำหรับทุกเว็บ ใช้ได้ทั้ง JavaScript ธรรมดา, React, Vue และ Astro
+template: splash
+hero:
+  tagline: ภาพเคลื่อนไหว คอมโพเนนต์ แถบเมนูข้าง และแถบด้านบน สำหรับทุกเว็บ แกนหลักเป็น JavaScript ธรรมดา มีคอมโพเนนต์ React, Vue และ Astro ให้ด้วย แต่ละโปรเจกต์หยิบไปใช้เฉพาะชิ้นที่ต้องการ
+  image:
+    file: ../../../../public/favicon.svg
+  actions:
+    - text: เริ่มต้นใช้งาน
+      link: start/install/
+      icon: right-arrow
+    - text: เปิด Playground
+      link: https://woraphondev.github.io/UI-Package/playground/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Rating, QtyButton, ToggleGroup, LikeButton } from '@gecko-ui-kit/astro/components';
+import { btn, tag, sw } from '@gecko-ui-kit/components';
+
+## ลองกดเล่นได้เลย
+
+ชิ้นด้านล่างเป็นของจริงที่ทำงานอยู่บนหน้านี้ หน้านี้เป็นภาษาไทย ข้อความในตัวชิ้นจึงเป็นภาษาไทยไปด้วย
+
+<div class="gk-docs-demo">
+  <Rating value={4} />
+  <QtyButton />
+  <LikeButton count={128} />
+  <Fragment set:html={sw(true, 'การแจ้งเตือน')} />
+  <Fragment set:html={tag('ว่าง', 'good')} />
+  <ToggleGroup items={[['day', 'วัน'], ['week', 'สัปดาห์'], ['month', 'เดือน']]} value="week" />
+  <Fragment set:html={btn('จองเลย', { variant: 'primary', icon: 'calendar' })} />
+</div>
+
+ทุกชิ้นมีใน [Playground](https://woraphondev.github.io/UI-Package/playground/) พร้อมปุ่มปรับค่าและโค้ดให้คัดลอก
+
+## มีอะไรบ้าง
+
+<CardGrid>
+  <Card title="ภาพเคลื่อนไหว" icon="rocket">
+    แถบไฮไลต์ที่ยืดตามเมาส์ การเปลี่ยนหน้า ตัวอักษรที่ค่อยๆ โผล่ ตัวเลขที่นับขึ้น ลากวาง สลับโหมดมืดแบบวงกลมกระจายออก
+    และอื่นๆ ทุกอย่างเคารพการตั้งค่า "ลดการเคลื่อนไหว" ของผู้ใช้
+  </Card>
+  <Card title="คอมโพเนนต์" icon="puzzle">
+    มากกว่า 150 ชิ้น: ฟอร์ม ตัวเลือกวันที่ ตารางข้อมูล กราฟ ปฏิทิน แชต บอร์ดคัมบัง และชิ้นสำหรับ Marketplace
+    เช่น การ์ดสินค้า ช่องโฆษณา คำขอจอง และรีวิว
+  </Card>
+  <Card title="หน้าต่างลอยและโครงแอป" icon="laptop">
+    Modal, Drawer, Toast, Command palette, Product tour รวมถึงแถบเมนูข้าง แถบด้านบน ตัวจัดการหน้า (router)
+    และแถบแท็บบนมือถือ
+  </Card>
+  <Card title="ใช้กับเฟรมเวิร์กของคุณ" icon="seti:config">
+    JavaScript ธรรมดา, React (Next.js), Vue (Nuxt) หรือ Astro ได้ชิ้นเดียวกัน ชื่อตัวเลือกเหมือนกัน และมี type ของ
+    TypeScript ครบ
+  </Card>
+</CardGrid>
+
+## เริ่มต้น
+
+<CardGrid>
+  <LinkCard title="ติดตั้ง" description="เลือกเฟรมเวิร์ก ติดตั้ง แล้ววางชิ้นแรกลงหน้าเว็บ" href="start/install/" />
+  <LinkCard title="Gecko ทำงานอย่างไร" description="แพ็กเกจ ชนิดของชิ้น การปลุกหน้าเว็บ และชื่อที่เหมือนกันทุกชิ้น" href="start/concepts/" />
+  <LinkCard title="สร้างโปรเจกต์ใหม่ด้วยคำสั่งเดียว" description="npm create @gecko-ui-kit/app: ร้านค้า Astro, หลังบ้าน Next.js หรือแดชบอร์ด JavaScript ธรรมดา" href="start/install/#โปรเจกต์ใหม่" />
+  <LinkCard title="แพ็กเกจทั้งหมด" description="ตัวเลือกทุกตัวของทุกชิ้น (ภาษาอังกฤษ)" href="packages/components/" />
+</CardGrid>

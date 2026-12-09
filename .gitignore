@@ -5,3 +5,8 @@ node_modules/
 .cache/
 .layout-report/
 .astro/
+
+# docs site: built output and the pages made from the package READMEs
+docs/dist/
+docs/src/content/docs/packages/
+docs/src/content/docs/changelog.md

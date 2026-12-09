@@ -34,6 +34,9 @@ packages/
   devtools/    the "Gecko" dev panel (pieces + options, a11y checks, motion switches); Astro's dev toolbar uses it
   create-app/  npm create @gecko-ui-kit/app: templates/{astro,next,vanilla}, versions in package.json "geckoVersions"
 playground/    the try-it website (built with the packages themselves)
+docs/          the docs site (Astro Starlight, English + Thai in docs/src/content/docs/th/). Package pages and the
+               changelog are made from the READMEs by docs/scripts/sync.mjs on every build (never edit those);
+               the guides are written by hand. Live Gecko pieces go in .mdx pages inside <div class="gk-docs-demo">
 tandem/        the original demo app (reference only, not a package)
 ```
 - No build step. Packages ship plain ES modules + CSS exactly as written.
@@ -63,6 +66,13 @@ tandem/        the original demo app (reference only, not a package)
     tells you the exact line), then `npm run astro:wrappers` for its Astro component;
   - its built-in texts in a `WORDS` map read through `wordsFor('<pieceName>', WORDS, opts.words)` from motion, and the
     same keys in `locales/th.js`, `zh.js` and `ru.js` of its package (Thai, Simplified Chinese, Russian; generic words).
+
+## Docs site
+`npm run docs:dev` → http://localhost:4321/UI-Package/docs/. `.github/workflows/pages.yml` builds it on every push to
+main and publishes it at /UI-Package/docs/, next to the playground (GitHub Pages source: GitHub Actions). A new piece
+needs nothing here: its README section shows up on the package page. A new guide is a page in
+`docs/src/content/docs/guides/` plus a line in the sidebar in `docs/astro.config.mjs`; relative links only (`../fonts/`),
+written with a trailing slash.
 
 ## Run the playground
 `npm run dev` (or `python3 -m http.server 5180`) in the repo root, then open
@@ -102,13 +112,14 @@ typed, `hydrate()` knows every piece)
 `transition:persist` piece is kept, the theme stays, a plain page downloads no GSAP; then again under a strict CSP:
 no violation)
 + `check:create` (makes a project from each create-app template, builds the Astro and vanilla ones and opens them)
++ `check:docs` (builds the docs site; fails on a build warning or a link to a page or #heading that does not exist)
 + `check:smoke` (Playwright opens all playground pages, desktop light + phone dark reduced-motion; fails on JS errors,
 sideways scroll, or a control that does not change its code)
 + `check:layout` (opens every page in the last commit and in your working tree, desktop + phone, and fails if an element
 moved or changed size by more than 2px; pictures go to `.layout-report/`). A change meant to move things passes with a
 commit-message line `Layout-OK: foundations/icons pickers/seg` (or `all`); before committing use
 `LAYOUT_OK="foundations/icons" npm test`. Never add Layout-OK for a page you have not looked at.
-GitHub Actions runs all eight on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
+GitHub Actions runs all of them on every push, each on its own machine side by side (`.github/workflows/check.yml`; the
 layout job compares with the commit before the push and uploads the pictures when it fails).
 Speed: React, Vue and layout check 2 pages side by side on a laptop (the owner's has 8 GB, more makes it struggle) and
 4 on GitHub (`CHECK_WORKERS`). `npm test` runs the steps one after another (about 7 minutes); keep it that way.

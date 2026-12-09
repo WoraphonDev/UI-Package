@@ -23,6 +23,9 @@ split into small packages so each project takes only what it needs.
 ## Try it
 Online: **https://woraphondev.github.io/UI-Package/playground/**
 
+Docs (install, guides for Astro, Next.js, Nuxt and plain JavaScript, every package, in English and Thai):
+**https://woraphondev.github.io/UI-Package/docs/**. Run them locally with `npm run docs:dev`.
+
 Or on your own computer:
 ```bash
 npm run dev
@@ -85,10 +88,12 @@ npm test
 - `npm run check:astro`: builds a small Astro site (normal and under a strict CSP), opens it and changes pages
 - `npm run check:create`: makes a project from each create-app template, builds the Astro and plain ones and opens them
 - `npm run check:testing`: the testing and devtools helpers in jsdom (a few seconds)
+- `npm run check:docs`: builds the docs site and fails on a link that goes nowhere (a page or a `#heading`)
 
 ## Folders
 - `packages/` — the library
 - `playground/` — the try-it site (uses the packages itself)
+- `docs/` — the docs site (Starlight); its package pages are made from the READMEs when it builds
 - `tandem/` — the original full demo app the library grew out of (kept for reference)
 - `scripts/` — the checks, and the scope rename
 

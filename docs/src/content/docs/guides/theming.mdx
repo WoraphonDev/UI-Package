@@ -1,0 +1,74 @@
+---
+title: Colours, dark mode and your own look
+description: Rebrand Gecko with CSS variables, switch to dark mode, and let your own CSS win without !important.
+sidebar:
+  order: 1
+---
+
+import { btn, tag, seg } from '@gecko-ui-kit/components';
+
+Every colour, corner, weight, shadow and speed is a CSS variable starting with `--gk-`, from
+[tokens](../../packages/tokens/). Every class Gecko draws starts with `gk-`, so Gecko sits next to your own `.btn` or
+`--accent` without touching them.
+
+## Your colours
+
+Override variables after the import:
+
+```css
+:root {
+  --gk-accent: #0f9f9a; --gk-accent-2: #0b847f; --gk-accent-soft: #dcf5f3;
+  --gk-font: "Inter", sans-serif;
+  --gk-r-btn: 8px; --gk-r-pill: 8px;     /* corners */
+  --gk-w-strong: 500;                    /* lighter buttons and labels */
+}
+```
+
+The same pieces with a different `--gk-accent` set on the box around them:
+
+<div class="gk-docs-demo">
+  <Fragment set:html={btn('Default', { variant: 'primary' })} />
+  <Fragment set:html={seg('a', [['d', 'Day'], ['w', 'Week']], 'd')} />
+</div>
+<div class="gk-docs-demo gk-docs-teal">
+  <Fragment set:html={btn('Teal', { variant: 'primary' })} />
+  <Fragment set:html={seg('b', [['d', 'Day'], ['w', 'Week']], 'd')} />
+  <Fragment set:html={tag('Rebranded', 'plain')} />
+</div>
+
+Text colours reach WCAG AA (4.5:1) on every Gecko background. The playground's
+[contrast checker](https://woraphondev.github.io/UI-Package/playground/#/foundations/contrast) measures your own
+colours.
+
+## Dark mode
+
+Set `data-theme="dark"` on `<html>`. `theme('dark', button)` from motion does it with a circle that spreads out from
+the button, and remembers the choice:
+
+```js
+import { toggleTheme, restoreTheme } from '@gecko-ui-kit/motion'
+restoreTheme()                                           // early, so the page doesn't flash
+button.addEventListener('click', () => toggleTheme(button))
+```
+
+In Astro, `gecko({ theme: true })` puts the saved choice on `<html>` before the page paints. This site's own
+light/dark switch (top right) changes the Gecko pieces on it, because both use `data-theme`.
+
+## Your CSS wins
+
+All of Gecko's CSS sits in one cascade layer, `gecko`. CSS outside any layer (your app's own) always wins over it,
+whatever the selectors. So `.gk-btn { border-radius: 4px }` changes Gecko's button with no `!important`.
+
+With Tailwind CSS 4, name Gecko's place once, before any import, so Tailwind's utility classes still win:
+
+```css
+@layer theme, base, gecko, components, utilities;
+@import "tailwindcss";
+@import "@gecko-ui-kit/tokens/style.css";
+@import "@gecko-ui-kit/components/style.css";
+```
+
+## Long text
+
+For blog posts, help pages or HTML from a CMS, load `@gecko-ui-kit/tokens/prose.css` and put `gk-prose` on the box
+around it. Thai text gets taller lines for the vowel and tone marks. See [tokens](../../packages/tokens/#article-text-gk-prose).

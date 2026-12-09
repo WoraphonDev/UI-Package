@@ -9,7 +9,7 @@
   - packages that use each other ask for a version range the sibling's current version fits
   - every .js file parses (node --check)
   - CDN links in the playground pin the current x.y of each package
-  - no old package name (@tandem/) is left outside CHANGELOG.md and tandem/
+  - no old package name (@tandem/) is left outside CHANGELOG.md (and its copy in the docs) and tandem/
   - no `const { a, b } = M;` on a namespace import (bundlers then keep the whole package; import { a, b } instead)
   - the split components CSS is complete and every piece file says what it needs (scripts/css-pieces.mjs)
   - no package writes a style="…" attribute into HTML (blocked by a strict CSP; styleAttr() from motion instead)
@@ -142,8 +142,9 @@ for (const f of walk(join(ROOT, 'playground'), new Set(['node_modules'])).filter
 
 /* Old names left behind after the rename. */
 const TEXT = new Set(['.js', '.mjs', '.css', '.html', '.md', '.json']);
-for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude', '.cache']))) {
-  if (!TEXT.has(extname(f)) || f.endsWith('CHANGELOG.md') || f.endsWith('package-lock.json')) continue;
+for (const f of walk(ROOT, new Set(['.git', 'node_modules', 'tandem', 'scripts', '.claude', '.cache', 'dist', '.astro']))) {
+  // the docs' changelog page is a copy of CHANGELOG.md (made on build), with the same old entries
+  if (!TEXT.has(extname(f)) || f.endsWith('CHANGELOG.md') || f.endsWith(join('docs', 'src', 'content', 'docs', 'changelog.md')) || f.endsWith('package-lock.json')) continue;
   const n = readFileSync(f, 'utf8').split('@tandem/').length - 1;
   if (n) bad(relative(ROOT, f), `still says @tandem/ ${n} time(s); the packages are ${scope}/*`);
 }

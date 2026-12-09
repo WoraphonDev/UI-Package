@@ -1,0 +1,144 @@
+---
+title: ติดตั้ง
+description: เพิ่ม Gecko UI Kit ในโปรเจกต์ใหม่หรือโปรเจกต์เดิม ทั้ง Astro, Next.js, Nuxt, JavaScript ธรรมดา หรือแบบไม่ต้อง build
+sidebar:
+  order: 1
+---
+
+import { Tabs, TabItem, Aside } from '@astrojs/starlight/components';
+
+## โปรเจกต์ใหม่
+
+คำสั่งเดียวได้โปรเจกต์ที่ตั้งค่า Gecko ไว้พร้อมใช้:
+
+```sh
+npm create @gecko-ui-kit/app my-app
+```
+
+ระบบจะถามว่าจะใช้แม่แบบไหน:
+
+- **astro**: หน้าร้านค้า (ตารางสินค้า หน้าสินค้าพร้อมรูป คะแนน และเลือกวันที่) เปิด CSP แบบเข้มงวดไว้แล้ว
+- **next**: ระบบหลังบ้านด้วย Next.js และ TypeScript (แถบเมนูข้าง ภาพรวม ตารางคำสั่งซื้อ หน้าตั้งค่า)
+- **vanilla**: แดชบอร์ดด้วย JavaScript ธรรมดาและ Vite
+
+## โปรเจกต์ที่มีอยู่แล้ว
+
+Gecko ต้องใช้ GSAP 3 คู่กัน (เป็นตัวทำภาพเคลื่อนไหว) ติดตั้งพร้อมกับแพ็กเกจได้เลย
+
+<Tabs syncKey="framework">
+<TabItem label="Astro">
+
+```sh
+npm install gsap @gecko-ui-kit/astro
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import gecko from '@gecko-ui-kit/astro';
+
+export default defineConfig({
+  integrations: [gecko({ locales: ['th'], theme: true })],
+});
+```
+
+```astro
+---
+import { Rating, Carousel } from '@gecko-ui-kit/astro/components';
+---
+<Rating value={4} />
+```
+
+อ่านต่อที่[คู่มือ Astro](../../guides/astro/)
+
+</TabItem>
+<TabItem label="Next.js / React">
+
+```sh
+npm install gsap @gecko-ui-kit/react
+```
+
+```tsx
+// app/layout.tsx: โหลด CSS ครั้งเดียว ตามลำดับนี้
+import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import '@gecko-ui-kit/overlays/style.css'
+import '@gecko-ui-kit/shell/style.css'   // เฉพาะถ้าใช้โครงแอป
+```
+
+```tsx
+import { Card, Button } from '@gecko-ui-kit/react'
+
+export default function Page() {
+  return <Card title="Honda Click 125"><Button variant="primary">จอง</Button></Card>
+}
+```
+
+อ่านต่อที่[คู่มือ Next.js](../../guides/nextjs/)
+
+</TabItem>
+<TabItem label="Nuxt / Vue">
+
+```sh
+npm install gsap @gecko-ui-kit/vue
+```
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@gecko-ui-kit/tokens/style.css', '@gecko-ui-kit/motion/motion.css',
+        '@gecko-ui-kit/components/style.css', '@gecko-ui-kit/overlays/style.css'],
+})
+```
+
+```ts
+// plugins/gecko.ts
+import { GeckoUI } from '@gecko-ui-kit/vue'
+export default defineNuxtPlugin((nuxt) => { nuxt.vueApp.use(GeckoUI) })
+```
+
+```vue
+<Rating v-model="score" :max="5" />
+```
+
+อ่านต่อที่[คู่มือ Vue](../../guides/vue/) (ภาษาอังกฤษ)
+
+</TabItem>
+<TabItem label="JavaScript ธรรมดา">
+
+```sh
+npm install gsap @gecko-ui-kit/motion @gecko-ui-kit/components
+```
+
+```js
+import '@gecko-ui-kit/tokens/style.css'
+import '@gecko-ui-kit/motion/motion.css'
+import '@gecko-ui-kit/components/style.css'
+import { rise } from '@gecko-ui-kit/motion'
+import { btn, bindAll } from '@gecko-ui-kit/components'
+
+const app = document.querySelector('#app')
+app.innerHTML = `<div class="gk-card">${btn('สวัสดี', { variant: 'primary' })}</div>`
+bindAll(app)
+rise(app.querySelector('.gk-card'))
+```
+
+อ่านต่อที่[คู่มือ JavaScript ธรรมดา](../../guides/vanilla/) (ภาษาอังกฤษ) ซึ่งมีวิธีใช้แบบไม่ต้อง build ด้วย
+
+</TabItem>
+</Tabs>
+
+## ภาษาไทย
+
+ใส่ `setLocale('th', …)` ครั้งเดียว ข้อความในทุกชิ้น วันที่ และตัวเลขจะเป็นภาษาไทย (ปี พ.ศ.) ใน Astro แค่ใส่
+`locales: ['th']` แล้วหน้าที่มี `<html lang="th">` จะเป็นภาษาไทยเอง ดู[ภาษาไทยและภาษาอื่น](../../guides/languages/)
+
+## ฟอนต์
+
+Gecko ออกแบบมาคู่กับฟอนต์ **Plus Jakarta Sans** (อังกฤษ) และ **Anuphan** (ไทย) ระหว่างรอโหลด ตัวหนังสือจะใช้ฟอนต์ในเครื่อง
+ที่ปรับขนาดให้กว้างเท่ากัน หน้าเว็บจึงไม่กระโดด ดู[ฟอนต์](../../guides/fonts/)
+
+<Aside type="tip">
+ภาพเคลื่อนไหวทุกตัวทำตามการตั้งค่า "ลดการเคลื่อนไหว" ของผู้เข้าชมเองโดยอัตโนมัติ ไม่ต้องทำอะไรเพิ่ม
+</Aside>

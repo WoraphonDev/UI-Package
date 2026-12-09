@@ -1,0 +1,29 @@
+/* Starlight in Gecko's colours and fonts. Starlight's dark mode sets data-theme="dark" on <html>, like Gecko's. */
+:root {
+  --sl-font: var(--gk-font);
+  --sl-color-accent-low: #ecebff;
+  --sl-color-accent: #5b4cf0;
+  --sl-color-accent-high: #2c2280;
+}
+:root[data-theme='dark'] {
+  --sl-color-accent-low: #232046;
+  --sl-color-accent: #877bff;
+  --sl-color-accent-high: #d6d2ff;
+}
+
+/* a live example: a framed box on the page's background */
+.gk-docs-demo {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 1rem; padding: 24px;
+  border: 1px solid var(--sl-color-gray-5); border-radius: 12px; background: var(--gk-bg);
+  font-family: var(--gk-font); color: var(--gk-ink);
+}
+.gk-docs-demo--col { flex-direction: column; align-items: stretch; }
+.gk-docs-demo > * { margin-top: 0 !important; }
+/* Starlight's prose styles reach into the examples; give Gecko's pieces their own look back */
+.sl-markdown-content .gk-docs-demo :is(button, input, ul, ol, li, p, h3, h4) { margin-top: 0; }
+.sl-markdown-content .gk-docs-demo :is(ul, ol) { padding-inline-start: 0; list-style: none; }
+.sl-markdown-content .gk-docs-demo a { text-decoration: none; }
+
+/* the theming page: the same pieces in another colour */
+.gk-docs-teal { --gk-accent: #0f9f9a; --gk-accent-2: #0b847f; --gk-accent-soft: #dcf5f3; --gk-selected: #0f9f9a; }
+:root[data-theme='dark'] .gk-docs-teal { --gk-accent: #2cc4bc; --gk-accent-2: #4fd3cc; --gk-accent-soft: #123b39; --gk-selected: #2cc4bc; }

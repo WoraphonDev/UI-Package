@@ -1,0 +1,68 @@
+---
+title: Gecko UI Kit
+description: Motion, components and an app shell for any website, in plain JavaScript, React, Vue and Astro.
+template: splash
+hero:
+  tagline: Motion, components, a sidebar and a navbar for any website. Plain JavaScript at the core, with React, Vue and Astro components on top. Each project takes only the pieces it needs.
+  image:
+    file: ../../../public/favicon.svg
+  actions:
+    - text: Get started
+      link: start/install/
+      icon: right-arrow
+    - text: Open the playground
+      link: https://woraphondev.github.io/UI-Package/playground/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import { Rating, QtyButton, ToggleGroup, LikeButton } from '@gecko-ui-kit/astro/components';
+import { btn, tag, sw } from '@gecko-ui-kit/components';
+
+## Try them here
+
+These are the real pieces, running on this page. Click them.
+
+<div class="gk-docs-demo">
+  <Rating value={4} />
+  <QtyButton />
+  <LikeButton count={128} />
+  <Fragment set:html={sw(true, 'Alerts')} />
+  <Fragment set:html={tag('Available', 'good')} />
+  <ToggleGroup items={[['day', 'Day'], ['week', 'Week'], ['month', 'Month']]} value="week" />
+  <Fragment set:html={btn('Book now', { variant: 'primary', icon: 'calendar' })} />
+</div>
+
+The [playground](https://woraphondev.github.io/UI-Package/playground/) has every piece, with controls to change it
+and the code to copy.
+
+## What's inside
+
+<CardGrid>
+  <Card title="Motion" icon="rocket">
+    Stretchy indicators, page transitions, text reveals, count-ups, drag and drop, a theme switch that ripples out from
+    the button, and more. All of it respects reduced motion.
+  </Card>
+  <Card title="Components" icon="puzzle">
+    Over 150 pieces: forms, pickers, data grids, charts, calendars, a chat, a kanban board, and marketplace pieces
+    such as listing cards, ad slots, booking requests and reviews.
+  </Card>
+  <Card title="Overlays and app shell" icon="laptop">
+    Modals, drawers, toasts, a command palette, a product tour. A sidebar with a rail, a topbar, a router and a phone
+    tab bar.
+  </Card>
+  <Card title="Your framework" icon="seti:config">
+    Plain JavaScript, React (Next.js), Vue (Nuxt) or Astro. The same pieces, the same option names, typed for
+    TypeScript.
+  </Card>
+</CardGrid>
+
+## Start
+
+<CardGrid>
+  <LinkCard title="Install" description="Pick your framework, install, and draw your first piece." href="start/install/" />
+  <LinkCard title="How Gecko works" description="Packages, pieces, waking up pages, the names that are the same everywhere." href="start/concepts/" />
+  <LinkCard title="New project in one command" description="npm create @gecko-ui-kit/app: an Astro shop, a Next.js back office or a plain dashboard." href="start/install/#a-new-project" />
+  <LinkCard title="All packages" description="Every option of every piece, from each package's README." href="packages/components/" />
+</CardGrid>

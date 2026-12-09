@@ -1,0 +1,80 @@
+---
+title: Astro
+description: Gecko in an Astro site with one integration line, Astro components for every piece, and pieces that wake up after every page change.
+sidebar:
+  order: 1
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import { Rating, DateRange, Accordion } from '@gecko-ui-kit/astro/components';
+import { seg } from '@gecko-ui-kit/components';
+
+## Set up
+
+```sh
+npm install gsap @gecko-ui-kit/astro
+```
+
+```js
+// astro.config.mjs
+import { defineConfig } from 'astro/config';
+import gecko from '@gecko-ui-kit/astro';
+
+export default defineConfig({
+  integrations: [gecko({ locales: ['th'], theme: true })],
+});
+```
+
+That one line gives every page Gecko's CSS, wakes up the pieces on the page, follows `<html lang>` for the words,
+keeps the light or dark choice, and keeps working after Astro's page changes (`<ClientRouter />`). Every option is in
+the [astro package page](../../packages/astro/#set-up).
+
+## Use the pieces
+
+```astro
+---
+import { Rating, DateRange, Accordion } from '@gecko-ui-kit/astro/components';
+import { seg } from '@gecko-ui-kit/components';
+---
+<Rating value={4} />
+<DateRange months={1} when="visible" />
+<Fragment set:html={seg('view', [['day', 'Day'], ['week', 'Week']], 'day')} />
+```
+
+<div class="gk-docs-demo">
+  <Rating value={4} />
+  <Fragment set:html={seg('view', [['day', 'Day'], ['week', 'Week']], 'day')} />
+</div>
+<div class="gk-docs-demo">
+  <DateRange months={1} when="visible" />
+</div>
+
+- Every prop is an option of the piece, with the same name as in `@gecko-ui-kit/components`, and typed.
+- What you put inside (slides, accordion sections) stays in the HTML, so search engines see it.
+- `when` says when a piece wakes up: `load` (default), `idle`, `visible`, or `media:(max-width: 760px)`.
+- Markup pieces (`btn`, `card`, `seg`, `sw`…) are HTML strings: draw them with `<Fragment set:html={…} />`.
+
+<Accordion>
+  <details open><summary>Why do the pieces wake up by themselves?</summary><p>The integration adds a small script
+  that finds every Gecko piece on the page and loads only the code those pieces need. A page with no moving piece
+  downloads no GSAP at all.</p></details>
+  <details><summary>Can I pass a function as an option?</summary><p>Not as a prop: options travel as JSON in the HTML.
+  Give the piece an <code>id</code> and pass the functions in a script. The package page shows how.</p></details>
+</Accordion>
+
+## Options that are functions
+
+Options are written into the HTML as JSON, so a function can't go in a prop. Give the piece an `id`, turn the
+integration's `hydrate` off, and pass the functions from your own script. See
+[Options that are functions](../../packages/astro/#options-that-are-functions).
+
+## Strict CSP, fonts and the dev panel
+
+- `gecko({ csp: true })` with Astro's `security: { csp: true }`: see [Strict CSP](../strict-csp/).
+- `gecko({ fonts: true })` and `<GeckoFonts />`: the fonts come from your own site. See [Fonts](../fonts/).
+- While `astro dev` runs, a "Gecko" app joins Astro's dev toolbar when `@gecko-ui-kit/devtools` is installed. See
+  [Dev panel](../devtools/).
+
+<Aside>
+This docs site is itself Astro with the Gecko integration: the pieces on this page are drawn the way shown above.
+</Aside>
