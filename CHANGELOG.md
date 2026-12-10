@@ -2,10 +2,17 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## components 0.38.2 — 2026-12-11
+- Saved search: the "Save search" button no longer carries `aria-controls` for its panel. The button turns into the
+  panel, so the two are never on the page together and the id it named was always missing. `aria-expanded` stays;
+  nothing looks or works differently.
+- For the repo: `check:packages` now fails on a `${…}` typed inside a plain `'…'` string, the mistake behind 0.38.1
+  (write `\${` when the text itself is meant).
+
 ## components 0.38.1 — 2026-12-11
 - `steps()` starts its bars empty again. The bar's starting style was written inside a plain `'…'` string, so the
   text `${styleAttr(…)}` went into the HTML as it was: the bars showed full until `animateBits()` ran, and stayed
-  full on a page that never calls it (HTML made on a server, for one). React and Vue were not affected. Not on npm yet.
+  full on a page that never calls it (HTML made on a server, for one). React and Vue were not affected.
 
 ## devtools 0.1.2 — 2026-12-10
 - The contrast check sees shapes slid under the text, like the sidebar's sliding pill (or any `indicator()`): it reads

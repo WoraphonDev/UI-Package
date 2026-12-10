@@ -43,7 +43,7 @@
     "@gecko-ui-kit/tokens": "^0.8.0",
     "@gecko-ui-kit/icons": "^0.6.1",
     "@gecko-ui-kit/motion": "^0.16.0",
-    "@gecko-ui-kit/components": "^0.38.1",
+    "@gecko-ui-kit/components": "^0.38.2",
     "@gecko-ui-kit/overlays": "^0.16.0",
     "@gecko-ui-kit/shell": "^0.11.0",
     "@gecko-ui-kit/react": "^0.16.1",
