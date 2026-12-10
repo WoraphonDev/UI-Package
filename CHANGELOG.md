@@ -2,6 +2,11 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## components 0.38.1 — 2026-12-11
+- `steps()` starts its bars empty again. The bar's starting style was written inside a plain `'…'` string, so the
+  text `${styleAttr(…)}` went into the HTML as it was: the bars showed full until `animateBits()` ran, and stayed
+  full on a page that never calls it (HTML made on a server, for one). React and Vue were not affected. Not on npm yet.
+
 ## devtools 0.1.2 — 2026-12-10
 - The contrast check sees shapes slid under the text, like the sidebar's sliding pill (or any `indicator()`): it reads
   the shape's colour, cut to its `clip-path: inset(…)`. White text on the active sidebar item no longer shows as a
