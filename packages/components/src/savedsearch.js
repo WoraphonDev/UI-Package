@@ -75,7 +75,7 @@ export const savedSearch = (el, opts = {}) => {
 
   const pillHTML = () => {
     const on = !!value;
-    return `<button type="button" class="gk-svs__pill${on ? ' gk-is-on' : ''}" aria-expanded="false" aria-controls="${id}">`
+    return `<button type="button" class="gk-svs__pill${on ? ' gk-is-on' : ''}" aria-expanded="false">`
       + `<span class="gk-svs__bell">${icon('bell')}</span><span>${esc(on ? W.on(freqName(value.frequency)) : W.save)}</span>`
       + (on && o.newCount > 0 ? `<span class="gk-svs__new">${esc(W.newCount(o.newCount))}</span>` : '')
       + '</button>';
