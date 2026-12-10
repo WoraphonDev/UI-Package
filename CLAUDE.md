@@ -102,7 +102,8 @@ The same set as React, for Vue 3 / Nuxt, so **every new piece also gets its Vue 
 
 ## Checks (CI)
 `npm test` = `check:packages` (package.json fields, imports declared, sibling version ranges, syntax, no old scope,
-no `const { a } = M;` on a namespace import, split components CSS complete with correct `needs` lines, every export
+no `const { a } = M;` on a namespace import, no `${…}` typed inside a plain `'…'` string (write `\${` when the
+text itself is meant), split components CSS complete with correct `needs` lines, every export
 typed, `hydrate()` knows every piece)
 + `check:size` (esbuild builds tiny sample apps, e.g. one `card`, and fails when one goes over its gzipped budget in
 `scripts/check-size.mjs`; raise a budget only when a piece really needs it, and say why in the commit)

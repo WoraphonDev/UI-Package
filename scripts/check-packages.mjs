@@ -13,6 +13,7 @@
   - no `const { a, b } = M;` on a namespace import (bundlers then keep the whole package; import { a, b } instead)
   - the split components CSS is complete and every piece file says what it needs (scripts/css-pieces.mjs)
   - no package writes a style="…" attribute into HTML (blocked by a strict CSP; styleAttr() from motion instead)
+  - no ${…} typed inside a plain '…' string (it reaches the page as text; backticks were meant)
   - @gecko-ui-kit/astro has an Astro component for every piece hydrate() knows (scripts/astro-wrappers.mjs)
   - hydrate() can build every components piece by name (scripts/check-hydrate.mjs)
   - a package with types declares every export of its index.js in its .d.ts, and nothing more
@@ -26,6 +27,7 @@ import { check as checkCssPieces } from './css-pieces.mjs';
 import { check as checkAstroWrappers } from './astro-wrappers.mjs';
 import { check as checkHydrate } from './check-hydrate.mjs';
 import { runtimeExports, declaredExports } from './lib/exports.mjs';
+import { strayTemplateStrings } from './lib/strings.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const problems = [];
@@ -104,6 +106,9 @@ for (const [dir, pj] of Object.entries(pkgs)) {
       if (/^\s*(\*|\/\/|\/\*)/.test(line) || /__gkStrictCsp/.test(line)) return;
       if (/\sstyle=\\?["'`$]/.test(line)) bad(`${rel}:${i + 1}`, 'writes a style="…" attribute, which a strict Content-Security-Policy blocks: use ${styleAttr(`…`)} from @gecko-ui-kit/motion (or a class)');
     });
+    // a ${…} inside '…' or "…" is not filled in: the text itself lands in the page (steps() once wrote
+    // ${styleAttr(…)} into its HTML this way). Text that is meant, such as a message showing code, is written \${
+    for (const s of strayTemplateStrings(src)) bad(`${rel}:${s.line}`, `has \${…} inside a plain quoted string, so it is not filled in and reaches the page as text: use backticks, or write \\\${ if the text itself is meant\n    ${s.raw.length > 110 ? s.raw.slice(0, 110) + '…' : s.raw}`);
     try { execFileSync(process.execPath, ['--check', f], { stdio: 'pipe' }); }
     catch (e) { bad(rel, `does not parse:\n    ${String(e.stderr).trim().split('\n').slice(0, 4).join('\n    ')}`); }
   }
