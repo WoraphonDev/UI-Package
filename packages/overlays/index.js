@@ -106,10 +106,11 @@ export function dropdown(sel, { size = '' } = {}) {
     if (val.dataset.t === t && val.firstElementChild) return;
     val.dataset.t = t;
     const nu = document.createElement('span'); nu.textContent = t;
-    const old = val.firstElementChild;
-    if (!anim || !old || RM()) { val.replaceChildren(nu); return; }
-    old.classList.add('gk-is-out'); val.appendChild(nu);
-    g.to(old, { yPercent: -100 * dir, opacity: 0, duration: 0.28, ease: 'power2.in', onComplete: () => old.remove() });
+    // every text still showing rolls out, also one that is still rolling in (a value set again straight away)
+    const olds = [...val.children].filter((x) => !x.classList.contains('gk-is-out'));
+    if (!anim || !olds.length || RM()) { val.replaceChildren(nu); return; }
+    val.appendChild(nu);
+    olds.forEach((old) => { old.classList.add('gk-is-out'); g.to(old, { yPercent: -100 * dir, opacity: 0, duration: 0.28, ease: 'power2.in', overwrite: true, onComplete: () => old.remove() }); });
     g.fromTo(nu, { yPercent: 100 * dir, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.45, ease: 'expo.out', clearProps: 'transform,opacity' });
   };
 

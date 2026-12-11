@@ -2,6 +2,11 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## overlays 0.16.2 — 2026-12-11
+- Dropdown: a value set again while the last one is still rolling into the button (a `change` listener that sets
+  `select.value` back to what is allowed, for one) no longer leaves both texts in the button. Every text still showing
+  rolls out; only the newest stays. 0.16.1 made this easier to hit, since the button now follows `select.value` itself.
+
 ## motion 0.16.1 · overlays 0.16.1 · shell 0.11.1 · components 0.38.3 — 2026-12-11
 Fixes found while building a Thai marketplace app on the kit (it had worked around each one in its own code).
 - **motion:** `title()` / `split()` split a heading into the letters people see, not into code points: a Thai
