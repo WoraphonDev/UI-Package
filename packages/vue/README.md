@@ -247,7 +247,7 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
+- [Overlays](#overlays): `Modal`, `Reader`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -2494,6 +2494,26 @@ const editBtn = ref(null);
 - `size` — `''`, `'sm'` or `'lg'`. `anchor` — element, template ref or component it zooms out of.
 - `words` — `{ close }`, the ✕ button's label for screen readers (default `'Close'`), e.g. `:words="{ close: 'ปิด' }"`.
 - Slots: default (the body), `#footer` (buttons at the bottom), `#title`, `#sub`.
+
+### Reader
+
+A long document to read in place (privacy policy, terms, a shop's rules): 800px wide, the head and the footer stay put
+while the text scrolls between them with room under its last line; a sheet up to 92% of the screen on phones.
+
+```vue
+<a href="/privacy" ref="link" @click.prevent="open = true">Privacy policy</a>
+<Reader v-model:open="open" :anchor="link" title="Privacy policy" sub="Updated 1 December 2026" progress>
+  <div class="gk-prose"><!-- import '@gecko-ui-kit/tokens/prose.css' -->
+    <ol><li><a href="#rights">Your rights</a></li></ol>
+    <h3 id="rights">Your rights</h3><p>…</p>
+  </div>
+  <template #footer><a href="/privacy">Open as a full page</a><Button @click="open = false">Close</Button></template>
+</Reader>
+```
+
+- `v-model:open`, `@close`, `title`, `sub` (props or slots), `anchor`, `words` — as in Modal.
+- `#footer` — optional; a link first and a button last fall on either side. `progress` — a bar under the head that fills as you read.
+- Links to `#id` inside scroll the text, not the page, and leave the address alone. It opens with focus on its title.
 
 ### Drawer
 

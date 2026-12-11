@@ -344,6 +344,80 @@ if (ok) removeMember()`,
 };
 
 /* ======================================================================= */
+/* Reader                                                                  */
+/* ======================================================================= */
+const policy = [
+  ['collect', 'What we collect', 'Your name, phone number and the booking details you type in. When you pay, the payment company handles the card number; we only see that the payment went through.'],
+  ['use', 'How we use it', 'To hold your booking, to reach you if plans change on the day, and to help if something goes wrong on the road. We do not sell it, and we do not use it for ads on other sites.'],
+  ['share', 'Who we share it with', 'Only the shop you book with gets your name and phone number, so they can hand over the bike. Our hosting and payment partners keep data for us under contract and may not use it for anything else.'],
+  ['keep', 'How long we keep it', 'Bookings stay for two years so we can answer questions about them, then they are removed. Messages to support stay for one year.'],
+  ['rights', 'Your rights', 'You can ask to see what we keep about you, to fix it or to remove it. Write to us from the address on your account and we answer within 30 days.'],
+  ['contact', 'Contact us', 'Questions about this policy go to the support team from the Help page. We read every message.'],
+];
+const policyBody = (toc) => `<div class="gk-prose">
+  <p>This page says what we keep about you when you book, why, and what you can ask us to do with it. It is written to be read, not skimmed past.</p>
+  ${toc ? `<ol>${policy.map(([id, h]) => `<li><a href="#pol-${id}">${h}</a></li>`).join('')}</ol>` : ''}
+  ${policy.map(([id, h, p], i) => `<h3 id="pol-${id}">${i + 1}. ${h}</h3><p>${p}</p><p>${p}</p>`).join('')}
+  <p class="gk-muted">Last line of the document: there is room under it even with no footer.</p>
+</div>`;
+
+const reader = {
+  title: 'Reader',
+  lead: 'For a long document read in place: a privacy policy, terms of use, a shop\'s rules. Wider than a modal, the head and footer stay put while the text scrolls between them with room under its last line. On phones it is a sheet up to 92% of the screen high.',
+  examples: [
+    {
+      title: 'Privacy policy',
+      desc: 'Scroll the text: a thin line shows under the head, and the bar under it fills as you read. The contents links scroll the text, not the page. Focus starts on the title; Esc or the backdrop closes it.',
+      stage: { height: 200, replay: false },
+      controls: [
+        { type: 'switch', key: 'progress', label: 'Reading bar', value: true },
+        { type: 'switch', key: 'footer', label: 'Footer', value: true },
+        { type: 'switch', key: 'toc', label: 'Contents links', value: true },
+      ],
+      html: () => `<p class="gk-muted">By booking you agree to the <a href="#" data-open>privacy policy</a>.</p>`,
+      mount: (stage, c) => {
+        stage.querySelector('[data-open]').addEventListener('click', (e) => {
+          e.preventDefault();
+          O.reader({
+            title: 'Privacy policy', sub: 'Updated 1 December 2026', anchor: e.currentTarget, progress: c.progress,
+            body: policyBody(c.toc),
+            footer: c.footer ? `<a href="#" data-full>Open as a full page</a><button type="button" class="gk-btn" data-close>Close</button>` : '',
+            onMount: (body, close) => body.closest('.gk-modal').querySelector('[data-full]')?.addEventListener('click', (ev) => { ev.preventDefault(); close(); say('This would open the full page'); }),
+          });
+        });
+      },
+      code: (c) => `${IMPORT}
+import '@gecko-ui-kit/tokens/prose.css'   // article spacing for the text
+
+link.addEventListener('click', (e) => {
+  e.preventDefault()
+  O.reader({
+    title: 'Privacy policy',
+    sub: 'Updated 1 December 2026',
+    anchor: link,                // grows out of the link; focus goes back to it
+    body: \`<div class="gk-prose">${c.toc ? `
+      <ol><li><a href="#collect">What we collect</a></li>…</ol>   <!-- scrolls the text -->` : ''}
+      <h3 id="collect">What we collect</h3><p>…</p>
+    </div>\`,${c.footer ? `
+    footer: '<a href="/privacy">Open as a full page</a>'
+          + '<button class="gk-btn" data-close>Close</button>',` : `
+    // no footer: the text still ends with room under it`}${c.progress ? `
+    progress: true,              // a bar under the head that fills as you read` : ''}
+  })
+})`,
+    },
+  ],
+  api: [
+    ['reader({ title, sub, body, footer, progress, anchor, words, onMount, onClose })', 'Opens the reader and returns the layer <code>{ el, close() }</code>. <code>title</code>, <code>sub</code>, <code>body</code> and <code>footer</code> are HTML strings.'],
+    ['footer', 'Optional; stays at the bottom over a line. Its last child sits on the end side, so a link first and a button last fall on either side. Any <code>data-close</code> closes the reader.'],
+    ['progress', '<code>true</code> adds a thin bar under the head that fills as the text is read.'],
+    ['links to #id', 'Scroll the text to that heading, a little under the head, and leave the address alone (safe with a hash router).'],
+    ['onMount(body, close)', 'Gets the element that scrolls. <code>body.closest(\'.gk-modal\')</code> is the whole box.'],
+    ['Width', '800px, 92% of the screen high on phones. Wrap the text in <code>.gk-prose</code> (tokens/prose.css) for article spacing.'],
+  ],
+};
+
+/* ======================================================================= */
 /* Drawer                                                                  */
 /* ======================================================================= */
 const stats = [
@@ -1685,4 +1759,4 @@ hoverCard('#bikes', {
   notes: '<p>The card opens on hover and on keyboard focus, and closes on Esc, when the pointer leaves both the name and the card (you can move into the card to click a link in it), or on a click elsewhere. The trigger gets <code>aria-describedby</code> pointing at the card, so screen readers read it after the name. On touch screens it stays out of the way unless <code>touch</code> is on, so links keep working. With reduced motion the card appears and moves without sliding.</p>',
 };
 
-export default { tooltip, popover, modal, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef, cookie: cookieDef, hovercard: hovercardDef };
+export default { tooltip, popover, modal, reader, drawer, toast, palette: paletteDef, lightbox: lightboxDef, contextmenu: contextMenuDef, tour: tourDef, loadbar: loadbarDef, cookie: cookieDef, hovercard: hovercardDef };

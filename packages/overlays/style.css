@@ -54,6 +54,21 @@
 .gk-modal__body { padding: 10px 20px 8px; overflow-y: auto; }
 .gk-modal__body .gk-seg { margin-bottom: 14px; }
 .gk-modal__foot { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px 18px; }
+/* reader(): a long document. The head and the footer stay put, the text scrolls between them with room under its last
+   line; a thin line under the head once the text has moved, and an optional bar that fills as you read */
+.gk-modal--reader { width: min(800px, calc(100vw - 32px)); left: calc(50% - min(400px, calc(50vw - 16px))); top: max(6vh, calc(16px + var(--gk-safe-t, 0px))); max-height: calc(88vh - var(--gk-safe-t, 0px) - var(--gk-safe-b, 0px)); overflow: hidden; }
+.gk-modal--reader .gk-modal__head { position: relative; z-index: 1; flex: none; padding-block: 20px 14px; padding-inline: 28px 20px; transition: box-shadow var(--gk-dur-2); }
+.gk-modal--reader.gk-is-scrolled .gk-modal__head { box-shadow: 0 1px 0 var(--gk-line), var(--gk-shadow-1); }
+.gk-modal--reader .gk-modal__head h3 { outline: none; }
+.gk-modal--reader .gk-modal__body { flex: 1 1 auto; min-height: 0; padding-block: 4px 28px; padding-inline: 28px; overscroll-behavior: contain; font-size: var(--gk-fs-md); line-height: 1.7; }
+.gk-modal--reader .gk-modal__body :where([id]) { scroll-margin-top: 16px; }
+.gk-modal--reader .gk-modal__body :where([id]:focus) { outline: none; }
+.gk-modal--reader .gk-modal__foot { flex: none; justify-content: space-between; align-items: center; padding-block: 12px 14px; padding-inline: 28px 20px; border-top: 1px solid var(--gk-line); }
+.gk-modal--reader .gk-modal__foot > :last-child { margin-inline-start: auto; }
+.gk-modal--reader .gk-modal__foot :where(a:not([class])) { color: var(--gk-accent); font-weight: var(--gk-w-semibold); text-underline-offset: 3px; }
+.gk-reader__bar { position: relative; z-index: 2; flex: none; height: 2px; margin-top: -2px; overflow: hidden; }
+.gk-reader__bar i { position: absolute; inset: 0; background: var(--gk-accent); transform: scaleX(var(--gk-read, 0)); transform-origin: 0 50%; transition: transform var(--gk-dur-1) linear; }
+.gk-reader__bar i:dir(rtl) { transform-origin: 100% 50%; }
 
 /* drawer */
 .gk-drawer { position: fixed; z-index: 85; inset-inline-end: calc(12px + var(--gk-safe-r, 0px)); top: calc(12px + var(--gk-safe-t, 0px)); bottom: calc(12px + var(--gk-safe-b, 0px)); width: min(460px, calc(100vw - 24px)); background: var(--gk-card); border: 1px solid var(--gk-line); border-radius: var(--gk-r-xl); box-shadow: var(--gk-shadow-3); display: flex; flex-direction: column; outline: none; }
@@ -100,8 +115,12 @@ dl.gk-dl { display: grid; grid-template-columns: 110px 1fr; gap: 8px; margin: 0;
 .gk-palette__foot kbd { margin-inline-end: 3px; }
 
 @media (max-width: 760px) {
-  .gk-modal, .gk-modal--sm, .gk-modal--lg { inset-inline-start: 0; inset-inline-end: 0; top: auto; bottom: 0; width: 100%; border-radius: var(--gk-r-xl) var(--gk-r-xl) 0 0; max-height: calc(88vh - var(--gk-safe-t, 0px)); padding-block: 0 var(--gk-safe-b, 0px); padding-inline: var(--gk-safe-l, 0px) var(--gk-safe-r, 0px); }
+  .gk-modal, .gk-modal--sm, .gk-modal--lg, .gk-modal--reader { inset-inline-start: 0; inset-inline-end: 0; top: auto; bottom: 0; width: 100%; border-radius: var(--gk-r-xl) var(--gk-r-xl) 0 0; max-height: calc(88vh - var(--gk-safe-t, 0px)); padding-block: 0 var(--gk-safe-b, 0px); padding-inline: var(--gk-safe-l, 0px) var(--gk-safe-r, 0px); }
   .gk-drawer, .gk-drawer--left { inset-inline-start: 0; inset-inline-end: 0; top: calc(8vh + var(--gk-safe-t, 0px)); bottom: 0; width: 100%; border-radius: var(--gk-r-xl) var(--gk-r-xl) 0 0; padding-block: 0 var(--gk-safe-b, 0px); padding-inline: var(--gk-safe-l, 0px) var(--gk-safe-r, 0px); }
+  .gk-modal--reader { max-height: calc(92vh - var(--gk-safe-t, 0px)); max-height: calc(92dvh - var(--gk-safe-t, 0px)); }
+  .gk-modal--reader .gk-modal__head { padding-block: 18px 12px; padding-inline: 20px 16px; }
+  .gk-modal--reader .gk-modal__body { padding-block: 2px 24px; padding-inline: 20px; }
+  .gk-modal--reader .gk-modal__foot { padding-block: 10px 12px; padding-inline: 20px 16px; }
   .gk-pop--wide { width: calc(100vw - 16px); }
 }
 

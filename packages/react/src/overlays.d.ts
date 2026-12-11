@@ -29,6 +29,18 @@ export interface ModalProps {
 /** <Modal open={open} onClose={() => setOpen(false)} title="Edit">…</Modal> — zooms out of `anchor`; bottom sheet on phones. */
 export function Modal(props: ModalProps): React.ReactElement | null;
 
+export interface ReaderProps extends Omit<ModalProps, 'size' | 'footer' | 'children'> {
+  /** A thin bar under the head that fills as the text is read. */
+  progress?: boolean;
+  /** Optional bar that stays at the bottom over a line: a link first (start side), a button last (end side). */
+  footer?: React.ReactNode;
+  /** The document; wrap it in <div className="gk-prose"> for article spacing. Links to #id scroll it. */
+  children?: React.ReactNode;
+}
+/** <Reader open={open} onClose={() => setOpen(false)} title="Privacy policy" progress>…</Reader> — a long document to
+    read: 800px wide, head and footer stay put while the text scrolls; a sheet up to 92% of the screen on phones. */
+export function Reader(props: ReaderProps): React.ReactElement | null;
+
 export interface DrawerProps {
   /** Labels: { close } is the ✕ button's accessible name (default 'Close'). */
   words?: { close?: string };

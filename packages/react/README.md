@@ -264,7 +264,7 @@ your native shell already pads for the notch. React Native does not draw with HT
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
 - [Motion wrappers](#motion-wrappers): `Rise`, `Magnetic`, `Lift`, `Tilt`, `Spotlight`, `Marquee`, `CardExpand`, `Ripple`, `StackCards`, `PullRefresh`, `useMotion`
 - [Interactive effects](#interactive-effects): `Indicator`, `useIndicator`, `PageSwap`, `useFeedback`, `useFlash`, `useTick`, `ConfettiButton`, `useConfetti`, `confetti`, `Sortable`, `ThemeToggle`, `useTheme`, `SendButton`, `DeleteButton`, `DownloadButton`, `HoldButton`, `ExpandSearch`, `LiquidTabs`, `Burger`
-- [Overlays](#overlays): `Modal`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
+- [Overlays](#overlays): `Modal`, `Reader`, `Drawer`, `confirm`, `useConfirm`, `Popover`, `Menu`, `ContextMenu`, `Tooltip`, `toast`, `CookieBanner`, `LoadingBar`, `useLoadingBar`, `CommandPalette`, `Tour`, `Lightbox`, `LightboxGallery`, `HoverCard`, `HoverCardBody`, `ShareButton`, `FilterBar`, `ReportButton`, `ReportDialog`, `SplitButton`, `BgTask`, `useBgTask`
 - [App shell](#app-shell): `AppShell`, `useShell`, `shellBootScript`, `Sidebar`, `Topbar`, `PageHeader`, `MobileTabbar`
 
 ## Basics
@@ -2380,6 +2380,26 @@ const editBtn = useRef<HTMLButtonElement>(null);
 - `title`, `sub` — text or React nodes; they may change while it is open.
 - `size` — `''`, `'sm'` or `'lg'`. `anchor` — element or ref it zooms out of. `footer` — buttons at the bottom.
 - `words` — `{ close }`, the ✕ button's label for screen readers (default `'Close'`), e.g. `words={{ close: 'ปิด' }}`.
+
+### Reader
+
+A long document to read in place (privacy policy, terms, a shop's rules): 800px wide, the head and the footer stay put
+while the text scrolls between them with room under its last line; a sheet up to 92% of the screen on phones.
+
+```tsx
+<a href="/privacy" ref={link} onClick={(e) => { e.preventDefault(); setOpen(true); }}>Privacy policy</a>
+<Reader open={open} onClose={() => setOpen(false)} anchor={link} title="Privacy policy" sub="Updated 1 December 2026" progress
+  footer={<><a href="/privacy">Open as a full page</a><Button onClick={() => setOpen(false)}>Close</Button></>}>
+  <div className="gk-prose">{/* import '@gecko-ui-kit/tokens/prose.css' */}
+    <ol><li><a href="#rights">Your rights</a></li></ol>
+    <h3 id="rights">Your rights</h3><p>…</p>
+  </div>
+</Reader>
+```
+
+- `open` / `onClose()`, `onOpenChange(false)`, `title`, `sub`, `anchor`, `words` — as in Modal.
+- `footer` — optional; a link first and a button last fall on either side. `progress` — a bar under the head that fills as you read.
+- Links to `#id` inside scroll the text, not the page, and leave the address alone. It opens with focus on its title.
 
 ### Drawer
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  Modal, Drawer, Button, Popover, Menu, ContextMenu, Tooltip, toast, confirm, useConfirm, CookieBanner, LoadingBar, useLoadingBar,
+  Modal, Reader, Drawer, Button, Popover, Menu, ContextMenu, Tooltip, toast, confirm, useConfirm, CookieBanner, LoadingBar, useLoadingBar,
   CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   type CookieBannerHandle, type TourHandle, type PopoverHandle, type MenuHandle, type ContextMenuHandle, type LoadingBarHandle,
   ShareButton, FilterBar, ReportButton, ReportDialog, type ShareButtonHandle, type FilterDef, type FilterValue, type FilterBarHandle, type Mounted,
@@ -36,6 +36,24 @@ function ModalNodeTitle() {
     <Modal open={open} onClose={() => setOpen(false)} size="lg" title={<span className="node-title">Rider <b>Somchai</b></span>}>
       <p className="inside2">Body</p>
     </Modal>
+  </>;
+}
+
+/* ---------------- reader ---------------- */
+function ReaderDemo({ log }: { log: Log }) {
+  const [open, setOpen] = useState(false);
+  return <>
+    <Button className="open" onClick={() => setOpen(true)}>Open</Button>
+    <Reader open={open} onClose={() => { setOpen(false); log('close'); }} title="Privacy policy" sub="Updated 1 December 2026" progress
+      footer={<><a href="#full" className="full">Open as a full page</a><Button className="done" onClick={() => setOpen(false)}>Close</Button></>}>
+      <div className="gk-prose">
+        <ol><li><a href="#r-rights" className="toc">Your rights</a></li></ol>
+        {Array.from({ length: 14 }, (_, i) => <p key={i}>We keep only what we need to run your booking and to help if something goes wrong.</p>)}
+        <h3 id="r-rights">Your rights</h3>
+        {Array.from({ length: 40 }, (_, i) => <p key={i}>You can ask to see, fix or remove what we keep about you.</p>)}
+        <p className="last">The end.</p>
+      </div>
+    </Reader>
   </>;
 }
 
@@ -346,6 +364,33 @@ export default [
       if (!id || document.getElementById(id) !== m.querySelector('h3')) return 'not labelled by its title';
       ($('.gk-scrim') as HTMLElement).click(); await t.sleep(700);
       if ($('.gk-modal')) return 'scrim did not close';
+    },
+  },
+  {
+    name: 'Reader',
+    render: ({ log }) => <ReaderDemo log={log} />,
+    check: async (root, t) => {
+      await t.click('.open'); await t.sleep(700);
+      const m = $('.gk-modal');
+      if (!m?.classList.contains('gk-modal--reader')) return 'not a reader';
+      if (!$('.gk-modal .gk-modal__body .last')) return 'children not inside the reader';
+      if (!$('.gk-modal .gk-modal__foot .done') || !$('.gk-modal .gk-modal__foot .full')) return 'footer not inside the reader';
+      if (m.getAttribute('aria-label') !== 'Privacy policy') return 'title not its name';
+      if (document.activeElement !== $('.gk-modal h3')) return 'focus did not start on the title';
+      const body = $('.gk-modal__body')!, bar = $<HTMLElement>('.gk-reader__bar i');
+      if (!bar) return 'no reading bar';
+      body.scrollTop = 1e6; await t.sleep(250);
+      if (!m.classList.contains('gk-is-scrolled')) return 'no line under the head after scrolling';
+      if (bar.style.getPropertyValue('--gk-read') !== '1') return 'bar not full at the end: ' + bar.style.getPropertyValue('--gk-read');
+      body.scrollTop = 0; await t.sleep(100);
+      const before = location.hash;
+      ($('.gk-modal .toc') as HTMLElement).click(); await t.sleep(900);
+      if (location.hash !== before) return 'contents link changed the address';
+      const gap = $('#r-rights')!.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      if (Math.abs(gap - 16) > 3) return 'contents link did not bring the heading under the head: ' + gap;
+      esc(); await t.sleep(700);
+      if ($('.gk-modal')) return 'Esc did not close';
+      if (!t.logged.some((l) => l[0] === 'close')) return 'onClose not called on Esc';
     },
   },
   {

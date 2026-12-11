@@ -1,7 +1,7 @@
 /* Types: never run, only type-checked (npm run check:vue). One line per overlay with its main props. */
 import { ref } from 'vue';
 import {
-  Modal, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
+  Modal, Reader, Drawer, Popover, Menu, ContextMenu, Tooltip, CookieBanner, LoadingBar, CommandPalette, Tour, Lightbox, LightboxGallery, HoverCard, HoverCardBody, type HoverCardHandle,
   ShareButton, FilterBar, ReportButton, ReportDialog, SplitButton, type SplitButtonHandle, type ShareButtonHandle, type FilterBarHandle, type FilterValue, type ReportButtonHandle, type ReportResult,
   confirm, useConfirm, toast, useLoadingBar, BgTask, useBgTask, type BgTaskHandle,
   type PopoverHandle, type MenuHandle, type ContextMenuHandle, type CookieBannerHandle, type LoadingBarHandle, type TourHandle, type TourStep,
@@ -33,6 +33,7 @@ const split = ref<SplitButtonHandle>(), picked = ref<string | null>(null);
 split.value?.set('draft').open(); split.value?.close();
 export const uses = [
   <Modal open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Edit" size="lg" anchor={btn} onClose={() => {}}>Body</Modal>,
+  <Reader open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Privacy policy" sub="Updated" progress anchor={btn} words={{ close: 'ปิด' }} onClose={() => {}}>Body</Reader>,
   <Drawer open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} title="Somchai" sub="Rider" head="SK" side="left" onClose={() => {}}>Body</Drawer>,
   <Popover open={open.value} onUpdate:open={(v: boolean) => (open.value = v)} align="end" className="gk-pop--wide" label="Share" onOpenChange={(o) => o.valueOf()}><button>Share</button></Popover>,
   <Menu items={[{ section: 'Booking' }, { label: 'Edit', icon: 'edit', kbd: 'E', run: (t) => t.focus() }, '-']} align="end" onSelect={(it, i) => it.label.toUpperCase() + i}><button>More</button></Menu>,
@@ -46,6 +47,8 @@ export const uses = [
   <LightboxGallery selector="a[data-lightbox]" maxZoom={4} onChange={(i) => i + 1} as="section" class="photos"><a href="x.jpg" data-lightbox="g">x</a></LightboxGallery>,
   // @ts-expect-error size must be '', 'sm' or 'lg'
   <Modal size="xl" />,
+  // @ts-expect-error a reader has no size
+  <Reader size="lg" />,
   // @ts-expect-error items must be a list of rows
   <Menu items="edit" />,
   // @ts-expect-error search must be a function

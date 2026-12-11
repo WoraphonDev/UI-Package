@@ -9,13 +9,14 @@ toast('Saved', { undo: () => restore() })
 modal({ title: 'Invite people', body: '…', foot: '…', anchor: button })   // zooms out of the button
 // words: { close: 'ปิด' } names the ✕ button (modal and drawer)
 drawer({ title: 'Pim Wong', body: '…' })                                  // slides in, bottom sheet on mobile
+reader({ title: 'Privacy policy', body: '<div class="gk-prose">…</div>', progress: true })   // a long document
 if (await confirm({ title: 'Delete?', danger: true, ok: 'Delete' })) remove()
 menu(button, [{ label: 'Actions' }, { icon: 'edit', label: 'Rename', run: rename }, '-', { icon: 'trash', label: 'Delete', danger: true, run: del }])
 palette({ search: (q) => [{ label: 'Pages', items: [{ title: 'Home', icon: 'home', run: () => go('#/') }] }] })
 ```
 TypeScript types are included (`index.d.ts`): editors suggest every option, and `tsc` checks them. No `@types` package needed.
 
-**HTML, not text:** `toast(text)`, `popover(html)` and the `title`, `sub`, `body`, `foot` of `modal()`, `drawer()` and `confirm()`
+**HTML, not text:** `toast(text)`, `popover(html)` and the `title`, `sub`, `body`, `foot` of `modal()`, `drawer()`, `reader()` and `confirm()`
 are written as HTML. Put names, messages and other user text through `esc()` or `html` from `@gecko-ui-kit/components`:
 `` modal({ title: esc(user.name), body: html`<p>${review.text}</p>` }) ``. Labels of menus, the palette, tips and the other
 pieces are text (escaped for you).
@@ -38,6 +39,39 @@ addWords({ confirm: { ok: 'ตกลง' } })      // change a few words your ow
 - Another language: write the same shape (copy `th.js`) and call `setLocale('de', de)`. `setLocale()` goes back to English.
 - Pieces already on screen keep their words: build them again after a switch (`onLocale(fn)` tells you when).
 - On a server, call it once at start; every request shares the dictionary.
+
+## Reader
+For a long document to read in place: a privacy policy, terms of use, a shop's rules. Wider than a modal (800px), with
+reading room: the head (title, sub, ✕) stays at the top and gets a thin line once the text has scrolled, the text
+scrolls inside with room under its last line, and an optional `footer` stays at the bottom over a line.
+
+```js
+import { reader } from '@gecko-ui-kit/overlays'
+import '@gecko-ui-kit/tokens/prose.css'   // article spacing for the text (optional)
+
+link.addEventListener('click', (e) => {
+  e.preventDefault()
+  reader({
+    title: 'Privacy policy',
+    sub: 'Updated 1 December 2026',
+    body: `<div class="gk-prose">
+      <ol><li><a href="#collect">What we collect</a></li><li><a href="#rights">Your rights</a></li></ol>
+      <h3 id="collect">What we collect</h3><p>…</p>
+      <h3 id="rights">Your rights</h3><p>…</p></div>`,
+    footer: '<a href="/privacy">Open as a full page</a><button type="button" class="gk-btn" data-close>Close</button>',
+    progress: true,          // a thin bar under the head that fills as you read
+    anchor: link,            // grows out of the link; focus goes back to it on close
+    onMount: (body, close) => {},   // body: the part that scrolls
+  })                         // → { close(), el }
+})
+```
+- Links to `#id` inside the text (a table of contents) scroll the text, not the page, and leave the address alone,
+  so a hash router does not take them for a page. The heading lands a little under the head.
+- It opens with focus on its title, so a screen reader starts at the top and the first link is not lit up.
+  Tab stays inside; Esc, the backdrop or any `data-close` closes it.
+- The footer's last child sits on the end side: a link first and a button last fall on either side.
+- On phones it is a sheet that slides up, the full width and at most 92% of the screen high.
+- `modal()` is unchanged; use it for forms and short messages with buttons.
 
 ## Lightbox
 Images full screen that grow out of their thumbnails and shrink back into them.

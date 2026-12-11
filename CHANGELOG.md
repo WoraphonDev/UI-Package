@@ -2,6 +2,17 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## overlays 0.17.0 · react 0.17.0 · vue 0.17.0 · shell 0.11.2 — 2026-12-11
+- **overlays:** `reader({ title, sub, body, footer, progress, anchor, onMount })` — a popup for a long document read in
+  place (privacy policy, terms, a shop's rules). 800px wide (a sheet up to 92% of the screen on phones); the head and
+  the optional footer stay put while the text scrolls between them, with room under its last line whether or not there
+  is a footer. A thin line shows under the head once the text has moved; `progress: true` adds a bar that fills as you
+  read. Links to `#id` inside scroll the text, a little under the head, and leave the address alone (safe with a hash
+  router). It opens with focus on its title; Tab stays inside; Esc, the backdrop or `data-close` close it and focus
+  goes back to what opened it. Returns `{ close(), el }` like `modal()`, which is unchanged. Playground: Overlays → Reader.
+- **react / vue:** `<Reader>`, the same popup with `open` / `v-model:open`, `footer` (prop or slot) and `progress`.
+- **shell / react / vue:** need overlays `^0.17.0` (on 0.x a caret does not take a new minor), so an app has one copy.
+
 ## overlays 0.16.2 — 2026-12-11
 - Dropdown: a value set again while the last one is still rolling into the button (a `change` listener that sets
   `select.value` back to what is allowed, for one) no longer leaves both texts in the button. Every text still showing

@@ -92,6 +92,28 @@ export function modal(options?: ModalOptions): Layer;
 export interface ConfirmOptions { title?: Html; body?: Html; ok?: string; cancel?: string; danger?: boolean; anchor?: Element }
 /** confirm({ title, body, ok: 'Delete', danger: true, anchor }) → true when confirmed. */
 export function confirm(options?: ConfirmOptions): Promise<boolean>;
+export interface ReaderOptions {
+  /** HTML (text with strictHtml() on); html`` escapes user text in it. */
+  title?: Html;
+  sub?: Html;
+  /** The document. Wrap it in <div class="gk-prose"> (tokens/prose.css) for article spacing. Links to #id scroll it. */
+  body?: Html;
+  /** Optional bar that stays at the bottom over a line: a link on the start side, a button (data-close) on the end side. */
+  footer?: Html;
+  /** Same as footer (the name modal() uses). */
+  foot?: Html;
+  /** A thin bar under the head that fills as the text is read. */
+  progress?: boolean;
+  /** It zooms out of this element. Focus goes back to what opened it when it closes. */
+  anchor?: Element;
+  words?: { close?: string };
+  /** Called with the text's own element (the part that scrolls). */
+  onMount?: (body: HTMLElement, close: () => void) => void;
+  onClose?: (el: HTMLElement) => void;
+}
+/** A long document to read (privacy policy, terms, a shop's rules): 800px wide, the head and footer stay put while the
+    text scrolls between them with room under its last line; a sheet up to 92% of the screen on phones. */
+export function reader(options?: ReaderOptions): Layer;
 export interface DrawerOptions extends Omit<ModalOptions, 'anchor' | 'size'> {
   /** Extra HTML in the head, under the title. */
   head?: Html;

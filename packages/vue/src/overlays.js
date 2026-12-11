@@ -122,6 +122,27 @@ export const Modal = defineComponent({
 });
 
 /**
+ * <Reader v-model:open="open" title="Privacy policy" sub="Updated 1 December 2026" progress>
+ *   <div class="gk-prose">…the document…</div>
+ *   <template #footer><a href="/privacy">Open as a full page</a><Button @click="open = false">Close</Button></template>
+ * </Reader>
+ * A long document to read (reader() from @gecko-ui-kit/overlays): 800px wide, the head and footer stay put while the
+ * text scrolls with room under its last line; a sheet up to 92% of the screen on phones. progress: a bar under the
+ * head that fills as you read. Links to #id inside scroll the text. Opens with focus on its title. v-model:open,
+ * @close, title / sub (props or slots) and words work as in Modal.
+ */
+export const Reader = defineComponent({
+  name: 'Reader',
+  props: { open: B, title: ANY, sub: ANY, progress: B, anchor: ANY, words: Object, onClose: Function, 'onUpdate:open': Function },
+  setup(props, { slots }) {
+    return useLayer(props, slots, {
+      kind: 'modal',
+      create: (hooks) => O.reader({ title: '', progress: !!props.progress, anchor: toEl(props.anchor), body: '', foot: ' ', words: props.words ?? {}, ...hooks, onMount: (body) => hooks.onMount(body.closest('.gk-modal')) }),
+    });
+  },
+});
+
+/**
  * <Drawer v-model:open="open" title="Somchai K." sub="Customer since 2023" side="right">
  *   <template #head><Avatar name="Somchai K." /></template>
  *   …any content…

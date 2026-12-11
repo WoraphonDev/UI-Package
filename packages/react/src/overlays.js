@@ -110,6 +110,24 @@ export function Modal({ open, onClose, onOpenChange, title = '', sub = '', size 
 }
 
 /**
+ * <Reader open={open} onClose={() => setOpen(false)} title="Privacy policy" sub="Updated 1 December 2026" progress
+ *         footer={<><a href="/privacy">Open as a full page</a><Button onClick={() => setOpen(false)}>Close</Button></>}>
+ *   <div className="gk-prose">…the document…</div>
+ * </Reader>
+ * A long document to read (reader() from @gecko-ui-kit/overlays): 800px wide, the head and footer stay put while the
+ * text scrolls with room under its last line; a sheet up to 92% of the screen on phones. progress: a bar under the
+ * head that fills as you read. Links to #id inside scroll the text. Opens with focus on its title. open / onClose /
+ * onOpenChange / words work as in Modal.
+ */
+export function Reader({ open, onClose, onOpenChange, title = '', sub = '', progress = false, anchor, footer, words, children }) {
+  const b = useLayer('modal', { open, onClose, onOpenChange, title, sub, footer, words }, {
+    create: (o) => O.reader({ ...o, progress, anchor: deref(anchor), onMount: (body) => o.onMount(body.closest('.gk-modal')) }),
+  });
+  if (!b) return null;
+  return h(Fragment, null, portal(title, b.title), portal(sub, b.sub), portal(children, b.body), portal(footer, b.foot));
+}
+
+/**
  * <Drawer open={open} onClose={() => setOpen(false)} title="Somchai K." sub="Customer since 2023"
  *         head={<Avatar …/>} side="right" footer={<Button>Message</Button>}>…</Drawer>
  * Slides in from the side (a bottom sheet on phones); its content drifts up as it lands. Opening a drawer

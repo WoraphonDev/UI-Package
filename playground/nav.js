@@ -37,7 +37,7 @@ export const SECTIONS = [
     ['price', 'Price summary'], ['bookbar', 'Book bar'], ['offer', 'Make an offer'], ['request', 'Booking request'], ['email', 'Booking email'], ['inspect', 'Inspection pins'], ['adslot', 'Ad slot'], ['boost', 'Boost a listing'], ['adbook', 'Ad booking'], ['slotbid', 'Slot bid'], ['adstats', 'Ad stats'],
   ] },
   { group: 'Build', id: 'overlays', label: 'Overlays', icon: 'window', blurb: 'Things that pop up', subs: [
-    ['tooltip', 'Tooltip'], ['popover', 'Popover & menu'], ['contextmenu', 'Context menu'], ['modal', 'Modal'], ['drawer', 'Drawer'], ['toast', 'Toast'], ['cookie', 'Cookie banner'], ['loadbar', 'Loading bar'], ['palette', 'Command palette'], ['tour', 'Product tour'], ['lightbox', 'Lightbox'], ['hovercard', 'Hover card'],
+    ['tooltip', 'Tooltip'], ['popover', 'Popover & menu'], ['contextmenu', 'Context menu'], ['modal', 'Modal'], ['reader', 'Reader'], ['drawer', 'Drawer'], ['toast', 'Toast'], ['cookie', 'Cookie banner'], ['loadbar', 'Loading bar'], ['palette', 'Command palette'], ['tour', 'Product tour'], ['lightbox', 'Lightbox'], ['hovercard', 'Hover card'],
   ] },
   { group: 'Build', id: 'layout', label: 'Layout', icon: 'sidebar', blurb: 'Sidebar, navbar, app shell', subs: [
     ['sidebar', 'Sidebar'], ['rail', 'Rail & flyout'], ['topbar', 'Navbar / Topbar'], ['phead', 'Page header'], ['tabbar', 'Mobile tabbar'], ['shell', 'Full app shell'], ['fast', 'Faster pages'],

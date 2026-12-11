@@ -36,6 +36,45 @@ export default [
     },
   },
   {
+    name: 'Reader · v-model:open, footer, contents link',
+    template: `<button id="open" @click="open = true">Privacy</button>
+      <Reader v-model:open="open" title="Privacy policy" sub="Updated 1 December 2026" progress @close="log('close')">
+        <div class="gk-prose">
+          <ol><li><a href="#v-rights" class="toc">Your rights</a></li></ol>
+          <p v-for="i in 14" :key="'a' + i">We keep only what we need to run your booking and to help if something goes wrong.</p>
+          <h3 id="v-rights">Your rights</h3>
+          <p v-for="i in 40" :key="'b' + i">You can ask to see, fix or remove what we keep about you.</p>
+          <p class="last">The end.</p>
+        </div>
+        <template #footer><a href="#full" class="full">Open as a full page</a><Button id="done" @click="open = false">Close</Button></template>
+      </Reader>`,
+    setup: () => ({ open: ref(false) }),
+    async check(root, t) {
+      await t.click('#open'); await t.sleep(700);
+      const m = $('.gk-modal.gk-modal--reader');
+      if (!m) return 'did not open as a reader';
+      if (m.getAttribute('aria-label') !== 'Privacy policy') return 'title not its name';
+      if (!m.querySelector('.gk-modal__body .last')) return 'slot not inside';
+      if (!m.querySelector('.gk-modal__foot #done') || !m.querySelector('.gk-modal__foot .full')) return 'footer not inside';
+      if (document.activeElement !== m.querySelector('h3')) return 'focus did not start on the title';
+      const body = m.querySelector<HTMLElement>('.gk-modal__body')!, bar = m.querySelector<HTMLElement>('.gk-reader__bar i');
+      if (!bar) return 'no reading bar';
+      body.scrollTop = 1e6; await t.sleep(250);
+      if (!m.classList.contains('gk-is-scrolled')) return 'no line under the head after scrolling';
+      if (bar.style.getPropertyValue('--gk-read') !== '1') return 'bar not full at the end';
+      body.scrollTop = 0; await t.sleep(100);
+      const before = location.hash;
+      await t.click(m.querySelector('.toc')); await t.sleep(900);
+      if (location.hash !== before) return 'contents link changed the address';
+      const gap = $('#v-rights')!.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      if (Math.abs(gap - 16) > 3) return 'contents link did not bring the heading under the head: ' + gap;
+      await t.key(document.body, 'Escape'); await t.sleep(700);
+      if ($('.gk-modal')) return 'Esc did not close';
+      if (t.state.open.value !== false) return 'v-model:open not set to false';
+      if (JSON.stringify(t.logged) !== '[["close"]]') return 'close: ' + JSON.stringify(t.logged);
+    },
+  },
+  {
     name: 'Modal · changes while open',
     template: `<Button class="open" @click="open = true">Open</Button>
       <Modal v-model:open="open" :title="title" :sub="title === 'Edit bike' ? 'Honda Click' : ''">

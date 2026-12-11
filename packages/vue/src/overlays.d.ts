@@ -25,6 +25,15 @@ export interface ModalProps {
 /** <Modal v-model:open="open" title="Edit">…<template #footer>…</template></Modal> — bottom sheet on phones. */
 export const Modal: GeckoComponent<ModalProps, { default?: () => VNodeChild; title?: () => VNodeChild; sub?: () => VNodeChild; footer?: () => VNodeChild }>;
 
+/* ---------------- Reader ---------------- */
+export interface ReaderProps extends Omit<ModalProps, 'size'> {
+  /** A thin bar under the head that fills as the text is read. */
+  progress?: boolean;
+}
+/** <Reader v-model:open="open" title="Privacy policy" progress>…<template #footer>…</template></Reader> — a long
+    document to read: 800px wide, head and footer stay put while the text scrolls; a sheet up to 92% of the screen on phones. */
+export const Reader: GeckoComponent<ReaderProps, { default?: () => VNodeChild; title?: () => VNodeChild; sub?: () => VNodeChild; footer?: () => VNodeChild }>;
+
 /* ---------------- Drawer ---------------- */
 export interface DrawerProps {
   /** Labels: { close } is the ✕ button's accessible name (default 'Close'). */

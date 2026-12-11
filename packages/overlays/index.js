@@ -250,6 +250,47 @@ export const confirm = ({ title = CONFIRM.title, body = '', ok = CONFIRM.ok, can
     onClose: () => { if (!answered) res(false); } });
 });
 
+/** reader({ title, sub, body, footer, progress, anchor, words: { close }, onMount(body, close), onClose }) → { close, el }
+    A long document to read (privacy policy, terms, a shop's rules): wider than a modal (800px), the head stays at the top
+    with a thin line under it once the text has scrolled, the text scrolls inside with room under its last line, and
+    footer (HTML, optional) stays at the bottom over a line: a link on the start side, a button on the end side.
+    progress: true adds a thin bar under the head that fills as you read. Links to #id inside the text scroll the text
+    (the address stays). It opens with focus on its title, so the text reads from the top; Esc, the backdrop or any
+    data-close closes it and focus goes back to what opened it. On phones it is a sheet up to 92% of the screen.
+    title, sub, body and footer are HTML: put user text through esc() or html``. onMount gets the text's element. */
+export function reader({ title, sub = '', body = '', footer = '', foot = footer, progress = false, anchor, words = {}, onMount, onClose } = {}) {
+  let ro, mo;
+  return modal({ title, sub, body, foot, anchor, size: 'reader', words, onClose: () => { ro?.disconnect(); mo?.disconnect(); onClose?.(); }, onMount: (el, close) => {
+    const box = el.querySelector('.gk-modal__body'), h3 = el.querySelector('.gk-modal__head h3');
+    el.classList.toggle('gk-reader--bar', !!progress);
+    const bar = progress ? el.querySelector('.gk-modal__head').insertAdjacentElement('afterend', document.createElement('div')) : null;
+    if (bar) { bar.className = 'gk-reader__bar'; bar.setAttribute('aria-hidden', 'true'); bar.innerHTML = '<i></i>'; }
+    const paint = () => {
+      const room = box.scrollHeight - box.clientHeight;
+      el.classList.toggle('gk-is-scrolled', box.scrollTop > 1);
+      bar?.firstChild.style.setProperty('--gk-read', room > 1 ? Math.min(1, box.scrollTop / room) : 1);
+    };
+    box.addEventListener('scroll', paint, { passive: true });
+    // the text may come later (React / Vue draw into it after it opens) or grow (pictures loading): measure again
+    const watch = () => { [box, ...box.children].forEach((x) => ro.observe(x)); paint(); };
+    ro = new ResizeObserver(paint); mo = new MutationObserver(watch); mo.observe(box, { childList: true });
+    watch();
+    // contents links: scroll the text, never the page or the address (a hash router would take #id for a page)
+    box.addEventListener('click', (e) => {
+      const a = e.target.closest?.('a[href^="#"]'), id = a?.getAttribute('href').slice(1); if (!id) return;
+      const t = box.querySelector(`#${CSS.escape(decodeURIComponent(id))}`); if (!t) return;
+      e.preventDefault();
+      const gap = parseFloat(getComputedStyle(t).scrollMarginTop) || 0;
+      box.scrollTo({ top: box.scrollTop + t.getBoundingClientRect().top - box.getBoundingClientRect().top - gap, behavior: RM() ? 'auto' : 'smooth' });
+      if (!t.hasAttribute('tabindex')) t.tabIndex = -1;
+      t.focus({ preventScroll: true });
+    });
+    // start on the title, not the ✕ or the first link of the text
+    h3.tabIndex = -1; h3.focus({ preventScroll: true });
+    onMount?.(box, close);
+  } });
+}
+
 /** drawer({ title, sub, head, body, foot, side: 'right'|'left', words: { close }, onMount(el, close), onClose }) — slides in; bottom sheet on mobile.
     title, sub, head, body and foot are HTML: put user text through esc() or html``. */
 export function drawer({ title, sub = '', head = '', body = '', foot = '', side = 'right', words = {}, onMount, onClose } = {}) {
