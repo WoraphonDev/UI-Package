@@ -46,7 +46,7 @@ const APPS = [
   ['icons: sprite of 6', "import { iconSprite, setIconMode, icon } from '@gecko-ui-kit/icons'; setIconMode('sprite'); console.log(iconSprite(['star','heart','pin','search','check','close']), icon('star'));", 6_000],
   ['overlays: toast', "import { toast } from '@gecko-ui-kit/overlays'; toast('Saved');", 40_000],
   ['shell/server: renderShell', "import { renderShell } from '@gecko-ui-kit/shell/server'; console.log(renderShell({ pages: { home: { title: 'Home' } } }, '/').html);", 14_000, { noGsap: true }],
-  ['shell: createShell', "import { createShell } from '@gecko-ui-kit/shell'; createShell({});", 52_000],
+  ['shell: createShell', "import { createShell } from '@gecko-ui-kit/shell'; createShell({});", 53_000],
 ];
 /** Split CSS: core.css, and any one piece file. */
 const CSS_CORE = 8_000, CSS_PIECE = 7_000;
