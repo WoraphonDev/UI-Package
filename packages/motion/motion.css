@@ -1,7 +1,9 @@
 /* @gecko-ui-kit/motion/motion.css — CSS the motion helpers rely on */
 @layer gecko {
 /* title(): words mask the rising characters */
-.gk-word { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: bottom; }
+/* room above and below the line, so marks that stand above or hang below it (Thai ี ้, Vietnamese Ấ, g, y) are
+   not cut off by overflow: hidden; the negative margins keep the line where it was */
+.gk-word { display: inline-block; overflow: hidden; padding-block: .3em .12em; margin-block: -.3em -.12em; vertical-align: bottom; }
 .gk-ch { display: inline-block; will-change: transform; }
 /* flash() / tick() */
 @keyframes gk-t-flash { 0% { color: var(--gk-accent); } 100% { color: inherit; } }

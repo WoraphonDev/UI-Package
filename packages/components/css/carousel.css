@@ -4,7 +4,10 @@
    Slide width comes from JS (--gk-cr-w). Arrows sit over the sides; dots below. */
 .gk-cr { position: relative; min-width: 0; }
 .gk-cr__stage { position: relative; }
-.gk-cr__vp { position: relative; overflow: hidden; border-radius: var(--gk-r-lg); outline: none; touch-action: pan-y; }
+/* contain: inline-size: the row of slides (as wide as all of them) does not count towards how wide the carousel
+   needs to be, so in a grid column without minmax(0, 1fr), or any box that sizes to its content, the carousel does
+   not push the column wider, which made the slides wider, which pushed it wider again */
+.gk-cr__vp { contain: inline-size; position: relative; overflow: hidden; border-radius: var(--gk-r-lg); outline: none; touch-action: pan-y; }
 .gk-cr__vp:focus-visible { box-shadow: 0 0 0 2px var(--gk-card), 0 0 0 4px var(--gk-accent); }
 .gk-cr__track { display: flex; will-change: transform; -webkit-user-select: none; user-select: none; }
 .gk-cr.gk-is-drag .gk-cr__track { cursor: grabbing; }

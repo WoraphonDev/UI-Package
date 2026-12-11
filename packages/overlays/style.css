@@ -16,7 +16,9 @@
 .gk-menu hr { border: 0; border-top: 1px solid var(--gk-line); margin: 5px 4px; }
 
 /* dropdown (an upgraded <select>) */
-.gk-dd__native { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; clip-path: inset(50%); }
+/* the real <select> stays for forms and labels, out of sight. position: fixed, not absolute: an absolute one inside a
+   table that scrolls sideways is measured against a box outside the table, so it stretched the whole page */
+.gk-dd__native { position: fixed !important; width: 1px !important; height: 1px !important; padding: 0 !important; border: 0 !important; opacity: 0; pointer-events: none; clip-path: inset(50%); }
 .gk-dd { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; height: 40px; padding-block: 0; padding-inline: 12px 10px; border-radius: var(--gk-r-field); border: 1px solid var(--gk-line-2); background: var(--gk-card); color: var(--gk-ink); font: inherit; font-weight: var(--gk-w-label); text-align: start; cursor: pointer; transition: border-color .2s, box-shadow .2s, background .2s; }
 .gk-dd:hover:not(:disabled) { border-color: color-mix(in srgb, var(--gk-accent) 30%, var(--gk-line-2)); }
 .gk-dd:focus-visible, .gk-dd[aria-expanded="true"] { outline: none; border-color: var(--gk-accent); box-shadow: 0 0 0 4px var(--gk-accent-soft); }

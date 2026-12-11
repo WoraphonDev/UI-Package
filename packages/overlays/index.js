@@ -23,13 +23,17 @@ const remove = (layer) => { const i = stack.indexOf(layer); if (i > -1) stack.sp
 /* ---------------- popover ---------------- */
 /** popover(anchorEl, html | (close) => html | element, { align: 'start'|'center'|'end', className, label, bind, onMount(el, close), onClose(el) })
     html may also be a DOM element (it is moved inside); bind: false leaves its controls alone (no bindAll);
-    onClose runs once the popover is gone. */
+    onClose runs once the popover is gone.
+    One popover at a time, except inside one: a popover opened from a control inside another (a dropdown in a filter
+    pop-over) stacks on top of it. Clicks in the inner one do not close the outer one; closing the outer one closes both. */
+const popUnder = (l, top) => { for (let p = l; p; p = p.parent) if (p === top) return true; return false; };
 export function popover(anchor, html, { align = 'start', className = '', label = '', bind = true, onMount, onClose } = {}) {
-  closeAll('pop');
+  const parent = [...stack].reverse().find((l) => l.kind === 'pop' && !l.closing && l.el.contains(anchor)) || null;
+  [...stack].reverse().forEach((l) => l.kind === 'pop' && !popUnder(parent, l) && l.close());
   const el = document.createElement('div');
   el.className = `gk-pop ${className}`; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', label);
   host().appendChild(el);
-  const layer = { kind: 'pop', el, anchor, close: () => close() };
+  const layer = { kind: 'pop', el, anchor, parent, close: () => close() };
   const content = typeof html === 'function' ? html(() => close()) : html;
   if (content instanceof Node) el.append(content); else el.innerHTML = htmlIn(content);
   const a = anchor.getBoundingClientRect(), r = el.getBoundingClientRect();
@@ -40,11 +44,12 @@ export function popover(anchor, html, { align = 'start', className = '', label =
   Object.assign(el.style, { left: left + 'px', top: top + 'px' });
   M.popIn(el, `${a.left + a.width / 2 - left}px ${up ? '100%' : '0%'}`);
   anchor.setAttribute('aria-expanded', 'true');
-  const out = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target)) close(); };
+  const out = (e) => { if (!el.contains(e.target) && !anchor.contains(e.target) && !stack.some((l) => l !== layer && popUnder(l, layer) && l.el.contains(e.target))) close(); };
   setTimeout(() => { if (!layer.closing) document.addEventListener('pointerdown', out); }, 0);
   addEventListener('resize', close, { once: true });
   function close() {
     if (layer.closing) return; layer.closing = true;
+    stack.filter((l) => l.parent === layer).forEach((l) => l.close());
     document.removeEventListener('pointerdown', out); removeEventListener('resize', close); anchor.setAttribute('aria-expanded', 'false');
     remove(layer); M.popOut(el, () => { el.remove(); onClose?.(el); });
   }
@@ -75,6 +80,8 @@ export function menu(anchor, items, opts = {}) {
  * 'change' / 'input' listeners keep working. The list pops out of the button, the options
  * slide in, a stretchy highlight follows the mouse and the arrow keys, and the chosen
  * text rolls into the button. Returns { button, open, close, sync }.
+ * The button follows the <select> on its own: setting select.value or select.selectedIndex from code, a form
+ * reset, and new or removed options all show at once (sync() is still there for option.selected = …).
  * dropdowns(root) upgrades every <select> inside root (add data-native to skip one).
  */
 export function dropdown(sel, { size = '' } = {}) {
@@ -167,6 +174,14 @@ export function dropdown(sel, { size = '' } = {}) {
   btn.addEventListener('keydown', (e) => { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); open(); } });
   sel.addEventListener('focus', () => btn.focus());
   sel.addEventListener('change', () => sync(true));
+  // code that sets select.value / selectedIndex itself: the button shows it too (no 'change' event fires for that)
+  for (const k of ['value', 'selectedIndex']) {
+    const d = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, k);
+    Object.defineProperty(sel, k, { configurable: true, get: d.get, set(v) { d.set.call(this, v); sync(true); } });
+  }
+  sel.form?.addEventListener('reset', () => setTimeout(sync));
+  // options added, removed or relabelled, or the select turned on / off
+  new MutationObserver(() => sync()).observe(sel, { childList: true, subtree: true, characterData: true, attributes: true });
   sync(false);
   return (sel.__dd = { button: btn, open, close: () => layer?.close(), sync: () => sync(true) });
 }

@@ -76,7 +76,11 @@ import { dropdown, dropdowns } from '@gecko-ui-kit/overlays'
 dropdowns(form)                              // every <select> in form (add data-native to skip one)
 const dd = dropdown(select, { size: 'sm' })  // → { button, open, close, sync }
 ```
-The real `<select>` stays (hidden) and keeps the value, so `change` listeners and forms keep working.
+The real `<select>` stays (hidden) and keeps the value, so `change` listeners and forms keep working. The button follows
+it on its own: setting `select.value` or `select.selectedIndex` from code, a form reset, and new or removed options
+show at once (call `dd.sync()` only after `option.selected = …`).
+A dropdown inside a pop-over opens on top of it and leaves it open (any pop-over or menu opened from inside another
+one does the same); closing the outer one closes both.
 Add `data-icon="name"` to an `<option>` for an icon; `<optgroup label>` becomes a group heading.
 
 ## Product tour

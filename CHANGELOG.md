@@ -2,6 +2,24 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## motion 0.16.1 · overlays 0.16.1 · shell 0.11.1 · components 0.38.3 — 2026-12-11
+Fixes found while building a Thai marketplace app on the kit (it had worked around each one in its own code).
+- **motion:** `title()` / `split()` split a heading into the letters people see, not into code points: a Thai
+  consonant keeps its vowel and tone marks ("ซิตี้" no longer falls apart into separate boxes). Each word's box also
+  has room above and below the line, so marks that stand above it are no longer cut off. Lines stay where they were.
+  React and Vue already split this way; they get the room for the marks from the same CSS.
+- **shell:** Esc always closes the dialog, sheet or pop-over on top (and then the phone sidebar), with or without
+  `shortcuts: true`; before, it only worked with shortcuts on. Moving to another page now closes every overlay that
+  belonged to the old one (dialogs, sheets, lightbox, hover cards too), not only pop-overs and the tour.
+- **overlays:** a pop-over opened from inside another one (a dropdown in a filter pop-over, a menu in a card's
+  pop-over) opens on top of it instead of closing it; clicking in the inner one keeps the outer one open, and closing
+  the outer one closes both. The dropdown's button now follows its `<select>` by itself: `select.value = …`,
+  `select.selectedIndex = …`, a form reset and new or removed options show at once (`sync()` is still there for
+  `option.selected = …`). The hidden real `<select>` no longer widens the page when it sits in a table that scrolls
+  sideways.
+- **components:** `carousel()` no longer grows without end in a grid column that is not `minmax(0, 1fr)` (or in any
+  box sized by its content): the row of slides no longer counts towards how wide the carousel needs to be.
+
 ## components 0.38.2 — 2026-12-11
 - Saved search: the "Save search" button no longer carries `aria-controls` for its panel. The button turns into the
   panel, so the two are never on the page together and the id it named was always missing. `aria-expanded` stays;

@@ -39,7 +39,9 @@ TypeScript types are included (`index.d.ts`): editors suggest every option, and 
 The open section's sub-pages fold and unfold when you click the section again (`aria-expanded` on the item);
 moving to another section opens that one.
 On phones the topbar's menu button is the animated burger from `@gecko-ui-kit/motion` (☰ morphs to ✕ while the sidebar is open,
-with `aria-expanded`), and an open product tour closes when the page changes.
+with `aria-expanded`). Esc closes the dialog, sheet or pop-over on top (then the phone sidebar), with or without
+`shortcuts`. Moving to another page closes every overlay opened on the old one: pop-overs, dialogs, sheets, the
+lightbox and an open product tour.
 
 ## Your own words (Thai, or any language)
 Every text the shell shows (menu labels for screen readers, tooltips, the search box, "More", the shortcuts list,

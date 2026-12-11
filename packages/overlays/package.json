@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/overlays",
-  "version": "0.16.0",
+  "version": "0.16.1",
   "description": "Popover, menu, dropdown, modal, drawer, toast, tooltip, command palette, lightbox, context menu, product tour, loading bar and cookie banner with motion.",
   "keywords": [
     "vanilla-js",

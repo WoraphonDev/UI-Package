@@ -1,13 +1,14 @@
-/* Text reveal: split a heading into characters, roll them up with a slight tilt */
+/* Text reveal: split a heading into letters, roll them up with a slight tilt.
+   A letter is what people see as one (a grapheme cluster): a Thai consonant keeps its vowel and tone marks. */
 import { g } from './core.js';
-import { D, $$, esc } from './util.js';
+import { D, $$, esc, graphemes } from './util.js';
 
 export const split = (el) => {
   const t = el.dataset.text ?? el.textContent ?? '';
   if (el.dataset.split === t) return $$('.gk-ch', el);
   el.setAttribute('aria-label', t);
   el.innerHTML = t.trim().split(' ').map((w) =>
-    `<span class="gk-word" aria-hidden="true">${[...w].map((c) => `<span class="gk-ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
+    `<span class="gk-word" aria-hidden="true">${graphemes(w).map((c) => `<span class="gk-ch">${esc(c)}</span>`).join('')}</span>`).join(' ');
   el.dataset.split = t;
   return $$('.gk-ch', el);
 };

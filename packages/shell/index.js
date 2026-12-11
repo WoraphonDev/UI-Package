@@ -283,7 +283,7 @@ export function createShell(cfg) {
     if (fullPath(next) === fullPath(prev) && next.key === prev.key) return;
     const dir = rank(next) >= rank(prev) ? 1 : -1;
     if (next.page !== prev.page) subsShut = false;
-    route = next; closeFly(); O.closeAll('pop'); O.closeAll('tour');
+    route = next; closeFly(); O.closeAll();   // a pop-over, dialog, sheet, tour or lightbox belongs to the page it was opened on
     if (next.page !== prev.page) renderSide(true); else markSub();
     const cr = document.querySelector('.gk-crumbs'); cr.innerHTML = crumbs(); M.slide(cr.children, { x: -6, y: 0, stagger: 0.02 });
     updateTabbar();
@@ -548,10 +548,12 @@ export function createShell(cfg) {
   function bindTabbar() {
     mountEl.querySelector('.gk-tabbar [data-more]')?.addEventListener('click', (e) => O.menu(e.currentTarget, ALL.filter((n) => !TAB.includes(n.id)).map((n) => ({ icon: n.icon, label: n.label, run: () => go(href(n.id)) })), { align: 'end' }));
   }
-  /** Keyboard shortcuts (opt.shortcuts): ⌘K and / search, ? this list, [ rail, Esc closes, plus opt.keys. */
+  /** Keys. Always: Esc closes the newest overlay, else the phone sidebar (an Escape something else already handled is left
+      alone). With opt.shortcuts: ⌘K and / search, ? this list, [ rail, plus opt.keys. */
   function onKey(e) {
-    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.gk-search')?.click(); return; }
     if (e.key === 'Escape') { if (e.defaultPrevented) return; if (O.closeTop()) { e.preventDefault(); return; } if (root.classList.contains('gk-is-sideopen')) { setSideOpen(false); top.querySelector('.gk-top__menu')?.focus(); } return; }
+    if (!opt.shortcuts) return;
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); top.querySelector('.gk-search')?.click(); return; }
     if (e.target.closest?.('input, textarea, select, [contenteditable]') || e.metaKey || e.ctrlKey || e.altKey || O.stack.length) return;
     if (e.key === '/') { e.preventDefault(); top.querySelector('.gk-search')?.click(); }
     else if (e.key === '?') shortcuts();
@@ -607,7 +609,7 @@ export function createShell(cfg) {
     const p = clean(ok), next = router.resolve(router.redirect(p) ?? p);
     if (fullPath(next) !== current()) { history.replaceState(history.state, '', link(fullPath(next))); prepare(next, ++token).then((r) => r && show(r)); }
   });
-  if (opt.shortcuts) addEventListener('keydown', onKey, on);
+  addEventListener('keydown', onKey, on);
 
   return api;
 }
