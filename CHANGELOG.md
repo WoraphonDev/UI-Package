@@ -2,6 +2,18 @@
 
 > The packages were renamed from `@tandem/*` to `@gecko-ui-kit/*` (`@tandem` is taken on npm). Older entries below use the old name.
 
+## components 0.39.0 · react 0.18.0 · vue 0.18.0 · astro 0.4.0 · overlays 0.17.1 · shell 0.11.3 · testing 0.1.2 · create-app 0.1.2 — 2026-12-12
+- **components:** `navbar(el, { variant, brand, links, current, quick, search, locale, theme, bell, action, user })` —
+  the bar across the top of a website (not the shell's topbar). Three looks: `'row'` (one row; the visitor's pages sit
+  in the account menu), `'tabs'` (search and tools on top, tabs below with a line under the current one) and `'icons'`
+  (the visitor's pages as icon buttons with a name under each). The pill stretches from the old link to the new one;
+  the account menu grows from its corner with its rows sliding in; a count that goes up springs. Under 760px of its own
+  width it folds into a menu button with a sheet. `setCurrent`, `setCount`, `open` / `close`, `set`. Thai, Chinese and
+  Russian words. Playground: Components → Pickers & tabs → Navbar.
+- **react / vue / astro:** `<Navbar>`, the same bar; a new `current` or new counts move in place.
+- **overlays / shell / testing / react / vue / astro:** need components `^0.39.0` (on 0.x a caret does not take a new
+  minor), so an app has one copy. create-app starts new projects on these versions.
+
 ## overlays 0.17.0 · react 0.17.0 · vue 0.17.0 · shell 0.11.2 — 2026-12-11
 - **overlays:** `reader({ title, sub, body, footer, progress, anchor, onMount })` — a popup for a long document read in
   place (privacy policy, terms, a shop's rules). 800px wide (a sheet up to 92% of the screen on phones); the head and

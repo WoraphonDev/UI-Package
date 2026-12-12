@@ -162,6 +162,12 @@ export default {
 
   breadcrumbs: { label: '面包屑导航', more: (n) => `显示另外${n}项` },
 
+  navbar: {
+    label: '网站', links: '主菜单', menu: '菜单', search: '搜索', searchPlaceholder: '搜索…', searchKey: '⌘K',
+    theme: '切换浅色 / 深色', bell: '通知', bellShort: '通知', account: '我的账户', signIn: '登录',
+    locale: '货币和语言',
+  },
+
   burger: { open: '打开菜单', close: '关闭菜单' },   // the React / Vue <Burger>
 
   calendar: {

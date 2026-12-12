@@ -163,6 +163,12 @@ export default {
 
   breadcrumbs: { label: 'เส้นทางนำทาง', more: (n) => `แสดงอีก ${n} รายการ` },
 
+  navbar: {
+    label: 'เว็บไซต์', links: 'เมนูหลัก', menu: 'เมนู', search: 'ค้นหา', searchPlaceholder: 'ค้นหา…', searchKey: '⌘K',
+    theme: 'สลับโหมดสว่าง / มืด', bell: 'การแจ้งเตือน', bellShort: 'แจ้งเตือน', account: 'บัญชีของฉัน', signIn: 'เข้าสู่ระบบ',
+    locale: 'สกุลเงินและภาษา',
+  },
+
   calendar: {
     label: 'ปฏิทิน',
     prev: 'เดือนก่อน', next: 'เดือนถัดไป', today: 'วันนี้',

@@ -623,6 +623,50 @@ crumbs.set(newItems); crumbs.expand(); crumbs.items
 ```
 A step without `href` is a button. `words: { label, more(n) }`; `--gk-bc-max` sets the longest label before it is cut off.
 
+
+## Navbar
+The bar across the top of a website (a storefront, a booking site), not the app shell's topbar. The logo, the main
+links with a pill that stretches from the old page to the new one, and on the right what a signed-in visitor reaches
+for: search, currency / language, theme, notifications, a call to action and the account menu that opens from their
+name. Three looks from one config:
+
+- `'row'`: one row; the visitor's own pages (`quick`) are at the top of the account menu, with their counts.
+- `'tabs'`: two rows; a wide search field and the tools on top, the links and quick pages as tabs below.
+- `'icons'`: one row; the quick pages are icon buttons with a short name under each; the call to action moves into the account menu.
+
+```js
+import { navbar } from '@gecko-ui-kit/components'
+
+const nav = navbar(document.querySelector('#top'), {
+  variant: 'row',                                   // 'tabs' | 'icons'
+  brand: { name: 'Gecko Rent', href: '/' },          // html: your own logo markup
+  links: [
+    { id: 'home', label: 'Home', icon: 'home', href: '/' },
+    { id: 'find', label: 'Find a bike', icon: 'search', href: '/find' },
+  ],
+  current: 'home',
+  quick: [
+    { id: 'bookings', label: 'My bookings', short: 'Trips', icon: 'calendar', count: 2 },
+    { id: 'messages', label: 'Messages', short: 'Inbox', icon: 'chat', count: 1 },
+  ],
+  search: { placeholder: 'Search bikes or shops…' },
+  locale: { label: 'THB', flag: '🇹🇭' },
+  theme: true,                                      // a light / dark button
+  bell: { count: 2 },
+  action: { label: 'List your shop', icon: 'store', href: '/host' },
+  user: { name: 'Pim W.', sub: 'Member', menu: [{ id: 'profile', label: 'Profile', icon: 'user' }, { divider: true }, { id: 'out', label: 'Sign out', tone: 'bad' }] },
+  sticky: true,
+  onNavigate: (item, e) => { e.preventDefault(); router.go(item.href) },
+  onSearch: () => palette.open(),
+  onLocale: (button) => openPicker(button),
+})
+nav.setCurrent('find'); nav.setCount('messages', 3); nav.open(); nav.close(); nav.set({ user: null })
+```
+With no `user` it shows a Sign in button (`signIn: { href }`, `onSignIn`). The bar folds by its own width (a
+container query): under 760px the links, quick pages, call to action, currency and theme go into a sheet under a menu
+button. `set(options)` moves counts and the current page in place and redraws for anything else.
+`words: { label, links, menu, search, searchPlaceholder, searchKey, theme, bell, bellShort, account, signIn, locale }`;
+`--gk-nbar-h`, `--gk-nbar-pad`, `--gk-nbar-max` (line it up with your page: `--gk-nbar-max: 1200px`).
 ## Range slider
 Two thumbs on one track pick a low and a high value: a price filter, opening hours. Drag a thumb, press the
 track to send the nearest thumb there, or drag the filled middle to move both. Optional histogram behind the

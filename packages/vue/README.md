@@ -241,7 +241,7 @@ your native shell already pads for the notch. NativeScript-Vue does not draw wit
 - [Basics](#basics): `Spinner`, `Button`, `IconButton`, `Tag`, `Badge`, `Avatar`, `AvatarGroup`, `Cell`, `CardHead`, `Card`, `Kpi`, `Empty`, `Table`, `Meter`, `Ring`, `Steps`, `Bars`, `Field`, `Input`, `Textarea`
 - [Controls](#controls): `Switch`, `Segmented`, `normOption`, `Checkbox`, `Tabs`, `Chips`, `Range`, `Swatch`, `SearchBox`, `Select`, `Otp`
 - [Forms](#forms): `MultiSelect`, `Combobox`, `TagsInput`, `RangeSlider`, `Stepper`, `Rating`, `RadioCards`, `SubscribeForm`, `PasswordMeter`, `PasswordToggle`, `AuthForm`, `SignaturePad`, `PhotoUpload`, `FileDrop`, `PricingToggle`, `DateRange`, `TimePicker`, `Wizard`, `useValidation`, `InlineEdit`, `MentionInput`, `MoneyInput`, `PhoneInput`, `InspectPins`, `PhotoOrder`, `AdBooking`, `BoostPicker`
-- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`, `BookBar`, `BookingRequest`, `CompareTray`, `SavedSearch`, `OfferBox`, `SlotBid`
+- [Data display](#data-display): `Accordion`, `Carousel`, `BeforeAfter`, `Tree`, `DataGrid`, `VirtualList`, `Timeline`, `Calendar`, `SwipeItem`, `SwipeActions`, `Kanban`, `Notifications`, `Activity`, `Pagination`, `Breadcrumbs`, `Navbar`, `Skeleton`, `Alert`, `Chat`, `Countdown`, `CompareTable`, `Checklist`, `Gantt`, `PriceSummary`, `ReviewSummary`, `ListingCard`, `ListingGrid`, `SellerBadge`, `AdSlot`, `Tracker`, `SegProgress`, `Completeness`, `GoalBar`, `UploadQueue`, `UsageBar`, `TimeLeft`, `BookBar`, `BookingRequest`, `CompareTray`, `SavedSearch`, `OfferBox`, `SlotBid`
 - [Action buttons](#action-buttons): `LikeButton`, `BellSwitch`, `PayButton`, `SpeedDial`, `Typing`, `CopyButton`, `CopyField`, `QtyButton`, `SwipeConfirm`, `ToggleGroup`, `FollowButton`, `ResendButton`, `BackToTop`, `GlowButton`
 - [Charts](#charts): `LineChart`, `Donut`, `Gauge`, `Leaderboard`, `Heatmap`, `AdStats`
 - [Text & scroll motion](#text--scroll-motion): `TextReveal`, `Typewriter`, `Rotator`, `Shine`, `Highlighter`, `ScrollReveal`, `BlurIn`, `ScrollProgress`, `Odometer`, `CountUp`
@@ -1089,6 +1089,23 @@ The path to the current page. Steps slide in and out when the path changes.
 - `items`: `{ label, href, icon }`; the last one is the current page. A new `items` is set in place.
 - `max`, `separator: 'chevron' | 'slash' | 'dot'`, `size`. `@navigate(item, index, event)`.
 
+
+### Navbar
+The bar across the top of a website: logo, links with a pill on the current page, search, currency, alerts, a call to
+action and the account menu. `variant`: `'row'` (one row), `'tabs'` (tabs on a second row) or `'icons'` (the visitor's
+pages as icons with a name under each). It folds into a menu sheet when the bar itself is narrow.
+
+```vue
+<Navbar variant="row" :brand="{ name: 'Gecko Rent', href: '/' }" sticky
+  :links="[{ id: 'home', label: 'Home', href: '/' }, { id: 'find', label: 'Find a bike', href: '/find' }]"
+  :current="route.name"
+  :quick="[{ id: 'bookings', label: 'My bookings', icon: 'calendar', count: bookings.length }]"
+  :user="me && { name: me.name, sub: 'Member', menu: [{ id: 'out', label: 'Sign out', tone: 'bad' }] }"
+  @navigate="(item, e) => { if (item.href) { e.preventDefault(); router.push(item.href) } }" />
+```
+- A new `current` slides the pill; new counts spring in place; any other change redraws the bar.
+- `search`, `locale`, `bell` are buttons: open your own palette, picker or feed in `@search`, `@locale`, `@bell`.
+- Template ref → `{ current, setCurrent(id), setCount(id | 'bell', n), open(), close(), el }`.
 ### Skeleton
 Grey placeholders in the shape of what is loading; the real content rises into place when it is ready.
 

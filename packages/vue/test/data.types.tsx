@@ -2,7 +2,7 @@
 import { ref } from 'vue';
 import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
-  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
+  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Navbar, Skeleton, Alert, Chat, Countdown, CompareTable,
   Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
   Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft,
   BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid,
@@ -83,6 +83,9 @@ export const uses = [
   <Activity items={[{ id: 'a1', who: { name: 'Pim' }, what: 'checked the Click in', icon: 'check', tone: 'good' }]} marks="auto" intro="view" max={20} />,
   <Pagination total={240} modelValue={page.value} onUpdate:modelValue={(p: number) => (page.value = p)} pageSize={20} onUpdate:pageSize={(s: number) => s} sizes={[10, 20]} onChange={(p, size, h) => h.go(p + size)} />,
   <Breadcrumbs items={[{ label: 'Fleet', href: '/fleet' }, { label: 'Honda Click' }]} separator="slash" onNavigate={(it, i, e) => { e.preventDefault(); return it.label + i; }} />,
+  <Navbar variant="icons" links={[{ id: 'home', label: 'Home' }]} current="home" quick={[{ id: 'b', label: 'Bookings', short: 'Trips', icon: 'calendar', count: 2 }]} bell={{ count: 1 }} onNavigate={(it, e) => { e.preventDefault(); return it.id; }} />,
+  // @ts-expect-error variant is one of row / tabs / icons
+  <Navbar variant="double" />,
   <Skeleton look="list" rows={4} loading={false} label="Riders"><ul /></Skeleton>,
   <Alert tone="bad" title="Could not save" dismissible open onUpdate:open={(v: boolean) => v} onClose={(a) => a.shake()} actions={[{ label: 'Try again', primary: true, run: (a) => a.update({ tone: 'good' }) }]}>Message</Alert>,
   // @ts-expect-error total must be a number

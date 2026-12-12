@@ -42,6 +42,8 @@ export { tagsInput } from './src/tagsinput.js';
 export { pagination, pageWindow } from './src/pagination.js';
 /** Breadcrumbs: the path to the current page; long paths fold into “…”, a new path slides in like a route change. See src/breadcrumbs.js. */
 export { breadcrumbs } from './src/breadcrumbs.js';
+/** Navbar: the bar across the top of a website: logo, links with a pill on the current one, search, currency / language, theme, alerts, a call to action and the account menu; three looks (row, tabs, icons) that fold into a sheet when the bar is narrow. See src/navbar.js. */
+export { navbar } from './src/navbar.js';
 /** combobox(el, { options | source, value, clearable, allowCustom, minChars, … }) — type to search, pick one; ARIA 1.2 combobox with a stretchy highlight. */
 export { combobox } from './src/combobox.js';
 /** fileDrop(el, { accept, multiple, maxSize, maxFiles, upload, auto, compact, … }) — a drop zone with a row per file, progress, retry and reasons. */

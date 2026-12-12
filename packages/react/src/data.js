@@ -1,7 +1,7 @@
 'use client';
 /* Data display from @gecko-ui-kit/components as React components: Accordion, Carousel, BeforeAfter, Tree,
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
-   Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, Checklist, Gantt, PriceSummary,
+   Pagination, Breadcrumbs, Navbar, Skeleton, Alert, Chat, Countdown, CompareTable, Checklist, Gantt, PriceSummary,
    ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot, and the progress pieces Tracker, SegProgress,
    Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft, and more marketplace pieces BookBar, BookingRequest,
    CompareTray, SavedSearch, OfferBox, SlotBid.
@@ -535,6 +535,27 @@ export const Breadcrumbs = mounted('Breadcrumbs', (el, o) => C.breadcrumbs(el, o
   update(bc, next, prev) {
     if (changedOnly(next, prev, ['items'])) { bc.set(next.items || []); return true; }
     return false;
+  },
+});
+
+/* ---------- Navbar ---------- */
+
+/**
+ * <Navbar variant="row" brand={{ name: 'Rent Easy' }} links={links} current={page} quick={quick} user={me}
+ *         onNavigate={(it, e) => { e.preventDefault(); router.push(it.href) }} />
+ * Same as navbar(el, options). A new `current` moves the pill like a click does; any other change (counts, user,
+ * links, variant) is set in place with nav.set(). ref → { current, setCurrent(id), setCount(id, n), open(), close(), el }.
+ */
+export const Navbar = mounted('Navbar', (el, o) => C.navbar(el, o), {
+  tag: 'header',
+  update(nb, next, prev) {
+    const ch = changes(next, prev);
+    if (!ch) return false;                                      // a prop was taken away: mount again so its default comes back
+    for (const k of Object.keys(ch)) if (typeof ch[k] === 'function') delete ch[k];   // functions are called through the latest props
+    const keys = Object.keys(ch);
+    if (keys.length === 1 && keys[0] === 'current') nb.setCurrent(ch.current);
+    else if (keys.length) nb.set(ch);
+    return true;
   },
 });
 

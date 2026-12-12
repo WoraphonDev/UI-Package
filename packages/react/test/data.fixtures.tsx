@@ -1,7 +1,7 @@
 import { useState, useRef } from 'react';
 import {
   Accordion, Carousel, BeforeAfter, Tree, DataGrid, VirtualList, Timeline, Calendar, SwipeItem, SwipeActions,
-  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable,
+  Kanban, Notifications, Activity, Pagination, Breadcrumbs, Navbar, Skeleton, Alert, Chat, Countdown, CompareTable,
   Checklist, Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot,
   Tracker, SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft,
   BookBar, BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid,
@@ -173,6 +173,19 @@ function CrumbsDemo({ log }: { log: Log }) {
   return <>
     <Breadcrumbs style={{ padding: 3 }} items={items} onNavigate={(it, i) => log(it.label, i)} />
     <button type="button" className="deeper" onClick={() => setDeep(true)}>deeper</button>
+  </>;
+}
+
+function NavDemo({ log }: { log: Log }) {
+  const [page, setPage] = useState<string | number>('home');
+  const [n, setN] = useState(2);
+  return <>
+    <Navbar variant="row" brand={{ name: 'Rent Easy' }} links={[{ id: 'home', label: 'Home' }, { id: 'find', label: 'Find a bike' }]} current={page}
+      quick={[{ id: 'bookings', label: 'My bookings', icon: 'calendar', count: n }]}
+      user={{ name: 'Pim W.', sub: 'Member', menu: [{ divider: true }, { id: 'out', label: 'Sign out', tone: 'bad' }] }}
+      onNavigate={(it) => log(it.id)} />
+    <button type="button" className="go" onClick={() => setPage('find')}>go</button>
+    <button type="button" className="bump" onClick={() => setN(5)}>bump</button>
   </>;
 }
 
@@ -769,6 +782,24 @@ export default [
       if (t.$('nav.gk-bc') !== nav) return 'remounted';
       await t.click('button.gk-bc__crumb'); await t.sleep(40);
       if (t.logged[0]?.[0] !== 'Fleet') return `onNavigate gave ${JSON.stringify(t.logged)}`;
+    },
+  },
+  {
+    name: 'Navbar',
+    render: ({ log }) => <NavDemo log={log} />,
+    check: async (root, t) => {
+      if (!t.$('header > .gk-nbar.gk-nbar--row')) return 'markup differs from navbar()';
+      const bar = t.$('.gk-nbar');
+      await t.click('.go'); await t.sleep(80);
+      if (t.$('.gk-nbar__links [aria-current]')?.getAttribute('data-id') !== 'find') return 'current change not applied';
+      if (t.$('.gk-nbar') !== bar) return 'current change redrew the bar';
+      await t.click('.bump'); await t.sleep(80);
+      if (t.$('[data-count="bookings"]')?.textContent !== '5') return 'count change not applied';
+      if (t.$('.gk-nbar') !== bar) return 'count change redrew the bar';
+      await t.click('.gk-nbar__me'); await t.sleep(60);
+      if (t.$('.gk-nbar__menu')?.hidden !== false) return 'account menu did not open';
+      await t.click('.gk-nbar__menu [data-id="out"]'); await t.sleep(40);
+      if (t.logged[0]?.[0] !== 'out') return `onNavigate gave ${JSON.stringify(t.logged)}`;
     },
   },
   {

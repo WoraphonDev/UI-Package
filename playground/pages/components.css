@@ -1058,3 +1058,14 @@
 .fm-demo__row { display: grid; grid-template-columns: minmax(0, 1fr) 110px; gap: 12px; }
 .fm-demo__go { justify-self: stretch; height: 44px; }
 @media (max-width: 420px) { .fm-demo { padding: 16px; } }
+
+/* navbar */
+.cp-navbar-frame { margin-inline: auto; width: 100%; border: 1px solid var(--gk-line); border-radius: var(--gk-r-card); overflow: clip; background: var(--gk-bg); min-height: 400px; transition: max-width .35s var(--gk-ease); }
+.cp-navbar-frame[data-w="900"] { max-width: 900px; }
+.cp-navbar-frame[data-w="390"] { max-width: 390px; }
+.cp-navbar-frame .gk-nbar { --gk-nbar-pad: 16px; }
+.cp-navbar-page { display: grid; gap: 10px; padding: 22px 18px; }
+.cp-navbar-page span { height: 14px; border-radius: 7px; background: var(--gk-card-2); }
+.cp-navbar-page span:nth-child(3) { width: 72%; }
+.cp-navbar-page span:nth-child(4) { width: 48%; }
+.cp-navbar-log { margin: 0 0 6px; min-height: 1.4em; font-size: var(--gk-fs-sm); color: var(--gk-muted); }

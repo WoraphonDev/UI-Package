@@ -1,6 +1,6 @@
 {
   "name": "@gecko-ui-kit/testing",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Test an app that uses Gecko UI Kit: motion off, mount and settle pieces, the browser bits jsdom lacks.",
   "keywords": [
     "testing",
@@ -32,7 +32,7 @@
     "README.md"
   ],
   "dependencies": {
-    "@gecko-ui-kit/components": "^0.38.0",
+    "@gecko-ui-kit/components": "^0.39.0",
     "@gecko-ui-kit/motion": "^0.16.0"
   },
   "peerDependencies": {

@@ -1,6 +1,6 @@
 /* Data display from @gecko-ui-kit/components as Vue components: Accordion, Carousel, BeforeAfter, Tree,
    DataGrid, VirtualList, Timeline, Calendar, SwipeItem + SwipeActions, Kanban, Notifications, Activity,
-   Pagination, Breadcrumbs, Skeleton, Alert, Chat, Countdown, CompareTable, and the marketplace pieces Checklist,
+   Pagination, Breadcrumbs, Navbar, Skeleton, Alert, Chat, Countdown, CompareTable, and the marketplace pieces Checklist,
    Gantt, PriceSummary, ReviewSummary, ListingCard, ListingGrid, SellerBadge, AdSlot, and the progress pieces Tracker,
    SegProgress, Completeness, GoalBar, UploadQueue, UsageBar, TimeLeft, and more marketplace pieces BookBar,
    BookingRequest, CompareTray, SavedSearch, OfferBox, SlotBid.
@@ -616,6 +616,24 @@ export const Pagination = mounted('Pagination', (el, o) => {
 export const Breadcrumbs = mounted('Breadcrumbs', (el, o) => C.breadcrumbs(el, o), {
   props: { ...anyProps('items', 'max', 'separator', 'size', 'words'), onNavigate: Function },
   update: inPlace({ items: (bc, v) => { bc.set(v || []); } }),
+});
+
+/* ---------------- Navbar ---------------- */
+
+/**
+ * <Navbar variant="row" :brand="{ name: 'Rent Easy' }" :links="links" :current="page" :quick="quick" :user="me"
+ *         @navigate="(it, e) => { e.preventDefault(); router.push(it.href) }" />
+ * Same as navbar(el, options). A new `current` moves the pill like a click does; any other change (counts, user,
+ * links, variant) is set in place. ref → { current, setCurrent(id), setCount(id, n), open(), close(), el }.
+ */
+export const Navbar = mounted('Navbar', (el, o) => C.navbar(el, o), {
+  tag: 'header',
+  props: {
+    ...anyProps('variant', 'brand', 'links', 'current', 'quick', 'search', 'locale', 'bell', 'action', 'user', 'signIn', 'themeKey', 'words'),
+    theme: B, sticky: B,
+    onNavigate: Function, onSearch: Function, onLocale: Function, onBell: Function, onAction: Function, onSignIn: Function, onTheme: Function, onToggle: Function,
+  },
+  update: valueOr('current', (nb, v) => nb.setCurrent(v)),
 });
 
 /* ---------------- Skeleton ---------------- */

@@ -1036,6 +1036,62 @@ export interface BreadcrumbsHandle extends PieceHandle {
 /** See src/breadcrumbs.js. */
 export function breadcrumbs(el: Target, options?: BreadcrumbsOptions): BreadcrumbsHandle | null;
 
+/* ---------- navbar (src/navbar.js) ---------- */
+export interface NavbarLink { id?: string | number; label?: string; href?: string; icon?: string; onClick?: Callback; [k: string]: any }
+export interface NavbarQuick extends NavbarLink { /** the name under the icon in 'icons' */ short?: string; count?: number }
+export interface NavbarMenuItem extends NavbarLink { count?: number; tone?: 'bad' | (string & {}); divider?: boolean }
+export interface NavbarOptions {
+  /** 'row': one row · 'tabs': search on top, tabs below · 'icons': the quick pages as labelled icons */
+  variant?: 'row' | 'tabs' | 'icons';
+  /** html: your own logo markup (trusted), instead of the icon */
+  brand?: { name?: string; href?: string; icon?: string; html?: string } | null;
+  links?: NavbarLink[];
+  /** id of the link (or quick page) the visitor is on */
+  current?: string | number | null;
+  /** the visitor's own pages (bookings, messages, saved…), with their counts */
+  quick?: NavbarQuick[];
+  search?: { placeholder?: string } | boolean;
+  locale?: { label?: string; flag?: string } | false;
+  theme?: boolean;
+  bell?: { count?: number; label?: string } | boolean;
+  action?: { label?: string; href?: string; icon?: string } | false;
+  user?: { name?: string; sub?: string; ini?: string; src?: string; menu?: NavbarMenuItem[] } | null;
+  signIn?: { href?: string; label?: string } | boolean;
+  /** stays at the top while the page scrolls, with a shadow once it does */
+  sticky?: boolean;
+  themeKey?: string;
+  words?: WordsOf<'label' | 'links' | 'menu' | 'search' | 'searchPlaceholder' | 'searchKey' | 'theme' | 'bell' | 'bellShort' | 'account' | 'signIn' | 'locale'>;
+  /** a link, quick page or menu row: (item, event, nav); call e.preventDefault() to route yourself */
+  onNavigate?: Callback;
+  onSearch?: Callback;
+  /** (button, nav): open your own picker */
+  onLocale?: Callback;
+  onBell?: Callback;
+  onAction?: Callback;
+  onSignIn?: Callback;
+  onTheme?: Callback;
+  /** the account menu opened (true) or closed (false) */
+  onToggle?: Callback;
+}
+export interface NavbarHandle extends PieceHandle {
+  readonly current: string | number | null;
+  readonly isOpen: boolean;
+  readonly variant: 'row' | 'tabs' | 'icons';
+  setCurrent(id: string | number | null, options?: { animate?: boolean }): NavbarHandle;
+  /** id of a quick page / menu row, or 'bell' */
+  setCount(id: string | number, n: number): NavbarHandle;
+  count(id: string | number): number;
+  open(options?: { focus?: boolean }): NavbarHandle;
+  close(options?: { focus?: boolean }): NavbarHandle;
+  toggle(): NavbarHandle;
+  openSheet(options?: { focus?: boolean }): NavbarHandle;
+  closeSheet(options?: { focus?: boolean }): NavbarHandle;
+  set(options: NavbarOptions): NavbarHandle;
+  update(options: NavbarOptions): NavbarHandle;
+}
+/** See src/navbar.js. */
+export function navbar(el: Target, options?: NavbarOptions): NavbarHandle | null;
+
 /* ---------- combobox (src/combobox.js) ---------- */
 export interface ComboboxOptions {
   options?: any[];
@@ -3284,7 +3340,7 @@ export type HydrateName =
   | 'chat' | 'checklist' | 'combobox' | 'compareTable' | 'compareTray' | 'completeness' | 'copyButton'
   | 'countdown' | 'dateRange' | 'donut' | 'fileDrop' | 'followButton' | 'form' | 'gantt' | 'gauge' | 'glow' | 'goalBar'
   | 'grid' | 'heatmap' | 'inlineEdit' | 'inspectPins' | 'kanban' | 'leaderboard' | 'likeButton' | 'lineChart'
-  | 'listingGrid' | 'mentionInput' | 'moneyInput' | 'multiSelect' | 'notifications' | 'offerBox' | 'pagination'
+  | 'listingGrid' | 'mentionInput' | 'moneyInput' | 'multiSelect' | 'navbar' | 'notifications' | 'offerBox' | 'pagination'
   | 'passwordMeter' | 'passwordToggle' | 'payButton' | 'phoneInput' | 'photoOrder' | 'photoUpload'
   | 'priceSummary' | 'pricingToggle' | 'qtyButton' | 'radioCards' | 'rangeSlider' | 'rating' | 'resendButton'
   | 'reviewSummary' | 'savedSearch' | 'segProgress' | 'signaturePad' | 'skeleton' | 'slotBid' | 'speedDial'

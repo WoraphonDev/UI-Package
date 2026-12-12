@@ -170,6 +170,12 @@ export default {
 
   breadcrumbs: { label: 'Навигационная цепочка', more: (n) => `Показать ещё ${n}` },
 
+  navbar: {
+    label: 'Сайт', links: 'Главное меню', menu: 'Меню', search: 'Поиск', searchPlaceholder: 'Поиск…', searchKey: '⌘K',
+    theme: 'Светлая / тёмная тема', bell: 'Уведомления', bellShort: 'Уведомл.', account: 'Мой аккаунт', signIn: 'Войти',
+    locale: 'Валюта и язык',
+  },
+
   burger: { open: 'Открыть меню', close: 'Закрыть меню' },   // the React / Vue <Burger>
 
   calendar: {

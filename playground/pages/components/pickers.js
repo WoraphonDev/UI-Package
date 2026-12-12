@@ -60,6 +60,37 @@ const pgnTiles = (page, size, total, lang) => {
   return out.join('');
 };
 
+/* navbar page data: one rental site's bar in Thai or English */
+const NB = {
+  th: {
+    brand: 'Gecko Rent', host: 'ลงทะเบียนร้านเช่า', search: 'ค้นหารถ ร้าน หรือจุดหมาย…', user: { name: 'พิมพ์ ว.', sub: 'สมาชิก' },
+    links: [['home', 'หน้าแรก', 'home'], ['find', 'ค้นหารถเช่า', 'search'], ['guide', 'คู่มือจุดหมาย', 'pin'], ['help', 'ช่วยเหลือ', 'help']],
+    quick: [['bookings', 'การจองของฉัน', 'การจอง', 'calendar', 2], ['messages', 'ข้อความ', 'ข้อความ', 'chat', 1], ['saved', 'ร้านที่บันทึก', 'บันทึก', 'heart', 0]],
+    menu: [['reviews', 'รีวิวของฉัน', 'star'], ['profile', 'ข้อมูลส่วนตัว', 'user'], ['settings', 'การตั้งค่า', 'settings'], null, ['out', 'ออกจากระบบ', 'arrowR', 'bad']],
+    words: { account: 'บัญชีของฉัน', menu: 'เมนู', search: 'ค้นหา', bell: 'การแจ้งเตือน', bellShort: 'แจ้งเตือน', theme: 'สลับโหมดสว่าง / มืด', signIn: 'เข้าสู่ระบบ', links: 'เมนูหลัก', locale: 'สกุลเงินและภาษา' },
+    msg: 'ข้อความใหม่', went: 'ไปที่',
+  },
+  en: {
+    brand: 'Gecko Rent', host: 'List your shop', search: 'Search bikes, shops or places…', user: { name: 'Pim W.', sub: 'Member' },
+    links: [['home', 'Home', 'home'], ['find', 'Find a bike', 'search'], ['guide', 'Guides', 'pin'], ['help', 'Help', 'help']],
+    quick: [['bookings', 'My bookings', 'Trips', 'calendar', 2], ['messages', 'Messages', 'Inbox', 'chat', 1], ['saved', 'Saved shops', 'Saved', 'heart', 0]],
+    menu: [['reviews', 'My reviews', 'star'], ['profile', 'Profile', 'user'], ['settings', 'Settings', 'settings'], null, ['out', 'Sign out', 'arrowR', 'bad']],
+    words: null, msg: 'New message', went: 'Went to',
+  },
+};
+const nbOptions = (c) => {
+  const T = NB[c.lang];
+  return {
+    variant: c.variant, brand: { name: T.brand, href: '#' }, current: 'home', theme: c.theme, sticky: false,
+    links: T.links.map(([id, label, ic]) => ({ id, label, icon: ic, href: '#' + id })),
+    quick: T.quick.map(([id, label, short, ic, count]) => ({ id, label, short, icon: ic, count, href: '#' + id })),
+    search: { placeholder: T.search }, locale: { label: 'THB', flag: c.lang === 'th' ? '🇹🇭' : '🇬🇧' }, bell: { count: 2 },
+    action: { label: T.host, icon: 'store', href: '#host' },
+    user: c.signedIn ? { ...T.user, menu: T.menu.map((m) => (m ? { id: m[0], label: m[1], icon: m[2], tone: m[3] } : { divider: true })) } : null,
+    signIn: { href: '#signin' }, words: T.words,
+  };
+};
+
 /* breadcrumbs page data: a folder tree to click through, and shop categories in Thai or English */
 const bcFolder = (name, kids = []) => ({ name, kids });
 const bcTree = () => {
@@ -957,5 +988,84 @@ router.on('change', (route) => crumbs.set(route.crumbs))`,
       ['--gk-bc-max', 'Longest label before it is cut off with “…” (200px). The whole label shows on hover.'],
     ],
     notes: '<p>It is a <code>&lt;nav&gt;</code> with an ordered list, so screen readers hear how many steps there are. The separators are hidden from them. The current page is plain text with <code>aria-current="page"</code>. The “…” button says how many steps it hides; after pressing it, focus moves to the first step that appeared. When the row is too narrow, more middle steps fold until it fits (the first step goes last). With reduced motion steps appear and go at once.</p>',
+  },
+  /* ======================================================================= pickers › navbar */
+  navbar: {
+    title: 'Navbar',
+    lead: 'The bar across the top of a website — a storefront or a booking site, not the app shell’s topbar. The logo, the main links with a <b>pill that stretches</b> from the old page to the new one, and on the right what a signed-in visitor reaches for. One config, <b>three looks</b>: one row, two rows with tabs, or the visitor’s pages as icons with a name under each. When the bar itself gets narrow, everything folds into a <b>menu that unrolls</b>.',
+    examples: [
+      {
+        title: 'Three looks',
+        desc: 'Click the links and watch the pill (the line, in Two rows). Open the account menu from the avatar: its rows slide in one after another; Escape or a click outside closes it. “New message” bumps a count wherever it shows. Make the frame narrow to see the name go first, then the call to action, then everything fold into the menu button.',
+        stage: { height: 460, pad: true, center: false },
+        controls: [
+          { type: 'seg', key: 'variant', label: 'Look', options: [['row', 'One row'], ['tabs', 'Two rows'], ['icons', 'Icons']], value: 'row' },
+          { type: 'seg', key: 'width', label: 'Frame', options: [['full', 'Full'], ['900', '900px'], ['390', 'Phone']], value: 'full' },
+          { type: 'seg', key: 'lang', label: 'Language', options: [['th', 'ไทย'], ['en', 'English']], value: 'th' },
+          { type: 'switch', key: 'signedIn', label: 'Signed in', value: true },
+          { type: 'switch', key: 'theme', label: 'Theme button', value: true },
+          { type: 'button', key: 'msg', label: 'New message', icon: 'chat', run: (stage) => stage.__nb?.msg() },
+        ],
+        html: (c) => `<div class="cp-navbar-frame" data-w="${c.width}"><div class="cp-navbar-bar"></div><div class="cp-navbar-page"><p class="cp-navbar-log"></p><span></span><span></span><span></span></div></div>`,
+        mount: (stage, c) => {
+          const T = NB[c.lang], logEl = stage.querySelector('.cp-navbar-log');
+          const log = (s) => { logEl.textContent = s; };
+          const nb = C.navbar(stage.querySelector('.cp-navbar-bar'), {
+            ...nbOptions(c),
+            onNavigate: (it, e) => { e.preventDefault(); log(`${T.went}: ${it.label}`); },
+            onSearch: () => log(T.words?.search ?? 'Search'), onLocale: () => log('THB · ' + (c.lang === 'th' ? 'ไทย' : 'English')),
+            onBell: (b, n) => { n.setCount('bell', 0); log(T.words?.bell ?? 'Notifications'); },
+            onAction: (e) => { e.preventDefault(); log(T.host); }, onSignIn: (e) => { e.preventDefault(); log(T.words?.signIn ?? 'Sign in'); },
+          });
+          stage.__nb = { msg: () => { nb.setCount('messages', nb.count('messages') + 1); log(T.msg); } };
+          return () => { nb.destroy(); stage.__nb = null; };
+        },
+        code: (c) => {
+          const T = NB[c.lang], th = c.lang === 'th';
+          return tabsOf(`import { navbar } from '@gecko-ui-kit/components'
+${th ? "import { setLocale } from '@gecko-ui-kit/motion'\nimport th from '@gecko-ui-kit/components/locales/th.js'\n\nsetLocale('th', th)   // every word in Thai (or pass words: { … })\n" : ''}
+const nav = navbar(document.querySelector('#top'), {
+  variant: '${c.variant}',${c.variant === 'row' ? '                 // one row: the quick pages sit in the account menu' : c.variant === 'tabs' ? '                // search + tools on top, tabs below' : '               // the quick pages as icons with a name under each'}
+  brand: { name: ${q(T.brand)}, href: '/' },
+  links: [
+    ${T.links.map(([id, label, ic]) => `{ id: '${id}', label: ${q(label)}, icon: '${ic}', href: '/${id === 'home' ? '' : id}' },`).join('\n    ')}
+  ],
+  current: 'home',
+  quick: [                          // the visitor's own pages, with counts
+    ${T.quick.map(([id, label, short, ic, n]) => `{ id: '${id}', label: ${q(label)}, short: ${q(short)}, icon: '${ic}', count: ${n} },`).join('\n    ')}
+  ],
+  search: { placeholder: ${q(T.search)} },
+  locale: { label: 'THB', flag: '${c.lang === 'th' ? '🇹🇭' : '🇬🇧'}' },${c.theme ? '\n  theme: true,' : ''}
+  bell: { count: 2 },
+  action: { label: ${q(T.host)}, icon: 'store', href: '/host' },
+  user: ${c.signedIn ? `{
+    name: ${q(T.user.name)}, sub: ${q(T.user.sub)},
+    menu: [
+      ${T.menu.map((m) => (m ? `{ id: '${m[0]}', label: ${q(m[1])}, icon: '${m[2]}'${m[3] ? `, tone: '${m[3]}'` : ''} },` : '{ divider: true },')).join('\n      ')}
+    ],
+  }` : 'null,                       // nobody signed in: a Sign in button instead'},${c.signedIn ? '' : "\n  signIn: { href: '/signin' },"}
+  sticky: true,
+  onNavigate: (item, e) => { e.preventDefault(); router.go(item.href) },
+  onSearch: () => palette.open(),
+  onLocale: (button) => openLocalePicker(button),
+})
+
+// later: a new message arrives — the count springs wherever it shows
+nav.setCount('messages', 2)
+// the router moved: the pill slides to the new page
+router.on('change', (route) => nav.setCurrent(route.id))`,
+          '<header id="top"></header>',
+          c.width === 'full' ? '' : `#top { max-width: ${c.width}px; }   /* the bar folds by its own width (a container query), not the window's */`);
+        },
+      },
+    ],
+    api: [
+      ["navbar(el, { variant, brand, links, current, quick, search, locale, theme, bell, action, user, signIn, sticky, words })", "<code>variant: 'row' | 'tabs' | 'icons'</code>. A link is <code>{ id, label, href, icon }</code> (no <code>href</code> → a button). <code>quick</code> items add <code>count</code> and <code>short</code> (the name under the icon). <code>user: { name, sub, ini, src, menu }</code>; a menu row may have <code>count</code>, <code>tone: 'bad'</code>, or be <code>{ divider: true }</code>. No user → a Sign in button."],
+      ['Where things go', '<b>row</b>: the quick pages are at the top of the account menu. <b>tabs</b>: links and quick pages are tabs on a second row; the search is a wide field. <b>icons</b>: the quick pages are icon buttons; the call to action moves into the account menu.'],
+      ['onNavigate(item, e, nav) · onSearch · onLocale(button) · onBell(button) · onAction · onSignIn · onTheme(theme) · onToggle(open)', 'Links still follow their <code>href</code> unless you call <code>e.preventDefault()</code>. Search, locale and bell are only buttons: open your own palette, picker or feed from them.'],
+      ['nav.setCurrent(id) · nav.setCount(id | \'bell\', n) · nav.count(id) · nav.open() · nav.close() · nav.openSheet() · nav.set(options) · nav.destroy()', '<code>set</code> moves counts and the current page in place; any other change draws the bar again.'],
+      ['--gk-nbar-h · --gk-nbar-pad · --gk-nbar-max', 'Row height (64px), the space at both ends (20px), and the widest the content gets (none) — set <code>--gk-nbar-max: 1200px</code> to line it up with your page.'],
+    ],
+    notes: '<p>The links are a <code>&lt;nav&gt;</code> and the current one has <code>aria-current="page"</code>. The avatar is a button with <code>aria-expanded</code>; in the menu the arrow keys, Home and End move between rows, Escape closes it and gives focus back, and tabbing out closes it. Icon buttons have names even when their label is hidden. Counts over 99 show “99+”. The bar folds by its own width, so it works in a side panel too. With reduced motion the pill jumps and the menu and sheet appear at once.</p>',
   },
 };

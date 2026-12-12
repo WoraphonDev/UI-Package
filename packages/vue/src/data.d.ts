@@ -700,6 +700,58 @@ export interface BreadcrumbsProps {
 /** <Breadcrumbs :items="crumbs" @navigate="…" /> — template ref → BreadcrumbsHandle */
 export const Breadcrumbs: GeckoComponent<BreadcrumbsProps>;
 
+/* ---------- Navbar ---------- */
+export interface NavbarLink { id?: string | number; label?: string; href?: string; icon?: string; onClick?: (item: NavbarLink, event: MouseEvent, nav: NavbarHandle) => void }
+export interface NavbarQuick extends NavbarLink { /** The name under the icon in variant 'icons'. */ short?: string; count?: number }
+export interface NavbarMenuItem extends NavbarLink { count?: number; tone?: 'bad'; divider?: boolean }
+export interface NavbarUser { name?: string; sub?: string; ini?: string; src?: string; menu?: NavbarMenuItem[] }
+export interface NavbarHandle {
+  readonly el: HTMLElement; readonly root: HTMLElement; readonly current: string | number | null; readonly isOpen: boolean; readonly variant: 'row' | 'tabs' | 'icons';
+  setCurrent(id: string | number | null, options?: { animate?: boolean }): NavbarHandle;
+  /** id of a quick page / menu row, or 'bell'. */
+  setCount(id: string | number, n: number): NavbarHandle;
+  count(id: string | number): number;
+  open(options?: { focus?: boolean }): NavbarHandle; close(options?: { focus?: boolean }): NavbarHandle; toggle(): NavbarHandle;
+  openSheet(options?: { focus?: boolean }): NavbarHandle; closeSheet(options?: { focus?: boolean }): NavbarHandle;
+  set(options: Partial<NavbarProps>): NavbarHandle; destroy(): void;
+}
+export interface NavbarProps {
+  /** 'row': one row · 'tabs': search and tools on top, tabs below · 'icons': the quick pages as icons with a name under each. */
+  variant?: 'row' | 'tabs' | 'icons';
+  /** html: your own logo markup (trusted) instead of the icon. */
+  brand?: { name?: string; href?: string; icon?: string; html?: string } | null;
+  links?: NavbarLink[];
+  /** id of the link (or quick page) the visitor is on; a new one moves the pill. */
+  current?: string | number | null;
+  /** The visitor's own pages (bookings, messages, saved…) with their counts. */
+  quick?: NavbarQuick[];
+  search?: { placeholder?: string } | boolean;
+  locale?: { label?: string; flag?: string } | false;
+  theme?: boolean;
+  bell?: { count?: number; label?: string } | boolean;
+  /** The call to action ("List your shop"); in 'icons' it sits in the account menu. */
+  action?: { label?: string; href?: string; icon?: string } | false;
+  user?: NavbarUser | null;
+  signIn?: { href?: string; label?: string } | boolean;
+  /** Stays at the top while the page scrolls, with a shadow once it does. */
+  sticky?: boolean;
+  themeKey?: string;
+  words?: Words<'label' | 'links' | 'menu' | 'search' | 'searchPlaceholder' | 'searchKey' | 'theme' | 'bell' | 'bellShort' | 'account' | 'signIn' | 'locale'>;
+  /** A link, quick page or menu row (call e.preventDefault() to route yourself). */
+  onNavigate?: (item: NavbarLink, event: MouseEvent, nav: NavbarHandle) => void;
+  onSearch?: (event: MouseEvent, nav: NavbarHandle) => void;
+  /** Open your own currency / language picker by the button. */
+  onLocale?: (button: HTMLElement, nav: NavbarHandle) => void;
+  onBell?: (button: HTMLElement, nav: NavbarHandle) => void;
+  onAction?: (event: MouseEvent, nav: NavbarHandle) => void;
+  onSignIn?: (event: MouseEvent, nav: NavbarHandle) => void;
+  onTheme?: (theme: 'light' | 'dark', nav: NavbarHandle) => void;
+  /** The account menu opened (true) or closed (false). */
+  onToggle?: (open: boolean, nav: NavbarHandle) => void;
+}
+/** <Navbar variant="row" :links="links" :current="page" :user="me" @navigate="…" /> — template ref → NavbarHandle */
+export const Navbar: GeckoComponent<NavbarProps>;
+
 /* ---------------- Skeleton ---------------- */
 export interface SkeletonHandle {
   readonly el: HTMLElement;

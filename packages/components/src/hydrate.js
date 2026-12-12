@@ -70,6 +70,7 @@ const LOAD = {
   mentionInput: () => import('./mention.js').then((m) => m.mentionInput),
   moneyInput: () => import('./formatinput.js').then((m) => m.moneyInput),
   multiSelect: () => import('./multiselect.js').then((m) => m.multiSelect),
+  navbar: () => import('./navbar.js').then((m) => m.navbar),
   notifications: () => import('./notifications.js').then((m) => m.notifications),
   offerBox: () => import('./offer.js').then((m) => m.offerBox),
   pagination: () => import('./pagination.js').then((m) => m.pagination),

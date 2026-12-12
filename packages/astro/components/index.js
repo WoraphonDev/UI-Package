@@ -44,6 +44,7 @@ export { default as ListingGrid } from './ListingGrid.astro';
 export { default as MentionInput } from './MentionInput.astro';
 export { default as MoneyInput } from './MoneyInput.astro';
 export { default as MultiSelect } from './MultiSelect.astro';
+export { default as Navbar } from './Navbar.astro';
 export { default as Notifications } from './Notifications.astro';
 export { default as OfferBox } from './OfferBox.astro';
 export { default as Pagination } from './Pagination.astro';
